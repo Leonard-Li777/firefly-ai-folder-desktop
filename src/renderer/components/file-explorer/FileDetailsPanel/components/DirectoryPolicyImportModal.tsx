@@ -84,8 +84,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
 
   useEffect(() => {
     if (!open) return
+    setEngineError(null)
     if (initialPack) setRawText(JSON.stringify(initialPack, null, 2))
     else if (initialRawText) setRawText(initialRawText)
+    else setRawText('')
   }, [open, initialRawText, initialPack])
 
   // 打开弹窗或切换脱敏开关即异步构建左侧提示词预览（永不含本地绝对路径）
@@ -228,6 +230,108 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       ? sampleFileNames.slice(0, 3)
       : [t('年度采购合同'), t('项目需求评审纪要')]
   const previewLabels = { author: t('示例作者'), tag: t('主题'), meta: t('属性') }
+  const hasRecognizedFields = Boolean(
+    parseResult &&
+    !parseResult.parseError &&
+    (['namingPattern', 'namingTemplate', 'analysisStrategy'] as const).some(
+      fieldKey => !(parseResult.fields[fieldKey].isEmpty && parseResult.fields[fieldKey].valid)
+    )
+  )
+  const recognizedBadge = hasRecognizedFields ? (
+    <Badge
+      variant="outline"
+      className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shrink-0"
+    >
+      {t('已识别规则')}
+    </Badge>
+  ) : null
+
+  const parsedResultSection = (
+    <>
+      {parseResult?.parseError && (
+        <div
+          data-testid="policy-parse-error"
+          className="p-2.5 rounded-lg bg-destructive/10 text-destructive text-[11px]"
+        >
+          {t('未能识别有效的规则内容，请确认外部AI回复了正确的规则块')}
+        </div>
+      )}
+
+      {parseResult?.warnings?.includes('POSSIBLE_DATE_DUPLICATION') && (
+        <div
+          data-testid="policy-date-duplication-warning"
+          className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px]"
+        >
+          {t('提示：命名格式与附加属性模板似乎都包含日期，可能导致文件名出现重复日期。')}
+        </div>
+      )}
+
+      {parseResult && !parseResult.parseError && (
+        <div className="space-y-2">
+          {(['namingPattern', 'namingTemplate', 'analysisStrategy'] as const).map(fieldKey => {
+            const field = parseResult.fields[fieldKey]
+            if (field.isEmpty && field.valid) return null
+            const label =
+              fieldKey === 'namingPattern'
+                ? t('智能文件名格式')
+                : fieldKey === 'namingTemplate'
+                  ? t('附加属性模板')
+                  : t('分析重点')
+            return (
+              <div
+                key={fieldKey}
+                className="p-2.5 rounded-xl bg-muted/25 border border-border/50 space-y-1.5"
+              >
+                <label className="flex items-center gap-2 font-medium cursor-pointer text-foreground">
+                  <input
+                    type="checkbox"
+                    disabled={!field.valid}
+                    checked={selectedFields[fieldKey]}
+                    onChange={e =>
+                      setSelectedFields(prev => ({ ...prev, [fieldKey]: e.target.checked }))
+                    }
+                    className="rounded border-border accent-primary"
+                  />
+                  <span>{label}</span>
+                </label>
+                <div className="font-mono text-[11px] break-all text-foreground/90 bg-background/70 rounded-lg px-2 py-1 border border-border/40">
+                  {fieldKey === 'namingTemplate'
+                    ? localizeNamingTemplateSlots(field.value, {
+                        aliasMap: namingTemplateAliasMap
+                      })
+                    : field.value}
+                </div>
+                {!field.valid && (
+                  <div className="text-[11px] text-destructive">
+                    {formatPolicyFieldError(t, field.errorCode)}
+                  </div>
+                )}
+                {fieldKey === 'namingTemplate' && field.valid && !field.isEmpty && (
+                  <div
+                    data-testid="policy-template-preview"
+                    className="pt-1 space-y-0.5 text-[11px] text-muted-foreground"
+                  >
+                    <div>{t('样本效果预览：')}</div>
+                    {effectiveSamples.map((sample, i) => {
+                      const preview = renderLocalSamplePreview(field.value, sample, previewLabels)
+                      return (
+                        <div key={i} className="font-mono text-foreground/85 truncate">
+                          {preview.name}
+                          {preview.tooLong && (
+                            <span className="ml-1 text-amber-600">{t('（文件名较长）')}</span>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </>
+  )
 
   return (
     <Dialog
@@ -241,18 +345,24 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
         data-testid="directory-policy-import-modal"
         className="max-w-4xl w-[92vw] max-h-[86vh] p-0 overflow-hidden flex flex-col gap-0 bg-card border-border/80 shadow-2xl"
       >
-        <DialogHeader className="px-5 py-3.5 border-b border-border/60 bg-muted/20 flex-row items-center justify-between space-y-0 pr-12">
+        <DialogHeader className="px-5 py-3.5 border-b border-border/60 bg-muted/20 flex-row items-center justify-between space-y-0 pr-14">
           <div className="flex items-center gap-2">
             <span className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
               <MaterialIcon icon="auto_awesome" className="text-base" />
             </span>
             <DialogTitle className="text-sm font-semibold">{t('AI帮你填写')}</DialogTitle>
           </div>
-          <div className="inline-flex items-center rounded-lg bg-muted/70 p-0.5 border border-border/50 text-xs">
+          <div
+            role="tablist"
+            aria-label={t('规则生成方式')}
+            className="inline-flex items-center rounded-lg bg-muted/70 p-0.5 border border-border/50 text-xs"
+          >
             {(['external', 'engine'] as const).map(ch => (
               <button
                 key={ch}
                 type="button"
+                role="tab"
+                aria-selected={activeChannel === ch}
                 onClick={() => setActiveChannel(ch)}
                 className={cn(
                   'px-3 py-1 rounded-md font-medium transition-all',
@@ -267,19 +377,24 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
           </div>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/60 flex-1 min-h-0 overflow-hidden text-xs">
-          {/* 左栏：说明预览、脱敏开关与复制按钮 / 引擎直出 */}
-          <div className="p-4 flex flex-col gap-3 min-h-0 overflow-hidden bg-muted/10">
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/60 flex-1 min-h-0 overflow-y-auto md:overflow-hidden text-xs">
+          {/* 左栏：第 1 步复制提示词 / 引擎直出 */}
+          <div className="p-4 flex flex-col gap-3 min-h-0 md:overflow-hidden bg-muted/10">
             {activeChannel === 'external' ? (
-              <>
-                <div className="flex items-center justify-between gap-2 h-7 shrink-0">
-                  <div
-                    className="flex items-center gap-1.5 font-medium text-foreground min-w-0"
-                    title={t('定制说明与目录概览')}
+              <section
+                data-testid="policy-external-step-1"
+                className="flex flex-col gap-2.5 flex-1 min-h-0"
+              >
+                <div className="flex items-center justify-between gap-2 min-h-7 shrink-0">
+                  <h3
+                    className="flex items-center gap-2 font-medium text-foreground min-w-0 text-xs"
+                    title={t('复制目录概览与提示词')}
                   >
-                    <MaterialIcon icon="description" className="text-sm text-primary shrink-0" />
-                    <span className="truncate">{t('定制说明与目录概览')}</span>
-                  </div>
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                      1
+                    </span>
+                    <span className="truncate">{t('复制目录概览与提示词')}</span>
+                  </h3>
                   <Button
                     type="button"
                     size="sm"
@@ -292,6 +407,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                     {copied ? t('已复制') : t('一键复制')}
                   </Button>
                 </div>
+
+                <p className="text-[11px] leading-relaxed text-muted-foreground shrink-0">
+                  {t('点击「一键复制」获取目录概览与规则说明（不含本地绝对路径）')}
+                </p>
 
                 <label
                   className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 shrink-0"
@@ -309,15 +428,17 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                   </span>
                 </label>
 
-                <div className="relative flex-1 min-h-[260px]">
+                <div className="relative flex-1 min-h-[180px] md:min-h-[260px]">
                   <pre
+                    tabIndex={0}
+                    aria-label={t('目录概览与提示词预览')}
                     data-testid="policy-prompt-preview"
                     className="absolute inset-0 overflow-y-auto rounded-xl border border-border/60 bg-background/90 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85 font-sans"
                   >
                     {promptPreview || t('正在准备目录概览说明…')}
                   </pre>
                 </div>
-              </>
+              </section>
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="rounded-xl border border-border/50 bg-background/70 p-3.5 space-y-2">
@@ -394,177 +515,118 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
             )}
           </div>
 
-          {/* 右栏：外部助手粘贴解析 / 内部引擎直接预览 */}
-          <div className="p-4 flex flex-col gap-3 min-h-0 overflow-y-auto">
-            <div className="flex items-center justify-between gap-2 h-7 shrink-0">
-              <span
-                className="font-medium text-foreground flex items-center gap-1.5 min-w-0"
-                title={activeChannel === 'external' ? t('粘贴结果并预览生效') : t('生成结果与预览')}
-              >
-                <MaterialIcon icon="fact_check" className="text-sm text-primary shrink-0" />
-                <span className="truncate">
-                  {activeChannel === 'external' ? t('粘贴结果并预览生效') : t('生成结果与预览')}
-                </span>
-              </span>
-              {parseResult && !parseResult.parseError && (
-                <Badge
-                  variant="outline"
-                  className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shrink-0"
-                >
-                  {t('已识别规则')}
-                </Badge>
-              )}
-            </div>
-
+          {/* 右栏：第 2 步打开外部 AI + 第 3 步粘贴回复与预览 / 内部引擎直接预览 */}
+          <div className="p-4 flex flex-col gap-3 min-h-0 md:overflow-y-auto">
             {activeChannel === 'external' ? (
-              <Textarea
-                data-testid="policy-import-textarea"
-                value={rawText}
-                onChange={e => setRawText(e.target.value)}
-                rows={8}
-                placeholder={t('在此粘贴助手返回的规则文本…')}
-                className="min-h-[168px] font-mono text-[11px] resize-none bg-background"
-              />
-            ) : (
-              !parseResult && (
-                <div
-                  data-testid="policy-engine-empty-preview"
-                  className="flex-1 min-h-[220px] rounded-xl border border-dashed border-border/70 bg-muted/15 flex flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground"
+              <div data-testid="policy-external-steps" className="flex flex-col gap-3.5">
+                <section
+                  data-testid="policy-external-step-2"
+                  className="flex flex-col gap-2.5 pb-3.5 border-b border-border/60 shrink-0"
                 >
-                  <MaterialIcon icon="auto_awesome" className="text-2xl text-primary/50" />
-                  <div className="text-xs font-medium text-foreground/80">
-                    {generating ? t('正在由当前引擎生成目录规则…') : t('等待生成目录规则')}
-                  </div>
-                  <div className="text-[11px] leading-relaxed max-w-[260px]">
-                    {t(
-                      '点击左侧「开始生成规则」后，系统将自动解析命名格式、附加属性模板与分析重点并在此展示。'
-                    )}
-                  </div>
-                </div>
-              )
-            )}
-
-            {parseResult?.parseError && (
-              <div
-                data-testid="policy-parse-error"
-                className="p-2.5 rounded-lg bg-destructive/10 text-destructive text-[11px]"
-              >
-                {t('未能识别有效的规则内容，请确认完整复制了返回的规则块')}
-              </div>
-            )}
-
-            {parseResult?.warnings?.includes('POSSIBLE_DATE_DUPLICATION') && (
-              <div
-                data-testid="policy-date-duplication-warning"
-                className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px]"
-              >
-                {t('提示：命名格式与附加属性模板似乎都包含日期，可能导致文件名出现重复日期。')}
-              </div>
-            )}
-
-            {parseResult && !parseResult.parseError && (
-              <div className="space-y-2">
-                {(['namingPattern', 'namingTemplate', 'analysisStrategy'] as const).map(
-                  fieldKey => {
-                    const field = parseResult.fields[fieldKey]
-                    if (field.isEmpty && field.valid) return null
-                    const label =
-                      fieldKey === 'namingPattern'
-                        ? t('智能文件名格式')
-                        : fieldKey === 'namingTemplate'
-                          ? t('附加属性模板')
-                          : t('分析重点')
-                    return (
-                      <div
-                        key={fieldKey}
-                        className="p-2.5 rounded-xl bg-muted/25 border border-border/50 space-y-1.5"
-                      >
-                        <label className="flex items-center gap-2 font-medium cursor-pointer text-foreground">
-                          <input
-                            type="checkbox"
-                            disabled={!field.valid}
-                            checked={selectedFields[fieldKey]}
-                            onChange={e =>
-                              setSelectedFields(prev => ({ ...prev, [fieldKey]: e.target.checked }))
-                            }
-                            className="rounded border-border accent-primary"
-                          />
-                          <span>{label}</span>
-                        </label>
-                        <div className="font-mono text-[11px] break-all text-foreground/90 bg-background/70 rounded-lg px-2 py-1 border border-border/40">
-                          {fieldKey === 'namingTemplate'
-                            ? localizeNamingTemplateSlots(field.value, {
-                                aliasMap: namingTemplateAliasMap
-                              })
-                            : field.value}
-                        </div>
-                        {!field.valid && (
-                          <div className="text-[11px] text-destructive">
-                            {formatPolicyFieldError(t, field.errorCode)}
-                          </div>
-                        )}
-                        {fieldKey === 'namingTemplate' && field.valid && !field.isEmpty && (
-                          <div
-                            data-testid="policy-template-preview"
-                            className="pt-1 space-y-0.5 text-[11px] text-muted-foreground"
-                          >
-                            <div>{t('样本效果预览：')}</div>
-                            {effectiveSamples.map((sample, i) => {
-                              const preview = renderLocalSamplePreview(
-                                field.value,
-                                sample,
-                                previewLabels
-                              )
-                              return (
-                                <div key={i} className="font-mono text-foreground/85 truncate">
-                                  {preview.name}
-                                  {preview.tooLong && (
-                                    <span className="ml-1 text-amber-600">
-                                      {t('（文件名较长）')}
-                                    </span>
-                                  )}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  }
-                )}
-              </div>
-            )}
-
-            {activeChannel === 'external' && (
-              <div
-                data-testid="policy-external-steps"
-                className="mt-auto space-y-2 rounded-xl border border-border/50 bg-muted/20 p-3 text-[11px] text-muted-foreground"
-              >
-                <div className="font-medium text-foreground">{t('操作步骤')}</div>
-                <div>{t('1. 点击左侧「一键复制」获取目录概览与规则说明（不含本地路径）')}</div>
-                <div>{t('2. 打开任意外部助手，粘贴发送并沟通你的命名与整理想法：')}</div>
-                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                  {externalProviders.map(p => (
-                    <button
-                      key={p.name}
-                      type="button"
-                      onClick={() => openExternalLink(p.url)}
-                      title={p.url}
-                      className="group flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-primary/5 text-foreground/90 transition-all"
+                  <div className="flex items-center gap-2 min-h-7">
+                    <h3
+                      className="flex items-center gap-2 font-medium text-foreground min-w-0 text-xs"
+                      title={t('打开外部 AI 助手')}
                     >
-                      <span className="inline-flex items-center gap-1.5 font-medium">
-                        <MaterialIcon icon={p.icon} className="text-xs text-primary" />
-                        <span>{p.name}</span>
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                        2
                       </span>
-                      <MaterialIcon
-                        icon="open_in_new"
-                        className="text-xs text-muted-foreground group-hover:text-primary"
-                      />
-                    </button>
-                  ))}
-                </div>
-                <div>{t('3. 将外部助手返回的规则结果粘贴到上方输入框，预览并勾选保存')}</div>
+                      <span className="truncate">{t('打开外部 AI 助手')}</span>
+                    </h3>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {t('选择任意外部助手，粘贴发送并沟通你的命名与整理想法：')}
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {externalProviders.map(p => (
+                      <button
+                        key={p.name}
+                        type="button"
+                        onClick={() => openExternalLink(p.url)}
+                        title={p.url}
+                        className="group flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-primary/5 text-foreground/90 transition-all"
+                      >
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          <MaterialIcon icon={p.icon} className="text-xs text-primary" />
+                          <span>{p.name}</span>
+                        </span>
+                        <MaterialIcon
+                          icon="open_in_new"
+                          className="text-xs text-muted-foreground group-hover:text-primary"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section data-testid="policy-external-step-3" className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2 min-h-7 shrink-0">
+                    <h3
+                      className="font-medium text-foreground flex items-center gap-2 min-w-0 text-xs"
+                      title={t('粘贴外部助手的回复')}
+                    >
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                        3
+                      </span>
+                      <span className="truncate">{t('粘贴外部助手的回复')}</span>
+                    </h3>
+                    {recognizedBadge}
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-muted-foreground shrink-0">
+                    {t('将外部助手返回的规则结果粘贴到下方输入框，预览并勾选保存')}
+                  </p>
+
+                  <Textarea
+                    aria-label={t('粘贴外部助手的回复')}
+                    data-testid="policy-import-textarea"
+                    value={rawText}
+                    onChange={e => setRawText(e.target.value)}
+                    rows={hasRecognizedFields ? 4 : 6}
+                    placeholder={t('在此粘贴助手返回的规则文本…')}
+                    className={cn(
+                      'shrink-0 font-mono text-[11px] resize-none bg-background',
+                      hasRecognizedFields ? 'min-h-[96px]' : 'min-h-[124px]',
+                      parseResult?.parseError &&
+                        'border-destructive/60 focus-visible:ring-destructive/30'
+                    )}
+                  />
+
+                  {parsedResultSection}
+                </section>
               </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2 h-7 shrink-0">
+                  <span
+                    className="font-medium text-foreground flex items-center gap-1.5 min-w-0"
+                    title={t('生成结果与预览')}
+                  >
+                    <MaterialIcon icon="fact_check" className="text-sm text-primary shrink-0" />
+                    <span className="truncate">{t('生成结果与预览')}</span>
+                  </span>
+                  {recognizedBadge}
+                </div>
+
+                {!parseResult && (
+                  <div
+                    data-testid="policy-engine-empty-preview"
+                    className="flex-1 min-h-[220px] rounded-xl border border-dashed border-border/70 bg-muted/15 flex flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground"
+                  >
+                    <MaterialIcon icon="auto_awesome" className="text-2xl text-primary/50" />
+                    <div className="text-xs font-medium text-foreground/80">
+                      {generating ? t('正在由当前引擎生成目录规则…') : t('等待生成目录规则')}
+                    </div>
+                    <div className="text-[11px] leading-relaxed max-w-[260px]">
+                      {t(
+                        '点击左侧「开始生成规则」后，系统将自动解析命名格式、附加属性模板与分析重点并在此展示。'
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {parsedResultSection}
+              </>
             )}
           </div>
         </div>

@@ -269,23 +269,50 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       expect(screen.getByTestId('directory-policy-import-modal')).toBeDefined()
     })
 
-    // 左侧提示词预览框、脱敏勾选（默认不勾选）与一键复制按钮；右侧底部操作步骤与 4 个外部助手快捷入口
-    expect(screen.getByTestId('policy-prompt-preview')).toBeDefined()
+    // 左栏第 1 步（提示词预览、脱敏开关与一键复制）→ 右栏第 2 步（外部助手快捷入口）→ 右栏第 3 步（粘贴回复与解析预览）
+    const step1 = screen.getByTestId('policy-external-step-1')
+    const step2 = screen.getByTestId('policy-external-step-2')
+    const step3 = screen.getByTestId('policy-external-step-3')
+    expect(step1.contains(screen.getByTestId('policy-copy-prompt-btn'))).toBe(true)
+    expect(step1.contains(screen.getByTestId('policy-prompt-preview'))).toBe(true)
     const anonymizeCheckbox = screen.getByTestId('policy-anonymize-checkbox') as HTMLInputElement
     expect(anonymizeCheckbox.checked).toBe(false)
-    expect(screen.getByTestId('policy-copy-prompt-btn')).toBeDefined()
+    expect(step1.contains(anonymizeCheckbox)).toBe(true)
+
     expect(screen.getByTestId('policy-external-steps')).toBeDefined()
-    expect(screen.getByText('豆包')).toBeDefined()
-    expect(screen.getByText('DeepSeek')).toBeDefined()
-    expect(screen.getByText('Kimi')).toBeDefined()
-    expect(screen.getByText('ChatGPT')).toBeDefined()
+    expect(step2.contains(screen.getByText('豆包'))).toBe(true)
+    expect(step2.contains(screen.getByText('DeepSeek'))).toBe(true)
+    expect(step2.contains(screen.getByText('Kimi'))).toBe(true)
+    expect(step2.contains(screen.getByText('ChatGPT'))).toBe(true)
 
-    // 非阻断日期重复告警 + 真实样本预览
-    expect(screen.getByTestId('policy-date-duplication-warning')).toBeDefined()
-    expect(screen.getByTestId('policy-template-preview')).toBeDefined()
+    const textarea = screen.getByTestId('policy-import-textarea')
+    expect(step3.contains(textarea)).toBe(true)
+    expect(step3.textContent).toContain('粘贴到下方输入框')
+    expect(step3.textContent).toContain('已识别规则')
+    // 验证 DOM 顺序：第 1 步 -> 第 2 步 -> 第 3 步
+    expect(step1.compareDocumentPosition(step2) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(step2.compareDocumentPosition(step3) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
-    // 切到「当前引擎直出」时隐藏原始 JSON 粘贴框，直接展示解析后的字段预览卡片
+    // 非阻断日期重复告警 + 真实样本预览（位于第 3 步内）
+    expect(step3.contains(screen.getByTestId('policy-date-duplication-warning'))).toBe(true)
+    expect(step3.contains(screen.getByTestId('policy-template-preview'))).toBe(true)
+
+    // 粘贴空 JSON {} 时不显示「已识别规则」徽章且保存按钮禁用；粘贴非法文本展示错误提示
+    fireEvent.change(textarea, { target: { value: '{}' } })
+    expect(step3.textContent).not.toContain('已识别规则')
+    expect((screen.getByTestId('policy-import-apply-btn') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(textarea, { target: { value: 'not-a-valid-policy' } })
+    expect(step3.contains(screen.getByTestId('policy-parse-error'))).toBe(true)
+    expect((screen.getByTestId('policy-import-apply-btn') as HTMLButtonElement).disabled).toBe(true)
+    // 恢复合法规则文本以继续后续切换与保存断言
+    fireEvent.change(textarea, { target: { value: fencedJson } })
+    expect(step3.textContent).toContain('已识别规则')
+
+    // 切到「当前引擎直出」时隐藏外部 3 步引导与原始 JSON 粘贴框，直接展示解析后的字段预览卡片
     fireEvent.click(screen.getByText('当前引擎直出'))
+    expect(screen.queryByTestId('policy-external-step-1')).toBeNull()
+    expect(screen.queryByTestId('policy-external-step-2')).toBeNull()
+    expect(screen.queryByTestId('policy-external-step-3')).toBeNull()
     expect(screen.queryByTestId('policy-import-textarea')).toBeNull()
     expect(screen.getByTestId('policy-template-preview')).toBeDefined()
 
