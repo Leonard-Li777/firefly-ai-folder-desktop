@@ -619,11 +619,8 @@ export const SearchListCardPure = React.memo(
     }, [hasMatchedChunks, item.matchedChunks, item.matchedChunk])
 
     const effectiveCardHeight = cardHeight && cardHeight >= 80 ? Math.min(220, cardHeight) : 104
-    const hasPreviewMedia = Boolean(activeImageUrl && !imgError)
-    // 左侧缩略图尺寸：有真实图片/3D 预览时随滑块弹性放大（64~140px），纯文件图标卡片保持紧凑方框（48~68px）避免空旷留白
-    const mediaSize = hasPreviewMedia
-      ? Math.max(56, Math.min(140, Math.round(effectiveCardHeight * 0.65)))
-      : Math.max(48, Math.min(68, Math.round(effectiveCardHeight * 0.55)))
+    // 左侧缩略图/图标框统一与全局等大（56~140px），保证所有卡片右侧标题列严格左对齐
+    const mediaSize = Math.max(56, Math.min(140, Math.round(effectiveCardHeight * 0.65)))
     // 视频抽帧高度：按 16:9 比例等比变大变清晰（基准 38px，最大 80px）
     const chunkFrameHeight = Math.max(
       34,
