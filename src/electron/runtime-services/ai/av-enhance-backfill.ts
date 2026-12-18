@@ -222,7 +222,7 @@ export async function backfillWorkspaceVideosForAvEnhance(
     }
   }
 
-  const leaseToken = monotonicLeaseSeq++
+  const leaseToken = monotonicLeaseSeq++ // gitleaks:allow
   inFlightLeases.set(wsKey, { leaseToken, expiresAt: now + leaseMs })
 
   // workspace_files.workspace_id 在 DDL 中为 INTEGER；数值字符串按数字绑定以稳定命中 idx_workspace_files_workspace_id
