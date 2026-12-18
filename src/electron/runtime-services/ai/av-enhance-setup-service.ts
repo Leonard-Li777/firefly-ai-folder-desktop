@@ -694,8 +694,8 @@ export class AvEnhanceSetupService {
 
     const engineTooLow = Boolean(
       latest.minEngineVersion &&
-      profile.engineVersion &&
-      compareDottedVersion(profile.engineVersion, latest.minEngineVersion) < 0
+      (!profile.engineVersion ||
+        compareDottedVersion(profile.engineVersion, latest.minEngineVersion) < 0)
     )
 
     for (const moduleId of activeModules) {

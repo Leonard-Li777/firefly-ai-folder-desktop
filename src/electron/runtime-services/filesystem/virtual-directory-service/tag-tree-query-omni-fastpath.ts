@@ -115,6 +115,11 @@ export const tagTreeQueryOmniFastpathMixin = {
             continue
           }
 
+          const omniPhysicalPaths =
+            Array.isArray(child.codePaths) && child.codePaths.length > 0
+              ? child.codePaths
+              : undefined
+
           tags.push({
             dimensionId: id,
             dimensionCode: root.code,
@@ -124,6 +129,7 @@ export const tagTreeQueryOmniFastpathMixin = {
             level,
             code: child.code,
             codePath: currentCodePath,
+            ...(omniPhysicalPaths ? { codePaths: omniPhysicalPaths } : {}),
             namePath: currentNamePath,
             viaParentCode: parentCode || root.code,
             parentCodes: child.parentCodes || (parentCode ? [parentCode] : []),

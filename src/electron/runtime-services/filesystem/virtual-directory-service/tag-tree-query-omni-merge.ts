@@ -239,7 +239,19 @@ export async function mergeOmniTaxonomyAndContentTags(
               const currentCodePath = child.codePath || `${parentCodePath}/${child.code}`
               const currentNamePath = child.namePath || `${parentNamePath}/${child.name}`
               const normOmniPath = normalizeCodePath(currentCodePath)
-              if (normOmniPath) {
+              const omniPhysicalPaths =
+                Array.isArray(child.codePaths) && child.codePaths.length > 0
+                  ? child.codePaths
+                  : undefined
+              if (omniPhysicalPaths) {
+                // Omni 已通过 codePaths 显式指出该逻辑节点对应的真实物理路径集合（如副码归一/提权/同名合并/子树拒绝）：
+                // 逻辑路径 normOmniPath 在物理 pathCountMap 中可能缺失或计数偏离，优先采用 Omni 精确去重计数。
+                if (typeof child.fileCount === 'number' && child.fileCount > 0) {
+                  count = child.fileCount
+                } else if (normOmniPath && pathCountMap[normOmniPath] !== undefined) {
+                  count = pathCountMap[normOmniPath]
+                }
+              } else if (normOmniPath) {
                 if (pathCountMap[normOmniPath] !== undefined) {
                   count = pathCountMap[normOmniPath]
                 } else if (hasPathIndex) {
@@ -256,6 +268,7 @@ export async function mergeOmniTaxonomyAndContentTags(
                 level,
                 code,
                 codePath: currentCodePath,
+                ...(omniPhysicalPaths ? { codePaths: omniPhysicalPaths } : {}),
                 namePath: currentNamePath,
                 viaParentCode: parentCode || root.code,
                 parentCodes: child.parentCodes || (parentCode ? [parentCode] : []),

@@ -40,8 +40,8 @@ import {
 const deflateAsync = promisify(zlib.deflate)
 const inflateAsync = promisify(zlib.inflate)
 
-/** 持久化快照契约版本：结构升级时递增即可自动淘汰旧快照（v3 纳入原始空间质心与本体原型归并） */
-export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v3'
+/** 持久化快照契约版本：结构升级时递增即可自动淘汰旧快照（v4 透传 Omni 物理 codePaths 修复自愈/合并/裁剪节点筛选空列表） */
+export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v4'
 /** 单条持久化快照压缩后体积上限（4MB，超限跳过落盘并记 warn） */
 export const DIMENSION_TREE_SNAPSHOT_MAX_BYTES = 4 * 1024 * 1024
 

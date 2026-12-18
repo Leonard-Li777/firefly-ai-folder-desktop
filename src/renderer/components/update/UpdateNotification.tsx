@@ -42,20 +42,29 @@ export const UpdateNotification: React.FC = () => {
       return
     }
 
+    let active = true
+    let receivedPush = false
+
     // 初始化获取主进程当前更新状态
     window.electronAPI.update
       .getState()
       .then(state => {
-        if (state) setUpdateState(state)
+        if (active && !receivedPush && state) setUpdateState(state)
       })
-      .catch(() => {})
+      .catch(err => {
+        logger.warn(LogCategory.RENDERER, '[UpdateNotification] 获取自动更新状态失败:', err)
+      })
 
     // 订阅主进程更新状态变更广播
     const unsubscribe = window.electronAPI.update.onStatusChanged(state => {
-      setUpdateState(state)
+      if (active) {
+        receivedPush = true
+        setUpdateState(state)
+      }
     })
 
     return () => {
+      active = false
       unsubscribe?.()
     }
   }, [])

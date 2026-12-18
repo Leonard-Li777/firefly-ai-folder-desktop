@@ -90,7 +90,7 @@ interface V3ModalSnapshot {
  * - 强制更新仍由 UpdateNotification 全屏阻断遮罩独占承接。
  */
 export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateStatusProps) {
-  const { t } = useVoerkaI18n(i18nScope)
+  const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [showUpdateModal, setShowUpdateModal] = useState(false)
   const [v3ModalSnapshot, setV3ModalSnapshot] = useState<V3ModalSnapshot | null>(null)
   const [dismissedVersion, setDismissedVersion] = useState<string | null>(null)
@@ -124,16 +124,20 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
 
     if (!window.electronAPI?.update) return
     let active = true
+    let receivedPush = false
     window.electronAPI.update
       .getState()
       .then(state => {
-        if (active && state) setAppUpdateState(state)
+        if (active && !receivedPush && state) setAppUpdateState(state)
       })
       .catch(err => {
         logger.warn(LogCategory.RENDERER, '[FooterUpdateStatus] 获取自动更新状态失败:', err)
       })
     const unsubscribe = window.electronAPI.update.onStatusChanged(state => {
-      if (active) setAppUpdateState(state)
+      if (active) {
+        receivedPush = true
+        setAppUpdateState(state)
+      }
     })
     return () => {
       active = false
@@ -167,6 +171,7 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     if (isMandatory || (v4Status !== 'downloading' && v4Status !== 'downloaded')) {
       setPopoverOpen(false)
       setAutoHideActive(false)
+      setIsHoveringPopover(false)
       setOpenPackageError(null)
       return
     }
@@ -174,9 +179,17 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     if (prevStatus !== v4Status) {
       setPopoverOpen(true)
       setAutoHideActive(true)
+      setIsHoveringPopover(false)
       setOpenPackageError(null)
     }
   }, [v4Status, isMandatory])
+
+  // 气泡关闭或卸载时必须归零悬停状态，避免 onMouseLeave 未触发导致下次自动收起卡死
+  useEffect(() => {
+    if (!popoverOpen) {
+      setIsHoveringPopover(false)
+    }
+  }, [popoverOpen])
 
   // V3 胶囊弹窗打开期间若独立版切回自动更新或进入 V4 态，自动收口关闭弹窗
   const modalSource = 'v3-capsule' as const
@@ -232,26 +245,28 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
   }
 
   const handleTogglePopover = () => {
-    setPopoverOpen(prev => {
-      const next = !prev
-      // 手动点击展开时取消自动隐藏，由用户自主操作或点击外部收起
-      setAutoHideActive(false)
-      if (!next) {
-        setOpenPackageError(null)
-      }
-      return next
-    })
+    const next = !popoverOpen
+    setPopoverOpen(next)
+    // 手动点击展开时取消自动隐藏，由用户自主操作或点击外部收起
+    setAutoHideActive(false)
+    if (!next) {
+      setOpenPackageError(null)
+    }
   }
 
   const handleClosePopover = () => {
     setPopoverOpen(false)
     setAutoHideActive(false)
+    setIsHoveringPopover(false)
     setOpenPackageError(null)
   }
 
   const handleViewChangelog = () => {
     void openExternalLink(
-      buildOfficialUpdatesUrl(appUpdateState?.latestVersion, { region: activeRegion })
+      buildOfficialUpdatesUrl(appUpdateState?.latestVersion, {
+        region: activeRegion,
+        activeLanguage
+      })
     )
   }
 
@@ -316,6 +331,8 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     if (status !== 'downloading' && status !== 'downloaded') {
       return null
     }
+    const displayVersion = (latestVersion ?? '').trim().replace(/^[vV]+/, '')
+    const clampedPercent = progress ? Math.min(100, Math.max(0, Math.round(progress.percent))) : 0
 
     return (
       <div
@@ -324,7 +341,7 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
         data-testid="footer-update-popover"
         onMouseEnter={() => setIsHoveringPopover(true)}
         onMouseLeave={() => setIsHoveringPopover(false)}
-        className="absolute bottom-full right-0 mb-2.5 z-50 w-80 rounded-xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-xl transition-all duration-200 animate-in fade-in slide-in-from-bottom-2"
+        className="absolute bottom-full right-0 mb-2.5 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-xl transition-all duration-200 animate-in fade-in slide-in-from-bottom-2"
       >
         <div className="flex items-start justify-between space-x-3">
           <div className="flex items-center space-x-2 text-primary font-semibold text-sm">
@@ -348,15 +365,22 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
         <div className="mt-2 text-xs text-muted-foreground leading-relaxed">
           {status === 'downloaded' ? (
             <p>
-              {t('萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。', {
-                version: latestVersion || ''
-              })}
+              {displayVersion
+                ? t(
+                    '萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。',
+                    {
+                      version: displayVersion
+                    }
+                  )
+                : t('新版本已下载完成，可立即重启更新或在下次启动时自动应用。')}
             </p>
           ) : (
             <p>
-              {t('正在为您拉取最新版本 v{version} 增量差分更新包...', {
-                version: latestVersion || ''
-              })}
+              {displayVersion
+                ? t('正在为您拉取最新版本 v{version} 增量差分更新包...', {
+                    version: displayVersion
+                  })
+                : t('正在为您拉取最新版本增量差分更新包...')}
             </p>
           )}
         </div>
@@ -365,13 +389,13 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
         {status === 'downloading' && progress && (
           <div className="mt-3 space-y-1">
             <div className="flex justify-between text-[11px] text-muted-foreground">
-              <span>{progress.percent}%</span>
+              <span>{clampedPercent}%</span>
               <span>{formatBytes(progress.bytesPerSecond)}/s</span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div
                 className="h-full bg-primary transition-all duration-200 ease-out"
-                style={{ width: `${progress.percent}%` }}
+                style={{ width: `${clampedPercent}%` }}
               />
             </div>
           </div>
@@ -458,7 +482,8 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
 
   const renderBadge = () => {
     if (vm.kind === 'v4' && vm.status === 'downloading') {
-      const percent = Math.round(appUpdateState?.progress?.percent ?? 0)
+      const percent = Math.min(100, Math.max(0, Math.round(appUpdateState?.progress?.percent ?? 0)))
+      const badgeVersion = (appUpdateState?.latestVersion ?? '').trim().replace(/^[vV]+/, '')
       return (
         <button
           type="button"
@@ -467,8 +492,8 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
           onClick={handleTogglePopover}
           className="flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded-full border border-blue-500/20 text-xs font-medium transition-colors cursor-pointer"
           title={
-            appUpdateState?.latestVersion
-              ? t('正在后台下载新版本 v{version}', { version: appUpdateState.latestVersion })
+            badgeVersion
+              ? t('正在后台下载新版本 v{version}', { version: badgeVersion })
               : t('正在后台下载新版本')
           }
         >
@@ -484,6 +509,11 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
 
     if (vm.kind === 'v4' && (vm.status === 'downloaded' || vm.status === 'installing')) {
       const isInstalling = vm.status === 'installing'
+      const readyLabel = isInstalling
+        ? t('正在准备安装...')
+        : isOverwriteGuidePlatform
+          ? t('新版本已就绪')
+          : t('立即重启更新')
       return (
         <button
           type="button"
@@ -498,10 +528,12 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
           className="flex items-center gap-1.5 px-2.5 py-0.5 bg-primary/15 hover:bg-primary/25 text-primary rounded-full transition-colors border border-primary/30 text-xs font-medium cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <MaterialIcon
-            icon={isInstalling ? 'sync' : 'restart_alt'}
+            icon={
+              isInstalling ? 'sync' : isOverwriteGuidePlatform ? 'system_update' : 'restart_alt'
+            }
             className={`text-sm ${isInstalling ? 'animate-spin' : ''}`}
           />
-          <span>{isInstalling ? t('正在准备安装...') : t('立即重启更新')}</span>
+          <span>{readyLabel}</span>
         </button>
       )
     }

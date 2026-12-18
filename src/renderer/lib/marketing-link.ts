@@ -226,6 +226,7 @@ export function buildOfficialUpdatesUrl(
   options?: {
     region?: AppRegion
     activeLanguage?: string | null
+    forceProductionDomain?: boolean
   }
 ): string {
   const region = options?.region ?? getAppRegion()
@@ -236,7 +237,11 @@ export function buildOfficialUpdatesUrl(
   )
   const normalizedVersion = (version ?? '').trim().replace(/^[vV]+/, '')
   const hash = normalizedVersion ? `#v${encodeURIComponent(normalizedVersion)}` : ''
-  return `${origin}/${lang}/updates${hash}`
+  const targetUrl = new URL(`${origin}/${lang}/updates${hash}`)
+  if (options?.forceProductionDomain) {
+    return targetUrl.toString()
+  }
+  return resolveDevMarketingUrl(targetUrl).toString()
 }
 
 const KNOWN_BLOCKED_PURCHASE_ACTIONS = new Set<string>([
