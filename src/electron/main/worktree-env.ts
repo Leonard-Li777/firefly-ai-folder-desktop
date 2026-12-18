@@ -351,6 +351,85 @@ function parseAppRegion(raw: unknown): AppRegion | null {
   return null
 }
 
+export interface DevRegionProbeSimStep {
+  cnReachable: boolean
+  intlReachable: boolean
+  cnTimedOut?: boolean
+  intlTimedOut?: boolean
+  delayMs?: number
+}
+
+export interface DevRegionSimulationConfig {
+  appEnvRegion?: AppRegion | null
+  timeZone?: string
+  locale?: string
+  peerDataStatus?: PeerDataStatus
+  peerProbeDelayMs?: number
+  probeSequence?: DevRegionProbeSimStep[]
+}
+
+/**
+ * 仅非打包开发环境生效的区域仿真配置（由一次性仿真启动脚本通过子进程环境变量 FF_DEV_REGION_SIM 注入）：
+ * - 生产打包态（app.isPackaged）或 NODE_ENV === 'production' 严格返回 null，绝不渗透生产环境；
+ * - 全程仅存活于当前子进程内存，不写 node_modules/app_env.json，退出即彻底清零。
+ */
+export function getDevRegionSimulationConfig(): DevRegionSimulationConfig | null {
+  if (typeof app !== 'undefined' && app?.isPackaged) {
+    return null
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return null
+  }
+  const raw = process.env.FF_DEV_REGION_SIM
+  if (!raw || !raw.trim()) {
+    return null
+  }
+  try {
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return null
+    const cfg: DevRegionSimulationConfig = {}
+    if (parsed.appEnvRegion === null) {
+      cfg.appEnvRegion = null
+    } else if (typeof parsed.appEnvRegion === 'string') {
+      const r = parseAppRegion(parsed.appEnvRegion)
+      if (r) cfg.appEnvRegion = r
+    }
+    if (typeof parsed.timeZone === 'string' && parsed.timeZone.trim()) {
+      cfg.timeZone = parsed.timeZone.trim()
+    }
+    if (typeof parsed.locale === 'string' && parsed.locale.trim()) {
+      cfg.locale = parsed.locale.trim()
+    }
+    if (
+      parsed.peerDataStatus === 'present' ||
+      parsed.peerDataStatus === 'absent' ||
+      parsed.peerDataStatus === 'unknown'
+    ) {
+      cfg.peerDataStatus = parsed.peerDataStatus
+    }
+    if (typeof parsed.peerProbeDelayMs === 'number' && parsed.peerProbeDelayMs >= 0) {
+      cfg.peerProbeDelayMs = Math.min(parsed.peerProbeDelayMs, 10000)
+    }
+    if (Array.isArray(parsed.probeSequence) && parsed.probeSequence.length > 0) {
+      cfg.probeSequence = parsed.probeSequence
+        .filter((s: unknown) => s && typeof s === 'object')
+        .map((s: Record<string, unknown>) => ({
+          cnReachable: Boolean(s.cnReachable),
+          intlReachable: Boolean(s.intlReachable),
+          ...(typeof s.cnTimedOut === 'boolean' ? { cnTimedOut: s.cnTimedOut } : {}),
+          ...(typeof s.intlTimedOut === 'boolean' ? { intlTimedOut: s.intlTimedOut } : {}),
+          ...(typeof s.delayMs === 'number' && s.delayMs >= 0
+            ? { delayMs: Math.min(s.delayMs, 10000) }
+            : {})
+        }))
+    }
+    return cfg
+  } catch (err) {
+    console.warn('[WorktreeEnv] 解析 FF_DEV_REGION_SIM 失败，已忽略:', err)
+    return null
+  }
+}
+
 /**
  * 按系统时区与系统语言仲裁默认建议区域（Spec §3.2）：
  * - 仅中国大陆时区白名单归为 'cn'；
@@ -359,14 +438,19 @@ function parseAppRegion(raw: unknown): AppRegion | null {
  */
 export function detectTimezoneRegion(): AppRegion {
   try {
+    const sim = getDevRegionSimulationConfig()
     const timeZone =
-      testHooks.getTimeZone?.() ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+      testHooks.getTimeZone?.() ??
+      sim?.timeZone ??
+      Intl.DateTimeFormat().resolvedOptions().timeZone ??
+      ''
     if (!MAINLAND_CHINA_TIMEZONES.has(timeZone)) {
       return 'intl'
     }
     if (timeZone === 'Asia/Shanghai') {
       const locale = (
         testHooks.getLocale?.() ??
+        sim?.locale ??
         (typeof app !== 'undefined' && typeof app?.getLocale === 'function' ? app.getLocale() : '')
       )
         .trim()
@@ -398,6 +482,10 @@ export function getRegionPreferenceFilePath(userDataDir?: string): string {
 
 function readAppEnvRegion(): AppRegion | null {
   try {
+    const sim = !testHooks.getResourcesDir ? getDevRegionSimulationConfig() : null
+    if (sim && 'appEnvRegion' in sim) {
+      return sim.appEnvRegion ?? null
+    }
     const resourcesDir =
       testHooks.getResourcesDir?.() ??
       process.resourcesPath ??
