@@ -1,5 +1,25 @@
 import { create } from 'zustand'
 import { FileItem, DirectoryItem } from '@firefly/types/types'
+import type { StickyGroupMode } from '../components/file-explorer/FileList/types'
+
+const FILE_LIST_GROUP_BY_STORAGE_KEY = 'file_list_group_by_mode'
+const VALID_GROUP_MODES: ReadonlySet<StickyGroupMode> = new Set([
+  'none',
+  'date',
+  'file-type',
+  'analysis-status',
+  'ai-topic'
+])
+
+function readPersistedGroupBy(): StickyGroupMode {
+  try {
+    const raw = localStorage.getItem(FILE_LIST_GROUP_BY_STORAGE_KEY) as StickyGroupMode | null
+    if (raw && VALID_GROUP_MODES.has(raw)) return raw
+  } catch {
+    // ignore storage read errors in restricted environments
+  }
+  return 'none'
+}
 
 /**
  * 应用状态接口
@@ -53,6 +73,7 @@ interface FileExplorerState {
     | 'qualityScore'
     | 'language'
   sortOrder: 'asc' | 'desc'
+  groupBy: StickyGroupMode
 
   // 文件操作
   setFiles: (files: FileItem[]) => void
@@ -84,6 +105,7 @@ interface FileExplorerState {
       | 'language'
   ) => void
   toggleSortOrder: () => void
+  setGroupBy: (groupBy: StickyGroupMode) => void
 
   // 加载状态
   setLoading: (loading: boolean) => void
@@ -112,6 +134,7 @@ export const useFileExplorerStore = create<FileExplorerState>((set, get) => ({
   error: null,
   sortBy: 'name',
   sortOrder: 'asc',
+  groupBy: readPersistedGroupBy(),
 
   setFiles: files => set({ files }),
   setDirectories: directories => set({ directories }),
@@ -217,6 +240,16 @@ export const useFileExplorerStore = create<FileExplorerState>((set, get) => ({
     set(state => ({
       sortOrder: state.sortOrder === 'asc' ? 'desc' : 'asc'
     })),
+
+  setGroupBy: groupBy => {
+    const safeMode: StickyGroupMode = VALID_GROUP_MODES.has(groupBy) ? groupBy : 'none'
+    try {
+      localStorage.setItem(FILE_LIST_GROUP_BY_STORAGE_KEY, safeMode)
+    } catch {
+      // ignore storage write errors
+    }
+    set({ groupBy: safeMode })
+  },
 
   refreshDirectory: path => {
     const state = get()

@@ -1,0 +1,412 @@
+import React, { Profiler, useCallback, useMemo, useState } from 'react'
+import { render, fireEvent, act } from '@testing-library/react'
+import { describe, expect, it, vi, afterEach } from 'vitest'
+import { createGroupedRowLayout } from '@pro/perf/file-list-layout-math'
+import {
+  computeGroupVersion,
+  groupFileListItems,
+  STICKY_GROUP_HEADER_HEIGHT
+} from '../utils/file-grouping'
+import { StickyGroupHeaderRow } from '../components/StickyGroupHeaderRow'
+import { TanStackVirtualList } from '../components/TanStackVirtualList'
+import { TanStackVirtualGrid } from '../components/TanStackVirtualGrid'
+import type { FileType } from '../types'
+
+function makeFile(overrides: Partial<FileType> & { name: string; path: string }): FileType {
+  return {
+    id: overrides.path,
+    size: 1024,
+    modifiedAt: new Date().toISOString(),
+    ...overrides
+  } as FileType
+}
+
+describe('FileList Phase 3 Sticky Groups', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  describe('groupFileListItems pure grouping', () => {
+    it('returns original items and empty groups when mode is none', () => {
+      const files = [
+        makeFile({ name: 'a.png', path: '/a.png', extension: '.png' }),
+        makeFile({ name: 'b.pdf', path: '/b.pdf', extension: '.pdf' })
+      ]
+      const res = groupFileListItems(files, 'none')
+      expect(res.groupedItems).toBe(files)
+      expect(res.groups).toEqual([])
+    })
+
+    it('groups by date buckets in chronological order (today -> week -> month -> earlier)', () => {
+      const now = new Date('2026-06-18T12:00:00.000Z').getTime()
+      const files = [
+        makeFile({ name: 'old.txt', path: '/old.txt', modifiedAt: '2025-01-01T10:00:00.000Z' }),
+        makeFile({ name: 'today.txt', path: '/today.txt', modifiedAt: '2026-06-18T09:00:00.000Z' }),
+        makeFile({ name: 'month.txt', path: '/month.txt', modifiedAt: '2026-06-03T10:00:00.000Z' }),
+        makeFile({ name: 'week.txt', path: '/week.txt', modifiedAt: '2026-06-16T10:00:00.000Z' })
+      ]
+      const res = groupFileListItems(files, 'date', now)
+      expect(res.groups.map(g => g.id)).toEqual([
+        'date:today',
+        'date:week',
+        'date:month',
+        'date:earlier'
+      ])
+      expect(res.groupedItems.map(f => f.name)).toEqual([
+        'today.txt',
+        'week.txt',
+        'month.txt',
+        'old.txt'
+      ])
+    })
+
+    it('groups by file-type and preserves folders first', () => {
+      const items = [
+        makeFile({ name: 'doc.pdf', path: '/doc.pdf', extension: '.pdf' }),
+        { name: 'FolderA', path: '/FolderA', isDirectory: true } as any,
+        makeFile({ name: 'pic.jpg', path: '/pic.jpg', extension: '.jpg' }),
+        makeFile({ name: 'clip.mp4', path: '/clip.mp4', extension: '.mp4' })
+      ]
+      const res = groupFileListItems(items, 'file-type')
+      expect(res.groups.map(g => g.id)).toEqual([
+        'type:folder',
+        'type:image',
+        'type:video',
+        'type:document'
+      ])
+      expect(res.groups[0].itemStartIndex).toBe(0)
+      expect(res.groups[1].itemStartIndex).toBe(1)
+    })
+
+    it('groups by analysis-status and ai-topic', () => {
+      const files = [
+        makeFile({
+          name: 'u.pdf',
+          path: '/u.pdf',
+          isUnanalyzed: true,
+          tags: []
+        }),
+        makeFile({
+          name: 'a.pdf',
+          path: '/a.pdf',
+          analyzedAt: '2026-06-10T00:00:00.000Z',
+          tags: ['设计规范', 'UI']
+        }),
+        makeFile({
+          name: 'b.pdf',
+          path: '/b.pdf',
+          analyzedAt: '2026-06-11T00:00:00.000Z',
+          tags: ['设计规范']
+        })
+      ]
+      const byStatus = groupFileListItems(files, 'analysis-status')
+      expect(byStatus.groups.map(g => g.id)).toEqual(['status:analyzed', 'status:unanalyzed'])
+      expect(byStatus.groups[0].itemCount).toBe(2)
+
+      const byTopic = groupFileListItems(files, 'ai-topic')
+      expect(byTopic.groups.map(g => g.id)).toEqual(['topic:设计规范', 'topic:uncategorized'])
+      expect(byTopic.groups[0].itemCount).toBe(2)
+      expect(byTopic.groups[1].itemCount).toBe(1)
+    })
+
+    it('changes computeGroupVersion whenever collapsed state changes', () => {
+      const files = [makeFile({ name: 'a.jpg', path: '/a.jpg', extension: '.jpg' })]
+      const { groups } = groupFileListItems(files, 'file-type')
+      const v1 = computeGroupVersion('file-type', groups, new Set())
+      const v2 = computeGroupVersion('file-type', groups, new Set(['type:image']))
+      expect(v1).not.toBe(v2)
+    })
+  })
+
+  describe('TanStackVirtualList & TanStackVirtualGrid sticky group rendering', () => {
+    it('renders group headers, supports collapse/expand & group select, and guarantees 0 parent re-renders on scroll', () => {
+      const origGetRect = Element.prototype.getBoundingClientRect
+      const origOffsetHeight = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'offsetHeight'
+      )
+      const origOffsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+      const origClientHeight = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'clientHeight'
+      )
+      const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 320 : 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 800 : 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 320 : 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 800 : 0
+        }
+      })
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element
+      ) {
+        if (this.getAttribute?.('data-virtual-scroller') === 'true') {
+          return {
+            width: 800,
+            height: 320,
+            top: 0,
+            left: 0,
+            right: 800,
+            bottom: 320,
+            x: 0,
+            y: 0,
+            toJSON: () => {}
+          } as DOMRect
+        }
+        return origGetRect.call(this)
+      })
+
+      try {
+        const rawItems: FileType[] = [
+          ...Array.from({ length: 12 }, (_, i) =>
+            makeFile({ name: `img-${i}.jpg`, path: `/img-${i}.jpg`, extension: '.jpg' })
+          ),
+          ...Array.from({ length: 12 }, (_, i) =>
+            makeFile({ name: `doc-${i}.pdf`, path: `/doc-${i}.pdf`, extension: '.pdf' })
+          )
+        ]
+        const { groupedItems, groups } = groupFileListItems(rawItems, 'file-type')
+        const onSelectGroup = vi.fn()
+        let parentCommits = 0
+
+        const SimpleRow: React.FC<{
+          index: number
+          style: React.CSSProperties
+          data: FileType[]
+        }> = React.memo(({ index, style, data }) => (
+          <div style={style} data-testid={`item-row-${index}`}>
+            {data[index]?.name}
+          </div>
+        ))
+
+        const Harness: React.FC = () => {
+          const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
+          const toggleCollapse = useCallback((id: string) => {
+            setCollapsed(prev => {
+              const next = new Set(prev)
+              if (next.has(id)) next.delete(id)
+              else next.add(id)
+              return next
+            })
+          }, [])
+
+          const groupVersion = useMemo(
+            () => computeGroupVersion('file-type', groups, collapsed),
+            [collapsed]
+          )
+          const rowLayout = useMemo(
+            () =>
+              createGroupedRowLayout({
+                viewMode: 'list',
+                groups: groups.map(g => ({
+                  id: g.id,
+                  itemCount: g.itemCount,
+                  collapsed: collapsed.has(g.id)
+                })),
+                containerWidth: 800,
+                columnCount: 1,
+                columnWidth: 800,
+                rowHeight: 40,
+                groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+                density: 200,
+                groupVersion
+              }),
+            [collapsed, groupVersion]
+          )
+
+          const renderGroupHeader = useCallback(
+            (rowIndex: number, style: React.CSSProperties, isStickyPinned?: boolean) => {
+              const gIdx = rowLayout.rowToGroupIndex(rowIndex)
+              const grp = groups[gIdx]
+              if (!grp) return null
+              return (
+                <StickyGroupHeaderRow
+                  groupId={grp.id}
+                  label={grp.label}
+                  itemCount={grp.itemCount}
+                  isCollapsed={collapsed.has(grp.id)}
+                  isStickyPinned={isStickyPinned}
+                  style={style}
+                  onToggleCollapse={toggleCollapse}
+                  onToggleSelectGroup={onSelectGroup}
+                />
+              )
+            },
+            [rowLayout, collapsed, toggleCollapse]
+          )
+
+          const getItemKey = useCallback(
+            (rowIndex: number) => {
+              if (rowLayout.rowKind(rowIndex) === 'group-header') {
+                return `grp:${groups[rowLayout.rowToGroupIndex(rowIndex)]?.id ?? rowIndex}`
+              }
+              const itemIdx = rowLayout.rowToItem(rowIndex, 0)
+              return groupedItems[itemIdx]?.path ?? `row:${rowIndex}`
+            },
+            [rowLayout]
+          )
+
+          return (
+            <Profiler
+              id="parent"
+              onRender={() => {
+                parentCommits += 1
+              }}
+            >
+              <TanStackVirtualList
+                rowLayout={rowLayout}
+                rowCount={groupedItems.length}
+                measureKey={rowLayout.layoutVersion}
+                rowData={groupedItems}
+                rowComponent={SimpleRow}
+                stickyGroupHeaderRows={rowLayout.groupHeaderRows}
+                stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+                renderGroupHeader={renderGroupHeader}
+                getItemKey={getItemKey}
+                containerWidth={800}
+                initialRect={{ width: 800, height: 320 }}
+              />
+            </Profiler>
+          )
+        }
+
+        const { container } = render(<Harness />)
+        expect(container.querySelector('[data-group-id="type:image"]')).not.toBeNull()
+        expect(container.querySelector('[data-testid="item-row-0"]')).not.toBeNull()
+
+        // 1. Scroll down past first group header: sticky overlay must appear with 0 parent re-renders
+        const commitsBeforeScroll = parentCommits
+        const scroller = container.querySelector('[data-virtual-scroller="true"]') as HTMLElement
+        expect(scroller).not.toBeNull()
+
+        act(() => {
+          scroller.scrollTop = 200
+          fireEvent.scroll(scroller)
+        })
+        expect(parentCommits).toBe(commitsBeforeScroll)
+        const stickyOverlay = container.querySelector('[data-testid="sticky-group-overlay"]')
+        expect(stickyOverlay).not.toBeNull()
+        expect(stickyOverlay?.querySelector('[data-sticky-pinned="true"]')).not.toBeNull()
+
+        // 2. Click group select button on sticky overlay
+        const selectBtn = stickyOverlay?.querySelector(
+          '[data-testid="group-select-all-type:image"]'
+        ) as HTMLButtonElement
+        expect(selectBtn).not.toBeNull()
+        fireEvent.click(selectBtn)
+        expect(onSelectGroup).toHaveBeenCalledWith('type:image')
+
+        // 3. Scroll back to top and collapse first group -> item-row-0 disappears, second group header moves up
+        act(() => {
+          scroller.scrollTop = 0
+          fireEvent.scroll(scroller)
+        })
+        const firstHeaderToggle = container.querySelector(
+          '[data-group-id="type:image"] button[aria-expanded]'
+        ) as HTMLButtonElement
+        fireEvent.click(firstHeaderToggle)
+        expect(container.querySelector('[data-testid="item-row-0"]')).toBeNull()
+        expect(container.querySelector('[data-group-id="type:document"]')).not.toBeNull()
+      } finally {
+        if (origOffsetHeight)
+          Object.defineProperty(HTMLElement.prototype, 'offsetHeight', origOffsetHeight)
+        if (origOffsetWidth)
+          Object.defineProperty(HTMLElement.prototype, 'offsetWidth', origOffsetWidth)
+        if (origClientHeight)
+          Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+        if (origClientWidth)
+          Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+    })
+
+    it('renders grouped grid cells with exact global itemIndex across partial rows', () => {
+      const files: FileType[] = [
+        makeFile({ name: 'a.jpg', path: '/a.jpg', extension: '.jpg' }),
+        makeFile({ name: 'b.jpg', path: '/b.jpg', extension: '.jpg' }),
+        makeFile({ name: 'c.pdf', path: '/c.pdf', extension: '.pdf' })
+      ]
+      const { groupedItems, groups } = groupFileListItems(files, 'file-type')
+      const rowLayout = createGroupedRowLayout({
+        viewMode: 'grid',
+        groups: groups.map(g => ({ id: g.id, itemCount: g.itemCount })),
+        containerWidth: 900,
+        columnCount: 3,
+        columnWidth: 280,
+        rowHeight: 200,
+        groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+        density: 200,
+        groupVersion: 'type:grid-test'
+      })
+
+      const Cell: React.FC<{
+        rowIndex: number
+        columnIndex: number
+        itemIndex?: number
+        style: React.CSSProperties
+        data: { items: FileType[] }
+      }> = ({ itemIndex, style, data }) => (
+        <div style={style} data-testid={`grid-item-${itemIndex}`}>
+          {itemIndex !== undefined ? data.items[itemIndex]?.name : ''}
+        </div>
+      )
+
+      const { container } = render(
+        <TanStackVirtualGrid
+          rowLayout={rowLayout}
+          itemCount={groupedItems.length}
+          columnCount={3}
+          columnWidth={280}
+          rowHeight={200}
+          measureKey={rowLayout.layoutVersion}
+          gridData={{ items: groupedItems }}
+          cellComponent={Cell}
+          stickyGroupHeaderRows={rowLayout.groupHeaderRows}
+          stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+          renderGroupHeader={(rowIndex, style, isStickyPinned) => {
+            const grp = groups[rowLayout.rowToGroupIndex(rowIndex)]
+            if (!grp) return null
+            return (
+              <StickyGroupHeaderRow
+                groupId={grp.id}
+                label={grp.label}
+                itemCount={grp.itemCount}
+                isCollapsed={false}
+                isStickyPinned={isStickyPinned}
+                style={style}
+                onToggleCollapse={() => {}}
+              />
+            )
+          }}
+          getRowKey={rowIndex => `row:${rowIndex}`}
+          containerWidth={900}
+          initialRect={{ width: 900, height: 600 }}
+        />
+      )
+
+      expect(container.querySelector('[data-group-id="type:image"]')).not.toBeNull()
+      expect(container.querySelector('[data-group-id="type:document"]')).not.toBeNull()
+      expect(container.querySelector('[data-testid="grid-item-0"]')?.textContent).toBe('a.jpg')
+      expect(container.querySelector('[data-testid="grid-item-1"]')?.textContent).toBe('b.jpg')
+      expect(container.querySelector('[data-testid="grid-item-2"]')?.textContent).toBe('c.pdf')
+    })
+  })
+})

@@ -15,6 +15,7 @@ interface UseScrollRestorationParams {
   viewMode: FileListViewMode
   sortBy?: string
   sortOrder?: string
+  groupBy?: string
   navigationTrigger?: 'push' | 'pop'
   activeItemPath?: string | null
   pathToIndexMap: Map<string, number>
@@ -37,6 +38,7 @@ export function useScrollRestoration({
   viewMode,
   sortBy,
   sortOrder,
+  groupBy,
   navigationTrigger,
   activeItemPath,
   pathToIndexMap,
@@ -50,7 +52,7 @@ export function useScrollRestoration({
   const lruRef = useRef<Map<string, ScrollSnapshot>>(new Map())
   const pendingTriggerRef = useRef<'push' | 'pop' | null>(null)
   const prevPathRef = useRef<string>(currentPath)
-  const prevViewSortRef = useRef({ viewMode, sortBy, sortOrder })
+  const prevViewSortRef = useRef({ viewMode, sortBy, sortOrder, groupBy })
 
   const latestRef = useRef({
     activeItemPath,
@@ -194,18 +196,23 @@ export function useScrollRestoration({
     }
   }, [currentPath, viewMode, applyScrollTop])
 
-  // 2. 视图或排序切换：有焦点项优先定位焦点，否则归零（严禁依赖 effectiveItems）
+  // 2. 视图、排序或分组切换：有焦点项优先定位焦点，否则归零（严禁依赖 effectiveItems）
   useEffect(() => {
     const prev = prevViewSortRef.current
-    if (prev.viewMode === viewMode && prev.sortBy === sortBy && prev.sortOrder === sortOrder) {
+    if (
+      prev.viewMode === viewMode &&
+      prev.sortBy === sortBy &&
+      prev.sortOrder === sortOrder &&
+      prev.groupBy === groupBy
+    ) {
       return
     }
-    prevViewSortRef.current = { viewMode, sortBy, sortOrder }
+    prevViewSortRef.current = { viewMode, sortBy, sortOrder, groupBy }
 
     if (!scrollToActiveItem(viewMode)) {
       applyScrollTop(0, viewMode)
     }
-  }, [viewMode, sortBy, sortOrder, scrollToActiveItem, applyScrollTop])
+  }, [viewMode, sortBy, sortOrder, groupBy, scrollToActiveItem, applyScrollTop])
 
   return {
     markNextNavigationAsPop,

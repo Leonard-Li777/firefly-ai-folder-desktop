@@ -475,6 +475,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
 interface GridCellProps {
   columnIndex: number
   rowIndex: number
+  itemIndex?: number
   style: React.CSSProperties
   data: any
 }
@@ -484,6 +485,7 @@ interface GridCellProps {
 const gridCellAreEqual = (prevProps: GridCellProps, nextProps: GridCellProps): boolean => {
   if (prevProps.columnIndex !== nextProps.columnIndex) return false
   if (prevProps.rowIndex !== nextProps.rowIndex) return false
+  if (prevProps.itemIndex !== nextProps.itemIndex) return false
   if (prevProps.style !== nextProps.style) {
     const prevStyle = prevProps.style || {}
     const nextStyle = nextProps.style || {}
@@ -503,8 +505,11 @@ const gridCellAreEqual = (prevProps: GridCellProps, nextProps: GridCellProps): b
   const nextData = nextProps.data
   if (prevData === nextData) return true
 
-  const index = nextProps.rowIndex * (nextData?.columnCount ?? 1) + nextProps.columnIndex
-  const prevItem = prevData?.items?.[index]
+  const prevIndex =
+    prevProps.itemIndex ?? prevProps.rowIndex * (prevData?.columnCount ?? 1) + prevProps.columnIndex
+  const index =
+    nextProps.itemIndex ?? nextProps.rowIndex * (nextData?.columnCount ?? 1) + nextProps.columnIndex
+  const prevItem = prevData?.items?.[prevIndex]
   const nextItem = nextData?.items?.[index]
   if (!prevItem || !nextItem) return prevItem === nextItem
 
@@ -555,7 +560,7 @@ const gridCellAreEqual = (prevProps: GridCellProps, nextProps: GridCellProps): b
 }
 
 export const GridCell = React.memo((props: GridCellProps) => {
-  const { columnIndex, rowIndex, style, data } = props
+  const { columnIndex, rowIndex, itemIndex, style, data } = props
   if (!style || !data) return null
 
   const {
@@ -586,8 +591,8 @@ export const GridCell = React.memo((props: GridCellProps) => {
 
   if (!items || !Array.isArray(items)) return <div style={style} />
 
-  const index = rowIndex * columnCount + columnIndex
-  if (index >= items.length) return <div style={style} />
+  const index = itemIndex ?? rowIndex * columnCount + columnIndex
+  if (index < 0 || index >= items.length) return <div style={style} />
 
   const item = items[index]
   if (!item) return <div style={style} />

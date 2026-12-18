@@ -51,6 +51,12 @@ export interface TanStackVirtualScrollShellProps {
   reanchorConfig?: GridReanchorConfig
   /** Phase 3 预留：吸顶分组头索引（在 200 行熔断裁剪后豁免注入，仍受总量约束） */
   stickyIndexes?: number[]
+  /** Phase 3 吸顶分组头虚拟行索引列表（严格升序，由 GroupedRowLayout.groupHeaderRows 提供） */
+  stickyGroupHeaderRows?: readonly number[]
+  /** Phase 3 吸顶分组头固定高度（px，默认 36） */
+  stickyGroupHeaderHeight?: number
+  /** Phase 3 吸顶浮层渲染器（当滚动越过分组头时在 Shell 顶部渲染，0 FileList 顶层重渲染） */
+  renderStickyOverlay?: (activeGroupRowIndex: number) => React.ReactNode
   /** 是否启用按行 DOM 实测动态行高（如 search-list 卡片折行与展开） */
   dynamicRowHeight?: boolean
   renderItems: (
@@ -146,6 +152,8 @@ export function useFileListVirtualizer(
     onBeforeLayoutReanchor,
     reanchorConfig,
     stickyIndexes,
+    stickyGroupHeaderRows,
+    stickyGroupHeaderHeight = 36,
     dynamicRowHeight = false
   } = props
 
@@ -248,9 +256,13 @@ export function useFileListVirtualizer(
   const measureElementSafe = useCallback((element: Element) => {
     const measured = Math.round(element.getBoundingClientRect().height)
     if (measured > 0) return measured
-    const idx = Number(element.getAttribute('data-index'))
+    const rawIdx = element.getAttribute('data-index')
+    const idx = rawIdx !== null ? Number(rawIdx) : NaN
     return Number.isFinite(idx) ? latestRef.current.rowLayout.heightAt(idx) : 0
   }, [])
+
+  const scrollPaddingStart =
+    stickyGroupHeaderRows && stickyGroupHeaderRows.length > 0 ? stickyGroupHeaderHeight : 0
 
   const virtualizer = useVirtualizer<HTMLDivElement, Element>({
     count: rowLayout.rowCount,
@@ -259,6 +271,7 @@ export function useFileListVirtualizer(
     overscan,
     getItemKey,
     useFlushSync: false,
+    scrollPaddingStart,
     scrollPaddingEnd,
     initialRect: hasMeasuredRef.current ? undefined : initialRect,
     observeElementRect: observeRect,
@@ -351,10 +364,21 @@ export function useFileListVirtualizer(
       const reanchor = latestRef.current.reanchorConfig
       if (reanchor?.enabled && latestRef.current.itemCount > 0) {
         const curLayout = latestRef.current.rowLayout
-        const topRow = curLayout.rowAt(top)
-        const firstItemIndex = curLayout.rowToItem(topRow, 0)
+        let anchorRow = curLayout.rowAt(top)
+        // 若视口顶行落于分组头，向下探测首个数据行以捕获有效锚点
+        let probedFromHeader = false
+        while (
+          anchorRow >= 0 &&
+          anchorRow < curLayout.rowCount &&
+          curLayout.rowKind(anchorRow) === 'group-header'
+        ) {
+          anchorRow += 1
+          probedFromHeader = true
+        }
+        const firstItemIndex =
+          anchorRow >= 0 && anchorRow < curLayout.rowCount ? curLayout.rowToItem(anchorRow, 0) : -1
         if (firstItemIndex >= 0) {
-          const offsetDelta = Math.max(0, top - curLayout.offsetAt(topRow))
+          const offsetDelta = probedFromHeader ? 0 : Math.max(0, top - curLayout.offsetAt(anchorRow))
           anchorRef.current = {
             itemKey: reanchor.getItemKeyByIndex(firstItemIndex),
             fallbackItemIndex: firstItemIndex,
@@ -459,16 +483,66 @@ export function useFileListVirtualizer(
 export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProps> = props => {
   'use no memo'
 
-  const { listClassName, contentWidth, renderItems, ...hookProps } = props
+  const {
+    listClassName,
+    contentWidth,
+    renderItems,
+    renderStickyOverlay,
+    stickyGroupHeaderRows,
+    stickyGroupHeaderHeight = 36,
+    ...hookProps
+  } = props
   const { virtualizer, setScrollerNode, canvasRef, trackedMeasureElement } = useFileListVirtualizer(
     {
       ...hookProps,
-      contentWidth
+      contentWidth,
+      stickyGroupHeaderRows,
+      stickyGroupHeaderHeight
     }
   )
   const virtualItems = virtualizer.getVirtualItems()
   const totalSize = virtualizer.getTotalSize()
   const measureElement = hookProps.dynamicRowHeight ? trackedMeasureElement : undefined
+
+  // Phase 3 吸顶分组浮层计算（完全收敛在 Shell 内部，滚动期间 FileList 顶层 0 重渲染）
+  let activeStickyGroupRow = -1
+  let stickyPushOffset = 0
+  if (
+    renderStickyOverlay &&
+    stickyGroupHeaderRows &&
+    stickyGroupHeaderRows.length > 0 &&
+    hookProps.rowLayout.rowCount > 0
+  ) {
+    const scrollOffset = virtualizer.scrollOffset ?? 0
+    if (scrollOffset > 0) {
+      const cache = virtualizer.measurementsCache
+      const getRowStart = (rIdx: number) =>
+        cache[rIdx]?.start ?? hookProps.rowLayout.offsetAt(rIdx)
+      let lo = 0
+      let hi = stickyGroupHeaderRows.length - 1
+      let activePos = -1
+      while (lo <= hi) {
+        const mid = (lo + hi) >>> 1
+        const start = getRowStart(stickyGroupHeaderRows[mid])
+        if (start <= scrollOffset) {
+          activePos = mid
+          lo = mid + 1
+        } else {
+          hi = mid - 1
+        }
+      }
+      if (activePos >= 0) {
+        activeStickyGroupRow = stickyGroupHeaderRows[activePos]
+        if (activePos + 1 < stickyGroupHeaderRows.length) {
+          const nextStart = getRowStart(stickyGroupHeaderRows[activePos + 1])
+          const distToNext = nextStart - scrollOffset
+          if (distToNext < stickyGroupHeaderHeight) {
+            stickyPushOffset = Math.max(-stickyGroupHeaderHeight, distToNext - stickyGroupHeaderHeight)
+          }
+        }
+      }
+    }
+  }
 
   return (
     <div
@@ -482,6 +556,30 @@ export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProp
         overflowAnchor: 'none'
       }}
     >
+      {activeStickyGroupRow >= 0 && renderStickyOverlay && (
+        <div
+          data-testid="sticky-group-overlay"
+          style={{
+            position: 'sticky',
+            top: 0,
+            left: 0,
+            zIndex: 20,
+            height: 0,
+            overflow: 'visible',
+            pointerEvents: 'none'
+          }}
+        >
+          <div
+            style={{
+              height: stickyGroupHeaderHeight,
+              transform: stickyPushOffset !== 0 ? `translateY(${stickyPushOffset}px)` : undefined,
+              pointerEvents: 'auto'
+            }}
+          >
+            {renderStickyOverlay(activeStickyGroupRow)}
+          </div>
+        </div>
+      )}
       <div
         ref={canvasRef}
         style={{

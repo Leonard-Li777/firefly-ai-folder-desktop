@@ -6,7 +6,8 @@ import {
   computeGridLayout,
   computeListRowHeight,
   computeSearchListRowHeight,
-  computeWaterfallLayout
+  computeWaterfallLayout,
+  type RowLayout
 } from '@pro/perf/file-list-layout-math'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { GRID_MIN_COLUMN_WIDTH } from '../constants'
@@ -49,6 +50,7 @@ export interface FileListKeyboardNavPropsRef {
   onFileDoubleClick?: (file: FileType) => void
   gridCardWidth: number
   gridShowFullFileName: boolean
+  rowLayout?: RowLayout
 }
 
 export interface UseFileListKeyboardNavParams {
@@ -301,41 +303,93 @@ export function useFileListKeyboardNav({
           Math.floor((containerSize.height || rowHeight * 5) / rowHeight)
         )
         const pageStep = visibleRows * columnCount
+        const currentRowLayout =
+          currentViewMode !== 'waterfall' ? propsRef.current.rowLayout : undefined
+        const isVisibleItem = (idx: number): boolean =>
+          idx >= 0 &&
+          idx < currentItems.length &&
+          (!currentRowLayout || currentRowLayout.itemToRow(idx) >= 0)
+        const findNearestVisible = (from: number, step: 1 | -1): number => {
+          const clamped = Math.max(0, Math.min(currentItems.length - 1, from))
+          for (let i = clamped; i >= 0 && i < currentItems.length; i += step) {
+            if (isVisibleItem(i)) return i
+          }
+          for (let i = clamped; i >= 0 && i < currentItems.length; i -= step) {
+            if (isVisibleItem(i)) return i
+          }
+          return -1
+        }
 
         let nextIndex = activeIndex
 
         if (activeIndex === -1) {
-          nextIndex = e.key === 'End' ? currentItems.length - 1 : 0
+          nextIndex =
+            e.key === 'End'
+              ? findNearestVisible(currentItems.length - 1, -1)
+              : findNearestVisible(0, 1)
         } else if (e.key === 'Home') {
-          nextIndex = 0
+          nextIndex = findNearestVisible(0, 1)
         } else if (e.key === 'End') {
-          nextIndex = currentItems.length - 1
+          nextIndex = findNearestVisible(currentItems.length - 1, -1)
         } else if (e.key === 'PageUp') {
-          nextIndex = Math.max(0, activeIndex - pageStep)
+          nextIndex = findNearestVisible(Math.max(0, activeIndex - pageStep), -1)
         } else if (e.key === 'PageDown') {
-          nextIndex = Math.min(currentItems.length - 1, activeIndex + pageStep)
+          nextIndex = findNearestVisible(
+            Math.min(currentItems.length - 1, activeIndex + pageStep),
+            1
+          )
         } else if (isGridOrWaterfall) {
-          const r = Math.floor(activeIndex / columnCount)
-          const c = activeIndex % columnCount
-          if (e.key === 'ArrowLeft') {
-            nextIndex = Math.max(0, activeIndex - 1)
-          } else if (e.key === 'ArrowRight') {
-            nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
-          } else if (e.key === 'ArrowUp') {
-            nextIndex = r > 0 ? (r - 1) * columnCount + c : activeIndex
-          } else if (e.key === 'ArrowDown') {
-            const candidate = (r + 1) * columnCount + c
-            nextIndex = candidate < currentItems.length ? candidate : activeIndex
+          if (currentRowLayout && currentViewMode === 'grid') {
+            const curRow = currentRowLayout.itemToRow(activeIndex)
+            const curCol = currentRowLayout.itemToColumn(activeIndex)
+            if (e.key === 'ArrowLeft') {
+              nextIndex = findNearestVisible(Math.max(0, activeIndex - 1), -1)
+            } else if (e.key === 'ArrowRight') {
+              nextIndex = findNearestVisible(Math.min(currentItems.length - 1, activeIndex + 1), 1)
+            } else if (curRow >= 0 && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+              const dir = e.key === 'ArrowUp' ? -1 : 1
+              let targetRow = curRow + dir
+              while (
+                targetRow >= 0 &&
+                targetRow < currentRowLayout.rowCount &&
+                currentRowLayout.rowKind(targetRow) !== 'items'
+              ) {
+                targetRow += dir
+              }
+              if (targetRow >= 0 && targetRow < currentRowLayout.rowCount) {
+                let candidate = currentRowLayout.rowToItem(targetRow, Math.max(0, curCol))
+                if (candidate < 0) {
+                  for (let c = columnCount - 1; c >= 0; c--) {
+                    candidate = currentRowLayout.rowToItem(targetRow, c)
+                    if (candidate >= 0) break
+                  }
+                }
+                nextIndex = candidate >= 0 ? candidate : activeIndex
+              }
+            }
+          } else {
+            const r = Math.floor(activeIndex / columnCount)
+            const c = activeIndex % columnCount
+            if (e.key === 'ArrowLeft') {
+              nextIndex = Math.max(0, activeIndex - 1)
+            } else if (e.key === 'ArrowRight') {
+              nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
+            } else if (e.key === 'ArrowUp') {
+              nextIndex = r > 0 ? (r - 1) * columnCount + c : activeIndex
+            } else if (e.key === 'ArrowDown') {
+              const candidate = (r + 1) * columnCount + c
+              nextIndex = candidate < currentItems.length ? candidate : activeIndex
+            }
           }
         } else {
           if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-            nextIndex = Math.max(0, activeIndex - 1)
+            nextIndex = findNearestVisible(Math.max(0, activeIndex - 1), -1)
           } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-            nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
+            nextIndex = findNearestVisible(Math.min(currentItems.length - 1, activeIndex + 1), 1)
           }
         }
 
-        const nextItem = currentItems[nextIndex]
+        const nextItem = nextIndex >= 0 ? currentItems[nextIndex] : undefined
         if (!nextItem) return
 
         if (e.shiftKey) {
@@ -345,7 +399,12 @@ export function useFileListKeyboardNav({
           }
           const start = Math.min(anchor, nextIndex)
           const end = Math.max(anchor, nextIndex)
-          const rangeItems = currentItems.slice(start, end + 1)
+          const rangeItems: (FileType | DirectoryItem)[] = []
+          for (let idx = start; idx <= end; idx++) {
+            if (!isVisibleItem(idx)) continue
+            const candidate = currentItems[idx]
+            if (candidate) rangeItems.push(candidate)
+          }
           emitSelection(rangeItems, true)
           scrollToIndex(nextIndex)
         } else {
