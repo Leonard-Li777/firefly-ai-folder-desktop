@@ -96,12 +96,20 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
     const docExtDim = concept('文档扩展名')
     const docPath = `/${concept('文件类型')}/${concept('文档')}/${docExtDim}/${docCode}`
     const contentDocPath = `/${DIMENSION_CODES.CONTENT_TAGS}/${docCode}`
-    const novelPath = `/${DIMENSION_CODES.CONTENT_TAGS}/${concept('小说')}`
+    const semanticPath = `/${DIMENSION_CODES.CONTENT_TAGS}/_ext.project_notes`
 
     // 1. AI 来源物理扩展名 -> Phase 0 删除
     insertRelation(db, 'fp-lnk', docCode, docExtDim, docPath, 'ai', 'ai')
     // 2. 非 fact 的 /builtin.content_tags/builtin.doc 回弹（fused / ''）-> Phase 0 删除
-    insertRelation(db, 'fp-lnk', docCode, DIMENSION_CODES.CONTENT_TAGS, contentDocPath, 'fused', 'ai')
+    insertRelation(
+      db,
+      'fp-lnk',
+      docCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      contentDocPath,
+      'fused',
+      'ai'
+    )
     insertRelation(db, 'fp-doc', docCode, DIMENSION_CODES.CONTENT_TAGS, contentDocPath, '', 'ai')
     // 3. 合法 .doc 的 fact 物理扩展名（含正路与 /builtin.content_tags/ 唯一兜底行）-> Phase 0 永不触碰，Phase 2 校验合法保留
     insertRelation(db, 'fp-doc', docCode, docExtDim, docPath, 'fact', 'rule')
@@ -126,8 +134,16 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
       'fact',
       'rule'
     )
-    // 5. 合法纯语义标签（小说）-> 保留
-    insertRelation(db, 'fp-lnk', concept('小说'), DIMENSION_CODES.CONTENT_TAGS, novelPath, 'ai', 'ai')
+    // 5. 合法纯语义开放标签 -> 保留
+    insertRelation(
+      db,
+      'fp-lnk',
+      '_ext.project_notes',
+      DIMENSION_CODES.CONTENT_TAGS,
+      semanticPath,
+      'ai',
+      'ai'
+    )
 
     const res = runV5FileTypeExtensionCleanupMigration(db)
     expect(res.migrated).toBe(true)
@@ -154,7 +170,7 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
       },
       {
         file_fingerprint: 'fp-lnk',
-        tag_code: concept('小说'),
+        tag_code: '_ext.project_notes',
         via_parent_code: DIMENSION_CODES.CONTENT_TAGS,
         tag_group: 'ai'
       }
@@ -188,7 +204,9 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
     expect(res.deletedPhase2).toBe(4)
 
     const remaining = db
-      .prepare(`SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`)
+      .prepare(
+        `SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`
+      )
       .all()
     expect(remaining).toEqual([
       { file_fingerprint: 'fp-02', tag_code: pdfCode },
@@ -210,7 +228,10 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
     insertRelation(db, 'fp-multi-bad', docCode, docExtDim, docPath, 'fact', 'rule')
 
     // Case C: 33 条路径（均是 .pdf）-> 超过 32 条上限触发截断保护，保守保留
-    const paths33 = Array.from({ length: 33 }, (_, i) => `D:/ws/dup_${String(i).padStart(2, '0')}.pdf`)
+    const paths33 = Array.from(
+      { length: 33 },
+      (_, i) => `D:/ws/dup_${String(i).padStart(2, '0')}.pdf`
+    )
     insertFile(db, 'fp-trunc-33', '.pdf', 'document', paths33)
     insertRelation(db, 'fp-trunc-33', docCode, docExtDim, docPath, 'fact', 'rule')
 
@@ -238,7 +259,15 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
 
     // user 双列保护：.lnk 上强挂 doc，分别仅 source='user' 与仅 tag_group='user'
     insertFile(db, 'fp-user-src', '.lnk', 'application', ['D:/ws/u1.lnk'])
-    insertRelation(db, 'fp-user-src', docCode, DIMENSION_CODES.CONTENT_TAGS, contentDocPath, 'ai', 'user')
+    insertRelation(
+      db,
+      'fp-user-src',
+      docCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      contentDocPath,
+      'ai',
+      'user'
+    )
 
     insertFile(db, 'fp-user-grp', '.lnk', 'application', ['D:/ws/u2.lnk'])
     insertRelation(db, 'fp-user-grp', docCode, docExtDim, docPath, 'user', 'ai')
@@ -288,7 +317,9 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
     v5Migration!.run!(db)
 
     // 1. 波及的孤立 tag_paths 及级联 tag_path_ancestors 均已删除
-    const dirtyPathRow = db.prepare(`SELECT path_id FROM tag_paths WHERE path_id = ?`).get(dirtyPathId)
+    const dirtyPathRow = db
+      .prepare(`SELECT path_id FROM tag_paths WHERE path_id = ?`)
+      .get(dirtyPathId)
     expect(dirtyPathRow).toBeUndefined()
     const dirtyAncestors = db
       .prepare(`SELECT path_id FROM tag_path_ancestors WHERE path_id = ?`)
@@ -309,9 +340,7 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
 
     // 4. 临时表已全部清理
     const tempTables = db
-      .prepare(
-        `SELECT name FROM sqlite_temp_master WHERE type = 'table' AND name LIKE '_v5_%'`
-      )
+      .prepare(`SELECT name FROM sqlite_temp_master WHERE type = 'table' AND name LIKE '_v5_%'`)
       .all()
     expect(tempTables).toHaveLength(0)
 

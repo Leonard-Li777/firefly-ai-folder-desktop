@@ -816,13 +816,14 @@ export async function batchApplyTags(
           }
           const fileDomain = resolveMediaDomain(fileCtx)
           const hasCtx = hasDomainContext(fileCtx) ? '1' : '0'
-          const hasPath = Boolean(typeof filePath === 'string' && filePath.trim().length > 0)
+          const trimmedFilePath = typeof filePath === 'string' ? filePath.trim() : ''
+          const hasPath = trimmedFilePath.length > 0
           const effectiveCategory = resolveEffectiveFileCategory(fileCtx) || 'unknown'
           const normalizedExt = normalizePhysicalExtension(fileCtx) || ''
           const extCacheToken =
             normalizedExt ||
             (hasPath
-              ? `file:${(filePath.trim().replace(/\\/g, '/').split('/').pop() || '').toLowerCase()}`
+              ? `file:${(trimmedFilePath.replace(/\\/g, '/').split('/').pop() || '').toLowerCase()}`
               : '')
 
           const materializeOf = (tagCode: string, viaParentCode: string, tagName: string) => {
