@@ -692,4 +692,163 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       db.close()
     }
   })
+
+  it('回归：Omni 自愈/合并节点的 codePaths 经 buildResponseFromOmniTree 透传至 DimensionTag，点击筛选精准召回物理文件', async () => {
+    const db = createTestDb()
+    try {
+      const wsId = 1
+      db.prepare(`INSERT INTO workspaces (workspace_id, name, path) VALUES (?, 'Desktop', ?)`).run(
+        wsId,
+        'D:\\ws_color'
+      )
+      db.prepare(
+        `INSERT INTO workspace_files (file_fingerprint, workspace_id, path, name, is_analyzed, is_ignored, status)
+         VALUES ('fp_red_1', ?, 'D:\\ws_color\\a.png', 'a.png', 1, 0, 1),
+                ('fp_red_2', ?, 'D:\\ws_color\\b.png', 'b.png', 1, 0, 1),
+                ('fp_blue_1', ?, 'D:\\ws_color\\c.png', 'c.png', 1, 0, 1)`
+      ).run(wsId, wsId, wsId)
+
+      // 物理 tag_paths 存储副码 omw.04962784.n（红色）与正统码 omw.00370869.s（蓝色）
+      const redRawPath = '/builtin.file_type/omw.03234306.n/builtin.main_color/omw.04962784.n'
+      const blueRawPath = '/builtin.file_type/omw.03234306.n/builtin.main_color/omw.00370869.s'
+      const redPathId = Number(
+        db
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, 'omw.04962784.n', 4)`
+          )
+          .run(redRawPath).lastInsertRowid
+      )
+      const bluePathId = Number(
+        db
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, 'omw.00370869.s', 4)`
+          )
+          .run(blueRawPath).lastInsertRowid
+      )
+      db.prepare(
+        `INSERT INTO file_tag_relations (file_fingerprint, tag_code, path_id) VALUES
+         ('fp_red_1', 'omw.04962784.n', ?),
+         ('fp_red_2', 'omw.04962784.n', ?),
+         ('fp_blue_1', 'omw.00370869.s', ?)`
+      ).run(redPathId, redPathId, bluePathId)
+
+      const query = new TagTreeQuery(db as any)
+      const resp = await (query as any).buildResponseFromOmniTree(
+        [
+          {
+            code: 'builtin.file_type',
+            name: '文件类型',
+            parentCode: null,
+            parentCodes: [],
+            source: 'builtin',
+            sortOrder: 1,
+            fileCount: 3,
+            codePath: '/builtin.file_type',
+            namePath: '/文件类型',
+            children: [
+              {
+                code: 'omw.03234306.n',
+                name: '图片',
+                parentCode: 'builtin.file_type',
+                parentCodes: ['builtin.file_type'],
+                source: 'omw',
+                sortOrder: 1,
+                fileCount: 3,
+                codePath: '/builtin.file_type/omw.03234306.n',
+                namePath: '/文件类型/图片',
+                children: [
+                  {
+                    code: 'builtin.main_color',
+                    name: '主色调',
+                    parentCode: 'omw.03234306.n',
+                    parentCodes: ['omw.03234306.n'],
+                    source: 'builtin',
+                    sortOrder: 1,
+                    fileCount: 3,
+                    codePath: '/builtin.file_type/omw.03234306.n/builtin.main_color',
+                    namePath: '/文件类型/图片/主色调',
+                    children: [
+                      {
+                        code: 'omw.00395626.s',
+                        name: '红色',
+                        parentCode: 'builtin.main_color',
+                        parentCodes: ['builtin.main_color'],
+                        source: 'omw',
+                        sortOrder: 1,
+                        fileCount: 2,
+                        codePath:
+                          '/builtin.file_type/omw.03234306.n/builtin.main_color/omw.00395626.s',
+                        codePaths: [redRawPath],
+                        namePath: '/文件类型/图片/主色调/红色',
+                        children: []
+                      },
+                      {
+                        code: 'omw.00370869.s',
+                        name: '蓝色',
+                        parentCode: 'builtin.main_color',
+                        parentCodes: ['builtin.main_color'],
+                        source: 'omw',
+                        sortOrder: 2,
+                        fileCount: 1,
+                        codePath: blueRawPath,
+                        namePath: '/文件类型/图片/主色调/蓝色',
+                        children: []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        5,
+        { workspaceId: wsId, removeEmptyTags: true },
+        'zh-CN',
+        Date.now()
+      )
+
+      const fileTypeGroup = resp.groups.find((g: any) => g.code === 'builtin.file_type')
+      expect(fileTypeGroup).toBeDefined()
+      const redTag = fileTypeGroup.tags.find((t: any) => t.code === 'omw.00395626.s')
+      const blueTag = fileTypeGroup.tags.find((t: any) => t.code === 'omw.00370869.s')
+      expect(redTag?.codePaths).toEqual([redRawPath])
+      expect(blueTag?.codePaths).toBeUndefined()
+
+      // 点击「红色」必须精准命中 2 个物理文件（不再因正统码路径缺失返回 0）
+      const redFiltered = await query.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: redTag.dimensionId,
+            dimensionName: redTag.dimensionName,
+            tagValue: redTag.tagValue,
+            code: redTag.code,
+            codePath: redTag.codePath,
+            codePaths: redTag.codePaths,
+            level: redTag.level
+          }
+        ]
+      })
+      expect(redFiltered.total).toBe(2)
+
+      // 点击未变异「蓝色」同样精准命中 1 个物理文件
+      const blueFiltered = await query.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: blueTag.dimensionId,
+            dimensionName: blueTag.dimensionName,
+            tagValue: blueTag.tagValue,
+            code: blueTag.code,
+            codePath: blueTag.codePath,
+            codePaths: blueTag.codePaths,
+            level: blueTag.level
+          }
+        ]
+      })
+      expect(blueFiltered.total).toBe(1)
+    } finally {
+      db.close()
+    }
+  })
 })

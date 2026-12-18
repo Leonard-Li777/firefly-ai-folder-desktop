@@ -134,6 +134,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     resolveErrorHint: resolveSetupErrorHint
   } = useAvEnhanceSetup(isActive)
   const [updatingRuntime, setUpdatingRuntime] = useState(false)
+  const updatingRuntimeRef = useRef(false)
 
   const [config, setConfig] = useState<ResolvedWeMMConfig | null>(null)
   const avEnhanceQuota = useAvEnhanceQuotaDisplay(config)
@@ -520,33 +521,42 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   }, [updatableModules, setupStates])
 
   const handleUpdateRuntimeComponents = useCallback(async () => {
-    if (updatingRuntime || updatableModules.length === 0) return
+    if (updatingRuntimeRef.current || updatableModules.length === 0) return
+    updatingRuntimeRef.current = true
     setUpdatingRuntime(true)
     let anySucceeded = false
     try {
       for (const id of updatableModules) {
         const res = await installSetupModule(id)
         if (!res.ok) {
-          if (anySucceeded && mountedRef.current) {
-            await loadModules()
-          }
           if (res.errorCode !== 'ERR_CANCELLED' && mountedRef.current) {
             toast.error(resolveSetupErrorHint(res.errorCode))
+          }
+          if (anySucceeded && mountedRef.current) {
+            await loadModules().catch(() => {})
           }
           return
         }
         anySucceeded = true
       }
       if (mountedRef.current) {
-        await loadModules()
+        await loadModules().catch(() => {})
         toast.success(t('影音增强运行组件已更新完成'))
       }
+    } catch {
+      if (mountedRef.current) {
+        toast.error(resolveSetupErrorHint(undefined))
+        if (anySucceeded) {
+          await loadModules().catch(() => {})
+        }
+      }
     } finally {
+      updatingRuntimeRef.current = false
       if (mountedRef.current) {
         setUpdatingRuntime(false)
       }
     }
-  }, [updatingRuntime, updatableModules, installSetupModule, resolveSetupErrorHint, loadModules])
+  }, [updatableModules, installSetupModule, resolveSetupErrorHint, loadModules])
 
   if (guideState === 'HARDWARE_BLOCKED') {
     return (

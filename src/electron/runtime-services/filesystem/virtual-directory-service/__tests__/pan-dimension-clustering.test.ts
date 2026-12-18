@@ -4392,7 +4392,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     clearPanDimensionClusterCache()
     expect(DEFAULT_CENTROID_ABSORB_THRESHOLD).toBe(0.64)
     expect(PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX).toBe('::raw_v2')
-    expect(DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG).toBe('dim_tree_snap_v3')
+    expect(DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG).toBe('dim_tree_snap_v4')
     expect(resolvePanClusterSnapshotProfileKey('classic_light')).toBe('classic_light::raw_v2')
     expect(resolvePanClusterSnapshotProfileKey('classic_light::raw_v2')).toBe(
       'classic_light::raw_v2'

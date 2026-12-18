@@ -31,6 +31,8 @@ export interface OmniTaxonomyNode {
   fileCount?: number
   files?: string[]
   codePath?: string
+  /** 经 Omni 路径自愈/合并/子树拒绝后与逻辑 codePath 不等价的物理前缀集合（空表示与 codePath 等价） */
+  codePaths?: string[]
   namePath?: string
   depth?: number
   children: OmniTaxonomyNode[]

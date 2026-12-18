@@ -14,6 +14,10 @@ import {
   type UpdateStatePayload
 } from '@/shared/types/update-state'
 
+const mockI18nState = vi.hoisted(() => ({
+  activeLanguage: undefined as string | undefined
+}))
+
 vi.mock('@app/languages', () => ({
   default: {},
   t: (str: string, vars?: Record<string, unknown>) => {
@@ -28,6 +32,7 @@ vi.mock('@app/languages', () => ({
 
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
+    activeLanguage: mockI18nState.activeLanguage,
     t: (str: string, vars?: Record<string, unknown>) => {
       if (!vars) return str
       let res = str
@@ -46,9 +51,12 @@ vi.mock('@/renderer/lib/external-link', () => ({
 vi.mock('@/renderer/lib/marketing-link', () => ({
   getOfficialSiteOrigin: (region?: string) =>
     region === 'intl' ? 'https://www.aifolder.net' : 'https://aifolder.iocn.cn',
-  buildOfficialUpdatesUrl: (version?: string | null, opts?: { region?: string }) => {
+  buildOfficialUpdatesUrl: (
+    version?: string | null,
+    opts?: { region?: string; activeLanguage?: string | null }
+  ) => {
     const origin = opts?.region === 'intl' ? 'https://www.aifolder.net' : 'https://aifolder.iocn.cn'
-    const lang = opts?.region === 'intl' ? 'en-US' : 'zh-CN'
+    const lang = opts?.activeLanguage || (opts?.region === 'intl' ? 'en-US' : 'zh-CN')
     const normalized = (version ?? '').trim().replace(/^[vV]+/, '')
     return `${origin}/${lang}/updates${normalized ? `#v${normalized}` : ''}`
   }
@@ -88,6 +96,7 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
     vi.useFakeTimers()
     vi.clearAllMocks()
     window.localStorage.clear()
+    mockI18nState.activeLanguage = undefined
     statusListener = null
     getStateMock = vi.fn().mockResolvedValue(null)
     quitAndInstallMock = vi.fn().mockResolvedValue(undefined)
@@ -254,6 +263,98 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
     })
 
     expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+  })
+
+  it('挂载时 getState() 直接返回 downloading 时自动弹出气泡并在超时后自动收起', async () => {
+    getStateMock.mockResolvedValueOnce(
+      makeState({
+        status: 'downloading',
+        latestVersion: 'v4.2.0',
+        progress: { percent: 42.6789, transferred: 426, total: 1000, bytesPerSecond: 1024 * 256 }
+      })
+    )
+
+    render(<FooterUpdateStatus activeRegion="cn" />)
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    const popover = screen.getByTestId('footer-update-popover')
+    expect(popover).toBeInTheDocument()
+    // 浮点进度应四舍五入显示 43% 且版本号不重复 v 前缀
+    expect(within(popover).getByText('43%')).toBeInTheDocument()
+    expect(popover.textContent).toContain('v4.2.0')
+    expect(popover.textContent).not.toContain('vv4.2.0')
+
+    act(() => {
+      vi.advanceTimersByTime(UPDATE_POPOVER_AUTO_HIDE_MS)
+    })
+    expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+  })
+
+  it('悬停气泡时点击关闭导致卸载（未触发 mouseLeave），后续状态跃迁仍可正常自动收起', () => {
+    render(<FooterUpdateStatus activeRegion="cn" />)
+
+    act(() => {
+      statusListener?.(makeState({ status: 'downloading', latestVersion: '4.2.0' }))
+    })
+
+    const popover = screen.getByTestId('footer-update-popover')
+    fireEvent.mouseEnter(popover)
+    fireEvent.click(within(popover).getByRole('button', { name: '关闭' }))
+    expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+
+    // 状态跃迁为 downloaded 自动弹出，isHoveringPopover 必须已归零，6s 后能正常自动收起
+    act(() => {
+      statusListener?.(makeState({ status: 'downloaded', latestVersion: '4.2.0' }))
+    })
+    expect(screen.getByTestId('footer-update-popover')).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(UPDATE_POPOVER_AUTO_HIDE_MS)
+    })
+    expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+  })
+
+  it('按 Escape 键可收起气泡，且切换非默认语言（ja-JP）时「查看更新」透传 activeLanguage', () => {
+    mockI18nState.activeLanguage = 'ja-JP'
+    render(<FooterUpdateStatus activeRegion="intl" />)
+
+    act(() => {
+      statusListener?.(makeState({ status: 'downloading', latestVersion: '4.2.0' }))
+    })
+
+    expect(screen.getByTestId('footer-update-popover')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /查看更新/ }))
+    expect(openExternalLink).toHaveBeenCalledWith('https://www.aifolder.net/ja-JP/updates#v4.2.0')
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+  })
+
+  it('慢返回的 getState() 不会覆盖已先到达的 onStatusChanged 推送状态', async () => {
+    let resolveInitial: ((val: UpdateStatePayload) => void) | null = null
+    getStateMock.mockImplementationOnce(
+      () =>
+        new Promise<UpdateStatePayload>(resolve => {
+          resolveInitial = resolve
+        })
+    )
+
+    render(<FooterUpdateStatus activeRegion="cn" />)
+
+    act(() => {
+      statusListener?.(makeState({ status: 'downloaded', latestVersion: '4.2.0' }))
+    })
+    expect(screen.getByText('新版本已就绪')).toBeInTheDocument()
+
+    await act(async () => {
+      resolveInitial?.(makeState({ status: 'downloading', latestVersion: '4.2.0' }))
+      await Promise.resolve()
+    })
+    expect(screen.getByText('新版本已就绪')).toBeInTheDocument()
+    expect(screen.queryByText('正在后台下载新版本')).not.toBeInTheDocument()
   })
 
   it('AC-2: standalone + autoUpdateEnabled=true 时物理屏蔽 V3 胶囊（即使存在更高 nextVersion）', () => {
