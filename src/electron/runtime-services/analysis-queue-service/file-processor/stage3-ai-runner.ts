@@ -354,7 +354,7 @@ export async function runStage3SerialAiPhase(params: {
       ...prevAttempted,
       fileFingerprint,
       visualEmpty: true,
-      visualEmptyFp: computeVisualCapabilityFingerprint(effectiveConfig)
+      visualEmptyFp: computeVisualCapabilityFingerprint(workspaceCtx.effectiveConfig)
     }
   }
 
