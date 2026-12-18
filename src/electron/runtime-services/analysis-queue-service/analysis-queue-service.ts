@@ -286,7 +286,18 @@ export class AnalysisQueueService {
       isVideoBackfillRunning: () => this.videoSegmentBackfillWorker.isRunning(),
       startVideoBackfill: reason => this.videoSegmentBackfillWorker.scheduleStart(reason),
       resumeCanonicalIfPending: (wsId, maxBatch) =>
-        canonicalMaintenanceService.resumeCanonicalIfPending(wsId, maxBatch)
+        canonicalMaintenanceService.resumeCanonicalIfPending(wsId, maxBatch),
+      listAllWorkspaceIds: async () => {
+        try {
+          if (typeof databaseService.getAllWorkspaceDirectories !== 'function') return []
+          const dirs = await databaseService.getAllWorkspaceDirectories()
+          return dirs
+            .map(d => d?.id)
+            .filter((id): id is number => typeof id === 'number' && Number.isFinite(id))
+        } catch {
+          return []
+        }
+      }
     })
     rendererThumbnailBackfillService.setRuntimeDeps({
       isUserPaused: () => this.userPaused,

@@ -38,6 +38,7 @@ import { shouldSkipQualityScoring } from '../../analysis-queue-service/file-proc
 import { buildAppliedCapabilities } from '../../analysis-queue-service/file-processor/stage-shared'
 import { rendererThumbnailBackfillService } from '../../filesystem/renderer-thumbnail-backfill-service'
 import { CanonicalMaintenanceService } from '../../analysis-queue-service/canonical-maintenance-service'
+import { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 
 describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
   beforeEach(() => {
@@ -586,7 +587,9 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
       }
     ])
     expect(dupAdded).toBe(0)
-    const internalQueue = (rendererThumbnailBackfillService as any).queue as Array<{ origin?: string }>
+    const internalQueue = (rendererThumbnailBackfillService as any).queue as Array<{
+      origin?: string
+    }>
     expect(internalQueue[0]?.origin).toBe('manual')
     rendererThumbnailBackfillService.setPausedByVramLease(false)
     rendererThumbnailBackfillService.dispose()
@@ -668,6 +671,184 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
     expect(q2).toBe(2)
     expect(enqueuedPaths).toEqual(['D:/ws/fp_1.txt', 'D:/ws/fp_2.txt', 'D:/ws/fp_3.txt'])
     expect(svc.hasPendingResumeWork()).toBe(false)
+  })
+
+  it('TC-17: 跨工作区空闲待补回退（当前工作区清空后自动顺延其余工作区的 A/C 与 P4 WeMM）', async () => {
+    const probedRecoveryWs: number[] = []
+    const probedWeMMWs: number[] = []
+    let ws5HasSliceA = true
+
+    const enqueueAutoRecovery = vi.fn(async (wsId: number) => {
+      probedRecoveryWs.push(wsId)
+      if (wsId === 5 && ws5HasSliceA) {
+        ws5HasSliceA = false
+        return { success: true, queued: 2, rendererThumbQueued: 0, nonVideoQueued: 2 }
+      }
+      return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
+    })
+
+    const startVideoBackfill = vi.fn(() => false)
+    const tryStartWeMMAutoIdle = vi.fn(async (wsId: number) => {
+      probedWeMMWs.push(wsId)
+      return wsId === 2
+    })
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      listAllWorkspaceIds: () => [1, 2, 4, 5],
+      enqueueAutoRecovery,
+      startVideoBackfill,
+      tryStartWeMMAutoIdle,
+      debounceMs: 20
+    })
+
+    // 第 1 轮：当前在 WS 4（0 待补），应按去重后的 [4, 1, 2, 5] 顺延命中 WS 5 的 Slice A 并停在 P2
+    coordinator.scheduleOnMainQueueIdle(4, 'startup_idle')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(probedRecoveryWs).toEqual([4, 1, 2, 5])
+    expect(startVideoBackfill).not.toHaveBeenCalled()
+    expect(tryStartWeMMAutoIdle).not.toHaveBeenCalled()
+
+    // 第 2 轮：全部工作区 Slice A/C 与 P3 均清空后，自动按 [4, 1, 2, 5] 顺延命中 WS 2 的 P4 WeMM
+    probedRecoveryWs.length = 0
+    coordinator.scheduleOnMainQueueIdle(4, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(probedRecoveryWs).toEqual([4, 1, 2, 5])
+    expect(startVideoBackfill).toHaveBeenCalledTimes(1)
+    expect(probedWeMMWs).toEqual([4, 1, 2])
+    expect(coordinator.getSnapshot().phase).toBe('p4_wemm_enhance')
+  })
+
+  it('TC-18: WeMMWaveOrchestrator 与 IdleBackfillCoordinator 显存互斥联动（租约失败不触发；finalizeJob 抛错仍在 finally 释放 D1）', async () => {
+    const vramStates: boolean[] = []
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      startVideoBackfill: () => false,
+      setRendererThumbPausedByVram: paused => vramStates.push(paused)
+    })
+
+    const setUserPaused = vi.fn()
+    const mockDao = {
+      getWorkspaceEffectiveTier: vi.fn(() => 'pro'),
+      getWorkspaceControl: vi.fn(() => ({ user_paused: 0 })),
+      listPendingVideos: vi.fn(() => []),
+      setUserPaused,
+      claimNextStage2Segment: vi.fn(() => null),
+      claimNextStage3Segment: vi.fn(() => null),
+      clearStickyDegradation: vi.fn(),
+      rollbackAvEnhancementProcessing: vi.fn(() => ({ rolledBackStage2: 0, rolledBackStage3: 0 }))
+    }
+
+    const baseSnapshot = {
+      platform: 'win32',
+      platformProbeRegistered: true,
+      isUnifiedMemory: false,
+      budgetMb: 12288,
+      currentUsageMb: 1024,
+      physicalVramMb: 12288,
+      physicalRamMb: 32768,
+      freeRamMb: 16384,
+      source: 'dxgi' as const,
+      confidence: 'high' as const,
+      sampledAt: Date.now(),
+      quarantined: false
+    }
+
+    // 0) 硬件/显存忙碌 (paused_vram_busy)：绝不触发 onWaveStateChanged(true)，也不写 user_paused
+    const busyOrch = new WeMMWaveOrchestrator({
+      dao: mockDao as any,
+      engineClient: {
+        getProfile: vi.fn().mockResolvedValue({
+          snapshot: { ...baseSnapshot, currentUsageMb: 11800 }
+        })
+      } as any,
+      vramArbiter: {
+        acquireLease: vi.fn().mockResolvedValue({ granted: true }),
+        releaseLease: vi.fn().mockResolvedValue(undefined),
+        evictAndAwaitReclaim: vi.fn().mockResolvedValue({ reclaimed: true }),
+        killAndRebuildSlot: vi.fn().mockResolvedValue(undefined)
+      },
+      mainQueue: {
+        setEnginePaused: vi.fn().mockResolvedValue(undefined)
+      },
+      vectorStore: {
+        upsertVector: vi.fn().mockResolvedValue(undefined),
+        deleteVectors: vi.fn().mockResolvedValue({ deletedCount: 0 })
+      },
+      callbacks: {
+        onWaveStateChanged: (active, wsId) => {
+          coordinator.onWeMMWaveStateChanged(active, Number(wsId))
+        }
+      }
+    })
+    const busyRes = await busyOrch.startWorkspaceWave('4', { waitForCompletion: true })
+    expect(busyRes.ok).toBe(false)
+    expect(vramStates).toEqual([])
+    expect(setUserPaused).not.toHaveBeenCalled()
+
+    // 1) 租约被拒：绝不触发 onWaveStateChanged(true)，也不写 user_paused
+    const deniedOrch = new WeMMWaveOrchestrator({
+      dao: mockDao as any,
+      engineClient: {
+        getProfile: vi.fn().mockResolvedValue({ snapshot: baseSnapshot })
+      } as any,
+      vramArbiter: {
+        acquireLease: vi.fn().mockResolvedValue({ granted: false, reason: 'busy' }),
+        releaseLease: vi.fn().mockResolvedValue(undefined),
+        evictAndAwaitReclaim: vi.fn().mockResolvedValue({ reclaimed: true }),
+        killAndRebuildSlot: vi.fn().mockResolvedValue(undefined)
+      },
+      mainQueue: {
+        setEnginePaused: vi.fn().mockResolvedValue(undefined)
+      },
+      vectorStore: {
+        upsertVector: vi.fn().mockResolvedValue(undefined),
+        deleteVectors: vi.fn().mockResolvedValue({ deletedCount: 0 })
+      },
+      callbacks: {
+        onWaveStateChanged: (active, wsId) => {
+          coordinator.onWeMMWaveStateChanged(active, Number(wsId))
+        }
+      }
+    })
+
+    const deniedRes = await deniedOrch.startWorkspaceWave('4', { waitForCompletion: true })
+    expect(deniedRes.ok).toBe(false)
+    expect(vramStates).toEqual([])
+    expect(setUserPaused).not.toHaveBeenCalled()
+
+    // 2) 租约成功但 finalizeJob 内部 releaseLease & setEnginePaused(false) 抛错：finally 仍必须释放 D1
+    const throwingOrch = new WeMMWaveOrchestrator({
+      dao: mockDao as any,
+      engineClient: {
+        getProfile: vi.fn().mockResolvedValue({ snapshot: baseSnapshot })
+      } as any,
+      vramArbiter: {
+        acquireLease: vi.fn().mockResolvedValue({ granted: true, leaseId: 'lease-1', leaseSeq: 1 }),
+        releaseLease: vi.fn().mockRejectedValue(new Error('release_boom')),
+        evictAndAwaitReclaim: vi.fn().mockResolvedValue({ reclaimed: true }),
+        killAndRebuildSlot: vi.fn().mockResolvedValue(undefined)
+      },
+      mainQueue: {
+        setEnginePaused: vi.fn(async (paused: boolean) => {
+          if (!paused) throw new Error('resume_boom')
+        })
+      },
+      vectorStore: {
+        upsertVector: vi.fn().mockResolvedValue(undefined),
+        deleteVectors: vi.fn().mockResolvedValue({ deletedCount: 0 })
+      },
+      callbacks: {
+        onWaveStateChanged: (active, wsId) => {
+          coordinator.onWeMMWaveStateChanged(active, Number(wsId))
+        }
+      }
+    })
+
+    const okRes = await throwingOrch.startWorkspaceWave('4', { waitForCompletion: true })
+    expect(okRes.ok).toBe(true)
+    expect(vramStates).toEqual([true, false])
+    expect(throwingOrch.isWaveActive()).toBe(false)
   })
 })
 

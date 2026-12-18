@@ -51,6 +51,7 @@ import {
 } from '../../main/ipc-handlers/av-enhance-ipc'
 import { setRegisteredWeMMPolicyReader } from './av-enhance-runtime-registry'
 import { subscribeRuntimeContextChange } from '../system/workspace-runtime-context-bus'
+import { idleBackfillCoordinator } from '../system/idle-backfill-coordinator'
 
 export type WeMMEntitlementDecisionStatus = 'UNINITIALIZED' | 'FREE' | 'PRO'
 
@@ -1199,6 +1200,13 @@ export function createAvEnhanceIpcRuntime(
           broadcastAvEnhanceVramRecovered({ workspaceId, config })
         }
       },
+      onWaveStateChanged: (active, workspaceId) => {
+        const numericWsId = Number(workspaceId)
+        idleBackfillCoordinator.onWeMMWaveStateChanged(
+          active,
+          Number.isFinite(numericWsId) ? numericWsId : undefined
+        )
+      },
       onStage3EgressCompleted: async payload => {
         if (deps.onStage3EgressCompleted) {
           await deps.onStage3EgressCompleted(payload)
@@ -1322,6 +1330,73 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
   } catch {
     // isolated unit test environment
   }
+
+  // 接入统一空闲级联调度器 P4（WeMM 影音深度增强空闲自动触发 + 显存互斥）
+  const WEMM_AUTO_IDLE_NO_PROGRESS_COOLDOWN_MS = 5 * 60 * 1000
+  const lastAutoIdleAttemptByWs = new Map<string, { attemptedAt: number; pendingKey: string }>()
+  idleBackfillCoordinator.updateDeps({
+    isWeMMWaveActive: () => runtime.orchestrator.isWaveActive(),
+    tryStartWeMMAutoIdle: async (workspaceId: number) => {
+      const wsKey = String(workspaceId)
+      if (runtime.orchestrator.isWaveActive()) return false
+      const ctrl = runtime.dao.getWorkspaceControl(wsKey)
+      if (ctrl?.user_paused === 1) return false
+
+      const pendingItems = runtime.dao.listPendingVideos(wsKey, { maxDurationSec: 600 })
+      const stage2Pending = pendingItems.filter(it => it.stage2Status === 'pending')
+      const stage3Pending = pendingItems.filter(
+        it => it.stage2Status === 'done' && it.stage3Status === 'pending'
+      )
+      if (stage2Pending.length === 0 && stage3Pending.length === 0) {
+        return false
+      }
+
+      // 若仅剩 Stage 3 待补项，先核验当前配置是否允许 Stage 3 换入，避免无效空转
+      if (stage2Pending.length === 0 && stage3Pending.length > 0) {
+        try {
+          const { config } = await runtime.orchestrator.resolveConfigForWorkspace(wsKey)
+          if (
+            config.executionMode !== 'wave_batched_swap' ||
+            !config.stage3.enabled ||
+            config.stage3.qualityPreset === 'disabled'
+          ) {
+            return false
+          }
+        } catch {
+          return false
+        }
+      }
+
+      const pendingKey = `${stage2Pending.length}:${stage3Pending.length}`
+      const nowTs = Date.now()
+      const prevAttempt = lastAutoIdleAttemptByWs.get(wsKey)
+      if (
+        prevAttempt &&
+        prevAttempt.pendingKey === pendingKey &&
+        nowTs - prevAttempt.attemptedAt < WEMM_AUTO_IDLE_NO_PROGRESS_COOLDOWN_MS
+      ) {
+        return false
+      }
+      lastAutoIdleAttemptByWs.set(wsKey, { attemptedAt: nowTs, pendingKey })
+
+      const res = await runtime.orchestrator.startWorkspaceWave(wsKey)
+      if (res.ok) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[IdleBackfill] 工作区 ${workspaceId} 已自动触发 WeMM 影音深度增强波次 (P4, stage2=${stage2Pending.length}, stage3=${stage3Pending.length})`
+        )
+        return true
+      }
+      return false
+    }
+  })
+  activeSubscriptionCleanups.push(() => {
+    lastAutoIdleAttemptByWs.clear()
+    idleBackfillCoordinator.updateDeps({
+      isWeMMWaveActive: undefined,
+      tryStartWeMMAutoIdle: undefined
+    })
+  })
 
   logger.info(LogCategory.AI_SERVICE, '[AvEnhanceRuntime] 已完成 WeMM 影音深度增强主进程运行时装配')
   return runtime
