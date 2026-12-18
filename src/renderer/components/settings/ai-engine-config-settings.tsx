@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
+  Award,
   Ban,
   Brain,
   CircleCheck,
@@ -9,10 +10,13 @@ import {
   Cloud,
   Cpu,
   Download,
+  Eye,
+  FolderTree,
   Plus,
   Power,
   RotateCw,
   Box,
+  Tags,
   Zap,
   Sparkles
 } from 'lucide-react'
@@ -1107,7 +1111,7 @@ export const AIEngineConfigSettings: React.FC = () => {
                             className="h-8 text-xs font-medium"
                           >
                             <Plus className="h-3.5 w-3.5 mr-1" />
-                            {t('在萤核AI引擎中管理模型')}
+                            {t('配置萤核AI引擎')}
                           </Button>
                         </div>
                       )}
@@ -1119,19 +1123,70 @@ export const AIEngineConfigSettings: React.FC = () => {
                     {needsInitialModelSetup ? (
                       <div
                         data-testid="engine-initial-setup-guide"
-                        className="flex flex-col items-center text-center py-6 px-4 rounded-xl bg-primary/[0.03] border border-primary/15"
+                        className="flex flex-col items-center text-center py-5 px-5 rounded-xl bg-primary/[0.03] border border-primary/15"
                       >
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 mb-3.5">
-                          <Sparkles className="h-6 w-6" />
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+                            <Sparkles className="h-4.5 w-4.5" />
+                          </div>
+                          <h4 className="text-base font-semibold text-foreground">
+                            {t('配置引擎可解锁')}
+                          </h4>
                         </div>
-                        <h4 className="text-base font-semibold text-foreground">
-                          {t('首次使用，请先安装模型与运行组件')}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mt-1.5 max-w-md leading-relaxed">
-                          {t(
-                            '请前往萤核AI引擎下载所需的 AI 模型与计算组件。安装完成后返回此处即可自动就绪，全程本地离线运行，保护数据隐私。'
-                          )}
+                        <p className="text-xs text-muted-foreground mt-1.5 max-w-lg leading-relaxed">
+                          {t('本地离线运行、保护数据隐私，安装完成后返回此处即可自动就绪')}
                         </p>
+
+                        {/* 首要特性：主视觉高亮卡片 */}
+                        <div className="w-full max-w-xl mt-4 rounded-xl bg-background/90 border border-primary/25 p-3.5 text-left shadow-xs">
+                          <div className="flex items-start gap-2.5">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
+                              <Sparkles className="h-3.5 w-3.5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-semibold text-foreground">
+                                  {t('更自然且完整的智能文件名和描述')}
+                                </span>
+                                <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-medium">
+                                  {t('核心提升')}
+                                </span>
+                              </div>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {t('告别单词拼凑和机械感')}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 次要特性：2×2 紧凑网格 */}
+                        <div className="w-full max-w-xl mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+                          <div className="flex items-start gap-2 rounded-lg bg-muted/30 border border-border/50 px-3 py-2">
+                            <Tags className="h-3.5 w-3.5 text-primary/80 shrink-0 mt-0.5" />
+                            <span className="text-xs text-foreground/90 leading-snug">
+                              {t('扩充更多文件标签')}
+                            </span>
+                          </div>
+                          <div className="flex items-start gap-2 rounded-lg bg-muted/30 border border-border/50 px-3 py-2">
+                            <Eye className="h-3.5 w-3.5 text-primary/80 shrink-0 mt-0.5" />
+                            <span className="text-xs text-foreground/90 leading-snug">
+                              {t('图片与视觉内容的自然语言深度描述')}
+                            </span>
+                          </div>
+                          <div className="flex items-start gap-2 rounded-lg bg-muted/30 border border-border/50 px-3 py-2">
+                            <Award className="h-3.5 w-3.5 text-primary/80 shrink-0 mt-0.5" />
+                            <span className="text-xs text-foreground/90 leading-snug">
+                              {t('文件质量按专业维度智能评分')}
+                            </span>
+                          </div>
+                          <div className="flex items-start gap-2 rounded-lg bg-muted/30 border border-border/50 px-3 py-2">
+                            <FolderTree className="h-3.5 w-3.5 text-primary/80 shrink-0 mt-0.5" />
+                            <span className="text-xs text-foreground/90 leading-snug">
+                              {t('由文件推导目录树，生成多套文件整理方案供自由选择')}
+                            </span>
+                          </div>
+                        </div>
+
                         <Button
                           ref={manageModelsBtnRef}
                           size="lg"
@@ -1142,15 +1197,15 @@ export const AIEngineConfigSettings: React.FC = () => {
                               window.electronAPI.engineBridge.openUI({ panel: 'models' })
                             )
                           }
-                          className="mt-5 h-11 px-7 text-sm font-semibold rounded-xl shadow-sm ring-2 ring-primary/25 ring-offset-2 ring-offset-background"
+                          className="mt-5 h-10 px-7 text-sm font-semibold rounded-xl shadow-sm ring-2 ring-primary/25 ring-offset-2 ring-offset-background"
                         >
                           <Download className="h-4 w-4 mr-1.5" />
                           {actionPending === 'open-ui'
                             ? t('正在打开萤核AI引擎...')
-                            : t('在萤核AI引擎中管理模型')}
+                            : t('配置萤核AI引擎')}
                         </Button>
                         {snapshot?.totalModelCount != null && snapshot.totalModelCount > 0 && (
-                          <p className="text-[11px] text-muted-foreground/80 mt-3">
+                          <p className="text-[11px] text-muted-foreground/80 mt-2.5">
                             {`${t('已安装模型')}：0 / ${snapshot.totalModelCount} ${t('个可用')}`}
                           </p>
                         )}
