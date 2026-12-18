@@ -483,4 +483,32 @@ describe('ModularResourceService 无库首装暂存态与延迟建库交接', ()
       lease.release()
     }
   })
+
+  it('AC 10: reconcileOnStartup 跳过由 AvEnhanceSetupService 独立管理的 WeMM media_enhance 槽位，不因无绑定资源误重置为 not_installed', async () => {
+    const realDb = createFreshRealDb()
+    dbsToClose.push(realDb)
+    const service = new ModularResourceService({
+      db: realDb,
+      baseDir: tmpRoot,
+      pluginsRootDir: pluginsRoot
+    })
+    servicesToCleanup.push(service)
+    service.ensureDefaultSeeds()
+
+    const dao = service.getDao()
+    dao.modules.updateInstallStateSync('wemm-stage2-omni-0.9b', 'downloading')
+    dao.modules.activateExclusiveModuleSync('wemm-stage3-video-2b')
+
+    await service.reconcileOnStartup()
+
+    const embedRow = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('wemm-stage2-omni-0.9b') as { install_state: string } | undefined
+    const videoRow = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('wemm-stage3-video-2b') as { install_state: string } | undefined
+
+    expect(embedRow?.install_state).toBe('downloading')
+    expect(videoRow?.install_state).toBe('active')
+  })
 })

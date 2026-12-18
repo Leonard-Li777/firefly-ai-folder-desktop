@@ -257,6 +257,7 @@ export interface WemmEngineProfileSnapshot {
 }
 
 export interface AvEnhanceSetupDaoAdapter {
+  isReadySync?: () => boolean
   getInstallStateSync: (daoModuleId: AvEnhanceDaoModuleId) => ModuleInstallState
   updateInstallStateSync: (
     daoModuleId: AvEnhanceDaoModuleId,
@@ -306,6 +307,7 @@ export interface AvEnhanceSetupServiceDeps {
   removeDirFn?: (dirPath: string) => Promise<boolean>
   probeProcess?: ProcessLivenessProbe
   subscribePowerResume?: (cb: () => void) => () => void
+  subscribeEngineReady?: (cb: () => void) => () => void
   onStateChanged?: (state: AvEnhanceModuleSetupState) => void
   uninstallFreeWaitTimeoutMs?: number
   uninstallFreePollIntervalMs?: number

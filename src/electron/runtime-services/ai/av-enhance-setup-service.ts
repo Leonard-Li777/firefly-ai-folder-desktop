@@ -35,6 +35,7 @@ import {
   defaultBroadcastSetupState,
   createDefaultEngineAdapter,
   createDefaultDaoAdapter,
+  createDefaultEngineReadySubscriber,
   createDefaultPowerResumeSubscriber
 } from './av-enhance-setup-adapters'
 import {
@@ -222,6 +223,7 @@ export class AvEnhanceSetupService {
   private readonly uninstallFreeWaitTimeoutMs: number
   private readonly uninstallFreePollIntervalMs: number
   private readonly subscribePowerResume?: (cb: () => void) => () => void
+  private readonly subscribeEngineReady?: (cb: () => void) => () => void
 
   private readonly inFlightTasks = new Map<AvEnhanceModuleId, Promise<AvEnhanceSetupResult>>()
   private readonly abortControllers = new Map<AvEnhanceModuleId, AbortController>()
@@ -230,7 +232,15 @@ export class AvEnhanceSetupService {
     AvEnhanceModuleId,
     { handle: WemmLockHandle; modelsDir: string; abortController: AbortController }
   >()
+  private static readonly RECONCILE_FAILURE_COOLDOWN_MS = 5_000
+
   private powerResumeUnsubscribe: (() => void) | null = null
+  private engineReadyUnsubscribe: (() => void) | null = null
+  private reconcileInFlight: Promise<void> | null = null
+  private reconcilePending = false
+  private lastReconcileSkippedAt = 0
+  private disposed = false
+  private readonly reconciledModules = new Set<AvEnhanceModuleId>()
 
   constructor(deps?: AvEnhanceSetupServiceDeps) {
     const devLatestOverride = deps?.latestUrl ? undefined : resolveDevLatestUrlOverride()
@@ -275,6 +285,9 @@ export class AvEnhanceSetupService {
     this.uninstallFreePollIntervalMs =
       deps?.uninstallFreePollIntervalMs ?? WEMM_UNINSTALL_FREE_POLL_INTERVAL_MS
     this.subscribePowerResume = deps?.subscribePowerResume ?? createDefaultPowerResumeSubscriber()
+    this.subscribeEngineReady =
+      deps?.subscribeEngineReady ??
+      (deps?.engine ? undefined : createDefaultEngineReadySubscriber())
 
     this.lockManager = new WemmModelsLockManager({
       lockPath: path.join(this.userDataPath, 'run', 'wemm-models.lock'),
@@ -287,6 +300,18 @@ export class AvEnhanceSetupService {
     if (this.subscribePowerResume) {
       this.powerResumeUnsubscribe = this.subscribePowerResume(() => {
         void this.handlePowerResume()
+      })
+    }
+    if (this.subscribeEngineReady) {
+      this.engineReadyUnsubscribe = this.subscribeEngineReady(() => {
+        void this.reconcileOnStartup({ force: true }).catch(err => {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[AvEnhanceSetup] 引擎就绪触发静默对账失败: ${
+              err instanceof Error ? err.message : String(err)
+            }`
+          )
+        })
       })
     }
   }
@@ -316,14 +341,50 @@ export class AvEnhanceSetupService {
   }
 
   public dispose(): void {
+    this.disposed = true
+    this.reconcilePending = false
     if (this.powerResumeUnsubscribe) {
-      this.powerResumeUnsubscribe()
-      this.powerResumeUnsubscribe = null
+      try {
+        this.powerResumeUnsubscribe()
+      } catch (err) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[AvEnhanceSetup] 退订电源唤醒监听失败: ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+      } finally {
+        this.powerResumeUnsubscribe = null
+      }
+    }
+    if (this.engineReadyUnsubscribe) {
+      try {
+        this.engineReadyUnsubscribe()
+      } catch (err) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[AvEnhanceSetup] 退订引擎就绪监听失败: ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+      } finally {
+        this.engineReadyUnsubscribe = null
+      }
     }
     for (const ac of this.abortControllers.values()) {
       ac.abort(new Error('ERR_CANCELLED'))
     }
     this.abortControllers.clear()
+  }
+
+  public hasReconciledStartup(moduleId?: AvEnhanceModuleId): boolean {
+    if (moduleId) {
+      return this.reconciledModules.has(moduleId) || this.inFlightTasks.has(moduleId)
+    }
+    return (
+      (this.reconciledModules.has('av_embed') || this.inFlightTasks.has('av_embed')) &&
+      (this.reconciledModules.has('av_video') || this.inFlightTasks.has('av_video'))
+    )
   }
 
   /** Pull 接口：读取指定或全部模块安装状态（支持弹窗关闭重开无损续接，空闲态实时回读 DAO） */
@@ -397,22 +458,90 @@ export class AvEnhanceSetupService {
 
   /**
    * 冷启动静默对账：外部无令牌宿主或 401 仅记日志跳过，绝不强杀外部宿主
+   * 单飞去重（带 force 队列防 Lost Wakeup 与 5s 失败冷却）；若数据库尚未初始化或引擎未就绪则提前返回。
    */
-  public async reconcileOnStartup(): Promise<void> {
+  public reconcileOnStartup(options?: { force?: boolean }): Promise<void> {
+    if (this.disposed) {
+      return Promise.resolve()
+    }
+    const force = Boolean(options?.force)
+    if (force) {
+      this.lastReconcileSkippedAt = 0
+    }
+    if (this.reconcileInFlight) {
+      if (force) {
+        this.reconcilePending = true
+      }
+      return this.reconcileInFlight
+    }
+    if (
+      !force &&
+      this.lastReconcileSkippedAt > 0 &&
+      this.now() - this.lastReconcileSkippedAt < AvEnhanceSetupService.RECONCILE_FAILURE_COOLDOWN_MS
+    ) {
+      return Promise.resolve()
+    }
+    const run = this.runReconcileOnStartup()
+      .catch(err => {
+        if (!this.disposed) {
+          this.lastReconcileSkippedAt = this.now()
+        }
+        throw err
+      })
+      .finally(() => {
+        if (this.reconcileInFlight === run) {
+          this.reconcileInFlight = null
+        }
+        if (!this.disposed && this.reconcilePending) {
+          this.reconcilePending = false
+          void this.reconcileOnStartup({ force: true }).catch(err => {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[AvEnhanceSetup] 补跑静默对账失败: ${
+                err instanceof Error ? err.message : String(err)
+              }`
+            )
+          })
+        }
+      })
+    this.reconcileInFlight = run
+    return run
+  }
+
+  private async runReconcileOnStartup(): Promise<void> {
+    if (this.disposed) {
+      return
+    }
+    if (this.dao.isReadySync && !this.dao.isReadySync()) {
+      this.lastReconcileSkippedAt = this.now()
+      return
+    }
     const hostRes = await this.engine.ensureManagedTokenHost({ explicit: false })
+    if (this.disposed) {
+      return
+    }
     if (!hostRes.ok) {
+      this.lastReconcileSkippedAt = this.now()
       return
     }
     const profileRes = await this.engine.fetchWemmProfile()
-    if (!profileRes.ok || !profileRes.data) {
+    if (this.disposed) {
       return
     }
+    if (!profileRes.ok || !profileRes.data) {
+      this.lastReconcileSkippedAt = this.now()
+      return
+    }
+    this.lastReconcileSkippedAt = 0
     const d = profileRes.data
     const readyMap: Record<AvEnhanceModuleId, boolean> = {
       av_embed: Boolean(d.embedRuntimeReady && d.embedModelReady),
       av_video: Boolean(d.videoRuntimeReady && d.videoModelReady)
     }
     for (const moduleId of ['av_embed', 'av_video'] as const) {
+      if (this.disposed) {
+        return
+      }
       // 若用户已在启动瞬间发起安装或卸载，严禁对账逻辑覆盖在途任务状态
       if (this.inFlightTasks.has(moduleId)) {
         continue
@@ -423,16 +552,22 @@ export class AvEnhanceSetupService {
         const paths = this.dao.getPendingDeletePathsSync(daoId)
         let allCleaned = true
         for (const p of paths) {
+          if (this.disposed) {
+            return
+          }
           if (fs.existsSync(p)) {
             const ok = await this.removeDirFn(p)
             if (!ok) allCleaned = false
           }
         }
+        if (this.disposed) {
+          return
+        }
         if (allCleaned) {
           this.dao.clearPendingDeleteSync(daoId)
         }
       }
-      if (this.inFlightTasks.has(moduleId)) {
+      if (this.disposed || this.inFlightTasks.has(moduleId)) {
         continue
       }
       const ready = readyMap[moduleId]
@@ -442,6 +577,7 @@ export class AvEnhanceSetupService {
       } else if (!ready && (current === 'active' || current === 'downloading')) {
         this.dao.updateInstallStateSync(daoId, 'not_installed')
       }
+      this.reconciledModules.add(moduleId)
       this.emitState(moduleId, {
         installState: this.dao.getInstallStateSync(daoId),
         hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)

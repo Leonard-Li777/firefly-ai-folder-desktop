@@ -556,6 +556,29 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
     })
   }
 
+  const GET_STATE_RECONCILE_BUDGET_MS = 1_500
+  const awaitReconcileWithBudget = async (setupService: AvEnhanceSetupService): Promise<void> => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const reconcilePromise = setupService.reconcileOnStartup().catch(err => {
+      logger.warn(
+        LogCategory.MAIN,
+        `[AvEnhanceIPC] get-state 触发补对账失败: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      )
+    })
+    const timeoutPromise = new Promise<void>(resolve => {
+      timer = setTimeout(resolve, GET_STATE_RECONCILE_BUDGET_MS)
+    })
+    try {
+      await Promise.race([reconcilePromise, timeoutPromise])
+    } finally {
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+    }
+  }
+
   registerSafeIpcHandler(
     AV_ENHANCE_CHANNELS.SETUP_GET_STATE,
     async (
@@ -579,7 +602,13 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
               message: stableErrorKey('ERR_NOT_FOUND')
             }
           }
+          if (!setupService.hasReconciledStartup(moduleId)) {
+            await awaitReconcileWithBudget(setupService)
+          }
           return { ok: true, state: setupService.getSetupState(moduleId) }
+        }
+        if (!setupService.hasReconciledStartup()) {
+          await awaitReconcileWithBudget(setupService)
         }
         return { ok: true, states: setupService.getAllSetupStates() }
       } catch (err) {
