@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react'
+import React, { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { LogCategory, logger, getFileNameFromPath } from '@firefly/shared'
 import { FileItem, DirectoryItem } from '@firefly/types'
 import { FileList } from '../FileList'
@@ -23,8 +23,16 @@ import {
   getLayoutDefinition,
   getPageLayouts,
   isLayoutSwitcherEnabled,
-  resolveLayoutProjection
+  resolveLayoutProjection,
+  dispatchLayoutAnchorPulse
 } from '../layout-switcher'
+import {
+  LayoutPanelFlightOverlay,
+  LayoutPanelFlightItem,
+  LayoutFlightPanelId,
+  LayoutFlightRect,
+  LAYOUT_OPEN_DURATION_MS
+} from './LayoutPanelFlightOverlay'
 import {
   useLayoutSwitcherStore,
   getDirectionalStorageKey
@@ -205,7 +213,18 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     return set
   }, [isDetailsUnavailable, showDetailsPanel, showPreviewPanel, targetPageId])
 
-  const containerRef = React.useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const previewSlotRef = useRef<HTMLDivElement | null>(null)
+  const detailsSlotRef = useRef<HTMLDivElement | null>(null)
+  const lastPanelRectsRef = useRef<Record<LayoutFlightPanelId, LayoutFlightRect | null>>({
+    preview: null,
+    details: null
+  })
+  const flightSeqRef = useRef(0)
+  const [flights, setFlights] = useState<LayoutPanelFlightItem[]>([])
+  const handleFlightComplete = useCallback((id: number) => {
+    setFlights(prev => prev.filter(item => item.id !== id))
+  }, [])
 
   // 恒定两级树槽位投影推导：
   // 严格尊重用户点选的布局与显隐意图，不在小屏下强制折叠隐藏属性面板或预览面板，
@@ -214,6 +233,136 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     const effectivePanels = customPanels.filter(p => !unavailableSet.has(p))
     return resolveLayoutProjection(layoutDef, effectivePanels, unavailableSet)
   }, [layoutDef, unavailableSet, customPanels])
+
+  const previewVisible = !projection.collapsed.preview
+  const detailsVisible = !projection.collapsed.details
+
+  // 持续记录预览/属性面板的视口几何，确保关闭瞬间能从精确位置飞入顶部布局按钮组
+  useLayoutEffect(() => {
+    const captureRect = (panelId: LayoutFlightPanelId, el: HTMLDivElement | null) => {
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) {
+        lastPanelRectsRef.current[panelId] = {
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height
+        }
+      }
+    }
+
+    captureRect('preview', previewSlotRef.current)
+    captureRect('details', detailsSlotRef.current)
+
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      captureRect('preview', previewSlotRef.current)
+      captureRect('details', detailsSlotRef.current)
+    })
+    if (previewSlotRef.current) ro.observe(previewSlotRef.current)
+    if (detailsSlotRef.current) ro.observe(detailsSlotRef.current)
+    return () => ro.disconnect()
+  }, [previewVisible, detailsVisible, layoutKey])
+
+  const prevFlightStateRef = useRef({
+    pageId: targetPageId,
+    workspaceId: effectiveWorkspaceId,
+    previewVisible,
+    detailsVisible
+  })
+
+  // 同页同工作区下预览/属性面板显隐切换时，播放从顶部布局按钮组飞入/飞出的动效
+  useLayoutEffect(() => {
+    const prev = prevFlightStateRef.current
+    prevFlightStateRef.current = {
+      pageId: targetPageId,
+      workspaceId: effectiveWorkspaceId,
+      previewVisible,
+      detailsVisible
+    }
+
+    if (prev.pageId !== targetPageId || prev.workspaceId !== effectiveWorkspaceId) {
+      setFlights([])
+      return
+    }
+
+    const transitions: Array<{ panelId: LayoutFlightPanelId; direction: 'open' | 'close' }> = []
+    if (prev.previewVisible !== previewVisible) {
+      transitions.push({ panelId: 'preview', direction: previewVisible ? 'open' : 'close' })
+    }
+    if (prev.detailsVisible !== detailsVisible) {
+      transitions.push({ panelId: 'details', direction: detailsVisible ? 'open' : 'close' })
+    }
+
+    if (transitions.length === 0) return
+
+    const fallbackContainerRect = containerRef.current?.getBoundingClientRect()
+    const nextFlights: LayoutPanelFlightItem[] = []
+    const revealAnims: Animation[] = []
+    let hasOpen = false
+
+    for (const { panelId, direction } of transitions) {
+      const slotEl = panelId === 'preview' ? previewSlotRef.current : detailsSlotRef.current
+      let rect: LayoutFlightRect | null = null
+
+      if (direction === 'open') {
+        hasOpen = true
+        const measured = slotEl?.getBoundingClientRect()
+        if (measured && (measured.width > 0 || measured.height > 0)) {
+          rect = {
+            top: measured.top,
+            left: measured.left,
+            width: measured.width,
+            height: measured.height
+          }
+          lastPanelRectsRef.current[panelId] = rect
+        }
+        if (slotEl && typeof slotEl.animate === 'function') {
+          revealAnims.push(
+            slotEl.animate([{ opacity: 0 }, { offset: 0.45, opacity: 0.25 }, { opacity: 1 }], {
+              duration: LAYOUT_OPEN_DURATION_MS,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+            })
+          )
+        }
+      } else {
+        rect = lastPanelRectsRef.current[panelId]
+      }
+
+      if (!rect) {
+        rect = {
+          top: fallbackContainerRect?.top ?? 120,
+          left: fallbackContainerRect?.left ?? 320,
+          width: fallbackContainerRect?.width
+            ? Math.max(240, fallbackContainerRect.width * 0.35)
+            : 360,
+          height: fallbackContainerRect?.height || 480
+        }
+      }
+
+      flightSeqRef.current += 1
+      nextFlights.push({
+        id: flightSeqRef.current,
+        panelId,
+        direction,
+        rect
+      })
+    }
+
+    if (hasOpen) {
+      dispatchLayoutAnchorPulse('open')
+    }
+
+    setFlights(current => {
+      const replacedIds = new Set(nextFlights.map(item => item.panelId))
+      return [...current.filter(item => !replacedIds.has(item.panelId)), ...nextFlights]
+    })
+
+    return () => {
+      revealAnims.forEach(anim => anim.cancel())
+    }
+  }, [targetPageId, effectiveWorkspaceId, previewVisible, detailsVisible])
 
   // 伴随区物理最小尺寸：使用紧凑下限，确保小屏三栏同显时各面板（含关闭按钮）均不被裁切溢出
   const companionMinSize = useMemo(() => {
@@ -333,8 +482,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     if (!item || isDirectoryLikeItem(item)) return null
     const filePath = (item as any).originalPath || item.path
     if (!filePath) return null
-    const fileName =
-      (item as any).smartName || item.name || getFileNameFromPath(filePath) || ''
+    const fileName = (item as any).smartName || item.name || getFileNameFromPath(filePath) || ''
     const ext = resolvePreviewExtension({
       filePath,
       extension: (item as any).extension,
@@ -634,6 +782,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                     collapsedSize: 0,
                     content: projection.collapsed.preview ? null : (
                       <div
+                        ref={previewSlotRef}
                         data-testid="file-preview-slot"
                         className="h-full w-full relative flex flex-col overflow-hidden min-w-0 flex-1"
                       >
@@ -661,6 +810,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                     collapsedSize: 0,
                     content: projection.collapsed.details ? null : (
                       <div
+                        ref={detailsSlotRef}
                         data-testid="file-details-slot"
                         className="h-full w-full relative flex flex-col overflow-hidden min-w-0 flex-1"
                       >
@@ -698,6 +848,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
           }
         ]}
       />
+      <LayoutPanelFlightOverlay flights={flights} onFlightComplete={handleFlightComplete} />
     </div>
   )
 }
