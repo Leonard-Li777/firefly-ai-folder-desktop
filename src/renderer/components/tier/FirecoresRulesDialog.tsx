@@ -26,6 +26,7 @@ import { API_ERROR_CODES } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
+import { useAvEnhanceQuotaDisplay } from '../../utils/av-enhance-quota-display'
 import { getFirecoreRules } from '../../constants/tier-rules'
 import { UserTier, TierConstants } from '@firefly/types'
 import { UpgradeAccountDialog } from './UpgradeAccountDialog'
@@ -53,6 +54,7 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
   onOpenChange,
   defaultTab
 }) => {
+  const avEnhanceQuota = useAvEnhanceQuotaDisplay()
   const { t } = useVoerkaI18n(i18nScope)
   const [machineId, setMachineId] = useState('')
   const [redeemCode, setRedeemCode] = useState('')
@@ -931,7 +933,11 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                   <Info className="w-4 h-4 flex-shrink-0" />
                   <p>
                     {t(
-                      '萤火消费遵循"先扣除、后使用"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 60%（最长 5 分钟）。'
+                      '萤火消费遵循"先扣除、后使用"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 {percent}%（最长 {minutes} 分钟）。',
+                      {
+                        percent: avEnhanceQuota.freeCapPercent,
+                        minutes: avEnhanceQuota.freeMaxMinutes
+                      }
                     )}
                   </p>
                 </div>

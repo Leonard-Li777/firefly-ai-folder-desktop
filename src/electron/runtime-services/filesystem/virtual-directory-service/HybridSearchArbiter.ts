@@ -52,6 +52,10 @@ import {
 } from './hybrid-search-constants'
 import { EndpointCircuitBreaker, getClipTextWarmEpoch } from './clip-gate'
 import { evaluateClipChannelPrecondition } from './channel-gate'
+import {
+  getRegisteredAvEnhanceRuntime,
+  getRegisteredWeMMPolicyReader
+} from '../../ai/av-enhance-runtime-registry'
 import type {
   ClipCandidateHit,
   EmbeddingTarget,
@@ -376,6 +380,42 @@ type PinyinIdleScheduler = {
     fn: () => void | Promise<void> | boolean | Promise<boolean>,
     opts?: { priority?: 'normal' | 'startup-deferred' }
   ) => IdleTaskHandle
+}
+
+const fallbackAvEnhanceDaoCache = new WeakMap<Database.Database, VideoAvEnhancementDao>()
+
+function resolveSharedAvEnhanceDao(
+  db: Database.Database,
+  explicitDao?: VideoAvEnhancementDao,
+  resolveBoundAccountId?: (workspaceId: string) => string | null
+): VideoAvEnhancementDao {
+  if (explicitDao) return explicitDao
+  if (!resolveBoundAccountId) {
+    const runtime = getRegisteredAvEnhanceRuntime()
+    if (runtime && runtime.db === db) {
+      return runtime.dao
+    }
+    const cached = fallbackAvEnhanceDaoCache.get(db)
+    if (cached) return cached
+  }
+
+  const defaultResolver: (workspaceId: string) => string | null =
+    resolveBoundAccountId ?? (() => getRegisteredWeMMPolicyReader()?.resolveCurrentAccountId() ?? null)
+  const getQuotaPolicy = () =>
+    getRegisteredWeMMPolicyReader()?.getQuotaPolicy() ?? {
+      freeCapRatio: 0.6,
+      freeMaxCapSec: 300,
+      shortVideoExemptSec: 3
+    }
+
+  const dao = new VideoAvEnhancementDao(db, {
+    resolveBoundAccountId: defaultResolver,
+    getQuotaPolicy
+  })
+  if (!resolveBoundAccountId) {
+    fallbackAvEnhanceDaoCache.set(db, dao)
+  }
+  return dao
 }
 
 export class HybridSearchArbiter {
@@ -957,11 +997,7 @@ export class HybridSearchArbiter {
   }): Promise<WeMMDualRouteSearchResult> {
     const wsId = String(params.workspaceId)
     const topK = Math.max(1, Math.floor(params.topK ?? 20))
-    const dao =
-      params.dao ??
-      new VideoAvEnhancementDao(this.db, {
-        resolveBoundAccountId: params.resolveBoundAccountId
-      })
+    const dao = resolveSharedAvEnhanceDao(this.db, params.dao, params.resolveBoundAccountId)
 
     const fallbackRoute4 = async (
       reason: 'wave_active' | 'not_warm_resident' | 'no_v5_vectors' | 'route5_error',
@@ -1139,14 +1175,19 @@ export class HybridSearchArbiter {
     dao?: VideoAvEnhancementDao
   ): Stage3Summary | null {
     const wsId = String(workspaceId)
-    const effectiveDao = dao ?? new VideoAvEnhancementDao(this.db)
+    const effectiveDao = resolveSharedAvEnhanceDao(this.db, dao)
     const segments = effectiveDao.getVideoSegments(wsId, fileFingerprint)
     const seg0 = segments.find(s => s.seg_index === 0)
     if (!seg0 || !seg0.stage3_summary_json) return null
     try {
       const parsed = JSON.parse(seg0.stage3_summary_json) as Stage3Summary
       const tier = effectiveDao.getWorkspaceEffectiveTier(wsId)
-      return filterStage3SummaryForTier(parsed, seg0.video_duration_sec, tier)
+      return filterStage3SummaryForTier(
+        parsed,
+        seg0.video_duration_sec,
+        tier,
+        effectiveDao.getCurrentQuotaPolicy()
+      )
     } catch (err) {
       logger.warn(
         LogCategory.VIRTUAL_DIRECTORY,

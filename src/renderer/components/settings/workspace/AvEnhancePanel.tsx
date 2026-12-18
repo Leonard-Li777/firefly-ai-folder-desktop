@@ -16,6 +16,7 @@ import { useEngineStore } from '../../../stores/engine-store'
 import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { useAvEnhanceSetup } from '../../../hooks/useAvEnhanceSetup'
+import { useAvEnhanceQuotaDisplay } from '../../../utils/av-enhance-quota-display'
 import {
   STAGE2_MODULE_ID,
   STAGE3_MODULE_ID,
@@ -134,6 +135,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const { states: setupStates } = useAvEnhanceSetup(isActive)
 
   const [config, setConfig] = useState<ResolvedWeMMConfig | null>(null)
+  const avEnhanceQuota = useAvEnhanceQuotaDisplay(config)
   const [items, setItems] = useState<AvEnhanceItem[]>([])
   const [loadingConfig, setLoadingConfig] = useState(false)
   const [directoryPrefix, setDirectoryPrefix] = useState('')
@@ -694,7 +696,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         >
           <div className="text-xs leading-relaxed min-w-0 flex-1">
             <div className="font-bold text-amber-800 dark:text-amber-200">
-              {t('免费版可完整体验每部视频前 60%（最长 5 分钟）的影音深度增强')}
+              {t('免费版可完整体验每部视频前 {percent}%（最长 {minutes} 分钟）的影音深度增强', {
+                percent: avEnhanceQuota.freeCapPercent,
+                minutes: avEnhanceQuota.freeMaxMinutes
+              })}
             </div>
             <div className="text-muted-foreground mt-0.5">
               {t('升级 Pro 后自动解锁整部视频深度增强，无需重头分析即可补齐剩余片段。')}

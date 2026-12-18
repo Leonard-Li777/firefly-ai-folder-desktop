@@ -28,6 +28,7 @@ import {
 import { cleanupOrphanedVideoChunksDiff, isDegenerateBlankMeta } from './omni-vector-persistence'
 import type { CpuPhaseOutcome, FileProcessorHost, Stage1Artifact } from './stage-shared'
 import { getExistingBasicData } from './stage-persistence-helpers'
+import { enqueueVideoToAvEnhanceIfReady } from '../../ai/av-enhance-backfill'
 
 export type Stage2VideoPerceiveOutcome =
   | { readonly kind: 'terminal'; readonly cpuOutcome?: CpuPhaseOutcome }
@@ -575,6 +576,22 @@ export async function runStage2VideoAndPerceive(params: {
             cpuOutcome:
               phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'failed' } : undefined
           }
+        }
+
+        // Ticket 04: 严格 fire-and-forget 异步增量入队至 WeMM 深度增强表（绝不 await 阻塞主分析队列）
+        if (
+          Number.isFinite(probedDuration) &&
+          probedDuration > 0 &&
+          typeof fileFingerprint === 'string' &&
+          fileFingerprint.trim().length > 0 &&
+          currentWorkspaceId != null
+        ) {
+          const enqueueWsId = currentWorkspaceId
+          const enqueueFp = fileFingerprint
+          const enqueueDuration = probedDuration
+          setImmediate(() => {
+            enqueueVideoToAvEnhanceIfReady(enqueueWsId, enqueueFp, enqueueDuration)
+          })
         }
 
         const effectiveFirstSliceCap =

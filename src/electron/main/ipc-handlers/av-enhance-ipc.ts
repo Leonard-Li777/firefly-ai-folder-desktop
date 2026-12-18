@@ -28,9 +28,16 @@ import type {
   WeMMVramProfile
 } from '@firefly/types'
 import { resolveWeMMBackfillConfig } from '@firefly/core-engine/av-enhance/wemm-config-resolver'
+import type { Database } from 'better-sqlite3'
 import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
+import type {
+  AvEnhanceEntitlementActor,
+  WeMMPolicyProvider
+} from '../../runtime-services/ai/av-enhance-runtime-bootstrap'
 import { registerSafeIpcHandler, type IpcMainLike } from './safe-ipc-handler'
+import { setRegisteredAvEnhanceRuntime } from '../../runtime-services/ai/av-enhance-runtime-registry'
+import { backfillWorkspaceVideosForAvEnhance } from '../../runtime-services/ai/av-enhance-backfill'
 import {
   AvEnhanceSetupService,
   toSetupModuleId,
@@ -99,8 +106,13 @@ export type AvEnhanceSimpleResult = { ok: true } | AvEnhanceIpcError
 export type AvEnhancePrioritizeIpcResult = { ok: true; version: number } | AvEnhanceIpcError
 
 export interface AvEnhanceIpcRuntime {
+  db?: Database
   dao: VideoAvEnhancementDao
   orchestrator: WeMMWaveOrchestrator
+  policyProvider?: WeMMPolicyProvider
+  entitlementActor?: AvEnhanceEntitlementActor
+  /** 非阻塞 O(1) 单行快照对齐 + 投递异步收敛（严禁在 IPC 同步路径批量改写大表） */
+  ensureEntitlementSynced?: (workspaceId?: string) => void
   /** 可选：根据 `directoryPrefix` 过滤待增强视频列表 */
   filterItemsByDirectoryPrefix?: (
     workspaceId: string,
@@ -116,6 +128,7 @@ let setupBeforeQuitRegistered = false
 export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): void {
   activeRuntime = runtime
   runtimeExplicitlyCleared = runtime === null
+  setRegisteredAvEnhanceRuntime(runtime ? { db: runtime.db, dao: runtime.dao } : null)
 }
 
 export function getAvEnhanceIpcRuntime(): AvEnhanceIpcRuntime | null {
@@ -264,11 +277,26 @@ async function resolveConfigFallbackFromEngine(): Promise<ResolvedWeMMConfig | n
       memoryPressure: s.pressure ?? s.memoryPressure,
       quarantined: Boolean(raw.quarantined)
     }
+    let fallbackTier: 'free' | 'pro' = 'free'
+    let fallbackPolicy = undefined
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { getActiveWeMMPolicyProvider } =
+        require('../../runtime-services/ai/av-enhance-runtime-bootstrap') as {
+          getActiveWeMMPolicyProvider: () => WeMMPolicyProvider
+        }
+      const provider = getActiveWeMMPolicyProvider()
+      fallbackTier = provider.resolveEffectiveWeMMTier().tier
+      fallbackPolicy = provider.getQuotaPolicy()
+    } catch {
+      // fallback to free + default policy
+    }
     return resolveWeMMBackfillConfig(
       snapshot,
-      'free',
+      fallbackTier,
       { gpuSlotQuarantined: Boolean(raw.quarantined) },
-      raw.profile as Partial<WeMMVramProfile> | undefined
+      raw.profile as Partial<WeMMVramProfile> | undefined,
+      fallbackPolicy
     )
   } catch (err) {
     logger.warn(
@@ -298,6 +326,7 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         return rt
       }
       try {
+        rt.ensureEntitlementSynced?.(wsId)
         const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
         return { ok: true, config }
       } catch (err) {
@@ -327,6 +356,10 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       const rt = requireRuntime()
       if ('ok' in rt) return rt
       try {
+        rt.ensureEntitlementSynced?.(wsId)
+        if (rt.db) {
+          await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
+        }
         const maxDurationSec =
           typeof filter?.maxDurationSec === 'number' && Number.isFinite(filter.maxDurationSec)
             ? filter.maxDurationSec
@@ -363,6 +396,10 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       const rt = requireRuntime()
       if ('ok' in rt) return rt
       try {
+        rt.ensureEntitlementSynced?.(wsId)
+        if (rt.db) {
+          await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
+        }
         return await rt.orchestrator.startWorkspaceWave(wsId, {
           maxDurationSec: filter?.maxDurationSec
         })
