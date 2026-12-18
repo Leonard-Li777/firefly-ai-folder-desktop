@@ -3,8 +3,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent, act, within } from '@testing-library/react'
-import { FooterUpdateStatus, UPDATE_POPOVER_AUTO_HIDE_MS } from '../FooterUpdateStatus'
-import type { UpdateStatePayload } from '@/shared/types/update-state'
+import {
+  FooterUpdateStatus,
+  getDismissedV3UpdateVersionKey,
+  UPDATE_POPOVER_AUTO_HIDE_MS
+} from '../FooterUpdateStatus'
+import {
+  MS_STORE_PDP_URI,
+  MS_STORE_WEB_URL,
+  type UpdateStatePayload
+} from '@/shared/types/update-state'
 
 vi.mock('@app/languages', () => ({
   default: {},
@@ -63,6 +71,7 @@ function makeState(overrides: Partial<UpdateStatePayload> = {}): UpdateStatePayl
     releaseDate: null,
     distributionChannel: 'standalone',
     managedByStore: false,
+    autoUpdateEnabled: true,
     ...overrides
   }
 }
@@ -71,20 +80,31 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
   let statusListener: ((state: UpdateStatePayload) => void) | null = null
   let getStateMock: ReturnType<typeof vi.fn>
   let quitAndInstallMock: ReturnType<typeof vi.fn>
+  let setAutoUpdateEnabledMock: ReturnType<typeof vi.fn>
   let openFileMock: ReturnType<typeof vi.fn>
+  let openExternalMock: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
     vi.useFakeTimers()
     vi.clearAllMocks()
+    window.localStorage.clear()
     statusListener = null
     getStateMock = vi.fn().mockResolvedValue(null)
     quitAndInstallMock = vi.fn().mockResolvedValue(undefined)
+    setAutoUpdateEnabledMock = vi.fn().mockResolvedValue(
+      makeState({
+        status: 'idle',
+        autoUpdateEnabled: true
+      })
+    )
     openFileMock = vi.fn()
+    openExternalMock = vi.fn().mockResolvedValue({ success: true })
     ;(globalThis as any).__APP_VERSION__ = '4.1.0'
     ;(window as any).electronAPI = {
       utils: {
         getPlatform: () => 'win32',
-        openFileWithDefaultApp: openFileMock
+        openFileWithDefaultApp: openFileMock,
+        openExternal: openExternalMock
       },
       update: {
         getState: getStateMock,
@@ -94,7 +114,8 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
             statusListener = null
           }
         }),
-        quitAndInstall: quitAndInstallMock
+        quitAndInstall: quitAndInstallMock,
+        setAutoUpdateEnabled: setAutoUpdateEnabledMock
       }
     }
   })
@@ -233,5 +254,265 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
     })
 
     expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+  })
+
+  it('AC-2: standalone + autoUpdateEnabled=true 时物理屏蔽 V3 胶囊（即使存在更高 nextVersion）', () => {
+    render(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{ version: '4.5.0', releaseNotes: ['重要更新'] }}
+      />
+    )
+
+    for (const status of ['idle', 'not-available', 'error'] as const) {
+      act(() => {
+        statusListener?.(makeState({ status, autoUpdateEnabled: true }))
+      })
+      expect(screen.queryByTestId('footer-update-v3-badge')).not.toBeInTheDocument()
+    }
+  })
+
+  it('AC-4 & AC-5: standalone + autoUpdateEnabled=false 点击 V3 胶囊即消失并按渠道持久化，点击「启动自动更新」非阻塞关闭弹窗', async () => {
+    render(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{ version: '4.5.0', releaseNotes: ['新增性能优化'] }}
+      />
+    )
+
+    act(() => {
+      statusListener?.(makeState({ status: 'idle', autoUpdateEnabled: false }))
+    })
+
+    const v3Badge = screen.getByTestId('footer-update-v3-badge')
+    expect(v3Badge).toHaveTextContent('发现新版本 v4.5.0')
+
+    // 点击 V3 胶囊：胶囊立即消失并写入 standalone 隔离键，弹出更新日志弹窗
+    fireEvent.click(v3Badge)
+    expect(screen.queryByTestId('footer-update-v3-badge')).not.toBeInTheDocument()
+    expect(window.localStorage.getItem(getDismissedV3UpdateVersionKey('standalone'))).toBe('4.5.0')
+
+    expect(screen.getByText('萤核智能文件夹 - 更新日志')).toBeInTheDocument()
+    expect(screen.getByText('新增性能优化')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '关闭' }).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('button', { name: /去官网下载新版/ })).toBeInTheDocument()
+
+    const enableBtn = screen.getByRole('button', { name: /启动自动更新/ })
+    await act(async () => {
+      fireEvent.click(enableBtn)
+      await Promise.resolve()
+    })
+
+    expect(setAutoUpdateEnabledMock).toHaveBeenCalledWith(true, { triggerCheck: true })
+    expect(screen.queryByText('萤核智能文件夹 - 更新日志')).not.toBeInTheDocument()
+  })
+
+  it('AC-4: 「启动自动更新」IPC 失败时展示内联错误、不关闭弹窗并回滚清除已读标记', async () => {
+    setAutoUpdateEnabledMock.mockRejectedValueOnce(new Error('save failed'))
+
+    render(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{ version: '4.5.0', releaseNotes: ['修复问题'] }}
+      />
+    )
+
+    act(() => {
+      statusListener?.(makeState({ status: 'idle', autoUpdateEnabled: false }))
+    })
+
+    fireEvent.click(screen.getByTestId('footer-update-v3-badge'))
+    expect(window.localStorage.getItem(getDismissedV3UpdateVersionKey('standalone'))).toBe('4.5.0')
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /启动自动更新/ }))
+      await Promise.resolve()
+    })
+
+    expect(screen.getByText('开启自动更新失败，请稍后重试')).toBeInTheDocument()
+    expect(screen.getByText('萤核智能文件夹 - 更新日志')).toBeInTheDocument()
+    // 已读标记被回滚清除，胶囊恢复
+    expect(window.localStorage.getItem(getDismissedV3UpdateVersionKey('standalone'))).toBeNull()
+    expect(screen.getByTestId('footer-update-v3-badge')).toBeInTheDocument()
+  })
+
+  it('AC-4: 首帧 appUpdateState=null 晚到就绪后按渠道恢复 localStorage 已读态（同版本不复活，更高版本重现）', () => {
+    window.localStorage.setItem(getDismissedV3UpdateVersionKey('standalone'), '4.5.0')
+
+    const { rerender } = render(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{ version: '4.5.0', releaseNotes: ['旧版说明'] }}
+      />
+    )
+
+    // 首帧 null 静默
+    expect(screen.queryByTestId('footer-update-v3-badge')).not.toBeInTheDocument()
+
+    // 晚到就绪，已读同版本不复活
+    act(() => {
+      statusListener?.(makeState({ status: 'idle', autoUpdateEnabled: false }))
+    })
+    expect(screen.queryByTestId('footer-update-v3-badge')).not.toBeInTheDocument()
+
+    // 更高版本发布后重新出现
+    rerender(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{ version: '4.6.0', releaseNotes: ['新版说明'] }}
+      />
+    )
+    expect(screen.getByTestId('footer-update-v3-badge')).toHaveTextContent('发现新版本 v4.6.0')
+  })
+
+  it('AC-4: v3-capsule 弹窗打开期间状态切换为 autoUpdateEnabled=true 或 downloading 时自动收口关闭', () => {
+    render(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{ version: '4.5.0', releaseNotes: ['日志'] }}
+      />
+    )
+
+    act(() => {
+      statusListener?.(makeState({ status: 'idle', autoUpdateEnabled: false }))
+    })
+
+    fireEvent.click(screen.getByTestId('footer-update-v3-badge'))
+    expect(screen.getByText('萤核智能文件夹 - 更新日志')).toBeInTheDocument()
+
+    act(() => {
+      statusListener?.(makeState({ status: 'idle', autoUpdateEnabled: true }))
+    })
+    expect(screen.queryByText('萤核智能文件夹 - 更新日志')).not.toBeInTheDocument()
+  })
+
+  it('AC-6: MSIX 渠道仅消费 msixVersion，弹窗仅含「关闭」与「前往 Microsoft Store 更新」（失败回退网页链接），零官网下载与自动更新', async () => {
+    openExternalMock.mockResolvedValueOnce({ success: false })
+
+    render(
+      <FooterUpdateStatus
+        activeRegion="cn"
+        nextVersion={{
+          version: '4.6.0',
+          msixVersion: '4.5.0',
+          releaseNotes: ['Standalone 4.6.0 专属日志']
+        }}
+      />
+    )
+
+    act(() => {
+      statusListener?.(
+        makeState({
+          status: 'idle',
+          distributionChannel: 'msix',
+          managedByStore: true,
+          autoUpdateEnabled: false
+        })
+      )
+    })
+
+    const badge = screen.getByTestId('footer-update-v3-badge')
+    expect(badge).toHaveTextContent('发现新版本 v4.5.0')
+    expect(screen.queryByTestId('footer-update-popover')).not.toBeInTheDocument()
+
+    fireEvent.click(badge)
+    expect(screen.queryByTestId('footer-update-v3-badge')).not.toBeInTheDocument()
+    expect(window.localStorage.getItem(getDismissedV3UpdateVersionKey('msix'))).toBe('4.5.0')
+
+    // 错位窗口（msixVersion !== version 且无 msixReleaseNotes）展示商店降级文案
+    expect(
+      screen.getByText('应用商店已发布新版本，请前往商店查看更新说明并升级')
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Standalone 4.6.0 专属日志')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /去官网下载新版/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /启动自动更新/ })).not.toBeInTheDocument()
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /前往 Microsoft Store 更新/ }))
+      await Promise.resolve()
+    })
+
+    expect(openExternalMock).toHaveBeenCalledWith(MS_STORE_PDP_URI)
+    expect(openExternalLink).toHaveBeenCalledWith(MS_STORE_WEB_URL)
+  })
+
+  it('AC-6: Flatpak 渠道按 flatpakVersion 展示 V3 胶囊，弹窗正文附系统软件中心提示且仅含「知道了」按钮', () => {
+    render(
+      <FooterUpdateStatus
+        activeRegion="intl"
+        nextVersion={{
+          version: '4.5.0',
+          flatpakVersion: '4.5.0',
+          flatpakReleaseNotes: ['Flatpak 优化']
+        }}
+      />
+    )
+
+    act(() => {
+      statusListener?.(
+        makeState({
+          status: 'idle',
+          distributionChannel: 'flatpak',
+          managedByStore: true,
+          autoUpdateEnabled: false
+        })
+      )
+    })
+
+    fireEvent.click(screen.getByTestId('footer-update-v3-badge'))
+    expect(screen.getByText('Flatpak 优化')).toBeInTheDocument()
+    expect(screen.getByText('请通过系统软件中心或 Flatpak 获取此版本更新')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '知道了' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /去官网下载新版/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /启动自动更新/ })).not.toBeInTheDocument()
+  })
+
+  it('动作时反拉: macOS/Linux 直播 downloaded（空路径）点击安装包通过 getState() 反拉并打开；空路径或失败不调 openFileWithDefaultApp', async () => {
+    ;(window as any).electronAPI.utils.getPlatform = () => 'darwin'
+    getStateMock.mockResolvedValueOnce(null).mockResolvedValueOnce(
+      makeState({
+        status: 'downloaded',
+        latestVersion: '4.2.0',
+        downloadedFilePath: '/tmp/firefly-live.dmg'
+      })
+    )
+
+    render(<FooterUpdateStatus activeRegion="cn" />)
+
+    act(() => {
+      statusListener?.(
+        makeState({
+          status: 'downloaded',
+          latestVersion: '4.2.0',
+          downloadedFilePath: null
+        })
+      )
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /打开安装包完成更新/ }))
+      await Promise.resolve()
+    })
+    expect(openFileMock).toHaveBeenCalledWith('/tmp/firefly-live.dmg')
+
+    // 模拟路径缺失与反拉抛错
+    openFileMock.mockClear()
+    getStateMock.mockRejectedValueOnce(new Error('ipc error'))
+    act(() => {
+      statusListener?.(
+        makeState({
+          status: 'downloaded',
+          latestVersion: '4.3.0',
+          downloadedFilePath: null
+        })
+      )
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /打开安装包完成更新/ }))
+      await Promise.resolve()
+    })
+    expect(openFileMock).not.toHaveBeenCalled()
+    expect(screen.getByText('未找到安装包，请重新下载')).toBeInTheDocument()
   })
 })

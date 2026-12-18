@@ -1,22 +1,51 @@
 import React, { useEffect, useRef, useState } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/renderer/components/ui/dialog'
 import { Button } from '@/renderer/components/ui/button'
 import { MaterialIcon } from '@/renderer/lib/utils'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { openExternalLink } from '@/renderer/lib/external-link'
-import { buildOfficialUpdatesUrl, getOfficialSiteOrigin } from '@/renderer/lib/marketing-link'
+import { buildOfficialUpdatesUrl } from '@/renderer/lib/marketing-link'
 import { compareVersions, LogCategory, logger } from '@firefly/shared'
-import { canUseStandaloneUpdater, type UpdateStatePayload } from '@/shared/types/update-state'
+import type { NextVersionInfo as ConfigNextVersionInfo } from '@firefly/types'
+import {
+  canUseStandaloneUpdater,
+  deriveFooterUpdateViewModel,
+  type DistributionChannel,
+  type NextVersionChannelInput,
+  type UpdateStatePayload
+} from '@/shared/types/update-state'
+import { UpdateChangelogDialog } from '@/renderer/components/update/UpdateChangelogDialog'
 
 export const UPDATE_POPOVER_AUTO_HIDE_MS = 6000
+
+export function getDismissedV3UpdateVersionKey(channel: DistributionChannel): string {
+  return `firefly_dismissed_v3_update_version_${channel}`
+}
+
+function readDismissedVersion(channel: DistributionChannel): string | null {
+  try {
+    return window.localStorage.getItem(getDismissedV3UpdateVersionKey(channel))
+  } catch (err) {
+    logger.warn(LogCategory.RENDERER, '[FooterUpdateStatus] 读取已读更新版本失败:', err)
+    return null
+  }
+}
+
+function writeDismissedVersion(channel: DistributionChannel, version: string): void {
+  try {
+    window.localStorage.setItem(getDismissedV3UpdateVersionKey(channel), version)
+  } catch (err) {
+    logger.warn(LogCategory.RENDERER, '[FooterUpdateStatus] 写入已读更新版本失败:', err)
+  }
+}
+
+function removeDismissedVersion(channel: DistributionChannel): void {
+  try {
+    window.localStorage.removeItem(getDismissedV3UpdateVersionKey(channel))
+  } catch (err) {
+    logger.warn(LogCategory.RENDERER, '[FooterUpdateStatus] 清除已读更新版本失败:', err)
+  }
+}
 
 function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B'
@@ -26,16 +55,29 @@ function formatBytes(bytes: number): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
 }
 
-export interface NextVersionInfo {
-  version?: string
-  releaseNotes?: string[]
-}
+export type NextVersionInfo = Partial<
+  Pick<
+    ConfigNextVersionInfo,
+    | 'version'
+    | 'msixVersion'
+    | 'flatpakVersion'
+    | 'releaseNotes'
+    | 'msixReleaseNotes'
+    | 'flatpakReleaseNotes'
+  >
+>
 
 export interface FooterUpdateStatusProps {
   /** 来自配置同步的新版本元数据 */
-  nextVersion?: NextVersionInfo | null
+  nextVersion?: NextVersionInfo | NextVersionChannelInput | null
   /** 当前活跃区域（用于拼接官网下载页地址） */
   activeRegion: 'cn' | 'intl'
+}
+
+interface V3ModalSnapshot {
+  channel: DistributionChannel
+  targetVersion: string
+  releaseNotes: string[] | null
 }
 
 /**
@@ -44,11 +86,15 @@ export interface FooterUpdateStatusProps {
  * 独立承载主进程自动更新状态订阅（下载中/待重启/发现新版本）：
  * - 常规差分下载与就绪提示以锚定在进度胶囊上方的轻量气泡弹层呈现，自动展示数秒后收起，避免打扰用户；
  * - 用户点击进度/就绪胶囊可随时再次展开气泡查看进度、查看官网更新日志或触发重启安装；
+ * - V3/V4 渲染严格由 deriveFooterUpdateViewModel 视图模型互斥驱动；
  * - 强制更新仍由 UpdateNotification 全屏阻断遮罩独占承接。
  */
 export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateStatusProps) {
   const { t } = useVoerkaI18n(i18nScope)
   const [showUpdateModal, setShowUpdateModal] = useState(false)
+  const [v3ModalSnapshot, setV3ModalSnapshot] = useState<V3ModalSnapshot | null>(null)
+  const [dismissedVersion, setDismissedVersion] = useState<string | null>(null)
+  const [openPackageError, setOpenPackageError] = useState<string | null>(null)
   const currentVersion = __APP_VERSION__
 
   // 订阅主进程自动更新状态，在 Footer 右下角常驻展示下载进度与「立即重启更新」入口
@@ -59,7 +105,11 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
   const [downloadPlatform, setDownloadPlatform] = useState<string>('win32')
 
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const prevStatusRef = useRef<UpdateStatePayload['status'] | null>(null)
+  const prevV4StatusRef = useRef<'downloading' | 'downloaded' | 'installing' | null>(null)
+  const prevDismissedRef = useRef<{
+    channel: DistributionChannel
+    previousValue: string | null
+  } | null>(null)
 
   // 是否为需覆盖安装引导的平台（macOS .dmg / Linux .deb/.rpm/.AppImage）
   const isOverwriteGuidePlatform = downloadPlatform === 'darwin' || downloadPlatform === 'linux'
@@ -91,25 +141,56 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     }
   }, [])
 
-  const updateStatus = appUpdateState?.status ?? null
-  const isMandatory = Boolean(appUpdateState?.isMandatory)
-
-  // 状态跃迁到 downloading / downloaded（非强更）时自动弹出轻量气泡，并在一段时间后自动收起
+  // 渠道晚到恢复已读版本（严禁首帧 appUpdateState === null 时读 ..._undefined 键）
+  const channel = appUpdateState?.distributionChannel ?? null
   useEffect(() => {
-    const prevStatus = prevStatusRef.current
-    prevStatusRef.current = updateStatus
+    if (!channel) return
+    setDismissedVersion(readDismissedVersion(channel))
+  }, [channel])
 
-    if (isMandatory || (updateStatus !== 'downloading' && updateStatus !== 'downloaded')) {
+  const vm = deriveFooterUpdateViewModel({
+    appUpdateState,
+    nextVersion,
+    currentVersion,
+    dismissedVersion,
+    compareVersions
+  })
+
+  const isMandatory = Boolean(appUpdateState?.isMandatory)
+  const v4Status = vm.kind === 'v4' ? vm.status : null
+
+  // 仅当视图模型处于 v4（独立版 downloading / downloaded，非强更）时自动弹出轻量气泡
+  useEffect(() => {
+    const prevStatus = prevV4StatusRef.current
+    prevV4StatusRef.current = v4Status
+
+    if (isMandatory || (v4Status !== 'downloading' && v4Status !== 'downloaded')) {
       setPopoverOpen(false)
       setAutoHideActive(false)
+      setOpenPackageError(null)
       return
     }
 
-    if (prevStatus !== updateStatus) {
+    if (prevStatus !== v4Status) {
       setPopoverOpen(true)
       setAutoHideActive(true)
+      setOpenPackageError(null)
     }
-  }, [updateStatus, isMandatory])
+  }, [v4Status, isMandatory])
+
+  // V3 胶囊弹窗打开期间若独立版切回自动更新或进入 V4 态，自动收口关闭弹窗
+  const modalSource = 'v3-capsule' as const
+  useEffect(() => {
+    if (
+      modalSource === 'v3-capsule' &&
+      showUpdateModal &&
+      appUpdateState &&
+      canUseStandaloneUpdater(appUpdateState) &&
+      (appUpdateState.autoUpdateEnabled || vm.kind === 'v4')
+    ) {
+      setShowUpdateModal(false)
+    }
+  }, [showUpdateModal, appUpdateState, vm.kind])
 
   // 自动弹出的气泡在倒计时结束后自动收起；悬停期间暂停计时，避免阅读或点击时突然消失
   useEffect(() => {
@@ -146,23 +227,18 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     }
   }, [popoverOpen])
 
-  // Fail-Closed：首帧未拉到更新策略（null）或商店托管渠道（MSIX / Flatpak）静默不展示更新角标与弹窗
-  if (!canUseStandaloneUpdater(appUpdateState)) {
+  if (vm.kind === 'hidden' && !showUpdateModal) {
     return null
   }
-
-  // 检查是否有新版本 (nextVersion > currentVersion)
-  const hasUpdate = !!(
-    nextVersion &&
-    nextVersion.version &&
-    compareVersions(nextVersion.version, currentVersion) === 1
-  )
 
   const handleTogglePopover = () => {
     setPopoverOpen(prev => {
       const next = !prev
       // 手动点击展开时取消自动隐藏，由用户自主操作或点击外部收起
       setAutoHideActive(false)
+      if (!next) {
+        setOpenPackageError(null)
+      }
       return next
     })
   }
@@ -170,6 +246,7 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
   const handleClosePopover = () => {
     setPopoverOpen(false)
     setAutoHideActive(false)
+    setOpenPackageError(null)
   }
 
   const handleViewChangelog = () => {
@@ -178,11 +255,64 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     )
   }
 
+  const handleOpenV3Modal = (v3Vm: Extract<typeof vm, { kind: 'v3' }>) => {
+    prevDismissedRef.current = {
+      channel: v3Vm.channel,
+      previousValue: dismissedVersion
+    }
+    setV3ModalSnapshot({
+      channel: v3Vm.channel,
+      targetVersion: v3Vm.targetVersion,
+      releaseNotes: v3Vm.releaseNotes
+    })
+    setDismissedVersion(v3Vm.targetVersion)
+    writeDismissedVersion(v3Vm.channel, v3Vm.targetVersion)
+    setShowUpdateModal(true)
+  }
+
+  const handleEnableAutoUpdateFailed = () => {
+    const prev = prevDismissedRef.current
+    if (!prev) return
+    setDismissedVersion(prev.previousValue)
+    if (prev.previousValue === null) {
+      removeDismissedVersion(prev.channel)
+    } else {
+      writeDismissedVersion(prev.channel, prev.previousValue)
+    }
+    prevDismissedRef.current = null
+  }
+
+  const handleOpenDownloadedPackage = async () => {
+    setOpenPackageError(null)
+    let filePath = appUpdateState?.downloadedFilePath ?? null
+    if (!filePath) {
+      try {
+        const latest = await window.electronAPI?.update?.getState?.()
+        if (latest) {
+          setAppUpdateState(latest)
+          filePath = latest.downloadedFilePath ?? null
+        }
+      } catch (err) {
+        logger.warn(LogCategory.RENDERER, '[FooterUpdateStatus] 反拉安装包路径失败:', err)
+        setOpenPackageError(t('未找到安装包，请重新下载'))
+        return
+      }
+    }
+
+    if (filePath) {
+      window.electronAPI?.utils?.openFileWithDefaultApp?.(filePath)
+    } else {
+      logger.warn(LogCategory.RENDERER, '[FooterUpdateStatus] 未找到已下载安装包路径，跳过打开操作')
+      setOpenPackageError(t('未找到安装包，请重新下载'))
+    }
+  }
+
   const renderPopover = () => {
-    if (!popoverOpen || !appUpdateState || isMandatory) {
+    if (vm.kind !== 'v4' || !popoverOpen || !appUpdateState || isMandatory) {
       return null
     }
-    const { status, latestVersion, progress } = appUpdateState
+    const { latestVersion, progress } = appUpdateState
+    const status = vm.status
     if (status !== 'downloading' && status !== 'downloaded') {
       return null
     }
@@ -247,6 +377,12 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
           </div>
         )}
 
+        {openPackageError && (
+          <p role="alert" className="mt-2 text-xs font-medium text-destructive">
+            {openPackageError}
+          </p>
+        )}
+
         {/* 操作按钮 */}
         {status === 'downloading' && (
           <div className="mt-3 flex items-center justify-end">
@@ -286,13 +422,8 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
                 size="sm"
                 variant="default"
                 className="text-xs h-7 px-2.5"
-                onClick={() => {
-                  // 工单04 AC4.3：macOS/Linux 气泡引导打开安装包覆盖安装
-                  if (appUpdateState.downloadedFilePath) {
-                    window.electronAPI?.utils?.openFileWithDefaultApp?.(
-                      appUpdateState.downloadedFilePath
-                    )
-                  }
+                onClick={async () => {
+                  await handleOpenDownloadedPackage()
                 }}
               >
                 <MaterialIcon icon="open_in_new" className="mr-1 text-sm" />
@@ -326,8 +457,8 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
   }
 
   const renderBadge = () => {
-    if (appUpdateState?.status === 'downloading') {
-      const percent = Math.round(appUpdateState.progress?.percent ?? 0)
+    if (vm.kind === 'v4' && vm.status === 'downloading') {
+      const percent = Math.round(appUpdateState?.progress?.percent ?? 0)
       return (
         <button
           type="button"
@@ -336,7 +467,7 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
           onClick={handleTogglePopover}
           className="flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded-full border border-blue-500/20 text-xs font-medium transition-colors cursor-pointer"
           title={
-            appUpdateState.latestVersion
+            appUpdateState?.latestVersion
               ? t('正在后台下载新版本 v{version}', { version: appUpdateState.latestVersion })
               : t('正在后台下载新版本')
           }
@@ -351,8 +482,8 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
       )
     }
 
-    if (appUpdateState?.status === 'downloaded' || appUpdateState?.status === 'installing') {
-      const isInstalling = appUpdateState.status === 'installing'
+    if (vm.kind === 'v4' && (vm.status === 'downloaded' || vm.status === 'installing')) {
+      const isInstalling = vm.status === 'installing'
       return (
         <button
           type="button"
@@ -375,11 +506,12 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
       )
     }
 
-    if (hasUpdate && nextVersion?.version) {
+    if (vm.kind === 'v3' && vm.showBadge) {
       return (
         <button
           type="button"
-          onClick={() => setShowUpdateModal(true)}
+          data-testid="footer-update-v3-badge"
+          onClick={() => handleOpenV3Modal(vm)}
           className="flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-full transition-all duration-300 animate-pulse border border-blue-500/20 group cursor-pointer"
         >
           <span className="relative flex h-2 w-2">
@@ -387,7 +519,7 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
           </span>
           <span className="font-medium">
-            ⚡️ {t('发现新版本 v{version}', { version: nextVersion.version })}
+            ⚡️ {t('发现新版本 v{version}', { version: vm.targetVersion })}
           </span>
         </button>
       )
@@ -396,57 +528,37 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
     return null
   }
 
+  const activeModalData =
+    v3ModalSnapshot ??
+    (vm.kind === 'v3'
+      ? {
+          channel: vm.channel,
+          targetVersion: vm.targetVersion,
+          releaseNotes: vm.releaseNotes
+        }
+      : null)
+
   return (
     <div ref={containerRef} className="relative inline-flex items-center">
       {renderPopover()}
       {renderBadge()}
-      <Dialog open={showUpdateModal} onOpenChange={setShowUpdateModal}>
-        <DialogContent className="max-w-[650px] w-full">
-          <DialogHeader className="text-foreground/80">
-            <DialogTitle className="flex items-center gap-2">
-              <MaterialIcon icon="update" className="text-blue-500" />
-              {t('萤核智能文件夹 - 更新日志')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('最新版本: v{version}', { version: nextVersion?.version })}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="py-4">
-            <div className="rounded-md border p-4 bg-muted/30 text-sm">
-              <ul className="space-y-2 list-disc pl-4 text-foreground/80">
-                {nextVersion?.releaseNotes?.map((note: string, index: number) => (
-                  <li key={index} className="leading-relaxed">
-                    {note}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <DialogFooter className="flex gap-2 sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => setShowUpdateModal(false)}
-              className="text-foreground/80"
-            >
-              {t('稍后再说')}
-            </Button>
-            <Button
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-              onClick={() => {
-                openExternalLink(`${getOfficialSiteOrigin(activeRegion)}/download`, {
-                  errorTitle: t('无法打开下载页面')
-                })
-                setShowUpdateModal(false)
-              }}
-            >
-              <MaterialIcon icon="download" className="mr-2 h-4 w-4" />
-              {t('去官网下载新版')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {activeModalData && (
+        <UpdateChangelogDialog
+          open={showUpdateModal}
+          onOpenChange={setShowUpdateModal}
+          modalSource={modalSource}
+          channel={activeModalData.channel}
+          targetVersion={activeModalData.targetVersion}
+          releaseNotes={activeModalData.releaseNotes}
+          appUpdateState={appUpdateState}
+          activeRegion={activeRegion}
+          onAutoUpdateEnabled={next => {
+            prevDismissedRef.current = null
+            setAppUpdateState(next)
+          }}
+          onEnableAutoUpdateFailed={handleEnableAutoUpdateFailed}
+        />
+      )}
     </div>
   )
 }

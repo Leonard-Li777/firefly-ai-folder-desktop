@@ -1013,6 +1013,10 @@ declare global {
         download: () => Promise<boolean>
         quitAndInstall: () => Promise<boolean>
         exitApp: () => Promise<boolean>
+        setAutoUpdateEnabled: (
+          enabled: boolean,
+          options?: { triggerCheck?: boolean }
+        ) => Promise<UpdateStatePayload>
         onStatusChanged: (callback: (state: UpdateStatePayload) => void) => () => void
       }
 

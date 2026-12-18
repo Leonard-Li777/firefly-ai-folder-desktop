@@ -5,6 +5,7 @@ import type {
   ExternalApiTestResultDTO,
   ExternalApiSetDesiredResult
 } from '@firefly/types'
+import type { UpdateStatePayload } from '../../shared/types/update-state'
 import { modularResourcePreloadBridge, hibernationPreloadBridge } from '../../preload'
 import { ipcRenderer } from 'electron'
 import { logger } from './shared-context'
@@ -14,6 +15,11 @@ export const systemApi = {
   update: {
     check: (manual?: boolean): Promise<any> => ipcRenderer.invoke('update:check', manual),
     getState: (): Promise<any> => ipcRenderer.invoke('update:get-state'),
+    setAutoUpdateEnabled: (
+      enabled: boolean,
+      options?: { triggerCheck?: boolean }
+    ): Promise<UpdateStatePayload> =>
+      ipcRenderer.invoke('update:set-auto-update-enabled', enabled, options),
     // 正典下载通道为 update:download（工单 09 · P1-1/A9 通道收敛）。
     // 旧 startDownload / update:start-download 已废弃。
     download: (): Promise<boolean> => ipcRenderer.invoke('update:download'),
@@ -199,7 +205,8 @@ export const systemApi = {
   // 资料库空间维护、健康诊断与损坏隔离重启桥（Spec §2.2 / §2.3 / Ticket 06）
   database: {
     getBodyIndexReady: (): Promise<
-      { bodyIndexReady: boolean } | { ok: false; code: string; message?: string; repairHint?: string }
+      | { bodyIndexReady: boolean }
+      | { ok: false; code: string; message?: string; repairHint?: string }
     > => ipcRenderer.invoke('database:get-body-index-ready'),
     runStorageOptimization: (): Promise<
       | { executed: boolean; skippedReason?: string }

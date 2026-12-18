@@ -1122,6 +1122,30 @@ app.on('ready', async () => {
     })
   } catch {}
 
+  // 注入自动更新开关持久化适配器（Spec §3.3：在 setupIPCHandlers 与建窗前同步就绪，保持 AutoUpdateService 零 ConfigOrchestrator 静态依赖）
+  try {
+    const { autoUpdateService } = await import('../runtime-services/system/auto-update-service')
+    autoUpdateService.setPreferenceStore({
+      getAutoUpdateEnabled: () => {
+        const raw = ConfigOrchestrator.getInstance().getValue('AUTO_UPDATE_ENABLED')
+        if (raw !== undefined && typeof raw !== 'boolean') {
+          logger.warn(
+            LogCategory.MAIN,
+            '[AutoUpdate] AUTO_UPDATE_ENABLED 非布尔脏值，内存态回退 true:',
+            raw
+          )
+          return true
+        }
+        return raw !== false
+      },
+      setAutoUpdateEnabled: async enabled => {
+        await ConfigOrchestrator.getInstance().updateValue('AUTO_UPDATE_ENABLED', enabled)
+      }
+    })
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[AutoUpdate] 注入自动更新偏好存储失败（将使用内存默认态）:', err)
+  }
+
   // 初始化生产态 ff-app:// 应用协议与开发态 CSP 响应头（必须在任何窗口创建之前就绪，#130）
   appProtocolService.initProtocolHandler()
   if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {

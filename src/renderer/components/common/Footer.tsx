@@ -46,6 +46,7 @@ import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTran
 import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
 import { FooterPendingBackfillTicker } from '@/renderer/components/common/FooterPendingBackfillTicker'
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
+import { selectNextVersionInfo } from '@/shared/types/update-state'
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
 import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
 import { AboutDialog } from '@/renderer/components/settings/about-dialog'
@@ -476,8 +477,8 @@ export function Footer() {
     isModelTransitioning
   ])
 
-  // 同时检查小写和大写，以防同步映射逻辑由于某种原因没能正确应用
-  const nextVersion = config?.nextVersion || (config as any)?.NEXT_VERSION
+  // 统一通过共享纯函数提取分渠道版本配置（兼容 nextVersion / NEXT_VERSION 大小写键）
+  const nextVersion = selectNextVersionInfo(config as Record<string, unknown> | null | undefined)
 
   function getFooterDisplay(status: AIServiceStatus) {
     if (isCpuMode) {

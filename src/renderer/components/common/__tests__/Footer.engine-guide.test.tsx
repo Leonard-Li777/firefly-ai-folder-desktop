@@ -458,7 +458,8 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
           releaseNotes: null,
           releaseDate: null,
           managedByStore: false,
-          distributionChannel: 'standalone'
+          distributionChannel: 'standalone',
+          autoUpdateEnabled: false
         }),
         onStatusChanged: vi.fn(() => () => {})
       },
