@@ -40,60 +40,60 @@
   },
   "engines": {
     "firefly-omni": {
-      "version": "v0.1.14",
+      "version": "v0.1.15",
       "platforms": {
         "win32-x64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.14-win32-x64.zip",
-              "size": 44384271,
+              "name": "firefly-omni-v0.1.15-win32-x64.zip",
+              "size": 44400655,
               "platform": "win32",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.14-win32-x64.zip"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.15-win32-x64.zip"
             }
           ]
         },
         "linux-arm64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.14-linux-arm64.tar.gz",
-              "size": 47884324,
+              "name": "firefly-omni-v0.1.15-linux-arm64.tar.gz",
+              "size": 47870797,
               "platform": "linux",
               "arch": "arm64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.14-linux-arm64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.15-linux-arm64.tar.gz"
             }
           ]
         },
         "linux-x64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.14-linux-x64.tar.gz",
-              "size": 47369602,
+              "name": "firefly-omni-v0.1.15-linux-x64.tar.gz",
+              "size": 47383757,
               "platform": "linux",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.14-linux-x64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.15-linux-x64.tar.gz"
             }
           ]
         },
         "darwin-arm64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.14-darwin-arm64.tar.gz",
-              "size": 55948628,
+              "name": "firefly-omni-v0.1.15-darwin-arm64.tar.gz",
+              "size": 55969992,
               "platform": "darwin",
               "arch": "arm64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.14-darwin-arm64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.15-darwin-arm64.tar.gz"
             }
           ]
         },
         "darwin-x64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.14-darwin-x64.tar.gz",
-              "size": 58608025,
+              "name": "firefly-omni-v0.1.15-darwin-x64.tar.gz",
+              "size": 58621696,
               "platform": "darwin",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.14-darwin-x64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.15-darwin-x64.tar.gz"
             }
           ]
         }
