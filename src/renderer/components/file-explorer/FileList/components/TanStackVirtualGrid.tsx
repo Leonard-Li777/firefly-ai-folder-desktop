@@ -2,10 +2,7 @@ import React, { useMemo } from 'react'
 import type { RowLayout } from '@pro/perf/file-list-layout-math'
 import { cn } from '../../../../lib/utils'
 import type { VirtualListHandle } from '../types'
-import {
-  TanStackVirtualScrollShell,
-  type GridReanchorConfig
-} from './TanStackVirtualScrollShell'
+import { TanStackVirtualScrollShell, type GridReanchorConfig } from './TanStackVirtualScrollShell'
 
 export interface TanStackVirtualGridProps<TData = any> {
   rowLayout: RowLayout
@@ -72,7 +69,7 @@ export function TanStackVirtualGrid<TData = any>(props: TanStackVirtualGridProps
         width: columnWidth,
         height: rowHeight
       }
-      if (import.meta.env.DEV) {
+      if ((import.meta as any).env?.DEV) {
         Object.freeze(styleObj)
       }
       styles.push(styleObj)

@@ -1,4 +1,5 @@
 import React from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { render, fireEvent, act } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { useFileListContextMenu } from '../hooks/useFileListContextMenu'
@@ -62,18 +63,16 @@ describe('FileList Context Menu Multi-Selection Regression Baseline', () => {
             key={f.path}
             data-testid={`row-${idx}`}
             onContextMenu={e => {
-              e.currentTarget.closest('[data-testid="file-list-root"]')?.classList.remove(
-                'is-drag-selecting'
-              )
+              e.currentTarget
+                .closest('[data-testid="file-list-root"]')
+                ?.classList.remove('is-drag-selecting')
               handleContextMenu(e, f)
             }}
           >
             {f.name}
           </div>
         ))}
-        {contextMenu && (
-          <div data-testid="ctx-pos" data-x={contextMenu.x} data-y={contextMenu.y} />
-        )}
+        {contextMenu && <div data-testid="ctx-pos" data-x={contextMenu.x} data-y={contextMenu.y} />}
       </div>
     )
   }
@@ -84,7 +83,9 @@ describe('FileList Context Menu Multi-Selection Regression Baseline', () => {
     const onSelectSpy = vi.fn()
 
     const { getByTestId } = render(
-      <ContextMenuHarness initialSelected={[f0, f1]} onSelectSpy={onSelectSpy} />
+      <MemoryRouter>
+        <ContextMenuHarness initialSelected={[f0, f1]} onSelectSpy={onSelectSpy} />
+      </MemoryRouter>
     )
 
     expect(getByTestId('dock-count').textContent).toBe('2')
@@ -107,7 +108,9 @@ describe('FileList Context Menu Multi-Selection Regression Baseline', () => {
     const onSelectSpy = vi.fn()
 
     const { getByTestId } = render(
-      <ContextMenuHarness initialSelected={[f0, f1]} onSelectSpy={onSelectSpy} />
+      <MemoryRouter>
+        <ContextMenuHarness initialSelected={[f0, f1]} onSelectSpy={onSelectSpy} />
+      </MemoryRouter>
     )
 
     act(() => {

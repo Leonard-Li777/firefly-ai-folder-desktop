@@ -436,6 +436,32 @@ export const useFileListSelection = ({
         }
       }
 
+      const cleanupDragListeners = () => {
+        stopEdgeAutoScroll()
+        window.removeEventListener('mousemove', handleMouseMove)
+        window.removeEventListener('mouseup', handleMouseUp)
+        window.removeEventListener('pointerup', handleMouseUp)
+        window.removeEventListener('pointercancel', handleAbortDrag)
+        window.removeEventListener('lostpointercapture', handleAbortDrag)
+        window.removeEventListener('dragend', handleAbortDrag)
+        window.removeEventListener('contextmenu', handleAbortDrag)
+        window.removeEventListener('blur', handleAbortDrag)
+        window.removeEventListener('keydown', handleEscapeKey)
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+        if (abortActiveDragRef.current === handleAbortDrag) {
+          abortActiveDragRef.current = null
+        }
+        if (originalUserSelect !== null) {
+          document.body.style.userSelect = originalUserSelect
+          originalUserSelect = null
+        }
+        containerRef.current?.classList.remove('is-drag-selecting')
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current)
+          rafRef.current = null
+        }
+      }
+
       const handleMouseMove = (moveEvent: MouseEvent) => {
         latestMoveEvent = moveEvent
         latestClientY = moveEvent.clientY
@@ -490,32 +516,6 @@ export const useFileListSelection = ({
             maybeScheduleEdgeAutoScroll(rect)
           }
         })
-      }
-
-      const cleanupDragListeners = () => {
-        stopEdgeAutoScroll()
-        window.removeEventListener('mousemove', handleMouseMove)
-        window.removeEventListener('mouseup', handleMouseUp)
-        window.removeEventListener('pointerup', handleMouseUp)
-        window.removeEventListener('pointercancel', handleAbortDrag)
-        window.removeEventListener('lostpointercapture', handleAbortDrag)
-        window.removeEventListener('dragend', handleAbortDrag)
-        window.removeEventListener('contextmenu', handleAbortDrag)
-        window.removeEventListener('blur', handleAbortDrag)
-        window.removeEventListener('keydown', handleEscapeKey)
-        document.removeEventListener('visibilitychange', handleVisibilityChange)
-        if (abortActiveDragRef.current === handleAbortDrag) {
-          abortActiveDragRef.current = null
-        }
-        if (originalUserSelect !== null) {
-          document.body.style.userSelect = originalUserSelect
-          originalUserSelect = null
-        }
-        containerRef.current?.classList.remove('is-drag-selecting')
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current)
-          rafRef.current = null
-        }
       }
 
       const handleMouseUp = (upEvent: MouseEvent) => {
