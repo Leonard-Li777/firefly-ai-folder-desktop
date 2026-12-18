@@ -14,6 +14,7 @@ import * as zlib from 'node:zlib'
 import type { Database } from 'better-sqlite3'
 import { logger, LogCategory, resolveVideoDurationSec } from '@firefly/shared'
 import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
+import { decompressJson } from '../../utils/text-compressor'
 import { getRegisteredAvEnhanceRuntime } from './av-enhance-runtime-registry'
 
 const DEFAULT_BACKFILL_BATCH_SIZE = 200
@@ -82,28 +83,25 @@ function parseMetadataPayload(raw: unknown): Record<string, unknown> | null {
   if (Buffer.isBuffer(raw) || raw instanceof Uint8Array) {
     const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw)
     if (buf.length === 0) return null
+    // 优先走统一无损解压器（兼容 0x00 RAW UTF-8 / 0x01 Zlib Deflate 1 字节魔数头与明文回退）
+    const decoded = decompressJson<Record<string, unknown>>(buf)
+    if (decoded && typeof decoded === 'object') {
+      return decoded
+    }
+    // 兜底：无魔数头的裸 zlib 负载
     try {
       const inflated = zlib.inflateSync(buf).toString('utf8')
       const parsed = JSON.parse(inflated)
       if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>
     } catch {
-      try {
-        const parsed = JSON.parse(buf.toString('utf8'))
-        if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>
-      } catch {
-        return null
-      }
+      return null
     }
     return null
   }
   if (typeof raw === 'string') {
-    const trimmed = raw.trim()
-    if (!trimmed) return null
-    try {
-      const parsed = JSON.parse(trimmed)
-      if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>
-    } catch {
-      return null
+    const decoded = decompressJson<Record<string, unknown>>(raw)
+    if (decoded && typeof decoded === 'object') {
+      return decoded
     }
   }
   return null

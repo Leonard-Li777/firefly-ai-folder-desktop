@@ -1,3 +1,4 @@
+import * as zlib from 'node:zlib'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
@@ -132,6 +133,59 @@ describe('backfillWorkspaceVideosForAvEnhance — file_group 兼容匹配', () =
       'fp_case_json'
     ])
     expect(enqueued.find(e => e.fp === 'fp_magika')?.durationSec).toBe(85.5)
+
+    db.close()
+  })
+
+  it('正确解码 text-compressor 1 字节魔数头 BLOB（0x00 RAW UTF-8 与 0x01 Zlib Deflate）提取视频时长', async () => {
+    const db = createInMemoryTestDb()
+    const insertFile = db.prepare(
+      `INSERT INTO files (file_fingerprint, extension, file_group) VALUES (?, ?, ?)`
+    )
+    const insertWf = db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint) VALUES (?, ?)`
+    )
+    const insertContent = db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, exif, meta) VALUES (?, ?, ?)`
+    )
+
+    // 0x00 RAW UTF-8 魔数头（开发环境与短文本生产格式）
+    const rawHeaderExif = Buffer.concat([
+      Buffer.from([0x00]),
+      Buffer.from(JSON.stringify({ duration_seconds: 413, Duration: '0:06:54' }), 'utf8')
+    ])
+    insertFile.run('fp_blob_raw', '.mp4', JSON.stringify({ group: 'video' }))
+    insertWf.run(2, 'fp_blob_raw')
+    insertContent.run('fp_blob_raw', rawHeaderExif, null)
+
+    // 0x01 Zlib Deflate 魔数头（生产压缩格式）
+    const zlibHeaderExif = Buffer.concat([
+      Buffer.from([0x01]),
+      zlib.deflateSync(Buffer.from(JSON.stringify({ duration_seconds: 168 }), 'utf8'))
+    ])
+    insertFile.run('fp_blob_zlib', '.mp4', JSON.stringify({ group: 'video' }))
+    insertWf.run(2, 'fp_blob_zlib')
+    insertContent.run('fp_blob_zlib', zlibHeaderExif, null)
+
+    const enqueued: Array<{ wsKey: string; fp: string; durationSec: number }> = []
+    const dao = {
+      enqueueVideoForEnhancement: vi.fn((wsKey: string, fp: string, durationSec: number) => {
+        enqueued.push({ wsKey, fp, durationSec })
+        db.prepare(
+          `INSERT OR IGNORE INTO video_av_enhancements (workspace_id, file_fingerprint, seg_index) VALUES (?, ?, 0)`
+        ).run(wsKey, fp)
+      })
+    } as unknown as VideoAvEnhancementDao
+
+    const res = await backfillWorkspaceVideosForAvEnhance(db, dao, 2, {
+      awaitFullCompletion: true
+    })
+
+    expect(res.totalEnqueued).toBe(2)
+    expect(enqueued).toEqual([
+      { wsKey: '2', fp: 'fp_blob_raw', durationSec: 413 },
+      { wsKey: '2', fp: 'fp_blob_zlib', durationSec: 168 }
+    ])
 
     db.close()
   })
