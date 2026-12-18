@@ -448,6 +448,7 @@ const App: React.FC = () => {
     return 'config'
   })
   const [welcomeInitialStep, setWelcomeInitialStep] = useState<1 | 2>(1)
+  const [devSkipPluginGate, setDevSkipPluginGate] = useState(false)
   const startupPhaseRef = useRef<StartupPhase>(startupPhase)
   const hasDeterminedPhaseRef = useRef(false)
   const [hasDeterminedPhase, setHasDeterminedPhase] = useState(false)
@@ -670,7 +671,12 @@ const App: React.FC = () => {
             ? currentSession.pendingIntent
             : undefined
       if (currentSession.mode !== 'idle') {
+        setSessionLoggedOutOrUnbound(false)
         dispatchAuthGate({ type: 'GATE_RECONCILED', isAuthorizedFormalState: true })
+        void useTierStore
+          .getState()
+          .syncFromCloud()
+          .catch(() => {})
         if (pendingIntent) {
           consumeAuthContinuationIntent(pendingIntent)
         }
@@ -937,6 +943,10 @@ const App: React.FC = () => {
       logger.warn(LogCategory.RENDERER, '[App] 登录成功后刷新区域状态失败:', err)
     }
     dispatchAuthGate({ type: 'AUTH_COMPLETED' })
+    void useTierStore
+      .getState()
+      .syncFromCloud()
+      .catch(() => {})
     consumeAuthContinuationIntent(intent)
   }, [consumeAuthContinuationIntent, dispatchAuthGate])
 
@@ -1224,7 +1234,7 @@ const App: React.FC = () => {
           window.electronAPI!.getConfig(),
           typeof window.electronAPI!.getStartupFlags === 'function'
             ? window.electronAPI!.getStartupFlags()
-            : Promise.resolve({ forceConfigStage: false })
+            : Promise.resolve({ forceConfigStage: false, skipPluginGate: false })
         ])
 
         // 立即更新设置 Store，确保 UI 组件能获取到最新的配置值
@@ -1235,6 +1245,8 @@ const App: React.FC = () => {
           !options?.ignoreForceFlag &&
           !forceConfigFlagConsumedRef.current &&
           (startupFlags?.forceConfigStage ?? false)
+        const skipPluginGate = Boolean(startupFlags?.skipPluginGate)
+        setDevSkipPluginGate(skipPluginGate)
 
         if (shouldForceConfig) {
           forceConfigFlagConsumedRef.current = true
@@ -1295,7 +1307,8 @@ const App: React.FC = () => {
           config,
           installedModules,
           ignoreFirstRunFlag: Boolean(options?.ignoreForceFlag),
-          forceConfigStage: shouldForceConfig
+          forceConfigStage: shouldForceConfig,
+          skipPluginGate
         })
 
         if (!gateDecision.completed) {
@@ -1958,6 +1971,7 @@ const App: React.FC = () => {
         <div className="h-screen w-screen relative">
           <WelcomeWizard
             initialStep={welcomeInitialStep}
+            skipPluginGate={devSkipPluginGate}
             onComplete={() => {
               localStorage.setItem('languageConfirmed', 'true')
               // 重置探针状态，确保离开欢迎向导后总是基于当前网络执行一次新鲜 region:probe 分流

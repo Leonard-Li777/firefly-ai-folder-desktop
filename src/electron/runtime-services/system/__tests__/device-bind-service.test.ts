@@ -163,7 +163,11 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
       data: { success: true, seated: true, slot_index: 2, cost: 100, balance_after: 50 },
       error: null
     })
-    const seatRes = await service.seatThisDevice(undefined, 'old-device-id', '11111111-1111-4111-8111-111111111111')
+    const seatRes = await service.seatThisDevice(
+      undefined,
+      'old-device-id',
+      '11111111-1111-4111-8111-111111111111'
+    )
     expect(seatRes.success).toBe(true)
     expect(seatRes.seated).toBe(true)
     expect(seatRes.cost).toBe(100)
@@ -307,5 +311,40 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
     expect(res.bound).toBe(true)
     expect(res.requires_device_token).toBe(false)
     expect(res.status).toBe('active')
+  })
+
+  it('退出登录后再次写入 DEVICE_AUTH_TOKEN 时，主进程主动触发 UserTierService.syncLocalCacheAndNotify 拉取云端用户信息', async () => {
+    const { UserTierService } = await import('../../user-tier/user-tier-service')
+    const tierSvc = UserTierService.getInstance()
+    const clearSpy = vi
+      .spyOn(tierSvc, 'clearCloudTierCacheOnCredentialChange')
+      .mockResolvedValue(undefined)
+    const syncSpy = vi.spyOn(tierSvc, 'syncLocalCacheAndNotify').mockResolvedValue(undefined)
+    const reloadSpy = vi.spyOn(tierSvc, 'reloadServices').mockImplementation(() => {})
+
+    try {
+      await service.setDeviceToken('initial-seated-token')
+      expect(syncSpy).toHaveBeenCalledTimes(1)
+      expect(syncSpy).toHaveBeenCalledWith('machine-intl-9999')
+
+      syncSpy.mockClear()
+      clearSpy.mockClear()
+
+      // 退出登录仅清理凭据与云端缓存，不触发带凭据拉取
+      await service.logout()
+      expect(clearSpy).toHaveBeenCalledTimes(1)
+      expect(reloadSpy).toHaveBeenCalledTimes(1)
+      expect(syncSpy).not.toHaveBeenCalled()
+
+      // 再次登录写入新 token 时，必须主动清空旧缓存并触发云端同步
+      await service.setDeviceToken('relogin-seated-token')
+      expect(clearSpy).toHaveBeenCalledTimes(2)
+      expect(syncSpy).toHaveBeenCalledTimes(1)
+      expect(syncSpy).toHaveBeenCalledWith('machine-intl-9999')
+    } finally {
+      clearSpy.mockRestore()
+      syncSpy.mockRestore()
+      reloadSpy.mockRestore()
+    }
   })
 })

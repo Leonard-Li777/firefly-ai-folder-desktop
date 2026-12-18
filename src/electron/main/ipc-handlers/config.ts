@@ -6,6 +6,7 @@ import { initializeFullServices } from '../initialization'
 import { registerSafeIpcHandler } from './safe-ipc-handler'
 import { AIServiceStatus, StartupPhase } from '@firefly/types'
 import { globalLlamaIndexService } from '../state'
+import { getDevRegionSimulationConfig } from '../worktree-env'
 import type { AppConfig, ConfigKey } from '@firefly/types'
 import {
   registerCloudModelConfigIPCHandlers,
@@ -45,9 +46,15 @@ export function registerConfigIPCHandlers() {
       )
     }
     const aiServiceMode = orchestrator.getValue<string>('AI_SERVICE_MODE')
-    const needsEngineForce = aiServiceMode === 'local' && !isEngineReady
+    const devSimSkipPluginGate = Boolean(getDevRegionSimulationConfig()?.skipPluginGate)
+    const needsEngineForce = !devSimSkipPluginGate && aiServiceMode === 'local' && !isEngineReady
 
-    if (needsEngineForce) {
+    if (devSimSkipPluginGate) {
+      logger.info(
+        LogCategory.MAIN,
+        '[DevRegionSim] 已启用 skipPluginGate，跳过未部署引擎强制配置门禁'
+      )
+    } else if (needsEngineForce) {
       logger.info(LogCategory.MAIN, '检测到 Tier 2 AI 引擎未部署，强制进入配置阶段')
     }
 
@@ -61,7 +68,8 @@ export function registerConfigIPCHandlers() {
     }
 
     return {
-      forceConfigStage: cliForceConfigStage || needsEngineForce
+      forceConfigStage: cliForceConfigStage || needsEngineForce,
+      ...(devSimSkipPluginGate ? { skipPluginGate: true } : {})
     }
   })
 
@@ -87,7 +95,10 @@ export function registerConfigIPCHandlers() {
             void globalLlamaIndexService.waitForReady(5000).catch(err => {
               logger.warn(LogCategory.MAIN, '首次运行结束后推进 AI 服务至 RUNTIME 阶段失败:', err)
             })
-          } else if (status !== AIServiceStatus.INITIALIZING && status !== AIServiceStatus.LOADING) {
+          } else if (
+            status !== AIServiceStatus.INITIALIZING &&
+            status !== AIServiceStatus.LOADING
+          ) {
             void globalLlamaIndexService.initialize().catch(err => {
               logger.warn(LogCategory.MAIN, '首次运行结束后初始化 AI 服务失败:', err)
             })

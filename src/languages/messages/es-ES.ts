@@ -15114,6 +15114,7 @@ export default {
   '40545': 'Título',
   '40548': 'Aceptación',
   '40549': 'Formulario de aceptación',
+  '40555': 'Otros temas',
   '40886': 'Solo lista',
   '40887': 'Lista + vista previa',
   '40888': 'Lista + atributos',

@@ -974,7 +974,7 @@ export class UserTierService {
         // 重置已构造的 tierService/dataManager 单例，确保后续同步使用权威常量。
         if ('TIER_CONSTANTS' in changes) {
           const tc = this.getTierConstants()
-          if (tc && tc.tierLimits && this.encryptionKey && this.hmacKey) {
+          if (tc && tc.tierLimits) {
             logger.info(
               LogCategory.SYSTEM,
               '[UserTierService] TIER_CONSTANTS 已就绪，重置 tier 服务单例并重新同步'

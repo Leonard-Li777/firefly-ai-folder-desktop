@@ -67,7 +67,9 @@ describe('welcome-gate 强校验门禁测试', () => {
     expect(
       resolveWelcomeGateState({
         config: { languageConfirmed: true, isFirstRun: false },
-        installedModules: [{ id: 'plugin_ocr', capability_slot: 'ocr_parser', install_state: 'active' }]
+        installedModules: [
+          { id: 'plugin_ocr', capability_slot: 'ocr_parser', install_state: 'active' }
+        ]
       })
     ).toEqual({
       completed: false,
@@ -110,6 +112,30 @@ describe('welcome-gate 强校验门禁测试', () => {
         installedModules: [
           { id: 'engine_gemma_unified', capability_slot: 'base_ai_engine', install_state: 'active' }
         ]
+      })
+    ).toEqual({
+      completed: true
+    })
+  })
+
+  it('skipPluginGate=true 时未确认语言仍先进入 Step 1，语言确认后即使未装插件也直接放行', () => {
+    expect(
+      resolveWelcomeGateState({
+        config: { languageConfirmed: false, isFirstRun: true },
+        installedModules: [],
+        skipPluginGate: true
+      })
+    ).toEqual({
+      completed: false,
+      step: 1,
+      reason: 'language_unconfirmed'
+    })
+
+    expect(
+      resolveWelcomeGateState({
+        config: { languageConfirmed: true, isFirstRun: true },
+        installedModules: [],
+        skipPluginGate: true
       })
     ).toEqual({
       completed: true

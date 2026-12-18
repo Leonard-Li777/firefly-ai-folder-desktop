@@ -24,6 +24,8 @@ interface WelcomeWizardProps {
   // 启动门禁（resolveWelcomeGateState）只会恢复到 1 或 2；
   // 3 / 4 / 5 用于向导内部流转与测试直接落到某一页。
   initialStep?: WelcomeStepNumber
+  /** 仅开发环境区域仿真启用：Step 1 语言确认后直接完成向导，跳过 Step 2-5 插件装配下载 */
+  skipPluginGate?: boolean
   onComplete?: () => void
 }
 
@@ -41,7 +43,11 @@ interface WelcomeWizardProps {
  * 所有跨步骤选择提升到本容器共享状态，步骤组件卸载不丢失；
  * LANGUAGE_CONFIRMED / IS_FIRST_RUN 只在最终按钮点击时落地。
  */
-export function WelcomeWizard({ initialStep = 1, onComplete }: WelcomeWizardProps) {
+export function WelcomeWizard({
+  initialStep = 1,
+  skipPluginGate = false,
+  onComplete
+}: WelcomeWizardProps) {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [currentStep, setCurrentStep] = useState<WelcomeStepNumber>(initialStep)
 
@@ -188,7 +194,11 @@ export function WelcomeWizard({ initialStep = 1, onComplete }: WelcomeWizardProp
       <Header />
       <WelcomeStepper currentStep={currentStep} />
       <div className="flex-1 min-h-0 overflow-hidden">
-        {currentStep === 1 && <WelcomeStep1 onNext={() => setCurrentStep(2)} />}
+        {currentStep === 1 && (
+          <WelcomeStep1
+            onNext={skipPluginGate ? () => void handleFinish() : () => setCurrentStep(2)}
+          />
+        )}
         {currentStep === 2 && (
           <WelcomeStep2PluginSetup
             selection={selection}

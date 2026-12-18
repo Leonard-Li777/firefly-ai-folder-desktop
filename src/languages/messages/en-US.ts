@@ -14827,6 +14827,7 @@ export default {
   '40545': 'Title',
   '40548': 'Acceptance',
   '40549': 'Acceptance form',
+  '40555': 'Other topics',
   '40886': 'List only',
   '40887': 'List + preview',
   '40888': 'List + attributes',

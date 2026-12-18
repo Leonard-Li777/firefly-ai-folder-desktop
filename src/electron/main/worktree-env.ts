@@ -367,6 +367,8 @@ export interface DevRegionSimulationConfig {
   peerProbeDelayMs?: number
   probeSequence?: DevRegionProbeSimStep[]
   userDataDir?: string
+  /** 仅开发环境区域仿真生效：跳过欢迎向导 Step 2-5 插件装配门禁，语言确认后直达主界面/登录验证 */
+  skipPluginGate?: boolean
 }
 
 /**
@@ -413,6 +415,9 @@ export function getDevRegionSimulationConfig(): DevRegionSimulationConfig | null
     }
     if (typeof parsed.userDataDir === 'string' && parsed.userDataDir.trim()) {
       cfg.userDataDir = parsed.userDataDir.trim()
+    }
+    if (typeof parsed.skipPluginGate === 'boolean') {
+      cfg.skipPluginGate = parsed.skipPluginGate
     }
     if (Array.isArray(parsed.probeSequence) && parsed.probeSequence.length > 0) {
       cfg.probeSequence = parsed.probeSequence

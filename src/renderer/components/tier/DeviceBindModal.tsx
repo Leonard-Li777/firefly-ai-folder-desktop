@@ -499,7 +499,6 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       onPhaseChange?.('submitting')
       if (onAuthCompleted) {
         const outcome = await onAuthCompleted()
-        if (requestGen !== loadRequestIdRef.current) return
         if (outcome === 'switching') {
           setSubmittingAction(null)
           return
@@ -516,6 +515,14 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
           setStep(returnStep)
           toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
           onPhaseChange?.('editing')
+          return
+        }
+        if (requestGen !== loadRequestIdRef.current) {
+          // GATE_RECONCILED 可能在 onAuthCompleted 广播 region:stateChanged 后已提前关闭弹窗，
+          // 此时账号已激活成功，仍必须主动触发云端权益同步，避免用户信息停留在登出态
+          void syncFromCloud().catch(syncErr => {
+            console.warn('[DeviceBindModal] 激活后同步云端权益失败:', syncErr)
+          })
           return
         }
       }
