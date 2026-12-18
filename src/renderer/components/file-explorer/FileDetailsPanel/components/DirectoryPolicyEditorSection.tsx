@@ -52,11 +52,11 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   const { snapshot: llmSnapshot } = useLlmGatewaySnapshot()
   const rawAiServiceMode = useConfigStore(s => (s.config as any)?.AI_SERVICE_MODE)
   const openSettings = useSettingsStore(s => s.openSettings)
-  // 用户在全局设置中明确关闭生成式引擎（AI_SERVICE_MODE = disabled / none）
+  // 用户在全局设置中明确关闭生成式引擎（与 effectiveIsGenerativeAiEnabled 共用同一份网关快照，避免状态撕裂）
   const isGenerativeAiExplicitlyDisabled =
-    rawAiServiceMode !== undefined
-      ? rawAiServiceMode === 'disabled' || rawAiServiceMode === 'none'
-      : llmSnapshot?.desiredMode === 'disabled'
+    llmSnapshot !== null
+      ? llmSnapshot.desiredMode === 'disabled'
+      : rawAiServiceMode === 'disabled' || rawAiServiceMode === 'none'
   const effectiveIsGenerativeAiEnabled =
     isGenerativeAiEnabled ??
     (llmSnapshot !== null

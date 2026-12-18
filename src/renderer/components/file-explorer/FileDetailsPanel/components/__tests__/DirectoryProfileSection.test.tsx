@@ -528,8 +528,7 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
 
   it('全局设置明确关闭生成式引擎时，隐藏提示条以及「智能文件名格式」与「分析重点」配置项，仅保留「附加属性模板」', async () => {
     useConfigStore.setState({ config: { AI_SERVICE_MODE: 'disabled' } as any })
-
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <DirectoryPolicyEditorSection
           dirPath={'D:\\docs'}
@@ -538,17 +537,23 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
         />
       </MemoryRouter>
     )
-
-    // 附加属性模板仍正常渲染
-    expect(await screen.findByTestId('naming-template-input')).toBeDefined()
-    // 不再显示提示条以及依赖生成式引擎的两个配置项
-    expect(screen.queryByTestId('generative-ai-disabled-hint')).toBeNull()
-    expect(screen.queryByText('智能文件名格式')).toBeNull()
-    expect(screen.queryByText('分析重点')).toBeNull()
-    expect(screen.queryByTestId('analysis-strategy-input')).toBeNull()
-    expect(screen.queryByText('需开启生成式引擎')).toBeNull()
-
-    // 复位 store 状态避免影响其他用例
-    useConfigStore.setState({ config: { AI_SERVICE_MODE: 'local' } as any })
+    try {
+      // 等待异步配置同步完成，避免 act 警告
+      await waitFor(() => {
+        expect(mockGetEffectiveDirectoryConfig).toHaveBeenCalledWith('D:\\docs')
+      })
+      // 附加属性模板仍正常渲染
+      expect(screen.getByTestId('naming-template-input')).toBeDefined()
+      // 不再显示提示条以及依赖生成式引擎的两个配置项
+      expect(screen.queryByTestId('generative-ai-disabled-hint')).toBeNull()
+      expect(screen.queryByText('智能文件名格式')).toBeNull()
+      expect(screen.queryByText('分析重点')).toBeNull()
+      expect(screen.queryByTestId('analysis-strategy-input')).toBeNull()
+      expect(screen.queryByText('需开启生成式引擎')).toBeNull()
+    } finally {
+      unmount()
+      // 复位 store 状态避免影响其他用例
+      useConfigStore.setState({ config: { AI_SERVICE_MODE: 'local' } as any })
+    }
   })
 })

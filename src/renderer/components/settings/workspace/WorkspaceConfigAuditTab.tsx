@@ -178,6 +178,7 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
       return
     }
     let cancelled = false
+    setDirectoryPolicyConfig(null)
     void getEffectiveDirectoryConfig(dirPath)
       .then((res: DirectoryContextAnalysis | null | undefined) => {
         if (!cancelled) {
