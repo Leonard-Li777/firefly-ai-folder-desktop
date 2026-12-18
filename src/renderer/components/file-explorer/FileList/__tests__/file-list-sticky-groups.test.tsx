@@ -186,7 +186,8 @@ describe('FileList Phase 3 Sticky Groups', () => {
         ]
         const { groupedItems, groups } = groupFileListItems(rawItems, 'file-type')
         const onSelectGroup = vi.fn()
-        let parentCommits = 0
+        let parentRenders = 0
+        let shellCommits = 0
 
         const SimpleRow: React.FC<{
           index: number
@@ -199,6 +200,7 @@ describe('FileList Phase 3 Sticky Groups', () => {
         ))
 
         const Harness: React.FC = () => {
+          parentRenders += 1
           const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
           const toggleCollapse = useCallback((id: string) => {
             setCollapsed(prev => {
@@ -267,14 +269,15 @@ describe('FileList Phase 3 Sticky Groups', () => {
 
           return (
             <Profiler
-              id="parent"
+              id="shell"
               onRender={() => {
-                parentCommits += 1
+                shellCommits += 1
               }}
             >
               <TanStackVirtualList
                 rowLayout={rowLayout}
-                rowCount={groupedItems.length}
+                rowCount={rowLayout.rowCount}
+                itemCount={groupedItems.length}
                 measureKey={rowLayout.layoutVersion}
                 rowData={groupedItems}
                 rowComponent={SimpleRow}
@@ -294,7 +297,8 @@ describe('FileList Phase 3 Sticky Groups', () => {
         expect(container.querySelector('[data-testid="item-row-0"]')).not.toBeNull()
 
         // 1. Scroll down past first group header: sticky overlay must appear with 0 parent re-renders
-        const commitsBeforeScroll = parentCommits
+        const rendersBeforeScroll = parentRenders
+        const commitsBeforeScroll = shellCommits
         const scroller = container.querySelector('[data-virtual-scroller="true"]') as HTMLElement
         expect(scroller).not.toBeNull()
 
@@ -302,7 +306,8 @@ describe('FileList Phase 3 Sticky Groups', () => {
           scroller.scrollTop = 200
           fireEvent.scroll(scroller)
         })
-        expect(parentCommits).toBe(commitsBeforeScroll)
+        expect(parentRenders).toBe(rendersBeforeScroll)
+        expect(shellCommits).toBeGreaterThan(commitsBeforeScroll)
         const stickyOverlay = container.querySelector('[data-testid="sticky-group-overlay"]')
         expect(stickyOverlay).not.toBeNull()
         expect(stickyOverlay?.querySelector('[data-sticky-pinned="true"]')).not.toBeNull()
@@ -339,74 +344,140 @@ describe('FileList Phase 3 Sticky Groups', () => {
     })
 
     it('renders grouped grid cells with exact global itemIndex across partial rows', () => {
-      const files: FileType[] = [
-        makeFile({ name: 'a.jpg', path: '/a.jpg', extension: '.jpg' }),
-        makeFile({ name: 'b.jpg', path: '/b.jpg', extension: '.jpg' }),
-        makeFile({ name: 'c.pdf', path: '/c.pdf', extension: '.pdf' })
-      ]
-      const { groupedItems, groups } = groupFileListItems(files, 'file-type')
-      const rowLayout = createGroupedRowLayout({
-        viewMode: 'grid',
-        groups: groups.map(g => ({ id: g.id, itemCount: g.itemCount })),
-        containerWidth: 900,
-        columnCount: 3,
-        columnWidth: 280,
-        rowHeight: 200,
-        groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
-        density: 200,
-        groupVersion: 'type:grid-test'
+      const origGetRect = Element.prototype.getBoundingClientRect
+      const origOffsetHeight = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'offsetHeight'
+      )
+      const origOffsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+      const origClientHeight = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'clientHeight'
+      )
+      const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 600 : 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 900 : 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 600 : 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 900 : 0
+        }
+      })
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element
+      ) {
+        if (this.getAttribute?.('data-virtual-scroller') === 'true') {
+          return {
+            width: 900,
+            height: 600,
+            top: 0,
+            left: 0,
+            right: 900,
+            bottom: 600,
+            x: 0,
+            y: 0,
+            toJSON: () => {}
+          } as DOMRect
+        }
+        return origGetRect.call(this)
       })
 
-      const Cell: React.FC<{
-        rowIndex: number
-        columnIndex: number
-        itemIndex?: number
-        style: React.CSSProperties
-        data: { items: FileType[] }
-      }> = ({ itemIndex, style, data }) => (
-        <div style={style} data-testid={`grid-item-${itemIndex}`}>
-          {itemIndex !== undefined ? data.items[itemIndex]?.name : ''}
-        </div>
-      )
+      try {
+        const files: FileType[] = [
+          makeFile({ name: 'a.jpg', path: '/a.jpg', extension: '.jpg' }),
+          makeFile({ name: 'b.jpg', path: '/b.jpg', extension: '.jpg' }),
+          makeFile({ name: 'c.pdf', path: '/c.pdf', extension: '.pdf' })
+        ]
+        const { groupedItems, groups } = groupFileListItems(files, 'file-type')
+        const rowLayout = createGroupedRowLayout({
+          viewMode: 'grid',
+          groups: groups.map(g => ({ id: g.id, itemCount: g.itemCount })),
+          containerWidth: 900,
+          columnCount: 3,
+          columnWidth: 280,
+          rowHeight: 200,
+          groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+          density: 200,
+          groupVersion: 'type:grid-test'
+        })
 
-      const { container } = render(
-        <TanStackVirtualGrid
-          rowLayout={rowLayout}
-          itemCount={groupedItems.length}
-          columnCount={3}
-          columnWidth={280}
-          rowHeight={200}
-          measureKey={rowLayout.layoutVersion}
-          gridData={{ items: groupedItems }}
-          cellComponent={Cell}
-          stickyGroupHeaderRows={rowLayout.groupHeaderRows}
-          stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
-          renderGroupHeader={(rowIndex, style, isStickyPinned) => {
-            const grp = groups[rowLayout.rowToGroupIndex(rowIndex)]
-            if (!grp) return null
-            return (
-              <StickyGroupHeaderRow
-                groupId={grp.id}
-                label={grp.label}
-                itemCount={grp.itemCount}
-                isCollapsed={false}
-                isStickyPinned={isStickyPinned}
-                style={style}
-                onToggleCollapse={() => {}}
-              />
-            )
-          }}
-          getRowKey={rowIndex => `row:${rowIndex}`}
-          containerWidth={900}
-          initialRect={{ width: 900, height: 600 }}
-        />
-      )
+        const Cell: React.FC<{
+          rowIndex: number
+          columnIndex: number
+          itemIndex?: number
+          style: React.CSSProperties
+          data: { items: FileType[] }
+        }> = ({ itemIndex, style, data }) => (
+          <div style={style} data-testid={`grid-item-${itemIndex}`}>
+            {itemIndex !== undefined ? data.items[itemIndex]?.name : ''}
+          </div>
+        )
 
-      expect(container.querySelector('[data-group-id="type:image"]')).not.toBeNull()
-      expect(container.querySelector('[data-group-id="type:document"]')).not.toBeNull()
-      expect(container.querySelector('[data-testid="grid-item-0"]')?.textContent).toBe('a.jpg')
-      expect(container.querySelector('[data-testid="grid-item-1"]')?.textContent).toBe('b.jpg')
-      expect(container.querySelector('[data-testid="grid-item-2"]')?.textContent).toBe('c.pdf')
+        const { container } = render(
+          <TanStackVirtualGrid
+            rowLayout={rowLayout}
+            itemCount={groupedItems.length}
+            columnCount={3}
+            columnWidth={280}
+            rowHeight={200}
+            measureKey={rowLayout.layoutVersion}
+            gridData={{ items: groupedItems }}
+            cellComponent={Cell}
+            stickyGroupHeaderRows={rowLayout.groupHeaderRows}
+            stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+            renderGroupHeader={(rowIndex, style, isStickyPinned) => {
+              const grp = groups[rowLayout.rowToGroupIndex(rowIndex)]
+              if (!grp) return null
+              return (
+                <StickyGroupHeaderRow
+                  groupId={grp.id}
+                  label={grp.label}
+                  itemCount={grp.itemCount}
+                  isCollapsed={false}
+                  isStickyPinned={isStickyPinned}
+                  style={style}
+                  onToggleCollapse={() => {}}
+                />
+              )
+            }}
+            getRowKey={rowIndex => `row:${rowIndex}`}
+            containerWidth={900}
+            initialRect={{ width: 900, height: 600 }}
+          />
+        )
+
+        expect(container.querySelector('[data-group-id="type:image"]')).not.toBeNull()
+        expect(container.querySelector('[data-group-id="type:document"]')).not.toBeNull()
+        expect(container.querySelector('[data-testid="grid-item-0"]')?.textContent).toBe('a.jpg')
+        expect(container.querySelector('[data-testid="grid-item-1"]')?.textContent).toBe('b.jpg')
+        expect(container.querySelector('[data-testid="grid-item-2"]')?.textContent).toBe('c.pdf')
+      } finally {
+        if (origOffsetHeight)
+          Object.defineProperty(HTMLElement.prototype, 'offsetHeight', origOffsetHeight)
+        if (origOffsetWidth)
+          Object.defineProperty(HTMLElement.prototype, 'offsetWidth', origOffsetWidth)
+        if (origClientHeight)
+          Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+        if (origClientWidth)
+          Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
     })
   })
 })
