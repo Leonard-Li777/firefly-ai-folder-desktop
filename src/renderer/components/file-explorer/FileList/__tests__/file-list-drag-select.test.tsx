@@ -307,5 +307,93 @@ describe('FileList Drag Selection & Throttle Optimization', () => {
         window.dispatchEvent(new MouseEvent('mouseup', { clientX: 50, clientY: 120 }))
       })
     })
+
+    it('ignores mousedown on native vertical and horizontal scrollbars without preventDefault or drag selection', () => {
+      const items = Array.from({ length: 20 }, (_, i) => ({
+        id: String(i + 1),
+        name: `File ${i + 1}.pdf`,
+        path: `D:/workspace/file${i + 1}.pdf`
+      }))
+      const onFileSelect = vi.fn()
+      const mockContainer = document.createElement('div')
+      const mockScroller = document.createElement('div')
+      mockContainer.appendChild(mockScroller)
+
+      Object.defineProperty(mockScroller, 'scrollHeight', { value: 24000, configurable: true })
+      Object.defineProperty(mockScroller, 'clientHeight', { value: 500, configurable: true })
+      Object.defineProperty(mockScroller, 'offsetHeight', { value: 506, configurable: true })
+      Object.defineProperty(mockScroller, 'scrollWidth', { value: 1400, configurable: true })
+      Object.defineProperty(mockScroller, 'clientWidth', { value: 894, configurable: true })
+      Object.defineProperty(mockScroller, 'offsetWidth', { value: 900, configurable: true })
+      Object.defineProperty(mockScroller, 'clientLeft', { value: 0, configurable: true })
+      Object.defineProperty(mockScroller, 'clientTop', { value: 0, configurable: true })
+      mockScroller.getBoundingClientRect = vi.fn(() => ({
+        left: 0,
+        top: 40,
+        right: 900,
+        bottom: 546,
+        width: 900,
+        height: 506,
+        x: 0,
+        y: 40,
+        toJSON: () => {}
+      }))
+
+      const containerRef = { current: mockContainer }
+      const { result } = renderHook(() =>
+        useFileListSelection({
+          items,
+          selectedFiles: items.slice(0, 10),
+          activeItem: items[0],
+          onFileSelect,
+          viewMode: 'list',
+          containerSize: { width: 900, height: 546 },
+          getScrollOffset: () => 20000,
+          containerRef
+        })
+      )
+
+      // 1. 点击垂直滚动条条带（clientX = 897 >= 894）：不得 preventDefault，不得进入框选，不得改写已有选区
+      const preventDefaultV = vi.fn()
+      act(() => {
+        result.current.handleMouseDown({
+          button: 0,
+          clientX: 897,
+          clientY: 120,
+          target: mockScroller,
+          preventDefault: preventDefaultV
+        } as any)
+      })
+      act(() => {
+        window.dispatchEvent(new MouseEvent('mousemove', { clientX: 897, clientY: 320 }))
+        window.dispatchEvent(new MouseEvent('mouseup', { clientX: 897, clientY: 320 }))
+      })
+      expect(preventDefaultV).not.toHaveBeenCalled()
+      expect(useDragSelectStore.getState().isDragging).toBe(false)
+      expect(mockContainer.classList.contains('is-drag-selecting')).toBe(false)
+      expect(onFileSelect).not.toHaveBeenCalled()
+
+      // 2. 点击水平滚动条条带（clientY = 543 >= 40 + 500）：同样必须放行
+      const preventDefaultH = vi.fn()
+      act(() => {
+        result.current.handleMouseDown({
+          button: 0,
+          clientX: 200,
+          clientY: 543,
+          target: mockScroller,
+          preventDefault: preventDefaultH
+        } as any)
+      })
+      expect(preventDefaultH).not.toHaveBeenCalled()
+    })
+
+    it('guards VirtualRowRenderer react-window v2 transform equality and top anchor', () => {
+      const rowRendererCode = readFileSync(
+        resolve(__dirname, '../components/VirtualRowRenderer.tsx'),
+        'utf-8'
+      )
+      expect(rowRendererCode).toContain('prevStyle.transform !== nextStyle.transform')
+      expect(rowRendererCode).toContain('top: restStyle.top ?? 0')
+    })
   })
 })

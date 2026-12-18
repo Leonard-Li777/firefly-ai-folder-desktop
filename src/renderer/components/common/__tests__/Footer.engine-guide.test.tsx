@@ -88,7 +88,9 @@ const mockGetOfficialSiteOrigin = vi.fn((region?: string) =>
 )
 
 vi.mock('@/renderer/lib/marketing-link', () => ({
-  getOfficialSiteOrigin: (region?: string) => mockGetOfficialSiteOrigin(region)
+  getOfficialSiteOrigin: (region?: string) => mockGetOfficialSiteOrigin(region),
+  buildOfficialUpdatesUrl: (version?: string | null, opts?: { region?: string }) =>
+    `${mockGetOfficialSiteOrigin(opts?.region)}/zh-CN/updates${version ? `#v${version}` : ''}`
 }))
 
 import { Footer } from '@/renderer/components/common/Footer'

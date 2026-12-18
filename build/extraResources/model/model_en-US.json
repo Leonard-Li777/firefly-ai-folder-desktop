@@ -4,6 +4,43 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL-2B (Lightweight image recognition)",
+      "company": "LiquidAI",
+      "parameterSize": "2B",
+      "intelligenceLevel": 2,
+      "modelSize": "1.02GB",
+      "mmproj": "Q8_0",
+      "mmprojSize": "194MB",
+      "totalSize": "1.21GB",
+      "recommended": true,
+      "description": "LFM3-VL-2B end-side lightweight multi-modal model (total 1.21GB), supports text, image and video understanding and step-by-step thinking and reasoning, and is good at document OCR, chart and interface recognition, 128K context.",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "Lightweight",
+        "Multimodal",
+        "Image recognition",
+        "OCR",
+        "consider",
+        "Chinese is better"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
       "name": "Qwen 3.5 0.8B (Lightweight image recognition)",
       "company": "unsloth",

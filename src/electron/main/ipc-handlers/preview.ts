@@ -213,6 +213,7 @@ export function registerPreviewIPCHandlers(): void {
         thumbnailService.clearNegativeCache()
         rendererThumbnailBackfillService.notifyThumbnailSaved(filePath)
 
+        const parentDir = path.dirname(filePath)
         for (const win of BrowserWindow.getAllWindows()) {
           if (!win.isDestroyed()) {
             win.webContents.send('thumbnail-updated', {
@@ -220,7 +221,15 @@ export function registerPreviewIPCHandlers(): void {
               fileFingerprint: fingerprint,
               thumbnailPath: outputPath
             })
+            win.webContents.send('directory-files-updated', parentDir)
           }
+        }
+        try {
+          const { workspaceRuntimeContextService } =
+            await import('../../runtime-services/system/workspace-runtime-context-service')
+          workspaceRuntimeContextService.notifyChanged('renderer_thumbnail_saved')
+        } catch {
+          // ignore if runtime context service is not initialized
         }
 
         return { success: true, thumbnailPath: outputPath }

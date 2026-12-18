@@ -37,11 +37,7 @@ vi.mock('../../../lib/external-link', () => ({
   openExternalLink: vi.fn()
 }))
 vi.mock('../../../lib/marketing-link', () => ({
-  getOfficialSiteDomain: () => 'https://example.com',
-  buildOfficialUpdatesUrl: (version?: string | null) =>
-    version
-      ? `https://example.com/zh-CN/updates#v${version.replace(/^[vV]+/, '')}`
-      : 'https://example.com/zh-CN/updates'
+  getOfficialSiteDomain: () => 'https://example.com'
 }))
 
 import { openExternalLink } from '../../../lib/external-link'
@@ -86,41 +82,29 @@ describe('工单04 · UpdateNotification 渲染层', () => {
   })
 
   // ----------------------------------------------------------------
-  // AC4.1 · isMandatory === false 且 DOWNLOADED → 浮窗，可点"稍后"关闭
+  // AC4.1 · isMandatory === false → 常规更新交由 FooterUpdateStatus 气泡弹层承接，此处不渲染独立浮窗
   // ----------------------------------------------------------------
-  it('AC4.1-A: isMandatory=false + status=downloaded → 渲染浮窗（显示「新版本已就绪」）', async () => {
+  it('AC4.1-A: isMandatory=false + status=downloading/downloaded → 不渲染独立右下角浮窗（交由 Footer 气泡弹层）', async () => {
+    onStatusChangedMock.mockImplementation((cb: any) => {
+      cb(makeState({ isMandatory: false, status: 'downloading' }))
+      return () => {}
+    })
+
+    const { container, unmount } = render(<UpdateNotification />)
+    await waitFor(() => {
+      expect(container.firstChild).toBeNull()
+    })
+    unmount()
+
     onStatusChangedMock.mockImplementation((cb: any) => {
       cb(makeState({ isMandatory: false, status: 'downloaded' }))
       return () => {}
     })
 
-    render(<UpdateNotification />)
-
-    // 等待 useEffect 拉到状态
+    const second = render(<UpdateNotification />)
     await waitFor(() => {
-      expect(screen.getByText('新版本已就绪')).toBeInTheDocument()
+      expect(second.container.firstChild).toBeNull()
     })
-  })
-
-  it('AC4.1-B: 浮窗下载完成态 → 点击「下次启动生效」后浮窗消失', async () => {
-    onStatusChangedMock.mockImplementation((cb: any) => {
-      cb(makeState({ isMandatory: false, status: 'downloaded' }))
-      return () => {}
-    })
-
-    render(<UpdateNotification />)
-
-    await waitFor(() => {
-      expect(screen.getByText('新版本已就绪')).toBeInTheDocument()
-    })
-
-    // 「下次启动生效」按钮存在
-    const laterBtn = screen.getByText('下次启动生效')
-    expect(laterBtn).toBeInTheDocument()
-
-    // 点击 → isDismissed=true → 浮窗消失
-    fireEvent.click(laterBtn)
-    expect(screen.queryByText('新版本已就绪')).not.toBeInTheDocument()
   })
 
   // ----------------------------------------------------------------
@@ -299,54 +283,5 @@ describe('工单04 · UpdateNotification 渲染层', () => {
   it('V4.1 Store Gate: 首帧 updateState=null（Fail-Closed）时不渲染任何更新浮窗', () => {
     const { container } = render(<UpdateNotification />)
     expect(container.firstChild).toBeNull()
-  })
-
-  it('右下角差分下载中浮窗 → 显示「查看更新」按钮并跳转到对应版本官网更新日志', async () => {
-    onStatusChangedMock.mockImplementation((cb: any) => {
-      cb(
-        makeState({
-          isMandatory: false,
-          status: 'downloading',
-          latestVersion: '4.2.0',
-          progress: { percent: 36, transferred: 25, total: 70, bytesPerSecond: 1024 * 512 }
-        })
-      )
-      return () => {}
-    })
-
-    render(<UpdateNotification />)
-
-    await waitFor(() => {
-      expect(screen.getByText('正在后台下载新版本')).toBeInTheDocument()
-    })
-
-    const changelogBtn = screen.getByRole('button', { name: /查看更新/ })
-    expect(changelogBtn).toBeInTheDocument()
-    fireEvent.click(changelogBtn)
-    expect(openExternalLink).toHaveBeenCalledWith('https://example.com/zh-CN/updates#v4.2.0')
-  })
-
-  it('右下角下载完成浮窗 → 显示「查看更新」按钮并跳转到对应版本官网更新日志', async () => {
-    onStatusChangedMock.mockImplementation((cb: any) => {
-      cb(
-        makeState({
-          isMandatory: false,
-          status: 'downloaded',
-          latestVersion: '4.2.0'
-        })
-      )
-      return () => {}
-    })
-
-    render(<UpdateNotification />)
-
-    await waitFor(() => {
-      expect(screen.getByText('新版本已就绪')).toBeInTheDocument()
-    })
-
-    const changelogBtn = screen.getByRole('button', { name: /查看更新/ })
-    expect(changelogBtn).toBeInTheDocument()
-    fireEvent.click(changelogBtn)
-    expect(openExternalLink).toHaveBeenCalledWith('https://example.com/zh-CN/updates#v4.2.0')
   })
 })

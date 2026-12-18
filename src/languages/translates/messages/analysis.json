@@ -2319,7 +2319,7 @@
     "de-DE": "Spaltenhöhe durch Ziehen ändern",
     "fr-FR": "Glisser pour modifier la hauteur des panneaux",
     "ko-KR": "컬럼 높이 드래그로 조정",
-    "$files": ["src/renderer/components/analysis/QueueSplitPanel.tsx(2200-2212)"],
+    "$files": ["src/renderer/components/analysis/QueueSplitPanel.tsx(9697-9709)"],
     "$id": 8148,
     "$reviewed": {
       "ar-EG": "a938615c",

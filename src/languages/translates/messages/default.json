@@ -1659,7 +1659,8 @@
     "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
     "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2336-2363)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2306-2333)",
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2966-2993)"
     ],
     "$id": 37465,
     "$reviewed": {
@@ -1674,6 +1675,81 @@
       "ru-RU": "a3397454"
     }
   },
+  "本地 AI 引擎运行中意外中断，正在尝试自动恢复，请稍后重试": {
+    "en-US": "The local AI engine was unexpectedly interrupted and is trying to recover automatically. Please try again later.",
+    "es-ES": "El motor de IA local se interrumpió inesperadamente y está intentando recuperarse automáticamente. Inténtelo de nuevo más tarde.",
+    "ar-EG": "تمت مقاطعة محرك الذكاء الاصطناعي المحلي بشكل غير متوقع ويحاول التعافي تلقائيًا. يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "O mecanismo de IA local foi interrompido inesperadamente e está tentando se recuperar automaticamente. Por favor, tente novamente mais tarde.",
+    "ru-RU": "Локальный механизм искусственного интеллекта был неожиданно прерван и пытается восстановиться автоматически. Пожалуйста, повторите попытку позже.",
+    "ja-JP": "ローカル AI エンジンが予期せず中断されたため、自動的に回復しようとしています。後でもう一度試してください。",
+    "de-DE": "Die lokale KI-Engine wurde unerwartet unterbrochen und versucht, sich automatisch wiederherzustellen. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Le moteur d'IA local a été interrompu de manière inattendue et tente de se rétablir automatiquement. Veuillez réessayer plus tard.",
+    "ko-KR": "로컬 AI 엔진이 예기치 않게 중단되어 자동 복구를 시도하고 있습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2444-2478)"
+    ],
+    "$id": 39713
+  },
+  "显存不足，本地 AI 引擎正在尝试降级恢复": {
+    "en-US": "Insufficient video memory, local AI engine is trying to downgrade recovery",
+    "es-ES": "Memoria de video insuficiente, el motor de IA local está intentando degradar la recuperación",
+    "ar-EG": "ذاكرة الفيديو غير كافية، يحاول محرك الذكاء الاصطناعي المحلي خفض مستوى الاسترداد",
+    "pt-PT": "Memória de vídeo insuficiente, o mecanismo de IA local está tentando fazer o downgrade da recuperação",
+    "ru-RU": "Недостаточно видеопамяти, локальный механизм искусственного интеллекта пытается понизить версию восстановления.",
+    "ja-JP": "ビデオ メモリが不十分です。ローカル AI エンジンがリカバリをダウングレードしようとしています",
+    "de-DE": "Unzureichender Videospeicher. Die lokale KI-Engine versucht, die Wiederherstellung herabzustufen",
+    "fr-FR": "Mémoire vidéo insuffisante, le moteur d'IA local tente de rétrograder la récupération",
+    "ko-KR": "비디오 메모리가 부족하여 로컬 AI 엔진이 복구를 다운그레이드하려고 합니다.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2597-2622)"
+    ],
+    "$id": 39714
+  },
+  "显卡驱动版本过低，建议更新驱动后重试": {
+    "en-US": "The graphics card driver version is too old. It is recommended to update the driver and try again.",
+    "es-ES": "La versión del controlador de la tarjeta gráfica es demasiado antigua. Se recomienda actualizar el controlador y volver a intentarlo.",
+    "ar-EG": "إصدار برنامج تشغيل بطاقة الرسومات قديم جدًا. يوصى بتحديث برنامج التشغيل والمحاولة مرة أخرى.",
+    "pt-PT": "A versão do driver da placa gráfica é muito antiga. Recomenda-se atualizar o driver e tentar novamente.",
+    "ru-RU": "Версия драйвера видеокарты слишком старая. Рекомендуется обновить драйвер и повторить попытку.",
+    "ja-JP": "グラフィックカードドライバーのバージョンが古すぎます。ドライバーを更新して再試行することをお勧めします。",
+    "de-DE": "Die Version des Grafikkartentreibers ist zu alt. Es wird empfohlen, den Treiber zu aktualisieren und es erneut zu versuchen.",
+    "fr-FR": "La version du pilote de la carte graphique est trop ancienne. Il est recommandé de mettre à jour le pilote et de réessayer.",
+    "ko-KR": "그래픽 카드 드라이버 버전이 너무 오래되었습니다. 드라이버를 업데이트하고 다시 시도하는 것이 좋습니다.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2704-2726)"
+    ],
+    "$id": 39715
+  },
+  "本地 AI 引擎缺少必要运行组件，请重新安装或修复引擎": {
+    "en-US": "The local AI engine lacks necessary running components. Please reinstall or repair the engine.",
+    "es-ES": "El motor de IA local carece de los componentes de funcionamiento necesarios. Reinstale o repare el motor.",
+    "ar-EG": "يفتقر محرك الذكاء الاصطناعي المحلي إلى مكونات التشغيل الضرورية. يرجى إعادة تثبيت أو إصلاح المحرك.",
+    "pt-PT": "O mecanismo de IA local não possui os componentes de execução necessários. Reinstale ou repare o motor.",
+    "ru-RU": "В локальном движке искусственного интеллекта отсутствуют необходимые рабочие компоненты. Пожалуйста, переустановите или отремонтируйте двигатель.",
+    "ja-JP": "ローカル AI エンジンには、必要な実行コンポーネントが不足しています。エンジンを再取り付けするか修理してください。",
+    "de-DE": "Der lokalen KI-Engine fehlen die notwendigen Betriebskomponenten. Bitte bauen Sie den Motor neu ein oder reparieren Sie ihn.",
+    "fr-FR": "Le moteur d’IA local ne dispose pas des composants de fonctionnement nécessaires. Veuillez réinstaller ou réparer le moteur.",
+    "ko-KR": "로컬 AI 엔진에는 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 수리하십시오.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2802-2833)"
+    ],
+    "$id": 39716
+  },
+  "当前处理器不支持所选引擎版本，系统将尝试切换兼容引擎": {
+    "en-US": "The current processor does not support the selected engine version. The system will try to switch to a compatible engine.",
+    "es-ES": "El procesador actual no es compatible con la versión del motor seleccionado. El sistema intentará cambiar a un motor compatible.",
+    "ar-EG": "المعالج الحالي لا يدعم إصدار المحرك المحدد. سيحاول النظام التبديل إلى محرك متوافق.",
+    "pt-PT": "O processador atual não suporta a versão do mecanismo selecionada. O sistema tentará mudar para um mecanismo compatível.",
+    "ru-RU": "Текущий процессор не поддерживает выбранную версию ядра. Система попытается переключиться на совместимый двигатель.",
+    "ja-JP": "現在のプロセッサは、選択したエンジンのバージョンをサポートしていません。システムは互換性のあるエンジンへの切り替えを試みます。",
+    "de-DE": "Der aktuelle Prozessor unterstützt die ausgewählte Engine-Version nicht. Das System wird versuchen, auf eine kompatible Engine umzuschalten.",
+    "fr-FR": "Le processeur actuel ne prend pas en charge la version du moteur sélectionnée. Le système tentera de passer à un moteur compatible.",
+    "ko-KR": "현재 프로세서는 선택한 엔진 버전을 지원하지 않습니다. 시스템은 호환 가능한 엔진으로 전환을 시도합니다.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2917-2947)"
+    ],
+    "$id": 39717
+  },
   "无法连接到本地 AI 引擎服务，请检查引擎是否正常运行": {
     "en-US": "Unable to connect to local AI engine service, please check if the engine is running properly",
     "es-ES": "No se puede conectar al servicio del motor de IA local; verifique si el motor está funcionando correctamente",
@@ -1685,7 +1761,7 @@
     "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
     "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(46441-46472)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(47071-47102)"
     ],
     "$id": 37466,
     "$reviewed": {
@@ -1698,30 +1774,6 @@
       "ko-KR": "622c6c62",
       "pt-PT": "3030b4c6",
       "ru-RU": "0a9479be"
-    }
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -2408,6 +2460,30 @@
       "ko-KR": "c11a4437",
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
+    }
+  },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
     }
   },
   "正文摘要": {

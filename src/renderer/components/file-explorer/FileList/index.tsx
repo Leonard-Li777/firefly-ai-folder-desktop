@@ -674,7 +674,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-            containerRef.current?.focus()
+            containerRef.current?.focus({ preventScroll: true })
           }
         }}
       >
@@ -747,7 +747,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-            containerRef.current?.focus()
+            containerRef.current?.focus({ preventScroll: true })
           }
         }}
       >
@@ -823,7 +823,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-            containerRef.current?.focus()
+            containerRef.current?.focus({ preventScroll: true })
           }
         }}
       >
@@ -905,7 +905,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       onClick={e => {
         const target = e.target as HTMLElement
         if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-          containerRef.current?.focus()
+          containerRef.current?.focus({ preventScroll: true })
         }
       }}
     >

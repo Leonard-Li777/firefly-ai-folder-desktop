@@ -23,7 +23,7 @@ export function FooterPluginInstallStatus() {
 
   const [showCompletedHint, setShowCompletedHint] = useState(false)
   const [dismissedErrorKey, setDismissedErrorKey] = useState<string | null>(null)
-  const prevDownloadingCountRef = useRef(0)
+  const prevDownloadingIdsRef = useRef<string[]>([])
 
   // 常驻订阅主进程插件安装进度事件（store 内部引用计数去重，不会与 PluginCenterOverlay 重复监听）
   useEffect(() => {
@@ -52,25 +52,37 @@ export function FooterPluginInstallStatus() {
     [errorModules]
   )
 
-  // 从「有插件安装中」过渡到「全部结束且无失败」时短暂展示就绪提示
+  // 从「有插件安装中」过渡到「全部结束、无失败且至少有一项实际进入已安装/激活态」时短暂展示就绪提示
   useEffect(() => {
-    const prevCount = prevDownloadingCountRef.current
-    const currCount = downloadingModules.length
-    prevDownloadingCountRef.current = currCount
+    const prevIds = prevDownloadingIdsRef.current
+    const currIds = downloadingModules.map(m => m.id)
+    prevDownloadingIdsRef.current = currIds
 
-    if (prevCount > 0 && currCount === 0 && errorModules.length === 0) {
-      setShowCompletedHint(true)
-      const timer = setTimeout(() => {
-        setShowCompletedHint(false)
-      }, DONE_BANNER_DURATION_MS)
-      return () => clearTimeout(timer)
-    }
-
-    if (currCount > 0) {
+    if (currIds.length > 0 || errorModules.length > 0) {
       setShowCompletedHint(false)
+      return
     }
-    return undefined
-  }, [downloadingModules.length, errorModules.length])
+
+    if (prevIds.length > 0) {
+      const moduleById = new Map((modules || []).map(m => [m.id, m]))
+      const hasInstalledTransition = prevIds.some(id => {
+        const state = moduleById.get(id)?.install_state
+        return state === 'active' || state === 'installed_inactive'
+      })
+      if (hasInstalledTransition) {
+        setShowCompletedHint(true)
+      }
+    }
+  }, [downloadingModules, errorModules.length, modules])
+
+  // 就绪提示独立 5 秒自动收起（避免期间 modules 引用刷新取消计时器导致提示常驻）
+  useEffect(() => {
+    if (!showCompletedHint) return undefined
+    const timer = setTimeout(() => {
+      setShowCompletedHint(false)
+    }, DONE_BANNER_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [showCompletedHint])
 
   // 若错误列表发生变化，重置收起态以提示新的失败项
   useEffect(() => {

@@ -4,6 +4,43 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL-2B (Reconhecimento de imagem leve)",
+      "company": "LiquidAI",
+      "parameterSize": "2B",
+      "intelligenceLevel": 2,
+      "modelSize": "1.02GB",
+      "mmproj": "Q8_0",
+      "mmprojSize": "194MB",
+      "totalSize": "1.21GB",
+      "recommended": true,
+      "description": "Modelo multimodal leve LFM3-VL-2B (total de 1,21 GB), suporta compreensão de texto, imagem e vídeo e pensamento e raciocínio passo a passo, e é bom em OCR de documentos, reconhecimento de gráficos e interface, contexto de 128K.",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "Leve",
+        "Multimodal",
+        "Análise de imagem",
+        "OCR",
+        "considerar",
+        "Chinês é melhor"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
       "name": "Qwen 3.5 0.8B (Reconhecimento de imagem leve)",
       "company": "unsloth",

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
-import { buildOfficialUpdatesUrl, getOfficialSiteDomain } from '../../lib/marketing-link'
+import { getOfficialSiteDomain } from '../../lib/marketing-link'
 import { t } from '@app/languages'
 import {
   canUseStandaloneUpdater,
@@ -21,7 +21,6 @@ function formatBytes(bytes: number): string {
 
 export const UpdateNotification: React.FC = () => {
   const [updateState, setUpdateState] = useState<UpdateStatePayload | null>(null)
-  const [isDismissed, setIsDismissed] = useState(false)
   const [isRetrying, setIsRetrying] = useState(false)
   // 工单04 AC4.3：跨平台引导覆盖 —— macOS/Linux 下载就绪后走「打开安装包完成更新」
   const [downloadPlatform, setDownloadPlatform] = useState<string>('win32')
@@ -52,10 +51,6 @@ export const UpdateNotification: React.FC = () => {
     // 订阅主进程更新状态变更广播
     const unsubscribe = window.electronAPI.update.onStatusChanged(state => {
       setUpdateState(state)
-      // 若出现新的重要状态，重置主动关闭标志
-      if (state.status === 'downloaded' || state.isMandatory) {
-        setIsDismissed(false)
-      }
     })
 
     return () => {
@@ -227,139 +222,7 @@ export const UpdateNotification: React.FC = () => {
     )
   }
 
-  // --------------------------------------------------------------------------
-  // 2. 常规更新场景：右下角轻量浮窗
-  // --------------------------------------------------------------------------
-  if (isDismissed) {
-    return null
-  }
-
-  // 仅在下载中或已下载完成时向用户展示右下角浮窗
-  if (status !== 'downloading' && status !== 'downloaded') {
-    return null
-  }
-
-  const handleViewChangelog = () => {
-    void openExternalLink(buildOfficialUpdatesUrl(latestVersion))
-  }
-
-  return (
-    <div className="fixed bottom-6 right-6 z-50 w-84 rounded-xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
-      <div className="flex items-start justify-between space-x-3">
-        <div className="flex items-center space-x-2 text-primary font-semibold text-sm">
-          <MaterialIcon
-            icon={status === 'downloaded' ? 'system_update' : 'downloading'}
-            className={status === 'downloading' ? 'animate-pulse' : ''}
-          />
-          <span>{status === 'downloaded' ? t('新版本已就绪') : t('正在后台下载新版本')}</span>
-        </div>
-        <button
-          onClick={() => setIsDismissed(true)}
-          className="text-muted-foreground hover:text-foreground text-sm p-1 rounded-md transition-colors"
-          title={t('关闭')}
-        >
-          <MaterialIcon icon="close" className="text-base" />
-        </button>
-      </div>
-
-      <div className="mt-2 text-xs text-muted-foreground">
-        {status === 'downloaded' ? (
-          <p>
-            {t('萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。', {
-              version: latestVersion || ''
-            })}
-          </p>
-        ) : (
-          <p>
-            {t('正在为您拉取最新版本 v{version} 增量差分更新包...', {
-              version: latestVersion || ''
-            })}
-          </p>
-        )}
-      </div>
-
-      {/* 下载进度条 */}
-      {status === 'downloading' && progress && (
-        <div className="mt-3 space-y-1">
-          <div className="flex justify-between text-[11px] text-muted-foreground">
-            <span>{progress.percent}%</span>
-            <span>{formatBytes(progress.bytesPerSecond)}/s</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full bg-primary transition-all duration-200 ease-out"
-              style={{ width: `${progress.percent}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 按钮操作 */}
-      {status === 'downloading' && (
-        <div className="mt-3 flex items-center justify-end">
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs h-7 px-2.5"
-            onClick={handleViewChangelog}
-          >
-            <MaterialIcon icon="open_in_new" className="mr-1 text-sm" />
-            {t('查看更新')}
-          </Button>
-        </div>
-      )}
-
-      {status === 'downloaded' && (
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-xs h-7 px-2 text-muted-foreground hover:text-foreground mr-auto"
-            onClick={handleViewChangelog}
-          >
-            <MaterialIcon icon="open_in_new" className="mr-1 text-sm" />
-            {t('查看更新')}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs h-7 px-2.5"
-            onClick={() => setIsDismissed(true)}
-          >
-            {t('下次启动生效')}
-          </Button>
-          {isOverwriteGuidePlatform ? (
-            <Button
-              size="sm"
-              variant="default"
-              className="text-xs h-7 px-2.5"
-              onClick={() => {
-                // 工单04 AC4.3：macOS/Linux 浮窗引导打开安装包覆盖安装
-                if (updateState?.downloadedFilePath) {
-                  window.electronAPI?.utils?.openFileWithDefaultApp?.(
-                    updateState.downloadedFilePath
-                  )
-                }
-              }}
-            >
-              <MaterialIcon icon="open_in_new" className="mr-1 text-sm" />
-              {t('打开安装包完成更新')}
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="default"
-              className="text-xs h-7 px-2.5"
-              onClick={() => {
-                window.electronAPI?.update?.quitAndInstall()
-              }}
-            >
-              <MaterialIcon icon="restart_alt" className="mr-1 text-sm" />
-              {t('立即重启更新')}
-            </Button>
-          )}
-        </div>
-      )}
-    </div>
-  )
+  // 常规非强制更新已统一收口至 FooterUpdateStatus 右侧更新进度胶囊的轻量气泡弹层，
+  // 此处不再弹出独立全屏外浮窗，避免打扰用户。
+  return null
 }

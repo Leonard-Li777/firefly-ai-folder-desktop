@@ -185,6 +185,14 @@ export async function startDatabaseRuntimeWatchers(options?: {
   }
 
   try {
+    const { initializeAvEnhanceRuntime } =
+      await import('../../runtime-services/ai/av-enhance-runtime-bootstrap')
+    initializeAvEnhanceRuntime(databaseService.db)
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[Initialization] 初始化 AvEnhanceRuntime 异常:', err)
+  }
+
+  try {
     const { tombstoneGCService } =
       await import('../../runtime-services/modular-resource/tombstone-gc')
     const persistenceFile = path.join(

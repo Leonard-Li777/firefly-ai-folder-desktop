@@ -546,6 +546,7 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
   const nextStyle = nextProps.style || {}
   if (
     prevStyle.top !== nextStyle.top ||
+    prevStyle.transform !== nextStyle.transform ||
     prevStyle.height !== nextStyle.height ||
     prevStyle.width !== nextStyle.width
   ) {
@@ -722,6 +723,7 @@ export const VirtualRowRenderer = React.memo(({ index, style, data }: RowRendere
     <div
       style={{
         ...restStyle,
+        top: restStyle.top ?? 0,
         ...(inlineStart !== undefined ? { insetInlineStart: inlineStart } : {}),
         width: effectiveWidth,
         maxWidth: isSearchList ? '100%' : undefined,

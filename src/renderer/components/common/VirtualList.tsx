@@ -155,7 +155,8 @@ export function VirtualList<TData = any>({
           className={listClassName}
           style={{
             height: effectiveHeight,
-            width: effectiveWidth
+            width: effectiveWidth,
+            overflowAnchor: 'none'
           }}
           listRef={listRef}
           rowProps={{ data: rowData }}
