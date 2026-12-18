@@ -264,6 +264,12 @@ export function AvEnhanceDownloadingView({
   )
 }
 
+export interface AvEnhanceDisplayItem extends AvEnhanceItem {
+  smartName?: string | null
+  fileName?: string | null
+  filePath?: string | null
+}
+
 export function AvEnhanceVideoItemList({
   items,
   isPro,
@@ -272,12 +278,12 @@ export function AvEnhanceVideoItemList({
   onOpenUpgradeDialog,
   onPrioritize
 }: {
-  items: AvEnhanceItem[]
+  items: AvEnhanceDisplayItem[]
   isPro: boolean
   busyAction: boolean
   onJumpToTimestamp?: (fileFingerprint: string, timestampSec: number) => void
   onOpenUpgradeDialog?: () => void
-  onPrioritize: (item: AvEnhanceItem) => void
+  onPrioritize: (item: AvEnhanceDisplayItem) => void
 }) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--surface-band-border)] bg-card">
@@ -307,6 +313,12 @@ export function AvEnhanceVideoItemList({
                   : ''
             const latestAnchorSec =
               item.startSec + Math.max(0, item.stage2CommittedChunkCount - 1) * 20
+            const smartName = item.smartName?.trim() || ''
+            const fileName = item.fileName?.trim() || ''
+            const primaryDisplayName = smartName || fileName || item.fileFingerprint
+            const showRealFileName = Boolean(smartName && fileName && smartName !== fileName)
+            const fullPathTitle =
+              item.filePath?.trim() || fileName || smartName || item.fileFingerprint
 
             return (
               <div
@@ -317,8 +329,12 @@ export function AvEnhanceVideoItemList({
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground truncate">
-                        {item.fileFingerprint}
+                      <span
+                        data-testid={`av-enhance-title-${item.fileFingerprint}-${item.segIndex}`}
+                        className="inline-block min-w-0 max-w-full text-xs font-semibold text-foreground truncate"
+                        title={fullPathTitle}
+                      >
+                        {primaryDisplayName}
                       </span>
                       <span className="text-[11px] font-mono text-muted-foreground">
                         {formatSecToTimestamp(item.startSec)} – {formatSecToTimestamp(item.endSec)}
@@ -339,6 +355,15 @@ export function AvEnhanceVideoItemList({
                         </span>
                       )}
                     </div>
+                    {showRealFileName && (
+                      <div
+                        data-testid={`av-enhance-real-name-${item.fileFingerprint}-${item.segIndex}`}
+                        className="text-[11px] text-muted-foreground truncate"
+                        title={fullPathTitle}
+                      >
+                        {fileName}
+                      </div>
+                    )}
                     {noEffectiveAudio && (
                       <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                         <VolumeX className="h-3 w-3 shrink-0" />

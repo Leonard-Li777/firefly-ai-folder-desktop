@@ -18,7 +18,7 @@
  */
 
 import { app, BrowserWindow } from 'electron'
-import { logger, LogCategory } from '@firefly/shared'
+import { isPathEqual, isSubPath, logger, LogCategory } from '@firefly/shared'
 import type {
   AvEnhanceItem,
   MemoryBudgetSnapshot,
@@ -94,8 +94,17 @@ export type AvEnhanceGetResolvedConfigResult =
   | { ok: true; config: ResolvedWeMMConfig }
   | AvEnhanceIpcError
 
+export interface AvEnhanceDisplayItem extends AvEnhanceItem {
+  /** AI / 用户智能文件名（来自 `files.smart_name`） */
+  smartName?: string | null
+  /** 物理真实文件名（来自 `workspace_files.name`，缺失时由 `workspace_files.path` 提取 basename） */
+  fileName?: string | null
+  /** 物理完整路径（来自 `workspace_files.path`） */
+  filePath?: string | null
+}
+
 export type AvEnhanceListPendingVideosResult =
-  | { ok: true; items: AvEnhanceItem[] }
+  | { ok: true; items: AvEnhanceDisplayItem[] }
   | AvEnhanceIpcError
 
 export type AvEnhanceStartResult =
@@ -204,6 +213,150 @@ function requireRuntime(): AvEnhanceIpcRuntime | AvEnhanceIpcError {
     }
   }
   return activeRuntime
+}
+
+function extractBasenameFromPath(filePath: string | null | undefined): string | null {
+  const trimmed = filePath?.trim()
+  if (!trimmed) return null
+  const normalized = trimmed.replace(/[\\/]+$/, '')
+  if (!normalized) return null
+  const lastSep = Math.max(normalized.lastIndexOf('/'), normalized.lastIndexOf('\\'))
+  const base = lastSep >= 0 ? normalized.slice(lastSep + 1) : normalized
+  return base || null
+}
+
+function enrichPendingVideoItemsWithFileNames(
+  db: Database,
+  workspaceId: string,
+  items: AvEnhanceItem[],
+  directoryPrefix?: string
+): AvEnhanceDisplayItem[] {
+  if (items.length === 0) return []
+  const uniqueFps = Array.from(
+    new Set(
+      items.map(item => item.fileFingerprint?.trim()).filter((fp): fp is string => Boolean(fp))
+    )
+  )
+  if (uniqueFps.length === 0) return items
+
+  const trimmedPrefix = directoryPrefix?.trim() || ''
+  const wsParam =
+    /^(0|[1-9]\d*)$/.test(workspaceId) && Number.isSafeInteger(Number(workspaceId))
+      ? Number(workspaceId)
+      : workspaceId
+  const metaByFp = new Map<
+    string,
+    {
+      smartName: string | null
+      fileName: string | null
+      filePath: string | null
+      matchedPrefix: boolean
+    }
+  >()
+  const CHUNK_SIZE = 500
+
+  try {
+    for (let i = 0; i < uniqueFps.length; i += CHUNK_SIZE) {
+      const chunk = uniqueFps.slice(i, i + CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const rows = db
+        .prepare(
+          `SELECT wf.file_fingerprint AS file_fingerprint,
+                  wf.name AS file_name,
+                  wf.path AS file_path,
+                  f.smart_name AS smart_name
+           FROM workspace_files wf
+           LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
+           WHERE wf.workspace_id = ?
+             AND wf.file_fingerprint IN (${placeholders})
+           ORDER BY wf.id ASC`
+        )
+        .all(wsParam, ...chunk) as Array<{
+        file_fingerprint: string
+        file_name: string | null
+        file_path: string | null
+        smart_name: string | null
+      }>
+
+      for (const row of rows) {
+        const fp = row.file_fingerprint?.trim()
+        if (!fp) continue
+        const filePath = row.file_path?.trim() || null
+        const fileName = row.file_name?.trim() || extractBasenameFromPath(filePath)
+        const smartName = row.smart_name?.trim() || null
+        const matchedPrefix = Boolean(
+          trimmedPrefix &&
+          filePath &&
+          (isPathEqual(filePath, trimmedPrefix) || isSubPath(trimmedPrefix, filePath))
+        )
+
+        const existing = metaByFp.get(fp)
+        if (!existing) {
+          metaByFp.set(fp, { smartName, fileName, filePath, matchedPrefix })
+        } else if (matchedPrefix && !existing.matchedPrefix) {
+          // 同指纹在多个目录存在副本时，优先绑定命中当前 directoryPrefix 筛选条件的路径
+          metaByFp.set(fp, {
+            smartName: smartName ?? existing.smartName,
+            fileName: fileName ?? existing.fileName,
+            filePath: filePath ?? existing.filePath,
+            matchedPrefix: true
+          })
+        } else if (
+          (!existing.fileName && fileName) ||
+          (!existing.smartName && smartName) ||
+          (!existing.filePath && filePath)
+        ) {
+          metaByFp.set(fp, {
+            smartName: existing.smartName ?? smartName,
+            fileName: existing.fileName ?? fileName,
+            filePath: existing.filePath ?? filePath,
+            matchedPrefix: existing.matchedPrefix
+          })
+        }
+      }
+    }
+
+    // 兜底：若部分指纹在 workspace_files 中暂无记录（如文件移动/索引滞后），仍回查 files.smart_name
+    const missingFps = uniqueFps.filter(fp => !metaByFp.has(fp))
+    for (let i = 0; i < missingFps.length; i += CHUNK_SIZE) {
+      const chunk = missingFps.slice(i, i + CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const fileRows = db
+        .prepare(
+          `SELECT file_fingerprint, smart_name
+           FROM files
+           WHERE file_fingerprint IN (${placeholders})`
+        )
+        .all(...chunk) as Array<{ file_fingerprint: string; smart_name: string | null }>
+
+      for (const row of fileRows) {
+        const fp = row.file_fingerprint?.trim()
+        const smartName = row.smart_name?.trim() || null
+        if (!fp || !smartName || metaByFp.has(fp)) continue
+        metaByFp.set(fp, { smartName, fileName: null, filePath: null, matchedPrefix: false })
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] enrichPendingVideoItemsWithFileNames 查询失败 (workspace=${workspaceId}): ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+    return items
+  }
+
+  return items.map(item => {
+    const fp = item.fileFingerprint?.trim()
+    const meta = fp ? metaByFp.get(fp) : undefined
+    if (!meta) return item
+    return {
+      ...item,
+      smartName: meta.smartName,
+      fileName: meta.fileName,
+      filePath: meta.filePath
+    }
+  })
 }
 
 function normalizeWorkspaceId(workspaceId: unknown): string | null {
@@ -379,11 +532,14 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
           typeof filter?.maxDurationSec === 'number' && Number.isFinite(filter.maxDurationSec)
             ? filter.maxDurationSec
             : 600
-        let items = rt.dao.listPendingVideos(wsId, { maxDurationSec })
+        let items: AvEnhanceItem[] = rt.dao.listPendingVideos(wsId, { maxDurationSec })
         if (filter?.directoryPrefix && rt.filterItemsByDirectoryPrefix) {
           items = await rt.filterItemsByDirectoryPrefix(wsId, items, filter.directoryPrefix)
         }
-        return { ok: true, items }
+        const enrichedItems: AvEnhanceDisplayItem[] = rt.db
+          ? enrichPendingVideoItemsWithFileNames(rt.db, wsId, items, filter?.directoryPrefix)
+          : items
+        return { ok: true, items: enrichedItems }
       } catch (err) {
         logger.warn(
           LogCategory.MAIN,

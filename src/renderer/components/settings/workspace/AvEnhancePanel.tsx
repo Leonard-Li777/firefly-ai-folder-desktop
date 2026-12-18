@@ -1,11 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Info, Pause, Play, RefreshCw, Settings2 } from 'lucide-react'
-import type {
-  AvEnhanceItem,
-  ResolvedWeMMConfig,
-  WeMMModuleId,
-  WorkspaceDirectory
-} from '@firefly/types'
+import type { ResolvedWeMMConfig, WeMMModuleId, WorkspaceDirectory } from '@firefly/types'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
 import { Badge } from '../../ui/badge'
@@ -37,7 +32,8 @@ import {
   AvEnhanceNotInstalledView,
   AvEnhanceDownloadingView,
   AvEnhanceVideoItemList,
-  AvEnhanceModuleDrawer
+  AvEnhanceModuleDrawer,
+  type AvEnhanceDisplayItem
 } from './AvEnhanceSetupViews'
 
 export {
@@ -83,7 +79,7 @@ interface AvEnhanceBridgeLike {
   listPendingVideos: (
     workspaceId: string,
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
-  ) => Promise<{ ok: true; items: AvEnhanceItem[] } | AvEnhanceErrorEnvelope>
+  ) => Promise<{ ok: true; items: AvEnhanceDisplayItem[] } | AvEnhanceErrorEnvelope>
   start: (
     workspaceId: string,
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
@@ -136,7 +132,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   const [config, setConfig] = useState<ResolvedWeMMConfig | null>(null)
   const avEnhanceQuota = useAvEnhanceQuotaDisplay(config)
-  const [items, setItems] = useState<AvEnhanceItem[]>([])
+  const [items, setItems] = useState<AvEnhanceDisplayItem[]>([])
   const [loadingConfig, setLoadingConfig] = useState(false)
   const [directoryPrefix, setDirectoryPrefix] = useState('')
   const [maxDurationSec, setMaxDurationSec] = useState(DEFAULT_MAX_DURATION_SEC)
@@ -441,7 +437,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   )
 
   const handlePrioritize = useCallback(
-    (item: AvEnhanceItem) =>
+    (item: AvEnhanceDisplayItem) =>
       runBusy(async () => {
         const bridge = getAvEnhanceBridge()
         if (!bridge) return

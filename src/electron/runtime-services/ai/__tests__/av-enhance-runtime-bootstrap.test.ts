@@ -48,13 +48,21 @@ function createInMemoryAvDb(): Database.Database {
     );
     CREATE TABLE files (
       file_fingerprint TEXT PRIMARY KEY,
+      smart_name TEXT,
+      file_group TEXT,
       language TEXT
+    );
+    CREATE TABLE file_contents (
+      file_fingerprint TEXT PRIMARY KEY,
+      exif BLOB,
+      meta TEXT
     );
     CREATE TABLE workspace_files (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       file_fingerprint TEXT,
       workspace_id INTEGER NOT NULL,
-      path TEXT NOT NULL
+      path TEXT NOT NULL,
+      name TEXT
     );
     CREATE TABLE entitlement_snapshot (
       account_id TEXT PRIMARY KEY,
@@ -86,14 +94,17 @@ function createInMemoryAvDb(): Database.Database {
       stage2_committed_chunk_count INTEGER NOT NULL DEFAULT 0,
       stage2_model_ver TEXT,
       stage2_error_code TEXT,
+      stage2_retry_count INTEGER NOT NULL DEFAULT 0,
       stage3_status TEXT NOT NULL DEFAULT 'pending',
+      stage3_summary_schema_ver INTEGER NOT NULL DEFAULT 1,
       stage3_summary_json TEXT,
       stage3_model_ver TEXT,
       stage3_error_code TEXT,
+      stage3_retry_count INTEGER NOT NULL DEFAULT 0,
       pending_reason TEXT,
       active_job_id TEXT,
       version INTEGER NOT NULL DEFAULT 0,
-      created_at INTEGER NOT NULL,
+      created_at INTEGER NOT NULL DEFAULT 0,
       updated_at INTEGER NOT NULL,
       PRIMARY KEY (workspace_id, file_fingerprint, seg_index)
     );
@@ -286,5 +297,91 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(res.ok).toBe(true)
     expect(res.config.executionMode).not.toBe('unsupported')
     expect(res.config.pluginRequirements?.canInstall).toBe(true)
+  })
+
+  it('T-05: av-enhance:list-pending-videos 批量补齐 smartName / fileName / filePath（缺失 wf.name 时从 path 提取 basename）', async () => {
+    db.prepare('INSERT INTO workspaces (workspace_id, path, name) VALUES (1, ?, ?)').run(
+      'F:\\lilun\\Videos',
+      'Videos'
+    )
+    db.prepare('INSERT INTO files (file_fingerprint, smart_name, file_group) VALUES (?, ?, ?)').run(
+      'fp-smart',
+      '萤核智能文件夹宣传短片.mp4',
+      '{"group":"video"}'
+    )
+    db.prepare('INSERT INTO files (file_fingerprint, smart_name, file_group) VALUES (?, ?, ?)').run(
+      'fp-raw-only',
+      null,
+      '{"group":"video"}'
+    )
+    db.prepare('INSERT INTO files (file_fingerprint, smart_name, file_group) VALUES (?, ?, ?)').run(
+      'fp-files-only',
+      '仅主表有智能名.mp4',
+      '{"group":"video"}'
+    )
+    db.prepare(
+      'INSERT INTO workspace_files (file_fingerprint, workspace_id, path, name) VALUES (?, 1, ?, ?)'
+    ).run('fp-smart', 'F:\\lilun\\Videos\\subA\\promo_a.mp4', 'promo_a.mp4')
+    db.prepare(
+      'INSERT INTO workspace_files (file_fingerprint, workspace_id, path, name) VALUES (?, 1, ?, ?)'
+    ).run('fp-smart', 'F:\\lilun\\Videos\\subB\\promo_b.mp4', 'promo_b.mp4')
+    db.prepare(
+      'INSERT INTO workspace_files (file_fingerprint, workspace_id, path, name) VALUES (?, 1, ?, ?)'
+    ).run('fp-raw-only', 'F:\\lilun\\Videos\\202410310234.mp4', null)
+
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    rt.dao.enqueueVideoForEnhancement('1', 'fp-smart', 141)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp-raw-only', 413)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp-files-only', 90)
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    const listHandler = handlers.get(AV_ENHANCE_CHANNELS.LIST_PENDING_VIDEOS)!
+    const res = await listHandler({}, '1', { maxDurationSec: 600 })
+    expect(res.ok).toBe(true)
+    expect(res.items.length).toBeGreaterThanOrEqual(3)
+
+    const smartItems = res.items.filter((i: any) => i.fileFingerprint === 'fp-smart')
+    expect(smartItems.length).toBeGreaterThanOrEqual(1)
+    for (const smartItem of smartItems) {
+      expect(smartItem.smartName).toBe('萤核智能文件夹宣传短片.mp4')
+      expect(smartItem.fileName).toBe('promo_a.mp4')
+      expect(smartItem.filePath).toBe('F:\\lilun\\Videos\\subA\\promo_a.mp4')
+    }
+
+    const rawOnlyItems = res.items.filter((i: any) => i.fileFingerprint === 'fp-raw-only')
+    expect(rawOnlyItems.length).toBeGreaterThanOrEqual(1)
+    for (const rawOnlyItem of rawOnlyItems) {
+      expect(rawOnlyItem.smartName).toBeNull()
+      expect(rawOnlyItem.fileName).toBe('202410310234.mp4')
+      expect(rawOnlyItem.filePath).toBe('F:\\lilun\\Videos\\202410310234.mp4')
+    }
+
+    const filesOnlyItems = res.items.filter((i: any) => i.fileFingerprint === 'fp-files-only')
+    expect(filesOnlyItems.length).toBeGreaterThanOrEqual(1)
+    for (const filesOnlyItem of filesOnlyItems) {
+      expect(filesOnlyItem.smartName).toBe('仅主表有智能名.mp4')
+      expect(filesOnlyItem.fileName).toBeNull()
+    }
+
+    // 带 directoryPrefix 筛选时，同指纹多副本优先绑定命中该前缀的副本路径
+    const filteredRes = await listHandler({}, '1', {
+      maxDurationSec: 600,
+      directoryPrefix: 'F:\\lilun\\Videos\\subB'
+    })
+    expect(filteredRes.ok).toBe(true)
+    const subBItem = filteredRes.items.find((i: any) => i.fileFingerprint === 'fp-smart')
+    expect(subBItem?.fileName).toBe('promo_b.mp4')
+    expect(subBItem?.filePath).toBe('F:\\lilun\\Videos\\subB\\promo_b.mp4')
   })
 })

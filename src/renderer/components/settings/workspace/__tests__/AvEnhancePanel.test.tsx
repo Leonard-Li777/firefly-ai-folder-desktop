@@ -599,4 +599,66 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     fireEvent.click(screen.getByTestId('av-enhance-open-plugin-center-btn'))
     expect(mockOpenOverlay).toHaveBeenCalledWith({ focusSlot: 'av_enhance' })
   })
+
+  it('T-08: 待增强视频列表优先展示智能文件名并在下方展示真实文件名，无智能名时展示真实文件名，均缺失时回退 hash', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_322_645_088 }
+    ]
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        {
+          ...makeItem({ fileFingerprint: 'fp_both_01', segIndex: 0 }),
+          smartName: '海边日落旅行.mp4',
+          fileName: 'IMG_20241031.mp4',
+          filePath: 'F:\\lilun\\Videos\\IMG_20241031.mp4'
+        },
+        {
+          ...makeItem({ fileFingerprint: 'fp_real_only_02', segIndex: 0 }),
+          smartName: null,
+          fileName: '202410310234.mp4',
+          filePath: 'F:\\lilun\\Videos\\202410310234.mp4'
+        },
+        {
+          ...makeItem({ fileFingerprint: 'fp_same_name_04', segIndex: 0 }),
+          smartName: '同名视频.mp4',
+          fileName: '同名视频.mp4',
+          filePath: 'F:\\lilun\\Videos\\同名视频.mp4'
+        },
+        {
+          ...makeItem({ fileFingerprint: 'fp_hash_fallback_03', segIndex: 0 })
+        }
+      ]
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-title-fp_both_01-0').textContent).toBe(
+        '海边日落旅行.mp4'
+      )
+    })
+    expect(screen.getByTestId('av-enhance-real-name-fp_both_01-0').textContent).toBe(
+      'IMG_20241031.mp4'
+    )
+    expect(screen.getByTestId('av-enhance-title-fp_real_only_02-0').textContent).toBe(
+      '202410310234.mp4'
+    )
+    expect(screen.queryByTestId('av-enhance-real-name-fp_real_only_02-0')).toBeNull()
+    expect(screen.getByTestId('av-enhance-title-fp_same_name_04-0').textContent).toBe(
+      '同名视频.mp4'
+    )
+    expect(screen.queryByTestId('av-enhance-real-name-fp_same_name_04-0')).toBeNull()
+    expect(screen.getByTestId('av-enhance-title-fp_hash_fallback_03-0').textContent).toBe(
+      'fp_hash_fallback_03'
+    )
+  })
 })
