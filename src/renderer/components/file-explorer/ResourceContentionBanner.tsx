@@ -27,7 +27,9 @@ import { HintBanner } from '../ui/hint-banner'
  */
 export function ResourceContentionBanner() {
   const location = useLocation()
-  const queueRunning = useAnalysisQueueStore(s => s.snapshot.running)
+  const queueRunning = useAnalysisQueueStore(s =>
+    Boolean(s.snapshot?.running || s.snapshot?.status === 'running')
+  )
   // 队列可能在另一个工作目录里跑，必须把「正在跑的那个目录」作为暂停目标，
   // 否则 pause() 默认取当前工作目录，会暂停一个根本没在跑的队列（用户以为点坏了）
   const activeRunningWorkspaceId = useAnalysisQueueStore(s => s.snapshot.activeRunningWorkspaceId)
