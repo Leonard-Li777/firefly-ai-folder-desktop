@@ -1303,30 +1303,6 @@
       "ru-RU": "2fa6a640"
     }
   },
-  "正在处理中，请等待当前任务完成": {
-    "en-US": "Processing, please wait for the current task to be completed",
-    "es-ES": "Procesando, espere a que se complete la tarea actual",
-    "ar-EG": "جاري المعالجة، يرجى الانتظار حتى تكتمل المهمة الحالية",
-    "pt-PT": "Processando, aguarde a conclusão da tarefa atual",
-    "ru-RU": "Обработка, пожалуйста, дождитесь завершения текущей задачи",
-    "ja-JP": "処理しています。現在のタスクが完了するまでお待ちください",
-    "de-DE": "Wird verarbeitet. Bitte warten Sie, bis die aktuelle Aufgabe abgeschlossen ist",
-    "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
-    "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
-    "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
-    "$id": 7661,
-    "$reviewed": {
-      "ar-EG": "c74bf58a",
-      "de-DE": "c39adba5",
-      "en-US": "122668f1",
-      "es-ES": "2df91ab2",
-      "fr-FR": "9fb007d7",
-      "ja-JP": "227603b9",
-      "ko-KR": "5841ca18",
-      "pt-PT": "7e395997",
-      "ru-RU": "ec45c3a1"
-    }
-  },
   "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
     "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
     "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
@@ -1349,6 +1325,30 @@
       "ko-KR": "65f096cf",
       "pt-PT": "77aa09dd",
       "ru-RU": "e5830b9e"
+    }
+  },
+  "正在处理中，请等待当前任务完成": {
+    "en-US": "Processing, please wait for the current task to be completed",
+    "es-ES": "Procesando, espere a que se complete la tarea actual",
+    "ar-EG": "جاري المعالجة، يرجى الانتظار حتى تكتمل المهمة الحالية",
+    "pt-PT": "Processando, aguarde a conclusão da tarefa atual",
+    "ru-RU": "Обработка, пожалуйста, дождитесь завершения текущей задачи",
+    "ja-JP": "処理しています。現在のタスクが完了するまでお待ちください",
+    "de-DE": "Wird verarbeitet. Bitte warten Sie, bis die aktuelle Aufgabe abgeschlossen ist",
+    "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
+    "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
+    "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
+    "$id": 7661,
+    "$reviewed": {
+      "ar-EG": "c74bf58a",
+      "de-DE": "c39adba5",
+      "en-US": "122668f1",
+      "es-ES": "2df91ab2",
+      "fr-FR": "9fb007d7",
+      "ja-JP": "227603b9",
+      "ko-KR": "5841ca18",
+      "pt-PT": "7e395997",
+      "ru-RU": "ec45c3a1"
     }
   },
   "云端执行失败": {

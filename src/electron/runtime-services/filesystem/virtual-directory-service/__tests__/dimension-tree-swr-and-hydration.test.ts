@@ -859,6 +859,113 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
         ]
       })
       expect(blueFiltered.total).toBe(1)
+
+      // 同步验证 mergeOmniTaxonomyAndContentTags 路径：当物理 pathCountMap 不含逻辑正统码路径时，
+      // 保留 Omni fileCount、回填 pathCountMap[normOmniPath] 且透传 codePaths（防止渲染层 buildChildNode 清零剪枝）
+      const { omniClient } = await import('../../../../services/omni-client')
+      const { mergeOmniTaxonomyAndContentTags } = await import('../tag-tree-query-omni-merge')
+      const getTreeSpy = vi.spyOn(omniClient, 'getTaxonomyTree').mockResolvedValueOnce({
+        locale: 'zh-CN',
+        totalNodes: 5,
+        rootNodes: [
+          {
+            code: 'builtin.file_type',
+            name: '文件类型',
+            parentCode: null,
+            parentCodes: [],
+            source: 'builtin',
+            sortOrder: 1,
+            fileCount: 3,
+            codePath: '/builtin.file_type',
+            namePath: '/文件类型',
+            children: [
+              {
+                code: 'omw.03234306.n',
+                name: '图片',
+                parentCode: 'builtin.file_type',
+                parentCodes: ['builtin.file_type'],
+                source: 'omw',
+                sortOrder: 1,
+                fileCount: 3,
+                codePath: '/builtin.file_type/omw.03234306.n',
+                namePath: '/文件类型/图片',
+                children: [
+                  {
+                    code: 'builtin.main_color',
+                    name: '主色调',
+                    parentCode: 'omw.03234306.n',
+                    parentCodes: ['omw.03234306.n'],
+                    source: 'builtin',
+                    sortOrder: 1,
+                    fileCount: 3,
+                    codePath: '/builtin.file_type/omw.03234306.n/builtin.main_color',
+                    namePath: '/文件类型/图片/主色调',
+                    children: [
+                      {
+                        code: 'omw.00395626.s',
+                        name: '红色',
+                        parentCode: 'builtin.main_color',
+                        parentCodes: ['builtin.main_color'],
+                        source: 'omw',
+                        sortOrder: 1,
+                        fileCount: 2,
+                        codePath:
+                          '/builtin.file_type/omw.03234306.n/builtin.main_color/omw.00395626.s',
+                        codePaths: [redRawPath],
+                        namePath: '/文件类型/图片/主色调/红色',
+                        children: []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      } as any)
+      try {
+        const mergePathCountMap: Record<string, number> = {
+          '/builtin.file_type': 3,
+          '/builtin.file_type/omw.03234306.n': 3,
+          '/builtin.file_type/omw.03234306.n/builtin.main_color': 3,
+          [redRawPath]: 2
+        }
+        const mergeRes = await mergeOmniTaxonomyAndContentTags({
+          db,
+          buildOmniEdgesFromTree: () => {},
+          opts: { workspaceId: wsId, removeEmptyTags: true },
+          locale: 'zh-CN',
+          effectiveWorkspaceId: wsId,
+          includeAllPresetTags: false,
+          removeEmptyTags: true,
+          excludeExtensionDimension: false,
+          tagRows: [],
+          tagCountMap: new Map(),
+          tagParentCountMap: new Map(),
+          tagFilesMap: new Map(),
+          tagChainsMap: new Map(),
+          pathCountMap: mergePathCountMap,
+          hasPathIndex: true,
+          groups: [],
+          seenDimCodes: new Set(),
+          assignedCodes: new Set(),
+          aliasMap: {},
+          aliasResolver: (_code, fallback) => fallback || _code,
+          dynamicTagsByParent: new Map(),
+          authorityDimByCode: new Map(),
+          authorityDimById: new Map(),
+          allAuthorityDims: []
+        })
+        const mergedFileType = mergeRes.finalGroups.find(g => g.code === 'builtin.file_type')
+        const mergedRed = mergedFileType?.tags.find(t => t.code === 'omw.00395626.s')
+        expect(mergedRed?.fileCount).toBe(2)
+        expect(mergedRed?.codePaths).toEqual([redRawPath])
+        expect(
+          mergePathCountMap['/builtin.file_type/omw.03234306.n/builtin.main_color/omw.00395626.s']
+        ).toBe(2)
+      } finally {
+        getTreeSpy.mockRestore()
+      }
     } finally {
       db.close()
     }

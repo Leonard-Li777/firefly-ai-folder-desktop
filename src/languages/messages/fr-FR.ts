@@ -14212,24 +14212,10 @@ export default {
     "Utilisez l'IA externe, des modèles locaux ou un plan de répertoires personnalisé selon vos besoins",
   '39207':
     'Écrivez ou collez directement à la main le contour du répertoire, prévisualisez la structure en temps réel sur la droite et placez rapidement les fichiers dans les dossiers désignés.',
-  '39209':
-    '[Lancement majeur : amélioration audiovisuelle] Nouvelle compréhension audiovisuelle native approfondie et recherche conjointe son et image, avec bascule en un clic en bas et migration libre du répertoire des modèles pour trouver vos extraits vidéo plus vite et plus précisément.',
   '39210':
     "[Avantages utilisateur gratuits] Débloquez une analyse de base de vidéos d'une durée maximale de 3 heures et générez facilement des étiquettes de chronologie d'écran et des résumés multilingues pour les films, les cours en ligne et les enregistrements d'écran.",
-  '39211':
-    "[Mise à niveau de l'efficacité du concepteur] Identification professionnelle des matériaux de conception nouvellement ajoutée et aperçu miniature extrêmement rapide, les brouillons de conception massifs peuvent être vus en un coup d'œil et prennent en charge l'ouverture et le tri flexibles par répertoire",
-  '39212':
-    "[Démarrer en quelques secondes après l'ouverture] Optimisez pleinement l'expérience de démarrage et d'analyse, l'interface principale s'ouvre en quelques secondes sans attendre, l'analyse par lots de gros dossiers, le chargement de grandes images et le traitement prioritaire du répertoire actuel sont plus fluides.",
-  '39213':
-    "[Il est plus facile de démarrer avec l'organisation] La page du mode d'organisation met en évidence les recommandations de « Identity Blueprint » et « Intelligent Clustering ». La première analyse sautera automatiquement une fois terminée. Le répertoire virtuel peut être exporté à tout moment.",
   '39214':
     "[Amélioration de la connexion et des codes promo] La connexion pour la Chine continentale est simplifiée en un guide clair en 3 étapes avec un QR code de compte officiel agrandi ; ajout de l'utilisation des codes promo et d'invitation avec crédit instantané de l'abonnement et des Firecores.",
-  '39215':
-    "[Les ordinateurs à faible configuration sont plus conviviaux] L'adaptation intelligente analyse le temps d'attente en fonction de la configuration de l'ordinateur. Lorsque l'opération est lente, la barre inférieure vous rappellera de manière réfléchie. Si la carte graphique accélère anormalement, elle retombera automatiquement en toute sécurité.",
-  '39216':
-    "[La dénomination et l'étiquetage intelligents sont plus fiables] Standardisez complètement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel de vos noms personnalisés, optimisez le nettoyage des étiquettes en chinois et en anglais, la classification hiérarchique et l'identification de l'emplacement des photos.",
-  '39217':
-    "[Le téléchargement est plus stable, plusieurs langues et plus complet] La mise à jour d'installation ajoute une source de téléchargement alternative et un contrôle d'intégrité et prend en charge le Microsoft App Store, corrige les fausses alarmes d'état dormant et calibre entièrement les traductions en 10 langues",
   '39221': 'Mode lent (économie de mémoire vidéo)',
   '39222':
     "La mémoire vidéo disponible est actuellement limitée ; le modèle fonctionne donc en mode lent pour économiser la mémoire vidéo et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles.",
@@ -15166,6 +15152,22 @@ export default {
     "Il est détecté qu'il existe une nouvelle version du composant en cours d'amélioration audio et vidéo, et la mise à jour ne nécessite pas de retélécharger le modèle.",
   '40570': 'Mise à jour…',
   '40571': 'Mettre à jour maintenant',
+  '40580':
+    "[L'amélioration audio et vidéo est lancée] Nouvelle compréhension approfondie de l'audio et de la vidéo natifs et recherche conjointe de l'audio et de la vidéo, prenant en charge la commutation en un clic en bas et la migration gratuite des répertoires de modèles. La version gratuite peut découvrir les premiers 60 % de chaque vidéo (jusqu'à 5 minutes), et les membres mis à niveau termineront automatiquement la vidéo entière.",
+  '40581':
+    "[Liste des regroupements de plafonds et mise à niveau de la vue] Une nouvelle barre d'outils est ajoutée à la page de fichiers et de recherche pour un regroupement en un clic. Il prend en charge la navigation au plafond par heure de modification, heure d'analyse, type de fichier, état d'analyse, thème IA et clustering. La disposition de la carte de recherche est plus compacte et claire.",
+  '40582':
+    "[Mise à niveau de l'efficacité du concepteur] Ajout de 25 types de conceptions professionnelles, de fichiers RAW de caméra, de textures et d'ingénierie 3D avec aperçu haute définition et reconnaissance intelligente, réparation des problèmes de prévisualisation des modèles CAO et 3D, et rendu les brouillons de conception massifs clairs en un coup d'œil et organisés de manière flexible par répertoire.",
+  '40583':
+    "[Démarrer en quelques secondes après l'ouverture] Optimisez entièrement le démarrage, le défilement de grands répertoires et l'expérience d'analyse, l'interface principale s'ouvre en quelques secondes sans attendre ; une nouvelle saisie semi-automatique inactive est ajoutée, l'ordinateur effectue silencieusement un aperçu haute définition et une analyse approfondie des anciennes vidéos et des brouillons de conception lorsque l'ordinateur est inactif, et la progression est visible en temps réel dans la barre inférieure",
+  '40584':
+    "[L'organisation est plus facile à démarrer] La page du mode d'organisation met en évidence les recommandations de « Identity Blueprint » et « Smart Clustering », optimise la classification des fournisseurs de services d'IA externes et le guidage du répertoire en trois étapes, saute automatiquement après la première analyse et exporte le répertoire virtuel à tout moment.",
+  '40585':
+    "[Les ordinateurs à faible configuration sont plus conviviaux] L'adaptation intelligente analyse le temps d'attente en fonction de la configuration de l'ordinateur. Lorsque l'opération est lente, la barre inférieure donnera des conseils intimes. La carte graphique retombera automatiquement et en toute sécurité lorsque l'accélération est anormale. Il résout également le problème de plantage de certains processeurs d'ordinateurs personnels lors de l'exécution d'améliorations audio et vidéo.",
+  '40586':
+    "[La dénomination et le marquage intelligents sont plus fiables] Standardisez soigneusement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel des noms personnalisés, nettoyez automatiquement les extensions redondantes et les balises en double, optimisez la classification précise des bandes dessinées, des codes, etc., nettoyez les balises chinoises et anglaises et identifiez les emplacements des photos.",
+  '40587':
+    "[Téléchargements plus stables dans plusieurs langues et plus complets] Ajout d'un commutateur de mise à jour automatique et d'une fenêtre contextuelle du journal de mise à jour (cliquez sur le numéro de version dans la barre inférieure pour l'afficher à tout moment), prend en charge les sources de téléchargement alternatives, la vérification de l'intégrité et Microsoft App Store, corrige les fausses alarmes d'état dormant et calibre entièrement les traductions en 10 langues",
   '40886': 'Liste uniquement',
   '40887': 'Liste + aperçu',
   '40888': 'Liste + attributs',
