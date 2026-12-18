@@ -2,19 +2,20 @@
   "nextVersion": {
     "version": "4.2.0",
     "releaseNotes": [
-      "[Major Launch: Audio-Visual Enhancement] Brand-new native deep audio-visual understanding and joint audio-visual search, with one-click bottom switching and flexible model directory migration for faster, more accurate clip lookup.",
+      "[Audio and video enhancement is launched] Brand-new in-depth understanding of native audio and video and joint search of audio and video, supporting one-click switching at the bottom and free migration of model directories. The free version can experience the first 60% of each video (up to 5 minutes), and upgraded members will automatically complete the entire video",
       "[Free user benefits] Unlock basic analysis of videos up to 3 hours long, and easily generate screen timeline labels and multi-language summaries for movies, online classes, and screen recordings",
-      "[Designer efficiency upgrade] Newly added professional design material identification and extremely fast thumbnail preview, massive design drafts can be seen at a glance, and support flexible opening and sorting by directory",
-      "[Start in seconds after opening] Fully optimize the startup and analysis experience, the main interface opens in seconds without waiting, batch analysis of large folders, loading of large images and priority processing of the current directory are smoother",
-      "[It’s easier to get started with organization] The organization mode page highlights the recommendations of “Identity Blueprint” and “Intelligent Clustering”. The first analysis will automatically jump after completion. The virtual directory can be exported at any time.",
+      "[List ceiling grouping and view upgrade] A new toolbar is added to the file and search page for one-click grouping. It supports ceiling browsing by modification time, analysis time, file type, analysis status, AI theme and clustering. The search card layout is more compact and clear.",
+      "[Designer efficiency upgrade] Added 25 types of professional designs, camera RAW, texture and 3D engineering files with high-definition preview and intelligent recognition, repaired CAD and 3D model preview problems, and made massive design drafts clear at a glance and flexibly organized by directory.",
+      "[Start in seconds after opening] Fully optimize startup, large directory scrolling and analysis experience, the main interface opens in seconds without waiting; new idle auto-completion is added, the computer silently completes high-definition preview and in-depth analysis of old videos and design drafts when the computer is idle, and the progress is visible in real time in the bottom bar",
+      "[Organization is easier to get started] The organization mode page highlights the recommendation of \"Identity Blueprint\" and \"Smart Clustering\", optimizes the classification of external AI service providers and three-step directory guidance, automatically jumps after the first analysis, and exports the virtual directory at any time",
       "[Login & Promo Code Upgrade] Mainland China login is streamlined into a clear 3-step guide with a larger WeChat Official Account QR code; added promo code and invite code redemption with instant membership and Firecores delivery.",
-      "[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give a thoughtful reminder. If the graphics card accelerates abnormally, it will automatically fall back safely.",
-      "[Intelligent naming and labeling are more reliable] Completely standardize file suffixes to prevent duplication and accidental overwriting of your custom names, optimize Chinese and English label cleaning, hierarchical classification and photo location identification",
-      "[More reliable downloads & fuller multilingual support] Installer updates add a backup download mirror and integrity verification, support Microsoft Store, fix false sleep-state alerts, and thoroughly calibrate translations across 10 languages."
+      "[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give intimate tips. The graphics card will automatically and safely fall back when the acceleration is abnormal. It also fixes the crash problem of some home computer processors when running audio and video enhancements.",
+      "[Intelligent naming and tagging are more reliable] Thoroughly standardize file suffixes to prevent duplication and accidental overwriting of custom names, automatically clean up redundant extensions and duplicate tags, optimize accurate classification of comics, codes, etc., clean Chinese and English tags, and identify photo locations",
+      "[More stable downloads in multiple languages ​​and more complete] Added automatic update switch and update log pop-up window (click the version number in the bottom bar to view it at any time), supports alternate download sources, integrity verification and Microsoft App Store, fixes dormant state false alarms and fully calibrates 10 language translations"
     ],
     "forceUpdate": false
   },
-  "lastUpdated": "2026-12-17T08:00:00.000Z",
+  "lastUpdated": "2026-12-18T21:00:00.000Z",
   "latestNews": [
     {
       "text": "V4 Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc."
