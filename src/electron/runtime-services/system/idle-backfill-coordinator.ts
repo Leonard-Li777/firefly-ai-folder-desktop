@@ -114,9 +114,17 @@ export class IdleBackfillCoordinator {
       clearTimeout(this.debounceTimer)
       this.debounceTimer = null
     }
-    if (this.phase === 'debouncing') {
+    if (this.phase !== 'p4_wemm_enhance' || !this.deps.isWeMMWaveActive?.()) {
       this.setPhase('inactive')
     }
+  }
+
+  public dispose(): void {
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer)
+      this.debounceTimer = null
+    }
+    this.setPhase('inactive')
   }
 
   /**
@@ -236,7 +244,7 @@ export class IdleBackfillCoordinator {
     try {
       const wsId = this.activeWorkspaceId
 
-      // P1 + P2：用户手动暂停主队列 (main_queue_paused) 时不往主队列倒回 P2 推理任务，但允许独立的 P1 / P3 评估
+      // P1 + P2：用户手动暂停主队列 (main_queue_paused) 时不往主队列倒回 P2 推理任务，跳过 P1/P2 自动入队并仅评估独立 P3/P4
       if (wsId != null && Number.isFinite(wsId) && reason !== 'main_queue_paused') {
         this.setPhase('p2_env_recovery')
         const doEnqueue = this.deps.enqueueAutoRecovery ?? enqueueRecovery
@@ -286,10 +294,14 @@ export class IdleBackfillCoordinator {
         if (wemmStarted) return
       }
 
-      this.setPhase('inactive')
+      if (!this.debounceTimer) {
+        this.setPhase('inactive')
+      }
     } catch (error) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[IdleBackfill] 空闲级联调度评估异常:', error)
-      this.setPhase('inactive')
+      if (!this.debounceTimer) {
+        this.setPhase('inactive')
+      }
     } finally {
       this.evaluating = false
     }

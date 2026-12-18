@@ -743,7 +743,8 @@ export async function enqueueRecovery(
           filePath: it.path,
           fileFingerprint: it.fileFingerprint,
           workspaceId
-        }))
+        })),
+        { forceRetry: options?.source !== 'auto_idle' }
       )
     }
 

@@ -50,12 +50,19 @@ class RendererThumbnailBackfillService {
 
   /**
    * 将缺失缩略图的待补文件加入低并发后台渲染队列（去重）
+   * @param options.forceRetry 手动触发恢复时清除历史失败黑名单并允许重试
    */
-  public enqueue(tasks: RendererThumbnailBackfillTask[]): number {
+  public enqueue(
+    tasks: RendererThumbnailBackfillTask[],
+    options?: { forceRetry?: boolean }
+  ): number {
     let added = 0
     for (const task of tasks) {
       if (!task.filePath || !isRendererThumbnailCapable(task.filePath)) continue
       const key = normalizePathKey(task.filePath)
+      if (options?.forceRetry) {
+        this.failedKeys.delete(key)
+      }
       if (this.enqueuedKeys.has(key) || this.failedKeys.has(key)) continue
       this.enqueuedKeys.add(key)
       this.queue.push(task)
@@ -154,6 +161,7 @@ class RendererThumbnailBackfillService {
       width: 640,
       height: 640,
       show: false,
+      paintWhenInitiallyHidden: true,
       frame: false,
       skipTaskbar: true,
       focusable: false,
@@ -233,9 +241,19 @@ class RendererThumbnailBackfillService {
     const existing = await thumbnailService.hasThumbnail(undefined, fingerprint)
     if (existing.exists) {
       if (db) {
-        db.prepare(
-          `UPDATE workspace_files SET thumbnail_path = ? WHERE file_fingerprint = ? AND (thumbnail_path IS NULL OR thumbnail_path = '')`
-        ).run(existing.absolutePath, fingerprint)
+        const res = db
+          .prepare(
+            `UPDATE workspace_files SET thumbnail_path = ? WHERE file_fingerprint = ? AND (thumbnail_path IS NULL OR thumbnail_path = '')`
+          )
+          .run(existing.absolutePath, fingerprint)
+        if (res.changes > 0) {
+          await this.broadcastThumbnailReady(
+            task.filePath,
+            fingerprint,
+            existing.absolutePath,
+            null
+          )
+        }
       }
       return
     }
@@ -253,72 +271,106 @@ class RendererThumbnailBackfillService {
       this.activeCaptureResolver = resolve
     })
 
-    const timeoutPromise = new Promise<'timeout'>(resolve => {
-      setTimeout(() => resolve('timeout'), PER_FILE_TIMEOUT_MS)
-    })
+    let timeoutTimer: NodeJS.Timeout | null = null
+    let settleTimer: NodeJS.Timeout | null = null
+    try {
+      const timeoutPromise = new Promise<'timeout'>(resolve => {
+        timeoutTimer = setTimeout(() => resolve('timeout'), PER_FILE_TIMEOUT_MS)
+      })
 
-    await win.loadURL(previewUrl)
+      const loadResult = await Promise.race([
+        win.loadURL(previewUrl).then(() => 'loaded' as const),
+        timeoutPromise
+      ])
+      if (loadResult === 'timeout' || win.isDestroyed()) {
+        this.failedKeys.add(key)
+        return
+      }
 
-    // 等待渲染器主动回写，或在加载稳定后使用 capturePage 兜底截帧
-    const settlePromise = new Promise<'settle'>(resolve => {
-      setTimeout(() => resolve('settle'), CAPTURE_SETTLE_MS)
-    })
+      // 等待渲染器主动回写，或在加载稳定后使用 capturePage 兜底截帧
+      const settlePromise = new Promise<'settle'>(resolve => {
+        settleTimer = setTimeout(() => resolve('settle'), CAPTURE_SETTLE_MS)
+      })
 
-    const raceFirst = await Promise.race([
-      savedByRendererPromise.then(() => 'saved' as const),
-      settlePromise,
-      timeoutPromise
-    ])
+      const raceFirst = await Promise.race([
+        savedByRendererPromise.then(() => 'saved' as const),
+        settlePromise,
+        timeoutPromise
+      ])
 
-    if (raceFirst === 'saved') {
+      if (raceFirst === 'saved') {
+        logger.info(
+          LogCategory.FILE_PROCESSOR,
+          `[RendererThumbBackfill] 渲染器主动回写补图成功: ${path.basename(task.filePath)}`
+        )
+        return
+      }
+
+      if (raceFirst === 'timeout' || win.isDestroyed()) {
+        this.failedKeys.add(key)
+        return
+      }
+
+      // 兜底：对 Flyfish 3D/CAD 等通用预览页面执行 capturePage 截帧并压缩落盘
+      const captured = await win.webContents.capturePage()
+      if (!captured || captured.isEmpty()) {
+        this.failedKeys.add(key)
+        return
+      }
+      const pngBuffer = captured.toPNG()
+      const sharpMod = await import('sharp')
+      const sharpFn = ((sharpMod as any).default ?? sharpMod) as any
+      const outputPath = await thumbnailService.ensureThumbnailPathForFingerprint(fingerprint)
+      await sharpFn(pngBuffer)
+        .resize(SNAPSHOT_SIZE, SNAPSHOT_SIZE, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 85 })
+        .toFile(outputPath)
+
+      thumbnailService.clearNegativeCache()
+
+      if (db) {
+        db.prepare(`UPDATE workspace_files SET thumbnail_path = ? WHERE file_fingerprint = ?`).run(
+          outputPath,
+          fingerprint
+        )
+      }
+
+      await this.broadcastThumbnailReady(task.filePath, fingerprint, outputPath, win)
+
       logger.info(
         LogCategory.FILE_PROCESSOR,
-        `[RendererThumbBackfill] 渲染器主动回写补图成功: ${path.basename(task.filePath)}`
+        `[RendererThumbBackfill] 后台截帧补图成功: ${path.basename(task.filePath)}`
       )
-      return
+    } finally {
+      if (timeoutTimer) clearTimeout(timeoutTimer)
+      if (settleTimer) clearTimeout(settleTimer)
     }
+  }
 
-    if (raceFirst === 'timeout' || win.isDestroyed()) {
-      this.failedKeys.add(key)
-      return
-    }
-
-    // 兜底：对 Flyfish 3D/CAD 等通用预览页面执行 capturePage 截帧并压缩落盘
-    const captured = await win.webContents.capturePage()
-    if (!captured || captured.isEmpty()) {
-      this.failedKeys.add(key)
-      return
-    }
-    const pngBuffer = captured.toPNG()
-    const sharpMod = await import('sharp')
-    const sharpFn = ((sharpMod as any).default ?? sharpMod) as any
-    const outputPath = await thumbnailService.ensureThumbnailPathForFingerprint(fingerprint)
-    await sharpFn(pngBuffer)
-      .resize(SNAPSHOT_SIZE, SNAPSHOT_SIZE, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toFile(outputPath)
-
-    if (db) {
-      db.prepare(`UPDATE workspace_files SET thumbnail_path = ? WHERE file_fingerprint = ?`).run(
-        outputPath,
-        fingerprint
-      )
-    }
-
+  private async broadcastThumbnailReady(
+    filePath: string,
+    fingerprint: string,
+    thumbnailPath: string,
+    excludeWin: BrowserWindow | null
+  ): Promise<void> {
+    const parentDir = path.dirname(filePath)
     for (const w of BrowserWindow.getAllWindows()) {
-      if (!w.isDestroyed() && w !== win) {
+      if (!w.isDestroyed() && w !== excludeWin) {
+        w.webContents.send('directory-files-updated', parentDir)
         w.webContents.send('thumbnail-updated', {
-          filePath: task.filePath,
+          filePath,
           fileFingerprint: fingerprint,
-          thumbnailPath: outputPath
+          thumbnailPath
         })
       }
     }
-
-    logger.info(
-      LogCategory.FILE_PROCESSOR,
-      `[RendererThumbBackfill] 后台截帧补图成功: ${path.basename(task.filePath)}`
-    )
+    try {
+      const { workspaceRuntimeContextService } =
+        await import('../system/workspace-runtime-context-service')
+      workspaceRuntimeContextService.notifyChanged('renderer_thumbnail_backfilled')
+    } catch {
+      // ignore if runtime context service is not initialized
+    }
   }
 }
 
