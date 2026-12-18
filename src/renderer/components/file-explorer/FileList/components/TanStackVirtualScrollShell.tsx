@@ -78,7 +78,7 @@ export function extractBoundedVirtualRange(
     return Array.from(merged).sort((a, b) => a - b)
   }
 
-  if (import.meta.env.DEV && hasWarnedRef && !hasWarnedRef.current) {
+  if ((import.meta as any).env?.DEV && hasWarnedRef && !hasWarnedRef.current) {
     hasWarnedRef.current = true
     console.error(
       `[TanStackVirtualScrollShell] Unbounded viewport detected (${span} rows > ${MAX_SAFE_VIRTUAL_ROWS}). Clamping rendered range around scrollOffset=${scrollOffset}.`
@@ -384,7 +384,10 @@ export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProp
   'use no memo'
 
   const { listClassName, contentWidth, renderItems, ...hookProps } = props
-  const { virtualizer, setScrollerNode, canvasRef } = useFileListVirtualizer(hookProps)
+  const { virtualizer, setScrollerNode, canvasRef } = useFileListVirtualizer({
+    ...hookProps,
+    contentWidth
+  })
   const virtualItems = virtualizer.getVirtualItems()
   const totalSize = virtualizer.getTotalSize()
 

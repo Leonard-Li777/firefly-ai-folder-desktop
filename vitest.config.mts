@@ -151,6 +151,7 @@ export default defineConfig({
           // 防止根 node_modules/@testing-library/react 与 apps/desktop/node_modules/react-router
           // 在 Node 原生 require 外部化路径下各自解析到两份 React 副本（导致 Invalid hook call / useRef null）
           '@testing-library/react',
+          '@tanstack/react-virtual',
           'react-router',
           'react-router-dom'
         ]

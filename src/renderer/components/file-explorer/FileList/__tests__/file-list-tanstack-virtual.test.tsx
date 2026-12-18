@@ -67,6 +67,65 @@ describe('FileList TanStack Virtual Migration Acceptance Suite', () => {
   it('guarantees 0 top-level parent re-renders, >=1 shell commits, real DOM row switch, and 0 React 19 flushSync warnings during scrolling', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const origGetRect = Element.prototype.getBoundingClientRect
+    const origOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
+    const origOffsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    const origClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() {
+        return this.getAttribute?.('data-virtual-scroller') === 'true' ? 400 : 0
+      }
+    })
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() {
+        return this.getAttribute?.('data-virtual-scroller') === 'true' ? 800 : 0
+      }
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() {
+        return this.getAttribute?.('data-virtual-scroller') === 'true' ? 400 : 0
+      }
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get() {
+        return this.getAttribute?.('data-virtual-scroller') === 'true' ? 800 : 0
+      }
+    })
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element
+    ) {
+      if (this.getAttribute?.('data-virtual-scroller') === 'true') {
+        return {
+          width: 800,
+          height: 400,
+          top: 0,
+          left: 0,
+          right: 800,
+          bottom: 400,
+          x: 0,
+          y: 0,
+          toJSON: () => {}
+        } as DOMRect
+      }
+      return origGetRect.call(this)
+    })
+
+    const restoreProto = () => {
+      if (origOffsetHeight)
+        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', origOffsetHeight)
+      if (origOffsetWidth)
+        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', origOffsetWidth)
+      if (origClientHeight)
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+      if (origClientWidth)
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+    }
 
     let parentRenderCount = 0
     let shellCommitCount = 0
@@ -164,6 +223,7 @@ describe('FileList TanStack Virtual Migration Acceptance Suite', () => {
     // React 19 运行时零 flushSync 警告
     const allLogs = [...errorSpy.mock.calls, ...warnSpy.mock.calls].flat().join(' ')
     expect(allLogs.toLowerCase()).not.toContain('flushsync')
+    restoreProto()
   })
 
   it('enforces 200-row circuit breaker under unbounded parent while preserving all visible rows in bounded viewports', () => {
@@ -373,7 +433,7 @@ describe('FileList TanStack Virtual Migration Acceptance Suite', () => {
 
     act(() => {
       waterfallHook.result.current.handleKeyDown({
-        key: 'ArrowDown',
+        key: 'ArrowRight',
         ctrlKey: false,
         metaKey: false,
         altKey: false,
@@ -397,9 +457,16 @@ describe('FileList TanStack Virtual Migration Acceptance Suite', () => {
     const pathMap = new Map(items.map((it, idx) => [normalizeForCache(it.path), idx]))
 
     const TestCell = React.memo(
-      ({ rowIndex, columnIndex, style }: { rowIndex: number; columnIndex: number; style: React.CSSProperties; data: any }) => (
-        <div data-cell={`${rowIndex}-${columnIndex}`} style={style} />
-      )
+      ({
+        rowIndex,
+        columnIndex,
+        style
+      }: {
+        rowIndex: number
+        columnIndex: number
+        style: React.CSSProperties
+        data: any
+      }) => <div data-cell={`${rowIndex}-${columnIndex}`} style={style} />
     )
 
     function GridHost({ cols, rowHeight }: { cols: number; rowHeight: number }) {
@@ -532,7 +599,11 @@ describe('FileList TanStack Virtual Migration Acceptance Suite', () => {
     expect(onGutterSpy).toHaveBeenCalledWith(12)
 
     // 模拟 RTL 负值 scrollLeft：严禁取绝对值
-    Object.defineProperty(scroller, 'scrollLeft', { configurable: true, writable: true, value: -180 })
+    Object.defineProperty(scroller, 'scrollLeft', {
+      configurable: true,
+      writable: true,
+      value: -180
+    })
     act(() => {
       fireEvent.scroll(scroller)
     })

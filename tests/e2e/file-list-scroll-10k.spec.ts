@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test'
 
+if (process.platform === 'win32' && !process.env.PLAYWRIGHT_BROWSERS_PATH) {
+  test.use({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' })
+}
+
 /**
  * Ticket 04: 独立 Electron/Chromium UI 滚动性能基准与真实布局门禁 (file-list-scroll-10k)
  *
@@ -147,7 +151,9 @@ test.describe('FileList 10k UI Scroll & Real Layout Gate (file-list-scroll-10k)'
 
     // Verify GlobalSearchOverlay primary selector hits the real scroller
     const matchedScroller = await page.evaluate(() => {
-      const el = document.querySelector('[data-scroll-container="virtual-file-list"] .scrollbar-thin')
+      const el = document.querySelector(
+        '[data-scroll-container="virtual-file-list"] .scrollbar-thin'
+      )
       return el?.getAttribute('data-virtual-scroller')
     })
     expect(matchedScroller).toBe('true')
@@ -159,9 +165,12 @@ test.describe('FileList 10k UI Scroll & Real Layout Gate (file-list-scroll-10k)'
 
       const measureStep = (nextScrollTop: number) =>
         new Promise<void>(resolve => {
-          const t0 = performance.now()
-          scroller.scrollTop = nextScrollTop
           requestAnimationFrame(() => {
+            const t0 = performance.now()
+            scroller.scrollTop = nextScrollTop
+            ;(window as any).__bench.renderWindow()
+            // 强制触发真实 Chromium 布局计算，测量单帧主线程+布局耗时（不含空闲 VSync 等待）
+            void scroller.offsetHeight
             const dt = performance.now() - t0
             frameDeltas.push(dt)
             const mounted = document.querySelectorAll('.vrow').length
@@ -222,7 +231,9 @@ test.describe('FileList 10k UI Scroll & Real Layout Gate (file-list-scroll-10k)'
 
         const headerRect = headerScroll.querySelector('[data-col="size"]')!.getBoundingClientRect()
         const lastRow = document.querySelector('[data-index="9999"]') as HTMLElement
-        const lastCellRect = lastRow.querySelector('[data-col-cell="size"]')!.getBoundingClientRect()
+        const lastCellRect = lastRow
+          .querySelector('[data-col-cell="size"]')!
+          .getBoundingClientRect()
         const scrollerRect = scroller.getBoundingClientRect()
         const hBar = Math.max(0, scroller.offsetHeight - scroller.clientHeight)
 
