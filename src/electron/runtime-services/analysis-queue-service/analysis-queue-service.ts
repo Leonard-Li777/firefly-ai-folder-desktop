@@ -155,6 +155,8 @@ export class AnalysisQueueService {
   private warmingUpWorkspaceId: number | null = null
   /** 当前主循环迭代正在执行的工作区 ID（用于跨工作区实时抢占，不仅限于预热阶段） */
   private activeCycleWorkspaceId: number | null = null
+  /** 最近一次主循环执行过的工作区 ID（用于 main_queue_idle 时传递目标工作区） */
+  private lastActiveWorkspaceId: number | null = null
   private lifecyclePhase: QueueLifecyclePhase = 'idle'
   private warmupHintCode: WarmupHintCode | undefined = undefined
   private backoffMs = 50
@@ -737,6 +739,9 @@ export class AnalysisQueueService {
       try {
         const activeWorkspaceId = this.runningWorkspaceStack[this.runningWorkspaceStack.length - 1]
         this.activeCycleWorkspaceId = activeWorkspaceId ?? null
+        if (typeof activeWorkspaceId === 'number') {
+          this.lastActiveWorkspaceId = activeWorkspaceId
+        }
 
         // TASK-01 动态刹车：若当前工作区尚未确认配置 (pending)，尝试自适应就绪默认配置
         if (
@@ -992,10 +997,7 @@ export class AnalysisQueueService {
     // 主队列因暂停或自然排空退出主循环后，若不再运行则交由统一空闲级联调度器按 P1->P2->P3->P4 推进
     const mainQueueStopped = !this.running && this.runningWorkspaceStack.length === 0
     if (mainQueueStopped) {
-      idleBackfillCoordinator.scheduleOnMainQueueIdle(
-        this.activeCycleWorkspaceId,
-        'main_queue_idle'
-      )
+      idleBackfillCoordinator.scheduleOnMainQueueIdle(this.lastActiveWorkspaceId, 'main_queue_idle')
     }
     if (mainQueueStopped && !this.videoSegmentBackfillWorker.getSnapshot().running) {
       this.syncHibernationState(false)
