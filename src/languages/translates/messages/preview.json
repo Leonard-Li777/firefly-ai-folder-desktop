@@ -11,7 +11,7 @@
     "ko-KR": "미리보기",
     "$files": [
       "src/renderer/components/preview/PreviewWindow.tsx(708-714)",
-      "src/renderer/components/preview/StandalonePreview.tsx(2651-2657)"
+      "src/renderer/components/preview/StandalonePreview.tsx(4029-4035)"
     ],
     "$id": 10530,
     "$reviewed": {
@@ -183,7 +183,7 @@
     "de-DE": "Original",
     "fr-FR": "Original",
     "ko-KR": "원문",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(2193-2199)"],
+    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(3547-3553)"],
     "$id": 10529,
     "$reviewed": {
       "ar-EG": "503e56ad",
@@ -191,6 +191,7 @@
       "en-US": "c0a8060f",
       "es-ES": "c0a8060f",
       "fr-FR": "c0a8060f",
+      "ja-JP": "4d69dbdf",
       "ko-KR": "8ba13a84",
       "pt-PT": "c0a8060f",
       "ru-RU": "2e9d445c"
@@ -207,8 +208,8 @@
     "fr-FR": "Ouvrir avec l'application par défaut",
     "ko-KR": "기본 앱으로 열기",
     "$files": [
-      "src/renderer/components/preview/StandalonePreview.tsx(2944-2954)",
-      "src/renderer/components/preview/StandalonePreview.tsx(3098-3108)"
+      "src/renderer/components/preview/StandalonePreview.tsx(4336-4346)",
+      "src/renderer/components/preview/StandalonePreview.tsx(4496-4506)"
     ],
     "$id": 10531,
     "$reviewed": {
@@ -233,7 +234,7 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(3334-3340)"],
+    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(4742-4748)"],
     "$id": 10532,
     "$reviewed": {
       "ar-EG": "5bf826c5",

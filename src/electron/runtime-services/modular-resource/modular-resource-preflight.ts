@@ -277,13 +277,13 @@ export function mrPreflightLoadResourceBom(
 
 /**
  * L1 物理探活：检查目标解压目录是否健全
- * 返回 'fast_hit' | 'slow_healed' | 'corrupted' | 'not_found'
+ * 返回 'fast_hit' | 'slow_healed' | 'stale' | 'corrupted' | 'not_found'
  */
 export async function mrPreflightCheckL1TargetDirPreflight(
   host: any,
   targetAbsDir: string,
   spec: CatalogResourceSpec
-): Promise<'fast_hit' | 'slow_healed' | 'corrupted' | 'not_found'> {
+): Promise<'fast_hit' | 'slow_healed' | 'stale' | 'corrupted' | 'not_found'> {
   if (!fs.existsSync(targetAbsDir)) {
     return 'not_found'
   }
@@ -343,15 +343,26 @@ export async function mrPreflightCheckL1TargetDirPreflight(
 
     if (allFilesOk) {
       try {
+        let visualFailureReason: 'missing' | 'stale' | 'corrupt' | 'cli_unavailable' | undefined
         const ok = await host.writeReadyMarkerGuardedForVisual(
           targetAbsDir,
           spec.resource_id,
           sharedSubDir,
           {
-            skipDigest: false
+            skipDigest: false,
+            onFailure: (reason: 'missing' | 'stale' | 'corrupt' | 'cli_unavailable') => {
+              visualFailureReason = reason
+            }
           }
         )
         if (!ok) {
+          if (visualFailureReason === 'stale' || visualFailureReason === 'cli_unavailable') {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[ModularResource] 视觉词表处于 ${visualFailureReason} 状态，保留现存目录等待刷新而非隔离: ${spec.resource_id}`
+            )
+            return visualFailureReason === 'stale' ? 'stale' : 'not_found'
+          }
           await host.isolateCorruptDirectory(targetAbsDir)
           return 'corrupted'
         }

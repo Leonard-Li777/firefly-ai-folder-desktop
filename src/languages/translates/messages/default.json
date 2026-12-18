@@ -2389,8 +2389,8 @@
     "en-US": "The local AI engine was unexpectedly interrupted and is trying to recover automatically. Please try again later.",
     "es-ES": "El motor de IA local se interrumpió inesperadamente y está intentando recuperarse automáticamente. Inténtelo de nuevo más tarde.",
     "ar-EG": "تمت مقاطعة محرك الذكاء الاصطناعي المحلي بشكل غير متوقع ويحاول التعافي تلقائيًا. يرجى المحاولة مرة أخرى في وقت لاحق.",
-    "pt-PT": "O mecanismo de IA local foi interrompido inesperadamente e está tentando se recuperar automaticamente. Por favor, tente novamente mais tarde.",
-    "ru-RU": "Локальный механизм искусственного интеллекта был неожиданно прерван и пытается восстановиться автоматически. Пожалуйста, повторите попытку позже.",
+    "pt-PT": "O motor de IA local foi interrompido inesperadamente e está a tentar recuperar automaticamente. Por favor, tente novamente mais tarde.",
+    "ru-RU": "Локальный ИИ-движок неожиданно прервал работу и пытается автоматически восстановиться. Пожалуйста, повторите попытку позже.",
     "ja-JP": "ローカル AI エンジンが予期せず中断されたため、自動的に回復しようとしています。後でもう一度試してください。",
     "de-DE": "Die lokale KI-Engine wurde unerwartet unterbrochen und versucht, sich automatisch wiederherzustellen. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Le moteur d'IA local a été interrompu de manière inattendue et tente de se rétablir automatiquement. Veuillez réessayer plus tard.",
@@ -2398,28 +2398,50 @@
     "$files": [
       "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2444-2478)"
     ],
-    "$id": 39713
+    "$id": 39713,
+    "$reviewed": {
+      "ar-EG": "43456b6d",
+      "de-DE": "14c7b263",
+      "en-US": "382be60d",
+      "es-ES": "9574d175",
+      "fr-FR": "7725a5cc",
+      "ja-JP": "49edc013",
+      "ko-KR": "77265c54",
+      "pt-PT": "009ae85a",
+      "ru-RU": "16bef043"
+    }
   },
   "显存不足，本地 AI 引擎正在尝试降级恢复": {
-    "en-US": "Insufficient video memory, local AI engine is trying to downgrade recovery",
-    "es-ES": "Memoria de video insuficiente, el motor de IA local está intentando degradar la recuperación",
-    "ar-EG": "ذاكرة الفيديو غير كافية، يحاول محرك الذكاء الاصطناعي المحلي خفض مستوى الاسترداد",
-    "pt-PT": "Memória de vídeo insuficiente, o mecanismo de IA local está tentando fazer o downgrade da recuperação",
-    "ru-RU": "Недостаточно видеопамяти, локальный механизм искусственного интеллекта пытается понизить версию восстановления.",
-    "ja-JP": "ビデオ メモリが不十分です。ローカル AI エンジンがリカバリをダウングレードしようとしています",
-    "de-DE": "Unzureichender Videospeicher. Die lokale KI-Engine versucht, die Wiederherstellung herabzustufen",
-    "fr-FR": "Mémoire vidéo insuffisante, le moteur d'IA local tente de rétrograder la récupération",
-    "ko-KR": "비디오 메모리가 부족하여 로컬 AI 엔진이 복구를 다운그레이드하려고 합니다.",
+    "en-US": "Insufficient VRAM. The local AI engine is attempting fallback recovery.",
+    "es-ES": "Memoria de vídeo insuficiente. El motor de IA local está intentando una recuperación en modo degradado.",
+    "ar-EG": "ذاكرة الفيديو غير كافية، يحاول محرك الذكاء الاصطناعي المحلي الاسترداد في وضع مخفّض.",
+    "pt-PT": "Memória de vídeo insuficiente. O motor de IA local está a tentar recuperar em modo reduzido.",
+    "ru-RU": "Недостаточно видеопамяти. Локальный ИИ-движок пытается восстановиться в облегчённом режиме.",
+    "ja-JP": "VRAM が不足しています。ローカル AI エンジンが省リソースモードで自動回復を試みています。",
+    "de-DE": "Unzureichender Videospeicher. Die lokale KI-Engine versucht eine Wiederherstellung im abgesicherten Modus.",
+    "fr-FR": "Mémoire vidéo insuffisante. Le moteur d'IA local tente une récupération en mode dégradé.",
+    "ko-KR": "VRAM이 부족합니다. 로컬 AI 엔진이 저사양 모드로 자동 복구를 시도하고 있습니다.",
     "$files": [
       "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2597-2622)"
     ],
-    "$id": 39714
+    "$id": 39714,
+    "$reviewed": {
+      "ar-EG": "b938d4fc",
+      "de-DE": "3ab69986",
+      "en-US": "2c9864cd",
+      "es-ES": "2edf155c",
+      "fr-FR": "87ee818c",
+      "ja-JP": "1c95a12f",
+      "ko-KR": "88793bf0",
+      "pt-PT": "37a39147",
+      "ru-RU": "29cbe341"
+    }
   },
   "显卡驱动版本过低，建议更新驱动后重试": {
     "en-US": "The graphics card driver version is too old. It is recommended to update the driver and try again.",
     "es-ES": "La versión del controlador de la tarjeta gráfica es demasiado antigua. Se recomienda actualizar el controlador y volver a intentarlo.",
     "ar-EG": "إصدار برنامج تشغيل بطاقة الرسومات قديم جدًا. يوصى بتحديث برنامج التشغيل والمحاولة مرة أخرى.",
-    "pt-PT": "A versão do driver da placa gráfica é muito antiga. Recomenda-se atualizar o driver e tentar novamente.",
+    "pt-PT": "A versão do controlador da placa gráfica é demasiado antiga. Recomenda-se atualizar o controlador e tentar novamente.",
     "ru-RU": "Версия драйвера видеокарты слишком старая. Рекомендуется обновить драйвер и повторить попытку.",
     "ja-JP": "グラフィックカードドライバーのバージョンが古すぎます。ドライバーを更新して再試行することをお勧めします。",
     "de-DE": "Die Version des Grafikkartentreibers ist zu alt. Es wird empfohlen, den Treiber zu aktualisieren und es erneut zu versuchen.",
@@ -2428,29 +2450,51 @@
     "$files": [
       "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2704-2726)"
     ],
-    "$id": 39715
+    "$id": 39715,
+    "$reviewed": {
+      "ar-EG": "938df98f",
+      "de-DE": "a9f4d167",
+      "en-US": "04d04f20",
+      "es-ES": "68a289f6",
+      "fr-FR": "579f38e1",
+      "ja-JP": "8d2b9800",
+      "ko-KR": "c4ea7237",
+      "pt-PT": "171254f7",
+      "ru-RU": "8f4fbddd"
+    }
   },
   "本地 AI 引擎缺少必要运行组件，请重新安装或修复引擎": {
-    "en-US": "The local AI engine lacks necessary running components. Please reinstall or repair the engine.",
-    "es-ES": "El motor de IA local carece de los componentes de funcionamiento necesarios. Reinstale o repare el motor.",
+    "en-US": "The local AI engine is missing required runtime components. Please reinstall or repair the engine.",
+    "es-ES": "Al motor de IA local le faltan componentes de ejecución necesarios. Reinstale o repare el motor.",
     "ar-EG": "يفتقر محرك الذكاء الاصطناعي المحلي إلى مكونات التشغيل الضرورية. يرجى إعادة تثبيت أو إصلاح المحرك.",
-    "pt-PT": "O mecanismo de IA local não possui os componentes de execução necessários. Reinstale ou repare o motor.",
-    "ru-RU": "В локальном движке искусственного интеллекта отсутствуют необходимые рабочие компоненты. Пожалуйста, переустановите или отремонтируйте двигатель.",
-    "ja-JP": "ローカル AI エンジンには、必要な実行コンポーネントが不足しています。エンジンを再取り付けするか修理してください。",
-    "de-DE": "Der lokalen KI-Engine fehlen die notwendigen Betriebskomponenten. Bitte bauen Sie den Motor neu ein oder reparieren Sie ihn.",
-    "fr-FR": "Le moteur d’IA local ne dispose pas des composants de fonctionnement nécessaires. Veuillez réinstaller ou réparer le moteur.",
-    "ko-KR": "로컬 AI 엔진에는 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 수리하십시오.",
+    "pt-PT": "O motor de IA local não tem os componentes de execução necessários. Por favor, reinstale ou repare o motor.",
+    "ru-RU": "В локальном ИИ-движке отсутствуют необходимые компоненты запуска. Переустановите или восстановите движок.",
+    "ja-JP": "ローカル AI エンジンに必要な実行コンポーネントが不足しています。エンジンを再インストールまたは修復してください。",
+    "de-DE": "Der lokalen KI-Engine fehlen erforderliche Laufzeitkomponenten. Bitte installieren oder reparieren Sie die Engine neu.",
+    "fr-FR": "Des composants d'exécution nécessaires manquent au moteur d'IA local. Veuillez réinstaller ou réparer le moteur.",
+    "ko-KR": "로컬 AI 엔진에 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 복구해 주세요.",
     "$files": [
       "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2802-2833)"
     ],
-    "$id": 39716
+    "$id": 39716,
+    "$reviewed": {
+      "ar-EG": "90d75d38",
+      "de-DE": "1c88f0d0",
+      "en-US": "407c1ba0",
+      "es-ES": "7d00bead",
+      "fr-FR": "35f7e097",
+      "ja-JP": "7f96c04c",
+      "ko-KR": "28b00597",
+      "pt-PT": "f170b565",
+      "ru-RU": "b623e5f5"
+    }
   },
   "当前处理器不支持所选引擎版本，系统将尝试切换兼容引擎": {
     "en-US": "The current processor does not support the selected engine version. The system will try to switch to a compatible engine.",
     "es-ES": "El procesador actual no es compatible con la versión del motor seleccionado. El sistema intentará cambiar a un motor compatible.",
     "ar-EG": "المعالج الحالي لا يدعم إصدار المحرك المحدد. سيحاول النظام التبديل إلى محرك متوافق.",
-    "pt-PT": "O processador atual não suporta a versão do mecanismo selecionada. O sistema tentará mudar para um mecanismo compatível.",
-    "ru-RU": "Текущий процессор не поддерживает выбранную версию ядра. Система попытается переключиться на совместимый двигатель.",
+    "pt-PT": "O processador atual não suporta a versão selecionada do motor. O sistema tentará mudar para um motor compatível.",
+    "ru-RU": "Текущий процессор не поддерживает выбранную версию движка. Система попытается переключиться на совместимый движок.",
     "ja-JP": "現在のプロセッサは、選択したエンジンのバージョンをサポートしていません。システムは互換性のあるエンジンへの切り替えを試みます。",
     "de-DE": "Der aktuelle Prozessor unterstützt die ausgewählte Engine-Version nicht. Das System wird versuchen, auf eine kompatible Engine umzuschalten.",
     "fr-FR": "Le processeur actuel ne prend pas en charge la version du moteur sélectionnée. Le système tentera de passer à un moteur compatible.",
@@ -2458,7 +2502,18 @@
     "$files": [
       "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2917-2947)"
     ],
-    "$id": 39717
+    "$id": 39717,
+    "$reviewed": {
+      "ar-EG": "b1f52a3b",
+      "de-DE": "6ff12ade",
+      "en-US": "0a32c141",
+      "es-ES": "14816478",
+      "fr-FR": "f7cf4980",
+      "ja-JP": "6352f093",
+      "ko-KR": "993fd514",
+      "pt-PT": "43edccce",
+      "ru-RU": "77670a0c"
+    }
   },
   "无法连接到本地 AI 引擎服务，请检查引擎是否正常运行": {
     "en-US": "Unable to connect to local AI engine service, please check if the engine is running properly",

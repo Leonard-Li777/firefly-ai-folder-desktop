@@ -371,12 +371,12 @@ export class ModularResourceService
 
   /**
    * L1 物理探活：检查目标解压目录是否健全
-   * 返回 'fast_hit' | 'slow_healed' | 'corrupted' | 'not_found'
+   * 返回 'fast_hit' | 'slow_healed' | 'stale' | 'corrupted' | 'not_found'
    */
   private async checkL1TargetDirPreflight(
     targetAbsDir: string,
     spec: CatalogResourceSpec
-  ): Promise<'fast_hit' | 'slow_healed' | 'corrupted' | 'not_found'> {
+  ): Promise<'fast_hit' | 'slow_healed' | 'stale' | 'corrupted' | 'not_found'> {
     return mrPreflightCheckL1TargetDirPreflight(this, targetAbsDir, spec)
   }
 

@@ -204,6 +204,10 @@ export function useFileListVirtualizer(
   const remeasureMountedDynamicNodes = useCallback(
     (instance: Virtualizer<HTMLDivElement, Element>) => {
       if (!latestRef.current.dynamicRowHeight) return
+      // 先强制同步重建 _flatMeasurements，使其与清空后的 itemSizeCache 对齐到新 estimateSize；
+      // 否则紧随其后的 measureElement -> resizeItem 会将实测高度与旧 _flatMeasurements 相减得到 delta === 0，
+      // 跳过 itemSizeCache 写入，导致已挂载卡片在分组/布局切换后永久卡在 estimateSize 出现大段空白间距。
+      instance.getMeasurements()
       const nodes = mountedDynamicNodesRef.current
       for (const node of Array.from(nodes)) {
         if (!node.isConnected) {
@@ -211,6 +215,14 @@ export function useFileListVirtualizer(
           continue
         }
         instance.measureElement(node)
+        if (instance.isScrolling) {
+          const rawIdx = node.getAttribute('data-index')
+          const idx = rawIdx !== null ? Number(rawIdx) : NaN
+          const measured = Math.round(node.getBoundingClientRect().height)
+          if (Number.isFinite(idx) && measured > 0) {
+            instance.resizeItem(idx, measured)
+          }
+        }
       }
     },
     []
@@ -378,7 +390,9 @@ export function useFileListVirtualizer(
         const firstItemIndex =
           anchorRow >= 0 && anchorRow < curLayout.rowCount ? curLayout.rowToItem(anchorRow, 0) : -1
         if (firstItemIndex >= 0) {
-          const offsetDelta = probedFromHeader ? 0 : Math.max(0, top - curLayout.offsetAt(anchorRow))
+          const offsetDelta = probedFromHeader
+            ? 0
+            : Math.max(0, top - curLayout.offsetAt(anchorRow))
           anchorRef.current = {
             itemKey: reanchor.getItemKeyByIndex(firstItemIndex),
             fallbackItemIndex: firstItemIndex,
@@ -516,8 +530,7 @@ export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProp
     const scrollOffset = virtualizer.scrollOffset ?? 0
     if (scrollOffset > 0) {
       const cache = virtualizer.measurementsCache
-      const getRowStart = (rIdx: number) =>
-        cache[rIdx]?.start ?? hookProps.rowLayout.offsetAt(rIdx)
+      const getRowStart = (rIdx: number) => cache[rIdx]?.start ?? hookProps.rowLayout.offsetAt(rIdx)
       let lo = 0
       let hi = stickyGroupHeaderRows.length - 1
       let activePos = -1
@@ -537,7 +550,10 @@ export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProp
           const nextStart = getRowStart(stickyGroupHeaderRows[activePos + 1])
           const distToNext = nextStart - scrollOffset
           if (distToNext < stickyGroupHeaderHeight) {
-            stickyPushOffset = Math.max(-stickyGroupHeaderHeight, distToNext - stickyGroupHeaderHeight)
+            stickyPushOffset = Math.max(
+              -stickyGroupHeaderHeight,
+              distToNext - stickyGroupHeaderHeight
+            )
           }
         }
       }

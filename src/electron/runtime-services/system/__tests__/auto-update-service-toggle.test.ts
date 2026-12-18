@@ -458,6 +458,111 @@ describe('AutoUpdateService 自动更新开关状态机、代际守卫与 IPC �
       await new Promise(r => setTimeout(r, 10))
       expect(mockAutoUpdater.checkForUpdates).toHaveBeenCalledTimes(1)
     })
+
+    it('probeEndpoint 延迟在途时发生 开(triggerCheck) -> 关 -> 再开(triggerCheck)：旧代际中止后新代际检查不被吞并立即执行', async () => {
+      const firstProbe = createDeferred<'alive'>()
+      const secondProbe = createDeferred<'alive'>()
+      let probeCalls = 0
+
+      const svc = new AutoUpdateService(STANDALONE_POLICY, {
+        getAutoUpdateEnabled: () => false,
+        setAutoUpdateEnabled: vi.fn().mockResolvedValue(undefined)
+      })
+      await (svc as any).ensureUpdaterInitialized()
+      const probeSpy = vi.spyOn(svc, 'probeEndpoint').mockImplementation(() => {
+        probeCalls += 1
+        return probeCalls === 1 ? firstProbe.promise : secondProbe.promise
+      })
+
+      mockAutoUpdater.checkForUpdates.mockImplementationOnce(async () => {
+        emitUpdaterEvent('update-available', {
+          version: '4.2.0',
+          releaseNotes: 'notes',
+          files: [{ size: 1024 }]
+        })
+        return null
+      })
+
+      // 1. 首次开启（gen=1）：进入 probeEndpoint 在途
+      await svc.setAutoUpdateEnabled(true, { triggerCheck: true })
+      await new Promise(r => setTimeout(r, 10))
+      expect(probeSpy).toHaveBeenCalledTimes(1)
+      expect(mockAutoUpdater.checkForUpdates).not.toHaveBeenCalled()
+
+      // 2. 探针尚未返回前：关闭（gen=2）-> 再开启（gen=3, triggerCheck: true）
+      await svc.setAutoUpdateEnabled(false)
+      await svc.setAutoUpdateEnabled(true, { triggerCheck: true })
+      expect(svc.getState().autoUpdateEnabled).toBe(true)
+      // 并发期间不会提前发起第二次探针，仍复用单飞通道等待旧探针收尾
+      expect(probeSpy).toHaveBeenCalledTimes(1)
+
+      // 3. 旧代际探针返回：被 stale guard 中止后应自动补发 gen=3 的新检查
+      firstProbe.resolve('alive')
+      await new Promise(r => setTimeout(r, 20))
+      expect(probeSpy).toHaveBeenCalledTimes(2)
+      expect(mockAutoUpdater.checkForUpdates).not.toHaveBeenCalled()
+
+      // 4. 新代际探针返回：正常执行 updater.checkForUpdates 并自动下载
+      secondProbe.resolve('alive')
+      await new Promise(r => setTimeout(r, 20))
+      expect(mockAutoUpdater.checkForUpdates).toHaveBeenCalledTimes(1)
+      expect(mockAutoUpdater.downloadUpdate).toHaveBeenCalledTimes(1)
+      expect(svc.getState().status).toBe('downloading')
+    })
+
+    it('probeEndpoint 延迟在途时发生 开 -> 关 -> 再开 -> 再关：待补发的新代际同样因过期被跳过（0 误检查）', async () => {
+      const firstProbe = createDeferred<'alive'>()
+      const svc = new AutoUpdateService(STANDALONE_POLICY, {
+        getAutoUpdateEnabled: () => false,
+        setAutoUpdateEnabled: vi.fn().mockResolvedValue(undefined)
+      })
+      await (svc as any).ensureUpdaterInitialized()
+      const probeSpy = vi.spyOn(svc, 'probeEndpoint').mockReturnValue(firstProbe.promise)
+
+      await svc.setAutoUpdateEnabled(true, { triggerCheck: true })
+      await new Promise(r => setTimeout(r, 10))
+      await svc.setAutoUpdateEnabled(false)
+      await svc.setAutoUpdateEnabled(true, { triggerCheck: true })
+      await svc.setAutoUpdateEnabled(false)
+
+      firstProbe.resolve('alive')
+      await new Promise(r => setTimeout(r, 20))
+
+      expect(probeSpy).toHaveBeenCalledTimes(1)
+      expect(mockAutoUpdater.checkForUpdates).not.toHaveBeenCalled()
+      expect(mockAutoUpdater.downloadUpdate).not.toHaveBeenCalled()
+      expect(svc.getState().autoUpdateEnabled).toBe(false)
+      expect(svc.getState().status).toBe('idle')
+    })
+
+    it('probeEndpoint 延迟在途时发生 开 -> 关 -> 手动检查：旧代际中止后手动检查不被吞', async () => {
+      const firstProbe = createDeferred<'alive'>()
+      const secondProbe = createDeferred<'alive'>()
+      let probeCalls = 0
+
+      const svc = new AutoUpdateService(STANDALONE_POLICY, {
+        getAutoUpdateEnabled: () => false,
+        setAutoUpdateEnabled: vi.fn().mockResolvedValue(undefined)
+      })
+      await (svc as any).ensureUpdaterInitialized()
+      const probeSpy = vi.spyOn(svc, 'probeEndpoint').mockImplementation(() => {
+        probeCalls += 1
+        return probeCalls === 1 ? firstProbe.promise : secondProbe.promise
+      })
+
+      await svc.setAutoUpdateEnabled(true, { triggerCheck: true })
+      await new Promise(r => setTimeout(r, 10))
+      await svc.setAutoUpdateEnabled(false)
+
+      const manualPromise = svc.checkForUpdates(true)
+      firstProbe.resolve('alive')
+      await new Promise(r => setTimeout(r, 20))
+      expect(probeSpy).toHaveBeenCalledTimes(2)
+
+      secondProbe.resolve('alive')
+      await manualPromise
+      expect(mockAutoUpdater.checkForUpdates).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('AC-3: 后台调度句柄清理、启停对称与 scheduleInitialCheck 短路不污染单飞锁', () => {

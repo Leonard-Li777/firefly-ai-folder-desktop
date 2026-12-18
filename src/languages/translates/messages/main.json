@@ -57,7 +57,7 @@
     "de-DE": "Initialisierung des Testmodus fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation du mode test",
     "ko-KR": "테스트 모드 초기화 실패",
-    "$files": ["src/electron/main/index.ts(42846-42859)"],
+    "$files": ["src/electron/main/index.ts(44613-44626)"],
     "$id": 32785,
     "$reviewed": {
       "ar-EG": "f8c5e9e3",
@@ -81,7 +81,7 @@
     "de-DE": "Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.",
     "fr-FR": "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
     "ko-KR": "응용 프로그램 코어 서비스의 초기화가 실패,로컬 데이터 디렉토리를 확인하고 응용 프로그램을 다시 시작하십시오.",
-    "$files": ["src/electron/main/index.ts(43096-43127)"],
+    "$files": ["src/electron/main/index.ts(44863-44894)"],
     "$id": 32786,
     "$reviewed": {
       "ar-EG": "ce3fab83",
@@ -716,7 +716,7 @@
     "de-DE": "Die Dateiinformationen wurden im Arbeitsbereich nicht gefunden",
     "fr-FR": "Les informations du fichier sont introuvables dans l'espace de travail",
     "ko-KR": "작업공간에서 파일정보를 찾을 수 없습니다",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(17621-17638)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(18543-18560)"],
     "$id": 7671,
     "$reviewed": {
       "ar-EG": "8b5652ef",
@@ -740,7 +740,7 @@
     "de-DE": "Nicht unterstütztes Bildformat",
     "fr-FR": "Format d'image non pris en charge",
     "ko-KR": "지원되지 않는 이미지 형식",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(18001-18013)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(18923-18935)"],
     "$id": 22246,
     "$reviewed": {
       "ar-EG": "1ae4890f",
@@ -764,7 +764,7 @@
     "de-DE": "Unbekannter Fehler",
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(23134-23142)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(24056-24064)"],
     "$id": 10180,
     "$reviewed": {
       "ar-EG": "520e392b",
@@ -789,8 +789,8 @@
     "fr-FR": "Service de nettoyage de fichiers non initialisé",
     "ko-KR": "파일 정리 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(23295-23309)",
-      "src/electron/main/ipc-handlers/misc.ts(23809-23823)"
+      "src/electron/main/ipc-handlers/misc.ts(24217-24231)",
+      "src/electron/main/ipc-handlers/misc.ts(24731-24745)"
     ],
     "$id": 7673,
     "$reviewed": {
@@ -816,8 +816,8 @@
     "fr-FR": "Base de données non connectée",
     "ko-KR": "데이터베이스가 연결되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(24353-24363)",
-      "src/electron/main/ipc-handlers/misc.ts(24761-24771)"
+      "src/electron/main/ipc-handlers/misc.ts(25275-25285)",
+      "src/electron/main/ipc-handlers/misc.ts(25683-25693)"
     ],
     "$id": 7674,
     "$reviewed": {
@@ -842,7 +842,7 @@
     "de-DE": "Netzwerkverbindung fehlgeschlagen",
     "fr-FR": "La connexion réseau a échoué",
     "ko-KR": "네트워크 연결 실패",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(25918-25928)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(26840-26850)"],
     "$id": 10181,
     "$reviewed": {
       "ar-EG": "04f33545",
@@ -867,9 +867,9 @@
     "fr-FR": "URL invalide",
     "ko-KR": "잘못된 URL",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(32434-32445)",
-      "src/electron/main/ipc-handlers/misc.ts(32651-32662)",
-      "src/electron/main/ipc-handlers/misc.ts(32992-33003)"
+      "src/electron/main/ipc-handlers/misc.ts(33356-33367)",
+      "src/electron/main/ipc-handlers/misc.ts(33573-33584)",
+      "src/electron/main/ipc-handlers/misc.ts(33914-33925)"
     ],
     "$id": 10183,
     "$reviewed": {
@@ -894,7 +894,7 @@
     "de-DE": "Es sind nur die Protokolle http: und https: zulässig",
     "fr-FR": "Seuls les protocoles http: et https: sont autorisés",
     "ko-KR": "http: 및 https: 프로토콜만 허용됩니다.",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(32566-32591)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(33488-33513)"],
     "$id": 10182,
     "$reviewed": {
       "ar-EG": "40d1700d",
@@ -918,7 +918,7 @@
     "de-DE": "Die App-Store-Seite kann nicht geöffnet werden",
     "fr-FR": "Impossible d'ouvrir la page de la boutique d'applications",
     "ko-KR": "앱 스토어 페이지를 열 수 없습니다",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(32928-32942)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(33850-33864)"],
     "$id": 37490,
     "$reviewed": {
       "ar-EG": "e1e07291",
@@ -943,11 +943,11 @@
     "fr-FR": "Moteur principal non initialisé",
     "ko-KR": "코어 엔진이 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(33239-33251)",
-      "src/electron/main/ipc-handlers/misc.ts(33423-33435)",
-      "src/electron/main/ipc-handlers/misc.ts(33608-33620)",
-      "src/electron/main/ipc-handlers/misc.ts(33770-33782)",
-      "src/electron/main/ipc-handlers/misc.ts(33918-33930)"
+      "src/electron/main/ipc-handlers/misc.ts(34161-34173)",
+      "src/electron/main/ipc-handlers/misc.ts(34345-34357)",
+      "src/electron/main/ipc-handlers/misc.ts(34530-34542)",
+      "src/electron/main/ipc-handlers/misc.ts(34692-34704)",
+      "src/electron/main/ipc-handlers/misc.ts(34840-34852)"
     ],
     "$id": 7675,
     "$reviewed": {
@@ -973,9 +973,9 @@
     "fr-FR": "Base de données non initialisée",
     "ko-KR": "데이터베이스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(38113-38124)",
-      "src/electron/main/ipc-handlers/misc.ts(38359-38370)",
-      "src/electron/main/ipc-handlers/misc.ts(38605-38616)"
+      "src/electron/main/ipc-handlers/misc.ts(39035-39046)",
+      "src/electron/main/ipc-handlers/misc.ts(39281-39292)",
+      "src/electron/main/ipc-handlers/misc.ts(39527-39538)"
     ],
     "$id": 7676,
     "$reviewed": {
