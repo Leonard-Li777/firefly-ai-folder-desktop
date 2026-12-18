@@ -831,9 +831,10 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   <Button
                     type="button"
                     size="sm"
-                    variant="ghost"
+                    variant="outline"
                     disabled={busyAction}
                     onClick={() => void handleClearAllItems()}
+                    className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/5"
                   >
                     {t('清除待补列表')}
                   </Button>
@@ -897,7 +898,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
+                    variant="default"
                     disabled={busyAction}
                     onClick={() => void handleRecoverEnvItems(envItems.map(i => i.workspaceFileId))}
                   >
@@ -906,9 +907,10 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   <Button
                     type="button"
                     size="sm"
-                    variant="ghost"
+                    variant="outline"
                     disabled={busyAction}
                     onClick={() => void handleClearAllItems()}
+                    className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/5"
                   >
                     {t('清除待补列表')}
                   </Button>
