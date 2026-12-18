@@ -282,8 +282,17 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     expect(screen.getByTestId('policy-external-steps')).toBeDefined()
     expect(step2.contains(screen.getByText('豆包'))).toBe(true)
     expect(step2.contains(screen.getByText('DeepSeek'))).toBe(true)
-    expect(step2.contains(screen.getByText('Kimi'))).toBe(true)
     expect(step2.contains(screen.getByText('ChatGPT'))).toBe(true)
+    expect(step2.contains(screen.getByText('Duck.ai'))).toBe(true)
+    expect(screen.queryByText('Claude')).toBeNull()
+
+    // 点击「更多服务商」展开全部（含 Claude / Gemini / Perplexity / Kimi 等）
+    const moreProvidersBtn = screen.getByTestId('policy-more-providers-btn')
+    fireEvent.click(moreProvidersBtn)
+    expect(step2.contains(screen.getByText('Claude'))).toBe(true)
+    expect(step2.contains(screen.getByText('Kimi'))).toBe(true)
+    fireEvent.click(moreProvidersBtn)
+    expect(screen.queryByText('Claude')).toBeNull()
 
     const textarea = screen.getByTestId('policy-import-textarea')
     expect(step3.contains(textarea)).toBe(true)

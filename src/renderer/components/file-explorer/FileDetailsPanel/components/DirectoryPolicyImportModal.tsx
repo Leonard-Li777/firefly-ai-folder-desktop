@@ -15,6 +15,10 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
 import { useLocalizedNamingTemplateAliases } from '../../../../lib/use-localized-naming-template'
 import { openExternalLink } from '../../../../lib/external-link'
+import {
+  DEFAULT_MODAL_VISIBLE_EXTERNAL_AI_COUNT,
+  getExternalAiProviders
+} from '../../../../lib/external-ai-providers'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
 import { Button } from '../../../ui/button'
@@ -65,6 +69,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   const [elapsedSec, setElapsedSec] = useState(0)
   const [engineError, setEngineError] = useState<EngineErrorState | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showAllProviders, setShowAllProviders] = useState(false)
   const activeSignalIdRef = useRef<string | null>(null)
   const [selectedFields, setSelectedFields] = useState<PolicyFieldSelection>({
     namingPattern: false,
@@ -72,19 +77,19 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     analysisStrategy: false
   })
 
-  const externalProviders = useMemo(
-    () => [
-      { name: t('豆包'), url: 'https://www.doubao.com/chat/', icon: 'smart_toy' },
-      { name: 'DeepSeek', url: 'https://chat.deepseek.com/', icon: 'psychology' },
-      { name: 'Kimi', url: 'https://kimi.moonshot.cn/', icon: 'auto_awesome' },
-      { name: 'ChatGPT', url: 'https://chatgpt.com/', icon: 'bolt' }
-    ],
-    [t]
+  const externalProviders = useMemo(() => getExternalAiProviders(t), [t])
+  const visibleProviders = showAllProviders
+    ? externalProviders
+    : externalProviders.slice(0, DEFAULT_MODAL_VISIBLE_EXTERNAL_AI_COUNT)
+  const hiddenProviderCount = Math.max(
+    0,
+    externalProviders.length - DEFAULT_MODAL_VISIBLE_EXTERNAL_AI_COUNT
   )
 
   useEffect(() => {
     if (!open) return
     setEngineError(null)
+    setShowAllProviders(false)
     if (initialPack) setRawText(JSON.stringify(initialPack, null, 2))
     else if (initialRawText) setRawText(initialRawText)
     else setRawText('')
@@ -408,10 +413,6 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                   </Button>
                 </div>
 
-                <p className="text-[11px] leading-relaxed text-muted-foreground shrink-0">
-                  {t('点击「一键复制」获取目录概览与规则说明（不含本地绝对路径）')}
-                </p>
-
                 <label
                   className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 shrink-0"
                   title={t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
@@ -538,25 +539,49 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                     {t('选择任意外部助手，粘贴发送并沟通你的命名与整理想法：')}
                   </p>
                   <div className="grid grid-cols-2 gap-1.5">
-                    {externalProviders.map(p => (
+                    {visibleProviders.map(p => (
                       <button
-                        key={p.name}
+                        key={p.id}
                         type="button"
                         onClick={() => openExternalLink(p.url)}
                         title={p.url}
-                        className="group flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-primary/5 text-foreground/90 transition-all"
+                        className="group flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-primary/5 text-foreground/90 transition-all min-w-0"
                       >
-                        <span className="inline-flex items-center gap-1.5 font-medium">
-                          <MaterialIcon icon={p.icon} className="text-xs text-primary" />
-                          <span>{p.name}</span>
+                        <span className="inline-flex items-center gap-1.5 font-medium min-w-0">
+                          <MaterialIcon icon={p.icon} className="text-xs text-primary shrink-0" />
+                          <span className="truncate">{p.name}</span>
+                          {p.noLogin && (
+                            <span className="text-[9px] font-medium px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                              {t('免登录')}
+                            </span>
+                          )}
                         </span>
                         <MaterialIcon
                           icon="open_in_new"
-                          className="text-xs text-muted-foreground group-hover:text-primary"
+                          className="text-xs text-muted-foreground group-hover:text-primary shrink-0"
                         />
                       </button>
                     ))}
                   </div>
+                  {hiddenProviderCount > 0 && (
+                    <button
+                      type="button"
+                      data-testid="policy-more-providers-btn"
+                      aria-expanded={showAllProviders}
+                      onClick={() => setShowAllProviders(prev => !prev)}
+                      className="self-start inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                    >
+                      <span>
+                        {showAllProviders
+                          ? t('收起更多')
+                          : `${t('更多服务商')} (+${hiddenProviderCount})`}
+                      </span>
+                      <MaterialIcon
+                        icon={showAllProviders ? 'expand_less' : 'expand_more'}
+                        className="text-sm"
+                      />
+                    </button>
+                  )}
                 </section>
 
                 <section data-testid="policy-external-step-3" className="flex flex-col gap-2.5">
