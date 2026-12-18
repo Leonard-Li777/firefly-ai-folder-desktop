@@ -109,6 +109,29 @@ describe('FileList Phase 3 Sticky Groups', () => {
       expect(byTopic.groups[1].itemCount).toBe(1)
     })
 
+    it('classifies search results with isAnalyzed / lastAnalyzedAt / AI metadata as analyzed', () => {
+      const files = [
+        makeFile({ name: 'by-flag.mp4', path: '/by-flag.mp4', isAnalyzed: true }),
+        makeFile({
+          name: 'by-last-at.png',
+          path: '/by-last-at.png',
+          lastAnalyzedAt: '2026-06-12T00:00:00.000Z'
+        } as any),
+        makeFile({
+          name: 'by-search-meta.png',
+          path: '/by-search-meta.png',
+          smartName: 'HTTP 协议决策流程图',
+          tags: ['红色', '流程图'],
+          description: 'AI描述'
+        }),
+        makeFile({ name: 'plain-unanalyzed.txt', path: '/plain-unanalyzed.txt' })
+      ]
+      const res = groupFileListItems(files, 'analysis-status')
+      expect(res.groups.map(g => g.id)).toEqual(['status:analyzed', 'status:unanalyzed'])
+      expect(res.groups[0].itemCount).toBe(3)
+      expect(res.groups[1].itemCount).toBe(1)
+    })
+
     it('changes computeGroupVersion whenever collapsed state changes', () => {
       const files = [makeFile({ name: 'a.jpg', path: '/a.jpg', extension: '.jpg' })]
       const { groups } = groupFileListItems(files, 'file-type')
