@@ -88,6 +88,8 @@ export interface IdleBackfillCoordinatorDeps {
   resumeCanonicalIfPending?: (workspaceId: number, maxBatch: number) => Promise<number>
   isWeMMWaveActive?: () => boolean
   tryStartWeMMAutoIdle?: (workspaceId: number) => Promise<boolean>
+  /** 返回所有待评估工作区 ID（用于当前激活工作区无待补项时跨工作区顺延兜底） */
+  listAllWorkspaceIds?: () => Promise<number[]> | number[]
   isDirectMLDisabled?: () => boolean
   enqueueAutoRecovery?: typeof enqueueRecovery
   setRendererThumbPausedByVram?: (paused: boolean) => void
@@ -661,102 +663,131 @@ export class IdleBackfillCoordinator {
     let madeProgress = false
 
     try {
-      const wsId = this.activeWorkspaceId
+      const primaryWsId = this.activeWorkspaceId
+      const candidateWorkspaceIds: number[] = []
+      if (primaryWsId != null && Number.isFinite(primaryWsId)) {
+        candidateWorkspaceIds.push(primaryWsId)
+      }
+      if (this.deps.listAllWorkspaceIds) {
+        try {
+          const extraIds = await this.deps.listAllWorkspaceIds()
+          if (Array.isArray(extraIds)) {
+            for (const id of extraIds) {
+              if (
+                typeof id === 'number' &&
+                Number.isFinite(id) &&
+                !candidateWorkspaceIds.includes(id)
+              ) {
+                candidateWorkspaceIds.push(id)
+              }
+            }
+          }
+        } catch (listErr) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[IdleBackfill] 获取全量工作区列表失败，仅评估当前激活工作区:',
+            listErr
+          )
+        }
+      }
+
       const batchLimit = Math.max(
         1,
         this.deps.autoRecoveryBatchLimit ?? DEFAULT_AUTO_RECOVERY_BATCH_LIMIT
       )
 
-      // A / C 单来源轮换（每轮至多派发一个推理来源 ≤ 30，按 workspaceId 独立指针交替防饿死）
-      if (wsId != null && Number.isFinite(wsId) && reason !== 'main_queue_paused') {
-        const primary: 'A' | 'C' = this.nextSourceByWorkspace.get(wsId) ?? 'A'
-        const secondary: 'A' | 'C' = primary === 'A' ? 'C' : 'A'
-        const order: Array<'A' | 'C'> = this.deps.resumeCanonicalIfPending
-          ? [primary, secondary]
-          : ['A']
+      // A / C 单来源轮换（优先当前激活工作区；无待补项时顺延其余工作区，每轮至多派发一个推理来源 ≤ 30）
+      if (candidateWorkspaceIds.length > 0 && reason !== 'main_queue_paused') {
+        for (const wsId of candidateWorkspaceIds) {
+          const primary: 'A' | 'C' = this.nextSourceByWorkspace.get(wsId) ?? 'A'
+          const secondary: 'A' | 'C' = primary === 'A' ? 'C' : 'A'
+          const order: Array<'A' | 'C'> = this.deps.resumeCanonicalIfPending
+            ? [primary, secondary]
+            : ['A']
 
-        for (const source of order) {
-          if (!this.isStillEligible(myEpoch)) {
-            this.setPhase('inactive')
-            return
-          }
-
-          if (source === 'A') {
-            this.setPhase('p2_env_recovery')
-            const summary: BatchInvalidationSummary = {
-              capabilityChangedCount: 0,
-              sourceFileChangedCount: 0,
-              capBlockedCount: 0
-            }
-            const doEnqueue = this.deps.enqueueAutoRecovery ?? enqueueRecovery
-            let res
-            this.dispatching = true
-            try {
-              res = await doEnqueue(wsId, undefined, {
-                source: 'auto_idle',
-                batchLimit,
-                skipVideoBackfillStart: true,
-                isStillEligible: () => this.isStillEligible(myEpoch),
-                shouldSkipItem: (item, currentFp) =>
-                  this.isInCooldown(wsId, item, currentFp, summary),
-                onAutoDispatched: (dispatched, currentFp) =>
-                  this.markCooldown(wsId, dispatched, currentFp)
-              })
-            } finally {
-              this.dispatching = false
-            }
-
-            if (summary.capabilityChangedCount > 0 || summary.sourceFileChangedCount > 0) {
-              logger.info(
-                LogCategory.ANALYSIS_QUEUE,
-                `[IdleBackfill] 工作区 ${wsId} 冷却懒失效汇总: capability_fingerprint_changed=${summary.capabilityChangedCount}, source_file_changed=${summary.sourceFileChangedCount}, cap_blocked=${summary.capBlockedCount}` +
-                  (summary.samplePrevFp
-                    ? ` (${summary.samplePrevFp} -> ${summary.sampleNextFp})`
-                    : '')
-              )
-            }
-
-            if ((res.rendererThumbQueued ?? 0) > 0) {
-              madeProgress = true
-              logger.info(
-                LogCategory.ANALYSIS_QUEUE,
-                `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${res.rendererThumbQueued} 个后台渲染补图任务 (D1)`
-              )
-            }
-
-            if ((res.nonVideoQueued ?? 0) > 0) {
-              madeProgress = true
-              this.nextSourceByWorkspace.set(wsId, 'C')
-              logger.info(
-                LogCategory.ANALYSIS_QUEUE,
-                `[IdleBackfill] 工作区 ${wsId} 已自动分批回流 ${res.nonVideoQueued} 个能力恢复任务至主队列 (A)`
-              )
-              this.setPhase('p2_env_recovery')
+          for (const source of order) {
+            if (!this.isStillEligible(myEpoch)) {
+              this.setPhase('inactive')
               return
             }
-          } else if (source === 'C' && this.deps.resumeCanonicalIfPending) {
-            this.setPhase('p2_env_recovery')
-            this.inCanonicalEvalWindow = true
-            this.currentEvalCanonicalQuota = batchLimit
-            let canonicalQueued = 0
-            this.dispatching = true
-            try {
-              canonicalQueued = await this.deps.resumeCanonicalIfPending(wsId, batchLimit)
-            } finally {
-              this.dispatching = false
-              this.inCanonicalEvalWindow = false
-              this.currentEvalCanonicalQuota = 0
-            }
 
-            if (canonicalQueued > 0) {
-              madeProgress = true
-              this.nextSourceByWorkspace.set(wsId, 'A')
-              logger.info(
-                LogCategory.ANALYSIS_QUEUE,
-                `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${canonicalQueued} 个语义索引维护任务至主队列 (C)`
-              )
+            if (source === 'A') {
               this.setPhase('p2_env_recovery')
-              return
+              const summary: BatchInvalidationSummary = {
+                capabilityChangedCount: 0,
+                sourceFileChangedCount: 0,
+                capBlockedCount: 0
+              }
+              const doEnqueue = this.deps.enqueueAutoRecovery ?? enqueueRecovery
+              let res
+              this.dispatching = true
+              try {
+                res = await doEnqueue(wsId, undefined, {
+                  source: 'auto_idle',
+                  batchLimit,
+                  skipVideoBackfillStart: true,
+                  isStillEligible: () => this.isStillEligible(myEpoch),
+                  shouldSkipItem: (item, currentFp) =>
+                    this.isInCooldown(wsId, item, currentFp, summary),
+                  onAutoDispatched: (dispatched, currentFp) =>
+                    this.markCooldown(wsId, dispatched, currentFp)
+                })
+              } finally {
+                this.dispatching = false
+              }
+
+              if (summary.capabilityChangedCount > 0 || summary.sourceFileChangedCount > 0) {
+                logger.info(
+                  LogCategory.ANALYSIS_QUEUE,
+                  `[IdleBackfill] 工作区 ${wsId} 冷却懒失效汇总: capability_fingerprint_changed=${summary.capabilityChangedCount}, source_file_changed=${summary.sourceFileChangedCount}, cap_blocked=${summary.capBlockedCount}` +
+                    (summary.samplePrevFp
+                      ? ` (${summary.samplePrevFp} -> ${summary.sampleNextFp})`
+                      : '')
+                )
+              }
+
+              if ((res.rendererThumbQueued ?? 0) > 0) {
+                madeProgress = true
+                logger.info(
+                  LogCategory.ANALYSIS_QUEUE,
+                  `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${res.rendererThumbQueued} 个后台渲染补图任务 (D1)`
+                )
+              }
+
+              if ((res.nonVideoQueued ?? 0) > 0) {
+                madeProgress = true
+                this.nextSourceByWorkspace.set(wsId, 'C')
+                logger.info(
+                  LogCategory.ANALYSIS_QUEUE,
+                  `[IdleBackfill] 工作区 ${wsId} 已自动分批回流 ${res.nonVideoQueued} 个能力恢复任务至主队列 (A)`
+                )
+                this.setPhase('p2_env_recovery')
+                return
+              }
+            } else if (source === 'C' && this.deps.resumeCanonicalIfPending) {
+              this.setPhase('p2_env_recovery')
+              this.inCanonicalEvalWindow = true
+              this.currentEvalCanonicalQuota = batchLimit
+              let canonicalQueued = 0
+              this.dispatching = true
+              try {
+                canonicalQueued = await this.deps.resumeCanonicalIfPending(wsId, batchLimit)
+              } finally {
+                this.dispatching = false
+                this.inCanonicalEvalWindow = false
+                this.currentEvalCanonicalQuota = 0
+              }
+
+              if (canonicalQueued > 0) {
+                madeProgress = true
+                this.nextSourceByWorkspace.set(wsId, 'A')
+                logger.info(
+                  LogCategory.ANALYSIS_QUEUE,
+                  `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${canonicalQueued} 个语义索引维护任务至主队列 (C)`
+                )
+                this.setPhase('p2_env_recovery')
+                return
+              }
             }
           }
         }
@@ -779,13 +810,19 @@ export class IdleBackfillCoordinator {
         }
       }
 
-      // D3：WeMM 影音深度增强（若外部注入了空闲自动触发器）
-      if (wsId != null && this.deps.tryStartWeMMAutoIdle) {
-        this.setPhase('p4_wemm_enhance')
-        const wemmStarted = await this.deps.tryStartWeMMAutoIdle(wsId)
-        if (wemmStarted) {
-          madeProgress = true
-          return
+      // D3：WeMM 影音深度增强（优先当前激活工作区，无待增强项时顺延其余工作区）
+      if (candidateWorkspaceIds.length > 0 && this.deps.tryStartWeMMAutoIdle) {
+        for (const wsId of candidateWorkspaceIds) {
+          if (!this.isStillEligible(myEpoch)) {
+            this.setPhase('inactive')
+            return
+          }
+          this.setPhase('p4_wemm_enhance')
+          const wemmStarted = await this.deps.tryStartWeMMAutoIdle(wsId)
+          if (wemmStarted) {
+            madeProgress = true
+            return
+          }
         }
       }
 
