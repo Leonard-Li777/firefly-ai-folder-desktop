@@ -83,6 +83,7 @@ vi.mock('../../../../../stores/settings-store', () => ({
 }))
 
 import { SettingsCategory } from '@firefly/types'
+import { useConfigStore } from '../../../../../stores/config-store'
 import { DirectoryProfileSection } from '../DirectoryProfileSection'
 import { DirectoryPolicyEditorSection } from '../DirectoryPolicyEditorSection'
 import { DetailsCardMetrics } from '../../cards/DetailsCardMetrics'
@@ -500,7 +501,9 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     })
   })
 
-  it('生成式引擎未开启时，目录分析规则明确提示「智能文件名格式」与「分析重点」需开启生成式引擎后生效并支持直达开启', async () => {
+  it('生成式引擎未开启但未明确关闭时，目录分析规则提示需开启生成式引擎并支持直达开启', async () => {
+    useConfigStore.setState({ config: { AI_SERVICE_MODE: 'local' } as any })
+
     render(
       <MemoryRouter>
         <DirectoryPolicyEditorSection
@@ -513,7 +516,7 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     )
 
     const banner = await screen.findByTestId('generative-ai-disabled-hint')
-    expect(banner.textContent).toContain('「智能文件名格式」与「分析重点」需开启生成式引擎后生效')
+    expect(banner.textContent).toContain('有两项配置需要开启生成式引擎。')
     // 轻量模型提示与未开启提示互斥
     expect(screen.queryByTestId('lightweight-model-hint')).toBeNull()
     // 两个受限字段标题旁均有「需开启生成式引擎」胶囊提示
@@ -521,5 +524,31 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
 
     fireEvent.click(screen.getByTestId('directory-policy-enable-ai-btn'))
     expect(mockOpenSettings).toHaveBeenCalledWith(SettingsCategory.AI_ENGINE_CONFIG)
+  })
+
+  it('全局设置明确关闭生成式引擎时，隐藏提示条以及「智能文件名格式」与「分析重点」配置项，仅保留「附加属性模板」', async () => {
+    useConfigStore.setState({ config: { AI_SERVICE_MODE: 'disabled' } as any })
+
+    render(
+      <MemoryRouter>
+        <DirectoryPolicyEditorSection
+          dirPath={'D:\\docs'}
+          isGenerativeAiEnabled={false}
+          onOpenImportModal={vi.fn()}
+        />
+      </MemoryRouter>
+    )
+
+    // 附加属性模板仍正常渲染
+    expect(await screen.findByTestId('naming-template-input')).toBeDefined()
+    // 不再显示提示条以及依赖生成式引擎的两个配置项
+    expect(screen.queryByTestId('generative-ai-disabled-hint')).toBeNull()
+    expect(screen.queryByText('智能文件名格式')).toBeNull()
+    expect(screen.queryByText('分析重点')).toBeNull()
+    expect(screen.queryByTestId('analysis-strategy-input')).toBeNull()
+    expect(screen.queryByText('需开启生成式引擎')).toBeNull()
+
+    // 复位 store 状态避免影响其他用例
+    useConfigStore.setState({ config: { AI_SERVICE_MODE: 'local' } as any })
   })
 })
