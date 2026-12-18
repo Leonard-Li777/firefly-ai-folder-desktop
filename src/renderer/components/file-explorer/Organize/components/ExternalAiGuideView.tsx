@@ -1,9 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { Button } from '../../../ui/button'
 import { toast } from '../../../common/Toast'
 import { openExternalLink } from '../../../../lib/external-link'
+import {
+  DEFAULT_PAGE_VISIBLE_EXTERNAL_AI_COUNT,
+  getExternalAiProviders
+} from '../../../../lib/external-ai-providers'
 import { LogCategory, logger } from '@firefly/shared'
 
 interface ExternalAiGuideViewProps {
@@ -12,37 +16,6 @@ interface ExternalAiGuideViewProps {
   workspaceDirectoryPath?: string
   onNextStep?: () => void
 }
-
-const getAiPlatforms = () => [
-  {
-    name: t('字节跳动 · 豆包'),
-    desc: t('国内响应迅速，上下文丰富'),
-    url: 'https://www.doubao.com/chat/',
-    icon: 'smart_toy',
-    badge: t('推荐')
-  },
-  {
-    name: 'OpenAI · ChatGPT',
-    desc: t('全球顶尖大模型，架构逻辑严密'),
-    url: 'https://chatgpt.com/',
-    icon: 'bolt',
-    badge: t('强大')
-  },
-  {
-    name: t('月之暗面 · Kimi'),
-    desc: t('超长上下文，擅长大批量文件处理'),
-    url: 'https://kimi.moonshot.cn/',
-    icon: 'auto_awesome',
-    badge: t('长文本')
-  },
-  {
-    name: t('深度求索 · DeepSeek'),
-    desc: t('深度推理模型，结构化层次极佳'),
-    url: 'https://chat.deepseek.com/',
-    icon: 'psychology',
-    badge: t('深度推理')
-  }
-]
 
 export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   files = [],
@@ -53,6 +26,16 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(true)
   const [copied, setCopied] = useState(false)
   const [anonymizePrompt, setAnonymizePrompt] = useState(false)
+  const [showAllProviders, setShowAllProviders] = useState(false)
+
+  const aiPlatforms = useMemo(() => getExternalAiProviders(t), [])
+  const visiblePlatforms = showAllProviders
+    ? aiPlatforms
+    : aiPlatforms.slice(0, DEFAULT_PAGE_VISIBLE_EXTERNAL_AI_COUNT)
+  const hiddenProviderCount = Math.max(
+    0,
+    aiPlatforms.length - DEFAULT_PAGE_VISIBLE_EXTERNAL_AI_COUNT
+  )
 
   const generatePrompt = useCallback(async () => {
     setIsLoadingPrompt(true)
@@ -194,10 +177,6 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
             </Button>
           </div>
 
-          <p className="text-xs text-muted-foreground leading-relaxed shrink-0">
-            {t('点击「一键复制提示词」获取当前文件特征与目录规划说明（不含本地绝对路径）')}
-          </p>
-
           <label
             className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 shrink-0"
             title={t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
@@ -257,9 +236,9 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {getAiPlatforms().map(p => (
+              {visiblePlatforms.map(p => (
                 <button
-                  key={p.name}
+                  key={p.id}
                   type="button"
                   onClick={() => openExternalLink(p.url)}
                   title={p.url}
@@ -270,8 +249,15 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
                       <MaterialIcon icon={p.icon} className="text-sm" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
-                        {p.name}
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                          {p.name}
+                        </span>
+                        {p.noLogin && (
+                          <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                            {t('免登录')}
+                          </span>
+                        )}
                       </div>
                       <p className="text-[10px] text-muted-foreground truncate">{p.desc}</p>
                     </div>
@@ -283,6 +269,26 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
                 </button>
               ))}
             </div>
+
+            {hiddenProviderCount > 0 && (
+              <button
+                type="button"
+                data-testid="external-ai-more-providers-btn"
+                aria-expanded={showAllProviders}
+                onClick={() => setShowAllProviders(prev => !prev)}
+                className="self-start inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+              >
+                <span>
+                  {showAllProviders
+                    ? t('收起更多')
+                    : `${t('更多服务商')} (+${hiddenProviderCount})`}
+                </span>
+                <MaterialIcon
+                  icon={showAllProviders ? 'expand_less' : 'expand_more'}
+                  className="text-sm"
+                />
+              </button>
+            )}
           </section>
 
           {/* 第 3 步：确认已生成并进入下一步导入 */}

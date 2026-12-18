@@ -105,20 +105,44 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
     )
   })
 
-  it('点击外部大模型卡片应当安全调用 openExternalLink 在浏览器中打开', async () => {
+  it('默认展示 6 个常用外部 AI 入口且无厂商前缀，点击「更多服务商」可展开全部并安全打开链接', async () => {
     render(<ExternalAiGuideView files={sampleFiles} highFrequencyTags={['文档', '办公']} />)
 
     await waitFor(() => {
       expect(mockGeneratePrompt).toHaveBeenCalled()
     })
 
-    const doubaoCard = screen.getByText('字节跳动 · 豆包')
-    fireEvent.click(doubaoCard)
+    // 整理页空间较宽裕，默认展示前 6 个常用服务商（无厂商前缀）
+    expect(screen.getByText('豆包')).toBeDefined()
+    expect(screen.getByText('DeepSeek')).toBeDefined()
+    expect(screen.getByText('ChatGPT')).toBeDefined()
+    expect(screen.getByText('Duck.ai')).toBeDefined()
+    expect(screen.getByText('Claude')).toBeDefined()
+    expect(screen.getByText('Gemini')).toBeDefined()
+    expect(screen.queryByText('字节跳动 · 豆包')).toBeNull()
+    expect(screen.queryByText('OpenAI · ChatGPT')).toBeNull()
+    expect(screen.queryByText('Perplexity')).toBeNull()
+
+    fireEvent.click(screen.getByText('豆包'))
     expect(openExternalLink).toHaveBeenCalledWith('https://www.doubao.com/chat/')
 
-    const chatgptCard = screen.getByText('OpenAI · ChatGPT')
-    fireEvent.click(chatgptCard)
-    expect(openExternalLink).toHaveBeenCalledWith('https://chatgpt.com/')
+    fireEvent.click(screen.getByText('Claude'))
+    expect(openExternalLink).toHaveBeenCalledWith('https://claude.ai/')
+
+    // 展开更多后可见 Perplexity、Kimi、千问、元宝
+    const moreBtn = screen.getByTestId('external-ai-more-providers-btn')
+    fireEvent.click(moreBtn)
+    expect(screen.getByText('Perplexity')).toBeDefined()
+    expect(screen.getByText('Kimi')).toBeDefined()
+    expect(screen.getByText('千问')).toBeDefined()
+    expect(screen.getByText('元宝')).toBeDefined()
+
+    fireEvent.click(screen.getByText('Perplexity'))
+    expect(openExternalLink).toHaveBeenCalledWith('https://www.perplexity.ai/')
+
+    // 再次点击可收起
+    fireEvent.click(moreBtn)
+    expect(screen.queryByText('Perplexity')).toBeNull()
   })
 
   it('脱敏勾选默认关闭且包含抽样文件名，勾选后应移除文件名并传递 anonymize: true', async () => {
@@ -172,8 +196,8 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
 
     expect(step1.contains(screen.getByTestId('external-ai-copy-btn'))).toBe(true)
     expect(step1.contains(screen.getByTestId('external-ai-anonymize-checkbox'))).toBe(true)
-    expect(step2.contains(screen.getByText('字节跳动 · 豆包'))).toBe(true)
-    expect(step2.contains(screen.getByText('OpenAI · ChatGPT'))).toBe(true)
+    expect(step2.contains(screen.getByText('豆包'))).toBe(true)
+    expect(step2.contains(screen.getByText('ChatGPT'))).toBe(true)
 
     const nextBtn = screen.getByTestId('external-ai-next-step-btn') as HTMLButtonElement
     expect(step3.contains(nextBtn)).toBe(true)
