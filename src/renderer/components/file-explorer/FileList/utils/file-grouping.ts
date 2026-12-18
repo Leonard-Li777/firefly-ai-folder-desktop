@@ -208,8 +208,9 @@ function resolveAiTopicBucket(item: FileType | DirectoryItem): {
 }
 
 /**
- * 将系统智能聚类（HAC）返回的目录树展平为一级聚类映射（归一化路径 / id:<fileId> → 一级目录名）。
- * 若后端返回多层嵌套目录，子目录内的所有文件统归到对应顶层一级聚类下。
+ * 将系统智能聚类（HAC）返回的目录树展平为单层语义聚类映射（归一化路径 / id:<fileId> → 语义簇名）。
+ * 优先取最细粒度的叶子语义目录名（避免顶层粗粒度目录退化为「纯文本 / 图片 / 快捷方式指向」等格式大类），
+ * 仅在某中间节点自身直接挂载文件时使用该节点名。
  */
 export function flattenSmartClusterDirectoriesToMap(
   directories: ReadonlyArray<any> | null | undefined,
@@ -220,8 +221,13 @@ export function flattenSmartClusterDirectoriesToMap(
     return map
   }
 
-  const collectNodeFiles = (node: any, topLevelLabel: string) => {
-    if (!node || typeof node !== 'object') return
+  const isUnclassifiedNode = (rawId: string, rawName: string): boolean =>
+    !rawName ||
+    rawId === '__unclassified__' ||
+    rawName === '__UNCLASSIFIED__' ||
+    rawName === SENTINEL_NAMES.UNCLASSIFIED
+
+  const assignFiles = (node: any, label: string) => {
     const lists = [node.files, node.rootFiles]
     for (const list of lists) {
       if (!Array.isArray(list)) continue
@@ -229,34 +235,38 @@ export function flattenSmartClusterDirectoriesToMap(
         if (!file || typeof file !== 'object') continue
         const rawPath = file.path || file.originalPath
         if (typeof rawPath === 'string' && rawPath.trim()) {
-          map.set(normalizePath(rawPath), topLevelLabel)
+          map.set(normalizePath(rawPath), label)
         }
         const fid = file.fileId ?? file.id ?? file.file_id
         if (fid !== undefined && fid !== null && String(fid).trim() !== '') {
-          map.set(`id:${String(fid)}`, topLevelLabel)
+          map.set(`id:${String(fid)}`, label)
         }
-      }
-    }
-    if (Array.isArray(node.subdirectories)) {
-      for (const sub of node.subdirectories) {
-        collectNodeFiles(sub, topLevelLabel)
       }
     }
   }
 
-  for (const rootDir of directories) {
-    if (!rootDir || typeof rootDir !== 'object') continue
-    const rawName = String(rootDir.name || '').trim()
-    const rawId = String(rootDir.id || '').trim()
-    if (
-      !rawName ||
-      rawId === '__unclassified__' ||
-      rawName === '__UNCLASSIFIED__' ||
-      rawName === SENTINEL_NAMES.UNCLASSIFIED
-    ) {
-      continue
+  const walk = (node: any, inheritedLabel: string) => {
+    if (!node || typeof node !== 'object') return
+    const rawName = String(node.name || '').trim()
+    const rawId = String(node.id || '').trim()
+    const skipSelf = isUnclassifiedNode(rawId, rawName)
+    const effectiveLabel = skipSelf ? inheritedLabel : rawName
+
+    // 优先递归子目录，让叶子语义簇成为最终一级分组名
+    if (Array.isArray(node.subdirectories) && node.subdirectories.length > 0) {
+      for (const sub of node.subdirectories) {
+        walk(sub, effectiveLabel)
+      }
     }
-    collectNodeFiles(rootDir, rawName)
+
+    // 当前节点直接挂载的文件（叶子节点或中间节点直属文件）
+    if (effectiveLabel) {
+      assignFiles(node, effectiveLabel)
+    }
+  }
+
+  for (const rootDir of directories) {
+    walk(rootDir, '')
   }
 
   return map

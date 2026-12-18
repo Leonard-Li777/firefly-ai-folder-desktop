@@ -206,17 +206,20 @@ describe('FileList Phase 3 Sticky Groups', () => {
       ])
     })
 
-    it('flattens HAC smart cluster trees to 1 top-level layer and groups by smart-cluster', () => {
+    it('flattens HAC smart cluster trees by promoting semantic leaf clusters and groups by smart-cluster', () => {
       const clusterMap = flattenSmartClusterDirectoriesToMap([
         {
-          id: 'dir-design',
-          name: '界面设计',
-          files: [{ id: 1, path: 'D:\\work\\a.fig' }],
+          id: 'dir-images',
+          name: '图片',
+          files: [],
           subdirectories: [
             {
               id: 'dir-design-sub',
-              name: '图标规范',
-              files: [{ id: 2, path: 'D:\\work\\b.svg' }]
+              name: '界面设计',
+              files: [
+                { id: 1, path: 'D:\\work\\a.fig' },
+                { id: 2, path: 'D:\\work\\b.svg' }
+              ]
             }
           ]
         },
