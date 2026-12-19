@@ -867,7 +867,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -1484,8 +1483,8 @@
     "fr-FR": "Similarité",
     "ko-KR": "유사성",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5564-5571)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9805-9812)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10008-10015)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14249-14256)"
     ],
     "$id": 21857,
     "$reviewed": {
@@ -1511,7 +1510,7 @@
     "fr-FR": "Cliquez sur l'axe de saut pour prévisualiser, double-cliquez sur le lecteur externe pour l'ouvrir",
     "ko-KR": "미리 볼 점프 축을 클릭하고 열 외부 플레이어를 두 번 클릭합니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5606-5626)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10050-10070)"
     ],
     "$id": 21858,
     "$reviewed": {
@@ -1537,8 +1536,8 @@
     "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
     "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10530-10558)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6093-6121)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10537-10565)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14974-15002)",
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9723-9751)"
     ],
     "$id": 21986,
@@ -1565,8 +1564,8 @@
     "fr-FR": "Échec de l'ouverture du fichier",
     "ko-KR": "파일을 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10679-10689)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6240-6250)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10684-10694)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(15123-15133)",
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8383-8393)",
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9910-9920)"
     ],
@@ -1594,7 +1593,7 @@
     "fr-FR": "Cliquez sur l'axe de saut pour écouter, double-cliquez sur le lecteur externe pour l'ouvrir",
     "ko-KR": "점프 축을 클릭하여 듣고, 외부 플레이어를 두 번 클릭하여 엽니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9890-9910)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14334-14354)"
     ],
     "$id": 22002,
     "$reviewed": {
@@ -1609,33 +1608,6 @@
       "ru-RU": "e82048db"
     }
   },
-  "语义召回": {
-    "en-US": "Semantic recall",
-    "es-ES": "Recuerdo semántico",
-    "ar-EG": "استدعاء الدلالي",
-    "pt-PT": "Recall semântico",
-    "ru-RU": "Семантическое воспоминание",
-    "ja-JP": "セマンティックリコール",
-    "de-DE": "Semantischer Rückruf",
-    "fr-FR": "Rappel sémantique",
-    "ko-KR": "의미적 회상",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(19382-19390)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(19411-19419)"
-    ],
-    "$id": 21280,
-    "$reviewed": {
-      "ar-EG": "5546d393",
-      "de-DE": "a229bede",
-      "en-US": "d7b5b3ff",
-      "es-ES": "c102404f",
-      "fr-FR": "5cc10d41",
-      "ja-JP": "8e496cfe",
-      "ko-KR": "726d2245",
-      "pt-PT": "1e530d8e",
-      "ru-RU": "4152def6"
-    }
-  },
   "加入分析队列失败: {message}": {
     "en-US": "Failed to join the analysis queue: {message}",
     "es-ES": "Error al unirse a la cola de análisis: {message}",
@@ -1647,8 +1619,8 @@
     "fr-FR": "Impossible de rejoindre la file d'attente d'analyse: {message}",
     "ko-KR": "분석 큐에 가입하지 못했습니다:{message}",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(20541-20564)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(21390-21413)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(24715-24738)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(25564-25587)"
     ],
     "$id": 20125,
     "$reviewed": {
@@ -1674,7 +1646,7 @@
     "fr-FR": "Déjà ajouté à la file d'attente d'analyse",
     "ko-KR": "분석 대기열에 이미 추가됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(21017-21028)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(25191-25202)"
     ],
     "$id": 8542,
     "$reviewed": {
@@ -1700,7 +1672,7 @@
     "fr-FR": "{done} Analyse rapide avant la fin, les images restantes (total {total}) seront automatiquement remplies lorsqu'elles sont inactives",
     "ko-KR": "{done}완료 전에 빠른 분석,나머지 사진(총{total})은 유휴 상태 일 때 자동으로 채워집니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(29939-29984)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34212-34257)"
     ],
     "$id": 32836,
     "$reviewed": {
@@ -1726,7 +1698,7 @@
     "fr-FR": "La version gratuite a analysé les {done} premières secondes (60%), et la mise à niveau Pro complétera automatiquement les {total} secondes complètes",
     "ko-KR": "무료 버전은 첫 번째{done}초(60%)를 분석했으며 업그레이드 프로는 자동으로 전체{total}초를 완료합니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30227-30276)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34500-34549)"
     ],
     "$id": 32837,
     "$reviewed": {
@@ -1752,7 +1724,7 @@
     "fr-FR": "La version gratuite a été analysée avant {done}, et le Pro mis à niveau terminera automatiquement la récupération complète du film complet {total}",
     "ko-KR": "무료 버전은{done}전에 분석되었으며 업그레이드 된 프로가 자동으로 전체{total}전체 필름 검색을 완료합니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30499-30544)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34772-34817)"
     ],
     "$id": 32838,
     "$reviewed": {
@@ -1778,7 +1750,7 @@
     "fr-FR": "Lorsque l'arrière-plan est inactif, les écrans vidéo restants seront automatiquement remplis",
     "ko-KR": "배경이 유휴 상태이면 나머지 비디오 화면이 자동으로 채워집니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(32464-32484)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(36737-36757)"
     ],
     "$id": 32839,
     "$reviewed": {
@@ -1804,7 +1776,7 @@
     "fr-FR": "Développement pinyin: {cand}",
     "ko-KR": "병음 확장:{cand}",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(33508-33524)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(37781-37797)"
     ],
     "$id": 21866,
     "$reviewed": {
@@ -1819,32 +1791,6 @@
       "ru-RU": "5988c5aa"
     }
   },
-  "向量语义召回": {
-    "en-US": "Vector semantic recall",
-    "es-ES": "Recuerdo semántico vectorial",
-    "ar-EG": "استدعاء ناقلات الدلالي",
-    "pt-PT": "Recall semântico vetorial",
-    "ru-RU": "Векторное семантическое запоминание",
-    "ja-JP": "ベクターセマンティックリコール",
-    "de-DE": "Vektor semantischer Rückruf",
-    "fr-FR": "Rappel sémantique vectoriel",
-    "ko-KR": "벡터 시맨틱 리콜",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34146-34156)"
-    ],
-    "$id": 21283,
-    "$reviewed": {
-      "ar-EG": "11c1a7e2",
-      "de-DE": "7c88d8bb",
-      "en-US": "8b64bbdf",
-      "es-ES": "20f65804",
-      "fr-FR": "43c9db9e",
-      "ja-JP": "18b82a44",
-      "ko-KR": "2be55e01",
-      "pt-PT": "012227cf",
-      "ru-RU": "1d06176e"
-    }
-  },
   "收起": {
     "en-US": "Collapse",
     "es-ES": "Contraer",
@@ -1856,9 +1802,9 @@
     "fr-FR": "Replier",
     "ko-KR": "접기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(38238-38244)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(40758-40764)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(43053-43059)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(42613-42619)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(45133-45139)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(48067-48073)"
     ],
     "$id": 40149,
     "$reviewed": {
@@ -1884,9 +1830,9 @@
     "fr-FR": "Tout afficher",
     "ko-KR": "전체 펼치기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(38251-38259)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(40771-40779)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(43066-43074)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(42626-42634)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(45146-45154)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(48080-48088)"
     ],
     "$id": 40150,
     "$reviewed": {
@@ -1912,7 +1858,7 @@
     "fr-FR": "Description de l'IA",
     "ko-KR": "AI 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44100-44108)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(49114-49122)"
     ],
     "$id": 22003,
     "$reviewed": {
@@ -1938,7 +1884,7 @@
     "fr-FR": "L'analyse approfondie de l'IA n'a pas été effectuée, appuyez sur le nom du fichier",
     "ko-KR": "인공 지능에 대한 심층 분석이 수행되지 않은,파일 이름을 누르십시오",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44480-44502)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(49494-49516)"
     ],
     "$id": 20126,
     "$reviewed": {
@@ -1964,7 +1910,7 @@
     "fr-FR": "Soumis",
     "ko-KR": "제출",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44972-44979)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(49986-49993)"
     ],
     "$id": 21282,
     "$reviewed": {
@@ -1990,7 +1936,7 @@
     "fr-FR": "Analyser immédiatement",
     "ko-KR": "즉시 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44983-44991)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(49997-50005)",
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
     ],
     "$id": 8544,
@@ -2017,7 +1963,7 @@
     "fr-FR": "Aucune information contextuelle supplémentaire",
     "ko-KR": "추가 상황 정보 없음",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(46540-46552)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(52379-52391)"
     ],
     "$id": 22004,
     "$reviewed": {
@@ -2768,7 +2714,6 @@
       "en-US": "e7031e47",
       "es-ES": "24a6f26d",
       "fr-FR": "711d41b5",
-      "ja-JP": "182f47a0",
       "ko-KR": "d1119f06",
       "pt-PT": "e09cb262",
       "ru-RU": "e858feaf"

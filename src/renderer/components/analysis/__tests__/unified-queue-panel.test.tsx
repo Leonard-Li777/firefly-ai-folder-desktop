@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, act, fireEvent, within } from '@testing-library/react'
+import { render, screen, act, fireEvent, waitFor, within } from '@testing-library/react'
 
 vi.mock('@app/languages', () => ({
   t: (str: string, params?: Record<string, unknown>) => {
@@ -806,6 +806,107 @@ describe('unified-queue helpers & components', () => {
           nowMs: 5000
         })
       ).toBeNull()
+    } finally {
+      if (origClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+      if (origClientHeight) {
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+      }
+    }
+  })
+
+  it('AvEnhanceTabView 精确定位时按 avStage 切换子阶段，避免同一文件在另一阶段被误命中', async () => {
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const origClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      value: 960
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      value: 320
+    })
+
+    try {
+      const { AvEnhanceTabView } = await import('../unified-queue/AvEnhanceTabView')
+      const onConsumeLocatedTarget = vi.fn()
+      const items = [
+        {
+          fileFingerprint: 'fp-both',
+          fileName: 'shared-video.mp4',
+          filePath: 'D:\\Videos\\shared-video.mp4',
+          stage2Status: 'completed',
+          stage3Status: 'processing',
+          completedChunks: 2,
+          totalChunks: 4,
+          progressPct: 50
+        }
+      ]
+
+      // 初始默认停留在阶段 1（stage2），传入 avStage: 'stage3' 时必须切到阶段 2 并高亮该文件
+      const { rerender } = render(
+        <AvEnhanceTabView
+          items={items}
+          running
+          runningStage="stage3"
+          workspaceId={7}
+          swapFileNameDisplay={false}
+          locatedTarget={{
+            tab: 'av',
+            avStage: 'stage3',
+            workspaceId: 7,
+            fileFingerprint: 'fp-both',
+            highlight: true,
+            nonce: 1
+          }}
+          onConsumeLocatedTarget={onConsumeLocatedTarget}
+          onStart={vi.fn()}
+          onPause={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onClearQueue={vi.fn()}
+          onOpenPluginSettings={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(onConsumeLocatedTarget).toHaveBeenCalledTimes(1)
+      })
+      const stage2Row = screen.getByTestId('av-enhance-row-fp-both')
+      expect(stage2Row.textContent).toContain('阶段 2')
+      expect(stage2Row.className).toContain('row-located')
+
+      // 当前处于阶段 2（stage3），再定位阶段 1（stage2）时必须切回阶段 1 并切到全部筛选展示已完成项
+      rerender(
+        <AvEnhanceTabView
+          items={items}
+          running
+          runningStage="stage2"
+          workspaceId={7}
+          swapFileNameDisplay={false}
+          locatedTarget={{
+            tab: 'av',
+            avStage: 'stage2',
+            workspaceId: 7,
+            fileFingerprint: 'fp-both',
+            highlight: true,
+            nonce: 2
+          }}
+          onConsumeLocatedTarget={onConsumeLocatedTarget}
+          onStart={vi.fn()}
+          onPause={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onClearQueue={vi.fn()}
+          onOpenPluginSettings={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(onConsumeLocatedTarget).toHaveBeenCalledTimes(2)
+      })
+      const stage1Row = screen.getByTestId('av-enhance-row-fp-both')
+      expect(stage1Row.textContent).toContain('阶段 1')
+      expect(stage1Row.className).toContain('row-located')
     } finally {
       if (origClientWidth) {
         Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)

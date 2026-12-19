@@ -551,6 +551,7 @@ declare global {
       ) => Promise<{ success: boolean; cleared?: number; error?: string }>
       locateQueueWindow?: (payload: {
         tab: 'main' | 'videos' | 'env' | 'av'
+        avStage?: 'stage2' | 'stage3'
         workspaceId?: number
         statusFilter?: string
         filePath?: string
@@ -559,6 +560,7 @@ declare global {
         highlight?: boolean
       }) => Promise<{
         tab: 'main' | 'videos' | 'env' | 'av'
+        avStage?: 'stage2' | 'stage3'
         workspaceId?: number
         statusFilter?: string
         filePath?: string
@@ -569,6 +571,7 @@ declare global {
       }>
       consumePendingQueueLocate?: () => Promise<{
         tab: 'main' | 'videos' | 'env' | 'av'
+        avStage?: 'stage2' | 'stage3'
         workspaceId?: number
         statusFilter?: string
         filePath?: string
@@ -580,6 +583,7 @@ declare global {
       onQueueWindowLocated?: (
         callback: (payload: {
           tab: 'main' | 'videos' | 'env' | 'av'
+          avStage?: 'stage2' | 'stage3'
           workspaceId?: number
           statusFilter?: string
           filePath?: string

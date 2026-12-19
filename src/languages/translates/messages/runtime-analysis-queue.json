@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(14598-14610)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(15381-15393)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3909-3921)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7149-7161)"
     ],
@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(27999-28019)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(28525-28545)"
     ],
     "$id": 8129,
     "$reviewed": {
@@ -751,18 +751,7 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2724-2731)"
     ],
-    "$id": 32695,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32695
   },
   "本次视频分析前置处理耗时较长，画面识别已暂停，可稍后点击重试": {
     "en-US": "Video pre-processing took too long, so visual recognition has been paused. Click retry later.",
@@ -816,32 +805,6 @@
       "ru-RU": "0c4c827d"
     }
   },
-  "后续片段补充画面：{tags}": {
-    "en-US": "Additional video scenes: {tags}",
-    "es-ES": "Escenas adicionales del vídeo: {tags}",
-    "ar-EG": "مشاهد فيديو إضافية: {tags}",
-    "pt-PT": "Cenas adicionais do vídeo: {tags}",
-    "ru-RU": "Дополнительные кадры видео: {tags}",
-    "ja-JP": "後続シーンの補足映像：{tags}",
-    "de-DE": "Zusätzliche Videoszenen: {tags}",
-    "fr-FR": "Scènes vidéo supplémentaires : {tags}",
-    "ko-KR": "후속 구간 추가 장면: {tags}",
-    "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-enrichment-aggregator.ts(6355-6374)"
-    ],
-    "$id": 41151,
-    "$reviewed": {
-      "ar-EG": "6812d5bb",
-      "de-DE": "d55413d1",
-      "en-US": "732334c7",
-      "es-ES": "1e5b3447",
-      "fr-FR": "83d844ad",
-      "ja-JP": "7d16030c",
-      "ko-KR": "7932511d",
-      "pt-PT": "95442e90",
-      "ru-RU": "c77e6898"
-    }
-  },
   "视频画面包含：{tags}": {
     "en-US": "Video visuals include: {tags}",
     "es-ES": "El vídeo muestra: {tags}",
@@ -853,7 +816,7 @@
     "fr-FR": "Les images de la vidéo incluent : {tags}",
     "ko-KR": "동영상 화면 포함 내용: {tags}",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-enrichment-aggregator.ts(18351-18368)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-enrichment-aggregator.ts(18481-18498)"
     ],
     "$id": 41150,
     "$reviewed": {
