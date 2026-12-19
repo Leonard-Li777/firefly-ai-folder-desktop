@@ -8,6 +8,10 @@
  * - 幂等绑定当前活跃 `better-sqlite3` 数据库实例（切语种/重建 DB 时自动切换至新实例）。
  */
 
+import { execFile } from 'child_process'
+import * as fs from 'fs'
+import * as os from 'os'
+import * as path from 'path'
 import type { Database } from 'better-sqlite3'
 import {
   isPathEqual,
@@ -39,11 +43,14 @@ import {
   type WeMMMainQueueAdapter,
   type WeMMOrchestratorCallbacks,
   type WeMMVectorStoreAdapter,
-  type WeMMVramArbiterAdapter
+  type WeMMVramArbiterAdapter,
+  type WeMMWaveOrchestratorOptions
 } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import { persistStage3ControlledEgress } from './av-enhance-stage3-persistence'
+import { decompressText } from '../../utils/text-compressor'
 import {
   broadcastAvEnhanceConfigChanged,
+  broadcastAvEnhanceStage3Updated,
   broadcastAvEnhanceVramRecovered,
   getAvEnhanceIpcRuntime,
   setAvEnhanceIpcRuntime,
@@ -582,6 +589,19 @@ export interface AvEnhanceRuntimeBootstrapDeps {
   vramArbiter?: WeMMVramArbiterAdapter
   mainQueue?: WeMMMainQueueAdapter
   vectorStore?: WeMMVectorStoreAdapter
+  resolveSpeechTranscript?: WeMMWaveOrchestratorOptions['resolveSpeechTranscript']
+  /** 可注入的时间窗音频切片器（单测可覆写，默认使用 FFmpeg 提取 16kHz 单声道 WAV 临时文件） */
+  sliceAudioWindow?: (params: {
+    mediaPath: string
+    startSec: number
+    endSec: number
+    signal?: AbortSignal
+  }) => Promise<string | null>
+  /** 可注入的 CPU SenseVoice 转写函数（单测可覆写，默认委托 VoiceSeamDispatcher.getInstance().transcribe） */
+  transcribeAudioFile?: (
+    audioPath: string,
+    options?: { signal?: AbortSignal }
+  ) => Promise<{ text?: string } | null>
   resolveBoundAccountId?: AccountBindingResolver
   policyProvider?: WeMMPolicyProvider
   onConfigChanged?: (
@@ -928,7 +948,7 @@ function createDefaultVramArbiter(
         renewInFlight = false
       }
     },
-    swapWave: (workspaceId, jobId, toWaveIdx, barrierMs) =>
+    swapWave: (workspaceId, jobId, toWaveIdx, barrierMs, options) =>
       enqueueOp(async () => {
         mutatingLease = true
         try {
@@ -947,7 +967,8 @@ function createDefaultVramArbiter(
                 workspace_id: workspaceId,
                 lease_id: current.leaseId,
                 lease_seq: current.leaseSeq,
-                to_wave_idx: toWaveIdx
+                to_wave_idx: toWaveIdx,
+                visual_only: Boolean(options?.visualOnly)
               }),
               signal: AbortSignal.timeout(Math.max(barrierMs + 5_000, 15_000))
             })
@@ -1094,6 +1115,92 @@ function tryGetEngineAuthToken(): string | undefined {
   }
 }
 
+async function defaultSliceAudioWindowToTempWav(params: {
+  mediaPath: string
+  startSec: number
+  endSec: number
+  signal?: AbortSignal
+}): Promise<string | null> {
+  const { mediaPath, startSec, endSec, signal } = params
+  if (signal?.aborted) return null
+  const durationSec = Math.max(0.1, endSec - startSec)
+
+  let ffmpegPath: string | null = null
+  let resolveSafeMediaCwd: ((binPath: string, mediaPaths: string[]) => string | undefined) | null =
+    null
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { ffmpegService } = require('../system/ffmpeg-service') as {
+      ffmpegService: { getFfmpegPath: () => string | null }
+    }
+    ffmpegPath = ffmpegService.getFfmpegPath()
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { ResourceLocator } = require('../system/resource-locator') as {
+      ResourceLocator?: {
+        resolveSafeMediaCwd?: (binPath: string, mediaPaths: string[]) => string | undefined
+      }
+    }
+    resolveSafeMediaCwd = ResourceLocator?.resolveSafeMediaCwd ?? null
+  } catch {
+    return null
+  }
+  if (!ffmpegPath) return null
+
+  const tmpWav = path.join(
+    os.tmpdir(),
+    `ff_wemm_asr_${process.pid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.wav`
+  )
+  const args = [
+    '-nostdin',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-ss',
+    startSec.toFixed(3),
+    '-t',
+    durationSec.toFixed(3),
+    '-i',
+    mediaPath,
+    '-vn',
+    '-ar',
+    '16000',
+    '-ac',
+    '1',
+    '-c:a',
+    'pcm_s16le',
+    '-y',
+    tmpWav
+  ]
+
+  return new Promise<string | null>(resolve => {
+    const cwd = resolveSafeMediaCwd
+      ? resolveSafeMediaCwd(ffmpegPath!, [mediaPath, tmpWav])
+      : undefined
+    const child = execFile(
+      ffmpegPath!,
+      args,
+      { windowsHide: true, cwd, timeout: 60_000 },
+      error => {
+        if (error || signal?.aborted) {
+          void fs.promises.unlink(tmpWav).catch(() => {})
+          resolve(null)
+          return
+        }
+        resolve(tmpWav)
+      }
+    )
+    if (signal) {
+      const onAbort = () => {
+        try {
+          child.kill()
+        } catch {}
+      }
+      signal.addEventListener('abort', onAbort, { once: true })
+      child.once('exit', () => signal.removeEventListener('abort', onAbort))
+    }
+  })
+}
+
 export function createAvEnhanceIpcRuntime(
   db: Database,
   deps: AvEnhanceRuntimeBootstrapDeps = {}
@@ -1195,6 +1302,111 @@ export function createAvEnhanceIpcRuntime(
     }
   }
 
+  const sliceAudioWindow = deps.sliceAudioWindow ?? defaultSliceAudioWindowToTempWav
+  const transcribeAudioFile =
+    deps.transcribeAudioFile ??
+    (async (audioPath: string, options?: { signal?: AbortSignal }) => {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { VoiceSeamDispatcher } = require('./voice-seam-dispatcher') as {
+        VoiceSeamDispatcher: {
+          getInstance: () => {
+            transcribe: (
+              audio: string,
+              opts?: { signal?: AbortSignal }
+            ) => Promise<{ text?: string } | null>
+          }
+        }
+      }
+      return VoiceSeamDispatcher.getInstance().transcribe(audioPath, options)
+    })
+
+  const resolveSpeechTranscript: NonNullable<
+    WeMMWaveOrchestratorOptions['resolveSpeechTranscript']
+  > =
+    deps.resolveSpeechTranscript ??
+    (async ({ workspaceId, fileFingerprint, mediaPath, startSec, endSec, signal }) => {
+      // 查询该视频总时长，判断本次是否为整片单窗（仅整片单窗可直接复用 file_contents.asr，
+      // 多窗切片场景严禁把整条视频的 ASR 重复贴进每个 1 分钟窗口）
+      let videoDurationSec = 0
+      try {
+        const durRow = db
+          .prepare(
+            `SELECT video_duration_sec FROM video_av_enhancements
+             WHERE workspace_id = ? AND file_fingerprint = ? AND seg_index = 0
+             LIMIT 1`
+          )
+          .get(String(workspaceId), fileFingerprint) as { video_duration_sec?: number } | undefined
+        if (
+          typeof durRow?.video_duration_sec === 'number' &&
+          Number.isFinite(durRow.video_duration_sec)
+        ) {
+          videoDurationSec = durRow.video_duration_sec
+        }
+      } catch {
+        // 忽略查询异常
+      }
+
+      const isFullVideoWindow =
+        startSec <= 0.5 && (videoDurationSec <= 0 || endSec >= videoDurationSec - 1.0)
+
+      // 1. 仅整片单窗时，优先零成本复用主队列已落库的 file_contents.asr 转写文本
+      if (isFullVideoWindow) {
+        try {
+          const row = db
+            .prepare('SELECT asr FROM file_contents WHERE file_fingerprint = ? LIMIT 1')
+            .get(fileFingerprint) as { asr?: Buffer | string | null } | undefined
+          if (row?.asr) {
+            const text = decompressText(row.asr as Buffer | string).trim()
+            if (text.length > 0) {
+              return text
+            }
+          }
+        } catch {
+          // file_contents 表不存在或解压异常时降级至 CPU SenseVoice 实时转写
+        }
+      }
+
+      if (signal?.aborted) {
+        return null
+      }
+
+      // 2. 按当前时间窗 [startSec, endSec] 切出 16kHz 单声道 WAV，交由 CPU SenseVoice (0 显存占用) 转写
+      let tempWavPath: string | null = null
+      try {
+        tempWavPath = await sliceAudioWindow({
+          mediaPath,
+          startSec,
+          endSec,
+          signal
+        })
+        if (signal?.aborted) {
+          return null
+        }
+
+        // 若 FFmpeg 不可用：仅整片单窗允许回退直接转写原文件；切片窗口宁可返回 null 也不贴错段对白
+        const targetAudioPath = tempWavPath ?? (isFullVideoWindow ? mediaPath : null)
+        if (!targetAudioPath) {
+          return null
+        }
+
+        const result = await transcribeAudioFile(targetAudioPath, { signal })
+        const text = typeof result?.text === 'string' ? result.text.trim() : ''
+        return text.length > 0 ? text : null
+      } catch (err) {
+        logger.debug(
+          LogCategory.AI_SERVICE,
+          `[AvEnhanceRuntime] CPU SenseVoice 窗口转写降级跳过 (${fileFingerprint}, ${startSec}-${endSec}s): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return null
+      } finally {
+        if (tempWavPath) {
+          void fs.promises.unlink(tempWavPath).catch(() => {})
+        }
+      }
+    })
+
   const orchestrator = new WeMMWaveOrchestrator({
     dao,
     engineClient,
@@ -1202,6 +1414,7 @@ export function createAvEnhanceIpcRuntime(
     mainQueue,
     vectorStore,
     resolveMediaFile,
+    resolveSpeechTranscript,
     callbacks: {
       onConfigChanged: (workspaceId, config) => {
         if (deps.onConfigChanged) {
@@ -1224,6 +1437,13 @@ export function createAvEnhanceIpcRuntime(
           Number.isFinite(numericWsId) ? numericWsId : undefined
         )
       },
+      onStage3Checkpoint: payload => {
+        broadcastAvEnhanceStage3Updated({
+          workspaceId: payload.workspaceId,
+          fileFingerprint: payload.fileFingerprint,
+          status: 'stage3_checkpoint'
+        })
+      },
       onStage3EgressCompleted: async payload => {
         if (deps.onStage3EgressCompleted) {
           await deps.onStage3EgressCompleted(payload)
@@ -1235,6 +1455,11 @@ export function createAvEnhanceIpcRuntime(
           fileFingerprint: payload.fileFingerprint,
           segIndex: payload.segIndex,
           egress: payload.egress
+        })
+        broadcastAvEnhanceStage3Updated({
+          workspaceId: payload.workspaceId,
+          fileFingerprint: payload.fileFingerprint,
+          status: 'stage3_done'
         })
       }
     }

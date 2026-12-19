@@ -179,29 +179,33 @@ function extractSegmentSignal(
 
 function buildIncrementalDescription(
   existingDescription: string | null | undefined,
-  highlightTerms: string[],
+  summarySnippets: string[],
   localeTranslator: StaticLocaleTranslator
 ): string | null {
   const base = (existingDescription || '').trim()
   const lowerBase = base.toLowerCase()
-  const unseenTerms = highlightTerms.filter(term => {
-    const trimmed = term.trim()
-    return trimmed.length > 0 && !lowerBase.includes(trimmed.toLowerCase())
-  })
-  if (unseenTerms.length === 0) return null
+  const seen = new Set<string>()
+  const unseenSnippets: string[] = []
+  for (const snippet of summarySnippets) {
+    const trimmed = snippet.trim().replace(/^[；;，,。.\s]+|[；;\s]+$/g, '')
+    if (!trimmed) continue
+    const lower = trimmed.toLowerCase()
+    if (seen.has(lower) || lowerBase.includes(lower)) continue
+    seen.add(lower)
+    unseenSnippets.push(trimmed)
+  }
+  if (unseenSnippets.length === 0) return null
 
-  const picked = unseenTerms.slice(0, MAX_DESCRIPTION_ENRICH_TAGS)
   const useCjkPunctuation = /^(zh|ja)/i.test(localeTranslator.locale)
-  const separator = useCjkPunctuation ? '、' : ', '
-  const supplement = localeTranslator.t('后续片段补充画面：{tags}', {
-    tags: picked.join(separator)
-  })
+  const joiner = useCjkPunctuation ? '；' : '; '
+  const supplement = unseenSnippets.join(joiner)
 
   if (!base) {
-    return supplement.slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
+    return supplement.length <= MAX_DESCRIPTION_TOTAL_LENGTH
+      ? supplement
+      : `${supplement.slice(0, MAX_DESCRIPTION_TOTAL_LENGTH - 1)}…`
   }
 
-  const joiner = useCjkPunctuation ? '；' : '; '
   const merged = `${base}${joiner}${supplement}`
   return merged.length <= MAX_DESCRIPTION_TOTAL_LENGTH
     ? merged
@@ -768,23 +772,27 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
       }
     }
 
-    // 摘要无损增量丰富（仅在尚未完成过摘要增量丰富且有新增画面标签/关键词时执行，绝不覆写 smart_name）
+    // 摘要无损增量丰富：仅当后续切片确实产出了自然语言描述（summarySnippet）时才补充，不再将受控标签硬拼进 description
     const prevEnrichment =
       perceptionState.backfill_enrichment && typeof perceptionState.backfill_enrichment === 'object'
         ? (perceptionState.backfill_enrichment as Record<string, any>)
         : {}
-    const highlightTerms = Array.from(new Set([...tagsAdded, ...Array.from(keywordPool)]))
+    const summarySnippets = Object.values(stagedSignals)
+      .filter((sig): sig is StagedSegmentSignal => Boolean(sig && typeof sig === 'object'))
+      .sort((a, b) => a.segmentIndex - b.segmentIndex)
+      .map(sig => (typeof sig.summarySnippet === 'string' ? sig.summarySnippet.trim() : ''))
+      .filter(Boolean)
 
     if (
       !prevEnrichment.descriptionEnriched &&
       !descriptionEnriched &&
       !optimisticLockConflicted &&
-      highlightTerms.length > 0
+      summarySnippets.length > 0
     ) {
       const localeTranslator = await getLocaleTranslator()
       const nextDesc = buildIncrementalDescription(
         fileRow.description,
-        highlightTerms,
+        summarySnippets,
         localeTranslator
       )
       if (nextDesc && nextDesc !== (fileRow.description || '').trim()) {

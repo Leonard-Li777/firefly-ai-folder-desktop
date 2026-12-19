@@ -42,6 +42,10 @@ import {
   setAvEnhanceIpcRuntime
 } from '../../../main/ipc-handlers/av-enhance-ipc'
 import {
+  planStage3Windows,
+  WEMM_STAGE3_WINDOW_SEC
+} from '@firefly/core-engine/av-enhance/wemm-config-resolver'
+import {
   createAvEnhanceIpcRuntime,
   initializeAvEnhanceRuntime,
   resetAvEnhanceRuntimeForTest
@@ -64,7 +68,8 @@ function createInMemoryAvDb(): Database.Database {
     CREATE TABLE file_contents (
       file_fingerprint TEXT PRIMARY KEY,
       exif BLOB,
-      meta TEXT
+      meta TEXT,
+      analysis_stats TEXT
     );
     CREATE TABLE workspace_files (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -550,5 +555,770 @@ describe('av-enhance-runtime-bootstrap', () => {
         progressPct: 33
       }
     })
+  })
+
+  it('T-08: resolveWeMMBackfillConfig 按净可用显存自动路由 Stage 3 双模式（native_av vs visual_sensevoice vs STAGE2_ONLY）', async () => {
+    const { resolveWeMMBackfillConfig } =
+      await import('@firefly/core-engine/av-enhance/wemm-config-resolver')
+    const baseSnapshot = {
+      platform: 'win32' as const,
+      platformProbeRegistered: true,
+      isUnifiedMemory: false,
+      budgetMb: 7800,
+      currentUsageMb: 1800, // 空显存 6000 MB -> safety=1536 -> netVram=4464 MB
+      physicalVramMb: 8192,
+      physicalRamMb: 16384,
+      freeRamMb: 10000,
+      source: 'nvml' as const,
+      confidence: 'high' as const,
+      sampledAt: Date.now()
+    }
+
+    // 6 GB 空显存 -> netVram = 6000 - 1536 = 4464 MB -> visual_sensevoice
+    const midRes = resolveWeMMBackfillConfig(baseSnapshot, 'pro')
+    expect(midRes.hardwareTier).toBe('FULL_WAVE')
+    expect(midRes.stage3.enabled).toBe(true)
+    expect(midRes.stage3.audioMode).toBe('visual_sensevoice')
+    expect(midRes.stage3.maxFrames).toBe(8)
+
+    // 充裕显存（7680 MB 空显存 -> netVram = 7680 - 1536 = 6144 MB）-> native_av
+    const highRes = resolveWeMMBackfillConfig(
+      { ...baseSnapshot, budgetMb: 8000, currentUsageMb: 320 },
+      'pro'
+    )
+    expect(highRes.hardwareTier).toBe('FULL_WAVE')
+    expect(highRes.stage3.enabled).toBe(true)
+    expect(highRes.stage3.audioMode).toBe('native_av')
+
+    // 低显存（4800 MB 空显存 -> netVram = 4800 - 1536 = 3264 MB < 3584 MB）-> STAGE2_ONLY
+    const lowRes = resolveWeMMBackfillConfig(
+      { ...baseSnapshot, budgetMb: 6000, currentUsageMb: 1200 },
+      'pro'
+    )
+    expect(lowRes.hardwareTier).toBe('STAGE2_ONLY')
+    expect(lowRes.stage3.enabled).toBe(false)
+    expect(lowRes.stage3.audioMode).toBe('disabled')
+  })
+
+  it('T-09: visual_sensevoice 模式下 swapWave 传递 visual_only=true 且并行合并 CPU SenseVoice 转写', async () => {
+    const swapBodies: any[] = []
+    const analyzeBodies: any[] = []
+    const egressPayloads: any[] = []
+    let engineStopCalls = 0
+
+    const fetchMock = vi.fn(async (input: any, init?: any) => {
+      const url = String(input)
+      const body = init?.body ? JSON.parse(String(init.body)) : null
+      if (url.endsWith('/api/engine/stop')) {
+        engineStopCalls += 1
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      }
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 7800,
+              currentUsageMb: 1800,
+              physicalVramMb: 8192,
+              physicalRamMb: 16384,
+              freeRamMb: 10000,
+              source: 'nvml',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-1',
+            lease_seq: { bootId: 'boot-1', seq: 1 },
+            wave_idx: 0,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/swap')) {
+        swapBodies.push(body)
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-2',
+            lease_seq: { bootId: 'boot-1', seq: 2 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/release') || url.endsWith('/api/wemm/focus/heartbeat')) {
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        analyzeBodies.push(body)
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: false,
+              segments: [
+                {
+                  startSec: 0,
+                  endSec: 36,
+                  summary: '画面展示产品演示界面',
+                  cameraMovement: ['static'],
+                  moodTags: ['calm'],
+                  speechText: ''
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const resolveSpeechTranscript = vi
+      .fn()
+      .mockResolvedValue('大家好，这是 SenseVoice CPU 并行转写')
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fetchMock as any,
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      resolveSpeechTranscript,
+      onStage3EgressCompleted: async payload => {
+        egressPayloads.push(payload)
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_vs_1', 'demo.mp4', 'D:\\\\videos\\\\demo.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_vs_1', 60)
+    db.prepare(
+      `UPDATE video_av_enhancements
+       SET stage2_status = 'done', has_audio_stream = 1
+       WHERE workspace_id = '1' AND file_fingerprint = 'fp_vs_1' AND seg_index = 0`
+    ).run()
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', { trigger: 'manual' })
+    expect(startRes.ok).toBe(true)
+
+    // 等待后台波次异步排空
+    for (let i = 0; i < 40 && egressPayloads.length === 0; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(engineStopCalls).toBe(1)
+    expect(swapBodies.length).toBeGreaterThanOrEqual(1)
+    expect(swapBodies[0]?.to_wave_idx).toBe(1)
+    expect(swapBodies[0]?.visual_only).toBe(true)
+
+    expect(analyzeBodies.length).toBe(1)
+    expect(analyzeBodies[0]?.visual_only).toBe(true)
+    expect(resolveSpeechTranscript).toHaveBeenCalledTimes(1)
+
+    expect(egressPayloads.length).toBe(1)
+    const savedRow = db
+      .prepare(
+        `SELECT stage3_status, stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_vs_1' AND seg_index = 0`
+      )
+      .get() as { stage3_status: string; stage3_summary_json: string }
+    expect(savedRow.stage3_status).toBe('done')
+    const savedSummary = JSON.parse(savedRow.stage3_summary_json)
+    expect(savedSummary.hasEffectiveAudio).toBe(true)
+    expect(savedSummary.segments[0].speechText).toContain('SenseVoice CPU 并行转写')
+  })
+
+  it('T-10: planStage3Windows 默认 60s 切片并合并 <15s 尾巴，Stage 3 多窗逐片检查点落盘且支持断点续跑', async () => {
+    expect(WEMM_STAGE3_WINDOW_SEC).toBe(60)
+    expect(planStage3Windows(0, 130)).toEqual([
+      { windowIndex: 0, startSec: 0, endSec: 60 },
+      { windowIndex: 1, startSec: 60, endSec: 130 }
+    ])
+    expect(planStage3Windows(0, 150)).toEqual([
+      { windowIndex: 0, startSec: 0, endSec: 60 },
+      { windowIndex: 1, startSec: 60, endSec: 120 },
+      { windowIndex: 2, startSec: 120, endSec: 150 }
+    ])
+    expect(planStage3Windows(0, 150, 0)).toEqual([{ windowIndex: 0, startSec: 0, endSec: 150 }])
+
+    const db = createInMemoryAvDb()
+    const analyzedWindows: Array<{ startSec: number; endSec: number }> = []
+    const egressPayloads: any[] = []
+    const checkpointSnapshots: Array<{ status: string; segCount: number }> = []
+
+    const fetchMock = vi.fn(async (input: any, init?: any) => {
+      const url = String(input)
+      const body = init?.body ? JSON.parse(String(init.body)) : {}
+
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 12000,
+              currentUsageMb: 1000,
+              physicalVramMb: 12288,
+              physicalRamMb: 32768,
+              freeRamMb: 16384,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/engine/stop')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/focus/acquire') || url.endsWith('/api/wemm/focus/swap')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-win-1',
+            lease_seq: { bootId: 'boot-1', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/release') || url.endsWith('/api/wemm/focus/heartbeat')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        const s = Number(body.start_sec ?? 0)
+        const e = Number(body.end_sec ?? 60)
+        analyzedWindows.push({ startSec: s, endSec: e })
+        if (s >= 120) {
+          const midRow = db
+            .prepare(
+              `SELECT stage3_status, stage3_summary_json FROM video_av_enhancements
+               WHERE workspace_id = '1' AND file_fingerprint = 'fp_long_1' AND seg_index = 0`
+            )
+            .get() as { stage3_status: string; stage3_summary_json: string | null }
+          const parsedMid = midRow.stage3_summary_json
+            ? JSON.parse(midRow.stage3_summary_json)
+            : null
+          checkpointSnapshots.push({
+            status: midRow.stage3_status,
+            segCount: Array.isArray(parsedMid?.segments) ? parsedMid.segments.length : 0
+          })
+        }
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: true,
+              segments: [
+                {
+                  startSec: s,
+                  endSec: e,
+                  summary: `窗口 ${s}-${e} 画面描述`,
+                  cameraMovement: [],
+                  moodTags: [],
+                  bgmDescription: '',
+                  speechText: `对白 ${s}-${e}`,
+                  spokenKeywords: [],
+                  anchorTimeSec: s
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fetchMock as any,
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      onStage3EgressCompleted: async payload => {
+        egressPayloads.push(payload)
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_long_1', 'long.mp4', 'D:\\\\videos\\\\long.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_long_1', 150)
+
+    // 预置第 1 窗 [0,60] 的历史检查点，验证断点续跑跳过第 1 窗，直接从 [60,120] 和 [120,150] 继续
+    const preCheckpoint = JSON.stringify({
+      schemaVersion: 1,
+      modelVer: 'wemm-video-2b-v1',
+      qualityPreset: 'standard',
+      hasEffectiveAudio: true,
+      segments: [
+        {
+          startSec: 0,
+          endSec: 60,
+          summary: '历史已落盘窗口 0-60',
+          cameraMovement: [],
+          moodTags: [],
+          bgmDescription: '',
+          speechText: '历史对白',
+          spokenKeywords: [],
+          anchorTimeSec: 0
+        }
+      ]
+    })
+    db.prepare(
+      `UPDATE video_av_enhancements
+       SET stage2_status = 'done', has_audio_stream = 1, stage3_summary_json = ?
+       WHERE workspace_id = '1' AND file_fingerprint = 'fp_long_1' AND seg_index = 0`
+    ).run(preCheckpoint)
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', { trigger: 'manual' })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 40 && egressPayloads.length === 0; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(analyzedWindows).toEqual([
+      { startSec: 60, endSec: 120 },
+      { startSec: 120, endSec: 150 }
+    ])
+    expect(checkpointSnapshots).toEqual([{ status: 'processing', segCount: 2 }])
+
+    const savedRow = db
+      .prepare(
+        `SELECT stage3_status, stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_long_1' AND seg_index = 0`
+      )
+      .get() as { stage3_status: string; stage3_summary_json: string }
+    expect(savedRow.stage3_status).toBe('done')
+    const finalSummary = JSON.parse(savedRow.stage3_summary_json)
+    expect(finalSummary.segments.map((s: any) => [s.startSec, s.endSec])).toEqual([
+      [0, 60],
+      [60, 120],
+      [120, 150]
+    ])
+    expect(finalSummary.segments[0].summary).toBe('历史已落盘窗口 0-60')
+    expect(finalSummary.segments[1].summary).toBe('窗口 60-120 画面描述')
+    expect(finalSummary.segments[2].summary).toBe('窗口 120-150 画面描述')
+  })
+
+  it('T-11: visual_sensevoice 多窗切片按 [startSec, endSec] 独立切片转写，不把整片对白重复贴入各窗口', async () => {
+    const db = createInMemoryAvDb()
+    const slicedWindows: Array<{ startSec: number; endSec: number }> = []
+    const egressPayloads: any[] = []
+
+    const fetchMock = vi.fn(async (input: any, init?: any) => {
+      const url = String(input)
+      const body = init?.body ? JSON.parse(String(init.body)) : {}
+
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              // 净显存 = 7800 - 1800 - 1536 = 4464 MB -> visual_sensevoice 模式
+              budgetMb: 7800,
+              currentUsageMb: 1800,
+              physicalVramMb: 8192,
+              physicalRamMb: 16384,
+              freeRamMb: 10000,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/engine/stop')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/focus/acquire') || url.endsWith('/api/wemm/focus/swap')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-vs-win',
+            lease_seq: { bootId: 'boot-1', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/release') || url.endsWith('/api/wemm/focus/heartbeat')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        const s = Number(body.start_sec ?? 0)
+        const e = Number(body.end_sec ?? 60)
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: false,
+              segments: [
+                {
+                  startSec: s,
+                  endSec: e,
+                  summary: `纯视觉画面 ${s}-${e}`,
+                  cameraMovement: [],
+                  moodTags: [],
+                  bgmDescription: '',
+                  speechText: '',
+                  spokenKeywords: [],
+                  anchorTimeSec: s
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fetchMock as any,
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      sliceAudioWindow: async ({ startSec, endSec }) => {
+        slicedWindows.push({ startSec, endSec })
+        return `mock-wav-${startSec}-${endSec}.wav`
+      },
+      transcribeAudioFile: async audioPath => ({
+        text: `SenseVoice分段对白(${audioPath})`
+      }),
+      onStage3EgressCompleted: async payload => {
+        egressPayloads.push(payload)
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_vs_long', 'vs_long.mp4', 'D:\\\\videos\\\\vs_long.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_vs_long', 120)
+    db.prepare(
+      `UPDATE video_av_enhancements
+       SET stage2_status = 'done', has_audio_stream = 1
+       WHERE workspace_id = '1' AND file_fingerprint = 'fp_vs_long' AND seg_index = 0`
+    ).run()
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', { trigger: 'manual' })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 40 && egressPayloads.length === 0; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(slicedWindows).toEqual([
+      { startSec: 0, endSec: 60 },
+      { startSec: 60, endSec: 120 }
+    ])
+
+    const savedRow = db
+      .prepare(
+        `SELECT stage3_status, stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_vs_long' AND seg_index = 0`
+      )
+      .get() as { stage3_status: string; stage3_summary_json: string }
+    expect(savedRow.stage3_status).toBe('done')
+    const finalSummary = JSON.parse(savedRow.stage3_summary_json)
+    expect(finalSummary.segments.map((s: any) => s.speechText)).toEqual([
+      'SenseVoice分段对白(mock-wav-0-60.wav)',
+      'SenseVoice分段对白(mock-wav-60-120.wav)'
+    ])
+  })
+
+  it('T-12: preferredQueue=stage3 在全库视频 stage2_status=pending 时优先执行 Stage 3 而非回退到 Stage 2', async () => {
+    const db = createInMemoryAvDb()
+    const callOrder: string[] = []
+    let stage3Done = false
+
+    const fetchMock = vi.fn(async (input: any, init?: any) => {
+      const url = String(input)
+      const body = init?.body ? JSON.parse(String(init.body)) : {}
+
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 8000,
+              currentUsageMb: 320,
+              physicalVramMb: 8192,
+              physicalRamMb: 16384,
+              freeRamMb: 10000,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/engine/stop')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        callOrder.push(`acquire:${body.target_model ?? ''}`)
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-s3-first',
+            lease_seq: { bootId: 'boot-1', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/swap')) {
+        callOrder.push(`swap:${body.target_model ?? ''}`)
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-s3-first',
+            lease_seq: { bootId: 'boot-1', seq: 2 },
+            wave_idx: 2,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/release') || url.endsWith('/api/wemm/focus/heartbeat')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        callOrder.push('video-analyze')
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: true,
+              segments: [
+                {
+                  startSec: 0,
+                  endSec: 45,
+                  summary: '室内人物对话场景',
+                  cameraMovement: [],
+                  moodTags: [],
+                  bgmDescription: '',
+                  speechText: '',
+                  spokenKeywords: [],
+                  anchorTimeSec: 0
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      if (url.endsWith('/api/wemm/media-embed')) {
+        callOrder.push('media-embed')
+        const ndjson =
+          JSON.stringify({
+            type: 'chunk',
+            chunk_idx: 0,
+            start_sec: 0,
+            end_sec: 45,
+            vector: [0.1, 0.2, 0.3],
+            has_effective_audio: true,
+            model_ver: 'wemm-embed-2b-v1'
+          }) +
+          '\n' +
+          JSON.stringify({
+            type: 'done',
+            total_chunks: 1,
+            model_ver: 'wemm-embed-2b-v1'
+          }) +
+          '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fetchMock as any,
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      onStage3EgressCompleted: async () => {
+        stage3Done = true
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_s3_first', 's3_first.mp4', 'D:\\\\videos\\\\s3_first.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    // 新入队视频：stage2_status = 'pending', stage3_status = 'pending'
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_s3_first', 45)
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', {
+      trigger: 'manual',
+      preferredQueue: 'stage3',
+      preemptRunning: true
+    })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 60 && !stage3Done; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(stage3Done).toBe(true)
+    const videoAnalyzeIdx = callOrder.indexOf('video-analyze')
+    const mediaEmbedIdx = callOrder.indexOf('media-embed')
+    expect(videoAnalyzeIdx).toBeGreaterThanOrEqual(0)
+    // 必须先跑 Stage 3（video-analyze），再跑 Stage 2（media-embed）
+    if (mediaEmbedIdx !== -1) {
+      expect(videoAnalyzeIdx).toBeLessThan(mediaEmbedIdx)
+    }
+    const savedRow = db
+      .prepare(
+        `SELECT stage3_status FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_s3_first' AND seg_index = 0`
+      )
+      .get() as { stage3_status: string }
+    expect(savedRow.stage3_status).toBe('done')
   })
 })

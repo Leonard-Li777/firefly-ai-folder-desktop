@@ -347,6 +347,7 @@ export interface Stage3TimelineSegment {
   bgmDescription?: string
   moodTags?: string[]
   cameraMovement?: string[]
+  spokenKeywords?: string[]
 }
 
 export interface Stage3TimelineSummary {
@@ -405,9 +406,106 @@ export function normalizeSortedStage3Segments(
         Number.isFinite(seg.startSec) &&
         Number.isFinite(seg.endSec) &&
         seg.endSec > seg.startSec &&
-        Boolean(seg.summary?.trim() || seg.speechText?.trim())
+        Boolean(
+          seg.summary?.trim() ||
+          seg.speechText?.trim() ||
+          seg.bgmDescription?.trim() ||
+          (Array.isArray(seg.moodTags) &&
+            seg.moodTags.some(v => typeof v === 'string' && v.trim())) ||
+          (Array.isArray(seg.cameraMovement) &&
+            seg.cameraMovement.some(v => typeof v === 'string' && v.trim())) ||
+          (Array.isArray(seg.spokenKeywords) &&
+            seg.spokenKeywords.some(v => typeof v === 'string' && v.trim()))
+        )
     )
     .sort((a, b) => a.startSec - b.startSec || a.endSec - b.endSec)
+}
+
+function normalizeStringTags(values?: readonly string[]): string[] {
+  if (!Array.isArray(values) || values.length === 0) return []
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of values) {
+    if (typeof raw !== 'string') continue
+    const trimmed = raw.trim()
+    if (!trimmed || seen.has(trimmed)) continue
+    seen.add(trimmed)
+    out.push(trimmed)
+  }
+  return out
+}
+
+const NEGATIVE_AUDIO_LEAD_OPEN_RE = /^[（(【\[]\s*/
+const NEGATIVE_AUDIO_TAIL_RE = /^[\s，,。.;；:：)）\]】]*$/
+const NEGATIVE_AUDIO_NO_PREFIX_RE = /^no\s+/i
+const NEGATIVE_AUDIO_PREFIXES = [
+  '无',
+  '没有',
+  '暂无',
+  '未检测到',
+  '未发现',
+  '不存在',
+  'none',
+  'n/a'
+] as const
+const NEGATIVE_AUDIO_NO_WORDS = ['bgm', 'music', 'speech', 'dialogue', 'audio', 'sound'] as const
+const NEGATIVE_AUDIO_MODIFIERS = ['明显', '清晰', '有效', '背景'] as const
+const NEGATIVE_AUDIO_NOUNS = [
+  '背景音乐',
+  '配乐',
+  '音乐',
+  'bgm',
+  '对话',
+  '对白',
+  '人声',
+  '语音',
+  '声音',
+  '环境音',
+  '音效'
+] as const
+
+function matchNegativeAudioPrefix(text: string): string | null {
+  const lower = text.toLowerCase()
+  for (const prefix of NEGATIVE_AUDIO_PREFIXES) {
+    if (lower.startsWith(prefix)) return text.slice(prefix.length)
+  }
+  const noMatch = NEGATIVE_AUDIO_NO_PREFIX_RE.exec(text)
+  if (noMatch) {
+    const afterNo = text.slice(noMatch[0].length)
+    const afterNoLower = afterNo.toLowerCase()
+    for (const word of NEGATIVE_AUDIO_NO_WORDS) {
+      if (afterNoLower.startsWith(word)) return afterNo.slice(word.length)
+    }
+  }
+  return null
+}
+
+function hasNegativeAudioNounPrefix(text: string): boolean {
+  let target = text.toLowerCase()
+  for (const mod of NEGATIVE_AUDIO_MODIFIERS) {
+    if (target.startsWith(mod)) {
+      target = target.slice(mod.length)
+      break
+    }
+  }
+  return NEGATIVE_AUDIO_NOUNS.some(noun => target.startsWith(noun))
+}
+
+/**
+ * 过滤小模型偶发输出的否定占位废话（如“无背景音乐，主要是环境音…”、“(无清晰对话…)”），
+ * 有实质描述才保留，纯否定占位直接返回空串以跳过展示。
+ */
+export function sanitizeStage3AudioField(raw?: string | null): string {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  const body = trimmed.replace(NEGATIVE_AUDIO_LEAD_OPEN_RE, '')
+  const rest = matchNegativeAudioPrefix(body)
+  if (rest === null) return trimmed
+  if (hasNegativeAudioNounPrefix(rest) || NEGATIVE_AUDIO_TAIL_RE.test(rest)) {
+    return ''
+  }
+  return trimmed
 }
 
 function defaultFormatSec(sec: number): string {
@@ -443,7 +541,9 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
 
   const activeSeg = activeIndex >= 0 && activeIndex < segments.length ? segments[activeIndex] : null
   const activeText = activeSeg
-    ? (hasEffectiveAudio ? activeSeg.speechText?.trim() : '') || activeSeg.summary?.trim() || ''
+    ? (hasEffectiveAudio ? sanitizeStage3AudioField(activeSeg.speechText) : '') ||
+      activeSeg.summary?.trim() ||
+      ''
     : ''
 
   return (
@@ -502,6 +602,10 @@ export interface VideoMultimodalBoxProps {
   verticalMultimodalMaxHeight: number
   filePath: string
   fileName: string
+  /** Tab 切换模式下隐藏内部标题，避免与外层 Tab 标题重复 */
+  hideTitle?: boolean
+  /** 外层附加样式（如 Tab 切换隐藏或顶部分隔线） */
+  className?: string
 }
 
 export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
@@ -515,7 +619,9 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
   isSideBySide,
   verticalMultimodalMaxHeight,
   filePath,
-  fileName
+  fileName,
+  hideTitle = false,
+  className
 }) => {
   const sortedSegments = React.useMemo(
     () => normalizeSortedStage3Segments(avStage3Summary),
@@ -523,7 +629,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
   )
   const hasStage3Segments = sortedSegments.length > 0
   const hasAnySpeechText = React.useMemo(
-    () => sortedSegments.some(s => Boolean(s.speechText?.trim())),
+    () => sortedSegments.some(s => Boolean(sanitizeStage3AudioField(s.speechText))),
     [sortedSegments]
   )
   const hasEffectiveAudio = avStage3Summary?.hasEffectiveAudio !== false && hasAnySpeechText
@@ -594,16 +700,32 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
     <div
       data-testid="preview-multimodal-box"
       data-av-timeline="true"
-      className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
+      className={cn(
+        'w-full flex flex-col gap-1.5 overflow-hidden',
+        isSideBySide === true
+          ? 'flex-1 min-h-0'
+          : isSideBySide === false
+            ? 'shrink-0'
+            : 'shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0',
+        isPrivate && 'ph-mask',
+        className
+      )}
       style={!isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined}
     >
-      <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
-        <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
-          <MaterialIcon icon="movie_filter" className="text-[13px] text-violet-500" />
-          <span>{t('影音时间轴')}</span>
-        </div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <div className="inline-flex items-center rounded bg-background/60 border border-border/50 p-0.5 text-[10px]">
+      <div
+        className={cn(
+          'flex items-center flex-wrap gap-1.5 shrink-0',
+          hideTitle ? 'justify-end' : 'justify-between'
+        )}
+      >
+        {!hideTitle && (
+          <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium shrink-0">
+            <MaterialIcon icon="movie_filter" className="text-[13px] text-violet-500" />
+            <span>{t('影音时间轴')}</span>
+          </div>
+        )}
+        <div className="flex items-center gap-1 flex-wrap">
+          <div className="inline-flex items-center gap-0.5 text-[11px]">
             <button
               type="button"
               data-testid="av-timeline-mode-follow"
@@ -612,8 +734,8 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               className={cn(
                 'px-1.5 py-0.5 rounded transition-colors',
                 viewMode === 'follow'
-                  ? 'bg-primary/15 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary/10 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
               {t('跟随')}
@@ -626,14 +748,15 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               className={cn(
                 'px-1.5 py-0.5 rounded transition-colors',
                 viewMode === 'transcript'
-                  ? 'bg-primary/15 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary/10 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
               {t('全文')}
             </button>
           </div>
-          <div className="inline-flex items-center rounded bg-background/60 border border-border/50 p-0.5 text-[10px]">
+          <span className="w-px h-3 bg-border/60 shrink-0" aria-hidden="true" />
+          <div className="inline-flex items-center gap-0.5 text-[11px]">
             <button
               type="button"
               data-testid="av-timeline-track-all"
@@ -642,8 +765,8 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               className={cn(
                 'px-1.5 py-0.5 rounded transition-colors',
                 trackFilter === 'all'
-                  ? 'bg-primary/15 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary/10 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
               {t('全部')}
@@ -656,8 +779,8 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               className={cn(
                 'px-1.5 py-0.5 rounded transition-colors',
                 trackFilter === 'visual'
-                  ? 'bg-primary/15 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary/10 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
               {t('画面')}
@@ -671,8 +794,8 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                 className={cn(
                   'px-1.5 py-0.5 rounded transition-colors',
                   trackFilter === 'speech'
-                    ? 'bg-primary/15 text-primary font-medium'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary/10 text-primary font-medium'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                 )}
               >
                 {t('语音')}
@@ -689,7 +812,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
           userScrollPauseUntilRef.current = Date.now() + 4000
         }}
         className={cn(
-          'flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1 space-y-1.5',
+          'flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1 space-y-1',
           isPrivate && 'ph-mask'
         )}
       >
@@ -704,13 +827,40 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
           const rendered = entries
             .map(({ seg, idx }) => {
               const isActive = idx === activeSegmentIndex
+              const moodTags = normalizeStringTags(seg.moodTags)
+              const cameraMovement = normalizeStringTags(seg.cameraMovement)
+              const spokenKeywords = normalizeStringTags(seg.spokenKeywords)
+              const speechText = sanitizeStage3AudioField(seg.speechText)
+              const bgmText = sanitizeStage3AudioField(seg.bgmDescription)
+
               const showVisual =
                 (trackFilter === 'all' || trackFilter === 'visual') && Boolean(seg.summary?.trim())
               const showSpeech =
                 hasEffectiveAudio &&
                 (trackFilter === 'all' || trackFilter === 'speech') &&
-                Boolean(seg.speechText?.trim())
-              if (!showVisual && !showSpeech) return null
+                Boolean(speechText)
+              const showBgm =
+                (trackFilter === 'all' || trackFilter === 'speech') && Boolean(bgmText)
+              const showMoods =
+                (trackFilter === 'all' || trackFilter === 'visual') && moodTags.length > 0
+              const showCamera =
+                (trackFilter === 'all' || trackFilter === 'visual') && cameraMovement.length > 0
+              const showKeywords =
+                (trackFilter === 'all' ||
+                  trackFilter === 'speech' ||
+                  (trackFilter === 'visual' && !hasEffectiveAudio)) &&
+                spokenKeywords.length > 0
+
+              if (
+                !showVisual &&
+                !showSpeech &&
+                !showBgm &&
+                !showMoods &&
+                !showCamera &&
+                !showKeywords
+              ) {
+                return null
+              }
 
               return (
                 <button
@@ -721,10 +871,8 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                   data-active={isActive ? 'true' : undefined}
                   onClick={() => onJumpToTime?.(seg.startSec)}
                   className={cn(
-                    'w-full text-left rounded-md px-2 py-1.5 border transition-colors text-xs space-y-0.5 cursor-pointer',
-                    isActive
-                      ? 'bg-primary/10 border-primary/45 ring-1 ring-primary/25'
-                      : 'bg-background/50 border-border/40 hover:bg-muted/70'
+                    'w-full text-left rounded px-1.5 py-1.5 transition-colors text-xs space-y-1 cursor-pointer',
+                    isActive ? 'bg-primary/10' : 'hover:bg-muted/50'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums">
@@ -756,8 +904,79 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                       <span className="font-medium text-sky-700 dark:text-sky-300 mr-1">
                         {t('语音')}:
                       </span>
-                      {seg.speechText}
+                      {speechText}
                     </p>
+                  )}
+                  {showBgm && (
+                    <p
+                      data-testid="av-timeline-segment-bgm"
+                      className={cn(
+                        'text-[11px] text-muted-foreground leading-snug break-words flex items-start gap-1',
+                        isPrivate && 'ph-mask'
+                      )}
+                    >
+                      <MaterialIcon
+                        icon="music_note"
+                        className="text-[12px] text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                      />
+                      <span>
+                        <span className="font-medium text-amber-700 dark:text-amber-300 mr-1">
+                          {t('音乐/环境')}:
+                        </span>
+                        {bgmText}
+                      </span>
+                    </p>
+                  )}
+                  {(showMoods || showCamera || showKeywords) && (
+                    <div
+                      data-testid="av-timeline-segment-meta"
+                      className="flex flex-wrap items-center gap-1 pt-0.5"
+                    >
+                      {showMoods &&
+                        moodTags.map(mood => (
+                          <span
+                            key={`mood-${mood}`}
+                            data-testid="av-timeline-segment-mood"
+                            title={t('氛围/情绪')}
+                            className={cn(
+                              'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] border border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300',
+                              isPrivate && 'ph-mask'
+                            )}
+                          >
+                            <span className="opacity-70">{t('氛围')}</span>
+                            <span>{mood}</span>
+                          </span>
+                        ))}
+                      {showCamera &&
+                        cameraMovement.map(cam => (
+                          <span
+                            key={`cam-${cam}`}
+                            data-testid="av-timeline-segment-camera"
+                            title={t('运镜')}
+                            className={cn(
+                              'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+                              isPrivate && 'ph-mask'
+                            )}
+                          >
+                            <span className="opacity-70">{t('运镜')}</span>
+                            <span>{cam}</span>
+                          </span>
+                        ))}
+                      {showKeywords &&
+                        spokenKeywords.map(kw => (
+                          <span
+                            key={`kw-${kw}`}
+                            data-testid="av-timeline-segment-keyword"
+                            title={t('关键词')}
+                            className={cn(
+                              'inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] border border-border/60 bg-background/80 text-muted-foreground',
+                              isPrivate && 'ph-mask'
+                            )}
+                          >
+                            #{kw}
+                          </span>
+                        ))}
+                    </div>
                   )}
                 </button>
               )

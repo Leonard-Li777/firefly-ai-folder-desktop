@@ -55,6 +55,7 @@ import {
   getRegisteredAvEnhanceRuntime,
   getRegisteredWeMMPolicyReader
 } from '../../ai/av-enhance-runtime-registry'
+import { repairStage3Summary } from '../../ai/stage3-segment-index'
 import type {
   ClipCandidateHit,
   EmbeddingTarget,
@@ -447,7 +448,7 @@ export function readStage3SummaryForFile(
   const seg0 = segments.find(s => s.seg_index === 0)
   if (!seg0 || !seg0.stage3_summary_json) return null
   try {
-    return JSON.parse(seg0.stage3_summary_json) as Stage3Summary
+    return repairStage3Summary(JSON.parse(seg0.stage3_summary_json) as Stage3Summary)
   } catch (err) {
     logger.warn(
       LogCategory.VIRTUAL_DIRECTORY,

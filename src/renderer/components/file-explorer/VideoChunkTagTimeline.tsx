@@ -282,6 +282,8 @@ interface VideoChunkTagTimelineProps {
   style?: React.CSSProperties
   /** 标签有无状态变化回调，供父容器驱动左右/上下自适应分栏 */
   onTagsVisibilityChange?: (hasTags: boolean) => void
+  /** Tab 切换模式下隐藏内部标题，避免与外层 Tab 标题重复 */
+  hideTitle?: boolean
 }
 
 /**
@@ -298,7 +300,8 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   currentTimeSec,
   className,
   style,
-  onTagsVisibilityChange
+  onTagsVisibilityChange,
+  hideTitle = false
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
@@ -544,14 +547,21 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
       )}
       style={style}
     >
-      <div className="flex items-center justify-between gap-2 shrink-0">
-        <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 shrink-0">
-          <span className="material-icons text-[13px]">local_offer</span>
-          {t('画面时间轴')}
-        </div>
+      <div
+        className={cn(
+          'flex items-center gap-2 shrink-0',
+          hideTitle ? 'justify-end' : 'justify-between'
+        )}
+      >
+        {!hideTitle && (
+          <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 shrink-0">
+            <span className="material-icons text-[13px]">local_offer</span>
+            {t('标签时间轴')}
+          </div>
+        )}
         <div
           role="tablist"
-          aria-label={t('画面时间轴展示模式')}
+          aria-label={t('标签时间轴展示模式')}
           className="inline-flex items-center gap-0.5 shrink-0"
         >
           {modeTabs.map(tab => {

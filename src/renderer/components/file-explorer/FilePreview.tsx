@@ -29,6 +29,7 @@ import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
 
 import {
   computeMediaMultimodalSideBySide,
+  shouldUseTabbedVideoTimelines,
   formatPreviewFileSize,
   MEDIA_LAYOUT_BY_MODE,
   type ComputeSideBySideParams,
@@ -91,6 +92,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const [videoDuration, setVideoDuration] = useState<number>(0)
   const [hasVideoChunkTags, setHasVideoChunkTags] = useState(false)
   const [avStage3Summary, setAvStage3Summary] = useState<Stage3TimelineSummary | null>(null)
+  const [activeTimelineTab, setActiveTimelineTab] = useState<'av' | 'tags'>('av')
+
+  useEffect(() => {
+    setActiveTimelineTab('av')
+  }, [filePath])
   const [playbackTimeSec, setPlaybackTimeSec] = useState<number>(
     typeof currentTime === 'number' && Number.isFinite(currentTime) ? currentTime : 0
   )
@@ -326,15 +332,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     tryPlayNative(videoRef.current)
   }
 
-  /** ?? <video> ??????????????????????? Level 2 ???????? */
+  /** 原生 <video> 解码报错或有声无画（无视频画面）时，统一切换至 Level 2 本地流式转码播放 */
   const degradeNativeVideoToStream = (
     video: HTMLVideoElement,
     reason: 'error' | 'no-video-track'
   ) => {
     if (streamSessionRef.current || nativeErrorHandledRef.current) return
-    // ???? <video> ????????????????????
-    // ?????????????????????????V-01 ????
-    // ???????? currentTime ??? 0?????????? props ????
+    // 只读当前 <video> 实例的时间点：切文件后该实例时间会重置，
+    // 不会读到模块级全局单例里上一个文件残留的播放进度（V-01 根因）。
+    // 启动期解码失败时 currentTime 通常为 0，此时不记快照，回退 props 命中点。
     const videoTime = video.currentTime
     const liveTime =
       typeof videoTime === 'number' && Number.isFinite(videoTime) && videoTime > 0
@@ -344,19 +350,19 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       liveTime !== null ? { key: seekKeyOf(filePath, currentTime), sec: liveTime } : null
     const startSec = pickFallbackSeekSec(degradeSeekSnapshotRef.current, filePath, currentTime)
     if (reason === 'no-video-track') {
-      // ??????????????? ffprobe ?????? autoPlay ??????
+      // 先暂停并切断原生媒体管线，避免 ffprobe 异步探测期间 autoPlay 残留音轨出声
       try {
         video.pause()
       } catch {
-        // ??????????????????
+        // 兼容无原生多媒体实现的测试或受限环境
       }
       releaseVideoElementMedia(video)
     }
     logger.warn(
       LogCategory.RENDERER,
       reason === 'no-video-track'
-        ? `[????] ???????????????????????????: ${filePath} @ ${startSec}s`
-        : `[????] ????????????????: ${filePath} @ ${startSec}s`
+        ? `[视频预览] 浏览器原生仅解码出音频轨道（无视频画面），尝试流式播放: ${filePath} @ ${startSec}s`
+        : `[视频预览] 浏览器无法解码视频，尝试流式播放: ${filePath} @ ${startSec}s`
     )
     void startStreamPlayback(startSec)
   }
@@ -519,21 +525,33 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       loadSummary()
     }
 
+    const scheduleRefresh = () => {
+      if (refreshTimer) clearTimeout(refreshTimer)
+      refreshTimer = setTimeout(() => {
+        if (!cancelled) loadSummary()
+      }, 300)
+    }
+
+    const unsubscribers: Array<() => void> = []
+    const onFileAnalysisUpdated = window.electronAPI?.onFileAnalysisUpdated
+    if (typeof onFileAnalysisUpdated === 'function') {
+      const unsub = onFileAnalysisUpdated(() => scheduleRefresh())
+      if (typeof unsub === 'function') unsubscribers.push(unsub)
+    }
     const onFilesUpdated = (window.electronAPI as any)?.onFilesUpdated
-    let unsubscribe: (() => void) | undefined
     if (typeof onFilesUpdated === 'function') {
-      unsubscribe = onFilesUpdated(() => {
-        if (refreshTimer) clearTimeout(refreshTimer)
-        refreshTimer = setTimeout(() => {
-          if (!cancelled) loadSummary()
-        }, 300)
-      })
+      const unsub = onFilesUpdated(() => scheduleRefresh())
+      if (typeof unsub === 'function') unsubscribers.push(unsub)
     }
 
     return () => {
       cancelled = true
       if (refreshTimer) clearTimeout(refreshTimer)
-      if (typeof unsubscribe === 'function') unsubscribe()
+      for (const unsub of unsubscribers) {
+        try {
+          unsub()
+        } catch {}
+      }
     }
   }, [category, filePath, effectiveWorkspaceId])
 
@@ -888,8 +906,19 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
             ? 'w-full px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 flex flex-col overflow-hidden'
             : 'w-full px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0 flex flex-col overflow-hidden'
 
-      const timelineCardClasses =
-        isSideBySide === true
+      const isTabbedTimelines = shouldUseTabbedVideoTimelines({
+        hasTagTimeline: hasVideoChunkTags,
+        hasAvTimeline: hasStage3Segments,
+        isSideBySide,
+        containerWidth: containerSize.width,
+        containerHeight: containerSize.height
+      })
+
+      const timelineCardClasses = isTabbedTimelines
+        ? isSideBySide === true
+          ? 'w-full max-w-none flex-1 min-h-0'
+          : 'w-full max-w-none shrink-0'
+        : isSideBySide === true
           ? hasLowerCardContent
             ? 'w-full max-w-none max-h-[42%] shrink-0'
             : 'w-full max-w-none max-h-full shrink-0'
@@ -901,18 +930,22 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
       // 仅在明确判定为竖排（isSideBySide === false）时施加内联 maxHeight，
       // 避免 isSideBySide === null 初始兜底态覆盖 CSS 容器查询 @[600px]/preview；
-      // 当时间轴与下卡（多模态描述 / 影音时间轴）在竖排共存时共享 <= 288px 总预算（tH>=72, mH>=88, tH+mH+8<=288），防止挤压 <video>
+      // Tab 模式下当前激活的时间轴独占完整竖排高度；双显模式下共享 <= 288px 总预算（tH>=72, mH>=88, tH+mH+8<=288），防止挤压 <video>
       const videoDualCardVerticalBudget = Math.min(288, verticalMultimodalMaxHeight)
       const timelineVerticalMaxHeight =
         isSideBySide === false
-          ? hasLowerCardContent
-            ? Math.min(112, Math.max(72, Math.round(videoDualCardVerticalBudget * 0.38)))
-            : verticalMultimodalMaxHeight
+          ? isTabbedTimelines
+            ? Math.max(88, verticalMultimodalMaxHeight - 32)
+            : hasLowerCardContent
+              ? Math.min(112, Math.max(72, Math.round(videoDualCardVerticalBudget * 0.38)))
+              : verticalMultimodalMaxHeight
           : undefined
       const videoMultimodalVerticalMaxHeight =
-        isSideBySide === false && hasVideoChunkTags && timelineVerticalMaxHeight !== undefined
-          ? Math.max(88, videoDualCardVerticalBudget - timelineVerticalMaxHeight - 8)
-          : verticalMultimodalMaxHeight
+        isSideBySide === false && isTabbedTimelines
+          ? Math.max(88, verticalMultimodalMaxHeight - 32)
+          : isSideBySide === false && hasVideoChunkTags && timelineVerticalMaxHeight !== undefined
+            ? Math.max(88, videoDualCardVerticalBudget - timelineVerticalMaxHeight - 8)
+            : verticalMultimodalMaxHeight
 
       return (
         <div ref={setContainerEl} className={mediaLayout.outer}>
@@ -1103,8 +1136,53 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
               )}
             </div>
 
-            {/* 视频自适应辅助信息区：画面时间轴标签 + 多模态描述（随容器尺寸智能切换左右/上下） */}
-            <div data-testid="video-side-panel" className={videoSidePanelClasses}>
+            {/* 视频自适应辅助信息区：标签时间轴 + 影音时间轴/多模态描述（随容器尺寸智能切换左右/上下与同显/Tab） */}
+            <div
+              data-testid="video-side-panel"
+              data-timeline-layout={isTabbedTimelines ? 'tabs' : 'stacked'}
+              className={videoSidePanelClasses}
+            >
+              {isTabbedTimelines && (
+                <div
+                  role="tablist"
+                  aria-label={t('视频时间轴切换')}
+                  data-testid="video-timelines-tab-bar"
+                  className="flex items-center gap-1 border-b border-border/50 pb-1 shrink-0"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTimelineTab === 'av'}
+                    data-testid="video-timelines-tab-av"
+                    onClick={() => setActiveTimelineTab('av')}
+                    className={cn(
+                      'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-colors',
+                      activeTimelineTab === 'av'
+                        ? 'bg-primary/10 text-primary font-medium'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    )}
+                  >
+                    <MaterialIcon icon="movie_filter" className="text-[13px] text-violet-500" />
+                    <span>{t('影音时间轴')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTimelineTab === 'tags'}
+                    data-testid="video-timelines-tab-tags"
+                    onClick={() => setActiveTimelineTab('tags')}
+                    className={cn(
+                      'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-colors',
+                      activeTimelineTab === 'tags'
+                        ? 'bg-primary/10 text-primary font-medium'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    )}
+                  >
+                    <MaterialIcon icon="local_offer" className="text-[13px]" />
+                    <span>{t('标签时间轴')}</span>
+                  </button>
+                </div>
+              )}
               <VideoChunkTagTimeline
                 filePath={filePath}
                 formatTimestamp={formatVideoTimestamp}
@@ -1114,7 +1192,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }}
                 isPrivate={isPrivate}
                 currentTimeSec={playbackTimeSec}
-                className={timelineCardClasses}
+                hideTitle={isTabbedTimelines}
+                className={cn(
+                  timelineCardClasses,
+                  isTabbedTimelines && activeTimelineTab !== 'tags' && 'hidden'
+                )}
                 style={
                   timelineVerticalMaxHeight !== undefined
                     ? { maxHeight: `${timelineVerticalMaxHeight}px` }
@@ -1138,6 +1220,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   verticalMultimodalMaxHeight={videoMultimodalVerticalMaxHeight}
                   filePath={filePath}
                   fileName={fileName}
+                  hideTitle={isTabbedTimelines}
+                  className={cn(
+                    !isTabbedTimelines &&
+                      hasVideoChunkTags &&
+                      hasStage3Segments &&
+                      'border-t border-border/40 pt-2',
+                    isTabbedTimelines && activeTimelineTab !== 'av' && 'hidden'
+                  )}
                 />
               )}
             </div>

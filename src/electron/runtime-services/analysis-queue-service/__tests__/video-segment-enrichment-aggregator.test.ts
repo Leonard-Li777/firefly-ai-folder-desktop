@@ -234,7 +234,8 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
           { code: concept('旅行'), name: '旅行', confidence: 0.88 },
           { code: concept('美食'), name: '美食', confidence: 0.64 }
         ],
-        keywords: ['星空露营']
+        keywords: ['星空露营'],
+        one_sentence_desc: '夜幕降临后围坐海边篝火品尝烧烤并仰望星空'
       },
       queueFtsSync
     })
@@ -256,7 +257,8 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
       .get(fp) as { smart_name: string; description: string; pinyin_state: number }
     expect(fileRow.smart_name).toBe('海边日落旅行.mp4')
     expect(fileRow.description).toContain('开场记录海边日落与沙滩散步')
-    expect(fileRow.description).toContain('后续片段补充画面')
+    expect(fileRow.description).toContain('夜幕降临后围坐海边篝火品尝烧烤并仰望星空')
+    expect(fileRow.description).not.toContain('后续片段补充画面')
     expect(fileRow.pinyin_state).toBe(0)
 
     const perception = readPerception(db, fp)
@@ -849,15 +851,13 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
         }
       })
       expect(incRes.allTargetSegmentsCompleted).toBe(true)
-      expect(incRes.descriptionEnriched).toBe(true)
+      // 仅含视觉标签且无自然语言描述时，不再把受控标签拼入 description
+      expect(incRes.descriptionEnriched).toBe(false)
 
       const incRow = db
         .prepare('SELECT description FROM files WHERE file_fingerprint = ?')
         .get(fpInc) as { description: string }
-      const expectedJoiner = expectCjkSep ? '；' : '; '
-      expect(incRow.description).toBe(
-        `${baseDesc}${expectedJoiner}${incrementalPrefix}${tag1}${expectedTagSep}${tag2}`
-      )
+      expect(incRow.description).toBe(baseDesc)
       expect(incRow.description).not.toContain('后续片段补充画面')
       if (!expectCjkSep) {
         expect(incRow.description).not.toContain('、')
