@@ -124,7 +124,7 @@ describe('WorkspacePendingBackfillTab (Ticket 04 三卡片纯粹化)', () => {
     id: 7,
     name: '影视素材库',
     path: 'D:\\media',
-    config: { autoIdleBackfillEnabled: true }
+    workspace_config: JSON.stringify({ autoIdleBackfillEnabled: true })
   } as any
 
   beforeEach(() => {
@@ -256,8 +256,11 @@ describe('WorkspacePendingBackfillTab (Ticket 04 三卡片纯粹化)', () => {
     })
   })
 
-  it('支持显式 autoIdleBackfillEnabled=false 初始态', () => {
-    const ws = { ...baseWorkspace, config: { autoIdleBackfillEnabled: false } }
+  it('支持显式 workspace_config autoIdleBackfillEnabled=false 初始态', () => {
+    const ws = {
+      ...baseWorkspace,
+      workspace_config: JSON.stringify({ autoIdleBackfillEnabled: false })
+    }
     render(<WorkspacePendingBackfillTab workspace={ws} isActive={true} />)
     expect(screen.getByTestId('auto-idle-backfill-switch').getAttribute('aria-checked')).toBe(
       'false'

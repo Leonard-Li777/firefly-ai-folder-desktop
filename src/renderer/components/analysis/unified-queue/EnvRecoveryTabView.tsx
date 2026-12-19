@@ -23,12 +23,14 @@ const ListComponent: any = isReactWindowV2
 
 export interface EnvRecoveryItem {
   workspaceFileId: number
-  fileFingerprint?: string
+  fileFingerprint?: string | null
   fileName?: string
   name?: string
-  smartName?: string
+  smartName?: string | null
+  path?: string
   filePath?: string
   reason?: string
+  missingReasons?: string[]
   missingCapabilities?: string[]
   isPendingVideo?: boolean
   totalElapsedMs?: number | null
@@ -42,29 +44,44 @@ export interface EnvRecoveryTabViewProps {
   onConsumeLocatedTarget: () => void
   onStartRecovery: () => void
   onRetryFailed: () => void
+  onEnqueueItem?: (workspaceFileId: number) => void
   onClearFilter: (filter: EnvRecoveryFilter) => void
 }
 
 function classifyEnvItem(item: EnvRecoveryItem): Exclude<EnvRecoveryFilter, 'all'> {
-  const caps = (item.missingCapabilities || []).join(' ').toLowerCase()
+  const reasons = item.missingReasons?.length ? item.missingReasons : item.missingCapabilities || []
+  const caps = reasons.join(' ').toLowerCase()
   const reason = (item.reason || '').toLowerCase()
   if (caps.includes('ocr') || reason.includes('ocr') || reason.includes('文字')) return 'ocr'
   if (
     caps.includes('asr') ||
     caps.includes('audio') ||
+    caps.includes('speech') ||
     reason.includes('asr') ||
     reason.includes('语音')
   )
     return 'asr'
   if (
     caps.includes('content') ||
+    caps.includes('document') ||
     caps.includes('office') ||
     caps.includes('libreoffice') ||
+    caps.includes('pdf') ||
+    caps.includes('body') ||
     reason.includes('正文') ||
     reason.includes('文档')
   )
     return 'content'
   return 'other'
+}
+
+function formatEnvReasonText(item: EnvRecoveryItem): string {
+  if (item.reason && item.reason.trim()) return item.reason.trim()
+  const reasons = item.missingReasons?.length ? item.missingReasons : item.missingCapabilities
+  if (reasons && reasons.length > 0) {
+    return reasons.join('、')
+  }
+  return t('等待环境能力就绪后补全')
 }
 
 function getEnvCategoryLabel(cat: Exclude<EnvRecoveryFilter, 'all'>): string {
@@ -85,6 +102,7 @@ interface EnvRowData {
   items: EnvRecoveryItem[]
   swapFileNameDisplay: boolean
   highlightedId: number | null
+  onEnqueueItem?: (workspaceFileId: number) => void
 }
 
 const EnvRowRenderer = React.memo(
@@ -118,7 +136,7 @@ const EnvRowRenderer = React.memo(
         </div>
         <div
           className="px-2.5 flex flex-col justify-center gap-0.5 min-w-0 overflow-hidden select-text"
-          title={displayName.tooltip || item.filePath}
+          title={displayName.tooltip || item.path || item.filePath}
         >
           <div className="font-semibold text-foreground truncate leading-tight">
             {displayName.primary}
@@ -138,13 +156,25 @@ const EnvRowRenderer = React.memo(
             {getEnvCategoryLabel(cat)}
           </span>
         </div>
-        <div className="px-2 text-muted-foreground truncate" title={item.reason || ''}>
-          {item.reason || t('等待环境能力就绪后补全')}
+        <div className="px-2 text-muted-foreground truncate" title={formatEnvReasonText(item)}>
+          {formatEnvReasonText(item)}
         </div>
         <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
           {formatElapsedMs(item.totalElapsedMs)}
         </div>
-        <div className="px-2.5 text-right text-muted-foreground">{t('待补全')}</div>
+        <div className="px-2.5 flex justify-end shrink-0">
+          {data.onEnqueueItem ? (
+            <button
+              type="button"
+              onClick={() => data.onEnqueueItem?.(item.workspaceFileId)}
+              className="text-xs text-primary hover:underline font-medium cursor-pointer"
+            >
+              {t('立即补全')}
+            </button>
+          ) : (
+            <span className="text-muted-foreground">{t('待补全')}</span>
+          )}
+        </div>
       </div>
     )
   }
@@ -158,6 +188,7 @@ export const EnvRecoveryTabView: React.FC<EnvRecoveryTabViewProps> = ({
   onConsumeLocatedTarget,
   onStartRecovery,
   onRetryFailed,
+  onEnqueueItem,
   onClearFilter
 }) => {
   const [filter, setFilter] = useState<EnvRecoveryFilter>('all')
@@ -199,6 +230,14 @@ export const EnvRecoveryTabView: React.FC<EnvRecoveryTabViewProps> = ({
   }, [])
 
   useEffect(() => {
+    if (highlightedId === null) return
+    const timer = setTimeout(() => {
+      setHighlightedId(prev => (prev === highlightedId ? null : prev))
+    }, LOCATE_FLASH_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [highlightedId])
+
+  useEffect(() => {
     if (!locatedTarget || locatedTarget.tab !== 'env') return
     if (locatedTarget.nonce === lastConsumedNonceRef.current) return
     if (
@@ -208,33 +247,42 @@ export const EnvRecoveryTabView: React.FC<EnvRecoveryTabViewProps> = ({
     ) {
       return
     }
-    const idx = filteredItems.findIndex(item => {
+    if (items.length === 0) return
+
+    const matchesTarget = (item: EnvRecoveryItem) => {
       if (locatedTarget.itemId !== undefined && item.workspaceFileId === locatedTarget.itemId)
         return true
       if (locatedTarget.fileFingerprint && item.fileFingerprint === locatedTarget.fileFingerprint)
         return true
-      if (locatedTarget.filePath && item.filePath === locatedTarget.filePath) return true
+      if (locatedTarget.filePath && item.path === locatedTarget.filePath) return true
       return false
-    })
+    }
+
+    const idx = filteredItems.findIndex(matchesTarget)
+    if (idx < 0) {
+      if (filter !== 'all' && items.some(matchesTarget)) {
+        setFilter('all')
+        return
+      }
+      lastConsumedNonceRef.current = locatedTarget.nonce
+      onConsumeLocatedTarget()
+      return
+    }
+
     lastConsumedNonceRef.current = locatedTarget.nonce
     onConsumeLocatedTarget()
 
-    if (idx < 0) return
     const target = filteredItems[idx]
     scrollVirtualListToRow(listRef.current, idx)
     if (locatedTarget.highlight !== false) {
       setHighlightedId(target.workspaceFileId)
-      const timer = setTimeout(() => {
-        setHighlightedId(prev => (prev === target.workspaceFileId ? null : prev))
-      }, LOCATE_FLASH_DURATION_MS)
-      return () => clearTimeout(timer)
     }
-  }, [locatedTarget, workspaceId, filteredItems, onConsumeLocatedTarget])
+  }, [locatedTarget, workspaceId, items, filteredItems, filter, onConsumeLocatedTarget])
 
   const clearLabel = getEnvClearLabel(filter)
   const rowData = useMemo<EnvRowData>(
-    () => ({ items: filteredItems, swapFileNameDisplay, highlightedId }),
-    [filteredItems, swapFileNameDisplay, highlightedId]
+    () => ({ items: filteredItems, swapFileNameDisplay, highlightedId, onEnqueueItem }),
+    [filteredItems, swapFileNameDisplay, highlightedId, onEnqueueItem]
   )
 
   return (

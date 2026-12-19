@@ -212,4 +212,136 @@ describe('unified-queue helpers & components', () => {
     expect(useAnalysisQueueStore.getState().queueWorkspaceId).toBe(11)
     expect(useAnalysisQueueStore.getState().locatedTarget?.nonce).toBe(2)
   })
+
+  it('EnvRecoveryTabView classifies real RecoverableFileItem missingReasons into ocr/content/asr buckets', async () => {
+    const { EnvRecoveryTabView } = await import('../unified-queue/EnvRecoveryTabView')
+    render(
+      <EnvRecoveryTabView
+        items={[
+          {
+            workspaceFileId: 1,
+            fileFingerprint: 'fp-ocr',
+            path: '/ws/scan.png',
+            name: 'scan.png',
+            fileSize: 1024,
+            missingReasons: ['ocr_missing'],
+            isPendingVideo: false
+          },
+          {
+            workspaceFileId: 2,
+            fileFingerprint: 'fp-asr',
+            path: '/ws/meeting.mp3',
+            name: 'meeting.mp3',
+            fileSize: 2048,
+            missingReasons: ['audio_asr_missing'],
+            isPendingVideo: false
+          }
+        ]}
+        workspaceId={7}
+        swapFileNameDisplay={false}
+        locatedTarget={null}
+        onConsumeLocatedTarget={vi.fn()}
+        onStartRecovery={vi.fn()}
+        onRetryFailed={vi.fn()}
+        onEnqueueItem={vi.fn()}
+        onClearFilter={vi.fn()}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: /文字识别/ }).textContent).toContain('1')
+    expect(screen.getByRole('button', { name: /语音转写/ }).textContent).toContain('1')
+    expect(screen.getByRole('button', { name: /其它/ }).textContent).toContain('0')
+  })
+
+  it('VideoBackfillTabView counts failedSlices from real WorkspacePendingBackfillVideoItem and exposes only all/failed filters', async () => {
+    const { VideoBackfillTabView } = await import('../unified-queue/VideoBackfillTabView')
+    render(
+      <VideoBackfillTabView
+        items={[
+          {
+            fileFingerprint: 'fp-v1',
+            path: '/ws/v1.mp4',
+            name: 'v1.mp4',
+            completedSlices: 1,
+            targetSlices: 4,
+            totalSlices: 4,
+            totalDurationSec: 1200,
+            failedSlices: 2
+          },
+          {
+            fileFingerprint: 'fp-v2',
+            path: '/ws/v2.mp4',
+            name: 'v2.mp4',
+            completedSlices: 2,
+            targetSlices: 4,
+            totalSlices: 4,
+            totalDurationSec: 1200,
+            failedSlices: 0
+          }
+        ]}
+        running={false}
+        workspaceId={7}
+        swapFileNameDisplay={false}
+        locatedTarget={null}
+        onConsumeLocatedTarget={vi.fn()}
+        onStart={vi.fn()}
+        onPause={vi.fn()}
+        onRetryFailed={vi.fn()}
+        onClearAll={vi.fn()}
+        onPrioritize={vi.fn()}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: /全部视频/ }).textContent).toContain('2')
+    expect(screen.getByRole('button', { name: /含失败段/ }).textContent).toContain('1')
+    expect(screen.queryByRole('button', { name: /未完成/ })).toBeNull()
+  })
+
+  it('AvEnhanceTabView filters out skipped stage items and forwards active stage to onStart', async () => {
+    const onStart = vi.fn()
+    const { AvEnhanceTabView } = await import('../unified-queue/AvEnhanceTabView')
+    render(
+      <AvEnhanceTabView
+        items={[
+          {
+            workspaceId: 7,
+            fileFingerprint: 'fp-a1',
+            segIndex: 0,
+            videoDurationSec: 300,
+            startSec: 0,
+            endSec: 300,
+            hasAudioStream: true,
+            hasEffectiveAudio: true,
+            priority: 1,
+            stage2Status: 'pending',
+            stage2ChunkCount: 4,
+            stage2CommittedChunkCount: 1,
+            stage2ErrorCode: null,
+            stage3Status: 'skipped',
+            stage3ErrorCode: null,
+            pendingReason: null,
+            version: 1,
+            updatedAt: 1700000000000
+          }
+        ]}
+        running={false}
+        workspaceId={7}
+        swapFileNameDisplay={false}
+        locatedTarget={null}
+        onConsumeLocatedTarget={vi.fn()}
+        onStart={onStart}
+        onPause={vi.fn()}
+        onRetryFailed={vi.fn()}
+        onClearScoped={vi.fn()}
+      />
+    )
+
+    // Stage 2 has 1 incomplete item, Stage 3 has 0 because stage3Status === 'skipped'
+    expect(screen.getByRole('button', { name: /未完成/ }).textContent).toContain('1')
+    fireEvent.click(screen.getByRole('button', { name: /开始增强/ }))
+    expect(onStart).toHaveBeenCalledWith('stage2')
+
+    fireEvent.click(screen.getByRole('button', { name: /长视频深度理解/ }))
+    expect(screen.getByRole('button', { name: /未完成/ }).textContent).toContain('0')
+  })
 })

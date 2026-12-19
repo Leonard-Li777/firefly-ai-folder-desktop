@@ -40,7 +40,6 @@ export function locateInQueueWindow(payload: QueueWindowLocatePayload): PendingQ
   }
   if (win && !win.isDestroyed() && !win.webContents.isLoading()) {
     win.webContents.send('queue-window:located', stamped)
-    pendingLocateTarget = null
   }
   return stamped
 }

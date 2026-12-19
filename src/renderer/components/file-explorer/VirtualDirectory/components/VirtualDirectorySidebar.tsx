@@ -13,7 +13,6 @@ import {
   UnionMode
 } from '@firefly/types'
 import { DimensionTreeSidebar } from '../../DimensionTreeSidebar'
-import { useSettingsStore } from '../../../../stores/settings-store'
 import { useKeyboardNavigation, findParentDirectoryForFile } from '../hooks/useKeyboardNavigation'
 
 export interface VirtualDirectorySidebarProps {
