@@ -440,29 +440,29 @@ const NEGATIVE_AUDIO_LEAD_OPEN_RE = /^[（(【\[]\s*/
 const NEGATIVE_AUDIO_TAIL_RE = /^[\s，,。.;；:：)）\]】]*$/
 const NEGATIVE_AUDIO_NO_PREFIX_RE = /^no\s+/i
 const NEGATIVE_AUDIO_PREFIXES = [
-  '无',
-  '没有',
-  '暂无',
-  '未检测到',
-  '未发现',
-  '不存在',
+  '无', // i18n-disable-line
+  '没有', // i18n-disable-line
+  '暂无', // i18n-disable-line
+  '未检测到', // i18n-disable-line
+  '未发现', // i18n-disable-line
+  '不存在', // i18n-disable-line
   'none',
   'n/a'
 ] as const
 const NEGATIVE_AUDIO_NO_WORDS = ['bgm', 'music', 'speech', 'dialogue', 'audio', 'sound'] as const
-const NEGATIVE_AUDIO_MODIFIERS = ['明显', '清晰', '有效', '背景'] as const
+const NEGATIVE_AUDIO_MODIFIERS = ['明显', '清晰', '有效', '背景'] as const // i18n-disable-line
 const NEGATIVE_AUDIO_NOUNS = [
-  '背景音乐',
-  '配乐',
-  '音乐',
+  '背景音乐', // i18n-disable-line
+  '配乐', // i18n-disable-line
+  '音乐', // i18n-disable-line
   'bgm',
-  '对话',
-  '对白',
-  '人声',
-  '语音',
-  '声音',
-  '环境音',
-  '音效'
+  '对话', // i18n-disable-line
+  '对白', // i18n-disable-line
+  '人声', // i18n-disable-line
+  '语音', // i18n-disable-line
+  '声音', // i18n-disable-line
+  '环境音', // i18n-disable-line
+  '音效' // i18n-disable-line
 ] as const
 
 function matchNegativeAudioPrefix(text: string): string | null {
