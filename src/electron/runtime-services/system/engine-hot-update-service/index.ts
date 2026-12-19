@@ -12,6 +12,8 @@ export type {
 
 export {
   renameWithAvRetry,
+  readPeMachineSafe,
+  unwrapSingleTopLevelDirIfNeeded,
   findEngineDownloaderDirsInSlot,
   verifyEngineDownloaderVcrtInSlot,
   ensureAppLocalVcrt,

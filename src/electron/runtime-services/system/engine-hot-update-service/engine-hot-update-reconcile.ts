@@ -30,6 +30,7 @@ import {
   isValidJsonFile,
   pathExists,
   readPeFileInfoSafe,
+  readPeMachineSafe,
   readVcrtVersionsInDir,
   resolveExecutableInsideSlot,
   verifyBaselineCompanions,
@@ -127,8 +128,8 @@ export abstract class EngineHotUpdateReconcile extends EngineHotUpdateBase {
           missingQuartet.push(dll)
           continue
         }
-        const info = await readPeFileInfoSafe(dllPath)
-        if (!info || info.machine !== PE_MACHINE_AMD64) {
+        const machine = await readPeMachineSafe(dllPath)
+        if (machine !== PE_MACHINE_AMD64) {
           missingQuartet.push(dll)
         }
       }
@@ -174,10 +175,7 @@ export abstract class EngineHotUpdateReconcile extends EngineHotUpdateBase {
           await atomicCopyFileVerified(
             srcPath,
             dstPath,
-            async tmpPath => {
-              const info = await readPeFileInfoSafe(tmpPath)
-              return info !== null && info.machine === PE_MACHINE_AMD64
-            },
+            async tmpPath => (await readPeMachineSafe(tmpPath)) === PE_MACHINE_AMD64,
             this.renameFn,
             this.avBackoffMs
           )

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WorkspaceDirectory } from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
 import type { FileType, StickyGroupMode } from '../types'
@@ -7,6 +7,7 @@ import { flattenSmartClusterDirectoriesToMap } from '../utils/file-grouping'
 const EMPTY_CLUSTER_MAP: ReadonlyMap<string, string> = new Map()
 const CACHE_TTL_MS = 5 * 60 * 1000
 const MAX_CACHE_ENTRIES = 20
+export const SMART_CLUSTER_DEBOUNCE_MS = 250
 
 interface CachedClusterEntry {
   createdAt: number
@@ -14,6 +15,13 @@ interface CachedClusterEntry {
 }
 
 const smartClusterCache = new Map<string, CachedClusterEntry>()
+const inFlightClusterRequests = new Map<string, Promise<Map<string, string>>>()
+
+/** 仅用于单元测试清理模块级缓存与在途请求 */
+export function clearSmartClusterCacheForTest(): void {
+  smartClusterCache.clear()
+  inFlightClusterRequests.clear()
+}
 
 function getCachedClusterMap(key: string): Map<string, string> | null {
   const entry = smartClusterCache.get(key)
@@ -42,6 +50,7 @@ export interface UseFileListSmartClusterParams {
   isPathEqual: (p1?: string | null, p2?: string | null) => boolean
   isSubPath: (parent: string, child: string) => boolean
   normalizeForCache: (path: string) => string
+  debounceMs?: number
 }
 
 export interface UseFileListSmartClusterResult {
@@ -77,7 +86,8 @@ export function useFileListSmartCluster({
   currentWorkspaceDirectory,
   isPathEqual,
   isSubPath,
-  normalizeForCache
+  normalizeForCache,
+  debounceMs = SMART_CLUSTER_DEBOUNCE_MS
 }: UseFileListSmartClusterParams): UseFileListSmartClusterResult {
   const isEnabled = activeGroupBy === 'smart-cluster' && files.length > 0
 
@@ -171,7 +181,7 @@ export function useFileListSmartCluster({
       })
       sigParts.push(
         useScopedIds
-          ? `v2:${wsKey}#ids:${sortedIds.length}:${sortedIds[0]}:${sortedIds[sortedIds.length - 1]}`
+          ? `v2:${wsKey}#ids:${sortedIds.join(',')}`
           : `v2:${wsKey}#all:${bucket.fileCount}`
       )
     }
@@ -191,6 +201,11 @@ export function useFileListSmartCluster({
     normalizeForCache
   ])
 
+  const batchesRef = useRef<WorkspaceClusterBatch[]>(batches)
+  batchesRef.current = batches
+  const normalizeForCacheRef = useRef(normalizeForCache)
+  normalizeForCacheRef.current = normalizeForCache
+
   const [state, setState] = useState<{
     key: string
     map: ReadonlyMap<string, string>
@@ -198,7 +213,8 @@ export function useFileListSmartCluster({
   }>(() => ({ key: '', map: EMPTY_CLUSTER_MAP, loading: false }))
 
   useEffect(() => {
-    if (!isEnabled || !requestKey || batches.length === 0) {
+    const effectBatches = batchesRef.current
+    if (!isEnabled || !requestKey || effectBatches.length === 0) {
       setState(prev =>
         prev.key === '' && !prev.loading && prev.map === EMPTY_CLUSTER_MAP
           ? prev
@@ -227,41 +243,62 @@ export function useFileListSmartCluster({
     }))
 
     const run = async () => {
-      try {
-        const merged = new Map<string, string>()
-        const results = await Promise.all(
-          batches.map(batch =>
-            smartClusterHac({
-              workspaceId: batch.workspaceId,
-              workspaceDirectoryPath: batch.workspaceDirectoryPath,
-              fileIds: batch.fileIds,
-              // 使用 2 层精细语义聚类并在前端展平取叶子语义簇，避免 maxDepth: 1 过粗退化为「纯文本 / 图片 / 快捷方式指向」等文件格式大类
-              maxDepth: 2,
-              maxRootDirectories: Math.min(16, Math.max(6, Math.ceil(Math.sqrt(batch.fileCount)))),
-              maxSubdirectories: 8,
-              maxLeafSize: 20,
-              similarityThreshold: 0.65,
-              clusteringMode: 'precise'
-            }).catch(err => {
-              logger.warn(LogCategory.RENDERER, '[FileList] 一级聚类分组 IPC 调用失败:', err)
-              return null
-            })
-          )
-        )
-        if (cancelled) return
+      if (cancelled) return
 
-        for (const res of results) {
-          if (res?.success && Array.isArray(res.directories)) {
-            const subMap = flattenSmartClusterDirectoriesToMap(res.directories, normalizeForCache)
-            for (const [k, v] of subMap.entries()) {
-              if (!merged.has(k)) {
-                merged.set(k, v)
+      try {
+        let pending = inFlightClusterRequests.get(requestKey)
+        if (!pending) {
+          pending = (async () => {
+            const merged = new Map<string, string>()
+            let allSucceeded = true
+            const results = await Promise.all(
+              effectBatches.map(batch =>
+                smartClusterHac({
+                  workspaceId: batch.workspaceId,
+                  workspaceDirectoryPath: batch.workspaceDirectoryPath,
+                  fileIds: batch.fileIds,
+                  // 使用 2 层精细语义聚类并在前端展平取叶子语义簇，避免 maxDepth: 1 过粗退化为「纯文本 / 图片 / 快捷方式指向」等文件格式大类
+                  maxDepth: 2,
+                  maxRootDirectories: Math.min(
+                    16,
+                    Math.max(6, Math.ceil(Math.sqrt(batch.fileCount)))
+                  ),
+                  maxSubdirectories: 8,
+                  maxLeafSize: 20,
+                  similarityThreshold: 0.65,
+                  clusteringMode: 'precise'
+                }).catch(err => {
+                  allSucceeded = false
+                  logger.warn(LogCategory.RENDERER, '[FileList] 一级聚类分组 IPC 调用失败:', err)
+                  return null
+                })
+              )
+            )
+            const normalize = normalizeForCacheRef.current
+            for (const res of results) {
+              if (res?.success && Array.isArray(res.directories)) {
+                const subMap = flattenSmartClusterDirectoriesToMap(res.directories, normalize)
+                for (const [k, v] of subMap.entries()) {
+                  if (!merged.has(k)) {
+                    merged.set(k, v)
+                  }
+                }
+              } else {
+                allSucceeded = false
               }
             }
-          }
+            if (allSucceeded) {
+              setCachedClusterMap(requestKey, merged)
+            }
+            return merged
+          })().finally(() => {
+            inFlightClusterRequests.delete(requestKey)
+          })
+          inFlightClusterRequests.set(requestKey, pending)
         }
 
-        setCachedClusterMap(requestKey, merged)
+        const merged = await pending
+        if (cancelled) return
         setState({ key: requestKey, map: merged, loading: false })
       } catch (error) {
         if (cancelled) return
@@ -270,11 +307,15 @@ export function useFileListSmartCluster({
       }
     }
 
-    void run()
+    const delay = Math.max(0, debounceMs)
+    const timer = setTimeout(() => {
+      void run()
+    }, delay)
     return () => {
       cancelled = true
+      clearTimeout(timer)
     }
-  }, [isEnabled, requestKey, batches, normalizeForCache])
+  }, [isEnabled, requestKey, debounceMs])
 
   if (!isEnabled) {
     return { smartClusterMap: EMPTY_CLUSTER_MAP, smartClusterLoading: false }

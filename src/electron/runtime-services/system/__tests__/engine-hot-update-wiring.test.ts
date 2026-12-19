@@ -20,7 +20,9 @@ import {
   extractArchiveSafe,
   isDeterministicPackageDefectError,
   isTransientIoError,
+  readPeMachineSafe,
   replaceDirectory,
+  unwrapSingleTopLevelDirIfNeeded,
   verifyBaselineCompanions,
   verifyEngineDownloaderVcrtInSlot
 } from '../engine-hot-update-service'
@@ -1632,5 +1634,219 @@ describe('EngineHotUpdateService runtime wiring', () => {
     )
     expect(repairOutcome.status).toBe('repair_superseded')
     expect(recSvc1.getEngineState('firefly-ai-engine').activeSlot?.version).toBe('1.6.0')
+  })
+
+  it('回归: 无 RT_VERSION 资源的合法 AMD64 PE DLL (如 sherpa-onnx-c-api.dll) 可通过 Omni 四件套校验与原子借用', async () => {
+    // 构造不含 RT_VERSION 资源目录但拥有完整 DOS/PE/COFF/Section 表的合法 AMD64 PE
+    const buildVersionlessPe = (machine = PE_MACHINE_AMD64, truncate = false): Buffer => {
+      const buf = Buffer.alloc(truncate ? 0x280 : 0x400)
+      const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
+      view.setUint16(0, 0x5a4d, true) // MZ
+      const peOffset = 0x80
+      view.setUint32(0x3c, peOffset, true)
+      view.setUint32(peOffset, 0x00004550, true) // PE\0\0
+      const coff = peOffset + 4
+      view.setUint16(coff, machine, true)
+      view.setUint16(coff + 2, 1, true) // 1 section
+      const isPe32Plus = machine === PE_MACHINE_AMD64
+      const optSize = isPe32Plus ? 240 : 224
+      view.setUint16(coff + 16, optSize, true)
+      const opt = coff + 20
+      view.setUint16(opt, isPe32Plus ? 0x20b : 0x10b, true)
+      const sec = opt + optSize
+      view.setUint32(sec + 8, 0x200, true)
+      view.setUint32(sec + 12, 0x2000, true)
+      view.setUint32(sec + 16, 0x200, true) // rawDataSize
+      view.setUint32(sec + 20, 0x200, true) // rawDataPtr -> ends at 0x400
+      return buf
+    }
+
+    const root = path.join(tmpDir, 'omni-versionless-sherpa')
+    const bundledRoot = path.join(root, 'bundled')
+    const bundledOmniDir = path.join(bundledRoot, 'bin', 'omni')
+    fs.mkdirSync(bundledOmniDir, { recursive: true })
+    const slotDir = path.join(root, 'slot')
+    fs.mkdirSync(slotDir, { recursive: true })
+
+    const vcrtPe = buildTestPeBuffer({ major: 14, minor: 42 })
+    const ortPe = buildTestPeBuffer({ major: 1, minor: 22 })
+    const sherpaVersionlessPe = buildVersionlessPe(PE_MACHINE_AMD64, false)
+    const truncatedPe = buildVersionlessPe(PE_MACHINE_AMD64, true)
+
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(bundledOmniDir, dll), vcrtPe)
+    }
+    fs.writeFileSync(path.join(bundledOmniDir, 'onnxruntime.dll'), ortPe)
+    fs.writeFileSync(path.join(bundledOmniDir, 'onnxruntime_dml.dll'), ortPe)
+    fs.writeFileSync(path.join(bundledOmniDir, 'DirectML.dll'), ortPe)
+    fs.writeFileSync(path.join(bundledOmniDir, 'sherpa-onnx-c-api.dll'), sherpaVersionlessPe)
+
+    // 1) 验证 readPeMachineSafe 对无版本资源 PE 返回 AMD64，对截断 PE / AMD64+PE32 畸形头返回 null
+    const truncPath = path.join(root, 'truncated.dll')
+    fs.writeFileSync(truncPath, truncatedPe)
+    const malformedPe = buildVersionlessPe(PE_MACHINE_AMD64, false)
+    // 将 optMagic 篡改为 PE32 (0x10b)，制造 AMD64 + PE32 畸形头
+    malformedPe.writeUInt16LE(0x10b, 0x80 + 24)
+    const malformedPath = path.join(root, 'malformed.dll')
+    fs.writeFileSync(malformedPath, malformedPe)
+    expect(await readPeMachineSafe(path.join(bundledOmniDir, 'sherpa-onnx-c-api.dll'))).toBe(
+      PE_MACHINE_AMD64
+    )
+    expect(await readPeMachineSafe(truncPath)).toBeNull()
+    expect(await readPeMachineSafe(malformedPath)).toBeNull()
+
+    // 2) 槽位缺少 sherpa-onnx-c-api.dll 时，应能从 bundledOmniDir 原子借用并通过校验
+    fs.writeFileSync(path.join(slotDir, 'firefly-omni.exe'), ortPe)
+    fs.writeFileSync(path.join(slotDir, 'onnxruntime.dll'), ortPe)
+    fs.writeFileSync(path.join(slotDir, 'onnxruntime_dml.dll'), ortPe)
+    fs.writeFileSync(path.join(slotDir, 'DirectML.dll'), ortPe)
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(slotDir, dll), vcrtPe)
+    }
+
+    const svc = new EngineHotUpdateService({
+      stateFilePath: path.join(root, 'state.json'),
+      slotsRootDir: path.join(root, 'slots'),
+      desktopVersion: '4.1.4',
+      platform: 'win32',
+      bundledResourcesDir: bundledRoot
+    })
+    const res = await svc.ensureSlotCompanionsReady('firefly-omni', slotDir)
+    expect(res.ok).toBe(true)
+    expect(res.repairedFiles).toContain('sherpa-onnx-c-api.dll')
+    expect(fs.existsSync(path.join(slotDir, 'sherpa-onnx-c-api.dll'))).toBe(true)
+
+    // 3) 槽位已有合法无版本资源的 sherpa-onnx-c-api.dll 时，不应重复判定为缺失/损坏
+    const res2 = await svc.ensureSlotCompanionsReady('firefly-omni', slotDir)
+    expect(res2.ok).toBe(true)
+    expect(res2.repairedFiles).toEqual([])
+  })
+
+  it('回归: 归档包含单顶层包装目录 (如 firefly-ai-engine-windows-x64/) 时自动原子剥离并定位主可执行文件', async () => {
+    const root = path.join(tmpDir, 'engine-single-wrapper-dir')
+    const stagingDir = path.join(root, '.s-abc123')
+    const wrappedDir = path.join(stagingDir, 'firefly-ai-engine-windows-x64')
+    fs.mkdirSync(path.join(wrappedDir, 'build', 'extraResources', 'bin', 'fastfetch'), {
+      recursive: true
+    })
+    fs.writeFileSync(path.join(wrappedDir, 'firefly-ai-engine.exe'), 'exe-bin')
+    fs.writeFileSync(
+      path.join(wrappedDir, 'build', 'extraResources', 'bin', 'fastfetch', 'fastfetch.exe'),
+      'ff-bin'
+    )
+    // 伴随常见归档噪音文件不应阻断单顶层目录判定
+    fs.writeFileSync(path.join(stagingDir, '.DS_Store'), 'noise')
+
+    const unwrapped = await unwrapSingleTopLevelDirIfNeeded(
+      'firefly-ai-engine',
+      stagingDir,
+      'win32'
+    )
+    expect(unwrapped).toBe(true)
+    expect(fs.existsSync(path.join(stagingDir, 'firefly-ai-engine.exe'))).toBe(true)
+    expect(
+      fs.existsSync(
+        path.join(stagingDir, 'build', 'extraResources', 'bin', 'fastfetch', 'fastfetch.exe')
+      )
+    ).toBe(true)
+    expect(fs.existsSync(path.join(stagingDir, 'firefly-ai-engine-windows-x64'))).toBe(false)
+
+    // 2) 第三步 rename 失败时必须回滚恢复原 stagingDir 与子目录，不丢失已解压内容
+    const rbRoot = path.join(tmpDir, 'engine-unwrap-rollback')
+    const rbStaging = path.join(rbRoot, '.s-rb123')
+    const rbWrapped = path.join(rbStaging, 'firefly-ai-engine-windows-x64')
+    fs.mkdirSync(rbWrapped, { recursive: true })
+    fs.writeFileSync(path.join(rbWrapped, 'firefly-ai-engine.exe'), 'exe-keep')
+
+    let step = 0
+    await expect(
+      unwrapSingleTopLevelDirIfNeeded('firefly-ai-engine', rbStaging, 'win32', {
+        backoffMs: [1],
+        renameFn: async (src, dst) => {
+          step++
+          if (step === 3) {
+            throw Object.assign(new Error('injected-step3-fail'), { code: 'EIO' })
+          }
+          await fs.promises.rename(src, dst)
+        }
+      })
+    ).rejects.toThrow(/injected-step3-fail/)
+    expect(fs.readFileSync(path.join(rbWrapped, 'firefly-ai-engine.exe'), 'utf8')).toBe('exe-keep')
+
+    // 3) defaultPrepareSlot 端到端：归档内包一层 firefly-ai-engine-windows-x64/ 时自动剥离并通过闭包校验
+    const e2eRoot = path.join(tmpDir, 'engine-e2e-wrapped')
+    const bundledRoot = path.join(e2eRoot, 'bundled')
+    const vcrtDir = path.join(bundledRoot, 'bin', 'omni')
+    fs.mkdirSync(vcrtDir, { recursive: true })
+    const vcrtGood = buildTestPeBuffer({ major: 14, minor: 44 })
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(vcrtDir, dll), vcrtGood)
+    }
+    const archiveBytes = Buffer.from('wrapped-engine-zip-bytes')
+    const archiveSha = crypto.createHash('sha256').update(archiveBytes).digest('hex')
+    const platformKey = `${process.platform}-${process.arch}` as any
+    const e2eSvc = new EngineHotUpdateService({
+      stateFilePath: path.join(e2eRoot, 'state.json'),
+      slotsRootDir: path.join(e2eRoot, 'slots'),
+      desktopVersion: '4.1.4',
+      platform: 'win32',
+      bundledResourcesDir: bundledRoot,
+      downloadArchive: async (_name, dest) => {
+        fs.mkdirSync(path.dirname(dest), { recursive: true })
+        fs.writeFileSync(dest, archiveBytes)
+      },
+      extractArchive: (_archive, targetDir) => {
+        const inner = path.join(targetDir, 'firefly-ai-engine-windows-x64')
+        fs.mkdirSync(path.join(inner, 'build', 'extraResources', 'bin', 'fastfetch'), {
+          recursive: true
+        })
+        fs.mkdirSync(path.join(inner, 'build', 'extraResources', 'bin', 'llama-model-download'), {
+          recursive: true
+        })
+        fs.mkdirSync(path.join(inner, 'model'), { recursive: true })
+        fs.writeFileSync(path.join(inner, 'firefly-ai-engine.exe'), 'eng-exe')
+        fs.writeFileSync(
+          path.join(inner, 'build', 'extraResources', 'bin', 'fastfetch', 'fastfetch.exe'),
+          'ff-exe'
+        )
+        fs.writeFileSync(
+          path.join(
+            inner,
+            'build',
+            'extraResources',
+            'bin',
+            'llama-model-download',
+            'llama-model-download.exe'
+          ),
+          'lmd-exe'
+        )
+        fs.writeFileSync(path.join(inner, 'model', 'model_zh.json'), '{"models":[]}')
+      }
+    })
+    const e2eEnv: HotEngineEnvelope = {
+      schemaVersion: 1,
+      domain: HOT_ENGINE_DOMAIN,
+      engineId: 'firefly-ai-engine',
+      seq: 1,
+      issuedAt: new Date().toISOString(),
+      signature: 'sig',
+      payload: {
+        engineId: 'firefly-ai-engine',
+        version: '1.0.10',
+        minDesktopVersion: '4.0.0',
+        revokedVersions: [],
+        platforms: {
+          [platformKey]: {
+            name: 'firefly-ai-engine-windows-x64.zip',
+            sha256: archiveSha,
+            size: archiveBytes.length,
+            uncompressedSize: 1024
+          }
+        }
+      }
+    }
+    const prepared = await e2eSvc.defaultPrepareSlot('firefly-ai-engine', e2eEnv)
+    expect(fs.existsSync(path.join(prepared.slotDir, 'firefly-ai-engine.exe'))).toBe(true)
+    expect(fs.existsSync(path.join(prepared.slotDir, 'firefly-ai-engine-windows-x64'))).toBe(false)
   })
 })
