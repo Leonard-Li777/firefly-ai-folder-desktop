@@ -339,8 +339,163 @@ export const VideoDecodeFallback: React.FC<VideoDecodeFallbackProps> = ({
   </div>
 )
 
+export interface Stage3TimelineSegment {
+  startSec: number
+  endSec: number
+  summary?: string
+  speechText?: string
+  bgmDescription?: string
+  moodTags?: string[]
+  cameraMovement?: string[]
+}
+
+export interface Stage3TimelineSummary {
+  hasEffectiveAudio: boolean
+  segments: Stage3TimelineSegment[]
+}
+
+export type AvTimelineViewMode = 'follow' | 'transcript'
+export type AvTimelineTrackFilter = 'all' | 'visual' | 'speech'
+
+/**
+ * 二分查找当前播放时间命中的 Stage 3 分段索引（Spec §2.4.1）：
+ * - 前提：segments 已按 startSec 升序排列
+ * - 定位 startSec <= t 的最后一段后，必须二次校验 t < seg.endSec
+ * - 空隙、t === endSec 或超出末段均返回 -1，绝不高亮旧段或展示过期字幕
+ */
+export function findActiveStage3SegmentIndex(
+  segments: readonly Stage3TimelineSegment[],
+  currentTimeSec: number | undefined
+): number {
+  if (!Array.isArray(segments) || segments.length === 0) return -1
+  if (
+    typeof currentTimeSec !== 'number' ||
+    !Number.isFinite(currentTimeSec) ||
+    currentTimeSec < 0
+  ) {
+    return -1
+  }
+  let lo = 0
+  let hi = segments.length - 1
+  let candidate = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (segments[mid].startSec <= currentTimeSec) {
+      candidate = mid
+      lo = mid + 1
+    } else {
+      hi = mid - 1
+    }
+  }
+  if (candidate < 0) return -1
+  const seg = segments[candidate]
+  return currentTimeSec < seg.endSec ? candidate : -1
+}
+
+export function normalizeSortedStage3Segments(
+  summary?: Stage3TimelineSummary | null
+): Stage3TimelineSegment[] {
+  if (!summary || !Array.isArray(summary.segments) || summary.segments.length === 0) {
+    return []
+  }
+  return [...summary.segments]
+    .filter(
+      seg =>
+        seg &&
+        Number.isFinite(seg.startSec) &&
+        Number.isFinite(seg.endSec) &&
+        seg.endSec > seg.startSec &&
+        Boolean(seg.summary?.trim() || seg.speechText?.trim())
+    )
+    .sort((a, b) => a.startSec - b.startSec || a.endSec - b.endSec)
+}
+
+function defaultFormatSec(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec))
+  const m = Math.floor(safe / 60)
+  const s = safe % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+export interface VideoFollowSubtitleBarProps {
+  segments: readonly Stage3TimelineSegment[]
+  activeIndex: number
+  isPrivate: boolean
+  hasEffectiveAudio: boolean
+  formatTimestamp?: (sec: number) => string
+}
+
+/**
+ * 进度条正下方跟随字幕条（Spec §2.4.1）：
+ * - 默认折叠，支持展开单/双行预览
+ * - activeIndex === -1（空隙/末段后）不显示过期字幕
+ * - 私有目录严格施加 ph-mask
+ */
+export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
+  segments,
+  activeIndex,
+  isPrivate,
+  hasEffectiveAudio,
+  formatTimestamp = defaultFormatSec
+}) => {
+  const [expandedLines, setExpandedLines] = React.useState<0 | 1 | 2>(0)
+  if (segments.length === 0) return null
+
+  const activeSeg = activeIndex >= 0 && activeIndex < segments.length ? segments[activeIndex] : null
+  const activeText = activeSeg
+    ? (hasEffectiveAudio ? activeSeg.speechText?.trim() : '') || activeSeg.summary?.trim() || ''
+    : ''
+
+  return (
+    <div
+      data-testid="video-follow-subtitle-bar"
+      data-expanded-lines={expandedLines}
+      className={cn(
+        'w-full max-w-2xl shrink-0 px-2.5 py-1 bg-muted/50 rounded-md border border-border/50 text-xs flex items-start gap-2',
+        isPrivate && 'ph-mask'
+      )}
+    >
+      <button
+        type="button"
+        data-testid="video-follow-subtitle-toggle"
+        onClick={() => setExpandedLines(prev => (prev === 0 ? 1 : prev === 1 ? 2 : 0))}
+        className="shrink-0 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors pt-0.5"
+        title={t('切换跟随字幕展开行数')}
+      >
+        <MaterialIcon icon="subtitles" className="text-[13px]" />
+        <span>{expandedLines === 0 ? t('字幕') : expandedLines === 1 ? t('单行') : t('双行')}</span>
+      </button>
+      {expandedLines > 0 && (
+        <div
+          data-testid="video-follow-subtitle-text"
+          className={cn(
+            'flex-1 min-w-0 text-foreground/85 leading-snug',
+            expandedLines === 1 ? 'line-clamp-1' : 'line-clamp-2',
+            isPrivate && 'ph-mask'
+          )}
+        >
+          {activeSeg && activeText ? (
+            <>
+              <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
+                [{formatTimestamp(activeSeg.startSec)}]
+              </span>
+              <span>{activeText}</span>
+            </>
+          ) : (
+            <span className="text-muted-foreground/60">{t('当前时段无字幕')}</span>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export interface VideoMultimodalBoxProps {
-  multimodalContent: string
+  multimodalContent?: string | null
+  avStage3Summary?: Stage3TimelineSummary | null
+  currentTimeSec?: number
+  onJumpToTime?: (sec: number) => void
+  formatTimestamp?: (sec: number) => string
   multimodalBoxClasses: string
   isPrivate: boolean
   isSideBySide: boolean | null
@@ -351,36 +506,278 @@ export interface VideoMultimodalBoxProps {
 
 export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
   multimodalContent,
+  avStage3Summary,
+  currentTimeSec,
+  onJumpToTime,
+  formatTimestamp = defaultFormatSec,
   multimodalBoxClasses,
   isPrivate,
   isSideBySide,
   verticalMultimodalMaxHeight,
   filePath,
   fileName
-}) => (
-  <div
-    data-testid="preview-multimodal-box"
-    className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
-    style={!isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined}
-  >
-    <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
-      <p className="text-[11px] text-muted-foreground font-medium">{t('多模态描述')}</p>
-      <TTSActionGroup
-        text={multimodalContent}
-        textId={`video-multimodal-${filePath}`}
-        filePath={filePath}
-        fieldName="multimodalContent"
-        defaultFileName={`${fileName}-description.wav`}
-        compact
-      />
-    </div>
-    <p
-      className={cn(
-        'text-xs text-foreground/80 whitespace-pre-wrap break-words leading-relaxed flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1',
-        isPrivate && 'ph-mask'
-      )}
+}) => {
+  const sortedSegments = React.useMemo(
+    () => normalizeSortedStage3Segments(avStage3Summary),
+    [avStage3Summary]
+  )
+  const hasStage3Segments = sortedSegments.length > 0
+  const hasAnySpeechText = React.useMemo(
+    () => sortedSegments.some(s => Boolean(s.speechText?.trim())),
+    [sortedSegments]
+  )
+  const hasEffectiveAudio = avStage3Summary?.hasEffectiveAudio !== false && hasAnySpeechText
+
+  const [viewMode, setViewMode] = React.useState<AvTimelineViewMode>('follow')
+  const [trackFilter, setTrackFilter] = React.useState<AvTimelineTrackFilter>('all')
+  const listRef = React.useRef<HTMLDivElement | null>(null)
+  const userScrollPauseUntilRef = React.useRef<number>(0)
+
+  // 无有效语音时如果停留在 speech 筛选则回落至 all
+  React.useEffect(() => {
+    if (!hasEffectiveAudio && trackFilter === 'speech') {
+      setTrackFilter('all')
+    }
+  }, [hasEffectiveAudio, trackFilter])
+
+  const activeSegmentIndex = React.useMemo(
+    () => (hasStage3Segments ? findActiveStage3SegmentIndex(sortedSegments, currentTimeSec) : -1),
+    [hasStage3Segments, sortedSegments, currentTimeSec]
+  )
+
+  // 全文模式自动滚动到当前段，用户手动滚动后暂停自动滚动 4 秒
+  React.useEffect(() => {
+    if (!hasStage3Segments || viewMode !== 'transcript' || activeSegmentIndex < 0) return
+    if (Date.now() < userScrollPauseUntilRef.current) return
+    const container = listRef.current
+    if (!container) return
+    const el = container.querySelector(
+      `[data-segment-index="${activeSegmentIndex}"]`
+    ) as HTMLElement | null
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  }, [hasStage3Segments, viewMode, activeSegmentIndex])
+
+  if (!hasStage3Segments) {
+    if (!multimodalContent) return null
+    return (
+      <div
+        data-testid="preview-multimodal-box"
+        className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
+        style={!isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined}
+      >
+        <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
+          <p className="text-[11px] text-muted-foreground font-medium">{t('多模态描述')}</p>
+          <TTSActionGroup
+            text={multimodalContent}
+            textId={`video-multimodal-${filePath}`}
+            filePath={filePath}
+            fieldName="multimodalContent"
+            defaultFileName={`${fileName}-description.wav`}
+            compact
+          />
+        </div>
+        <p
+          className={cn(
+            'text-xs text-foreground/80 whitespace-pre-wrap break-words leading-relaxed flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1',
+            isPrivate && 'ph-mask'
+          )}
+        >
+          {multimodalContent}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      data-testid="preview-multimodal-box"
+      data-av-timeline="true"
+      className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
+      style={!isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined}
     >
-      {multimodalContent}
-    </p>
-  </div>
-)
+      <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
+          <MaterialIcon icon="movie_filter" className="text-[13px] text-violet-500" />
+          <span>{t('影音时间轴')}</span>
+        </div>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="inline-flex items-center rounded bg-background/60 border border-border/50 p-0.5 text-[10px]">
+            <button
+              type="button"
+              data-testid="av-timeline-mode-follow"
+              aria-pressed={viewMode === 'follow'}
+              onClick={() => setViewMode('follow')}
+              className={cn(
+                'px-1.5 py-0.5 rounded transition-colors',
+                viewMode === 'follow'
+                  ? 'bg-primary/15 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('跟随')}
+            </button>
+            <button
+              type="button"
+              data-testid="av-timeline-mode-transcript"
+              aria-pressed={viewMode === 'transcript'}
+              onClick={() => setViewMode('transcript')}
+              className={cn(
+                'px-1.5 py-0.5 rounded transition-colors',
+                viewMode === 'transcript'
+                  ? 'bg-primary/15 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('全文')}
+            </button>
+          </div>
+          <div className="inline-flex items-center rounded bg-background/60 border border-border/50 p-0.5 text-[10px]">
+            <button
+              type="button"
+              data-testid="av-timeline-track-all"
+              aria-pressed={trackFilter === 'all'}
+              onClick={() => setTrackFilter('all')}
+              className={cn(
+                'px-1.5 py-0.5 rounded transition-colors',
+                trackFilter === 'all'
+                  ? 'bg-primary/15 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('全部')}
+            </button>
+            <button
+              type="button"
+              data-testid="av-timeline-track-visual"
+              aria-pressed={trackFilter === 'visual'}
+              onClick={() => setTrackFilter('visual')}
+              className={cn(
+                'px-1.5 py-0.5 rounded transition-colors',
+                trackFilter === 'visual'
+                  ? 'bg-primary/15 text-primary font-medium'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('画面')}
+            </button>
+            {hasEffectiveAudio && (
+              <button
+                type="button"
+                data-testid="av-timeline-track-speech"
+                aria-pressed={trackFilter === 'speech'}
+                onClick={() => setTrackFilter('speech')}
+                className={cn(
+                  'px-1.5 py-0.5 rounded transition-colors',
+                  trackFilter === 'speech'
+                    ? 'bg-primary/15 text-primary font-medium'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t('语音')}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div
+        ref={listRef}
+        data-testid="av-timeline-segment-list"
+        onWheel={() => {
+          userScrollPauseUntilRef.current = Date.now() + 4000
+        }}
+        className={cn(
+          'flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1 space-y-1.5',
+          isPrivate && 'ph-mask'
+        )}
+      >
+        {(() => {
+          const entries =
+            viewMode === 'follow'
+              ? activeSegmentIndex >= 0
+                ? [{ seg: sortedSegments[activeSegmentIndex], idx: activeSegmentIndex }]
+                : []
+              : sortedSegments.map((seg, idx) => ({ seg, idx }))
+
+          const rendered = entries
+            .map(({ seg, idx }) => {
+              const isActive = idx === activeSegmentIndex
+              const showVisual =
+                (trackFilter === 'all' || trackFilter === 'visual') && Boolean(seg.summary?.trim())
+              const showSpeech =
+                hasEffectiveAudio &&
+                (trackFilter === 'all' || trackFilter === 'speech') &&
+                Boolean(seg.speechText?.trim())
+              if (!showVisual && !showSpeech) return null
+
+              return (
+                <button
+                  key={`${seg.startSec}-${seg.endSec}-${idx}`}
+                  type="button"
+                  data-testid={`av-timeline-segment-${idx}`}
+                  data-segment-index={idx}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() => onJumpToTime?.(seg.startSec)}
+                  className={cn(
+                    'w-full text-left rounded-md px-2 py-1.5 border transition-colors text-xs space-y-0.5 cursor-pointer',
+                    isActive
+                      ? 'bg-primary/10 border-primary/45 ring-1 ring-primary/25'
+                      : 'bg-background/50 border-border/40 hover:bg-muted/70'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums">
+                    <span
+                      className={cn(
+                        isActive ? 'text-primary font-semibold' : 'text-muted-foreground'
+                      )}
+                    >
+                      {formatTimestamp(seg.startSec)} - {formatTimestamp(seg.endSec)}
+                    </span>
+                  </div>
+                  {showVisual && (
+                    <p
+                      className={cn(
+                        'text-foreground/90 leading-snug break-words',
+                        isPrivate && 'ph-mask'
+                      )}
+                    >
+                      {seg.summary}
+                    </p>
+                  )}
+                  {showSpeech && (
+                    <p
+                      className={cn(
+                        'text-[11px] text-muted-foreground leading-snug break-words',
+                        isPrivate && 'ph-mask'
+                      )}
+                    >
+                      <span className="font-medium text-sky-700 dark:text-sky-300 mr-1">
+                        {t('语音')}:
+                      </span>
+                      {seg.speechText}
+                    </p>
+                  )}
+                </button>
+              )
+            })
+            .filter(Boolean)
+
+          if (rendered.length === 0) {
+            return (
+              <div
+                data-testid="av-timeline-follow-empty"
+                className="text-[11px] text-muted-foreground px-2 py-2 text-center"
+              >
+                {t('当前时间点暂无分段摘要')}
+              </div>
+            )
+          }
+
+          return rendered
+        })()}
+      </div>
+    </div>
+  )
+}

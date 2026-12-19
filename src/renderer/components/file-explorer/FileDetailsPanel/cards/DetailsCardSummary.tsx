@@ -253,36 +253,85 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
               )
             })()}
 
-            {/* 内容描述：图标 + 值 */}
-            {analysisResult.description && (
-              <div className="flex items-start gap-2 min-w-0" title={t('内容描述')}>
-                <MaterialIcon icon="notes" className="text-sm text-sky-500/80 shrink-0 mt-0.5" />
-                <div className="text-left text-xs text-foreground/85 leading-relaxed max-h-[200px] overflow-y-auto no-scrollbar flex-1 min-w-0">
-                  <MarkdownRenderer content={analysisResult.description} maskClass={maskClass} />
+            {/* 内容描述：优先展示原 description；缺失时从 Stage 3 本地读侧派生概述（绝不回写数据库，遵循 2B） */}
+            {(() => {
+              const avSummaryForDesc = analysisResult.avStage3Summary as Stage3Summary | undefined
+              const rawDesc = analysisResult.description?.trim() || ''
+              let derivedDesc = rawDesc
+              if (!derivedDesc && avSummaryForDesc && Array.isArray(avSummaryForDesc.segments)) {
+                const validSummaries = avSummaryForDesc.segments
+                  .map(s => (typeof s.summary === 'string' ? s.summary.trim() : ''))
+                  .filter(Boolean)
+                const lastEndSec = avSummaryForDesc.segments.reduce(
+                  (max, s) => (typeof s.endSec === 'number' && s.endSec > max ? s.endSec : max),
+                  0
+                )
+                const pickedSummary =
+                  validSummaries.length >= 3 && lastEndSec >= 60
+                    ? validSummaries[1]
+                    : validSummaries[0] || ''
+                const firstSpeech = avSummaryForDesc.segments
+                  .map(s => (typeof s.speechText === 'string' ? s.speechText.trim() : ''))
+                  .find(Boolean)
+                const picked = pickedSummary || firstSpeech || ''
+                derivedDesc = picked.length > 240 ? `${picked.slice(0, 240)}…` : picked
+              }
+              if (!derivedDesc) return null
+              return (
+                <div className="flex items-start gap-2 min-w-0" title={t('内容描述')}>
+                  <MaterialIcon icon="notes" className="text-sm text-sky-500/80 shrink-0 mt-0.5" />
+                  <div className="text-left text-xs text-foreground/85 leading-relaxed max-h-[200px] overflow-y-auto no-scrollbar flex-1 min-w-0">
+                    <MarkdownRenderer content={derivedDesc} maskClass={maskClass} />
+                  </div>
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
-            {/* 影音摘要：Stage 3 分段画面摘要、语音内容、背景音乐与情绪/运镜 */}
+            {/* 影音摘要：Stage 3 分段画面摘要、语音内容、背景音乐与情绪/运镜；缺失 Stage 3 语音时回退 Stage 1 ASR（遵循 1A） */}
             {(() => {
               const avSummary = analysisResult.avStage3Summary as Stage3Summary | undefined
-              if (
-                !avSummary ||
-                !Array.isArray(avSummary.segments) ||
-                avSummary.segments.length === 0
-              ) {
-                return null
-              }
-              const visibleSegments = avSummary.segments.filter(seg => {
-                const hasSummary = Boolean(seg.summary?.trim())
-                const hasSpeech = Boolean(seg.speechText?.trim())
-                const hasBgm = Boolean(seg.bgmDescription?.trim())
-                const hasMood = Array.isArray(seg.moodTags) && seg.moodTags.some(Boolean)
-                const hasCam = Array.isArray(seg.cameraMovement) && seg.cameraMovement.some(Boolean)
-                return hasSummary || hasSpeech || hasBgm || hasMood || hasCam
-              })
+              const stage1Asr =
+                typeof (analysisResult as any).asr === 'string'
+                  ? (analysisResult as any).asr.trim()
+                  : ''
+              const hasStage3Segments =
+                Boolean(avSummary) &&
+                Array.isArray(avSummary?.segments) &&
+                avSummary!.segments.length > 0
+              const visibleSegments = hasStage3Segments
+                ? avSummary!.segments.filter(seg => {
+                    const hasSummary = Boolean(seg.summary?.trim())
+                    const hasSpeech = Boolean(seg.speechText?.trim())
+                    const hasBgm = Boolean(seg.bgmDescription?.trim())
+                    const hasMood = Array.isArray(seg.moodTags) && seg.moodTags.some(Boolean)
+                    const hasCam =
+                      Array.isArray(seg.cameraMovement) && seg.cameraMovement.some(Boolean)
+                    return hasSummary || hasSpeech || hasBgm || hasMood || hasCam
+                  })
+                : []
+              const hasStage3Speech = visibleSegments.some(seg => Boolean(seg.speechText?.trim()))
               if (visibleSegments.length === 0) {
-                return null
+                if (!stage1Asr) return null
+                return (
+                  <div
+                    className="flex items-start gap-2 min-w-0 pt-1.5 border-t border-border/40"
+                    data-testid="av-stage1-asr-fallback-section"
+                    title={t('语音内容')}
+                  >
+                    <MaterialIcon
+                      icon="record_voice_over"
+                      className="text-sm text-sky-500/80 shrink-0 mt-0.5"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1 max-h-[160px] overflow-y-auto no-scrollbar">
+                      <span className="text-[11px] font-medium text-foreground/90">
+                        {t('语音内容')}
+                      </span>
+                      <p className={cn('text-xs text-muted-foreground break-words', maskClass)}>
+                        {stage1Asr}
+                      </p>
+                    </div>
+                  </div>
+                )
               }
               return (
                 <div
@@ -299,7 +348,7 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
                       <span className="text-[11px] font-medium text-foreground/90">
                         {t('影音摘要')}
                       </span>
-                      {avSummary.hasEffectiveAudio === false && (
+                      {avSummary!.hasEffectiveAudio === false && (
                         <span className="text-[10px] text-muted-foreground">
                           {t('这段视频没有声音')}
                         </span>
@@ -367,6 +416,12 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
                         </div>
                       )
                     })}
+                    {!hasStage3Speech && avSummary!.hasEffectiveAudio !== false && stage1Asr && (
+                      <p className={cn('text-[11px] text-muted-foreground break-words', maskClass)}>
+                        <span className="font-medium text-foreground/75">{t('语音内容')}：</span>
+                        {stage1Asr}
+                      </p>
+                    )}
                   </div>
                 </div>
               )

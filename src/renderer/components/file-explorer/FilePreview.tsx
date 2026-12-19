@@ -25,6 +25,7 @@ import {
   setCurrentVideoPlaybackTime,
   getCurrentVideoPlaybackTime
 } from '../../stores/preview-overlay-store'
+import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
 
 import {
   computeMediaMultimodalSideBySide,
@@ -40,7 +41,11 @@ import {
   AudioPreviewSection,
   TextPreviewSection,
   VideoDecodeFallback,
-  VideoMultimodalBox
+  VideoMultimodalBox,
+  VideoFollowSubtitleBar,
+  findActiveStage3SegmentIndex,
+  normalizeSortedStage3Segments,
+  type Stage3TimelineSummary
 } from './FilePreview/MediaPreviewSections'
 import { BlendPreviewSection } from './FilePreview/BlendPreviewSection'
 import { DesignCoverPreviewSection } from './FilePreview/DesignCoverPreviewSection'
@@ -81,6 +86,26 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const userMutedCurrentAudioRef = useRef(false)
   const [videoDuration, setVideoDuration] = useState<number>(0)
   const [hasVideoChunkTags, setHasVideoChunkTags] = useState(false)
+  const [avStage3Summary, setAvStage3Summary] = useState<Stage3TimelineSummary | null>(null)
+  const [playbackTimeSec, setPlaybackTimeSec] = useState<number>(
+    typeof currentTime === 'number' && Number.isFinite(currentTime) ? currentTime : 0
+  )
+  const lastPlaybackTickMsRef = useRef<number>(0)
+  const stage3RequestSeqRef = useRef<number>(0)
+  const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
+  const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
+  const effectiveWorkspaceId = useMemo(() => {
+    if (filePath && Array.isArray(workspaceDirectories) && workspaceDirectories.length > 0) {
+      const lowerPath = filePath.toLowerCase().replace(/\//g, '\\')
+      const matched = workspaceDirectories.find(ws => {
+        if (!ws?.path) return false
+        const wsPrefix = ws.path.toLowerCase().replace(/\//g, '\\').replace(/\\+$/, '')
+        return lowerPath === wsPrefix || lowerPath.startsWith(`${wsPrefix}\\`)
+      })
+      if (matched?.id != null) return matched.id
+    }
+    return currentWorkspaceDirectory?.id
+  }, [filePath, workspaceDirectories, currentWorkspaceDirectory?.id])
   /** <video> 无法解码该视频格式（如 AVI/MKV）时置 true，改用静态抽帧缩图预览 */
   const [videoDecodeFailed, setVideoDecodeFailed] = useState(false)
   /** 进入降级瞬间从当前 <video> 快照的播放位置，绑定文件+切点键，避免跨文件串位与切点锁死 */
@@ -330,9 +355,19 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       logicalTimeRef.current = logicalTime
       setStreamLogicalTime(logicalTime)
       setCurrentVideoPlaybackTime(logicalTime)
+      const nowMs = Date.now()
+      if (nowMs - lastPlaybackTickMsRef.current >= 150) {
+        lastPlaybackTickMsRef.current = nowMs
+        setPlaybackTimeSec(logicalTime)
+      }
       return
     }
     setCurrentVideoPlaybackTime(v.currentTime)
+    const nowMs = Date.now()
+    if (nowMs - lastPlaybackTickMsRef.current >= 150) {
+      lastPlaybackTickMsRef.current = nowMs
+      setPlaybackTimeSec(v.currentTime)
+    }
   }
 
   const handleVideoLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
@@ -375,12 +410,69 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   useEffect(() => {
     const fileChanged = lastExternalFilePathRef.current !== filePath
     lastExternalFilePathRef.current = filePath
+    if (typeof currentTime === 'number' && Number.isFinite(currentTime)) {
+      setPlaybackTimeSec(currentTime)
+    } else if (fileChanged) {
+      setPlaybackTimeSec(0)
+    }
     if (category === FileCategory.VIDEO && typeof currentTime === 'number' && videoRef.current) {
       // 同帧切换文件或元数据未就绪（readyState === 0）时不提前消费 externalKey，待 loadedmetadata/canplay 补完首跳
       const isMetadataReady = !fileChanged && videoRef.current.readyState >= 1
       jumpToTime(currentTime, { consumeExternalSeek: isMetadataReady })
     }
   }, [currentTime, category, filePath])
+
+  // 懒加载当前视频的 Stage 3 分段影音摘要（显式工作区隔离 + 竞态保护 + files-updated 300ms 防抖刷新）
+  useEffect(() => {
+    const seq = ++stage3RequestSeqRef.current
+    setAvStage3Summary(null)
+    if (category !== FileCategory.VIDEO || !filePath) {
+      return
+    }
+    const fetcher = window.electronAPI?.getVideoStage3SummaryByFilePath
+    if (typeof fetcher !== 'function') {
+      return
+    }
+    let cancelled = false
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
+
+    const loadSummary = () => {
+      const reqSeq = ++stage3RequestSeqRef.current
+      void Promise.resolve(fetcher(filePath, effectiveWorkspaceId))
+        .then(res => {
+          if (cancelled || reqSeq !== stage3RequestSeqRef.current) return
+          if (res && Array.isArray(res.segments) && res.segments.length > 0) {
+            setAvStage3Summary(res)
+          } else {
+            setAvStage3Summary(null)
+          }
+        })
+        .catch(() => {
+          if (cancelled || reqSeq !== stage3RequestSeqRef.current) return
+        })
+    }
+
+    if (seq === stage3RequestSeqRef.current) {
+      loadSummary()
+    }
+
+    const onFilesUpdated = (window.electronAPI as any)?.onFilesUpdated
+    let unsubscribe: (() => void) | undefined
+    if (typeof onFilesUpdated === 'function') {
+      unsubscribe = onFilesUpdated(() => {
+        if (refreshTimer) clearTimeout(refreshTimer)
+        refreshTimer = setTimeout(() => {
+          if (!cancelled) loadSummary()
+        }, 300)
+      })
+    }
+
+    return () => {
+      cancelled = true
+      if (refreshTimer) clearTimeout(refreshTimer)
+      if (typeof unsubscribe === 'function') unsubscribe()
+    }
+  }, [category, filePath, effectiveWorkspaceId])
 
   // 切换视频或切换原生/软解 <video> 实例前，精准切断即将离场的旧 <video> 媒体管线（不误伤新挂载节点）
   useEffect(() => {
@@ -522,8 +614,20 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     return Math.min(360, Math.max(160, Math.round(containerSize.height * 0.48)))
   }, [containerSize.height])
 
-  // 视频预览辅助面板：画面时间轴标签与多模态描述任一存在即参与自适应左右/上下分栏
-  const hasVideoSidePanel = Boolean(multimodalContent || hasVideoChunkTags)
+  const sortedStage3Segments = useMemo(
+    () => normalizeSortedStage3Segments(avStage3Summary),
+    [avStage3Summary]
+  )
+  const hasStage3Segments = sortedStage3Segments.length > 0
+  const activeStage3Index = useMemo(
+    () =>
+      hasStage3Segments ? findActiveStage3SegmentIndex(sortedStage3Segments, playbackTimeSec) : -1,
+    [hasStage3Segments, sortedStage3Segments, playbackTimeSec]
+  )
+  const hasLowerCardContent = Boolean(multimodalContent || hasStage3Segments)
+
+  // 视频预览辅助面板：画面时间轴标签与下卡（多模态描述或 Stage 3 影音时间轴）任一存在即参与自适应左右/上下分栏
+  const hasVideoSidePanel = Boolean(hasLowerCardContent || hasVideoChunkTags)
   const hasSidePanelForMedia =
     category === FileCategory.VIDEO ? hasVideoSidePanel : Boolean(multimodalContent)
 
@@ -723,27 +827,28 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
       const timelineCardClasses =
         isSideBySide === true
-          ? multimodalContent
+          ? hasLowerCardContent
             ? 'w-full max-w-none max-h-[42%] shrink-0'
             : 'w-full max-w-none max-h-full shrink-0'
           : isSideBySide === false
             ? 'w-full max-w-none shrink-0'
-            : multimodalContent
+            : hasLowerCardContent
               ? 'w-full max-w-none shrink-0 @[600px]/preview:max-h-[42%]'
               : 'w-full max-w-none shrink-0 @[600px]/preview:max-h-full'
 
       // 仅在明确判定为竖排（isSideBySide === false）时施加内联 maxHeight，
       // 避免 isSideBySide === null 初始兜底态覆盖 CSS 容器查询 @[600px]/preview；
-      // 当时间轴与多模态描述在竖排共存时共享 verticalMultimodalMaxHeight 总预算，防止挤压 <video>
+      // 当时间轴与下卡（多模态描述 / 影音时间轴）在竖排共存时共享 <= 288px 总预算（tH>=72, mH>=88, tH+mH+8<=288），防止挤压 <video>
+      const videoDualCardVerticalBudget = Math.min(288, verticalMultimodalMaxHeight)
       const timelineVerticalMaxHeight =
         isSideBySide === false
-          ? multimodalContent
-            ? Math.min(112, Math.max(72, Math.round(verticalMultimodalMaxHeight * 0.38)))
+          ? hasLowerCardContent
+            ? Math.min(112, Math.max(72, Math.round(videoDualCardVerticalBudget * 0.38)))
             : verticalMultimodalMaxHeight
           : undefined
       const videoMultimodalVerticalMaxHeight =
         isSideBySide === false && hasVideoChunkTags && timelineVerticalMaxHeight !== undefined
-          ? Math.max(88, verticalMultimodalMaxHeight - timelineVerticalMaxHeight - 8)
+          ? Math.max(88, videoDualCardVerticalBudget - timelineVerticalMaxHeight - 8)
           : verticalMultimodalMaxHeight
 
       return (
@@ -894,6 +999,17 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 </video>
               )}
 
+              {/* 进度条正下方跟随字幕条（默认折叠，支持单/双行展开，私有目录施加 ph-mask） */}
+              {hasStage3Segments && (
+                <VideoFollowSubtitleBar
+                  segments={sortedStage3Segments}
+                  activeIndex={activeStage3Index}
+                  isPrivate={isPrivate}
+                  hasEffectiveAudio={avStage3Summary?.hasEffectiveAudio !== false}
+                  formatTimestamp={formatVideoTimestamp}
+                />
+              )}
+
               {/* 命中切片指示条与跳轴胶囊 */}
               {(hasHighlight || typeof currentTime === 'number') && (
                 <div className="w-full max-w-2xl shrink-0 px-3 py-2 bg-muted/60 rounded-lg border border-border/60 flex flex-col gap-1.5">
@@ -949,8 +1065,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
               <VideoChunkTagTimeline
                 filePath={filePath}
                 formatTimestamp={formatVideoTimestamp}
-                onJumpToTime={jumpToTime}
+                onJumpToTime={sec => {
+                  setPlaybackTimeSec(sec)
+                  jumpToTime(sec)
+                }}
                 isPrivate={isPrivate}
+                currentTimeSec={playbackTimeSec}
                 className={timelineCardClasses}
                 style={
                   timelineVerticalMaxHeight !== undefined
@@ -959,9 +1079,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }
                 onTagsVisibilityChange={setHasVideoChunkTags}
               />
-              {multimodalContent && (
+              {hasLowerCardContent && (
                 <VideoMultimodalBox
                   multimodalContent={multimodalContent}
+                  avStage3Summary={avStage3Summary}
+                  currentTimeSec={playbackTimeSec}
+                  onJumpToTime={sec => {
+                    setPlaybackTimeSec(sec)
+                    jumpToTime(sec)
+                  }}
+                  formatTimestamp={formatVideoTimestamp}
                   multimodalBoxClasses={multimodalBoxClasses}
                   isPrivate={isPrivate}
                   isSideBySide={isSideBySide}

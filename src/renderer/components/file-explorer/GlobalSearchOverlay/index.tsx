@@ -185,6 +185,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
       applyCommit(cancelledCommit)
       setIsLoading(false)
       setSettledSeq(displayedSeq)
+      useSearchStore.getState().setWemmSearchStatus(activeCtx.epoch, null, true)
     }
   }, [isSearchActive, applyCommit])
 
@@ -410,6 +411,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           applyCommit(incoming)
           setIsLoading(false)
           setSettledSeq(payload.seq)
+          useSearchStore
+            .getState()
+            .setWemmSearchStatus(payload.requestEpoch ?? activeCtx.epoch, null, true)
         }
         return
       }
@@ -441,6 +445,13 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           applyCommit(incoming)
           setSearchResults(phase1Items)
           setIsLoading(!hasItems)
+          useSearchStore
+            .getState()
+            .setWemmSearchStatus(
+              payload.requestEpoch ?? activeCtx.epoch,
+              payload.wemmSearchStatus,
+              false
+            )
 
           if (payload.tokens && payload.tokens.length > 0) {
             useSearchStore.getState().setSearchTokens(payload.tokens)
@@ -564,6 +575,14 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
 
           handlePhase2Replace(phase2Items)
 
+          useSearchStore
+            .getState()
+            .setWemmSearchStatus(
+              payload.requestEpoch ?? activeCtx.epoch,
+              payload.wemmSearchStatus,
+              !hasPendingClip
+            )
+
           if (payload.tokens && payload.tokens.length > 0) {
             useSearchStore.getState().setSearchTokens(payload.tokens)
           }
@@ -602,6 +621,13 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             displayedSeqRef.current = payload.seq
             appendPhase3Items(payload.items)
           }
+          useSearchStore
+            .getState()
+            .setWemmSearchStatus(
+              payload.requestEpoch ?? activeCtx.epoch,
+              payload.wemmSearchStatus,
+              true
+            )
           applyCommit(incoming)
           setIsLoading(false)
           setSettledSeq(payload.seq)
@@ -732,6 +758,13 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             }
             searchResultsRef.current = resolvedItems
             handlePhase2Replace(resolvedItems)
+            useSearchStore
+              .getState()
+              .setWemmSearchStatus(
+                (results as any)?.requestEpoch ?? activeCtx.epoch,
+                (results as any)?.wemmSearchStatus,
+                !hasPendingClip
+              )
           }
 
           if (searchCommitRef.current.phase === 'idle') {
@@ -832,6 +865,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           }
           setIsLoading(false)
           setSettledSeq(currentSeq)
+          useSearchStore.getState().setWemmSearchStatus(activeCtx.epoch, null, true)
         }
       } finally {
         if (currentSeq === searchSeqRef.current) {

@@ -33,6 +33,41 @@ export interface VirtualListHandle {
   measure: () => void
 }
 
+export type SearchMatchedChunkSource =
+  | 'gemma'
+  | 'wemm_av'
+  | 'stage3_summary'
+  | 'stage3_speech'
+  | 'chunk_tag'
+
+export type WeMMDegradationReason =
+  | 'wave_active'
+  | 'not_warm_resident'
+  | 'no_v5_vectors'
+  | 'route5_error'
+
+export interface SearchProvenance {
+  gemmaScore?: number
+  gemmaRank?: number
+  wemmAvScore?: number
+  wemmAvRank?: number
+  wemmActiveRoutes?: Array<4 | 5>
+  wemmDegradationReason?: WeMMDegradationReason
+  stage3TextMatch?: {
+    kind: 'summary' | 'speech' | 'both'
+    startSec: number
+    endSec: number
+    snippet?: string
+  }
+}
+
+export interface WeMMSearchStatus {
+  activeRoutes: Array<4 | 5>
+  degradationReason?: WeMMDegradationReason
+  waveSlot?: 'av_embed' | 'av_video'
+  waveWorkspaceId?: number
+}
+
 export interface FileType extends BaseFileType {
   relativePathPrefix?: string
   thumbnailPath?: string
@@ -48,6 +83,8 @@ export interface FileType extends BaseFileType {
   isUnanalyzed?: boolean
   /** 多模态融合标签 (tag_group === 'fused') */
   fusedTags?: string[]
+  /** 检索分路来源可观测载荷 */
+  searchProvenance?: SearchProvenance
   /** 视频切片命中信息（跳轴搜索） */
   matchedChunk?: {
     chunkIndex?: number
@@ -57,6 +94,9 @@ export interface FileType extends BaseFileType {
     seekSec?: number
     score?: number
     similarity?: number
+    source?: SearchMatchedChunkSource
+    stage3Kind?: 'summary' | 'speech' | 'both'
+    snippet?: string
   }
   /** 视频切片命中列表（同视频多片段命中，抽帧预览 Grid 模式） */
   matchedChunks?: Array<{
@@ -67,6 +107,9 @@ export interface FileType extends BaseFileType {
     seekSec?: number
     score?: number
     similarity?: number
+    source?: SearchMatchedChunkSource
+    stage3Kind?: 'summary' | 'speech' | 'both'
+    snippet?: string
   }>
   /** 视频多切片多行平铺虚拟行 Key 与索引信息 (Spec §3.6.2) */
   virtualRowKey?: string

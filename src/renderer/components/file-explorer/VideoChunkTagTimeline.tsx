@@ -183,6 +183,8 @@ interface VideoChunkTagTimelineProps {
   onJumpToTime: (sec: number) => void
   /** 是否处于私有目录：开启时施加 ph-mask 防止标签文本被埋点采集 */
   isPrivate?: boolean
+  /** 节流后的当前播放进度（秒），用于高亮当前命中的时间胶囊 */
+  currentTimeSec?: number
   /** 自适应布局容器附加样式 */
   className?: string
   /** 自适应布局动态内联样式（如竖排 maxHeight） */
@@ -202,6 +204,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   formatTimestamp,
   onJumpToTime,
   isPrivate = false,
+  currentTimeSec,
   className,
   style,
   onTagsVisibilityChange
@@ -454,69 +457,129 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           data-testid="video-timeline-chunks-view"
           className="flex flex-col gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
         >
-          {chunkSlices.map(slice => (
-            <div
-              key={`${slice.chunkIndex}-${slice.startSec}`}
-              data-testid={`video-timeline-slice-${slice.chunkIndex}`}
-              className="flex items-start gap-1.5 text-[11px]"
-            >
-              <button
-                type="button"
-                onClick={() => onJumpToTime(slice.startSec)}
-                className="shrink-0 font-mono text-[10px] text-muted-foreground hover:text-primary pt-0.5 tabular-nums transition-colors"
-                title={t('点击跳转到该画面出现的时间点')}
+          {chunkSlices.map(slice => {
+            const isSliceActive =
+              typeof currentTimeSec === 'number' &&
+              Number.isFinite(currentTimeSec) &&
+              currentTimeSec >= slice.startSec &&
+              currentTimeSec < (slice.endSec > slice.startSec ? slice.endSec : slice.startSec + 1)
+            return (
+              <div
+                key={`${slice.chunkIndex}-${slice.startSec}`}
+                data-testid={`video-timeline-slice-${slice.chunkIndex}`}
+                data-active={isSliceActive ? 'true' : undefined}
+                className={cn(
+                  'flex items-start gap-1.5 text-[11px] rounded px-1 py-0.5 transition-colors',
+                  isSliceActive && 'bg-primary/10'
+                )}
               >
-                {formatTimestamp(slice.startSec)}：
-              </button>
-              <div className="flex flex-wrap items-center gap-1 min-w-0">
-                {slice.tags.map(tag => (
-                  <button
-                    key={`${slice.chunkIndex}-${tag.tagCode}`}
-                    type="button"
-                    onClick={() => onJumpToTime(slice.startSec)}
-                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
-                    title={t('点击跳转到该画面出现的时间点')}
-                  >
-                    <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => onJumpToTime(slice.startSec)}
+                  className={cn(
+                    'shrink-0 font-mono text-[10px] hover:text-primary pt-0.5 tabular-nums transition-colors',
+                    isSliceActive ? 'text-primary font-semibold' : 'text-muted-foreground'
+                  )}
+                  title={t('点击跳转到该画面出现的时间点')}
+                >
+                  {formatTimestamp(slice.startSec)}：
+                </button>
+                <div className="flex flex-wrap items-center gap-1 min-w-0">
+                  {slice.tags.map(tag => (
+                    <button
+                      key={`${slice.chunkIndex}-${tag.tagCode}`}
+                      type="button"
+                      onClick={() => onJumpToTime(slice.startSec)}
+                      className={cn(
+                        'inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] border transition-colors',
+                        isSliceActive
+                          ? 'bg-primary/15 text-primary border-primary/40 font-medium'
+                          : 'bg-background/80 hover:bg-primary/10 hover:text-primary border-border/60'
+                      )}
+                      title={t('点击跳转到该画面出现的时间点')}
+                    >
+                      <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       ) : viewMode === 'timeline' ? (
         <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
-          {timelineSliceTags.map(item => (
-            <button
-              key={`${item.chunkIndex}-${item.startSec}-${item.tagCode}`}
-              type="button"
-              onClick={() => onJumpToTime(item.startSec)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
-              title={t('点击跳转到该画面出现的时间点')}
-            >
-              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-                {formatTimestamp(item.startSec)}
-              </span>
-              <span className={cn(isPrivate && 'ph-mask')}>{item.tagName}</span>
-            </button>
-          ))}
+          {timelineSliceTags.map(item => {
+            const isItemActive =
+              typeof currentTimeSec === 'number' &&
+              Number.isFinite(currentTimeSec) &&
+              currentTimeSec >= item.startSec &&
+              currentTimeSec < (item.endSec > item.startSec ? item.endSec : item.startSec + 1)
+            return (
+              <button
+                key={`${item.chunkIndex}-${item.startSec}-${item.tagCode}`}
+                type="button"
+                data-active={isItemActive ? 'true' : undefined}
+                onClick={() => onJumpToTime(item.startSec)}
+                className={cn(
+                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] border transition-colors',
+                  isItemActive
+                    ? 'bg-primary/15 text-primary border-primary/50 font-medium'
+                    : 'bg-background/80 hover:bg-primary/10 hover:text-primary border-border/60'
+                )}
+                title={t('点击跳转到该画面出现的时间点')}
+              >
+                <span
+                  className={cn(
+                    'font-mono text-[10px] tabular-nums',
+                    isItemActive ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {formatTimestamp(item.startSec)}
+                </span>
+                <span className={cn(isPrivate && 'ph-mask')}>{item.tagName}</span>
+              </button>
+            )
+          })}
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
-          {curatedTags.map(tag => (
-            <button
-              key={tag.tagCode}
-              type="button"
-              onClick={() => handleTagClick(tag)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
-              title={t('点击跳转到该画面出现的时间点')}
-            >
-              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-                {formatTimestamp(tag.firstStartSec)}
-              </span>
-              <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
-            </button>
-          ))}
+          {curatedTags.map(tag => {
+            const isTagActive =
+              typeof currentTimeSec === 'number' &&
+              Number.isFinite(currentTimeSec) &&
+              (tag.timestamps.length > 0
+                ? tag.timestamps.some(
+                    ts =>
+                      currentTimeSec >= ts.startSec &&
+                      currentTimeSec < (ts.endSec > ts.startSec ? ts.endSec : ts.startSec + 1)
+                  )
+                : currentTimeSec >= tag.firstStartSec && currentTimeSec < tag.firstStartSec + 1)
+            return (
+              <button
+                key={tag.tagCode}
+                type="button"
+                data-active={isTagActive ? 'true' : undefined}
+                onClick={() => handleTagClick(tag)}
+                className={cn(
+                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] border transition-colors',
+                  isTagActive
+                    ? 'bg-primary/15 text-primary border-primary/50 font-medium'
+                    : 'bg-background/80 hover:bg-primary/10 hover:text-primary border-border/60'
+                )}
+                title={t('点击跳转到该画面出现的时间点')}
+              >
+                <span
+                  className={cn(
+                    'font-mono text-[10px] tabular-nums',
+                    isTagActive ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {formatTimestamp(tag.firstStartSec)}
+                </span>
+                <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
+              </button>
+            )
+          })}
         </div>
       )}
     </div>
