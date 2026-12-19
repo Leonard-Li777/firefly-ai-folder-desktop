@@ -346,10 +346,10 @@
     }
   },
   "拥有免费版所有权益": {
-    "en-US": "Have all the benefits of the free version",
+    "en-US": "Includes all Free plan benefits",
     "es-ES": "Ten todos los beneficios de la versión gratuita",
     "ar-EG": "احصل على جميع فوائد النسخة المجانية",
-    "pt-PT": "Tenha todos os benefícios da versão gratuita",
+    "pt-PT": "Inclui todos os benefícios da versão gratuita",
     "ru-RU": "Используйте все преимущества бесплатной версии",
     "ja-JP": "無料版のすべての利点を利用できます",
     "de-DE": "Profitieren Sie von allen Vorteilen der kostenlosen Version",
@@ -359,23 +359,45 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10140-10153)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3304-3317)"
     ],
-    "$id": 40604
+    "$id": 40604,
+    "$reviewed": {
+      "ar-EG": "0e4a7aa4",
+      "de-DE": "53aa1cf6",
+      "en-US": "e0d6f626",
+      "es-ES": "023c5aaa",
+      "fr-FR": "14249829",
+      "ja-JP": "c49705a4",
+      "ko-KR": "45d46dfa",
+      "pt-PT": "0466ce14",
+      "ru-RU": "b866d9ef"
+    }
   },
   "全片影音深度增强（更精确检索与时间轴内容描述）": {
-    "en-US": "Full film audio and video depth enhancement (more precise retrieval and timeline content description)",
-    "es-ES": "Mejora completa de la profundidad de audio y vídeo de la película (recuperación más precisa y descripción del contenido de la línea de tiempo)",
-    "ar-EG": "تحسين عمق الصوت والفيديو للفيلم بالكامل (استرجاع أكثر دقة ووصف محتوى الجدول الزمني)",
-    "pt-PT": "Aprimoramento total da profundidade de áudio e vídeo do filme (recuperação mais precisa e descrição do conteúdo da linha do tempo)",
-    "ru-RU": "Улучшение глубины звука и видео в полном фильме (более точный поиск и описание содержимого временной шкалы)",
-    "ja-JP": "フルフィルムのオーディオとビデオの深さの強化 (より正確な検索とタイムラインコンテンツの説明)",
-    "de-DE": "Vollständige Verbesserung der Audio- und Videotiefe des Films (präzisere Abfrage und Beschreibung des Timeline-Inhalts)",
-    "fr-FR": "Amélioration de la profondeur audio et vidéo du film complet (récupération plus précise et description du contenu de la chronologie)",
-    "ko-KR": "전체 영화 오디오 및 비디오 깊이 향상(보다 정확한 검색 및 타임라인 콘텐츠 설명)",
+    "en-US": "Full-video A/V Deep Enhancement (more accurate search and timeline descriptions)",
+    "es-ES": "Mejora profunda de audio y vídeo del vídeo completo (búsqueda más precisa y descripciones de la línea de tiempo)",
+    "ar-EG": "تحسين عميق للصوت والفيديو للفيديو بالكامل (بحث أكثر دقة وأوصاف للمخطط الزمني)",
+    "pt-PT": "Melhoria profunda de áudio e vídeo do vídeo completo (pesquisa mais precisa e descrições da linha temporal)",
+    "ru-RU": "Глубокое улучшение аудио и видео для всего ролика (более точный поиск и описания временной шкалы)",
+    "ja-JP": "動画全編のオーディオ・ビデオ詳細拡張（より高精度な検索とタイムライン説明）",
+    "de-DE": "Vollständige Audio- und Videotiefenverbesserung für das gesamte Video (präzisere Suche und Timeline-Beschreibungen)",
+    "fr-FR": "Amélioration approfondie audio et vidéo sur toute la vidéo (recherche plus précise et descriptions de la chronologie)",
+    "ko-KR": "전체 영상 오디오·비디오 심층 향상(더 정확한 검색 및 타임라인 설명)",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(10168-10195)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3328-3355)"
     ],
-    "$id": 40605
+    "$id": 40605,
+    "$reviewed": {
+      "ar-EG": "a9bedfeb",
+      "de-DE": "62c0f845",
+      "en-US": "599a6b85",
+      "es-ES": "11fa20fc",
+      "fr-FR": "8b58cd0b",
+      "ja-JP": "3f7e06d9",
+      "ko-KR": "e59b8e49",
+      "pt-PT": "0d0d9bd3",
+      "ru-RU": "d9d79654"
+    }
   },
   "全目录无限文件分析额度": {
     "en-US": "Unlimited file analysis quota for the entire directory",
@@ -391,23 +413,45 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10210-10225)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3366-3381)"
     ],
-    "$id": 40606
+    "$id": 40606,
+    "$reviewed": {
+      "ar-EG": "789016a3",
+      "de-DE": "05dff977",
+      "en-US": "a6eed54b",
+      "es-ES": "6d2e4afd",
+      "fr-FR": "34695151",
+      "ja-JP": "fff695de",
+      "ko-KR": "a02e4acf",
+      "pt-PT": "d11ed157",
+      "ru-RU": "2423917f"
+    }
   },
   "无限极速 / 私有 / 虚拟目录槽位": {
-    "en-US": "Unlimited speed/private/virtual directory slots",
-    "es-ES": "Ranuras ilimitadas de velocidad/privado/directorio virtual",
-    "ar-EG": "فتحات دليل غير محدودة للسرعة/الخاصة/الافتراضية",
-    "pt-PT": "Slots de diretório virtual/velocidade ilimitada/privada",
-    "ru-RU": "Неограниченная скорость/частные/виртуальные слоты каталогов",
-    "ja-JP": "無制限の速度/プライベート/仮想ディレクトリ スロット",
-    "de-DE": "Unbegrenzte Geschwindigkeit/private/virtuelle Verzeichnisslots",
-    "fr-FR": "Emplacements de répertoire vitesse/privé/virtuel illimités",
-    "ko-KR": "무제한 속도/개인/가상 디렉터리 슬롯",
+    "en-US": "Unlimited Express / Private / Virtual directory slots",
+    "es-ES": "Ranuras ilimitadas para directorios exprés / privados / virtuales",
+    "ar-EG": "فتحات غير محدودة للمجلدات السريعة / الخاصة / الافتراضية",
+    "pt-PT": "Slots ilimitados de diretórios expresso / privado / virtual",
+    "ru-RU": "Неограниченные слоты экспресс / частных / виртуальных каталогов",
+    "ja-JP": "無制限の高速 / プライベート / 仮想ディレクトリスロット",
+    "de-DE": "Unbegrenzte Express- / Privat- / virtuelle Verzeichnisslots",
+    "fr-FR": "Emplacements illimités pour répertoires express / privés / virtuels",
+    "ko-KR": "무제한 고속 / 개인 / 가상 디렉터리 슬롯",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(10240-10262)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3392-3414)"
     ],
-    "$id": 40607
+    "$id": 40607,
+    "$reviewed": {
+      "ar-EG": "29890e00",
+      "de-DE": "fa343bf8",
+      "en-US": "08109390",
+      "es-ES": "41c1363d",
+      "fr-FR": "52732db3",
+      "ja-JP": "1e8ac8cb",
+      "ko-KR": "cead4715",
+      "pt-PT": "4e5f282c",
+      "ru-RU": "0be76d0d"
+    }
   },
   "无限虚拟目录、真实目录导出": {
     "en-US": "Unlimited virtual directories and real directories export",
@@ -423,7 +467,18 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10277-10294)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3425-3442)"
     ],
-    "$id": 40608
+    "$id": 40608,
+    "$reviewed": {
+      "ar-EG": "ab8464af",
+      "de-DE": "bd854b20",
+      "en-US": "2019100e",
+      "es-ES": "3a5d7555",
+      "fr-FR": "58185bc6",
+      "ja-JP": "4dab30ac",
+      "ko-KR": "24ee9fc5",
+      "pt-PT": "e700868a",
+      "ru-RU": "f017d7cf"
+    }
   },
   "免费版": {
     "en-US": "Free version",
@@ -486,7 +541,7 @@
     "en-US": "Native preview of 300+ file formats (including in-depth analysis of 49 professional design source files)",
     "es-ES": "Vista previa nativa de más de 300 formatos de archivo (incluido un análisis en profundidad de 49 archivos fuente de diseño profesional)",
     "ar-EG": "معاينة أصلية لأكثر من 300 تنسيق ملف (بما في ذلك التحليل المتعمق لـ 49 ملفًا مصدريًا للتصميم الاحترافي)",
-    "pt-PT": "Visualização nativa de mais de 300 formatos de arquivo (incluindo análise aprofundada de 49 arquivos de origem de design profissional)",
+    "pt-PT": "Pré-visualização nativa de mais de 300 formatos de ficheiro (incluindo análise aprofundada de 49 ficheiros de origem de design profissional)",
     "ru-RU": "Собственный предварительный просмотр более 300 форматов файлов (включая углубленный анализ 49 исходных файлов профессионального дизайна)",
     "ja-JP": "300 以上のファイル形式のネイティブ プレビュー (49 のプロフェッショナルなデザイン ソース ファイルの詳細な分析を含む)",
     "de-DE": "Native Vorschau von über 300 Dateiformaten (einschließlich eingehender Analyse von 49 professionellen Design-Quelldateien)",
@@ -496,13 +551,24 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10868-10904)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2133-2169)"
     ],
-    "$id": 40609
+    "$id": 40609,
+    "$reviewed": {
+      "ar-EG": "db0ffa04",
+      "de-DE": "04aba275",
+      "en-US": "5b814fa6",
+      "es-ES": "b51e152d",
+      "fr-FR": "1f242c6a",
+      "ja-JP": "a3080f46",
+      "ko-KR": "3ad5d8eb",
+      "pt-PT": "92713970",
+      "ru-RU": "cf5087df"
+    }
   },
   "全文件格式缩略图生成": {
     "en-US": "Full file format thumbnail generation",
     "es-ES": "Generación de miniaturas en formato de archivo completo",
     "ar-EG": "إنشاء صورة مصغرة لتنسيق الملف الكامل",
-    "pt-PT": "Geração de miniaturas de formato de arquivo completo",
+    "pt-PT": "Geração de miniaturas para todos os formatos de ficheiro",
     "ru-RU": "Генерация миниатюр полного формата файла",
     "ja-JP": "完全なファイル形式のサムネイルの生成",
     "de-DE": "Vollständige Erstellung von Miniaturansichten im Dateiformat",
@@ -512,13 +578,24 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10919-10933)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2180-2194)"
     ],
-    "$id": 40610
+    "$id": 40610,
+    "$reviewed": {
+      "ar-EG": "9282365e",
+      "de-DE": "8b354446",
+      "en-US": "56c4f512",
+      "es-ES": "e90e809a",
+      "fr-FR": "f268f690",
+      "ja-JP": "24d956c1",
+      "ko-KR": "f696cf6d",
+      "pt-PT": "e543e1e4",
+      "ru-RU": "b1efe9bb"
+    }
   },
   "支持 3 小时视频分析与检索（含画面时间轴标签）": {
-    "en-US": "Supports 3 hours of video analysis and retrieval (including screen timeline labels)",
+    "en-US": "Supports 3 hours of video analysis and search (including visual timeline tags)",
     "es-ES": "Admite 3 horas de análisis y recuperación de video (incluidas etiquetas de línea de tiempo en pantalla)",
     "ar-EG": "يدعم 3 ساعات من تحليل الفيديو واسترجاعه (بما في ذلك تسميات الجدول الزمني للشاشة)",
-    "pt-PT": "Suporta 3 horas de análise e recuperação de vídeo (incluindo rótulos de linha do tempo da tela)",
+    "pt-PT": "Suporta 3 horas de análise e pesquisa de vídeo (incluindo etiquetas visuais na linha temporal)",
     "ru-RU": "Поддерживает 3 часа анализа и извлечения видео (включая метки на временной шкале на экране).",
     "ja-JP": "3 時間のビデオ分析と取得をサポート (画面タイムライン ラベルを含む)",
     "de-DE": "Unterstützt 3 Stunden Videoanalyse und -abruf (einschließlich Bildschirm-Timeline-Beschriftungen)",
@@ -528,13 +605,24 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10948-10976)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2205-2233)"
     ],
-    "$id": 40611
+    "$id": 40611,
+    "$reviewed": {
+      "ar-EG": "9ae9b16f",
+      "de-DE": "2085f2e9",
+      "en-US": "5a287ea3",
+      "es-ES": "59bcfd9f",
+      "fr-FR": "a6afa0f1",
+      "ja-JP": "2977c22d",
+      "ko-KR": "b30f71ec",
+      "pt-PT": "96c86eaf",
+      "ru-RU": "1c425cbf"
+    }
   },
   "影音深度增强：免费体验每部视频前 {percent}%（最长 {minutes} 分钟），含更精确检索与时间轴内容描述": {
-    "en-US": "Video depth enhancement: Free experience of the first {percent}% (up to {minutes} minutes) of each video, including more precise search and timeline content description",
+    "en-US": "A/V Deep Enhancement: Free trial on the first {percent}% (up to {minutes} minutes) of each video, with more accurate search and timeline descriptions",
     "es-ES": "Mejora de la profundidad del video: experiencia gratuita del primer {percent}% (hasta {minutes} minutos) de cada video, incluida una búsqueda más precisa y una descripción del contenido de la línea de tiempo.",
     "ar-EG": "تحسين عمق الفيديو: تجربة مجانية لأول {percent}% (حتى {minutes} دقيقة) من كل فيديو، بما في ذلك بحث أكثر دقة ووصف محتوى الجدول الزمني",
-    "pt-PT": "Aprimoramento da profundidade do vídeo: experiência gratuita nos primeiros {percent}% (até {minutes} minutos) de cada vídeo, incluindo pesquisa mais precisa e descrição do conteúdo da linha do tempo",
+    "pt-PT": "Melhoria profunda de áudio e vídeo: experiência gratuita nos primeiros {percent}% (até {minutes} minutos) de cada vídeo, com pesquisa mais precisa e descrições da linha temporal",
     "ru-RU": "Улучшение глубины видео: бесплатное воспроизведение первых {percent}% (до {minutes} минут) каждого видео, включая более точный поиск и описание контента временной шкалы.",
     "ja-JP": "動画の奥行きの強化: 各動画の最初の {percent}% (最大 {minutes} 分) を無料で体験できます。これには、より正確な検索とタイムライン コンテンツの説明が含まれます",
     "de-DE": "Verbesserung der Videotiefe: Kostenloses Erleben der ersten {percent} % (bis zu {minutes} Minuten) jedes Videos, einschließlich präziserer Suche und Beschreibung des Timeline-Inhalts",
@@ -544,7 +632,18 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10991-11069)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2244-2318)"
     ],
-    "$id": 40612
+    "$id": 40612,
+    "$reviewed": {
+      "ar-EG": "6b4f7ff8",
+      "de-DE": "b1ce7c1a",
+      "en-US": "495e0b38",
+      "es-ES": "b7210254",
+      "fr-FR": "db9417fe",
+      "ja-JP": "257607d4",
+      "ko-KR": "5c870f71",
+      "pt-PT": "f1aecd4a",
+      "ru-RU": "f8a637c1"
+    }
   },
   "极速目录无限文件分析": {
     "en-US": "Extremely fast directory unlimited file analysis",
@@ -571,43 +670,76 @@
     }
   },
   "私有目录基础分析额度（攒萤火可解锁无限）": {
-    "en-US": "Private directory basic analysis quota (unlimited by saving Fireflies)",
-    "es-ES": "Cuota de análisis básico del directorio privado (ilimitada guardando Fireflies)",
-    "ar-EG": "حصة التحليل الأساسية للدليل الخاص (غير محدودة بحفظ اليراعات)",
-    "pt-PT": "Cota de análise básica de diretório privado (ilimitada ao salvar Fireflies)",
-    "ru-RU": "Квота базового анализа частного каталога (неограничена при сохранении Fireflies)",
-    "ja-JP": "プライベート ディレクトリの基本分析クォータ (Fireflies を保存することで無制限)",
-    "de-DE": "Grundlegendes Analysekontingent für private Verzeichnisse (unbegrenzt durch das Speichern von Fireflies)",
-    "fr-FR": "Quota d'analyse de base du répertoire privé (illimité en sauvegardant les lucioles)",
-    "ko-KR": "개인 디렉터리 기본 분석 할당량(반딧불 저장으로 무제한)",
+    "en-US": "Basic private directory analysis quota (earn Fireflies to unlock unlimited)",
+    "es-ES": "Cuota básica de análisis en directorio privado (acumula Fireflies para desbloquear acceso ilimitado)",
+    "ar-EG": "حصة تحليل أساسية للمجلد الخاص (اجمع اليراعات لفتح تحليل غير محدود)",
+    "pt-PT": "Quota básica de análise em diretório privado (acumule pirilampos para desbloquear ilimitado)",
+    "ru-RU": "Базовая квота анализа частного каталога (копите светлячки, чтобы открыть безлимит)",
+    "ja-JP": "プライベートディレクトリの基本分析枠（ホタルを貯めて無制限を解放）",
+    "de-DE": "Basis-Analysekontingent für private Verzeichnisse (sammeln Sie Glühwürmchen für unbegrenzte Nutzung)",
+    "fr-FR": "Quota d'analyse de base pour répertoire privé (cumulez des lucioles pour débloquer l'illimité)",
+    "ko-KR": "개인 디렉터리 기본 분석 할당량(반딧불 적립 시 무제한 해제)",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11270-11294)"],
-    "$id": 40613
+    "$id": 40613,
+    "$reviewed": {
+      "ar-EG": "0895b806",
+      "de-DE": "abb4890e",
+      "en-US": "c374caf2",
+      "es-ES": "5caa9715",
+      "fr-FR": "81886896",
+      "ja-JP": "bd6b1ea5",
+      "ko-KR": "45f1303d",
+      "pt-PT": "9aed294f",
+      "ru-RU": "a3343ace"
+    }
   },
   "有限极速 / 私有 / 虚拟目录槽位与导出": {
-    "en-US": "Limited speed/private/virtual directory slots and exports",
-    "es-ES": "Exportaciones y espacios de directorio privado/virtual/velocidad limitada",
-    "ar-EG": "سرعة محدودة/فتحات دليل خاص/افتراضي وتصديرات محدودة",
-    "pt-PT": "Slots e exportações de diretório privado/virtual/velocidade limitada",
-    "ru-RU": "Ограниченная скорость/частные/виртуальные слоты и экспорт каталогов",
-    "ja-JP": "制限された速度/プライベート/仮想ディレクトリ スロットとエクスポート",
-    "de-DE": "Begrenzte Geschwindigkeit/private/virtuelle Verzeichnisslots und Exporte",
-    "fr-FR": "Emplacements et exportations de répertoires privés/virtuels à vitesse limitée",
-    "ko-KR": "제한된 속도/개인/가상 디렉터리 슬롯 및 내보내기",
+    "en-US": "Limited Express / Private / Virtual directory slots and exports",
+    "es-ES": "Ranuras y exportaciones limitadas para directorios exprés / privados / virtuales",
+    "ar-EG": "فتحات وتصديرات محدودة للمجلدات السريعة / الخاصة / الافتراضية",
+    "pt-PT": "Slots e exportações limitadas de diretórios expresso / privado / virtual",
+    "ru-RU": "Ограниченные слоты и экспорт для экспресс / частных / виртуальных каталогов",
+    "ja-JP": "制限付きの高速 / プライベート / 仮想ディレクトリスロットおよびエクスポート",
+    "de-DE": "Begrenzte Express- / Privat- / virtuelle Verzeichnisslots und Exporte",
+    "fr-FR": "Emplacements et exportations limités pour répertoires express / privés / virtuels",
+    "ko-KR": "제한된 고속 / 개인 / 가상 디렉터리 슬롯 및 내보내기",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11309-11334)"],
-    "$id": 40614
+    "$id": 40614,
+    "$reviewed": {
+      "ar-EG": "dd0deb34",
+      "de-DE": "2d1d3861",
+      "en-US": "4c9e7031",
+      "es-ES": "d3044488",
+      "fr-FR": "dec971d2",
+      "ja-JP": "7019c12f",
+      "ko-KR": "657a0e23",
+      "pt-PT": "16600248",
+      "ru-RU": "df90e67d"
+    }
   },
   "攒萤火可兑换等同 Pro 权益": {
-    "en-US": "Saving fireflies can be redeemed for equivalent Pro benefits",
-    "es-ES": "Salvar luciérnagas se puede canjear por beneficios Pro equivalentes",
-    "ar-EG": "يمكن استبدال اليراعات المنقذة بمزايا Pro مكافئة",
-    "pt-PT": "Salvar vaga-lumes pode ser trocado por benefícios Pro equivalentes",
-    "ru-RU": "Спасение светлячков можно обменять на эквивалентные преимущества версии Pro.",
-    "ja-JP": "ホタルを保存すると、同等の Pro 特典と引き換えることができます",
-    "de-DE": "Die Rettung von Glühwürmchen kann gegen gleichwertige Pro-Vorteile eingelöst werden",
-    "fr-FR": "Les lucioles sauvegardées peuvent être échangées contre des avantages Pro équivalents",
-    "ko-KR": "반딧불을 구하면 동등한 Pro 혜택을 받을 수 있습니다.",
+    "en-US": "Earn Fireflies to redeem equivalent Pro benefits",
+    "es-ES": "Acumula Fireflies para canjear beneficios equivalentes a Pro",
+    "ar-EG": "اجمع اليراعات لاستبدالها بمزايا مكافئة لـ Pro",
+    "pt-PT": "Acumule pirilampos para trocar por benefícios equivalentes a Pro",
+    "ru-RU": "Копите светлячки и обменивайте их на эквивалентные преимущества Pro",
+    "ja-JP": "ホタルを貯めると同等の Pro 特典と交換できます",
+    "de-DE": "Sammeln Sie Glühwürmchen und lösen Sie sie gegen gleichwertige Pro-Vorteile ein",
+    "fr-FR": "Cumulez des lucioles pour obtenir des avantages équivalents à Pro",
+    "ko-KR": "반딧불을 적립하여 동등한 Pro 혜택으로 교환할 수 있습니다",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11349-11368)"],
-    "$id": 40615
+    "$id": 40615,
+    "$reviewed": {
+      "ar-EG": "e8eaadec",
+      "de-DE": "407e9cef",
+      "en-US": "6f863b55",
+      "es-ES": "34589f96",
+      "fr-FR": "a8eb9691",
+      "ja-JP": "ff988af6",
+      "ko-KR": "eb620623",
+      "pt-PT": "73abc15c",
+      "ru-RU": "af230182"
+    }
   },
   "专业技术支持": {
     "en-US": "Professional technical support",
@@ -4207,7 +4339,7 @@
     "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（「パスワード」と返信して取得することもできます）",
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
     "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
-    "ko-KR": "팔로우 후 '비밀번호'를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. ('비밀번호'라고 답장하여 비밀번호를 얻을 수도 있습니다.)",
+    "ko-KR": "팔로우 후 '메시지'를 클릭하여 환영 메시지의 4자리 코드를 확인하세요('코드'라고 답장하여 받을 수도 있습니다).",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36552-36591)"],
     "$id": 39097,
     "$reviewed": {
@@ -4217,6 +4349,7 @@
       "es-ES": "4f481bf6",
       "fr-FR": "c2d3afca",
       "ja-JP": "ef8fabe8",
+      "ko-KR": "9d22df37",
       "pt-PT": "5e38914e",
       "ru-RU": "227b696e"
     }
@@ -8007,7 +8140,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(132-139)"],
-    "$id": 39227
+    "$id": 39227,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到您当前网络与时区更适合使用国际版。若下载错了安装包，可直接在上方切换至国际版账号登录。": {
     "en-US": "It is detected that your current network and time zone are more suitable for using the international version. If you downloaded the wrong installation package, you can directly switch to the international version account to log in above.",
@@ -8205,30 +8349,52 @@
     }
   },
   "极速目录 {speedy} 个 / 私有目录 {private} 个 / 每目录 {vdir} 个虚拟目录槽位": {
-    "en-US": "{speedy} speed directories / {private} private directories / {vdir} virtual directory slots per directory",
+    "en-US": "{speedy} Express directories / {private} Private directories / {vdir} Virtual directory slots per directory",
     "es-ES": "{speedy} directorios rápidos / {private} directorios privados / {vdir} espacios de directorio virtual por directorio",
     "ar-EG": "{speedy} أدلة السرعة / {private} الأدلة الخاصة / {vdir} فتحات الدليل الظاهري لكل دليل",
-    "pt-PT": "{speedy} diretórios rápidos / {private} diretórios privados / {vdir} slots de diretório virtual por diretório",
+    "pt-PT": "{speedy} diretórios expresso / {private} diretórios privados / {vdir} slots de diretório virtual por diretório",
     "ru-RU": "{speedy} скоростные каталоги / {private} частные каталоги / {vdir} слотов виртуальных каталогов на каталог",
     "ja-JP": "{speedy} 個のスピード ディレクトリ / {private} 個のプライベート ディレクトリ / {vdir} 個の仮想ディレクトリ スロット（ディレクトリあたり）",
     "de-DE": "{speedy} Geschwindigkeitsverzeichnisse / {private} private Verzeichnisse / {vdir} virtuelle Verzeichnisslots pro Verzeichnis",
     "fr-FR": "{speedy} répertoires rapides / {private} répertoires privés / {vdir} emplacements de répertoire virtuel par répertoire",
     "ko-KR": "{speedy} 속도 디렉터리 / {private} 개인 디렉터리 / 디렉터리당 {vdir} 가상 디렉터리 슬롯",
     "$files": ["src/renderer/components/tier/UpgradeAccountDialog.tsx(2572-2631)"],
-    "$id": 40616
+    "$id": 40616,
+    "$reviewed": {
+      "ar-EG": "d281ecd5",
+      "de-DE": "08e6e42c",
+      "en-US": "7c844522",
+      "es-ES": "37e68633",
+      "fr-FR": "8ae836ff",
+      "ja-JP": "612b4c65",
+      "ko-KR": "3a66e550",
+      "pt-PT": "ffcc24c7",
+      "ru-RU": "5d834253"
+    }
   },
   "赠送 {count} 萤火，攒萤火可兑换等同 Pro 权益": {
-    "en-US": "Give {count} fireflies as a gift, and you can redeem them for equivalent Pro benefits if you save fireflies.",
-    "es-ES": "Regale {count} luciérnagas y podrá canjearlas por beneficios Pro equivalentes si guarda luciérnagas.",
-    "ar-EG": "قم بإعطاء {count} يراعات كهدية، ويمكنك استبدالها بمزايا Pro مكافئة إذا قمت بحفظ اليراعات.",
-    "pt-PT": "Dê {count} vaga-lumes de presente e você poderá trocá-los por benefícios Pro equivalentes se salvar vaga-lumes.",
-    "ru-RU": "Подарите {count} светлячков, и вы сможете обменять их на эквивалентные преимущества Pro, если сохраните светлячков.",
-    "ja-JP": "{count} のホタルをギフトとして贈り、ホタルを保存すると同等の Pro 特典と引き換えることができます。",
-    "de-DE": "Verschenken Sie {count} Glühwürmchen und Sie können sie gegen entsprechende Pro-Vorteile einlösen, wenn Sie Glühwürmchen retten.",
-    "fr-FR": "Offrez {count} lucioles en cadeau et vous pourrez les échanger contre des avantages Pro équivalents si vous sauvegardez des lucioles.",
-    "ko-KR": "{count}개의 반딧불을 선물로 주고, 반딧불을 저장하면 이에 상응하는 Pro 혜택을 받을 수 있습니다.",
+    "en-US": "Includes {count} bonus Fireflies — earn more to redeem equivalent Pro benefits",
+    "es-ES": "Recibe {count} Fireflies de regalo; acumula más para canjear beneficios equivalentes a Pro",
+    "ar-EG": "احصل على {count} يراعة هدية، واجمع المزيد لاستبدالها بمزايا مكافئة لـ Pro",
+    "pt-PT": "Inclui {count} pirilampos de bónus; acumule mais para trocar por benefícios equivalentes a Pro",
+    "ru-RU": "В подарок {count} светлячков — копите их и обменивайте на эквивалентные преимущества Pro",
+    "ja-JP": "{count} ホタルをプレゼント。ホタルを貯めると同等の Pro 特典と交換できます",
+    "de-DE": "Erhalten Sie {count} Glühwürmchen geschenkt – sammeln Sie mehr für gleichwertige Pro-Vorteile",
+    "fr-FR": "Recevez {count} lucioles offertes ; cumulez-en davantage pour obtenir des avantages équivalents à Pro",
+    "ko-KR": "{count} 반딧불 증정, 적립하여 동등한 Pro 혜택으로 교환할 수 있습니다",
     "$files": ["src/renderer/components/tier/UpgradeAccountDialog.tsx(2804-2837)"],
-    "$id": 40617
+    "$id": 40617,
+    "$reviewed": {
+      "ar-EG": "727735f8",
+      "de-DE": "e4f44f18",
+      "en-US": "82ca4677",
+      "es-ES": "50d80c0f",
+      "fr-FR": "8fb0b483",
+      "ja-JP": "2240cdfe",
+      "ko-KR": "67a25c1e",
+      "pt-PT": "a2d54c96",
+      "ru-RU": "33eb9a9a"
+    }
   },
   "当前计划": {
     "en-US": "Current plan",

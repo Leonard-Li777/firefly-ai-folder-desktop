@@ -1849,7 +1849,18 @@
       "src/renderer/components/common/Footer.tsx(38982-38989)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -3796,6 +3807,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -4849,6 +4861,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -5154,17 +5167,28 @@
     }
   },
   "新版本已下载完成，可立即重启更新或在下次启动时自动应用。": {
-    "en-US": "The new version has been downloaded and can be restarted immediately or automatically applied on the next startup.",
-    "es-ES": "La nueva versión se ha descargado y se puede reiniciar inmediatamente o aplicar automáticamente en el siguiente inicio.",
-    "ar-EG": "تم تنزيل الإصدار الجديد ويمكن إعادة تشغيله على الفور أو تطبيقه تلقائيًا عند بدء التشغيل التالي.",
-    "pt-PT": "A nova versão foi baixada e pode ser reiniciada imediatamente ou aplicada automaticamente na próxima inicialização.",
-    "ru-RU": "Новая версия загружена, и ее можно немедленно перезапустить или автоматически применить при следующем запуске.",
-    "ja-JP": "新しいバージョンがダウンロードされており、すぐに再起動することも、次回の起動時に自動的に適用することもできます。",
-    "de-DE": "Die neue Version wurde heruntergeladen und kann sofort neu gestartet oder beim nächsten Start automatisch angewendet werden.",
-    "fr-FR": "La nouvelle version a été téléchargée et peut être redémarrée immédiatement ou appliquée automatiquement au prochain démarrage.",
-    "ko-KR": "새 버전이 다운로드되어 즉시 다시 시작하거나 다음 시작 시 자동으로 적용할 수 있습니다.",
+    "en-US": "The new version has been downloaded. Restart now to update, or it will be applied automatically on the next launch.",
+    "es-ES": "La nueva versión se ha descargado. Reinicia ahora para actualizar o se aplicará automáticamente en el próximo inicio.",
+    "ar-EG": "تم تنزيل الإصدار الجديد. أعد التشغيل الآن للتحديث أو سيتم تطبيقه تلقائيًا عند بدء التشغيل التالي.",
+    "pt-PT": "A nova versão foi transferida. Reinicie agora para atualizar ou será aplicada automaticamente no próximo arranque.",
+    "ru-RU": "Новая версия загружена. Перезапустите приложение сейчас для обновления, иначе оно применится автоматически при следующем запуске.",
+    "ja-JP": "新しいバージョンがダウンロードされました。今すぐ再起動して更新するか、次回の起動時に自動で適用できます。",
+    "de-DE": "Die neue Version wurde heruntergeladen. Starten Sie jetzt neu, um zu aktualisieren, oder sie wird beim nächsten Start automatisch angewendet.",
+    "fr-FR": "La nouvelle version a été téléchargée. Redémarrez maintenant pour mettre à jour, sinon elle sera appliquée automatiquement au prochain démarrage.",
+    "ko-KR": "새 버전이 다운로드되었습니다. 지금 다시 시작하여 업데이트하거나 다음 시작 시 자동으로 적용할 수 있습니다.",
     "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12346-12378)"],
-    "$id": 40565
+    "$id": 40565,
+    "$reviewed": {
+      "ar-EG": "d7392524",
+      "de-DE": "dd112f83",
+      "en-US": "3965c98e",
+      "es-ES": "32d450ed",
+      "fr-FR": "b965f857",
+      "ja-JP": "3b0e25ee",
+      "ko-KR": "ceb49fc7",
+      "pt-PT": "a22eb496",
+      "ru-RU": "fb6aa215"
+    }
   },
   "正在为您拉取最新版本 v{version} 增量差分更新包...": {
     "en-US": "Fetching the latest incremental differential update package v{version} for you...",
@@ -5191,17 +5215,28 @@
     }
   },
   "正在为您拉取最新版本增量差分更新包...": {
-    "en-US": "Pulling the latest version incremental differential update package for you...",
-    "es-ES": "Obteniendo la última versión del paquete de actualización diferencial incremental para usted...",
-    "ar-EG": "سحب أحدث إصدار من حزمة التحديث التفاضلي التزايدي لك...",
-    "pt-PT": "Extraindo o pacote de atualização diferencial incremental da versão mais recente para você...",
-    "ru-RU": "Получение последней версии инкрементного дифференциального обновления для вас...",
+    "en-US": "Downloading the latest incremental delta update package...",
+    "es-ES": "Descargando el último paquete de actualización diferencial incremental...",
+    "ar-EG": "جارٍ تنزيل أحدث حزمة تحديث تفاضلي تزايدي...",
+    "pt-PT": "A transferir o pacote de atualização diferencial incremental mais recente...",
+    "ru-RU": "Загрузка последнего инкрементального пакета обновления...",
     "ja-JP": "最新バージョンの増分差分更新パッケージを取得しています...",
-    "de-DE": "Wir laden für Sie die neueste Version des inkrementellen differenziellen Update-Pakets herunter ...",
-    "fr-FR": "Extraction de la dernière version du package de mise à jour différentielle incrémentielle pour vous...",
+    "de-DE": "Das neueste inkrementelle Delta-Update-Paket wird heruntergeladen …",
+    "fr-FR": "Téléchargement du dernier package de mise à jour différentielle incrémentielle...",
     "ko-KR": "최신 버전의 증분 차등 업데이트 패키지를 가져오는 중...",
     "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12601-12625)"],
-    "$id": 40566
+    "$id": 40566,
+    "$reviewed": {
+      "ar-EG": "07702a3a",
+      "de-DE": "ab493c35",
+      "en-US": "be3c37a9",
+      "es-ES": "37666765",
+      "fr-FR": "276d8c60",
+      "ja-JP": "7450a5d5",
+      "ko-KR": "ef7d6b21",
+      "pt-PT": "5ef8410f",
+      "ru-RU": "7c1c847b"
+    }
   },
   "查看更新": {
     "en-US": "View updates",
@@ -8728,17 +8763,28 @@
   "IGES 3D 线框": {
     "en-US": "IGES 3D Wireframe",
     "es-ES": "Estructura alámbrica 3D IGES",
-    "ar-EG": "IGES إطار سلكي ثلاثي الأبعاد",
+    "ar-EG": "إطار سلكي ثلاثي الأبعاد IGES",
     "pt-PT": "Estrutura de arame 3D IGES",
     "ru-RU": "IGES 3D-каркас",
     "ja-JP": "IGES 3D ワイヤーフレーム",
     "de-DE": "IGES 3D-Drahtmodell",
-    "fr-FR": "Filaire IGES 3D",
+    "fr-FR": "Filaire 3D IGES",
     "ko-KR": "IGES 3D 와이어프레임",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10236-10250)"
     ],
-    "$id": 40592
+    "$id": 40592,
+    "$reviewed": {
+      "ar-EG": "43902c7d",
+      "de-DE": "602c0183",
+      "en-US": "9479a299",
+      "es-ES": "0da0e32c",
+      "fr-FR": "d142fd12",
+      "ja-JP": "98560f4b",
+      "ko-KR": "4d8cbff6",
+      "pt-PT": "6232f557",
+      "ru-RU": "3aa41881"
+    }
   },
   "拖拽旋转 · 滚轮缩放 · 双击重置": {
     "en-US": "Drag to rotate · Scroll to zoom · Double-click to reset",

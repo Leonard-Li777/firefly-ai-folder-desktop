@@ -15128,42 +15128,41 @@ export default {
   '40549': 'Annahmeformular',
   '40555': 'Andere Themen',
   '40565':
-    'Die neue Version wurde heruntergeladen und kann sofort neu gestartet oder beim nächsten Start automatisch angewendet werden.',
-  '40566':
-    'Wir laden für Sie die neueste Version des inkrementellen differenziellen Update-Pakets herunter ...',
-  '40567': 'Die laufende Komponente für die Audio- und Videoverbesserung wurde aktualisiert',
+    'Die neue Version wurde heruntergeladen. Starten Sie jetzt neu, um zu aktualisieren, oder sie wird beim nächsten Start automatisch angewendet.',
+  '40566': 'Das neueste inkrementelle Delta-Update-Paket wird heruntergeladen …',
+  '40567': 'Die Laufzeitkomponente für Audio- und Videoverbesserung wurde aktualisiert',
   '40568':
-    'Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({version}) erkannt, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
+    'Eine neue Version der Laufzeitkomponente für Audio- und Videoverbesserung ({{version}}) ist verfügbar. Für das Update muss das Modell nicht erneut heruntergeladen werden.',
   '40569':
-    'Es wurde festgestellt, dass eine neue Version der Audio- und Videoverbesserungskomponente ausgeführt wird, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
+    'Eine neue Version der Laufzeitkomponente für Audio- und Videoverbesserung ist verfügbar. Für das Update muss das Modell nicht erneut heruntergeladen werden.',
   '40570': 'Aktualisierung…',
   '40571': 'Jetzt aktualisieren',
   '40580':
-    '[Audio- und Videoverbesserung wird eingeführt] Brandneues, tiefgreifendes Verständnis von nativem Audio und Video und gemeinsame Suche von Audio und Video, Unterstützung des Umschaltens mit einem Klick unten und der kostenlosen Migration von Modellverzeichnissen. Mit der kostenlosen Version können Sie die ersten 60 % jedes Videos (bis zu 5 Minuten) erleben, und aktualisierte Mitglieder vervollständigen automatisch das gesamte Video',
+    '[Audio- & Videoverbesserung gestartet] Brandneues natives Audio-/Videoverständnis und kombinierte Audio-Video-Suche mit Ein-Klick-Umschaltung in der unteren Leiste und flexibler Migration des Modellverzeichnisses. Die kostenlose Version verarbeitet die ersten 60 % jedes Videos (bis zu 5 Minuten); nach dem Upgrade wird das gesamte Video automatisch ergänzt.',
   '40581':
-    '[Gruppierung der Listenobergrenze und Aktualisierung der Ansicht] Der Datei- und Suchseite wird eine neue Symbolleiste für die Gruppierung mit einem Klick hinzugefügt. Es unterstützt das Durchsuchen der Obergrenze nach Änderungszeit, Analysezeit, Dateityp, Analysestatus, KI-Thema und Clustering. Das Layout der Suchkarte ist kompakter und übersichtlicher.',
+    '[Fixierte Gruppenüberschriften & Ansichts-Upgrade] Auf den Datei- und Suchseiten wurde eine Ein-Klick-Gruppierungssymbolleiste hinzugefügt, die das Durchsuchen mit fixierten Überschriften nach Änderungszeit, Analysezeit, Dateityp, Analysestatus, KI-Thema und Cluster unterstützt. Die Suchkarten sind nun kompakter und übersichtlicher.',
   '40582':
-    '[Upgrade der Designer-Effizienz] 25 Arten professioneller Designs, Kamera-RAW-, Textur- und 3D-Konstruktionsdateien mit hochauflösender Vorschau und intelligenter Erkennung hinzugefügt, CAD- und 3D-Modell-Vorschauprobleme behoben und umfangreiche Designentwürfe auf einen Blick klar und flexibel nach Verzeichnis organisiert.',
+    '[Effizienz-Upgrade für Designer] HD-Vorschau und intelligente Erkennung für 25 professionelle Design-, Kamera-RAW-, Textur- und 3D-Projektformate hinzugefügt sowie Probleme bei der CAD- und 3D-Modellvorschau behoben. Große Designbestände sind auf einen Blick sichtbar und flexibel nach Verzeichnis organisierbar.',
   '40583':
-    '[Start in Sekunden nach dem Öffnen] Vollständig optimierter Start, großes Verzeichnis-Scrolling und Analyseerlebnis, die Hauptschnittstelle wird in Sekundenschnelle ohne Wartezeit geöffnet; Die neue automatische Vervollständigung im Leerlauf wurde hinzugefügt. Der Computer führt im Stillen eine hochauflösende Vorschau und eine detaillierte Analyse alter Videos und Designentwürfe durch, wenn der Computer im Leerlauf ist, und der Fortschritt wird in Echtzeit in der unteren Leiste angezeigt',
+    '[Sofortstart] Startzeit, Scrollen in großen Verzeichnissen und Analyse wurden umfassend optimiert, sodass das Hauptfenster sofort öffnet. Neu ist die automatische Hintergrund-Vervollständigung im Leerlauf, die HD-Vorschauen und Tiefenanalysen älterer Videos und Designdateien ergänzt – der Fortschritt ist live in der unteren Leiste sichtbar.',
   '40584':
-    '[Organisation ist einfacher zu starten] Die Organisationsmodusseite hebt die Empfehlung von „Identity Blueprint“ und „Smart Clustering“ hervor, optimiert die Klassifizierung externer KI-Dienstleister und die dreistufige Verzeichnisführung, springt automatisch nach der ersten Analyse und exportiert das virtuelle Verzeichnis jederzeit',
+    '[Einfacher Einstieg ins Organisieren] Die Seite „Organisationsmodus“ hebt „Identity Blueprint“ und „Smart Clustering“ hervor, optimiert die Klassifizierung externer KI-Anbieter sowie die dreistufige Verzeichnisanleitung, wechselt nach der ersten Analyse automatisch weiter und erlaubt jederzeit den Export virtueller Verzeichnisse.',
   '40585':
-    '[Computer mit niedriger Konfiguration sind benutzerfreundlicher] Die intelligente Anpassung analysiert die Wartezeit entsprechend der Computerkonfiguration. Wenn der Vorgang langsam ist, gibt die untere Leiste ausführliche Tipps. Die Grafikkarte fällt automatisch und sicher zurück, wenn die Beschleunigung ungewöhnlich ist. Es behebt außerdem das Absturzproblem einiger Heimcomputerprozessoren beim Ausführen von Audio- und Videoverbesserungen.',
+    '[Freundlicher für schwächere PCs] Passt Analyse-Wartezeiten automatisch an die Hardware an, zeigt bei langsamer Verarbeitung hilfreiche Hinweise in der unteren Leiste, fällt bei GPU-Beschleunigungsfehlern sicher zurück und behebt Abstürze der Audio- und Videoverbesserung auf bestimmten Consumer-CPUs.',
   '40586':
     '[Intelligente Benennung und Kennzeichnung sind zuverlässiger] Standardisieren Sie Dateisuffixe gründlich, um Duplikate und versehentliches Überschreiben benutzerdefinierter Namen zu verhindern, bereinigen Sie automatisch redundante Erweiterungen und doppelte Tags, optimieren Sie die genaue Klassifizierung von Comics, Codes usw., bereinigen Sie chinesische und englische Tags und identifizieren Sie Fotostandorte',
   '40587':
-    '[Stabilere Downloads in mehreren Sprachen und vollständiger] Automatischer Update-Schalter und Update-Protokoll-Popup-Fenster hinzugefügt (klicken Sie auf die Versionsnummer in der unteren Leiste, um es jederzeit anzuzeigen), unterstützt alternative Downloadquellen, Integritätsüberprüfung und Microsoft App Store, behebt Fehlalarme im Ruhezustand und kalibriert Übersetzungen in 10 Sprachen vollständig',
+    '[Stabilere Downloads & bessere Übersetzungen] Automatischer Update-Schalter und Änderungsprotokoll-Dialog (jederzeit per Klick auf die Versionsnummer in der unteren Leiste), Unterstützung für alternative Downloadquellen, Integritätsprüfung und den Microsoft Store hinzugefügt, Fehlalarme im Ruhemodus behoben und Übersetzungen in allen 10 Sprachen kalibriert.',
   '40592': 'IGES 3D-Drahtmodell',
   '40594': 'Objekt',
   '40598': 'Licht',
-  '40602': 'Versammeln',
+  '40602': 'Sammlung',
   '40603': 'Skript',
   '40604': 'Profitieren Sie von allen Vorteilen der kostenlosen Version',
   '40605':
-    'Vollständige Verbesserung der Audio- und Videotiefe des Films (präzisere Abfrage und Beschreibung des Timeline-Inhalts)',
+    'Vollständige Audio- und Videotiefenverbesserung für das gesamte Video (präzisere Suche und Timeline-Beschreibungen)',
   '40606': 'Unbegrenztes Dateianalysekontingent für das gesamte Verzeichnis',
-  '40607': 'Unbegrenzte Geschwindigkeit/private/virtuelle Verzeichnisslots',
+  '40607': 'Unbegrenzte Express- / Privat- / virtuelle Verzeichnisslots',
   '40608': 'Unbegrenzter Export virtueller Verzeichnisse und realer Verzeichnisse',
   '40609':
     'Native Vorschau von über 300 Dateiformaten (einschließlich eingehender Analyse von 49 professionellen Design-Quelldateien)',
@@ -15173,13 +15172,13 @@ export default {
   '40612':
     'Verbesserung der Videotiefe: Kostenloses Erleben der ersten {percent} % (bis zu {minutes} Minuten) jedes Videos, einschließlich präziserer Suche und Beschreibung des Timeline-Inhalts',
   '40613':
-    'Grundlegendes Analysekontingent für private Verzeichnisse (unbegrenzt durch das Speichern von Fireflies)',
-  '40614': 'Begrenzte Geschwindigkeit/private/virtuelle Verzeichnisslots und Exporte',
-  '40615': 'Die Rettung von Glühwürmchen kann gegen gleichwertige Pro-Vorteile eingelöst werden',
+    'Basis-Analysekontingent für private Verzeichnisse (sammeln Sie Glühwürmchen für unbegrenzte Nutzung)',
+  '40614': 'Begrenzte Express- / Privat- / virtuelle Verzeichnisslots und Exporte',
+  '40615': 'Sammeln Sie Glühwürmchen und lösen Sie sie gegen gleichwertige Pro-Vorteile ein',
   '40616':
     '{speedy} Geschwindigkeitsverzeichnisse / {private} private Verzeichnisse / {vdir} virtuelle Verzeichnisslots pro Verzeichnis',
   '40617':
-    'Verschenken Sie {count} Glühwürmchen und Sie können sie gegen entsprechende Pro-Vorteile einlösen, wenn Sie Glühwürmchen retten.',
+    'Erhalten Sie {count} Glühwürmchen geschenkt – sammeln Sie mehr für gleichwertige Pro-Vorteile',
   '40886': 'Nur Liste',
   '40887': 'Liste + Vorschau',
   '40888': 'Liste + Attribute',

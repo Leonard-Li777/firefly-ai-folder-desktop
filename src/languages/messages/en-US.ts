@@ -14801,55 +14801,53 @@ export default {
   '40549': 'Acceptance form',
   '40555': 'Other topics',
   '40565':
-    'The new version has been downloaded and can be restarted immediately or automatically applied on the next startup.',
-  '40566': 'Pulling the latest version incremental differential update package for you...',
-  '40567': 'The audio and video enhancement running component has been updated',
+    'The new version has been downloaded. Restart now to update, or it will be applied automatically on the next launch.',
+  '40566': 'Downloading the latest incremental delta update package...',
+  '40567': 'The A/V Enhancement runtime component has been updated',
   '40568':
-    'A new version of the audio and video enhancement running component ({version}) has been detected, and the update does not require re-downloading the model.',
+    'A new version of the A/V Enhancement runtime component ({{version}}) is available. Updating does not require re-downloading the model.',
   '40569':
-    'It is detected that there is a new version of the audio and video enhancement running component, and the update does not require re-downloading the model.',
+    'A new version of the A/V Enhancement runtime component is available. Updating does not require re-downloading the model.',
   '40570': 'Updating…',
   '40571': 'Update now',
   '40580':
-    '[Audio and video enhancement is launched] Brand-new in-depth understanding of native audio and video and joint search of audio and video, supporting one-click switching at the bottom and free migration of model directories. The free version can experience the first 60% of each video (up to 5 minutes), and upgraded members will automatically complete the entire video',
+    '[A/V Enhancement Launch] Brand-new native audio & video deep understanding and joint audio-visual search, with one-click bottom-bar switching and flexible model directory migration. Free users can try the first 60% of each video (up to 5 minutes); upgraded members automatically process the full video.',
   '40581':
-    '[List ceiling grouping and view upgrade] A new toolbar is added to the file and search page for one-click grouping. It supports ceiling browsing by modification time, analysis time, file type, analysis status, AI theme and clustering. The search card layout is more compact and clear.',
+    '[Sticky Group Headers & View Upgrade] Added a one-click grouping toolbar to the Files and Search pages, supporting sticky-header browsing by modified time, analysis time, file type, analysis status, AI topic, and cluster. Search card layouts are now more compact and clear.',
   '40582':
-    '[Designer efficiency upgrade] Added 25 types of professional designs, camera RAW, texture and 3D engineering files with high-definition preview and intelligent recognition, repaired CAD and 3D model preview problems, and made massive design drafts clear at a glance and flexibly organized by directory.',
+    '[Designer Efficiency Upgrade] Added HD preview and smart recognition for 25 professional design, camera RAW, texture, and 3D project formats, fixed CAD and 3D model preview issues, making large collections of design files easy to browse and organize by directory.',
   '40583':
-    '[Start in seconds after opening] Fully optimize startup, large directory scrolling and analysis experience, the main interface opens in seconds without waiting; new idle auto-completion is added, the computer silently completes high-definition preview and in-depth analysis of old videos and design drafts when the computer is idle, and the progress is visible in real time in the bottom bar',
+    '[Instant Startup] Optimized launch speed, large-directory scrolling, and analysis performance so the main window opens right away. Added idle background backfill to automatically generate HD previews and deep analysis for older videos and design files when your PC is idle, with real-time progress in the bottom bar.',
   '40584':
-    '[Organization is easier to get started] The organization mode page highlights the recommendation of "Identity Blueprint" and "Smart Clustering", optimizes the classification of external AI service providers and three-step directory guidance, automatically jumps after the first analysis, and exports the virtual directory at any time',
+    '[Easier Organization] The Organize Mode page highlights "Identity Blueprint" and "Smart Clustering", refines external AI provider categories and the three-step directory guide, automatically navigates after the first analysis completes, and lets you export virtual directories anytime.',
   '40585':
-    '[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give intimate tips. The graphics card will automatically and safely fall back when the acceleration is abnormal. It also fixes the crash problem of some home computer processors when running audio and video enhancements.',
+    '[Better for Low-Spec PCs] Automatically adapts analysis wait times to your hardware, shows helpful reminders in the bottom bar when processing is slow, safely falls back if GPU acceleration fails, and fixes A/V Enhancement crashes on certain consumer CPUs.',
   '40586':
-    '[Intelligent naming and tagging are more reliable] Thoroughly standardize file suffixes to prevent duplication and accidental overwriting of custom names, automatically clean up redundant extensions and duplicate tags, optimize accurate classification of comics, codes, etc., clean Chinese and English tags, and identify photo locations',
+    '[More Reliable Naming & Tagging] Standardizes file extensions to prevent duplicates and accidental overwrites of custom names, cleans up redundant extensions and duplicate tags automatically, improves classification for comics and code, refines Chinese/English tag cleanup, and enhances photo location recognition.',
   '40587':
-    '[More stable downloads in multiple languages ​​and more complete] Added automatic update switch and update log pop-up window (click the version number in the bottom bar to view it at any time), supports alternate download sources, integrity verification and Microsoft App Store, fixes dormant state false alarms and fully calibrates 10 language translations',
+    '[More Reliable Downloads & Better Translations] Added an auto-update toggle and a changelog dialog (click the version number in the bottom bar anytime), support for fallback download sources, integrity verification, and the Microsoft Store, fixed false sleep-state alerts, and calibrated translations across all 10 languages.',
   '40592': 'IGES 3D Wireframe',
   '40594': 'Object',
   '40598': 'Light',
-  '40602': 'Gather',
+  '40602': 'Collection',
   '40603': 'Script',
-  '40604': 'Have all the benefits of the free version',
-  '40605':
-    'Full film audio and video depth enhancement (more precise retrieval and timeline content description)',
+  '40604': 'Includes all Free plan benefits',
+  '40605': 'Full-video A/V Deep Enhancement (more accurate search and timeline descriptions)',
   '40606': 'Unlimited file analysis quota for the entire directory',
-  '40607': 'Unlimited speed/private/virtual directory slots',
+  '40607': 'Unlimited Express / Private / Virtual directory slots',
   '40608': 'Unlimited virtual directories and real directories export',
   '40609':
     'Native preview of 300+ file formats (including in-depth analysis of 49 professional design source files)',
   '40610': 'Full file format thumbnail generation',
-  '40611': 'Supports 3 hours of video analysis and retrieval (including screen timeline labels)',
+  '40611': 'Supports 3 hours of video analysis and search (including visual timeline tags)',
   '40612':
-    'Video depth enhancement: Free experience of the first {percent}% (up to {minutes} minutes) of each video, including more precise search and timeline content description',
-  '40613': 'Private directory basic analysis quota (unlimited by saving Fireflies)',
-  '40614': 'Limited speed/private/virtual directory slots and exports',
-  '40615': 'Saving fireflies can be redeemed for equivalent Pro benefits',
+    'A/V Deep Enhancement: Free trial on the first {percent}% (up to {minutes} minutes) of each video, with more accurate search and timeline descriptions',
+  '40613': 'Basic private directory analysis quota (earn Fireflies to unlock unlimited)',
+  '40614': 'Limited Express / Private / Virtual directory slots and exports',
+  '40615': 'Earn Fireflies to redeem equivalent Pro benefits',
   '40616':
-    '{speedy} speed directories / {private} private directories / {vdir} virtual directory slots per directory',
-  '40617':
-    'Give {count} fireflies as a gift, and you can redeem them for equivalent Pro benefits if you save fireflies.',
+    '{speedy} Express directories / {private} Private directories / {vdir} Virtual directory slots per directory',
+  '40617': 'Includes {count} bonus Fireflies — earn more to redeem equivalent Pro benefits',
   '40886': 'List only',
   '40887': 'List + preview',
   '40888': 'List + attributes',

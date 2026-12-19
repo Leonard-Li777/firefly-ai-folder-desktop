@@ -15088,42 +15088,41 @@ export default {
   '40549': 'Formulario de aceptación',
   '40555': 'Otros temas',
   '40565':
-    'La nueva versión se ha descargado y se puede reiniciar inmediatamente o aplicar automáticamente en el siguiente inicio.',
-  '40566':
-    'Obteniendo la última versión del paquete de actualización diferencial incremental para usted...',
-  '40567': 'Se ha actualizado el componente de ejecución de mejora de audio y vídeo.',
+    'La nueva versión se ha descargado. Reinicia ahora para actualizar o se aplicará automáticamente en el próximo inicio.',
+  '40566': 'Descargando el último paquete de actualización diferencial incremental...',
+  '40567': 'El componente de ejecución de mejora de audio y vídeo se ha actualizado',
   '40568':
-    'Se ha detectado una nueva versión del componente en ejecución de mejora de audio y video ({version}) y la actualización no requiere volver a descargar el modelo.',
+    'Se ha detectado una nueva versión del componente de ejecución de mejora de audio y vídeo ({{version}}). Actualizar no requiere volver a descargar el modelo.',
   '40569':
-    'Se detecta que hay una nueva versión del componente de mejora de audio y video en ejecución y la actualización no requiere volver a descargar el modelo.',
+    'Hay una nueva versión del componente de ejecución de mejora de audio y vídeo. Actualizar no requiere volver a descargar el modelo.',
   '40570': 'Actualizando…',
   '40571': 'Actualizar ahora',
   '40580':
-    '[Se lanza la mejora de audio y video] Nueva comprensión profunda del audio y video nativo y búsqueda conjunta de audio y video, que admite cambio con un solo clic en la parte inferior y migración gratuita de directorios de modelos. La versión gratuita puede ver el primer 60 % de cada vídeo (hasta 5 minutos) y los miembros actualizados completarán automáticamente el vídeo completo.',
+    '[Lanzamiento de mejora de audio y vídeo] Nueva comprensión profunda nativa de audio y vídeo y búsqueda conjunta audiovisual, con cambio con un clic en la barra inferior y migración flexible del directorio de modelos. La versión gratuita permite probar el primer 60 % de cada vídeo (hasta 5 minutos); los miembros con plan mejorado procesan automáticamente el vídeo completo.',
   '40581':
-    '[Listar agrupación de techo y ver actualización] Se agrega una nueva barra de herramientas al archivo y a la página de búsqueda para agrupación con un solo clic. Admite navegación máxima por tiempo de modificación, tiempo de análisis, tipo de archivo, estado de análisis, tema de IA y agrupación. El diseño de la tarjeta de búsqueda es más compacto y claro.',
+    '[Agrupación con encabezados fijos y mejora de vista] Se añadió una barra de herramientas de agrupación en un clic en las páginas de Archivos y Búsqueda, con navegación por encabezados fijos según fecha de modificación, fecha de análisis, tipo de archivo, estado de análisis, tema de IA y clúster. El diseño de las tarjetas de búsqueda es más compacto y claro.',
   '40582':
-    '[Actualización de eficiencia del diseñador] Se agregaron 25 tipos de diseños profesionales, cámara RAW, texturas y archivos de ingeniería 3D con vista previa de alta definición y reconocimiento inteligente, se repararon problemas de vista previa de modelos CAD y 3D, y se hicieron borradores de diseño masivos claros de un vistazo y organizados de manera flexible por directorio.',
+    '[Mejora de eficiencia para diseñadores] Se añadieron vistas previas HD y reconocimiento inteligente para 25 formatos profesionales de diseño, RAW de cámara, texturas y proyectos 3D, se corrigieron problemas de vista previa en modelos CAD y 3D, y se facilitó la exploración y organización flexible por directorios.',
   '40583':
-    '[Comience en segundos después de abrir] Optimice completamente el inicio, la experiencia de análisis y desplazamiento de directorios grandes, la interfaz principal se abre en segundos sin esperar; Se agrega un nuevo autocompletado inactivo, la computadora completa silenciosamente la vista previa de alta definición y el análisis en profundidad de videos antiguos y borradores de diseño cuando la computadora está inactiva, y el progreso es visible en tiempo real en la barra inferior.',
+    '[Inicio instantáneo] Se optimizó el arranque, el desplazamiento en directorios grandes y el rendimiento del análisis para que la interfaz principal se abra al instante. Se añadió el completado automático en inactividad para generar vistas previas HD y análisis profundo de vídeos y diseños antiguos en segundo plano, con progreso en tiempo real en la barra inferior.',
   '40584':
-    '[La organización es más fácil de comenzar] La página del modo de organización destaca la recomendación de "Identity Blueprint" y "Smart Clustering", optimiza la clasificación de proveedores de servicios de IA externos y la guía de directorio de tres pasos, salta automáticamente después del primer análisis y exporta el directorio virtual en cualquier momento.',
+    '[Organización más sencilla] La página de modo de organización destaca «Identity Blueprint» y «Smart Clustering», mejora la clasificación de proveedores externos de IA y la guía de directorio en tres pasos, navega automáticamente al terminar el primer análisis y permite exportar directorios virtuales en cualquier momento.',
   '40585':
-    '[Las computadoras de baja configuración son más amigables] La adaptación inteligente analiza el tiempo de espera según la configuración de la computadora. Cuando la operación es lenta, la barra inferior le dará consejos íntimos. La tarjeta gráfica retrocederá de forma automática y segura cuando la aceleración sea anormal. También soluciona el problema de bloqueo de algunos procesadores de computadoras domésticas cuando se ejecutan mejoras de audio y video.',
+    '[Mejor para PC de bajos recursos] Adapta automáticamente los tiempos de espera del análisis al hardware, muestra recordatorios útiles en la barra inferior cuando va lento, recurre de forma segura a la CPU si falla la aceleración por GPU y corrige cierres inesperados de la mejora de audio y vídeo en ciertos procesadores domésticos.',
   '40586':
     '[Los nombres y etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de nombres personalizados, limpie automáticamente extensiones redundantes y etiquetas duplicadas, optimice la clasificación precisa de cómics, códigos, etc., limpie etiquetas en chino e inglés e identifique ubicaciones de fotografías',
   '40587':
-    '[Descargas más estables en varios idiomas y más completas] Se agregó interruptor de actualización automática y ventana emergente de registro de actualización (haga clic en el número de versión en la barra inferior para verlo en cualquier momento), admite fuentes de descarga alternativas, verificación de integridad y Microsoft App Store, corrige falsas alarmas de estado inactivo y calibra completamente traducciones de 10 idiomas',
+    '[Descargas más estables y traducciones más completas] Se añadió un interruptor de actualización automática y una ventana emergente del registro de cambios (haz clic en el número de versión en la barra inferior en cualquier momento), soporte para fuentes de descarga alternativas, verificación de integridad y Microsoft Store, se corrigieron falsas alertas de suspensión y se calibraron las traducciones en los 10 idiomas.',
   '40592': 'Estructura alámbrica 3D IGES',
   '40594': 'Objeto',
   '40598': 'Luz',
-  '40602': 'Recolectar',
+  '40602': 'Colección',
   '40603': 'Guion',
   '40604': 'Ten todos los beneficios de la versión gratuita',
   '40605':
-    'Mejora completa de la profundidad de audio y vídeo de la película (recuperación más precisa y descripción del contenido de la línea de tiempo)',
+    'Mejora profunda de audio y vídeo del vídeo completo (búsqueda más precisa y descripciones de la línea de tiempo)',
   '40606': 'Cuota ilimitada de análisis de archivos para todo el directorio',
-  '40607': 'Ranuras ilimitadas de velocidad/privado/directorio virtual',
+  '40607': 'Ranuras ilimitadas para directorios exprés / privados / virtuales',
   '40608': 'Exportación ilimitada de directorios virtuales y directorios reales',
   '40609':
     'Vista previa nativa de más de 300 formatos de archivo (incluido un análisis en profundidad de 49 archivos fuente de diseño profesional)',
@@ -15132,13 +15131,14 @@ export default {
     'Admite 3 horas de análisis y recuperación de video (incluidas etiquetas de línea de tiempo en pantalla)',
   '40612':
     'Mejora de la profundidad del video: experiencia gratuita del primer {percent}% (hasta {minutes} minutos) de cada video, incluida una búsqueda más precisa y una descripción del contenido de la línea de tiempo.',
-  '40613': 'Cuota de análisis básico del directorio privado (ilimitada guardando Fireflies)',
-  '40614': 'Exportaciones y espacios de directorio privado/virtual/velocidad limitada',
-  '40615': 'Salvar luciérnagas se puede canjear por beneficios Pro equivalentes',
+  '40613':
+    'Cuota básica de análisis en directorio privado (acumula Fireflies para desbloquear acceso ilimitado)',
+  '40614': 'Ranuras y exportaciones limitadas para directorios exprés / privados / virtuales',
+  '40615': 'Acumula Fireflies para canjear beneficios equivalentes a Pro',
   '40616':
     '{speedy} directorios rápidos / {private} directorios privados / {vdir} espacios de directorio virtual por directorio',
   '40617':
-    'Regale {count} luciérnagas y podrá canjearlas por beneficios Pro equivalentes si guarda luciérnagas.',
+    'Recibe {count} Fireflies de regalo; acumula más para canjear beneficios equivalentes a Pro',
   '40886': 'Solo lista',
   '40887': 'Lista + vista previa',
   '40888': 'Lista + atributos',

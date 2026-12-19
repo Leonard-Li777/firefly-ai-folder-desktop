@@ -177,17 +177,22 @@ export function buildTimelineRepresentativeTags(
   return result
 }
 
+export type TimelineSliceMatchMode = 'exact' | 'nearest'
+
 /**
  * 在按 startSec 升序排列的时间切片数组中定位当前播放进度命中的唯一切片索引。
  *
  * 根因防护：聚合标签的 `timestamps` 经跨片段 episode 合并后，`endSec` 可能跨越后续多个切片；
  * 若逐项独立判断 `startSec <= t < endSec` 会导致多个历史切片同时被高亮。
- * 此处通过二分定位最后一个 `startSec <= currentTimeSec` 的切片，并校验 `currentTimeSec < rawEnd`，
- * 保证任意时刻至多高亮 1 个当前时间切片。
+ * 此处通过二分定位最后一个 `startSec <= currentTimeSec` 的切片，保证任意时刻至多高亮 1 个切片：
+ * - `mode === 'exact'`（默认，供「精选」视图使用）：额外校验 `currentTimeSec < rawEnd`，未精确命中任何切片时返回 `-1`；
+ * - `mode === 'nearest'`（供「按时间」与「全部标签」视图使用）：始终高亮 1 个最能代表当前大致进度的切片——
+ *   落在切片间隙或片尾之后时保持高亮最近已过的切片，尚未到达首个切片（`0 <= currentTimeSec < slices[0].startSec`）时高亮首项 `0`。
  */
 export function findActiveTimelineSliceIndex(
   slices: ReadonlyArray<{ startSec: number; endSec: number }>,
-  currentTimeSec?: number
+  currentTimeSec?: number,
+  mode: TimelineSliceMatchMode = 'exact'
 ): number {
   if (
     typeof currentTimeSec !== 'number' ||
@@ -208,6 +213,9 @@ export function findActiveTimelineSliceIndex(
     } else {
       hi = mid - 1
     }
+  }
+  if (mode === 'nearest') {
+    return candidate >= 0 ? candidate : 0
   }
   if (candidate < 0) return -1
   const slice = slices[candidate]
@@ -265,19 +273,25 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     () => buildTimelineRepresentativeTags(chunkSlices),
     [chunkSlices]
   )
+  // 「全部标签」与「按时间」采用持续进度高亮（始终高亮 1 项以标明当前大致进度）
   const activeChunkSliceIndex = useMemo(
-    () => findActiveTimelineSliceIndex(chunkSlices, currentTimeSec),
+    () => findActiveTimelineSliceIndex(chunkSlices, currentTimeSec, 'nearest'),
     [chunkSlices, currentTimeSec]
   )
   const activeTimelineSliceIndex = useMemo(
-    () => findActiveTimelineSliceIndex(timelineSliceTags, currentTimeSec),
+    () => findActiveTimelineSliceIndex(timelineSliceTags, currentTimeSec, 'nearest'),
     [timelineSliceTags, currentTimeSec]
   )
+  // 「精选」视图删减了大量切片、时间跨度较大，保持精确区间命中才高亮
+  const exactActiveChunkSliceIndex = useMemo(
+    () => findActiveTimelineSliceIndex(chunkSlices, currentTimeSec, 'exact'),
+    [chunkSlices, currentTimeSec]
+  )
   const activeSliceTagCodes = useMemo(() => {
-    if (activeChunkSliceIndex < 0) return null
-    const activeSlice = chunkSlices[activeChunkSliceIndex]
+    if (exactActiveChunkSliceIndex < 0) return null
+    const activeSlice = chunkSlices[exactActiveChunkSliceIndex]
     return activeSlice ? new Set(activeSlice.tags.map(t => t.tagCode)) : null
-  }, [chunkSlices, activeChunkSliceIndex])
+  }, [chunkSlices, exactActiveChunkSliceIndex])
 
   useEffect(() => {
     isMountedRef.current = true

@@ -14988,57 +14988,57 @@ export default {
   '40549': 'Formulário de aceitação',
   '40555': 'Outros tópicos',
   '40565':
-    'A nova versão foi baixada e pode ser reiniciada imediatamente ou aplicada automaticamente na próxima inicialização.',
-  '40566':
-    'Extraindo o pacote de atualização diferencial incremental da versão mais recente para você...',
-  '40567': 'O componente de execução de aprimoramento de áudio e vídeo foi atualizado',
+    'A nova versão foi transferida. Reinicie agora para atualizar ou será aplicada automaticamente no próximo arranque.',
+  '40566': 'A transferir o pacote de atualização diferencial incremental mais recente...',
+  '40567': 'O componente de execução de melhoria de áudio e vídeo foi atualizado',
   '40568':
-    'Uma nova versão do componente de execução de aprimoramento de áudio e vídeo ({version}) foi detectada e a atualização não requer novo download do modelo.',
+    'Está disponível uma nova versão do componente de execução de melhoria de áudio e vídeo ({{version}}). A atualização não requer transferir novamente o modelo.',
   '40569':
-    'Foi detectado que há uma nova versão do componente em execução de aprimoramento de áudio e vídeo, e a atualização não requer o download novamente do modelo.',
-  '40570': 'Atualizando…',
+    'Está disponível uma nova versão do componente de execução de melhoria de áudio e vídeo. A atualização não requer transferir novamente o modelo.',
+  '40570': 'A atualizar…',
   '40571': 'Atualizar agora',
   '40580':
-    '[Lançamento do aprimoramento de áudio e vídeo] Compreensão aprofundada totalmente nova de áudio e vídeo nativos e pesquisa conjunta de áudio e vídeo, suportando alternância com um clique na parte inferior e migração gratuita de diretórios de modelo. A versão gratuita pode assistir aos primeiros 60% de cada vídeo (até 5 minutos), e os membros atualizados concluirão automaticamente o vídeo inteiro',
+    '[Lançamento da Melhoria de Áudio e Vídeo] Nova compreensão profunda nativa de áudio e vídeo e pesquisa conjunta audiovisual, com alternância num clique na barra inferior e migração flexível do diretório de modelos. A versão gratuita permite experimentar os primeiros 60% de cada vídeo (até 5 minutos); os membros atualizados processam automaticamente o vídeo inteiro.',
   '40581':
-    '[Listar agrupamento de teto e atualização de visualização] Uma nova barra de ferramentas é adicionada ao arquivo e à página de pesquisa para agrupamento com um clique. Ele suporta navegação no teto por hora de modificação, hora de análise, tipo de arquivo, status de análise, tema de IA e clustering. O layout do cartão de pesquisa é mais compacto e claro.',
+    '[Agrupamento com cabeçalhos fixos e melhoria de vista] Foi adicionada uma barra de ferramentas de agrupamento num clique às páginas de Ficheiros e Pesquisa, com navegação por cabeçalhos fixos por data de modificação, data de análise, tipo de ficheiro, estado de análise, tema de IA e cluster. O esquema dos cartões de pesquisa está mais compacto e claro.',
   '40582':
-    '[Atualização de eficiência do designer] Adicionados 25 tipos de designs profissionais, arquivos de câmera RAW, textura e engenharia 3D com visualização em alta definição e reconhecimento inteligente, reparou problemas de visualização de modelos CAD e 3D e tornou grandes rascunhos de design claros de relance e organizados de maneira flexível por diretório.',
+    '[Melhoria de eficiência para designers] Adicionada pré-visualização HD e reconhecimento inteligente para 25 formatos profissionais de design, RAW de câmara, texturas e projetos 3D, corrigidos problemas de pré-visualização de modelos CAD e 3D, tornando grandes conjuntos de ficheiros de design fáceis de consultar e organizar por diretório.',
   '40583':
-    '[Iniciar em segundos após a abertura] Otimize totalmente a inicialização, grande rolagem de diretório e experiência de análise, a interface principal abre em segundos sem esperar; novo preenchimento automático ocioso é adicionado, o computador conclui silenciosamente a visualização em alta definição e a análise aprofundada de vídeos antigos e rascunhos de design quando o computador está ocioso, e o progresso é visível em tempo real na barra inferior',
+    '[Arranque instantâneo] Otimizámos o arranque, o deslocamento em diretórios grandes e o desempenho da análise para que a interface principal abra de imediato. Adicionámos preenchimento automático em inatividade para gerar pré-visualizações HD e análise profunda de vídeos e ficheiros de design antigos em segundo plano, com progresso em tempo real na barra inferior.',
   '40584':
-    '[Organização é mais fácil de começar] A página do modo de organização destaca a recomendação de "Identity Blueprint" e "Smart Clustering", otimiza a classificação de provedores de serviços externos de IA e orientação de diretório em três etapas, salta automaticamente após a primeira análise e exporta o diretório virtual a qualquer momento',
+    '[Organização mais simples] A página de modo de organização destaca «Identity Blueprint» e «Smart Clustering», otimiza a classificação de fornecedores externos de IA e o guia de diretórios em três passos, avança automaticamente após a conclusão da primeira análise e permite exportar diretórios virtuais a qualquer momento.',
   '40585':
-    '[Computadores de baixa configuração são mais amigáveis] A adaptação inteligente analisa o tempo de espera de acordo com a configuração do computador. Quando a operação for lenta, a barra inferior dará dicas íntimas. A placa gráfica irá recuar automaticamente e com segurança quando a aceleração for anormal. Ele também corrige o problema de travamento de alguns processadores de computadores domésticos ao executar aprimoramentos de áudio e vídeo.',
+    '[Melhor para PCs de menores recursos] Adapta automaticamente os tempos de espera da análise ao hardware, mostra dicas úteis na barra inferior quando o processamento é lento, recua em segurança se a aceleração por GPU falhar e corrige falhas da melhoria de áudio e vídeo em alguns processadores domésticos.',
   '40586':
-    '[Nomeação e marcação inteligentes são mais confiáveis] Padronize completamente os sufixos de arquivo para evitar duplicação e substituição acidental de nomes personalizados, limpe automaticamente extensões redundantes e tags duplicadas, otimize a classificação precisa de quadrinhos, códigos, etc., limpe tags em chinês e inglês e identifique locais de fotos',
+    '[Nomeação e etiquetagem mais fiáveis] Padroniza extensões de ficheiros para evitar duplicações e substituições acidentais de nomes personalizados, limpa automaticamente extensões redundantes e etiquetas duplicadas, melhora a classificação de banda desenhada e código, refina a limpeza de etiquetas em chinês e inglês e melhora a identificação de localizações de fotos.',
   '40587':
-    '[Downloads mais estáveis ​​​​em vários idiomas e mais completos] Adicionado interruptor de atualização automática e janela pop-up de registro de atualização (clique no número da versão na barra inferior para visualizá-lo a qualquer momento), suporta fontes alternativas de download, verificação de integridade e Microsoft App Store, corrige alarmes falsos de estado inativo e calibra totalmente traduções de 10 idiomas',
+    '[Transferências mais estáveis e traduções mais completas] Adicionado botão de atualização automática e janela do registo de alterações (clique no número de versão na barra inferior a qualquer momento), suporte para fontes de transferência alternativas, verificação de integridade e Microsoft Store, corrigidos falsos alertas de suspensão e calibradas as traduções nos 10 idiomas.',
   '40592': 'Estrutura de arame 3D IGES',
   '40594': 'Objeto',
   '40598': 'Luz',
-  '40602': 'Juntar',
+  '40602': 'Coleção',
   '40603': 'Script',
-  '40604': 'Tenha todos os benefícios da versão gratuita',
+  '40604': 'Inclui todos os benefícios da versão gratuita',
   '40605':
-    'Aprimoramento total da profundidade de áudio e vídeo do filme (recuperação mais precisa e descrição do conteúdo da linha do tempo)',
+    'Melhoria profunda de áudio e vídeo do vídeo completo (pesquisa mais precisa e descrições da linha temporal)',
   '40606': 'Cota ilimitada de análise de arquivos para todo o diretório',
-  '40607': 'Slots de diretório virtual/velocidade ilimitada/privada',
+  '40607': 'Slots ilimitados de diretórios expresso / privado / virtual',
   '40608': 'Diretórios virtuais ilimitados e exportação de diretórios reais',
   '40609':
-    'Visualização nativa de mais de 300 formatos de arquivo (incluindo análise aprofundada de 49 arquivos de origem de design profissional)',
-  '40610': 'Geração de miniaturas de formato de arquivo completo',
+    'Pré-visualização nativa de mais de 300 formatos de ficheiro (incluindo análise aprofundada de 49 ficheiros de origem de design profissional)',
+  '40610': 'Geração de miniaturas para todos os formatos de ficheiro',
   '40611':
-    'Suporta 3 horas de análise e recuperação de vídeo (incluindo rótulos de linha do tempo da tela)',
+    'Suporta 3 horas de análise e pesquisa de vídeo (incluindo etiquetas visuais na linha temporal)',
   '40612':
-    'Aprimoramento da profundidade do vídeo: experiência gratuita nos primeiros {percent}% (até {minutes} minutos) de cada vídeo, incluindo pesquisa mais precisa e descrição do conteúdo da linha do tempo',
-  '40613': 'Cota de análise básica de diretório privado (ilimitada ao salvar Fireflies)',
-  '40614': 'Slots e exportações de diretório privado/virtual/velocidade limitada',
-  '40615': 'Salvar vaga-lumes pode ser trocado por benefícios Pro equivalentes',
+    'Melhoria profunda de áudio e vídeo: experiência gratuita nos primeiros {percent}% (até {minutes} minutos) de cada vídeo, com pesquisa mais precisa e descrições da linha temporal',
+  '40613':
+    'Quota básica de análise em diretório privado (acumule pirilampos para desbloquear ilimitado)',
+  '40614': 'Slots e exportações limitadas de diretórios expresso / privado / virtual',
+  '40615': 'Acumule pirilampos para trocar por benefícios equivalentes a Pro',
   '40616':
-    '{speedy} diretórios rápidos / {private} diretórios privados / {vdir} slots de diretório virtual por diretório',
+    '{speedy} diretórios expresso / {private} diretórios privados / {vdir} slots de diretório virtual por diretório',
   '40617':
-    'Dê {count} vaga-lumes de presente e você poderá trocá-los por benefícios Pro equivalentes se salvar vaga-lumes.',
+    'Inclui {count} pirilampos de bónus; acumule mais para trocar por benefícios equivalentes a Pro',
   '40886': 'Apenas lista',
   '40887': 'Lista + pré-visualização',
   '40888': 'Lista + Atributos',

@@ -15128,42 +15128,41 @@ export default {
   '40549': "Formulaire d'acceptation",
   '40555': 'Autres sujets',
   '40565':
-    'La nouvelle version a été téléchargée et peut être redémarrée immédiatement ou appliquée automatiquement au prochain démarrage.',
-  '40566':
-    'Extraction de la dernière version du package de mise à jour différentielle incrémentielle pour vous...',
-  '40567': "Le composant en cours d'exécution d'amélioration audio et vidéo a été mis à jour",
+    'La nouvelle version a été téléchargée. Redémarrez maintenant pour mettre à jour, sinon elle sera appliquée automatiquement au prochain démarrage.',
+  '40566': 'Téléchargement du dernier package de mise à jour différentielle incrémentielle...',
+  '40567': "Le composant d'exécution d'amélioration audio et vidéo a été mis à jour",
   '40568':
-    "Une nouvelle version du composant en cours d'amélioration audio et vidéo ({version}) a été détectée et la mise à jour ne nécessite pas de retélécharger le modèle.",
+    "Une nouvelle version du composant d'exécution d'amélioration audio et vidéo ({{version}}) est disponible. La mise à jour ne nécessite pas de retélécharger le modèle.",
   '40569':
-    "Il est détecté qu'il existe une nouvelle version du composant en cours d'amélioration audio et vidéo, et la mise à jour ne nécessite pas de retélécharger le modèle.",
+    "Une nouvelle version du composant d'exécution d'amélioration audio et vidéo est disponible. La mise à jour ne nécessite pas de retélécharger le modèle.",
   '40570': 'Mise à jour…',
   '40571': 'Mettre à jour maintenant',
   '40580':
-    "[L'amélioration audio et vidéo est lancée] Nouvelle compréhension approfondie de l'audio et de la vidéo natifs et recherche conjointe de l'audio et de la vidéo, prenant en charge la commutation en un clic en bas et la migration gratuite des répertoires de modèles. La version gratuite peut découvrir les premiers 60 % de chaque vidéo (jusqu'à 5 minutes), et les membres mis à niveau termineront automatiquement la vidéo entière.",
+    "[Lancement de l'amélioration audio et vidéo] Nouvelle compréhension approfondie native de l'audio et de la vidéo et recherche conjointe audiovisuelle, avec basculement en un clic dans la barre inférieure et migration flexible du répertoire des modèles. La version gratuite couvre les premiers 60 % de chaque vidéo (jusqu'à 5 minutes) ; les membres passés à une offre supérieure complètent automatiquement la vidéo entière.",
   '40581':
-    "[Liste des regroupements de plafonds et mise à niveau de la vue] Une nouvelle barre d'outils est ajoutée à la page de fichiers et de recherche pour un regroupement en un clic. Il prend en charge la navigation au plafond par heure de modification, heure d'analyse, type de fichier, état d'analyse, thème IA et clustering. La disposition de la carte de recherche est plus compacte et claire.",
+    "[Regroupement à en-têtes fixes et mise à niveau de la vue] Ajout d'une barre d'outils de regroupement en un clic sur les pages Fichiers et Recherche, permettant la navigation avec en-têtes fixes par date de modification, date d'analyse, type de fichier, état d'analyse, thème IA et cluster. Les cartes de recherche sont désormais plus compactes et plus claires.",
   '40582':
-    "[Mise à niveau de l'efficacité du concepteur] Ajout de 25 types de conceptions professionnelles, de fichiers RAW de caméra, de textures et d'ingénierie 3D avec aperçu haute définition et reconnaissance intelligente, réparation des problèmes de prévisualisation des modèles CAO et 3D, et rendu les brouillons de conception massifs clairs en un coup d'œil et organisés de manière flexible par répertoire.",
+    "[Gain d'efficacité pour les designers] Ajout de l'aperçu HD et de la reconnaissance intelligente pour 25 formats professionnels de design, RAW photo, textures et projets 3D, et correction des problèmes d'aperçu des modèles CAO et 3D pour parcourir et organiser facilement vos fichiers par répertoire.",
   '40583':
-    "[Démarrer en quelques secondes après l'ouverture] Optimisez entièrement le démarrage, le défilement de grands répertoires et l'expérience d'analyse, l'interface principale s'ouvre en quelques secondes sans attendre ; une nouvelle saisie semi-automatique inactive est ajoutée, l'ordinateur effectue silencieusement un aperçu haute définition et une analyse approfondie des anciennes vidéos et des brouillons de conception lorsque l'ordinateur est inactif, et la progression est visible en temps réel dans la barre inférieure",
+    "[Démarrage instantané] Le lancement, le défilement des grands répertoires et les performances d'analyse ont été optimisés pour une ouverture immédiate. Un nouveau rattrapage automatique en période d'inactivité génère en arrière-plan les aperçus HD et l'analyse approfondie des anciennes vidéos et maquettes, avec suivi en temps réel dans la barre inférieure.",
   '40584':
-    "[L'organisation est plus facile à démarrer] La page du mode d'organisation met en évidence les recommandations de « Identity Blueprint » et « Smart Clustering », optimise la classification des fournisseurs de services d'IA externes et le guidage du répertoire en trois étapes, saute automatiquement après la première analyse et exporte le répertoire virtuel à tout moment.",
+    "[Organisation plus simple] La page du mode d'organisation met en avant « Identity Blueprint » et « Smart Clustering », améliore le classement des fournisseurs IA externes et le guide de répertoire en trois étapes, redirige automatiquement après la première analyse et permet d'exporter les répertoires virtuels à tout moment.",
   '40585':
-    "[Les ordinateurs à faible configuration sont plus conviviaux] L'adaptation intelligente analyse le temps d'attente en fonction de la configuration de l'ordinateur. Lorsque l'opération est lente, la barre inférieure donnera des conseils intimes. La carte graphique retombera automatiquement et en toute sécurité lorsque l'accélération est anormale. Il résout également le problème de plantage de certains processeurs d'ordinateurs personnels lors de l'exécution d'améliorations audio et vidéo.",
+    "[Plus adapté aux PC modestes] Adapte automatiquement les délais d'attente de l'analyse au matériel, affiche des conseils utiles dans la barre inférieure lorsque le traitement ralentit, bascule en toute sécurité en cas d'anomalie d'accélération GPU et corrige les plantages de l'amélioration audio et vidéo sur certains processeurs grand public.",
   '40586':
     "[La dénomination et le marquage intelligents sont plus fiables] Standardisez soigneusement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel des noms personnalisés, nettoyez automatiquement les extensions redondantes et les balises en double, optimisez la classification précise des bandes dessinées, des codes, etc., nettoyez les balises chinoises et anglaises et identifiez les emplacements des photos.",
   '40587':
-    "[Téléchargements plus stables dans plusieurs langues et plus complets] Ajout d'un commutateur de mise à jour automatique et d'une fenêtre contextuelle du journal de mise à jour (cliquez sur le numéro de version dans la barre inférieure pour l'afficher à tout moment), prend en charge les sources de téléchargement alternatives, la vérification de l'intégrité et Microsoft App Store, corrige les fausses alarmes d'état dormant et calibre entièrement les traductions en 10 langues",
-  '40592': 'Filaire IGES 3D',
+    "[Téléchargements plus stables et traductions complètes] Ajout d'un interrupteur de mise à jour automatique et d'une fenêtre du journal des modifications (accessible à tout moment en cliquant sur le numéro de version dans la barre inférieure), prise en charge des sources de téléchargement de secours, vérification d'intégrité et Microsoft Store, correction des fausses alertes de veille et calibrage des traductions dans les 10 langues.",
+  '40592': 'Filaire 3D IGES',
   '40594': 'Objet',
   '40598': 'Lumière',
-  '40602': 'Rassembler',
+  '40602': 'Collection',
   '40603': 'Scénario',
   '40604': 'Bénéficiez de tous les avantages de la version gratuite',
   '40605':
-    'Amélioration de la profondeur audio et vidéo du film complet (récupération plus précise et description du contenu de la chronologie)',
+    'Amélioration approfondie audio et vidéo sur toute la vidéo (recherche plus précise et descriptions de la chronologie)',
   '40606': "Quota d'analyse de fichiers illimité pour l'ensemble du répertoire",
-  '40607': 'Emplacements de répertoire vitesse/privé/virtuel illimités',
+  '40607': 'Emplacements illimités pour répertoires express / privés / virtuels',
   '40608': 'Exportation illimitée de répertoires virtuels et de répertoires réels',
   '40609':
     'Aperçu natif de plus de 300 formats de fichiers (y compris une analyse approfondie de 49 fichiers sources de conception professionnelle)',
@@ -15172,13 +15171,14 @@ export default {
     "Prend en charge 3 heures d'analyse et de récupération vidéo (y compris les étiquettes de chronologie d'écran)",
   '40612':
     "Amélioration de la profondeur de la vidéo : expérience gratuite des premiers {percent} % (jusqu'à {minutes} minutes) de chaque vidéo, y compris une recherche plus précise et une description du contenu de la chronologie",
-  '40613': "Quota d'analyse de base du répertoire privé (illimité en sauvegardant les lucioles)",
-  '40614': 'Emplacements et exportations de répertoires privés/virtuels à vitesse limitée',
-  '40615': 'Les lucioles sauvegardées peuvent être échangées contre des avantages Pro équivalents',
+  '40613':
+    "Quota d'analyse de base pour répertoire privé (cumulez des lucioles pour débloquer l'illimité)",
+  '40614': 'Emplacements et exportations limités pour répertoires express / privés / virtuels',
+  '40615': 'Cumulez des lucioles pour obtenir des avantages équivalents à Pro',
   '40616':
     '{speedy} répertoires rapides / {private} répertoires privés / {vdir} emplacements de répertoire virtuel par répertoire',
   '40617':
-    'Offrez {count} lucioles en cadeau et vous pourrez les échanger contre des avantages Pro équivalents si vous sauvegardez des lucioles.',
+    'Recevez {count} lucioles offertes ; cumulez-en davantage pour obtenir des avantages équivalents à Pro',
   '40886': 'Liste uniquement',
   '40887': 'Liste + aperçu',
   '40888': 'Liste + attributs',

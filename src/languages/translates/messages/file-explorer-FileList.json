@@ -867,6 +867,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -2767,6 +2768,7 @@
       "en-US": "e7031e47",
       "es-ES": "24a6f26d",
       "fr-FR": "711d41b5",
+      "ja-JP": "182f47a0",
       "ko-KR": "d1119f06",
       "pt-PT": "e09cb262",
       "ru-RU": "e858feaf"
@@ -3005,6 +3007,17 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(16274-16282)"
     ],
-    "$id": 40555
+    "$id": 40555,
+    "$reviewed": {
+      "ar-EG": "aedfcf83",
+      "de-DE": "329f7ee4",
+      "en-US": "d7c4b572",
+      "es-ES": "ce66c6ab",
+      "fr-FR": "21208a5e",
+      "ja-JP": "4dc552c8",
+      "ko-KR": "67a5384a",
+      "pt-PT": "f92f8e94",
+      "ru-RU": "6b1bb862"
+    }
   }
 }
