@@ -1,4 +1,9 @@
-import type { ResolvedWeMMConfig, WeMMModuleId, WeMMStageErrorCode } from '@firefly/types'
+import type {
+  AvEnhanceItem,
+  ResolvedWeMMConfig,
+  WeMMModuleId,
+  WeMMStageErrorCode
+} from '@firefly/types'
 import { t } from '@app/languages'
 import type { PluginModuleItem } from '../../../stores/plugin-center-store'
 import type {
@@ -220,4 +225,140 @@ export function resolveSetupErrorPlainHint(code: AvEnhanceSetupErrorCode | undef
     default:
       return ''
   }
+}
+
+export type AvEnhanceQueueKind = 'stage2' | 'stage3'
+export type AvEnhanceCompletionFilter = 'incomplete' | 'completed' | 'all'
+
+export interface AvEnhanceSingleQueueCounts {
+  incomplete: number
+  completed: number
+  total: number
+  running: boolean
+}
+
+export interface AvEnhanceQueueCounts {
+  stage2: AvEnhanceSingleQueueCounts
+  stage3: AvEnhanceSingleQueueCounts
+}
+
+export function isItemCompletedForQueue(item: AvEnhanceItem, queue: AvEnhanceQueueKind): boolean {
+  const status = queue === 'stage2' ? item.stage2Status : item.stage3Status
+  return status === 'done' || status === 'skipped'
+}
+
+export function computeAvEnhanceQueueCounts(items: AvEnhanceItem[]): AvEnhanceQueueCounts {
+  const stage2: AvEnhanceSingleQueueCounts = {
+    incomplete: 0,
+    completed: 0,
+    total: items.length,
+    running: false
+  }
+  const stage3: AvEnhanceSingleQueueCounts = {
+    incomplete: 0,
+    completed: 0,
+    total: items.length,
+    running: false
+  }
+  for (const item of items) {
+    if (isItemCompletedForQueue(item, 'stage2')) {
+      stage2.completed += 1
+    } else {
+      stage2.incomplete += 1
+    }
+    if (item.stage2Status === 'processing') {
+      stage2.running = true
+    }
+
+    if (isItemCompletedForQueue(item, 'stage3')) {
+      stage3.completed += 1
+    } else {
+      stage3.incomplete += 1
+    }
+    if (item.stage3Status === 'processing') {
+      stage3.running = true
+    }
+  }
+  return { stage2, stage3 }
+}
+
+function getStage2ExecutionRank(item: AvEnhanceItem, isPro: boolean): number {
+  if (item.stage2Status === 'processing') return 0
+  if (item.stage2Status === 'done' || item.stage2Status === 'skipped') return 4
+  const isLocked = item.stage2Status === 'locked_pro' || (!isPro && item.segIndex > 0)
+  if (isLocked) return 3
+  if (item.stage2Status === 'failed') return 2
+  return 1
+}
+
+function getStage3ExecutionRank(item: AvEnhanceItem, isPro: boolean): number {
+  if (item.stage3Status === 'processing') return 0
+  if (item.stage3Status === 'done' || item.stage3Status === 'skipped') return 5
+  const isLocked =
+    item.stage3Status === 'locked_pro' ||
+    item.stage2Status === 'locked_pro' ||
+    (!isPro && item.segIndex > 0)
+  if (isLocked) return 4
+  if (item.stage3Status === 'failed') return 3
+  if (item.stage2Status === 'done' && item.stage3Status === 'pending') return 1
+  return 2
+}
+
+/**
+ * 按真实分析执行顺序排序：
+ * - 正在处理中置顶
+ * - 可立即领取的排队项严格按 DAO `ORDER BY priority DESC, updated_at ASC, seg_index ASC` 排列
+ * - 失败项与超出体验范围项排在待执行队列之后
+ * - 已完成项按最近完成倒序排列
+ */
+export function sortAvEnhanceItemsByAnalysisOrder<T extends AvEnhanceItem>(
+  items: T[],
+  queue: AvEnhanceQueueKind,
+  isPro: boolean
+): T[] {
+  return [...items].sort((a, b) => {
+    const rankA =
+      queue === 'stage2' ? getStage2ExecutionRank(a, isPro) : getStage3ExecutionRank(a, isPro)
+    const rankB =
+      queue === 'stage2' ? getStage2ExecutionRank(b, isPro) : getStage3ExecutionRank(b, isPro)
+    if (rankA !== rankB) return rankA - rankB
+
+    const doneRank = queue === 'stage2' ? 4 : 5
+    if (rankA === 0 || rankA === doneRank) {
+      const timeDiff = (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
+      if (timeDiff !== 0) return timeDiff
+      if (a.segIndex !== b.segIndex) return a.segIndex - b.segIndex
+      return a.fileFingerprint.localeCompare(b.fileFingerprint)
+    }
+
+    if (queue === 'stage3' && rankA === 2) {
+      const aS2Proc = a.stage2Status === 'processing' ? 0 : 1
+      const bS2Proc = b.stage2Status === 'processing' ? 0 : 1
+      if (aS2Proc !== bS2Proc) return aS2Proc - bS2Proc
+    }
+
+    const priDiff = (b.priority ?? 0) - (a.priority ?? 0)
+    if (priDiff !== 0) return priDiff
+    const updatedDiff = (a.updatedAt ?? 0) - (b.updatedAt ?? 0)
+    if (updatedDiff !== 0) return updatedDiff
+    if (a.segIndex !== b.segIndex) return a.segIndex - b.segIndex
+    return a.fileFingerprint.localeCompare(b.fileFingerprint)
+  })
+}
+
+export function filterAndSortAvEnhanceItems<T extends AvEnhanceItem>(
+  items: T[],
+  queue: AvEnhanceQueueKind,
+  completionFilter: AvEnhanceCompletionFilter,
+  isPro: boolean
+): T[] {
+  const filtered =
+    completionFilter === 'all'
+      ? items
+      : items.filter(item =>
+          completionFilter === 'completed'
+            ? isItemCompletedForQueue(item, queue)
+            : !isItemCompletedForQueue(item, queue)
+        )
+  return sortAvEnhanceItemsByAnalysisOrder(filtered, queue, isPro)
 }

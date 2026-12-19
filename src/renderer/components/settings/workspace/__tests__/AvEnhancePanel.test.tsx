@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react'
 import type { AvEnhanceItem, ResolvedWeMMConfig, WeMMStageErrorCode } from '@firefly/types'
 import {
   AvEnhancePanel,
@@ -594,7 +594,9 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       expect(screen.getByTestId('av-enhance-module-drawer')).toBeTruthy()
     })
     expect(screen.getByTestId('av-enhance-missing-component-hint')).toBeTruthy()
-    expect(screen.getByText('长视频深度理解与分段摘要')).toBeTruthy()
+    expect(
+      within(screen.getByTestId('av-enhance-module-drawer')).getByText('长视频深度理解与分段摘要')
+    ).toBeTruthy()
 
     fireEvent.click(screen.getByTestId('av-enhance-open-plugin-center-btn'))
     expect(mockOpenOverlay).toHaveBeenCalledWith({ focusSlot: 'av_enhance' })
@@ -767,5 +769,110 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     })
     expect(installModule).toHaveBeenCalledWith('av_embed')
     expect(installModule).not.toHaveBeenCalledWith('av_video')
+  })
+
+  it('T-11: 双队列（音画联合检索 / 长视频深度理解与分段摘要）按真实分析顺序排序并支持未完成/已完成/全部过滤', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_done_both',
+          fileName: 'done-both.mp4',
+          priority: 0,
+          updatedAt: 100,
+          stage2Status: 'done',
+          stage3Status: 'done',
+          stage2ChunkCount: 4,
+          stage2CommittedChunkCount: 4
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s2_pending_low',
+          fileName: 'pending-low.mp4',
+          priority: 0,
+          updatedAt: 200,
+          stage2Status: 'pending',
+          stage3Status: 'pending'
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s2_pending_high',
+          fileName: 'pending-high.mp4',
+          priority: 10,
+          updatedAt: 500,
+          stage2Status: 'pending',
+          stage3Status: 'pending'
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s2_processing',
+          fileName: 'processing-now.mp4',
+          priority: 0,
+          updatedAt: 900,
+          stage2Status: 'processing',
+          stage3Status: 'pending',
+          stage2ChunkCount: 4,
+          stage2CommittedChunkCount: 2
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s3_ready',
+          fileName: 's3-ready.mp4',
+          priority: 0,
+          updatedAt: 300,
+          stage2Status: 'done',
+          stage3Status: 'pending',
+          stage2ChunkCount: 4,
+          stage2CommittedChunkCount: 4
+        })
+      ]
+    })
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await screen.findByTestId('av-enhance-queue-toolbar')
+
+    // 1. 默认：音画联合检索 + 未完成 -> 仅展示 3 条未完成，且严格按 processing -> priority DESC -> updatedAt ASC 排序
+    const getRowIds = () =>
+      Array.from(container.querySelectorAll('[data-testid^="av-enhance-row-"]')).map(el =>
+        el.getAttribute('data-testid')
+      )
+
+    expect(getRowIds()).toEqual([
+      'av-enhance-row-fp_s2_processing-0',
+      'av-enhance-row-fp_s2_pending_high-0',
+      'av-enhance-row-fp_s2_pending_low-0'
+    ])
+
+    // 2. 切换「已完成」过滤 -> 展示 2 条 Stage 2 已完成项，按最近完成倒序
+    fireEvent.click(screen.getByTestId('av-enhance-filter-completed'))
+    expect(getRowIds()).toEqual(['av-enhance-row-fp_s3_ready-0', 'av-enhance-row-fp_done_both-0'])
+
+    // 3. 切换到「长视频深度理解与分段摘要」队列 + 「未完成」过滤
+    fireEvent.click(screen.getByTestId('av-enhance-queue-stage3'))
+    fireEvent.click(screen.getByTestId('av-enhance-filter-incomplete'))
+    // 顺序：已就绪待理解(fp_s3_ready) -> 正在做音画索引(fp_s2_processing) -> 优先待音画索引(fp_s2_pending_high) -> 普通待音画索引(fp_s2_pending_low)
+    expect(getRowIds()).toEqual([
+      'av-enhance-row-fp_s3_ready-0',
+      'av-enhance-row-fp_s2_processing-0',
+      'av-enhance-row-fp_s2_pending_high-0',
+      'av-enhance-row-fp_s2_pending_low-0'
+    ])
+
+    // 4. Stage 3 切换「已完成」过滤 -> 仅 fp_done_both
+    fireEvent.click(screen.getByTestId('av-enhance-filter-completed'))
+    expect(getRowIds()).toEqual(['av-enhance-row-fp_done_both-0'])
+
+    // 5. Stage 3 切换「全部」过滤 -> 全部 5 条
+    fireEvent.click(screen.getByTestId('av-enhance-filter-all'))
+    expect(getRowIds()).toHaveLength(5)
+    assertZeroForbiddenJargon(container.textContent || '', 'DUAL_QUEUE_STAGE3')
   })
 })
