@@ -408,6 +408,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     () => computeAvEnhanceQueueCounts(items, clearedWatermarks),
     [items, clearedWatermarks]
   )
+  const hasStage2Incomplete = queueCounts.stage2.incomplete > 0
+  const hasStage3Incomplete = queueCounts.stage3.incomplete > 0
+  const hasAnyIncomplete = hasStage2Incomplete || hasStage3Incomplete
   const effectiveRunningStage: 'stage2' | 'stage3' | null = isRunning
     ? (runningStage ??
       (queueCounts.stage3.running ? 'stage3' : queueCounts.stage2.running ? 'stage2' : null))
@@ -844,7 +847,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
               size="sm"
               data-testid="av-enhance-start-btn"
               disabled={
-                busyAction || effectiveQuarantined || config?.pluginRequirements?.canStart === false
+                busyAction ||
+                effectiveQuarantined ||
+                config?.pluginRequirements?.canStart === false ||
+                !hasAnyIncomplete
               }
               onClick={() => void handleStart()}
             >
@@ -986,7 +992,12 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             <button
               type="button"
               data-testid="av-enhance-start-stage2-btn"
-              disabled={busyAction || effectiveQuarantined || effectiveRunningStage === 'stage2'}
+              disabled={
+                busyAction ||
+                effectiveQuarantined ||
+                effectiveRunningStage === 'stage2' ||
+                !hasStage2Incomplete
+              }
               onClick={() => void handleStart('stage2')}
               title={t('优先运行音画联合检索队列')}
               className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
@@ -1025,7 +1036,12 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             <button
               type="button"
               data-testid="av-enhance-start-stage3-btn"
-              disabled={busyAction || effectiveQuarantined || effectiveRunningStage === 'stage3'}
+              disabled={
+                busyAction ||
+                effectiveQuarantined ||
+                effectiveRunningStage === 'stage3' ||
+                !hasStage3Incomplete
+              }
               onClick={() => void handleStart('stage3')}
               title={t('优先运行长视频深度理解与分段摘要队列')}
               className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
