@@ -170,6 +170,8 @@ import type {
 export interface IAvEnhanceListFilter {
   directoryPrefix?: string
   maxDurationSec?: number
+  preferredQueue?: 'stage2' | 'stage3'
+  preemptRunning?: boolean
 }
 
 export interface IAvEnhanceErrorEnvelope {

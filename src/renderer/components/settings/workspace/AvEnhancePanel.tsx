@@ -108,7 +108,12 @@ interface AvEnhanceBridgeLike {
   >
   start: (
     workspaceId: string,
-    filter?: { directoryPrefix?: string; maxDurationSec?: number }
+    filter?: {
+      directoryPrefix?: string
+      maxDurationSec?: number
+      preferredQueue?: 'stage2' | 'stage3'
+      preemptRunning?: boolean
+    }
   ) => Promise<
     | { ok: true; jobId: string; mode: ResolvedWeMMConfig['executionMode']; pendingCount: number }
     | AvEnhanceErrorEnvelope
@@ -458,34 +463,55 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       }
     : null
 
-  const handleStart = useCallback(async () => {
-    const bridge = getAvEnhanceBridge()
-    if (!bridge) return
-    const stage2Ready =
-      moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active' ||
-      setupStates.av_embed?.installState === 'active'
-    if (!stage2Ready) {
-      setDrawerOpen(true)
-      toast.warning(t('尚未安装音画联合检索组件，请先前往「插件中心」完成安装。'))
-      return
-    }
-    setBusyAction(true)
-    try {
-      const res = await bridge.start(workspaceIdStr, {
-        maxDurationSec: DEFAULT_MAX_DURATION_SEC
-      })
-      if (res.ok) {
-        setIsRunning(true)
-        toast.success(t('已开始影音深度增强'))
-        await loadConfigAndItems()
-      } else {
-        if (res.code === 'ERR_MODULE_MISSING') setDrawerOpen(true)
-        toast.error(resolveAvEnhanceErrorMessage(res.message))
+  const handleStart = useCallback(
+    async (preferredQueue?: 'stage2' | 'stage3') => {
+      const bridge = getAvEnhanceBridge()
+      if (!bridge) return
+      const stage2Ready =
+        moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active' ||
+        setupStates.av_embed?.installState === 'active'
+      const stage3Ready =
+        moduleMap.get(STAGE3_MODULE_ID)?.install_state === 'active' ||
+        setupStates.av_video?.installState === 'active'
+      if (preferredQueue === 'stage3' && !stage3Ready) {
+        setDrawerOpen(true)
+        toast.warning(t('尚未安装长视频深度理解组件，请先前往「插件中心」完成安装。'))
+        return
       }
-    } finally {
-      setBusyAction(false)
-    }
-  }, [workspaceIdStr, loadConfigAndItems, moduleMap, setupStates])
+      if (!stage2Ready) {
+        setDrawerOpen(true)
+        toast.warning(t('尚未安装音画联合检索组件，请先前往「插件中心」完成安装。'))
+        return
+      }
+      if (preferredQueue) {
+        setActiveQueue(preferredQueue)
+      }
+      setBusyAction(true)
+      try {
+        const res = await bridge.start(workspaceIdStr, {
+          maxDurationSec: DEFAULT_MAX_DURATION_SEC,
+          ...(preferredQueue ? { preferredQueue, preemptRunning: true } : {})
+        })
+        if (res.ok) {
+          setIsRunning(true)
+          toast.success(
+            preferredQueue === 'stage3'
+              ? t('已优先开始长视频深度理解与分段摘要')
+              : preferredQueue === 'stage2'
+                ? t('已优先开始音画联合检索')
+                : t('已开始影音深度增强')
+          )
+          await loadConfigAndItems()
+        } else {
+          if (res.code === 'ERR_MODULE_MISSING') setDrawerOpen(true)
+          toast.error(resolveAvEnhanceErrorMessage(res.message))
+        }
+      } finally {
+        setBusyAction(false)
+      }
+    },
+    [workspaceIdStr, loadConfigAndItems, moduleMap, setupStates]
+  )
 
   const runBusy = useCallback(async (fn: () => Promise<void>) => {
     setBusyAction(true)
@@ -926,51 +952,98 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       >
         <div
           data-testid="av-enhance-queue-tabs"
-          className="inline-flex items-center rounded-md bg-muted/70 p-0.5 border border-border/50"
+          className="inline-flex flex-wrap items-center gap-1 rounded-md bg-muted/70 p-0.5 border border-border/50"
           role="tablist"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeQueue === 'stage2'}
-            data-testid="av-enhance-queue-stage2"
-            onClick={() => setActiveQueue('stage2')}
+          <div
             className={cn(
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors',
-              activeQueue === 'stage2'
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
+              'inline-flex items-center gap-1 rounded transition-colors pr-1',
+              activeQueue === 'stage2' ? 'bg-background shadow-sm' : ''
             )}
           >
-            {queueCounts.stage2.running && (
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
-            )}
-            <span>{t('音画联合检索')}</span>
-            <span className="text-[11px] font-mono text-muted-foreground">
-              {queueCounts.stage2.incomplete}/{queueCounts.stage2.total}
-            </span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeQueue === 'stage3'}
-            data-testid="av-enhance-queue-stage3"
-            onClick={() => setActiveQueue('stage3')}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeQueue === 'stage2'}
+              data-testid="av-enhance-queue-stage2"
+              onClick={() => setActiveQueue('stage2')}
+              className={cn(
+                'inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded text-xs font-medium transition-colors',
+                activeQueue === 'stage2'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {queueCounts.stage2.running && (
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
+              )}
+              <span>{t('音画联合检索')}</span>
+              <span className="text-[11px] font-mono text-muted-foreground">
+                {queueCounts.stage2.incomplete}/{queueCounts.stage2.total}
+              </span>
+            </button>
+            <button
+              type="button"
+              data-testid="av-enhance-start-stage2-btn"
+              disabled={
+                busyAction ||
+                effectiveQuarantined ||
+                config?.pluginRequirements?.canStart === false ||
+                (isRunning && queueCounts.stage2.running)
+              }
+              onClick={() => void handleStart('stage2')}
+              title={t('优先运行音画联合检索队列')}
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <Play className="h-2.5 w-2.5" />
+              {t('开始')}
+            </button>
+          </div>
+          <div
             className={cn(
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors',
-              activeQueue === 'stage3'
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
+              'inline-flex items-center gap-1 rounded transition-colors pr-1',
+              activeQueue === 'stage3' ? 'bg-background shadow-sm' : ''
             )}
           >
-            {queueCounts.stage3.running && (
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
-            )}
-            <span>{t('长视频深度理解与分段摘要')}</span>
-            <span className="text-[11px] font-mono text-muted-foreground">
-              {queueCounts.stage3.incomplete}/{queueCounts.stage3.total}
-            </span>
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeQueue === 'stage3'}
+              data-testid="av-enhance-queue-stage3"
+              onClick={() => setActiveQueue('stage3')}
+              className={cn(
+                'inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded text-xs font-medium transition-colors',
+                activeQueue === 'stage3'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {queueCounts.stage3.running && (
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
+              )}
+              <span>{t('长视频深度理解与分段摘要')}</span>
+              <span className="text-[11px] font-mono text-muted-foreground">
+                {queueCounts.stage3.incomplete}/{queueCounts.stage3.total}
+              </span>
+            </button>
+            <button
+              type="button"
+              data-testid="av-enhance-start-stage3-btn"
+              disabled={
+                busyAction ||
+                effectiveQuarantined ||
+                config?.pluginRequirements?.canStart === false ||
+                config?.stage3?.enabled === false ||
+                (isRunning && queueCounts.stage3.running)
+              }
+              onClick={() => void handleStart('stage3')}
+              title={t('优先运行长视频深度理解与分段摘要队列')}
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <Play className="h-2.5 w-2.5" />
+              {t('开始')}
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

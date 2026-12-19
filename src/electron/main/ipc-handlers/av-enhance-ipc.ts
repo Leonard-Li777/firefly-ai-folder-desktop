@@ -71,6 +71,8 @@ export const AV_ENHANCE_EVENTS = {
 export interface AvEnhanceListFilter {
   directoryPrefix?: string
   maxDurationSec?: number
+  preferredQueue?: 'stage2' | 'stage3'
+  preemptRunning?: boolean
 }
 
 export interface AvEnhanceConfigChangedEvent {
@@ -788,7 +790,9 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
           await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
         }
         return await rt.orchestrator.startWorkspaceWave(wsId, {
-          maxDurationSec: filter?.maxDurationSec
+          maxDurationSec: filter?.maxDurationSec,
+          preferredQueue: filter?.preferredQueue,
+          preemptRunning: filter?.preemptRunning
         })
       } catch (err) {
         logger.warn(
