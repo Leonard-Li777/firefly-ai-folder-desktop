@@ -156,13 +156,13 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
 
   return (
     <div
-      className="flex flex-nowrap items-end justify-between gap-2 px-3 pt-1.5 bg-muted/45 border-b border-border select-none shrink-0 min-w-0"
+      className="flex flex-nowrap items-end justify-between gap-2 px-3 pt-1.5 bg-[var(--surface-rail)] border-b border-border select-none shrink-0 min-w-0"
       style={mode === 'window' ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       onMouseDown={onHeaderMouseDown}
     >
       {/* 左侧：标题 + 独立工作目录下拉 + 4 个嵌入式文件夹主 Tab */}
       <div
-        className="flex flex-nowrap items-end gap-3 min-w-0 flex-1 overflow-x-auto no-scrollbar"
+        className="flex flex-nowrap items-end gap-3 min-w-0 flex-1"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
         <div className="flex flex-nowrap items-center gap-2 pb-1.5 shrink-0">

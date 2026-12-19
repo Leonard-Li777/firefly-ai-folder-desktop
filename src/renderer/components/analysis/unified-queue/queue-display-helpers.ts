@@ -224,8 +224,8 @@ export function writeAvClearedWatermark(
  */
 export const UNIFIED_QUEUE_STYLES = `
 @keyframes queueLocateFlash {
-  0% { box-shadow: inset 0 0 0 2px var(--primary, hsl(var(--primary))); background-color: color-mix(in srgb, hsl(var(--primary)) 18%, transparent); }
-  65% { box-shadow: inset 0 0 0 2px var(--primary, hsl(var(--primary))); background-color: color-mix(in srgb, hsl(var(--primary)) 12%, transparent); }
+  0% { box-shadow: inset 0 0 0 2px var(--primary); background-color: color-mix(in srgb, var(--primary) 18%, transparent); }
+  65% { box-shadow: inset 0 0 0 2px var(--primary); background-color: color-mix(in srgb, var(--primary) 12%, transparent); }
   100% { box-shadow: inset 0 0 0 0 transparent; background-color: transparent; }
 }
 .row-located { animation: queueLocateFlash 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
@@ -260,12 +260,19 @@ export const UNIFIED_QUEUE_STYLES = `
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   margin-bottom: -1px;
 }
-.deck-tab[aria-selected="false"] { color: hsl(var(--muted-foreground)); font-weight: 500; background: transparent; }
-.deck-tab[aria-selected="false"]:hover { color: hsl(var(--foreground)); background: color-mix(in srgb, hsl(var(--card)) 55%, transparent); }
-.deck-tab[aria-selected="true"] { color: hsl(var(--foreground)); font-weight: 700; background: hsl(var(--card)); border-color: hsl(var(--border)); z-index: 2; }
+.deck-tab[aria-selected="false"] { color: var(--muted-foreground); font-weight: 500; background: transparent; }
+.deck-tab[aria-selected="false"]:hover { color: var(--foreground); background: color-mix(in srgb, var(--card) 55%, transparent); }
+.deck-tab[aria-selected="true"] {
+  color: var(--foreground);
+  font-weight: 700;
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: 0 2px 0 0 var(--card);
+  z-index: 2;
+}
 .deck-tab[aria-selected="true"]::before {
   content: '';
   position: absolute;
@@ -274,7 +281,7 @@ export const UNIFIED_QUEUE_STYLES = `
   right: 10px;
   height: 2.5px;
   border-radius: 999px;
-  background: hsl(var(--primary));
+  background: var(--primary);
 }
 .th-cell { position: relative; padding: 0 10px; display: flex; align-items: center; min-width: 0; height: 100%; }
 .th-cell:not(:last-child)::after {
@@ -285,7 +292,7 @@ export const UNIFIED_QUEUE_STYLES = `
   transform: translateY(-50%);
   width: 1px;
   height: 13px;
-  background: hsl(var(--border));
+  background: var(--border);
   opacity: 0.85;
 }
 @keyframes queuePanelFade {
