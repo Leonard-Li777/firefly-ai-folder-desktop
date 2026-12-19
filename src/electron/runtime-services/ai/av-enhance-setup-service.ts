@@ -1085,10 +1085,14 @@ export class AvEnhanceSetupService {
         })
       }
 
-      // 正式进入下载期：写入 'downloading'
-      this.dao.updateInstallStateSync(daoId, 'downloading')
-      enteredDownloadingState = true
-      this.emitState(moduleId, { installState: 'downloading' })
+      // 正式进入下载期：仅首次安装写入 'downloading'；已有本地可用组件（previousState === 'active'）的后台热更新保持 'active'，不阻断用户立即使用，直到原子切换
+      if (previousState === 'active') {
+        this.emitState(moduleId, { installState: 'active' })
+      } else {
+        this.dao.updateInstallStateSync(daoId, 'downloading')
+        enteredDownloadingState = true
+        this.emitState(moduleId, { installState: 'downloading' })
+      }
 
       const runtimeWeight =
         estimatedTotalBytes > 0 ? snapshot.runtime.size / estimatedTotalBytes : 0.1
@@ -1399,12 +1403,10 @@ export class AvEnhanceSetupService {
 
       // 三条终态规则：
       // ② 首次安装失败置 'error'；③ 升级覆盖失败保留旧版 'active' 并写入 error_message
-      if (enteredDownloadingState) {
-        if (previousState === 'active') {
-          this.dao.updateInstallStateSync(daoId, 'active', errCode)
-        } else {
-          this.dao.updateInstallStateSync(daoId, 'error', errCode)
-        }
+      if (previousState === 'active') {
+        this.dao.updateInstallStateSync(daoId, 'active', errCode)
+      } else if (enteredDownloadingState) {
+        this.dao.updateInstallStateSync(daoId, 'error', errCode)
       }
       return this.failResult(moduleId, errCode, {
         installState: this.dao.getInstallStateSync(daoId)
