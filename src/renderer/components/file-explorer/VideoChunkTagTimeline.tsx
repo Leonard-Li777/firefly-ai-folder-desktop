@@ -182,10 +182,11 @@ export type TimelineSliceMatchMode = 'exact' | 'nearest'
 /**
  * 在按 startSec 升序排列的时间切片数组中定位当前播放进度命中的唯一切片索引。
  *
+ * 前置条件：`slices` 必须按 `startSec` 升序排列。
  * 根因防护：聚合标签的 `timestamps` 经跨片段 episode 合并后，`endSec` 可能跨越后续多个切片；
- * 若逐项独立判断 `startSec <= t < endSec` 会导致多个历史切片同时被高亮。
+ * 若逐项独立判断 `startSec <= t < endSec` 或在 `exact` 模式向前扫描更早切片，会导致多高亮或回跳至旧切片。
  * 此处通过二分定位最后一个 `startSec <= currentTimeSec` 的切片，保证任意时刻至多高亮 1 个切片：
- * - `mode === 'exact'`（默认，供「精选」视图使用）：额外校验 `currentTimeSec < rawEnd`，未精确命中任何切片时返回 `-1`；
+ * - `mode === 'exact'`（默认，供「精选」视图使用）：仅校验该最新切片 `currentTimeSec < rawEnd`（不向前回跳旧跨片区间），未精确命中返回 `-1`；
  * - `mode === 'nearest'`（供「按时间」与「全部标签」视图使用）：始终高亮 1 个最能代表当前大致进度的切片——
  *   落在切片间隙或片尾之后时保持高亮最近已过的切片，尚未到达首个切片（`0 <= currentTimeSec < slices[0].startSec`）时高亮首项 `0`。
  */
@@ -223,6 +224,50 @@ export function findActiveTimelineSliceIndex(
   return currentTimeSec < rawEnd ? candidate : -1
 }
 
+/**
+ * 在「精选」视图中，根据精确命中的当前切片选出至多 1 个高亮标签：
+ * - 未精确命中任何切片时返回 `null`（精选标签跨度大，不做空档兜底）；
+ * - 若调用方传入 `preferredTagCode`（如用户刚点击的精选标签）且该标签存在于当前切片及精选集合中，优先高亮它以防“点 A 亮 B”；
+ * - 否则在当前切片命中的精选标签中，优先选展示时间戳（`firstStartSec`）与当前切片同秒的标签，
+ *   再按当前切片内置信度降序（非有限值按 `-Infinity` 兜底）、`tagCode` 码点升序确定性破平局，保证任意时刻至多高亮 1 个标签。
+ */
+export function findActiveCuratedTagCode(
+  curatedTags: ReadonlyArray<Pick<AggregatedVideoChunkTag, 'tagCode' | 'firstStartSec'>>,
+  activeSlice?: VideoChunkSliceGroup | null,
+  preferredTagCode?: string | null
+): string | null {
+  if (!activeSlice || activeSlice.tags.length === 0 || curatedTags.length === 0) {
+    return null
+  }
+  const curatedByCode = new Map(curatedTags.map(tag => [tag.tagCode, tag]))
+  if (
+    preferredTagCode &&
+    curatedByCode.has(preferredTagCode) &&
+    activeSlice.tags.some(sliceTag => sliceTag.tagCode === preferredTagCode)
+  ) {
+    return preferredTagCode
+  }
+  const activeBucketSec = Math.floor(activeSlice.startSec)
+  let best: { tagCode: string; matchesBucket: boolean; confidence: number } | null = null
+
+  for (const sliceTag of activeSlice.tags) {
+    const curated = curatedByCode.get(sliceTag.tagCode)
+    if (!curated) continue
+    const matchesBucket = Math.floor(curated.firstStartSec) === activeBucketSec
+    const confidence = Number.isFinite(sliceTag.confidence) ? sliceTag.confidence : -Infinity
+    if (
+      !best ||
+      (matchesBucket && !best.matchesBucket) ||
+      (matchesBucket === best.matchesBucket &&
+        (confidence > best.confidence ||
+          (confidence === best.confidence && sliceTag.tagCode < best.tagCode)))
+    ) {
+      best = { tagCode: sliceTag.tagCode, matchesBucket, confidence }
+    }
+  }
+  return best?.tagCode ?? null
+}
+
 interface VideoChunkTagTimelineProps {
   filePath: string
   formatTimestamp: (sec: number) => string
@@ -258,6 +303,10 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
   const [viewMode, setViewMode] = useState<VideoTimelineViewMode>('timeline')
+  const [preferredCuratedSelection, setPreferredCuratedSelection] = useState<{
+    tagCode: string
+    sliceBucketSec: number
+  } | null>(null)
   const cycleIndexByTagRef = useRef<Map<string, number>>(new Map())
   const onVisibilityChangeRef = useRef(onTagsVisibilityChange)
   onVisibilityChangeRef.current = onTagsVisibilityChange
@@ -282,16 +331,22 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     () => findActiveTimelineSliceIndex(timelineSliceTags, currentTimeSec, 'nearest'),
     [timelineSliceTags, currentTimeSec]
   )
-  // 「精选」视图删减了大量切片、时间跨度较大，保持精确区间命中才高亮
+  // 「精选」视图删减了大量切片、时间跨度较大，保持精确区间命中且至多高亮 1 个标签
   const exactActiveChunkSliceIndex = useMemo(
     () => findActiveTimelineSliceIndex(chunkSlices, currentTimeSec, 'exact'),
     [chunkSlices, currentTimeSec]
   )
-  const activeSliceTagCodes = useMemo(() => {
+  const activeCuratedTagCode = useMemo(() => {
     if (exactActiveChunkSliceIndex < 0) return null
     const activeSlice = chunkSlices[exactActiveChunkSliceIndex]
-    return activeSlice ? new Set(activeSlice.tags.map(t => t.tagCode)) : null
-  }, [chunkSlices, exactActiveChunkSliceIndex])
+    const preferredTagCode =
+      preferredCuratedSelection &&
+      activeSlice &&
+      Math.floor(activeSlice.startSec) === preferredCuratedSelection.sliceBucketSec
+        ? preferredCuratedSelection.tagCode
+        : null
+    return findActiveCuratedTagCode(curatedTags, activeSlice, preferredTagCode)
+  }, [curatedTags, chunkSlices, exactActiveChunkSliceIndex, preferredCuratedSelection])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -305,6 +360,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
       const seq = ++requestSeqRef.current
       if (resetBeforeFetch) {
         cycleIndexByTagRef.current.clear()
+        setPreferredCuratedSelection(null)
         // 切换文件或语言前立即清空旧标签并同步父级隐藏态，防止跨视频切换串味
         setTags([])
         onVisibilityChangeRef.current?.(false)
@@ -464,7 +520,12 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     const prevIdx = cycleIndexByTagRef.current.get(tag.tagCode) ?? -1
     const nextIdx = (prevIdx + 1) % list.length
     cycleIndexByTagRef.current.set(tag.tagCode, nextIdx)
-    onJumpToTime(list[nextIdx].startSec)
+    const targetSec = list[nextIdx].startSec
+    setPreferredCuratedSelection({
+      tagCode: tag.tagCode,
+      sliceBucketSec: Math.floor(Number.isFinite(targetSec) ? Math.max(0, targetSec) : 0)
+    })
+    onJumpToTime(targetSec)
   }
 
   const modeTabs: Array<{ id: VideoTimelineViewMode; label: string }> = [
@@ -601,7 +662,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
       ) : (
         <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
           {curatedTags.map(tag => {
-            const isTagActive = Boolean(activeSliceTagCodes?.has(tag.tagCode))
+            const isTagActive = tag.tagCode === activeCuratedTagCode
             return (
               <button
                 key={tag.tagCode}
