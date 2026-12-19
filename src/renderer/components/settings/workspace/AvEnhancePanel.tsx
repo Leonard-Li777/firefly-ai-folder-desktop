@@ -495,7 +495,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       const stage3Ready =
         moduleMap.get(STAGE3_MODULE_ID)?.install_state === 'active' ||
         setupStates.av_video?.installState === 'active'
-      if (preferredQueue === 'stage3' && !stage3Ready) {
+      const effectivePreferredQueue =
+        preferredQueue ?? (!hasStage2Incomplete && hasStage3Incomplete ? 'stage3' : undefined)
+      if (effectivePreferredQueue === 'stage3' && !stage3Ready) {
         setDrawerOpen(true)
         toast.warning(t('尚未安装长视频深度理解组件，请先前往「插件中心」完成安装。'))
         return
@@ -505,14 +507,19 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         toast.warning(t('尚未安装音画联合检索组件，请先前往「插件中心」完成安装。'))
         return
       }
-      if (preferredQueue) {
-        setActiveQueue(preferredQueue)
+      if (effectivePreferredQueue) {
+        setActiveQueue(effectivePreferredQueue)
       }
       setBusyAction(true)
       try {
         const res = await bridge.start(workspaceIdStr, {
           maxDurationSec: DEFAULT_MAX_DURATION_SEC,
-          ...(preferredQueue ? { preferredQueue, preemptRunning: true } : {})
+          ...(effectivePreferredQueue
+            ? {
+                preferredQueue: effectivePreferredQueue,
+                ...(preferredQueue ? { preemptRunning: true } : {})
+              }
+            : {})
         })
         if (res.ok) {
           setIsRunning(true)
@@ -531,6 +538,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         } else {
           if (res.code === 'ERR_MODULE_MISSING') setDrawerOpen(true)
           toast.error(resolveAvEnhanceErrorMessage(res.message))
+          if (res.code === 'ERR_VRAM_BUSY') {
+            await loadConfigAndItems()
+          }
         }
       } finally {
         setBusyAction(false)
@@ -584,20 +594,6 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         const res = await bridge.retry(workspaceIdStr)
         if (res.ok) {
           toast.success(t('已重新启动影音深度增强'))
-          await loadConfigAndItems()
-        } else toast.error(resolveAvEnhanceErrorMessage(res.message))
-      }),
-    [runBusy, workspaceIdStr, loadConfigAndItems]
-  )
-
-  const handleClearDegradation = useCallback(
-    () =>
-      runBusy(async () => {
-        const bridge = getAvEnhanceBridge()
-        if (!bridge) return
-        const res = await bridge.clearDegradation(workspaceIdStr)
-        if (res.ok) {
-          toast.success(t('已恢复完整增强模式检测'))
           await loadConfigAndItems()
         } else toast.error(resolveAvEnhanceErrorMessage(res.message))
       }),
@@ -834,18 +830,6 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
           >
             {resolveExecutionModeLabel(config?.executionMode)}
           </Badge>
-          {config?.degradationReason === 'vram_stage3_disabled' && (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-6 text-[11px] px-2"
-              disabled={busyAction}
-              onClick={() => void handleClearDegradation()}
-            >
-              {t('重新检测完整模式')}
-            </Button>
-          )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {isRunning ? (

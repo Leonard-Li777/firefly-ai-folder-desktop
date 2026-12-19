@@ -1423,4 +1423,64 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       )
     })
   })
+
+  it('T-20: 降级模式下不暴露「重新检测完整模式」按钮；启动长视频深度理解因显存不足被拒时明确弹出错误提示而非假成功', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_322_645_088 }
+    ]
+    mockAvEnhanceBridge.getResolvedConfig.mockResolvedValue({
+      ok: true,
+      config: makeConfig({
+        executionMode: 'stage2_only_gpu',
+        degradationReason: 'vram_stage3_disabled',
+        stage3: {
+          enabled: false,
+          moduleId: null,
+          device: 'disabled',
+          qualityPreset: 'disabled',
+          ctxSize: 0,
+          maxFrames: 0,
+          totalPixels: 0
+        }
+      })
+    })
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_vram_s3',
+          fileName: 'need-vram.mp4',
+          stage2Status: 'done',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+    mockAvEnhanceBridge.start.mockResolvedValue({
+      ok: false,
+      code: 'ERR_VRAM_BUSY',
+      reason: 'vram_stage3_disabled',
+      message: 'av_enhance.error.stage3_vram_insufficient'
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const startStage3Btn = await screen.findByTestId('av-enhance-start-stage3-btn')
+    expect(screen.queryByText('重新检测完整模式')).toBeNull()
+
+    fireEvent.click(startStage3Btn)
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        '当前可用显存不足，暂无法启动长视频深度理解，请关闭占用显存的应用后重试。'
+      )
+    })
+    expect(mockToastSuccess).not.toHaveBeenCalled()
+  })
 })
