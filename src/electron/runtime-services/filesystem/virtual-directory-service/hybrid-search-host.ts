@@ -9,6 +9,60 @@ import type Database from 'better-sqlite3'
 import type { PinyinMatchType } from '../../utils/pinyin-text'
 import type { EndpointCircuitBreaker } from './clip-gate'
 
+export type SearchMatchedChunkSource =
+  | 'gemma'
+  | 'wemm_av'
+  | 'stage3_summary'
+  | 'stage3_speech'
+  | 'chunk_tag'
+
+export type WeMMDegradationReason =
+  | 'wave_active'
+  | 'not_warm_resident'
+  | 'no_v5_vectors'
+  | 'route5_error'
+
+export interface SearchProvenance {
+  gemmaScore?: number
+  gemmaRank?: number
+  wemmAvScore?: number
+  wemmAvRank?: number
+  wemmActiveRoutes?: Array<4 | 5>
+  wemmDegradationReason?: WeMMDegradationReason
+  stage3TextMatch?: {
+    kind: 'summary' | 'speech' | 'both'
+    startSec: number
+    endSec: number
+    snippet?: string
+  }
+}
+
+export interface WeMMSearchStatus {
+  activeRoutes: Array<4 | 5>
+  degradationReason?: WeMMDegradationReason
+  waveSlot?: 'av_embed' | 'av_video'
+  waveWorkspaceId?: number
+}
+
+export interface MatchedChunkItem {
+  chunkIndex: number
+  startSec: number
+  endSec: number
+  repPtsSec?: number
+  seekSec?: number
+  similarity?: number
+  source?: SearchMatchedChunkSource
+  stage3Kind?: 'summary' | 'speech' | 'both'
+  snippet?: string
+}
+
+export interface Stage3SegmentMatchHit {
+  rank: number
+  matchedChunk: MatchedChunkItem
+  matchedChunks: MatchedChunkItem[]
+  stage3TextMatch: NonNullable<SearchProvenance['stage3TextMatch']>
+}
+
 /** 已融合的已分析候选 */
 export interface HybridRankedCandidate {
   fileFingerprint: string
@@ -41,23 +95,11 @@ export interface HybridRankedCandidate {
   /** 是否存在字面命中（FTS 命中或文件名全子串命中） */
   hasLiteral: boolean
   /** 命中的视频时序切片（最高分切片，向前兼容跳轴） */
-  matchedChunk?: {
-    chunkIndex: number
-    startSec: number
-    endSec: number
-    repPtsSec?: number
-    seekSec?: number
-    similarity?: number
-  }
+  matchedChunk?: MatchedChunkItem
   /** 命中的多个视频时序切片（同视频多片段命中，抽帧预览 Grid 模式） */
-  matchedChunks?: Array<{
-    chunkIndex: number
-    startSec: number
-    endSec: number
-    repPtsSec?: number
-    seekSec?: number
-    similarity?: number
-  }>
+  matchedChunks?: MatchedChunkItem[]
+  /** 检索分路来源可观测载荷 */
+  searchProvenance?: SearchProvenance
 }
 
 /**
@@ -133,6 +175,8 @@ export interface HybridRankPool {
    * - 冷态：Promise，resolve 为 null 表示本路失败/熔断（不派发 phase3）
    */
   pendingClip?: Promise<Array<{ fileFingerprint: string; rank: number; score: number }> | null>
+  /** 会话级 WeMM 音画检索双路状态（即使 0 命中也透传） */
+  wemmSearchStatus?: WeMMSearchStatus
 }
 
 /** 混合检索上下文（基础过滤条件由 TagTreeQuery.buildFilterQuery 提供，不含 searchKeyword 自身的 LIKE 条件） */
@@ -174,22 +218,8 @@ export interface VectorMatch {
   fileFingerprint: string
   score: number
   rank: number
-  matchedChunk?: {
-    chunkIndex: number
-    startSec: number
-    endSec: number
-    repPtsSec?: number
-    seekSec?: number
-    similarity?: number
-  }
-  matchedChunks?: Array<{
-    chunkIndex: number
-    startSec: number
-    endSec: number
-    repPtsSec?: number
-    seekSec?: number
-    similarity?: number
-  }>
+  matchedChunk?: MatchedChunkItem
+  matchedChunks?: MatchedChunkItem[]
 }
 
 /** 文件名映射条目 */

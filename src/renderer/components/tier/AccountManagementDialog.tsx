@@ -263,19 +263,11 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
             'bg-gradient-to-br from-amber-500/[0.12] via-orange-500/[0.04] to-transparent border-amber-500/30',
           accentText: 'text-amber-600 dark:text-amber-400',
           features: [
-            t(
-              '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 {percent}% · 最长 {minutes} 分钟）',
-              {
-                percent: avEnhanceQuota.freeCapPercent,
-                minutes: avEnhanceQuota.freeMaxMinutes
-              }
-            ),
-            t('无限文件分析额度'),
-            t('无限极速目录槽位'),
-            t('无限私有目录槽位'),
-            t('无限虚拟目录槽位'),
-            t('无限导出'),
-            t('专业技术支持')
+            t('拥有免费版所有权益'),
+            t('全片影音深度增强（更精确检索与时间轴内容描述）'),
+            t('全目录无限文件分析额度'),
+            t('无限极速 / 私有 / 虚拟目录槽位'),
+            t('无限虚拟目录、真实目录导出')
           ]
         }
       default:
@@ -290,12 +282,20 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
             'bg-gradient-to-br from-muted/40 via-muted/15 to-transparent border-border/60',
           accentText: 'text-muted-foreground',
           features: [
+            t('300+ 文件格式原生预览（含 49 种专业设计源文件深度解析）'),
+            t('全文件格式缩略图生成'),
+            t('支持 3 小时视频分析与检索（含画面时间轴标签）'),
+            t(
+              '影音深度增强：免费体验每部视频前 {percent}%（最长 {minutes} 分钟），含更精确检索与时间轴内容描述',
+              {
+                percent: avEnhanceQuota.freeCapPercent,
+                minutes: avEnhanceQuota.freeMaxMinutes
+              }
+            ),
             t('极速目录无限文件分析'),
-            t('私有目录有限文件分析'),
-            t('支持最长 3 小时视频基础分析'),
-            t('有限极速/私有/虚拟目录槽位'),
-            t('有限导出'),
-            t('收集萤火获取等同Pro的权益'),
+            t('私有目录基础分析额度（攒萤火可解锁无限）'),
+            t('有限极速 / 私有 / 虚拟目录槽位与导出'),
+            t('攒萤火可兑换等同 Pro 权益'),
             t('专业技术支持')
           ]
         }

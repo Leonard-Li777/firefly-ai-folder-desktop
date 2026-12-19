@@ -291,7 +291,10 @@ export function registerFileIPCHandlers() {
               total: response.total,
               tokens: response.tokens ?? [],
               // 工单 13：仅 phase2 会带此标记（冷态视觉模型首次加载中），phase3 到达即代表加载完成
-              ...(response.clipPending ? { clipPending: true } : {})
+              ...(response.clipPending ? { clipPending: true } : {}),
+              ...((response as any).wemmSearchStatus
+                ? { wemmSearchStatus: (response as any).wemmSearchStatus }
+                : {})
             }
 
             const dispatchSend = () => {
@@ -340,6 +343,9 @@ export function registerFileIPCHandlers() {
         // 工单 13/流式防假空态：透传 clipPending 标记给 invoke 调用方
         if ((result as any).clipPending) {
           ;(items as any).clipPending = true
+        }
+        if ((result as any).wemmSearchStatus) {
+          ;(items as any).wemmSearchStatus = (result as any).wemmSearchStatus
         }
         return items
       } catch (error) {

@@ -25,6 +25,59 @@ export type HybridPageRef =
   | { kind: 'unanalyzed'; path: string; name: string; fileFingerprint?: string }
 
 /**
+ * 纯函数裁决候选的 `matchType`（Spec v1.7.2 §2.1.1）：
+ * - 仅当存在有效向量/CLIP 得分（`(vecScore ?? 0) > 0` 或 `(clipScore ?? 0) > 0`）
+ *   或命中源明确为向量切片（`source === 'gemma' || source === 'wemm_av'`）时判定为 `'semantic'`；
+ * - 纯 Stage 3 词法命中（`'stage3_summary' | 'stage3_speech'` 且无向量/CLIP 得分）一律沿用 `fallback`（字面命中语义）。
+ */
+export function resolveMatchTypeForCandidate(
+  cand: HybridRankedCandidate | undefined,
+  fallback: 'exact' | 'fuzzy' | 'semantic'
+): 'exact' | 'fuzzy' | 'semantic' {
+  if (!cand) return fallback
+  const chunkSource = cand.matchedChunk?.source
+  const isVectorChunk = chunkSource === 'gemma' || chunkSource === 'wemm_av'
+  const hasVectorScore = (cand.vecScore ?? 0) > 0 || (cand.clipScore ?? 0) > 0
+  if (isVectorChunk || hasVectorScore) {
+    return 'semantic'
+  }
+  return fallback
+}
+
+/**
+ * 纯函数裁决候选的 `similarity`（Spec v1.7.2 §2.1.1）：
+ * - Stage 3 词法切片（`stage3_summary` / `stage3_speech`）本身不携带余弦相似度，
+ *   当无有效向量分时严禁回落 `cand?.vecScore` 或虚构百分比。
+ */
+export function resolveSimilarityForCandidate(
+  cand: HybridRankedCandidate | undefined,
+  enrichmentSimilarity: number | undefined
+): number | undefined {
+  const chunk = cand?.matchedChunk
+  if (chunk?.source === 'stage3_summary' || chunk?.source === 'stage3_speech') {
+    return undefined
+  }
+  if (
+    typeof chunk?.similarity === 'number' &&
+    Number.isFinite(chunk.similarity) &&
+    chunk.similarity > 0
+  ) {
+    return chunk.similarity
+  }
+  if (
+    typeof enrichmentSimilarity === 'number' &&
+    Number.isFinite(enrichmentSimilarity) &&
+    enrichmentSimilarity > 0
+  ) {
+    return enrichmentSimilarity
+  }
+  if (typeof cand?.vecScore === 'number' && Number.isFinite(cand.vecScore) && cand.vecScore > 0) {
+    return cand.vecScore
+  }
+  return undefined
+}
+
+/**
  * 混合检索协作接口：Session 负责编排与回退策略，
  * 数据访问（SQL 组装、行加载、正文解压、摘要丰富）由宿主（TagTreeQuery）注入。
  * 该 seam 使编排逻辑（合并顺序、去重、分页、回退）可脱离 SQLite 单独测试。
@@ -337,7 +390,10 @@ export class HybridSearchSession {
               endSec: cand.matchedChunk.endSec,
               repPtsSec: cand.matchedChunk.repPtsSec,
               seekSec: cand.matchedChunk.seekSec,
-              similarity: cand.matchedChunk.similarity
+              similarity: cand.matchedChunk.similarity,
+              ...(cand.matchedChunk.source ? { source: cand.matchedChunk.source } : {}),
+              ...(cand.matchedChunk.stage3Kind ? { stage3Kind: cand.matchedChunk.stage3Kind } : {}),
+              ...(cand.matchedChunk.snippet ? { snippet: cand.matchedChunk.snippet } : {})
             }
           : undefined
         const matchedChunks =
@@ -348,20 +404,33 @@ export class HybridSearchSession {
                 endSec: c.endSec,
                 repPtsSec: c.repPtsSec,
                 seekSec: c.seekSec,
-                similarity: c.similarity
+                similarity: c.similarity,
+                ...(c.source ? { source: c.source } : {}),
+                ...(c.stage3Kind ? { stage3Kind: c.stage3Kind } : {}),
+                ...(c.snippet ? { snippet: c.snippet } : {})
               }))
             : undefined
-        items.push({
+        const fallbackMatchType: 'exact' | 'fuzzy' | 'semantic' =
+          e?.matchType === 'exact' || e?.matchType === 'fuzzy' || e?.matchType === 'semantic'
+            ? e.matchType
+            : ref.hasLiteral
+              ? 'fuzzy'
+              : 'semantic'
+        const resolvedMatchType = resolveMatchTypeForCandidate(cand, fallbackMatchType)
+        const resolvedSimilarity = resolveSimilarityForCandidate(cand, e?.similarity)
+        const itemWithProvenance: FileItem = {
           ...base,
-          snippet: e?.snippet,
-          matchType: matchedChunk
-            ? 'semantic'
-            : (e?.matchType ?? (ref.hasLiteral ? 'fuzzy' : 'semantic')),
-          similarity: matchedChunk?.similarity ?? e?.similarity ?? cand?.vecScore,
+          snippet: e?.snippet ?? matchedChunk?.snippet,
+          matchType: resolvedMatchType,
+          similarity: resolvedSimilarity,
           matchedChunk,
           matchedChunks,
           matchedPinyinCandidate: e?.matchedPinyinCandidate
-        })
+        }
+        if (cand?.searchProvenance) {
+          ;(itemWithProvenance as any).searchProvenance = cand.searchProvenance
+        }
+        items.push(itemWithProvenance)
       } else {
         items.push(this.collaborators.synthesizeUnanalyzedItem(ref, workspaceDirectoryPath))
       }
@@ -503,14 +572,17 @@ export class HybridSearchSession {
         extraStopwords: searchStopwords
       }).highlightTokens
 
-      const finalResponse: FilteredFilesResponse = {
+      const finalResponse: FilteredFilesResponse & {
+        wemmSearchStatus?: HybridRankPool['wemmSearchStatus']
+      } = {
         items: p2.items,
         total: p2.total,
         tokens: searchTokens,
         performance: {
           dbQueryTime: Math.round(dbQueryTime * 100) / 100,
           totalTime: Math.round((performance.now() - startTime) * 100) / 100
-        }
+        },
+        ...(pool.wemmSearchStatus ? { wemmSearchStatus: pool.wemmSearchStatus } : {})
       }
 
       if (params.onProgress) {

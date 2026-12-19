@@ -19,7 +19,13 @@ import {
 } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import { getRegisteredAvEnhanceRuntime } from '../../ai/av-enhance-runtime-registry'
 import { omniClient } from '../../../services/omni-client'
-import type { VectorMatch } from './hybrid-search-host'
+import type {
+  MatchedChunkItem,
+  SearchProvenance,
+  VectorMatch,
+  WeMMDegradationReason,
+  WeMMSearchStatus
+} from './hybrid-search-host'
 import type { ResolvedSearchThresholds } from './hybrid-search-constants'
 import type {
   WeMMDualRouteFileHit,
@@ -30,9 +36,12 @@ import type {
 export type VecRankEntry = {
   rank: number
   score: number
-  matchedChunk?: VectorMatch['matchedChunk']
-  matchedChunks?: VectorMatch['matchedChunks']
+  matchedChunk?: MatchedChunkItem
+  matchedChunks?: MatchedChunkItem[]
+  searchProvenance?: SearchProvenance
 }
+
+const warnedDbHandleMismatchSet = new WeakSet<Database.Database>()
 
 export function hasWorkspaceWeMMV5Vectors(db: Database.Database, workspaceId: string): boolean {
   try {
@@ -56,11 +65,36 @@ export function hasWorkspaceWeMMV5Vectors(db: Database.Database, workspaceId: st
   }
 }
 
+export interface MergeWeMMDualRouteMeta {
+  activeRoutes?: Array<4 | 5>
+  degradationReason?: WeMMDegradationReason
+}
+
 export function mergeWeMMDualRouteIntoVecRankMap(
   vecRankMap: Map<string, VecRankEntry>,
-  dualRouteHits: WeMMDualRouteFileHit[]
+  dualRouteHits: WeMMDualRouteFileHit[],
+  meta?: MergeWeMMDualRouteMeta
 ): void {
-  if (dualRouteHits.length === 0) return
+  const activeRoutes: Array<4 | 5> = meta?.activeRoutes ?? [4, 5]
+  const degradationReason = meta?.degradationReason
+  const isRoute5Active = activeRoutes.includes(5)
+
+  // 降级回退 [4] 路或 Route 5 未激活时：仍须对既有 vecRankMap 条目回填 wemmActiveRoutes: [4] 与降级原因
+  if (!isRoute5Active || dualRouteHits.length === 0) {
+    for (const [fp, entry] of vecRankMap) {
+      vecRankMap.set(fp, {
+        ...entry,
+        searchProvenance: {
+          ...entry.searchProvenance,
+          gemmaScore: entry.searchProvenance?.gemmaScore ?? entry.score,
+          gemmaRank: entry.searchProvenance?.gemmaRank ?? entry.rank,
+          wemmActiveRoutes: activeRoutes,
+          ...(degradationReason ? { wemmDegradationReason: degradationReason } : {})
+        }
+      })
+    }
+    return
+  }
 
   const previousEntries = new Map(vecRankMap)
   vecRankMap.clear()
@@ -68,43 +102,71 @@ export function mergeWeMMDualRouteIntoVecRankMap(
   let nextRank = 1
   for (const hit of dualRouteHits) {
     const existing = previousEntries.get(hit.fileFingerprint)
-    const wemmChunks: NonNullable<VectorMatch['matchedChunks']> = hit.topAnchors.map(a => ({
+    const wemmChunks: MatchedChunkItem[] = hit.topAnchors.map(a => ({
       chunkIndex: a.chunkIdx,
       startSec: a.anchorSec,
       endSec: a.anchorSec + WEMM_CHUNK_WINDOW_SEC,
-      similarity: a.score
+      similarity: a.score,
+      source: 'wemm_av'
     }))
 
-    let mergedChunks: VectorMatch['matchedChunks'] = existing?.matchedChunks
+    const existingChunks: MatchedChunkItem[] | undefined = existing?.matchedChunks?.map(c => ({
+      ...c,
+      source: c.source ?? 'gemma'
+    }))
+
+    let mergedChunks: MatchedChunkItem[] | undefined = existingChunks
     if (wemmChunks.length > 0) {
-      const byStart = new Map<number, NonNullable<VectorMatch['matchedChunks']>[number]>()
-      for (const c of existing?.matchedChunks ?? []) {
+      const byStart = new Map<number, MatchedChunkItem>()
+      for (const c of existingChunks ?? []) {
         byStart.set(Math.round(c.startSec), c)
       }
       for (const c of wemmChunks) {
         const key = Math.round(c.startSec)
         const prev = byStart.get(key)
-        if (!prev || c.similarity > prev.similarity) {
+        if (!prev || (c.similarity ?? -1) > (prev.similarity ?? -1)) {
           byStart.set(key, c)
         }
       }
       mergedChunks = Array.from(byStart.values()).sort((a, b) => a.startSec - b.startSec)
     }
 
-    let bestChunk: VectorMatch['matchedChunk'] = existing?.matchedChunk
+    let bestChunk: MatchedChunkItem | undefined = existing?.matchedChunk
+      ? { ...existing.matchedChunk, source: existing.matchedChunk.source ?? 'gemma' }
+      : undefined
     if (mergedChunks && mergedChunks.length > 0) {
       bestChunk = mergedChunks.reduce((best, cur) =>
-        cur.similarity > best.similarity ? cur : best
+        (cur.similarity ?? -1) > (best.similarity ?? -1) ? cur : best
       )
     }
 
-    const bestScore = Math.max(existing?.score ?? 0, hit.topAnchors[0]?.score ?? 0, hit.rrfScore)
+    // 严禁将 rrfScore 与 0~1 余弦相似度混取 Math.max；严格拆离 gemmaScore / wemmAvScore
+    const gemmaScore =
+      hit.route4Score ??
+      existing?.searchProvenance?.gemmaScore ??
+      (existing ? existing.score : undefined)
+    const gemmaRank = hit.route4Rank ?? existing?.searchProvenance?.gemmaRank ?? existing?.rank
+    const wemmAvScore = hit.route5Score ?? hit.topAnchors[0]?.score
+    const wemmAvRank = hit.route5Rank
+
+    const bestCosineScore = Math.max(gemmaScore ?? 0, wemmAvScore ?? 0)
+
+    const provenance: SearchProvenance = {
+      ...existing?.searchProvenance,
+      ...(gemmaScore !== undefined ? { gemmaScore } : {}),
+      ...(gemmaRank !== undefined ? { gemmaRank } : {}),
+      ...(wemmAvScore !== undefined ? { wemmAvScore } : {}),
+      ...(wemmAvRank !== undefined ? { wemmAvRank } : {}),
+      wemmActiveRoutes: activeRoutes,
+      ...(degradationReason ? { wemmDegradationReason: degradationReason } : {})
+    }
 
     vecRankMap.set(hit.fileFingerprint, {
       rank: nextRank++,
-      score: bestScore,
+      score: bestCosineScore,
       matchedChunk: bestChunk,
-      matchedChunks: mergedChunks
+      matchedChunks: mergedChunks,
+      searchProvenance: provenance
     })
   }
 
@@ -112,7 +174,14 @@ export function mergeWeMMDualRouteIntoVecRankMap(
     if (!vecRankMap.has(fp)) {
       vecRankMap.set(fp, {
         ...entry,
-        rank: nextRank++
+        rank: nextRank++,
+        searchProvenance: {
+          ...entry.searchProvenance,
+          gemmaScore: entry.searchProvenance?.gemmaScore ?? entry.score,
+          gemmaRank: entry.searchProvenance?.gemmaRank ?? entry.rank,
+          wemmActiveRoutes: activeRoutes,
+          ...(degradationReason ? { wemmDegradationReason: degradationReason } : {})
+        }
       })
     }
   }
@@ -140,10 +209,31 @@ export async function tryAugmentVecRankMapWithWeMMRoute5(params: {
     dao?: any
     provider: WeMMRoute5Provider
   }) => Promise<WeMMDualRouteSearchResult>
-}): Promise<void> {
+}): Promise<WeMMSearchStatus | undefined> {
   const runtime = getRegisteredAvEnhanceRuntime()
-  if (!runtime || runtime.db !== params.db || !runtime.embedQueryText) {
-    return
+  if (!runtime) {
+    logger.debug(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[WeMMSearchIntegration] 跳过 Route 5：AvEnhance runtime 尚未注册 (workspace=${params.workspaceId})`
+    )
+    return undefined
+  }
+  if (runtime.db !== params.db) {
+    if (!warnedDbHandleMismatchSet.has(params.db)) {
+      warnedDbHandleMismatchSet.add(params.db)
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[WeMMSearchIntegration] 跳过 Route 5：runtime.db 与当前检索 db 句柄不一致 (db_handle_mismatch, workspace=${params.workspaceId})`
+      )
+    }
+    return undefined
+  }
+  if (!runtime.embedQueryText) {
+    logger.debug(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[WeMMSearchIntegration] 跳过 Route 5：runtime.embedQueryText 未挂载 (workspace=${params.workspaceId})`
+    )
+    return undefined
   }
 
   const wsKey = String(params.workspaceId)
@@ -204,8 +294,13 @@ export async function tryAugmentVecRankMapWithWeMMRoute5(params: {
       dao: runtime.dao,
       provider
     })
-    if (dualRoute.active_routes.includes(5) && dualRoute.hits.length > 0) {
-      mergeWeMMDualRouteIntoVecRankMap(params.vecRankMap, dualRoute.hits)
+    mergeWeMMDualRouteIntoVecRankMap(params.vecRankMap, dualRoute.hits, {
+      activeRoutes: dualRoute.active_routes,
+      degradationReason: dualRoute.degradationReason
+    })
+    return {
+      activeRoutes: dualRoute.active_routes,
+      ...(dualRoute.degradationReason ? { degradationReason: dualRoute.degradationReason } : {})
     }
   } catch (err) {
     logger.warn(
@@ -214,5 +309,13 @@ export async function tryAugmentVecRankMapWithWeMMRoute5(params: {
         err instanceof Error ? err.message : String(err)
       }`
     )
+    mergeWeMMDualRouteIntoVecRankMap(params.vecRankMap, [], {
+      activeRoutes: [4],
+      degradationReason: 'route5_error'
+    })
+    return {
+      activeRoutes: [4],
+      degradationReason: 'route5_error'
+    }
   }
 }

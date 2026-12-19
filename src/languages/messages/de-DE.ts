@@ -1000,7 +1000,6 @@ export default {
   '7384': 'Erweiterung der Disk-Image-Datei',
   '7385': 'Segmentierung des Quellcodes',
   '7386': 'Quellcode-Erweiterung',
-  '7387': 'Skript',
   '7388': 'Programmiersprache',
   '7389': 'Frontend',
   '7390': 'Backend',
@@ -1335,6 +1334,8 @@ export default {
     'Nach dem Einschalten können lokale und Cloud-Modelle in den Denkmodus wechseln, was möglicherweise die Qualität der KI-Analyse verbessert, aber auch die Reaktionszeit erheblich verlängert.',
   '7874': 'Analysewarteschlange',
   '7900': 'Das Modell wechselt, bitte warten',
+  '7906':
+    'Designprojekt: ein Designprojekt, das Projektdateien und Ressourcenverzeichnisse enthält (z. B. .prproj, .aep, .blend)',
   '7907': 'Erweiterte KI-Anpassung von Eingabeaufforderungswörtern',
   '7908':
     'Passen Sie Eingabeaufforderungswörter an, um das Modell zu verfeinern, um die Kategorie zu benennen und die Qualität zu bewerten, und um das Cloud-Modell besser zu empfehlen',
@@ -2288,23 +2289,14 @@ export default {
   '11009': 'Empfohlene Namensvorlagen',
   '11011': 'Basisversion',
   '11012': 'Geeignet für den persönlichen und leichten Gebrauch',
-  '11013': '{count} schnelle Verzeichnisslots',
-  '11014': '{count} private Verzeichnisslots',
-  '11015': '{count} virtuelle Verzeichnisslots pro Verzeichnis',
   '11016': 'Unbegrenztes Dateianalysekontingent für Extreme Speed Directory',
   '11017': 'Basisanalysekontingent für private Verzeichnisfreigabe {count} Dateien',
-  '11018': 'Verschenken Sie {count} Firecores, um verschiedene Funktionen zu erleben',
-  '11019': 'Lösen Sie über Firecores kontinuierlich Vorteile ein, die denen von Pro entsprechen',
   '11020': 'Professioneller technischer Support',
   '11021': 'Aktueller Plan',
   '11022': 'Pro Professional Edition',
   '11023': 'Suchvorlagen...',
   '11024': 'Geboren für Produktivität',
   '11025': 'Unbegrenztes Kontingent für die Dateianalyse',
-  '11026': 'Unbegrenzte schnelle Verzeichnisplätze',
-  '11027': 'Unbegrenzte private Verzeichnisplätze',
-  '11028': 'Unbegrenzte virtuelle Verzeichnisplätze',
-  '11029': 'Unbegrenzter Export',
   '11030': 'Jetzt upgraden',
   '11031': 'Nur {price}/Jahr, höchste Datenschutzstandards erforderlich',
   '11032': 'Höchste Datenschutzstandards erforderlich',
@@ -2626,10 +2618,6 @@ export default {
   '11487': 'Verteilung von Mehrplatzlizenzen',
   '11488': 'Vorrangiger Kanal für technischen Support',
   '11489': 'Extrem schnelle verzeichnisunbegrenzte Dateianalyse',
-  '11490': 'Eingeschränkte Dateianalyse privater Verzeichnisse',
-  '11491': 'Begrenzte Anzahl an Hochgeschwindigkeits-/privaten/virtuellen Verzeichnispunkten',
-  '11492': 'Begrenzter Export',
-  '11493': 'Sammle Glühwürmchen, um Vorteile zu erhalten, die denen von Pro entsprechen',
   '11494': 'Jährlicher Zahlungszyklus',
   '11495': 'Halbjährlicher Zahlungsrhythmus',
   '11496': 'Quartalszahlungszyklus',
@@ -3562,8 +3550,6 @@ export default {
   '20690':
     'Serien von Dateien: aufeinanderfolgend nummerierte Dokumente oder Bilder (z. B. 01.jpg, 02.jpg, 03.jpg)',
   '20691': 'Audio-Album: Sammlung von Audio-Dateien desselben Albums (z. B. .flac, .mp3)',
-  '20692':
-    'Designprojekt: Designprojekt mit Projektdatei und Ressourcenverzeichnis (z. B. .prproj, .aep, .blend)',
   '20693':
     'Hinweis: Nach dem Deaktivieren werden alle Dateien separat analysiert, geeignet für Szenarien, in denen für jede Datei individuelle Beschreibungen und Tags erstellt werden müssen',
   '20694': 'Eingabeaufforderung für die Erkennung minimaler Einheiten',
@@ -15168,6 +15154,32 @@ export default {
     '[Intelligente Benennung und Kennzeichnung sind zuverlässiger] Standardisieren Sie Dateisuffixe gründlich, um Duplikate und versehentliches Überschreiben benutzerdefinierter Namen zu verhindern, bereinigen Sie automatisch redundante Erweiterungen und doppelte Tags, optimieren Sie die genaue Klassifizierung von Comics, Codes usw., bereinigen Sie chinesische und englische Tags und identifizieren Sie Fotostandorte',
   '40587':
     '[Stabilere Downloads in mehreren Sprachen und vollständiger] Automatischer Update-Schalter und Update-Protokoll-Popup-Fenster hinzugefügt (klicken Sie auf die Versionsnummer in der unteren Leiste, um es jederzeit anzuzeigen), unterstützt alternative Downloadquellen, Integritätsüberprüfung und Microsoft App Store, behebt Fehlalarme im Ruhezustand und kalibriert Übersetzungen in 10 Sprachen vollständig',
+  '40592': 'IGES 3D-Drahtmodell',
+  '40594': 'Objekt',
+  '40598': 'Licht',
+  '40602': 'Versammeln',
+  '40603': 'Skript',
+  '40604': 'Profitieren Sie von allen Vorteilen der kostenlosen Version',
+  '40605':
+    'Vollständige Verbesserung der Audio- und Videotiefe des Films (präzisere Abfrage und Beschreibung des Timeline-Inhalts)',
+  '40606': 'Unbegrenztes Dateianalysekontingent für das gesamte Verzeichnis',
+  '40607': 'Unbegrenzte Geschwindigkeit/private/virtuelle Verzeichnisslots',
+  '40608': 'Unbegrenzter Export virtueller Verzeichnisse und realer Verzeichnisse',
+  '40609':
+    'Native Vorschau von über 300 Dateiformaten (einschließlich eingehender Analyse von 49 professionellen Design-Quelldateien)',
+  '40610': 'Vollständige Erstellung von Miniaturansichten im Dateiformat',
+  '40611':
+    'Unterstützt 3 Stunden Videoanalyse und -abruf (einschließlich Bildschirm-Timeline-Beschriftungen)',
+  '40612':
+    'Verbesserung der Videotiefe: Kostenloses Erleben der ersten {percent} % (bis zu {minutes} Minuten) jedes Videos, einschließlich präziserer Suche und Beschreibung des Timeline-Inhalts',
+  '40613':
+    'Grundlegendes Analysekontingent für private Verzeichnisse (unbegrenzt durch das Speichern von Fireflies)',
+  '40614': 'Begrenzte Geschwindigkeit/private/virtuelle Verzeichnisslots und Exporte',
+  '40615': 'Die Rettung von Glühwürmchen kann gegen gleichwertige Pro-Vorteile eingelöst werden',
+  '40616':
+    '{speedy} Geschwindigkeitsverzeichnisse / {private} private Verzeichnisse / {vdir} virtuelle Verzeichnisslots pro Verzeichnis',
+  '40617':
+    'Verschenken Sie {count} Glühwürmchen und Sie können sie gegen entsprechende Pro-Vorteile einlösen, wenn Sie Glühwürmchen retten.',
   '40886': 'Nur Liste',
   '40887': 'Liste + Vorschau',
   '40888': 'Liste + Attribute',
@@ -15314,7 +15326,6 @@ export default {
     'Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.',
   '54188':
     'Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.',
-  '54190': 'Unterstützt eine grundlegende Videoanalyse für bis zu 3 Stunden',
   '54193': 'Allen Versionen gemeinsam · Bis zu 3 Stunden',
   '54194':
     'Die Obergrenze der Basis-Videobildschirmanalysezeit steht allen Versionen offen und kann im Folgenden frei auf bis zu 3 Stunden angepasst werden; Wenn Sie den gesamten Ton und das Video des Films gemeinsam abrufen und ein detailliertes Verständnis des Originalvideos benötigen, können Sie die Verbesserung der Audio- und Videotiefe in der „Ausstehenden Analysedatei“ aktivieren.',
@@ -15322,8 +15333,6 @@ export default {
     'Im kostenlosen Tarif erhalten Sie die vollständige tiefgehende Audio-Video-Verbesserung für die ersten {percent}% jedes Videos (bis zu {minutes} Min.)',
   '54196':
     'Die grundlegende Bildanalyse langer Videos ist in allen Tarifen verfügbar; bei der erweiterten Audio-Video-Verbesserung deckt der kostenlose Tarif die ersten {percent}% pro Video ab (bis zu {minutes} Min.) – Pro schaltet die vollständige Audio-Video-Suche frei',
-  '54197':
-    'Vollständige tiefgehende Audio-Video-Verbesserung (schaltet ganzheitliche Audio-Video-Suche & natives Videoverständnis frei; kostenlos: erste {percent}% · bis zu {minutes} Min.)',
   '54198':
     'Firecores folgen dem Prinzip „erst abziehen, dann nutzen“ und lassen sich für Verzeichnis-Slots, unbegrenztes Privatverzeichnis-Kontingent und Exporte einlösen (einige Freischaltungen gelten dauerhaft); die vollständige Audio-Video-Verbesserung ist exklusiv für Pro, während der kostenlose Tarif die ersten {percent}% pro Video (bis zu {minutes} Min.) abdeckt.'
 }

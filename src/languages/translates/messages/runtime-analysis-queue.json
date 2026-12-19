@@ -327,7 +327,7 @@
     "fr-FR": "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11010-11028)",
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11061-11079)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1964-1982)"
     ],
     "$id": 2977,

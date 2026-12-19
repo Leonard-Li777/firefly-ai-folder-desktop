@@ -1501,7 +1501,7 @@
     "ko-KR": "생성 엔진 활성화로 이동",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(16882-16895)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(23144-23157)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(23072-23085)"
     ],
     "$id": 28358,
     "$reviewed": {
@@ -1681,7 +1681,7 @@
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(19319-19330)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(23375-23386)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(19704-19715)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(21866-21877)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(21794-21805)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(18900-18911)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38680-38691)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(9891-9902)",
@@ -1746,7 +1746,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(19761-19767)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(23814-23820)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(22253-22259)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(22181-22187)"
     ],
     "$id": 20529,
     "$reviewed": {
@@ -1829,7 +1829,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(21704-21710)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(25568-25574)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(23941-23947)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(23869-23875)"
     ],
     "$id": 20533,
     "$reviewed": {
@@ -13729,7 +13729,7 @@
     "ko-KR": "전역 기본값 복원",
     "$files": [
       "src/renderer/components/settings/unit-recognition-settings.tsx(19719-19729)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(21881-21891)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(21809-21819)"
     ],
     "$id": 36044,
     "$reviewed": {
@@ -13792,30 +13792,6 @@
       "ru-RU": "b725ecad"
     }
   },
-  "设计工程：含工程文件及资源目录的设计项目（如 .prproj、.aep、.blend）": {
-    "en-US": "Design project: a design project containing project files and resource directories (such as .prproj, .aep, .blend)",
-    "es-ES": "Proyecto de diseño: proyecto de diseño que incluye archivos de proyecto y directorios de recursos (como .prproj, .aep, .blend)",
-    "ar-EG": "مشروع التصميم: مشروع تصميم يتضمن ملفات المشاريع وموارد الأدلة (مثل .prproj، .aep، .blend)",
-    "pt-PT": "Projeto de design: projeto de design com ficheiros de projeto e diretórios de recursos (como .prproj, .aep, .blend)",
-    "ru-RU": "Дизайн-проект: проект дизайна с проектными файлами и каталогом ресурсов (например, .prproj, .aep, .blend)",
-    "ja-JP": "デザインプロジェクト：プロジェクトファイルおよびリソースディレクトリを含むデザイン案件（例：.prproj、.aep、.blend）",
-    "de-DE": "Designprojekt: Designprojekt mit Projektdatei und Ressourcenverzeichnis (z. B. .prproj, .aep, .blend)",
-    "fr-FR": "Projet de design : Projet de conception incluant le fichier de projet et le répertoire des ressources (par ex. .prproj, .aep, .blend)",
-    "ko-KR": "디자인 엔지니어링: 엔지니어링 파일 및 리소스 디렉터리를 포함하는 디자인 프로젝트 (예: .prproj, .aep, .blend)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(20357-20404)"],
-    "$id": 20692,
-    "$reviewed": {
-      "ar-EG": "91ddc5f5",
-      "de-DE": "9f6f4e29",
-      "en-US": "4963e0f0",
-      "es-ES": "f9ea7967",
-      "fr-FR": "63a9af69",
-      "ja-JP": "fb60e024",
-      "ko-KR": "2a84e1ef",
-      "pt-PT": "2af6dbd3",
-      "ru-RU": "0c19e206"
-    }
-  },
   "提示：关闭后所有文件将独立分析，适用于需对每个文件单独生成描述和标签的场景": {
     "en-US": "Tip: After closing, all files will be analyzed independently, which is suitable for scenarios where descriptions and labels need to be generated separately for each file.",
     "es-ES": "Sugerencia: al desactivarlo, todos los archivos se analizarán de forma independiente; aplicable a escenarios que requieran generar descripciones y etiquetas para cada archivo de forma individual",
@@ -13826,7 +13802,7 @@
     "de-DE": "Hinweis: Nach dem Deaktivieren werden alle Dateien separat analysiert, geeignet für Szenarien, in denen für jede Datei individuelle Beschreibungen und Tags erstellt werden müssen",
     "fr-FR": "Astuce : Une fois désactivé, tous les fichiers seront analysés indépendamment, ce qui convient aux scénarios où une description et des étiquettes doivent être générées individuellement pour chaque fichier",
     "ko-KR": "팁: 비활성화 시 모든 파일이 독립적으로 분석되며, 각 파일에 대한 설명 및 태그를 개별적으로 생성해야 하는 시나리오에 적합합니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(20522-20563)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(20450-20491)"],
     "$id": 20693,
     "$reviewed": {
       "ar-EG": "9fa11302",
@@ -13851,7 +13827,7 @@
     "fr-FR": "Mot-clé de l'identification de l'unité minimale",
     "ko-KR": "최소 단위 식별 프롬프트",
     "$files": [
-      "src/renderer/components/settings/unit-recognition-settings.tsx(21096-21109)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(21024-21037)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3372-3385)"
     ],
     "$id": 20694,
@@ -13877,7 +13853,7 @@
     "de-DE": "Definiert, welche Art von Dateisammlung als eine ganzheitliche Einheit betrachtet werden soll; Justierung des Erkennungsverhaltens des Modells",
     "fr-FR": "Définit quel ensemble de fichiers doit être considéré comme une unité unique, afin d'affiner le jugement de reconnaissance du modèle",
     "ko-KR": "무슨 유형의 파일 집합이 하나의 전체 단위로 고려되어야 하는지 정의하여 모델의 식별 판단을 미세 조정합니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(21317-21351)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(21245-21279)"],
     "$id": 20696,
     "$reviewed": {
       "ar-EG": "3c5a92e1",
@@ -13901,7 +13877,7 @@
     "de-DE": "Das benutzerdefinierte Eingabeaufforderungswort für die Mindesteinheit hängt von der Sprachmodellverständnisfähigkeit der generativen Engine ab und ist derzeit nicht aktiviert.",
     "fr-FR": "Le mot d’invite d’unité minimale personnalisé repose sur la capacité de compréhension du modèle de langage du moteur génératif et n’est actuellement pas activé.",
     "ko-KR": "사용자 정의 최소 단위 프롬프트 단어는 생성 엔진의 언어 모델 이해 능력에 의존하며 현재 활성화되어 있지 않습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(22781-22818)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(22709-22746)"],
     "$id": 28430,
     "$reviewed": {
       "ar-EG": "fbb52825",
@@ -13925,7 +13901,7 @@
     "de-DE": "Das als kleinste Einheit identifizierte Verzeichnis wird als ganze Datei verarbeitet, um übermäßige Fragmentierungsanalyseergebnisse zu vermeiden; Es wird nach der Bearbeitung automatisch gespeichert.",
     "fr-FR": "Le répertoire identifié comme la plus petite unité sera traité comme un fichier complet pour éviter une fragmentation excessive des résultats d'analyse ; il sera automatiquement enregistré après l'édition.",
     "ko-KR": "과도한 조각화 분석 결과를 피하기 위해 가장 작은 단위로 식별된 디렉터리는 전체 파일로 처리됩니다. 편집 후에는 자동으로 저장됩니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(24189-24252)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(24117-24180)"],
     "$id": 36045,
     "$reviewed": {
       "ar-EG": "579b11ca",
