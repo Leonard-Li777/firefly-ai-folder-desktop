@@ -140,6 +140,8 @@ export interface AvEnhanceActiveTask {
 export interface AvEnhanceActiveProgressSnapshot {
   running: boolean
   workspaceId?: string
+  /** 当前活跃波次阶段（即便尚处于显存切换/启动准备期、DB 尚无 processing 行时也能准确返回） */
+  currentWave?: 'stage2' | 'stage3'
   pendingCount: number
   current: AvEnhanceActiveTask | null
 }
@@ -875,10 +877,16 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
           }
         }
 
+        const currentWave =
+          typeof rt.orchestrator.getActiveWaveStage === 'function'
+            ? (rt.orchestrator.getActiveWaveStage() ?? undefined)
+            : undefined
+
         return {
           ok: true,
           running: true,
           workspaceId: wsId,
+          currentWave,
           pendingCount,
           current
         }

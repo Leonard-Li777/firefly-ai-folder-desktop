@@ -1309,16 +1309,15 @@ describe('av-enhance-runtime-bootstrap', () => {
     const videoAnalyzeIdx = callOrder.indexOf('video-analyze')
     const mediaEmbedIdx = callOrder.indexOf('media-embed')
     expect(videoAnalyzeIdx).toBeGreaterThanOrEqual(0)
-    // 必须先跑 Stage 3（video-analyze），再跑 Stage 2（media-embed）
-    if (mediaEmbedIdx !== -1) {
-      expect(videoAnalyzeIdx).toBeLessThan(mediaEmbedIdx)
-    }
+    // 用户显式指定启动 Stage 3（阶段 2）时，仅运行 Stage 3，绝不回落或串联启动 Stage 2（阶段 1）
+    expect(mediaEmbedIdx).toBe(-1)
     const savedRow = db
       .prepare(
-        `SELECT stage3_status FROM video_av_enhancements
+        `SELECT stage2_status, stage3_status FROM video_av_enhancements
          WHERE workspace_id = '1' AND file_fingerprint = 'fp_s3_first' AND seg_index = 0`
       )
-      .get() as { stage3_status: string }
+      .get() as { stage2_status: string; stage3_status: string }
     expect(savedRow.stage3_status).toBe('done')
+    expect(savedRow.stage2_status).toBe('pending')
   })
 })

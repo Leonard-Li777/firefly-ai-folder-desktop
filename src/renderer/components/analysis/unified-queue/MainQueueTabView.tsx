@@ -18,6 +18,8 @@ import {
   isSameQueueFilePath,
   resolveDualDisplayName,
   scrollVirtualListToRow,
+  useLiveElapsedTracker,
+  type LiveElapsedTrackerResult,
   type MainQueueFilter,
   type QueueRowSelectHandler
 } from './queue-display-helpers'
@@ -54,6 +56,7 @@ interface MainRowData {
   swapFileNameDisplay: boolean
   highlightedId: number | null
   selectedFilePath?: string | null
+  elapsedTracker: LiveElapsedTrackerResult
   onSelectFile?: QueueRowSelectHandler
   onDeleteItem: (id: number) => void
   onRetryItem: (item: AnalysisQueueItem) => void
@@ -105,13 +108,18 @@ const MainRowRenderer = React.memo(
         ? item.error || t('未知失败原因')
         : ''
 
-    const elapsedMs =
+    const baseElapsedMs =
       extractAnalysisElapsedMs(item.analysisStats) ??
       (Number.isFinite(item.analysisStats?.performance?.fresh?.durationMs)
         ? item.analysisStats!.performance!.fresh!.durationMs
         : Number.isFinite(item.analysisStats?.durationMs)
           ? item.analysisStats?.durationMs
           : null)
+    const elapsedMs = data.elapsedTracker.resolveElapsedMs(
+      String(item.id),
+      baseElapsedMs,
+      item.status === 'analyzing'
+    )
 
     const displayName = resolveDualDisplayName(item, data.swapFileNameDisplay)
     const isHighlighted = data.highlightedId === item.id
@@ -190,7 +198,15 @@ const MainRowRenderer = React.memo(
               {t('缓存')}
             </span>
           ) : (
-            <span className="text-muted-foreground">{formatElapsedMs(elapsedMs)}</span>
+            <span
+              className={cn(
+                item.status === 'analyzing'
+                  ? 'text-foreground font-medium'
+                  : 'text-muted-foreground'
+              )}
+            >
+              {formatElapsedMs(elapsedMs)}
+            </span>
           )}
         </div>
         <div className="px-1.5 truncate">
@@ -364,6 +380,28 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
     statusScope: filter
   }
 
+  const activeElapsedEntries = useMemo(
+    () =>
+      filteredItems
+        .filter(item => item.status === 'analyzing')
+        .map(item => {
+          const base =
+            extractAnalysisElapsedMs(item.analysisStats) ??
+            (Number.isFinite(item.analysisStats?.performance?.fresh?.durationMs)
+              ? item.analysisStats!.performance!.fresh!.durationMs
+              : Number.isFinite(item.analysisStats?.durationMs)
+                ? item.analysisStats?.durationMs
+                : null)
+          return {
+            key: String(item.id),
+            baseElapsedMs: base,
+            seedStartedAt: (item as any).startedAt ?? (item as any).updatedAt ?? null
+          }
+        }),
+    [filteredItems]
+  )
+  const elapsedTracker = useLiveElapsedTracker(activeElapsedEntries)
+
   const rowData = useMemo<MainRowData>(
     () => ({
       items: filteredItems,
@@ -371,6 +409,7 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
       swapFileNameDisplay,
       highlightedId,
       selectedFilePath,
+      elapsedTracker,
       onSelectFile,
       onDeleteItem,
       onRetryItem
@@ -381,6 +420,7 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
       swapFileNameDisplay,
       highlightedId,
       selectedFilePath,
+      elapsedTracker,
       onSelectFile,
       onDeleteItem,
       onRetryItem

@@ -62,7 +62,13 @@ interface AvEnhanceBridge {
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
   ) => Promise<{ ok: true; items: AvEnhanceDisplayItem[] } | { ok: false }>
   getActiveProgress?: () => Promise<
-    { ok: true; running?: boolean; current?: { stage?: AvQueueStage } | null } | { ok: false }
+    | {
+        ok: true
+        running?: boolean
+        currentWave?: AvQueueStage
+        current?: { stage?: AvQueueStage } | null
+      }
+    | { ok: false }
   >
   start?: (
     workspaceId: string,
@@ -72,7 +78,7 @@ interface AvEnhanceBridge {
       preferredQueue?: AvQueueStage
       preemptRunning?: boolean
     }
-  ) => Promise<{ ok: boolean; error?: string }>
+  ) => Promise<{ ok: boolean; code?: string; message?: string; error?: string }>
   pause?: (workspaceId: string) => Promise<{ ok: boolean; error?: string }>
   retry?: (workspaceId: string) => Promise<{ ok: boolean; error?: string }>
   prioritize?: (
@@ -286,8 +292,11 @@ export function AnalysisQueueContent({
       setAvRunning(isRunning)
       if (!isRunning) {
         setAvRunningStage(null)
-      } else if (avProg.current?.stage === 'stage2' || avProg.current?.stage === 'stage3') {
-        setAvRunningStage(avProg.current.stage)
+      } else {
+        const activeStage = avProg.current?.stage ?? avProg.currentWave
+        if (activeStage === 'stage2' || activeStage === 'stage3') {
+          setAvRunningStage(activeStage)
+        }
       }
     }
   }, [effectiveWsId])
@@ -586,6 +595,27 @@ export function AnalysisQueueContent({
                     if (res && res.ok) {
                       setAvRunning(true)
                       setAvRunningStage(stage)
+                    } else if (res && !res.ok) {
+                      if (
+                        res.code === 'ERR_VRAM_BUSY' ||
+                        res.message === 'av_enhance.error.stage3_vram_insufficient'
+                      ) {
+                        toast.warning(
+                          stage === 'stage3'
+                            ? t('当前显存不足，无法启动阶段 2 长视频深度理解')
+                            : t('当前显存紧张，暂无法启动影音增强')
+                        )
+                      } else if (res.code === 'ERR_ENGINE_BUSY') {
+                        toast.warning(t('当前有其他工作区正在执行影音增强，请稍后再试'))
+                      } else if (res.code === 'ERR_JOB_ALREADY_RUNNING') {
+                        toast.info(t('当前工作区影音增强已在运行中'))
+                      } else {
+                        toast.error(
+                          stage === 'stage3'
+                            ? t('启动阶段 2 失败，请稍后重试')
+                            : t('启动阶段 1 失败，请稍后重试')
+                        )
+                      }
                     }
                     return reloadSubQueues()
                   })

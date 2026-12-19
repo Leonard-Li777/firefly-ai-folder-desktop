@@ -14,6 +14,8 @@ import {
   isSameQueueFilePath,
   resolveDualDisplayName,
   scrollVirtualListToRow,
+  useLiveElapsedTracker,
+  type LiveElapsedTrackerResult,
   type QueueRowSelectHandler
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
@@ -73,6 +75,7 @@ interface VideoRowData {
   activeFileFingerprint?: string | null
   highlightedFp: string | null
   selectedFilePath?: string | null
+  elapsedTracker: LiveElapsedTrackerResult
   onSelectFile?: QueueRowSelectHandler
   onPrioritize: (fp: string) => void
 }
@@ -227,8 +230,21 @@ const VideoRowRenderer = React.memo(
             ? `${Math.round(item.totalDurationSec ?? anyItem.durationSec)}s`
             : '—'}
         </div>
-        <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
-          {formatElapsedMs(anyItem.totalElapsedMs)}
+        <div
+          className={cn(
+            'px-1.5 text-center font-mono tabular-nums',
+            isActiveRow && status !== 'completed' && status !== 'failed'
+              ? 'text-foreground font-medium'
+              : 'text-muted-foreground'
+          )}
+        >
+          {formatElapsedMs(
+            data.elapsedTracker.resolveElapsedMs(
+              item.fileFingerprint,
+              anyItem.totalElapsedMs,
+              isActiveRow && status !== 'completed' && status !== 'failed'
+            )
+          )}
         </div>
         <div className="px-2.5 flex justify-end gap-2 shrink-0">
           <button
@@ -350,6 +366,25 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
     }
   }, [locatedTarget, workspaceId, items, filteredItems, filter, onConsumeLocatedTarget])
 
+  const activeElapsedEntries = useMemo(
+    () =>
+      filteredItems
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item, idx }) => {
+          if (isVideoItemFailed(item) || isVideoItemCompleted(item)) return false
+          return activeFileFingerprint
+            ? item.fileFingerprint === activeFileFingerprint
+            : running && idx === 0
+        })
+        .map(({ item }) => ({
+          key: item.fileFingerprint,
+          baseElapsedMs: (item as any).totalElapsedMs ?? null,
+          seedStartedAt: (item as any).updatedAt ?? null
+        })),
+    [filteredItems, activeFileFingerprint, running]
+  )
+  const elapsedTracker = useLiveElapsedTracker(activeElapsedEntries)
+
   const clearLabel = getVideoClearLabel(filter)
   const rowData = useMemo<VideoRowData>(
     () => ({
@@ -359,6 +394,7 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
       activeFileFingerprint,
       highlightedFp,
       selectedFilePath,
+      elapsedTracker,
       onSelectFile,
       onPrioritize
     }),
@@ -369,6 +405,7 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
       activeFileFingerprint,
       highlightedFp,
       selectedFilePath,
+      elapsedTracker,
       onSelectFile,
       onPrioritize
     ]

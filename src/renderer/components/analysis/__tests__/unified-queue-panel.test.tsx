@@ -632,4 +632,99 @@ describe('unified-queue helpers & components', () => {
       }
     }
   })
+
+  it('AvEnhanceTabView differentiates Stage 1 and Stage 2 progress bar tones and displays live cumulative elapsed time', async () => {
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const origClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      value: 960
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      value: 320
+    })
+
+    try {
+      const { AvEnhanceTabView } = await import('../unified-queue/AvEnhanceTabView')
+      const { resolveCumulativeElapsedMs } = await import('../unified-queue/queue-display-helpers')
+      const now = Date.now()
+      const items = [
+        {
+          fileFingerprint: 'fp-live',
+          fileName: 'live.mp4',
+          filePath: 'D:\\Videos\\live.mp4',
+          stage2Status: 'processing',
+          stage3Status: 'processing',
+          completedChunks: 2,
+          totalChunks: 4,
+          progressPct: 50,
+          totalElapsedMs: 5000,
+          updatedAt: now - 3000
+        }
+      ]
+
+      const { container } = render(
+        <AvEnhanceTabView
+          items={items}
+          running
+          runningStage="stage2"
+          workspaceId={7}
+          swapFileNameDisplay={false}
+          locatedTarget={null}
+          onConsumeLocatedTarget={vi.fn()}
+          onStart={vi.fn()}
+          onPause={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onClearQueue={vi.fn()}
+          onOpenPluginSettings={vi.fn()}
+        />
+      )
+
+      // 阶段 1 处理中进度条使用 stage1-active 色调
+      const stage1Bar = container.querySelector('[data-tone="stage1-active"]')
+      expect(stage1Bar).not.toBeNull()
+      // 处理中行即使未完成也会展示累计总耗时（基础 5s + 活跃 3s = 8s -> 0:08）
+      const rowStage1 = screen.getByTestId('av-enhance-row-fp-live')
+      expect(rowStage1.textContent).toContain('0:08')
+
+      // 切换到阶段 2 后，处理中进度条切换为 stage2-active 色调
+      fireEvent.click(screen.getByTestId('av-stage-tab-2'))
+      expect(container.querySelector('[data-tone="stage2-active"]')).not.toBeNull()
+      expect(container.querySelector('[data-tone="stage1-active"]')).toBeNull()
+
+      // 纯函数校验：活跃态实时累加，非活跃态保持已持久化基础值
+      expect(
+        resolveCumulativeElapsedMs({
+          baseElapsedMs: 4000,
+          isActive: true,
+          startedAtMs: 1000,
+          nowMs: 3500
+        })
+      ).toBe(6500)
+      expect(
+        resolveCumulativeElapsedMs({
+          baseElapsedMs: null,
+          isActive: true,
+          startedAtMs: 2000,
+          nowMs: 2000
+        })
+      ).toBe(1000)
+      expect(
+        resolveCumulativeElapsedMs({
+          baseElapsedMs: null,
+          isActive: false,
+          startedAtMs: 1000,
+          nowMs: 5000
+        })
+      ).toBeNull()
+    } finally {
+      if (origClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+      if (origClientHeight) {
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+      }
+    }
+  })
 })

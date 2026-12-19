@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import type { AnalysisQueueItem } from '@firefly/types/types'
 import { formatDuration, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { t } from '@app/languages'
@@ -205,6 +206,117 @@ export function getMainStageLabel(status: AnalysisQueueItem['status'], stage?: n
 export function formatElapsedMs(ms?: number | null): string {
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '—'
   return formatDuration(ms)
+}
+
+export interface LiveElapsedActiveEntry {
+  key: string
+  baseElapsedMs?: number | null
+  seedStartedAt?: number | null
+}
+
+export interface LiveElapsedTrackerResult {
+  nowMs: number
+  resolveElapsedMs: (
+    key: string,
+    baseElapsedMs?: number | null,
+    isActive?: boolean
+  ) => number | null
+}
+
+const MAX_REASONABLE_SEED_AGE_MS = 6 * 60 * 60 * 1000
+
+/**
+ * 计算单个队列项的累计总耗时（ms）：
+ * - 未在处理中：返回已持久化的基础耗时（无则返回 null）；
+ * - 处理中：在基础耗时之上实时叠加当前活跃段已耗时（若基础耗时在分析中途增长，则自动重置起点避免重复累计）。
+ */
+export function resolveCumulativeElapsedMs(options: {
+  baseElapsedMs?: number | null
+  isActive: boolean
+  startedAtMs?: number | null
+  nowMs: number
+}): number | null {
+  const base =
+    typeof options.baseElapsedMs === 'number' &&
+    Number.isFinite(options.baseElapsedMs) &&
+    options.baseElapsedMs > 0
+      ? options.baseElapsedMs
+      : 0
+  if (!options.isActive) {
+    return base > 0 ? base : null
+  }
+  const liveDelta =
+    typeof options.startedAtMs === 'number' && Number.isFinite(options.startedAtMs)
+      ? Math.max(0, options.nowMs - options.startedAtMs)
+      : 0
+  const total = base + liveDelta
+  return total > 0 ? total : 1000
+}
+
+/**
+ * 追踪当前页签内正在分析/处理中的条目，每秒刷新一次时钟，
+ * 以便「总耗时」列在任务尚未完成时也能实时显示至当前为止的累计已耗时。
+ */
+export function useLiveElapsedTracker(
+  activeEntries: LiveElapsedActiveEntry[]
+): LiveElapsedTrackerResult {
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  const trackedRef = useRef<Map<string, { startedAt: number; baseSnapshot: number }>>(new Map())
+
+  const now = Date.now()
+  const activeKeySet = new Set<string>()
+  for (const entry of activeEntries) {
+    activeKeySet.add(entry.key)
+    const currentBase =
+      typeof entry.baseElapsedMs === 'number' &&
+      Number.isFinite(entry.baseElapsedMs) &&
+      entry.baseElapsedMs > 0
+        ? entry.baseElapsedMs
+        : 0
+    const existing = trackedRef.current.get(entry.key)
+    if (!existing) {
+      const validSeed =
+        typeof entry.seedStartedAt === 'number' &&
+        Number.isFinite(entry.seedStartedAt) &&
+        entry.seedStartedAt > 0 &&
+        entry.seedStartedAt <= now &&
+        now - entry.seedStartedAt < MAX_REASONABLE_SEED_AGE_MS
+          ? entry.seedStartedAt
+          : now
+      trackedRef.current.set(entry.key, { startedAt: validSeed, baseSnapshot: currentBase })
+    } else if (currentBase > existing.baseSnapshot) {
+      // 后端更新了阶段持久化耗时：将起点对齐到当前时刻，避免旧阶段耗时被重复计入
+      existing.startedAt = now
+      existing.baseSnapshot = currentBase
+    }
+  }
+  for (const key of Array.from(trackedRef.current.keys())) {
+    if (!activeKeySet.has(key)) {
+      trackedRef.current.delete(key)
+    }
+  }
+
+  const hasActive = activeEntries.length > 0
+  useEffect(() => {
+    if (!hasActive) return
+    setNowMs(Date.now())
+    const timer = setInterval(() => {
+      setNowMs(Date.now())
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [hasActive])
+
+  const effectiveNow = Math.max(nowMs, now)
+  return {
+    nowMs: effectiveNow,
+    resolveElapsedMs: (key: string, baseElapsedMs?: number | null, isActive = false) =>
+      resolveCumulativeElapsedMs({
+        baseElapsedMs,
+        isActive,
+        startedAtMs: trackedRef.current.get(key)?.startedAt,
+        nowMs: effectiveNow
+      })
+  }
 }
 
 /** 音画增强「已完成」隐藏水位线 localStorage Key */

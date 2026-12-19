@@ -85,7 +85,7 @@
       "src/renderer/components/common/CardSizePopover.tsx(3791-3797)",
       "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9972-9978)",
       "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8152-8158)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(14492-14498)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(17428-17434)"
     ],
     "$id": 7974,
     "$reviewed": {
@@ -112,7 +112,7 @@
     "ko-KR": "축소",
     "$files": [
       "src/renderer/components/common/CardSizePopover.tsx(4222-4228)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(15265-15271)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18201-18207)"
     ],
     "$id": 7975,
     "$reviewed": {
@@ -139,7 +139,7 @@
     "ko-KR": "확대",
     "$files": [
       "src/renderer/components/common/CardSizePopover.tsx(5111-5117)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(16869-16875)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(19805-19811)"
     ],
     "$id": 7976,
     "$reviewed": {
@@ -463,7 +463,7 @@
     "$files": [
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(1249-1260)",
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(1624-1635)",
-      "src/renderer/components/common/Footer.tsx(20516-20527)"
+      "src/renderer/components/common/Footer.tsx(21072-21083)"
     ],
     "$id": 32069,
     "$reviewed": {
@@ -1071,7 +1071,10 @@
     "de-DE": "Läuft",
     "fr-FR": "En cours d'exécution",
     "ko-KR": "달리기",
-    "$files": ["src/renderer/components/common/EnergyTransparencyBadge.tsx(15173-15180)"],
+    "$files": [
+      "src/renderer/components/common/EnergyTransparencyBadge.tsx(15173-15180)",
+      "src/renderer/components/common/FooterWemmServiceTicker.tsx(3782-3789)"
+    ],
     "$id": 38603,
     "$reviewed": {
       "ar-EG": "feb0ab6d",
@@ -1604,7 +1607,7 @@
     "ko-KR": "그룹화 안 함",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2656-2663)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21894-21901)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24823-24830)"
     ],
     "$id": 40103,
     "$reviewed": {
@@ -1631,7 +1634,7 @@
     "ko-KR": "수정 시간",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2698-2706)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21956-21964)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24885-24893)"
     ],
     "$id": 40104,
     "$reviewed": {
@@ -1658,7 +1661,7 @@
     "ko-KR": "분석 시간",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2750-2758)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22028-22036)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24957-24965)"
     ],
     "$id": 40105,
     "$reviewed": {
@@ -1685,7 +1688,7 @@
     "ko-KR": "파일 형식",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2798-2806)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22096-22104)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25025-25033)"
     ],
     "$id": 40106,
     "$reviewed": {
@@ -1712,7 +1715,7 @@
     "ko-KR": "분석 상태",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2852-2860)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22170-22178)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25099-25107)"
     ],
     "$id": 40107,
     "$reviewed": {
@@ -1739,7 +1742,7 @@
     "ko-KR": "AI 주제",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2899-2908)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22237-22246)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25166-25175)"
     ],
     "$id": 40108,
     "$reviewed": {
@@ -1766,7 +1769,7 @@
     "ko-KR": "클러스터 그룹화",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2952-2960)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22310-22318)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25239-25247)"
     ],
     "$id": 40109,
     "$reviewed": {
@@ -1846,21 +1849,10 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(38982-38989)",
+      "src/renderer/components/common/Footer.tsx(39538-39545)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32269
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -1992,7 +1984,7 @@
     "de-DE": "AI-Dienstanomalie",
     "fr-FR": "Anomalie du service AI",
     "ko-KR": "AI 서비스 이상",
-    "$files": ["src/renderer/components/common/Footer.tsx(14476-14486)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(15032-15042)"],
     "$id": 11299,
     "$reviewed": {
       "ar-EG": "c14cad33",
@@ -2016,7 +2008,7 @@
     "de-DE": "Die Engine ist wiederholt unerwartet abgestürzt und wurde durch den Schutzmechanismus gestoppt.",
     "fr-FR": "Le moteur s'est arrêté continuellement de manière anormale et le fusible de protection a grillé.",
     "ko-KR": "엔진이 지속적으로 비정상적으로 종료되었으며 퓨즈 보호 장치가 끊어졌습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(14819-14838)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(15375-15394)"],
     "$id": 32066,
     "$reviewed": {
       "ar-EG": "46dc66ea",
@@ -2040,7 +2032,7 @@
     "de-DE": "Der verfügbare Speicher des Computers ist niedrig und der Inferenzdienst wurde ausgesetzt.",
     "fr-FR": "La mémoire disponible de l'ordinateur est faible et le service d'inférence a été suspendu.",
     "ko-KR": "컴퓨터의 사용 가능한 메모리가 부족하여 추론 서비스가 일시 중단되었습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(14918-14938)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(15474-15494)"],
     "$id": 32067,
     "$reviewed": {
       "ar-EG": "76928dba",
@@ -2064,7 +2056,7 @@
     "de-DE": "Leichte Modelldatei- oder Laufzeit-Parsing-Ausnahme",
     "fr-FR": "Fichier de modèle léger ou exception d'analyse d'exécution",
     "ko-KR": "경량 모델 파일 또는 런타임 구문 분석 예외",
-    "$files": ["src/renderer/components/common/Footer.tsx(15111-15129)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(15667-15685)"],
     "$id": 32068,
     "$reviewed": {
       "ar-EG": "6d08131f",
@@ -2089,9 +2081,9 @@
     "fr-FR": "Le service AI n'est pas prêt",
     "ko-KR": "AI 서비스가 준비되지 않았습니다",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(20380-20392)",
-      "src/renderer/components/common/Footer.tsx(24936-24948)",
-      "src/renderer/components/common/Footer.tsx(37831-37843)"
+      "src/renderer/components/common/Footer.tsx(20936-20948)",
+      "src/renderer/components/common/Footer.tsx(25492-25504)",
+      "src/renderer/components/common/Footer.tsx(38387-38399)"
     ],
     "$id": 3895,
     "$reviewed": {
@@ -2116,7 +2108,7 @@
     "de-DE": "Argumentation",
     "fr-FR": "Raisonnement",
     "ko-KR": "추리",
-    "$files": ["src/renderer/components/common/Footer.tsx(20790-20797)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(21346-21353)"],
     "$id": 32070,
     "$reviewed": {
       "ar-EG": "41e59bf4",
@@ -2141,8 +2133,8 @@
     "fr-FR": "Exception de service",
     "ko-KR": "서비스 예외",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(21020-21028)",
-      "src/renderer/components/common/Footer.tsx(21501-21509)"
+      "src/renderer/components/common/Footer.tsx(21576-21584)",
+      "src/renderer/components/common/Footer.tsx(22057-22065)"
     ],
     "$id": 32071,
     "$reviewed": {
@@ -2167,7 +2159,7 @@
     "de-DE": "Kein Speicher mehr",
     "fr-FR": "Manque de mémoire",
     "ko-KR": "메모리 부족",
-    "$files": ["src/renderer/components/common/Footer.tsx(21213-21221)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(21769-21777)"],
     "$id": 32072,
     "$reviewed": {
       "ar-EG": "e0ada6db",
@@ -2191,7 +2183,7 @@
     "de-DE": "Beginnt",
     "fr-FR": "Départ",
     "ko-KR": "시작",
-    "$files": ["src/renderer/components/common/Footer.tsx(21797-21804)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(22353-22360)"],
     "$id": 32073,
     "$reviewed": {
       "ar-EG": "b1cf090f",
@@ -2215,7 +2207,7 @@
     "de-DE": "Bereit",
     "fr-FR": "Prêt",
     "ko-KR": "준비가 된",
-    "$files": ["src/renderer/components/common/Footer.tsx(22039-22046)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(22595-22602)"],
     "$id": 32074,
     "$reviewed": {
       "ar-EG": "d6c48c9a",
@@ -2239,7 +2231,7 @@
     "de-DE": "Angehalten",
     "fr-FR": "Arrêté",
     "ko-KR": "중지됨",
-    "$files": ["src/renderer/components/common/Footer.tsx(22200-22207)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(22756-22763)"],
     "$id": 32075,
     "$reviewed": {
       "ar-EG": "bfc3318b",
@@ -2263,7 +2255,7 @@
     "de-DE": "Cloud",
     "fr-FR": "Cloud",
     "ko-KR": "클라우드",
-    "$files": ["src/renderer/components/common/Footer.tsx(23037-23043)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(23593-23599)"],
     "$id": 3894,
     "$reviewed": {
       "ar-EG": "14a99977",
@@ -2287,7 +2279,7 @@
     "de-DE": "Lokal",
     "fr-FR": "Local",
     "ko-KR": "로컬",
-    "$files": ["src/renderer/components/common/Footer.tsx(23047-23053)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(23603-23609)"],
     "$id": 3893,
     "$reviewed": {
       "ar-EG": "dd7793ab",
@@ -2311,7 +2303,7 @@
     "de-DE": "Kompatibilitätsmodus",
     "fr-FR": "Mode de compatibilité",
     "ko-KR": "호환성 모드",
-    "$files": ["src/renderer/components/common/Footer.tsx(23098-23106)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(23654-23662)"],
     "$id": 4655,
     "$reviewed": {
       "ar-EG": "6c7e9113",
@@ -2336,7 +2328,7 @@
     "fr-FR": "Image",
     "ko-KR": "그림",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(24577-24583)",
+      "src/renderer/components/common/Footer.tsx(25133-25139)",
       "src/renderer/components/common/SupportedFormats.tsx(707-713)"
     ],
     "$id": 4290,
@@ -2363,7 +2355,7 @@
     "fr-FR": "Audio",
     "ko-KR": "오디오",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(24644-24650)",
+      "src/renderer/components/common/Footer.tsx(25200-25206)",
       "src/renderer/components/common/SupportedFormats.tsx(839-845)"
     ],
     "$id": 4291,
@@ -2390,7 +2382,7 @@
     "fr-FR": "Vidéo",
     "ko-KR": "동영상",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(24711-24717)",
+      "src/renderer/components/common/Footer.tsx(25267-25273)",
       "src/renderer/components/common/FooterConfigTicker.tsx(4611-4617)",
       "src/renderer/components/common/SupportedFormats.tsx(979-985)"
     ],
@@ -2417,7 +2409,7 @@
     "de-DE": "Unterstützung",
     "fr-FR": "Soutien",
     "ko-KR": "지원하다",
-    "$files": ["src/renderer/components/common/Footer.tsx(24784-24790)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(25340-25346)"],
     "$id": 4293,
     "$reviewed": {
       "ar-EG": "6a59abb5",
@@ -2441,7 +2433,7 @@
     "de-DE": "KI-Dienst wird konfiguriert...",
     "fr-FR": "Configuration du service AI en cours...",
     "ko-KR": "AI 서비스를 구성하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(25109-25126)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(25665-25682)"],
     "$id": 3896,
     "$reviewed": {
       "ar-EG": "cc5a4544",
@@ -2465,7 +2457,7 @@
     "de-DE": "KI-Engine wird initialisiert...",
     "fr-FR": "Initialisation du moteur AI en cours...",
     "ko-KR": "AI 엔진을 초기화하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(25309-25327)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(25865-25883)"],
     "$id": 3897,
     "$reviewed": {
       "ar-EG": "a6a617e3",
@@ -2489,7 +2481,7 @@
     "de-DE": "KI-Dienst wird neu gestartet...",
     "fr-FR": "Redémarrage du service AI en cours...",
     "ko-KR": "AI 서비스를 재시작하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(25504-25521)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26060-26077)"],
     "$id": 3898,
     "$reviewed": {
       "ar-EG": "5c3e4535",
@@ -2513,7 +2505,7 @@
     "de-DE": "{modelInfo} AI-Dienst nicht gestartet",
     "fr-FR": "{modelInfo} Service IA non démarré",
     "ko-KR": "{modelInfo} AI 서비스가 실행되지 않았습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(25733-25759)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26289-26315)"],
     "$id": 19556,
     "$reviewed": {
       "ar-EG": "3cf73fd3",
@@ -2537,7 +2529,7 @@
     "de-DE": "AI-Dienst nicht gestartet",
     "fr-FR": "Service IA non démarré",
     "ko-KR": "AI 서비스가 실행되지 않았습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(25790-25804)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26346-26360)"],
     "$id": 19557,
     "$reviewed": {
       "ar-EG": "6f6b7670",
@@ -2561,7 +2553,7 @@
     "de-DE": "{modelInfo} Modell ist bereit, auf das Laden warten",
     "fr-FR": "Le modèle {modelInfo} est prêt, en attente de chargement",
     "ko-KR": "{modelInfo} 모델이 준비되었으며 로딩을 대기 중입니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(26009-26035)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26565-26591)"],
     "$id": 3900,
     "$reviewed": {
       "ar-EG": "ab6f627c",
@@ -2585,7 +2577,7 @@
     "de-DE": "{modelInfo} Konfiguration ist geladen, auf die Verbindung warten",
     "fr-FR": "La configuration de {modelInfo} est chargée, en attente de connexion",
     "ko-KR": "{modelInfo} 구성이 로드되었으며 연결 대기 중입니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(26068-26094)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26624-26650)"],
     "$id": 3901,
     "$reviewed": {
       "ar-EG": "a34f4453",
@@ -2609,7 +2601,7 @@
     "de-DE": "{modelInfo} Modellressourcen werden geladen...",
     "fr-FR": "Chargement des ressources du modèle {modelInfo} en cours...",
     "ko-KR": "{modelInfo} 모델 리소스를 로딩하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(26264-26290)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26820-26846)"],
     "$id": 3902,
     "$reviewed": {
       "ar-EG": "3495064f",
@@ -2633,7 +2625,7 @@
     "de-DE": "{modelInfo} testet Dienstverbindung...",
     "fr-FR": "{modelInfo} Test de la connexion au service en cours...",
     "ko-KR": "{modelInfo} 서비스 연결 테스트 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(26492-26519)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(27048-27075)"],
     "$id": 3903,
     "$reviewed": {
       "ar-EG": "d27c608f",
@@ -2657,7 +2649,7 @@
     "de-DE": "{modelInfo} KI-Dienst bereit",
     "fr-FR": "{modelInfo} Service AI prêt",
     "ko-KR": "{modelInfo} AI 서비스 준비 완료",
-    "$files": ["src/renderer/components/common/Footer.tsx(26715-26738)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(27271-27294)"],
     "$id": 3904,
     "$reviewed": {
       "ar-EG": "ab7940c2",
@@ -2682,8 +2674,8 @@
     "fr-FR": "{modelInfo} Analyse IA en cours...",
     "ko-KR": "{modelInfo} AI 분석 진행 중...",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(26904-26931)",
-      "src/renderer/components/common/Footer.tsx(45534-45561)"
+      "src/renderer/components/common/Footer.tsx(27460-27487)",
+      "src/renderer/components/common/Footer.tsx(46090-46117)"
     ],
     "$id": 3905,
     "$reviewed": {
@@ -2708,7 +2700,7 @@
     "de-DE": "Unbekannter Fehler",
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
-    "$files": ["src/renderer/components/common/Footer.tsx(27154-27162)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(27710-27718)"],
     "$id": 3907,
     "$reviewed": {
       "ar-EG": "520e392b",
@@ -2732,7 +2724,7 @@
     "de-DE": "{modelInfo} Dienstfehler: {error}",
     "fr-FR": "{modelInfo} Anomalie de service : {error}",
     "ko-KR": "{modelInfo} 서비스 이상: {error}",
-    "$files": ["src/renderer/components/common/Footer.tsx(27197-27226)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(27753-27782)"],
     "$id": 3906,
     "$reviewed": {
       "ar-EG": "687d439c",
@@ -2756,7 +2748,7 @@
     "de-DE": "Status unbekannt",
     "fr-FR": "Statut inconnu",
     "ko-KR": "상태 알 수 없음",
-    "$files": ["src/renderer/components/common/Footer.tsx(27430-27438)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(27986-27994)"],
     "$id": 3908,
     "$reviewed": {
       "ar-EG": "a6d53fdf",
@@ -2780,7 +2772,7 @@
     "de-DE": "Generative Engine wird aufgeweckt...",
     "fr-FR": "Réveil du moteur génératif...",
     "ko-KR": "생성형 엔진을 깨우는 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(37662-37678)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(38218-38234)"],
     "$id": 38048,
     "$reviewed": {
       "ar-EG": "ce248164",
@@ -2804,7 +2796,7 @@
     "de-DE": "Generative Engine nicht installiert",
     "fr-FR": "Moteur génératif non installé",
     "ko-KR": "생성 엔진이 설치되지 않음",
-    "$files": ["src/renderer/components/common/Footer.tsx(38015-38027)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(38571-38583)"],
     "$id": 35091,
     "$reviewed": {
       "ar-EG": "be2c5d85",
@@ -2828,7 +2820,7 @@
     "de-DE": "Generative Engine muss konfiguriert werden",
     "fr-FR": "Moteur génératif à configurer",
     "ko-KR": "생성 엔진 설정 필요",
-    "$files": ["src/renderer/components/common/Footer.tsx(38249-38261)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(38805-38817)"],
     "$id": 35092,
     "$reviewed": {
       "ar-EG": "fcbffb89",
@@ -2852,7 +2844,7 @@
     "de-DE": "Generative Engine nicht gestartet",
     "fr-FR": "Moteur génératif non démarré",
     "ko-KR": "생성 엔진이 시작되지 않음",
-    "$files": ["src/renderer/components/common/Footer.tsx(38498-38510)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(39054-39066)"],
     "$id": 35093,
     "$reviewed": {
       "ar-EG": "a48a8f24",
@@ -2876,7 +2868,7 @@
     "de-DE": "Generative Engine im Energiespar-Ruhezustand",
     "fr-FR": "Le moteur génératif est en hibernation pour économiser l'énergie",
     "ko-KR": "생성형 엔진이 절전 휴면 모드에 있습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(38772-38786)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(39328-39342)"],
     "$id": 38049,
     "$reviewed": {
       "ar-EG": "9cd7ffa1",
@@ -2900,7 +2892,7 @@
     "de-DE": "Zurück zum universellen KI-Assistenten wechseln...",
     "fr-FR": "Revenir à l'assistant IA universel...",
     "ko-KR": "범용 AI 도우미로 다시 전환하는 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(39304-39324)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(39860-39880)"],
     "$id": 39166,
     "$reviewed": {
       "ar-EG": "48284eac",
@@ -2924,7 +2916,7 @@
     "de-DE": "Wechsel zur nativen Video-Verstehens-Engine...",
     "fr-FR": "Passage au moteur de compréhension vidéo natif...",
     "ko-KR": "기본 비디오 이해 엔진으로 전환 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(39397-39417)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(39953-39973)"],
     "$id": 39167,
     "$reviewed": {
       "ar-EG": "6fbe81d8",
@@ -2948,7 +2940,7 @@
     "de-DE": "Wechsel zur gemeinsamen Audio- und Videosuchmaschine...",
     "fr-FR": "Passage à un moteur de recherche audio et vidéo commun...",
     "ko-KR": "오디오 및 비디오 공동 검색 엔진으로 전환 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(39435-39455)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(39991-40011)"],
     "$id": 39168,
     "$reviewed": {
       "ar-EG": "fc537a99",
@@ -2972,7 +2964,7 @@
     "de-DE": "Videospeicherpuffer wird freigegeben (ca. {sec} Sekunden)...",
     "fr-FR": "Libération de la mémoire tampon de la mémoire vidéo (environ {sec} secondes)...",
     "ko-KR": "비디오 메모리 버퍼 해제 중(약 {sec}초)...",
-    "$files": ["src/renderer/components/common/Footer.tsx(39668-39694)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(40224-40250)"],
     "$id": 39169,
     "$reviewed": {
       "ar-EG": "8cf0cce9",
@@ -2996,7 +2988,7 @@
     "de-DE": "Videospeicherpuffer wird freigegeben...",
     "fr-FR": "Libération du tampon de la mémoire vidéo...",
     "ko-KR": "비디오 메모리 버퍼를 해제하는 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(39788-39803)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(40344-40359)"],
     "$id": 39170,
     "$reviewed": {
       "ar-EG": "885dcfd3",
@@ -3020,7 +3012,7 @@
     "de-DE": "Native Video-Verstehens-Engine wird vorbereitet...",
     "fr-FR": "Préparation du moteur de compréhension vidéo natif...",
     "ko-KR": "네이티브 영상 이해 엔진 준비 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(39996-40015)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(40552-40571)"],
     "$id": 39171,
     "$reviewed": {
       "ar-EG": "a44e85dc",
@@ -3044,7 +3036,7 @@
     "de-DE": "Gemeinsame Audio- und Videosuch-Engine wird vorbereitet...",
     "fr-FR": "Préparation du moteur de recherche conjoint audio et vidéo...",
     "ko-KR": "오디오·비디오 통합 검색 엔진 준비 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(40031-40050)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(40587-40606)"],
     "$id": 39172,
     "$reviewed": {
       "ar-EG": "7323095d",
@@ -3068,7 +3060,7 @@
     "de-DE": "Die native Video-Verstehens-Engine läuft",
     "fr-FR": "Le moteur de compréhension vidéo natif est en cours d'exécution",
     "ko-KR": "기본 비디오 이해 엔진이 실행 중입니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(40257-40272)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(40813-40828)"],
     "$id": 39173,
     "$reviewed": {
       "ar-EG": "b3d1bef7",
@@ -3092,7 +3084,7 @@
     "de-DE": "Die kombinierte Audio- und Videosuchmaschine läuft",
     "fr-FR": "Le moteur de recherche combiné audio et vidéo est en cours d'exécution",
     "ko-KR": "오디오 및 비디오 통합 검색 엔진이 실행 중입니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(40288-40303)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(40844-40859)"],
     "$id": 39174,
     "$reviewed": {
       "ar-EG": "09a77dd2",
@@ -3116,7 +3108,7 @@
     "de-DE": "Die tiefgehende Audio-/Video-Erweiterung ist vorübergehend nicht verfügbar. Bitte prüfen Sie die Einstellungen.",
     "fr-FR": "L'amélioration approfondie audio et vidéo est temporairement indisponible. Veuillez consulter les paramètres.",
     "ko-KR": "오디오/비디오 심층 향상을 일시적으로 사용할 수 없습니다. 설정에서 확인하세요.",
-    "$files": ["src/renderer/components/common/Footer.tsx(40461-40484)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41017-41040)"],
     "$id": 39175,
     "$reviewed": {
       "ar-EG": "5716b2fb",
@@ -3140,7 +3132,7 @@
     "de-DE": "Sehen Sie, warum",
     "fr-FR": "Voyez pourquoi",
     "ko-KR": "이유 보기",
-    "$files": ["src/renderer/components/common/Footer.tsx(41132-41140)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41688-41696)"],
     "$id": 38052,
     "$reviewed": {
       "ar-EG": "20ac74d3",
@@ -3164,7 +3156,7 @@
     "de-DE": "Klicken Sie hier, um Details zu AI-Dienstfehlern anzuzeigen",
     "fr-FR": "Cliquez pour afficher les détails de l'erreur du service AI",
     "ko-KR": "AI 서비스 오류 세부정보를 보려면 클릭하세요.",
-    "$files": ["src/renderer/components/common/Footer.tsx(41164-41180)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41720-41736)"],
     "$id": 11302,
     "$reviewed": {
       "ar-EG": "06af4615",
@@ -3188,7 +3180,7 @@
     "de-DE": "Aktuelle Fehlermeldung schließen",
     "fr-FR": "Fermer le message d'erreur actuel",
     "ko-KR": "현재 오류 메시지 닫기",
-    "$files": ["src/renderer/components/common/Footer.tsx(41316-41328)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41872-41884)"],
     "$id": 38053,
     "$reviewed": {
       "ar-EG": "3e6cbba2",
@@ -3212,7 +3204,7 @@
     "de-DE": "Es wurde festgestellt, dass Sie über eine leistungsstarke Grafikkarte verfügen. Bitte wechseln Sie zu einem intelligenteren KI-Modell",
     "fr-FR": "Vous disposez d'une carte graphique hautes performances. Veuillez passer à un modèle d'IA plus intelligent.",
     "ko-KR": "고성능 그래픽 카드가 있는 것으로 감지되었습니다. 더 스마트한 AI 모델로 전환하세요.",
-    "$files": ["src/renderer/components/common/Footer.tsx(41714-41740)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42270-42296)"],
     "$id": 38054,
     "$reviewed": {
       "ar-EG": "c9873d48",
@@ -3236,7 +3228,7 @@
     "de-DE": "Jetzt einrichten",
     "fr-FR": "Configurer maintenant",
     "ko-KR": "지금 설정하세요",
-    "$files": ["src/renderer/components/common/Footer.tsx(41764-41772)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42320-42328)"],
     "$id": 38055,
     "$reviewed": {
       "ar-EG": "6bcb5f74",
@@ -3260,7 +3252,7 @@
     "de-DE": "Es wurde festgestellt, dass Sie über eine leistungsstarke Grafikkarte verfügen. Wechseln Sie bitte zu einem intelligenteren KI-Modell und richten Sie es jetzt ein",
     "fr-FR": "Vous avez détecté que vous disposez d'une carte graphique hautes performances, veuillez passer à un modèle d'IA plus intelligent et le configurer maintenant",
     "ko-KR": "고성능 그래픽 카드가 있는 것으로 감지되었습니다. 지금 더 스마트한 AI 모델로 전환하여 설정하세요.",
-    "$files": ["src/renderer/components/common/Footer.tsx(41796-41827)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42352-42383)"],
     "$id": 4525,
     "$reviewed": {
       "ar-EG": "b5ae92e9",
@@ -3284,7 +3276,7 @@
     "de-DE": "Blenden Sie die Erinnerung aus und Sie werden innerhalb von 24 Stunden nicht erneut erinnert",
     "fr-FR": "Masquez le rappel et ne recevrez plus de rappel dans les 24 heures",
     "ko-KR": "알림을 숨기고 24시간 이내에 다시 알림을 받지 않습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(41967-41986)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42523-42542)"],
     "$id": 38056,
     "$reviewed": {
       "ar-EG": "2039a214",
@@ -3308,7 +3300,7 @@
     "de-DE": "Generative Engine nicht installiert: Nach der Installation erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Moteur génératif non installé : installez-le pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
     "ko-KR": "생성형 엔진이 설치되지 않았습니다. 설치해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(42387-42427)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42943-42983)"],
     "$id": 39741,
     "$reviewed": {
       "ar-EG": "461227b7",
@@ -3332,7 +3324,7 @@
     "de-DE": "Jetzt installieren",
     "fr-FR": "Installer maintenant",
     "ko-KR": "지금 설치",
-    "$files": ["src/renderer/components/common/Footer.tsx(42453-42461)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(43009-43017)"],
     "$id": 35098,
     "$reviewed": {
       "ar-EG": "64541088",
@@ -3356,7 +3348,7 @@
     "de-DE": "Installieren Sie die generative Engine, um natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen zu erhalten.",
     "fr-FR": "Installez le moteur génératif pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
     "ko-KR": "생성형 엔진을 설치해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(42487-42523)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(43043-43079)"],
     "$id": 39742,
     "$reviewed": {
       "ar-EG": "2a8921f4",
@@ -3381,9 +3373,9 @@
     "fr-FR": "Masquez le rappel et ne vous rappelez plus l'état actuel dans les 24 heures",
     "ko-KR": "알림을 숨기고 더 이상 24시간 이내에 현재 상태를 알려주지 않습니다.",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(42666-42689)",
-      "src/renderer/components/common/Footer.tsx(43330-43353)",
-      "src/renderer/components/common/Footer.tsx(44025-44048)"
+      "src/renderer/components/common/Footer.tsx(43222-43245)",
+      "src/renderer/components/common/Footer.tsx(43886-43909)",
+      "src/renderer/components/common/Footer.tsx(44581-44604)"
     ],
     "$id": 38058,
     "$reviewed": {
@@ -3408,7 +3400,7 @@
     "de-DE": "Generative Engine muss konfiguriert werden: Nach der Konfiguration erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Moteur génératif à configurer : configurez-le pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
     "ko-KR": "생성형 엔진 설정이 필요합니다. 설정해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(43049-43089)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(43605-43645)"],
     "$id": 39743,
     "$reviewed": {
       "ar-EG": "efdb08ab",
@@ -3433,8 +3425,8 @@
     "fr-FR": "Activer maintenant",
     "ko-KR": "지금 활성화",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(43115-43123)",
-      "src/renderer/components/common/Footer.tsx(43813-43821)"
+      "src/renderer/components/common/Footer.tsx(43671-43679)",
+      "src/renderer/components/common/Footer.tsx(44369-44377)"
     ],
     "$id": 33515,
     "$reviewed": {
@@ -3459,7 +3451,7 @@
     "de-DE": "Optionale Erweiterung: Nach der Konfiguration erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Amélioration facultative : configurez-la pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
     "ko-KR": "선택적 향상 기능: 설정해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(43149-43187)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(43705-43743)"],
     "$id": 39744,
     "$reviewed": {
       "ar-EG": "6811534f",
@@ -3483,7 +3475,7 @@
     "de-DE": "Generative Engine nicht gestartet: Derzeit wird die integrierte Basis-Engine verwendet. Aktivieren Sie die generative Engine für natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Moteur génératif non démarré : le moteur de base intégré est actuellement utilisé. Activez le moteur génératif pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
     "ko-KR": "생성형 엔진이 시작되지 않았습니다. 현재 내장 기본 엔진을 사용 중이며, 생성형 엔진을 활성화해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(43708-43776)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(44264-44332)"],
     "$id": 39745,
     "$reviewed": {
       "ar-EG": "7cfe2851",
@@ -3507,7 +3499,7 @@
     "de-DE": "Optional: Aktivieren Sie diese Option für natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Facultatif : activez cette option pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
     "ko-KR": "선택 사항: 활성화해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(43847-43882)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(44403-44438)"],
     "$id": 39746,
     "$reviewed": {
       "ar-EG": "d0f17daa",
@@ -3531,7 +3523,7 @@
     "de-DE": "Suchmaschine",
     "fr-FR": "Moteur de recherche",
     "ko-KR": "검색 엔진",
-    "$files": ["src/renderer/components/common/Footer.tsx(45580-45589)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(46136-46145)"],
     "$id": 33659,
     "$reviewed": {
       "ar-EG": "65efafeb",
@@ -3555,7 +3547,7 @@
     "de-DE": "[Suchmaschine] Bereit für den Omni-Service",
     "fr-FR": "[Moteur de recherche] Prêt pour le service Omni",
     "ko-KR": "[검색엔진] 옴니 서비스 준비 완료",
-    "$files": ["src/renderer/components/common/Footer.tsx(45769-45790)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(46325-46346)"],
     "$id": 28307,
     "$reviewed": {
       "ar-EG": "34d8e561",
@@ -3579,7 +3571,7 @@
     "de-DE": "[Suchmaschine] Der Omni-Dienst wird nicht ausgeführt",
     "fr-FR": "[Moteur de recherche] Le service Omni ne fonctionne pas",
     "ko-KR": "[검색엔진] 옴니 서비스가 실행되지 않습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(45944-45966)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(46500-46522)"],
     "$id": 28308,
     "$reviewed": {
       "ar-EG": "c4b8bc91",
@@ -3593,6 +3585,45 @@
       "ru-RU": "98f28ae4"
     }
   },
+  "后台正在进行长视频深度理解，音画联合检索暂不可用（当前仅展示基础检索结果）。如需立即使用，建议前往手动停止。": {
+    "en-US": "In-depth understanding of long videos is being carried out in the background, and combined audio and video retrieval is temporarily unavailable (only basic search results are currently displayed). For immediate use, it is recommended to go to manual stop.",
+    "es-ES": "Se está realizando una comprensión profunda de los videos largos en segundo plano y la recuperación combinada de audio y video no está disponible temporalmente (actualmente solo se muestran los resultados de búsqueda básicos). Para uso inmediato se recomienda pasar a parada manual.",
+    "ar-EG": "يتم تنفيذ الفهم المتعمق لمقاطع الفيديو الطويلة في الخلفية، ولا يتوفر مؤقتًا استرجاع الصوت والفيديو المدمج (يتم حاليًا عرض نتائج البحث الأساسية فقط). للاستخدام الفوري، يوصى بالذهاب إلى التوقف اليدوي.",
+    "pt-PT": "A compreensão aprofundada de vídeos longos está sendo realizada em segundo plano, e a recuperação combinada de áudio e vídeo está temporariamente indisponível (apenas os resultados básicos da pesquisa são exibidos no momento). Para uso imediato, recomenda-se ir para parada manual.",
+    "ru-RU": "Углубленное понимание длинных видеороликов осуществляется в фоновом режиме, а комбинированный поиск аудио и видео временно недоступен (в настоящее время отображаются только основные результаты поиска). Для немедленного использования рекомендуется перейти к ручной остановке.",
+    "ja-JP": "長いビデオの詳細な理解はバックグラウンドで実行されており、音声とビデオを組み合わせた検索は一時的に利用できなくなります (現在は基本的な検索結果のみが表示されます)。すぐに使用する場合は、手動停止することをお勧めします。",
+    "de-DE": "Im Hintergrund wird eine detaillierte Analyse langer Videos durchgeführt und der kombinierte Audio- und Videoabruf ist vorübergehend nicht verfügbar (derzeit werden nur einfache Suchergebnisse angezeigt). Für den sofortigen Einsatz empfiehlt sich der manuelle Stopp.",
+    "fr-FR": "Une compréhension approfondie des longues vidéos est effectuée en arrière-plan et la récupération combinée audio et vidéo est temporairement indisponible (seuls les résultats de recherche de base sont actuellement affichés). Pour une utilisation immédiate, il est recommandé de passer en arrêt manuel.",
+    "ko-KR": "장편 영상에 대한 심층 파악이 백그라운드에서 진행되고 있으며, 오디오와 영상 통합 검색이 일시적으로 불가능합니다. (현재는 기본 검색결과만 표시됩니다.) 즉시 사용하려면 수동 정지로 전환하는 것이 좋습니다.",
+    "$files": ["src/renderer/components/common/Footer.tsx(52170-52241)"],
+    "$id": 40870
+  },
+  "前往停止": {
+    "en-US": "Go to stop",
+    "es-ES": "ir a parar",
+    "ar-EG": "اذهب للتوقف",
+    "pt-PT": "Vá parar",
+    "ru-RU": "Иди, чтобы остановить",
+    "ja-JP": "停止に行く",
+    "de-DE": "Gehen Sie, um anzuhalten",
+    "fr-FR": "Allez arrêter",
+    "ko-KR": "그만 가세요",
+    "$files": ["src/renderer/components/common/Footer.tsx(52311-52319)"],
+    "$id": 40871
+  },
+  "打开工作区设置并定位至长视频深度理解队列": {
+    "en-US": "Open the workspace settings and navigate to the long video deep understanding queue",
+    "es-ES": "Abra la configuración del espacio de trabajo y navegue hasta la larga cola de videos de comprensión profunda",
+    "ar-EG": "افتح إعدادات مساحة العمل وانتقل إلى قائمة انتظار الفهم العميق للفيديو الطويلة",
+    "pt-PT": "Abra as configurações do espaço de trabalho e navegue até a longa fila de compreensão profunda de vídeos",
+    "ru-RU": "Откройте настройки рабочей области и перейдите к длинной очереди глубокого понимания видео.",
+    "ja-JP": "ワークスペース設定を開き、長いビデオの深い理解キューに移動します",
+    "de-DE": "Öffnen Sie die Arbeitsbereichseinstellungen und navigieren Sie zur langen Video-Tiefverständnis-Warteschlange",
+    "fr-FR": "Ouvrez les paramètres de l'espace de travail et accédez à la longue file d'attente de compréhension approfondie de la vidéo",
+    "ko-KR": "작업 공간 설정을 열고 긴 비디오 심층 이해 대기열로 이동합니다.",
+    "$files": ["src/renderer/components/common/Footer.tsx(52343-52367)"],
+    "$id": 40872
+  },
   "关于萤核": {
     "en-US": "About Firefly",
     "es-ES": "Acerca de Firefly",
@@ -3603,7 +3634,7 @@
     "de-DE": "Über Firefly",
     "fr-FR": "À propos de Firefly",
     "ko-KR": "‘잉허’에 대하여",
-    "$files": ["src/renderer/components/common/Footer.tsx(54187-54195)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(59326-59334)"],
     "$id": 39747,
     "$reviewed": {
       "ar-EG": "34e7c7df",
@@ -3807,7 +3838,6 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
-      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -4189,7 +4219,7 @@
     "de-DE": "Langvideo-Nachanalyse",
     "fr-FR": "Complément d'analyse de vidéo longue",
     "ko-KR": "긴 동영상 보완 분석",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(6615-6624)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(6662-6671)"],
     "$id": 40112,
     "$reviewed": {
       "ar-EG": "656ec14f",
@@ -4214,10 +4244,10 @@
     "fr-FR": "{count} vidéos",
     "ko-KR": "{count}개",
     "$files": [
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(6642-6655)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(7289-7302)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8900-8913)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9030-9043)"
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(6689-6702)",
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(7336-7349)",
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9702-9715)",
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9832-9845)"
     ],
     "$id": 40113,
     "$reviewed": {
@@ -4242,7 +4272,7 @@
     "de-DE": "Weitere ausstehend",
     "fr-FR": "Autres en attente",
     "ko-KR": "기타 보완 대기",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(6939-6947)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(6986-6994)"],
     "$id": 40114,
     "$reviewed": {
       "ar-EG": "9f5382b6",
@@ -4267,8 +4297,8 @@
     "fr-FR": "{count} pièces",
     "ko-KR": "{count}개",
     "$files": [
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(6965-6978)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8967-8980)"
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(7012-7025)",
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9769-9782)"
     ],
     "$id": 40115,
     "$reviewed": {
@@ -4293,7 +4323,7 @@
     "de-DE": "Audio- und Videoverbesserung",
     "fr-FR": "Amélioration audio et vidéo",
     "ko-KR": "오디오 및 비디오 향상",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(7263-7271)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(7310-7318)"],
     "$id": 40116,
     "$reviewed": {
       "ar-EG": "14f5a0a4",
@@ -4307,29 +4337,18 @@
       "ru-RU": "f1d847ca"
     }
   },
-  "点击打开待补分析文件": {
-    "en-US": "Click to open file pending analysis",
-    "es-ES": "Haz clic para abrir el archivo pendiente de análisis",
-    "ar-EG": "انقر لفتح الملف بانتظار استكمال التحليل",
-    "pt-PT": "Clique para abrir o ficheiro com análise pendente",
-    "ru-RU": "Нажмите, чтобы открыть файл, ожидающий дополнения анализа",
-    "ja-JP": "クリックして補完待ちの分析ファイルを開く",
-    "de-DE": "Klicken Sie, um die Datei mit ausstehender Analyse zu öffnen",
-    "fr-FR": "Cliquez pour ouvrir le fichier en attente d'analyse",
-    "ko-KR": "클릭하여 보완 분석 대기 파일 열기",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8532-8546)"],
-    "$id": 40117,
-    "$reviewed": {
-      "ar-EG": "8ec74f32",
-      "de-DE": "9523027c",
-      "en-US": "f4aa18d2",
-      "es-ES": "834f9b5d",
-      "fr-FR": "4aad9d23",
-      "ja-JP": "748fb67f",
-      "ko-KR": "c3ad2bbd",
-      "pt-PT": "6cea69c6",
-      "ru-RU": "2fc423f4"
-    }
+  "点击打开待补分析队列": {
+    "en-US": "Click to open the pending analysis queue",
+    "es-ES": "Haga clic para abrir la cola de análisis pendiente",
+    "ar-EG": "انقر لفتح قائمة انتظار التحليل المعلقة",
+    "pt-PT": "Clique para abrir a fila de análise pendente",
+    "ru-RU": "Нажмите, чтобы открыть очередь ожидающих анализа",
+    "ja-JP": "クリックして保留中の分析キューを開きます",
+    "de-DE": "Klicken Sie hier, um die ausstehende Analysewarteschlange zu öffnen",
+    "fr-FR": "Cliquez pour ouvrir la file d'attente d'analyse en attente",
+    "ko-KR": "보류 중인 분석 대기열을 열려면 클릭하세요.",
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9334-9348)"],
+    "$id": 40873
   },
   "待补文件": {
     "en-US": "Files pending backfill",
@@ -4341,7 +4360,7 @@
     "de-DE": "Ausstehende Dateien",
     "fr-FR": "Fichiers à compléter",
     "ko-KR": "보완 대기 파일",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8665-8673)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9467-9475)"],
     "$id": 40118,
     "$reviewed": {
       "ar-EG": "7ebdf165",
@@ -4365,7 +4384,7 @@
     "de-DE": "Datei mit ausstehender Analyse: {name}",
     "fr-FR": "Fichier en attente d'analyse : {name}",
     "ko-KR": "보완 분석 대기 파일: {name}",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8824-8841)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9626-9643)"],
     "$id": 40119,
     "$reviewed": {
       "ar-EG": "bb00cd15",
@@ -4389,7 +4408,7 @@
     "de-DE": "Fertigstellung eines langen Videosegments",
     "fr-FR": "Achèvement d'un long segment vidéo",
     "ko-KR": "긴 비디오 세그먼트 완성",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8884-8895)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9686-9697)"],
     "$id": 40120,
     "$reviewed": {
       "ar-EG": "334e4a2d",
@@ -4413,7 +4432,7 @@
     "de-DE": "Andere auszufüllende Dokumente",
     "fr-FR": "Autres documents à compléter",
     "ko-KR": "기타 완료해야 할 서류",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8951-8962)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9753-9764)"],
     "$id": 40121,
     "$reviewed": {
       "ar-EG": "ca7cb154",
@@ -4437,7 +4456,7 @@
     "de-DE": "Verbesserung der Audio- und Videotiefe",
     "fr-FR": "Amélioration de la profondeur audio et vidéo",
     "ko-KR": "오디오 및 비디오 깊이 향상",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9015-9025)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9817-9827)"],
     "$id": 40122,
     "$reviewed": {
       "ar-EG": "de9a7c1e",
@@ -4461,7 +4480,10 @@
     "de-DE": "Klicken Sie, um direkt zur Datei mit ausstehender Analyse zu gelangen",
     "fr-FR": "Cliquez pour accéder directement au fichier en attente d'analyse",
     "ko-KR": "클릭하여 보완 분석 대기 파일로 바로 이동",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9081-9095)"],
+    "$files": [
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9883-9897)",
+      "src/renderer/components/common/FooterWemmServiceTicker.tsx(11695-11709)"
+    ],
     "$id": 40123,
     "$reviewed": {
       "ar-EG": "acbf8875",
@@ -4680,7 +4702,7 @@
     "de-DE": "Analysewarteschlange anzeigen – Aktuell: {ws}{name}",
     "fr-FR": "Afficher la file d'attente d'analyse - Actuel : {ws}{name}",
     "ko-KR": "분석 대기열 보기 - 현재: {ws}{name}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(11710-11737)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18782-18809)"],
     "$id": 7806,
     "$reviewed": {
       "ar-EG": "b05d9371",
@@ -4704,7 +4726,7 @@
     "de-DE": "Videoanalyse: {done}/{total} Clips abgeschlossen",
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(11923-11954)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18995-19026)"],
     "$id": 39823,
     "$reviewed": {
       "ar-EG": "16633bc5",
@@ -4728,7 +4750,7 @@
     "de-DE": "Der Import neuer Dateien wird automatisch angehalten, um Platz zu machen",
     "fr-FR": "L'importation de nouveaux fichiers s'arrêtera automatiquement pour laisser la place",
     "ko-KR": "새 파일을 가져 오기가 자동으로 방법을 만들기 위해 일시 중지됩니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(12087-12103)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(19159-19175)"],
     "$id": 39824,
     "$reviewed": {
       "ar-EG": "4ca0ac36",
@@ -4742,6 +4764,55 @@
       "ru-RU": "91e73648"
     }
   },
+  "视频理解": {
+    "en-US": "video understanding",
+    "es-ES": "comprensión del vídeo",
+    "ar-EG": "فهم الفيديو",
+    "pt-PT": "compreensão do vídeo",
+    "ru-RU": "понимание видео",
+    "ja-JP": "ビデオの理解",
+    "de-DE": "Videoverständnis",
+    "fr-FR": "compréhension vidéo",
+    "ko-KR": "비디오 이해",
+    "$files": [
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(19286-19294)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(27487-27495)",
+      "src/renderer/components/common/FooterWemmServiceTicker.tsx(10920-10928)"
+    ],
+    "$id": 40874
+  },
+  "音画增强": {
+    "en-US": "Audio and video enhancement",
+    "es-ES": "Mejora de audio y vídeo",
+    "ar-EG": "تحسين الصوت والفيديو",
+    "pt-PT": "Aprimoramento de áudio e vídeo",
+    "ru-RU": "Улучшение звука и видео",
+    "ja-JP": "オーディオとビデオの強化",
+    "de-DE": "Audio- und Videoverbesserung",
+    "fr-FR": "Amélioration audio et vidéo",
+    "ko-KR": "오디오 및 비디오 향상",
+    "$files": [
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(19298-19306)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(27521-27529)"
+    ],
+    "$id": 40875
+  },
+  "音画增强中": {
+    "en-US": "Audio and video are being enhanced",
+    "es-ES": "Se están mejorando el audio y el vídeo.",
+    "ar-EG": "ويجري تعزيز الصوت والفيديو",
+    "pt-PT": "Áudio e vídeo estão sendo aprimorados",
+    "ru-RU": "Аудио и видео улучшаются",
+    "ja-JP": "オーディオとビデオが強化されています",
+    "de-DE": "Audio und Video werden verbessert",
+    "fr-FR": "L'audio et la vidéo sont améliorés",
+    "ko-KR": "오디오 및 비디오가 향상되고 있습니다.",
+    "$files": [
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(19539-19548)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(28253-28262)"
+    ],
+    "$id": 40876
+  },
   "查看分析队列 - {count} 个文件等待中": {
     "en-US": "View analysis queue - {count} files waiting",
     "es-ES": "Ver cola de análisis - {count} archivos en espera",
@@ -4752,7 +4823,7 @@
     "de-DE": "Analysewarteschlange anzeigen - {count} Dateien warten",
     "fr-FR": "Voir la file d'analyse - {count} fichiers en attente",
     "ko-KR": "분석 대기열 보기 - {count}개 파일 대기 중",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(12121-12148)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(19568-19595)"],
     "$id": 3910,
     "$reviewed": {
       "ar-EG": "a895ebc8",
@@ -4777,10 +4848,10 @@
     "fr-FR": "En attente : {count}",
     "ko-KR": "기다리다: {count}",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(16579-16594)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(17148-17163)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(17563-17578)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(19381-19396)"
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(25495-25510)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(26064-26079)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(26479-26494)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(29551-29566)"
     ],
     "$id": 3913,
     "$reviewed": {
@@ -4805,7 +4876,7 @@
     "de-DE": "Beim Laden des Erkennungsmodells ist die erste Vorbereitung etwas langsamer…",
     "fr-FR": "Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…",
     "ko-KR": "인식 모델을로드하면 첫 번째 준비가 약간 느립니다…",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16921-16941)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(25837-25857)"],
     "$id": 32706,
     "$reviewed": {
       "ar-EG": "3034c209",
@@ -4829,7 +4900,7 @@
     "de-DE": "Wenn Sie die Analyse-Engine vorbereiten, wird sie nach Abschluss automatisch gestartet",
     "fr-FR": "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
     "ko-KR": "분석 엔진을 준비,그것은 완료 후에 자동적으로 시작할 것입니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16961-16981)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(25877-25897)"],
     "$id": 32707,
     "$reviewed": {
       "ar-EG": "6d0d0382",
@@ -4853,7 +4924,7 @@
     "de-DE": "Analysieren",
     "fr-FR": "En cours d'analyse",
     "ko-KR": "분석 중",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(17389-17396)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(26305-26312)"],
     "$id": 40124,
     "$reviewed": {
       "ar-EG": "0dc07db1",
@@ -4861,7 +4932,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -4877,7 +4947,7 @@
     "de-DE": "Videovervollständigung",
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(17788-17796)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(26704-26712)"],
     "$id": 39825,
     "$reviewed": {
       "ar-EG": "0f2e64fb",
@@ -4901,7 +4971,7 @@
     "de-DE": "Aufzufüllen: {count}",
     "fr-FR": "À réapprovisionner: {count}",
     "ko-KR": "보충 할:{count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18251-18266)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(27168-27183)"],
     "$id": 39826,
     "$reviewed": {
       "ar-EG": "62b0be92",
@@ -4915,6 +4985,22 @@
       "ru-RU": "e2b2a199"
     }
   },
+  "待增强: {count}": {
+    "en-US": "To be enhanced: {count}",
+    "es-ES": "Para mejorar: {count}",
+    "ar-EG": "للتحسين: {count}",
+    "pt-PT": "A ser aprimorado: {count}",
+    "ru-RU": "Будет улучшено: {count}",
+    "ja-JP": "強化対象: {count}",
+    "de-DE": "Zu verbessern: {count}",
+    "fr-FR": "À améliorer : {count}",
+    "ko-KR": "개선 예정: {count}",
+    "$files": [
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(27986-28002)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(28429-28445)"
+    ],
+    "$id": 40877
+  },
   "队列暂停": {
     "en-US": "Queue Paused",
     "es-ES": "Pausa en la cola",
@@ -4925,7 +5011,7 @@
     "de-DE": "Warteschlange angehalten",
     "fr-FR": "Mise en attente de la file d'attente",
     "ko-KR": "대기열 일시 중지",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18435-18443)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(28605-28613)"],
     "$id": 11246,
     "$reviewed": {
       "ar-EG": "1b7c6422",
@@ -4949,7 +5035,7 @@
     "de-DE": "Leerlauf",
     "fr-FR": "Inactif",
     "ko-KR": "게으른",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18545-18551)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(28715-28721)"],
     "$id": 3912,
     "$reviewed": {
       "ar-EG": "4a2d31a1",
@@ -4973,7 +5059,7 @@
     "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
     "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
     "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 보완이 일시 중지되었습니다.",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18809-18831)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(28979-29001)"],
     "$id": 37496,
     "$reviewed": {
       "ar-EG": "90ab9dc2",
@@ -4997,7 +5083,7 @@
     "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
     "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
     "ko-KR": "백그라운드 보완이 수동으로 일시 중지되었습니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(18901-18914)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(29071-29084)"],
     "$id": 37497,
     "$reviewed": {
       "ar-EG": "3d1308ef",
@@ -5021,7 +5107,7 @@
     "de-DE": "Erkennungskomponente nicht bereit: {count}",
     "fr-FR": "Composant de reconnaissance non prêt : {count}",
     "ko-KR": "인식 구성 요소 준비 안 됨: {count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(19120-19140)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(29290-29310)"],
     "$id": 37499,
     "$reviewed": {
       "ar-EG": "f4f96692",
@@ -5045,7 +5131,7 @@
     "de-DE": "Ausstehende Vervollständigung angehalten: {count}",
     "fr-FR": "Complétion en attente suspendue : {count}",
     "ko-KR": "대기 중인 보완 작업 일시 중지됨: {count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(19297-19315)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(29467-29485)"],
     "$id": 37500,
     "$reviewed": {
       "ar-EG": "4f7de8a7",
@@ -5436,6 +5522,170 @@
       "ru-RU": "8995b76a"
     }
   },
+  "暂不支持": {
+    "en-US": "Not supported yet",
+    "es-ES": "Aún no es compatible",
+    "ar-EG": "غير معتمد حتى الآن",
+    "pt-PT": "Ainda não suportado",
+    "ru-RU": "Пока не поддерживается",
+    "ja-JP": "まだサポートされていません",
+    "de-DE": "Noch nicht unterstützt",
+    "fr-FR": "Pas encore pris en charge",
+    "ko-KR": "아직 지원되지 않음",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(3013-3021)"],
+    "$id": 40878
+  },
+  "未安装": {
+    "en-US": "Not installed",
+    "es-ES": "No instalado",
+    "ar-EG": "غير مُثبَّت",
+    "pt-PT": "Não instalado",
+    "ru-RU": "Не установлено",
+    "ja-JP": "インストールされていません",
+    "de-DE": "Nicht installiert",
+    "fr-FR": "Non installé",
+    "ko-KR": "미설치",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(3181-3188)"],
+    "$id": 40879,
+    "$reviewed": {
+      "ar-EG": "310eb325",
+      "de-DE": "2b337f93",
+      "en-US": "1aab9f18",
+      "es-ES": "587d99b4",
+      "fr-FR": "38419cdc",
+      "ja-JP": "8a34e2a0",
+      "ko-KR": "1de08e57",
+      "pt-PT": "6d54307d",
+      "ru-RU": "c4e15f90"
+    }
+  },
+  "异常": {
+    "en-US": "Abnormal",
+    "es-ES": "Anómalo",
+    "ar-EG": "غير طبيعي",
+    "pt-PT": "Anormal",
+    "ru-RU": "Аномальное",
+    "ja-JP": "異常な",
+    "de-DE": "Fehlerhaft",
+    "fr-FR": "Anormale",
+    "ko-KR": "비정상",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(3521-3527)"],
+    "$id": 40880,
+    "$reviewed": {
+      "ar-EG": "434d4aeb",
+      "de-DE": "a47149cd",
+      "en-US": "218b3182",
+      "es-ES": "14034a1c",
+      "fr-FR": "3b276d5c",
+      "ko-KR": "0c32367a",
+      "pt-PT": "9938631f",
+      "ru-RU": "09ab2a67"
+    }
+  },
+  "准备中": {
+    "en-US": "In preparation",
+    "es-ES": "En preparación",
+    "ar-EG": "قيد التحضير",
+    "pt-PT": "Em preparação",
+    "ru-RU": "В стадии подготовки",
+    "ja-JP": "準備中",
+    "de-DE": "In Vorbereitung",
+    "fr-FR": "En préparation",
+    "ko-KR": "준비중",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4019-4026)"],
+    "$id": 40881
+  },
+  "冷却中": {
+    "en-US": "Cooling down",
+    "es-ES": "Enfriándose",
+    "ar-EG": "التبريد",
+    "pt-PT": "Esfriando",
+    "ru-RU": "Охлаждение",
+    "ja-JP": "クールダウン",
+    "de-DE": "Abkühlung",
+    "fr-FR": "Refroidissement",
+    "ko-KR": "식히기",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4221-4228)"],
+    "$id": 40882
+  },
+  "常驻待命": {
+    "en-US": "Standby",
+    "es-ES": "Apoyar",
+    "ar-EG": "تعليق",
+    "pt-PT": "Espera",
+    "ru-RU": "Поддерживать",
+    "ja-JP": "待機する",
+    "de-DE": "Stehen zu",
+    "fr-FR": "Attendre",
+    "ko-KR": "대기",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4455-4463)"],
+    "$id": 40883
+  },
+  "按需唤醒": {
+    "en-US": "Wake on demand",
+    "es-ES": "Despertar a pedido",
+    "ar-EG": "استيقظ عند الطلب",
+    "pt-PT": "Acorde sob demanda",
+    "ru-RU": "Пробуждение по требованию",
+    "ja-JP": "オンデマンドでウェイクアップ",
+    "de-DE": "Aufwachen auf Abruf",
+    "fr-FR": "Réveil à la demande",
+    "ko-KR": "요청 시 깨우기",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4617-4625)"],
+    "$id": 40884
+  },
+  "音画检索": {
+    "en-US": "Audio and video search",
+    "es-ES": "Búsqueda de audio y vídeo.",
+    "ar-EG": "بحث الصوت والفيديو",
+    "pt-PT": "Pesquisa de áudio e vídeo",
+    "ru-RU": "Поиск аудио и видео",
+    "ja-JP": "音声とビデオの検索",
+    "de-DE": "Audio- und Videosuche",
+    "fr-FR": "Recherche audio et vidéo",
+    "ko-KR": "오디오 및 비디오 검색",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(10795-10803)"],
+    "$id": 40885
+  },
+  "音画联合检索插件": {
+    "en-US": "Audio and video joint search plug-in",
+    "es-ES": "Complemento de búsqueda conjunta de audio y vídeo",
+    "ar-EG": "البرنامج المساعد للبحث المشترك عن الصوت والفيديو",
+    "pt-PT": "Plug-in de pesquisa conjunta de áudio e vídeo",
+    "ru-RU": "Плагин совместного поиска аудио и видео",
+    "ja-JP": "オーディオとビデオの共同検索プラグイン",
+    "de-DE": "Plug-in für die Suche nach Audio- und Videoverbindungen",
+    "fr-FR": "Plug-in de recherche conjointe audio et vidéo",
+    "ko-KR": "오디오 및 비디오 공동 검색 플러그인",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(10825-10837)"],
+    "$id": 40900
+  },
+  "长视频深度理解插件": {
+    "en-US": "Long video in-depth understanding plug-in",
+    "es-ES": "Complemento de comprensión profunda de video largo",
+    "ar-EG": "مكون إضافي لفهم متعمق للفيديو الطويل",
+    "pt-PT": "Plug-in de compreensão aprofundada de vídeo longo",
+    "ru-RU": "Плагин для подробного понимания длинного видео",
+    "ja-JP": "長いビデオの詳細を理解するプラグイン",
+    "de-DE": "Langes Video zum ausführlichen Verständnis-Plug-in",
+    "fr-FR": "Plug-in de compréhension approfondie d'une longue vidéo",
+    "ko-KR": "장편 영상 심층이해 플러그인",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(10950-10963)"],
+    "$id": 40903
+  },
+  "影音增强服务状态": {
+    "en-US": "Audio and video enhancement service status",
+    "es-ES": "Estado del servicio de mejora de audio y vídeo",
+    "ar-EG": "حالة خدمة تحسين الصوت والفيديو",
+    "pt-PT": "Status do serviço de aprimoramento de áudio e vídeo",
+    "ru-RU": "Статус услуги улучшения аудио и видео",
+    "ja-JP": "オーディオおよびビデオ拡張サービスのステータス",
+    "de-DE": "Status des Audio- und Videoverbesserungsdienstes",
+    "fr-FR": "État du service d'amélioration audio et vidéo",
+    "ko-KR": "오디오 및 비디오 향상 서비스 상태",
+    "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(11572-11584)"],
+    "$id": 40908
+  },
   "最小化窗口": {
     "en-US": "Minimize Window",
     "es-ES": "Minimizar ventana",
@@ -5665,7 +5915,7 @@
     "de-DE": "Listenansicht",
     "fr-FR": "Vue en liste",
     "ko-KR": "목록 보기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(3831-3839)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(6767-6775)"],
     "$id": 11405,
     "$reviewed": {
       "ar-EG": "8f71dce7",
@@ -5689,7 +5939,7 @@
     "de-DE": "Rasteransicht",
     "fr-FR": "Vue en grille",
     "ko-KR": "그리드 보기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(6330-6338)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(9266-9274)"],
     "$id": 11406,
     "$reviewed": {
       "ar-EG": "10ccb468",
@@ -5713,7 +5963,7 @@
     "de-DE": "Masonry-Ansicht",
     "fr-FR": "Vue mosaïque",
     "ko-KR": "메이슨리 보기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(7760-7769)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(10696-10705)"],
     "$id": 11407,
     "$reviewed": {
       "ar-EG": "315a0473",
@@ -5737,7 +5987,7 @@
     "de-DE": "Listenzeilenhöhe und -größe",
     "fr-FR": "Hauteur et taille des lignes de liste",
     "ko-KR": "행 높이 및 크기 나열",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(9940-9950)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(12876-12886)"],
     "$id": 11408,
     "$reviewed": {
       "ar-EG": "ce1437a7",
@@ -5761,7 +6011,7 @@
     "de-DE": "Karten-Zoom-Größe",
     "fr-FR": "Taille du zoom de la carte",
     "ko-KR": "카드 줌 크기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(9954-9964)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(12890-12900)"],
     "$id": 11409,
     "$reviewed": {
       "ar-EG": "73c269b0",
@@ -5785,7 +6035,7 @@
     "de-DE": "Ansichts- und Anzeigeeinstellungen",
     "fr-FR": "Paramètres d'affichage et de vue",
     "ko-KR": "뷰 및 표시 설정",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(10400-10411)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(13336-13347)"],
     "$id": 7999,
     "$reviewed": {
       "ar-EG": "08a7d12a",
@@ -5809,7 +6059,7 @@
     "de-DE": "Ansichtsmodus",
     "fr-FR": "Mode d'affichage",
     "ko-KR": "뷰 모드",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(11640-11648)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(14576-14584)"],
     "$id": 8000,
     "$reviewed": {
       "ar-EG": "fb6a3c1f",
@@ -5833,7 +6083,7 @@
     "de-DE": "Smaller",
     "fr-FR": "Plus petit",
     "ko-KR": "더 작은",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(17237-17243)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20173-20179)"],
     "$id": 11410,
     "$reviewed": {
       "ar-EG": "9833447f",
@@ -5857,7 +6107,7 @@
     "de-DE": "Standard",
     "fr-FR": "Défaut",
     "ko-KR": "기본",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(17691-17697)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20627-20633)"],
     "$id": 11411,
     "$reviewed": {
       "ar-EG": "b9024e69",
@@ -5881,7 +6131,7 @@
     "de-DE": "Zweitgrößte",
     "fr-FR": "Plus grand",
     "ko-KR": "더 큰",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(17759-17765)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20695-20701)"],
     "$id": 11412,
     "$reviewed": {
       "ar-EG": "7930619e",
@@ -5905,7 +6155,7 @@
     "de-DE": "Anzeige des primären und sekundären Dateinamens",
     "fr-FR": "Affichage du nom de fichier principal et secondaire",
     "ko-KR": "기본 및 보조 파일 이름 표시",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18228-18239)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21164-21175)"],
     "$id": 11413,
     "$reviewed": {
       "ar-EG": "c2d64fb2",
@@ -5929,7 +6179,7 @@
     "de-DE": "Tauschen Sie primäre und sekundäre Positionen",
     "fr-FR": "Permuter les positions primaires et secondaires",
     "ko-KR": "기본 및 보조 위치 교환",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18384-18394)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21320-21330)"],
     "$id": 11414,
     "$reviewed": {
       "ar-EG": "83513f49",
@@ -5953,7 +6203,7 @@
     "de-DE": "Intelligenter Name Meister",
     "fr-FR": "Maître de nom intelligent",
     "ko-KR": "스마트 이름 마스터",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18627-18636)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21563-21572)"],
     "$id": 11415,
     "$reviewed": {
       "ar-EG": "e6875736",
@@ -5977,7 +6227,7 @@
     "de-DE": "Echter Name: Hilfskraft",
     "fr-FR": "Vrai nom: auxiliaire",
     "ko-KR": "실제 이름:보조",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18709-18718)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21645-21654)"],
     "$id": 11416,
     "$reviewed": {
       "ar-EG": "9c8ad5b5",
@@ -6001,7 +6251,7 @@
     "de-DE": "Der wahre Name ist der Herr",
     "fr-FR": "Le vrai nom est le seigneur",
     "ko-KR": "진짜 이름은 주님",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18837-18846)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21773-21782)"],
     "$id": 11417,
     "$reviewed": {
       "ar-EG": "8c4e38b9",
@@ -6025,7 +6275,7 @@
     "de-DE": "Intelligenter Name Hilfs",
     "fr-FR": "Auxiliaire de nom intelligent",
     "ko-KR": "스마트 이름 보조",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18919-18928)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21855-21864)"],
     "$id": 11418,
     "$reviewed": {
       "ar-EG": "4b21678c",
@@ -6049,7 +6299,7 @@
     "de-DE": "Listengruppierung",
     "fr-FR": "Regroupement de listes",
     "ko-KR": "목록 그룹화",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21507-21515)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24436-24444)"],
     "$id": 40126,
     "$reviewed": {
       "ar-EG": "5e2431a8",
@@ -6073,7 +6323,7 @@
     "de-DE": "Fixierte Köpfe einklappen",
     "fr-FR": "Repli des en-têtes épinglés",
     "ko-KR": "고정 헤더 접기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21666-21674)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24595-24603)"],
     "$id": 40127,
     "$reviewed": {
       "ar-EG": "b63c574c",
@@ -6097,7 +6347,7 @@
     "de-DE": "Vollen Dateinamen anzeigen",
     "fr-FR": "Afficher le nom de fichier complet",
     "ko-KR": "전체 파일명 표시",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(23785-23796)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26714-26725)"],
     "$id": 8005,
     "$reviewed": {
       "ar-EG": "ae249889",
@@ -6121,7 +6371,7 @@
     "de-DE": "Fehlende Dateien anzeigen",
     "fr-FR": "Afficher les fichiers manquants",
     "ko-KR": "누락된 파일 표시",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24295-24305)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(27224-27234)"],
     "$id": 8006,
     "$reviewed": {
       "ar-EG": "bccb0f55",
