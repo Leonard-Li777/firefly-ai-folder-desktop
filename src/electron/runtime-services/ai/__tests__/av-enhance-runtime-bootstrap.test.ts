@@ -557,6 +557,69 @@ describe('av-enhance-runtime-bootstrap', () => {
     })
   })
 
+  it('T-07b: Stage 3 实时窗口进度在 get-active-progress 与 list-pending-videos 均按 60s 切片窗口回报（不误用 stage2 0/N）', async () => {
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    vi.spyOn(rt.orchestrator, 'getActiveJobInfo').mockReturnValue({
+      jobId: 'job-s3-live',
+      workspaceId: '4'
+    })
+
+    const now = Date.now()
+    const checkpointJson = JSON.stringify({
+      schemaVersion: 1,
+      modelVer: 'wemm-video-2b-q4_k_m',
+      qualityPreset: 'standard',
+      hasEffectiveAudio: true,
+      segments: [
+        { startSec: 0, endSec: 60, anchorTimeSec: 0, summary: '第1段' },
+        { startSec: 60, endSec: 120, anchorTimeSec: 60, summary: '第2段' }
+      ]
+    })
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (4, 'fp_s3_live', 'movie.mkv', 'D:\\\\videos\\\\movie.mkv')`
+    ).run()
+    db.prepare(
+      `INSERT INTO video_av_enhancements (
+         workspace_id, file_fingerprint, seg_index, start_sec, end_sec, video_duration_sec,
+         stage2_status, stage2_chunk_count, stage2_committed_chunk_count, stage2_error_code,
+         stage3_status, stage3_error_code, stage3_summary_json, active_job_id, priority, version, created_at, updated_at
+       ) VALUES ('4', 'fp_s3_live', 0, 0, 300, 300, 'pending', 15, 0, 'none', 'processing', 'none', ?, 'job-s3-live', 0, 1, ?, ?)`
+    ).run(checkpointJson, now, now)
+
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    const getActiveProgress = handlers.get(AV_ENHANCE_CHANNELS.GET_ACTIVE_PROGRESS)!
+    const activeRes = await getActiveProgress({})
+    expect(activeRes.ok).toBe(true)
+    expect(activeRes.current).toEqual({
+      workspaceId: '4',
+      fileFingerprint: 'fp_s3_live',
+      fileName: 'movie.mkv',
+      stage: 'stage3',
+      completedChunks: 2,
+      totalChunks: 5,
+      progressPct: 40
+    })
+
+    const listPending = handlers.get(AV_ENHANCE_CHANNELS.LIST_PENDING_VIDEOS)!
+    const listRes = await listPending({}, '4', { maxDurationSec: 86400 })
+    expect(listRes.ok).toBe(true)
+    const row = listRes.items.find((it: any) => it.fileFingerprint === 'fp_s3_live')
+    expect(row?.stage3CompletedWindows).toBe(2)
+    expect(row?.stage3TotalWindows).toBe(5)
+  })
+
   it('T-08: resolveWeMMBackfillConfig 按净可用显存自动路由 Stage 3 双模式（native_av vs visual_sensevoice vs STAGE2_ONLY）', async () => {
     const { resolveWeMMBackfillConfig } =
       await import('@firefly/core-engine/av-enhance/wemm-config-resolver')

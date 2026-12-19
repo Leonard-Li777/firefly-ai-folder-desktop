@@ -756,7 +756,9 @@ export function FooterQueueStatusButton({
               }`}
             >
               {isAvStage2
-                ? `${t('视频理解')}:`
+                ? avEnhanceCurrent.totalChunks > 0
+                  ? `${t('视频理解')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`
+                  : `${t('视频理解')}:`
                 : `${t('音画增强')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`}
             </span>
             <span className="max-w-[220px] truncate text-foreground/90 font-medium">

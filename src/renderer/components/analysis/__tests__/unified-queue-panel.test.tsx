@@ -744,9 +744,10 @@ describe('unified-queue helpers & components', () => {
           filePath: 'D:\\Videos\\live.mp4',
           stage2Status: 'processing',
           stage3Status: 'processing',
-          completedChunks: 2,
-          totalChunks: 4,
-          progressPct: 50,
+          stage2CommittedChunkCount: 2,
+          stage2ChunkCount: 4,
+          stage3CompletedWindows: 14,
+          stage3TotalWindows: 100,
           totalElapsedMs: 5000,
           updatedAt: now - 3000
         }
@@ -776,10 +777,13 @@ describe('unified-queue helpers & components', () => {
       const rowStage1 = screen.getByTestId('av-enhance-row-fp-live')
       expect(rowStage1.textContent).toContain('0:08')
 
-      // 切换到阶段 2 后，处理中进度条切换为 stage2-active 色调
+      // 切换到阶段 2 后，处理中进度条切换为 stage2-active 色调，且按 Stage 3 实时窗口进度展示（不误用 Stage 1 分片数）
       fireEvent.click(screen.getByTestId('av-stage-tab-2'))
       expect(container.querySelector('[data-tone="stage2-active"]')).not.toBeNull()
       expect(container.querySelector('[data-tone="stage1-active"]')).toBeNull()
+      const rowStage2 = screen.getByTestId('av-enhance-row-fp-live')
+      expect(rowStage2.textContent).toContain('14/100 段')
+      expect(rowStage2.textContent).toContain('14%')
 
       // 纯函数校验：活跃态实时累加，非活跃态保持已持久化基础值
       expect(

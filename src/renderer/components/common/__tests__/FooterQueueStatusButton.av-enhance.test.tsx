@@ -139,7 +139,7 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     )
 
     const button = screen.getByRole('button')
-    expect(button.textContent).toContain('视频理解:')
+    expect(button.textContent).toContain('视频理解 (4/4):')
     expect(button.textContent).toContain('【影视库】clip.mp4')
     expect(button.textContent).toContain('待增强: 3')
     expect(button.textContent).not.toContain('空闲')

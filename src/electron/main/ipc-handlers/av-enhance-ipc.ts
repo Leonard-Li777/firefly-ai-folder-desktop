@@ -35,7 +35,10 @@ import type {
 } from '@firefly/types'
 import { resolveWeMMBackfillConfig } from '@firefly/core-engine/av-enhance/wemm-config-resolver'
 import type { Database } from 'better-sqlite3'
-import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
+import {
+  computeStage3WindowProgress,
+  type VideoAvEnhancementDao
+} from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import type { WeMMEngineClient } from '@firefly/core-engine/av-enhance/wemm-engine-client'
 import type {
@@ -821,49 +824,62 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
               1,
               Number(aggRow?.total_chunks ?? procRow.stage2_chunk_count ?? 1)
             )
-            const completedChunks = Math.max(
+            let completedChunks = Math.max(
               0,
               Math.min(
                 totalChunks,
                 Number(aggRow?.completed_chunks ?? procRow.stage2_committed_chunk_count ?? 0)
               )
             )
-            const totalSegs = Math.max(1, Number(aggRow?.seg_total ?? 1))
-            const doneSegs = Math.max(0, Math.min(totalSegs - 1, Number(aggRow?.stage3_done ?? 0)))
-            let stage3SegFraction = 0.05
-            if (
-              stage === 'stage3' &&
-              procRow.stage3_summary_json &&
-              procRow.end_sec > procRow.start_sec
-            ) {
-              try {
-                const parsed = JSON.parse(procRow.stage3_summary_json) as {
-                  segments?: Array<{ endSec?: number }>
-                }
-                if (parsed && Array.isArray(parsed.segments) && parsed.segments.length > 0) {
-                  let maxEnd = procRow.start_sec
-                  for (const s of parsed.segments) {
-                    if (typeof s?.endSec === 'number' && Number.isFinite(s.endSec)) {
-                      maxEnd = Math.max(maxEnd, s.endSec)
-                    }
-                  }
-                  const segDur = Math.max(0.1, procRow.end_sec - procRow.start_sec)
-                  stage3SegFraction = Math.max(
-                    0.05,
-                    Math.min(0.99, (maxEnd - procRow.start_sec) / segDur)
-                  )
-                }
-              } catch {
-                // 忽略解析异常，回退至默认估算
+            let resolvedTotalChunks = totalChunks
+            let progressPct: number
+
+            if (stage === 'stage3') {
+              const stage3Rows = rt.db
+                .prepare(
+                  `SELECT start_sec, end_sec, stage3_status, stage3_summary_json
+                   FROM video_av_enhancements
+                   WHERE workspace_id = ? AND file_fingerprint = ?`
+                )
+                .all(wsId, procRow.file_fingerprint) as Array<{
+                start_sec: number
+                end_sec: number
+                stage3_status: string
+                stage3_summary_json: string | null
+              }>
+              let stage3CompletedWindows = 0
+              let stage3TotalWindows = 0
+              for (const s3Row of stage3Rows) {
+                const prog = computeStage3WindowProgress(s3Row)
+                stage3CompletedWindows += prog.completedWindows
+                stage3TotalWindows += prog.totalWindows
               }
+              if (stage3TotalWindows > 0) {
+                completedChunks = Math.min(stage3TotalWindows, stage3CompletedWindows)
+                resolvedTotalChunks = stage3TotalWindows
+                progressPct =
+                  completedChunks > 0
+                    ? Math.min(
+                        99,
+                        Math.max(1, Math.round((completedChunks / resolvedTotalChunks) * 100))
+                      )
+                    : 0
+              } else {
+                const totalSegs = Math.max(1, Number(aggRow?.seg_total ?? 1))
+                const doneSegs = Math.max(
+                  0,
+                  Math.min(totalSegs - 1, Number(aggRow?.stage3_done ?? 0))
+                )
+                completedChunks = doneSegs
+                resolvedTotalChunks = totalSegs
+                progressPct = Math.min(
+                  99,
+                  Math.max(1, Math.round(((doneSegs + 0.05) / totalSegs) * 100))
+                )
+              }
+            } else {
+              progressPct = Math.min(100, Math.round((completedChunks / resolvedTotalChunks) * 100))
             }
-            const progressPct =
-              stage === 'stage3'
-                ? Math.min(
-                    99,
-                    Math.max(1, Math.round(((doneSegs + stage3SegFraction) / totalSegs) * 100))
-                  )
-                : Math.min(100, Math.round((completedChunks / totalChunks) * 100))
 
             current = {
               workspaceId: wsId,
@@ -871,7 +887,7 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
               fileName: displayName,
               stage,
               completedChunks,
-              totalChunks,
+              totalChunks: resolvedTotalChunks,
               progressPct
             }
           }
