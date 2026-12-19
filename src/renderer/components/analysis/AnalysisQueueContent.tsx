@@ -6,14 +6,17 @@ import {
   type WorkspacePendingBackfillVideoItem
 } from '@firefly/types'
 import { Cpu, Info } from 'lucide-react'
+import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
 import { HintBanner, HintBannerLink } from '../ui/hint-banner'
 import { useAnalysisQueueStore, type QueueTabId } from '../../stores/analysis-queue-store'
 import { useSettingsStore } from '../../stores/settings-store'
+import { useTierStore } from '../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
 import { notifyEnqueueResult } from '../../utils/enqueue-notifier'
 import { toast } from '../common/Toast'
 import {
+  enqueueWorkspaceRecoveryItems,
   fetchWorkspacePendingBackfillVideos,
   fetchWorkspaceRecoveryQueue,
   pauseVideoBackfill,
@@ -50,9 +53,23 @@ interface AvEnhanceBridge {
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
   ) => Promise<{ ok: true; items: AvEnhanceDisplayItem[] } | { ok: false }>
   getActiveProgress?: () => Promise<{ ok: true; running?: boolean } | { ok: false }>
-  start?: (workspaceId: string) => Promise<{ ok: boolean; error?: string }>
+  start?: (
+    workspaceId: string,
+    filter?: {
+      directoryPrefix?: string
+      maxDurationSec?: number
+      preferredQueue?: AvQueueStage
+      preemptRunning?: boolean
+    }
+  ) => Promise<{ ok: boolean; error?: string }>
   pause?: (workspaceId: string) => Promise<{ ok: boolean; error?: string }>
   retry?: (workspaceId: string) => Promise<{ ok: boolean; error?: string }>
+  prioritize?: (
+    workspaceId: string,
+    fileFingerprint: string,
+    segIndex: number,
+    version: number
+  ) => Promise<{ ok: boolean; error?: string }>
   skipWorkspace?: (
     workspaceId: string,
     queue: AvQueueStage
@@ -172,14 +189,24 @@ export function AnalysisQueueContent({
       return
     }
     const avBridge = getAvBridge()
+    const logReloadWarn = (tag: string) => (err: unknown) => {
+      logger.warn(
+        LogCategory.RENDERER,
+        `[AnalysisQueueContent] ${tag} 失败 (ws=${effectiveWsId}):`,
+        err
+      )
+      return null
+    }
     const [videoRes, envRes, avRes, avProg] = await Promise.all([
-      fetchWorkspacePendingBackfillVideos(effectiveWsId).catch(() => null),
-      fetchWorkspaceRecoveryQueue(effectiveWsId).catch(() => null),
+      fetchWorkspacePendingBackfillVideos(effectiveWsId).catch(logReloadWarn('拉取长视频补全')),
+      fetchWorkspaceRecoveryQueue(effectiveWsId).catch(logReloadWarn('拉取能力恢复队列')),
       avBridge?.listPendingVideos
-        ? avBridge.listPendingVideos(String(effectiveWsId)).catch(() => null)
+        ? avBridge
+            .listPendingVideos(String(effectiveWsId), { maxDurationSec: 86400 })
+            .catch(logReloadWarn('拉取影音增强列表'))
         : Promise.resolve(null),
       avBridge?.getActiveProgress
-        ? avBridge.getActiveProgress().catch(() => null)
+        ? avBridge.getActiveProgress().catch(logReloadWarn('拉取影音增强活跃进度'))
         : Promise.resolve(null)
     ])
     if (seq !== reloadSeqRef.current) return
@@ -198,10 +225,16 @@ export function AnalysisQueueContent({
   const tabBadges = useMemo<Record<QueueTabId, QueueTabBadgeState>>(() => {
     const mainUnfinished = items.filter(i => i.status !== 'completed').length
     const mainFailed = items.some(i => i.status === 'failed')
-    const videoFailed = videoItems.some(i => (i as any).status === 'failed' || (i as any).failed)
+    const videoFailed = videoItems.some(
+      i => (i.failedSlices ?? 0) > 0 || (i as any).status === 'failed' || Boolean((i as any).failed)
+    )
     const avUnfinished = new Set(
       avItems
-        .filter(i => i.stage2Status !== 'done' || i.stage3Status === 'failed')
+        .filter(i => {
+          const s2Done = i.stage2Status === 'done' || i.stage2Status === 'skipped'
+          const s3Done = i.stage3Status === 'done' || i.stage3Status === 'skipped'
+          return !s2Done || !s3Done
+        })
         .map(i => i.fileFingerprint)
     ).size
     const avFailed = avItems.some(i => i.stage2Status === 'failed' || i.stage3Status === 'failed')
@@ -369,7 +402,7 @@ export function AnalysisQueueContent({
               swapFileNameDisplay={swapFileNameDisplay}
               locatedTarget={locatedTarget}
               onConsumeLocatedTarget={() => void consumeLocatedTarget()}
-              onStart={() => void start()}
+              onStart={() => void start(effectiveWsId)}
               onPause={() => void pause(effectiveWsId)}
               onRetryFailed={scope => void retryFailed(scope)}
               onClearScoped={handleClearMainScoped}
@@ -382,6 +415,11 @@ export function AnalysisQueueContent({
             <VideoBackfillTabView
               items={videoItems}
               running={Boolean(snapshot.videoBackfill?.running)}
+              activeFileFingerprint={
+                (snapshot.videoBackfill as any)?.currentFileFingerprint ??
+                (snapshot.videoBackfill as any)?.current?.fileFingerprint ??
+                null
+              }
               userPaused={snapshot.videoBackfill?.userPaused}
               pauseReason={snapshot.videoBackfill?.pauseReason}
               workspaceId={effectiveWsId}
@@ -425,6 +463,13 @@ export function AnalysisQueueContent({
                   )
                 }
               }}
+              onEnqueueItem={workspaceFileId => {
+                if (effectiveWsId != null) {
+                  void enqueueWorkspaceRecoveryItems(effectiveWsId, [workspaceFileId]).then(() =>
+                    reloadSubQueues()
+                  )
+                }
+              }}
               onClearFilter={f => void handleClearEnv(f)}
             />
           )}
@@ -437,10 +482,13 @@ export function AnalysisQueueContent({
               swapFileNameDisplay={swapFileNameDisplay}
               locatedTarget={locatedTarget}
               onConsumeLocatedTarget={() => void consumeLocatedTarget()}
-              onStart={() => {
+              onStart={stage => {
                 if (effectiveWsId != null) {
                   void getAvBridge()
-                    ?.start?.(String(effectiveWsId))
+                    ?.start?.(String(effectiveWsId), {
+                      preferredQueue: stage,
+                      preemptRunning: true
+                    })
                     .then(() => reloadSubQueues())
                 }
               }}
@@ -457,6 +505,16 @@ export function AnalysisQueueContent({
                     ?.retry?.(String(effectiveWsId))
                     .then(() => reloadSubQueues())
                 }
+              }}
+              onPrioritize={(fp, segIndex, version) => {
+                if (effectiveWsId != null) {
+                  void getAvBridge()
+                    ?.prioritize?.(String(effectiveWsId), fp, segIndex, version)
+                    .then(() => reloadSubQueues())
+                }
+              }}
+              onOpenUpgrade={() => {
+                useTierStore.getState().openUpgradeDialog()
               }}
               onClearQueue={queue => void handleClearAv(queue)}
               onOpenPluginSettings={() => {

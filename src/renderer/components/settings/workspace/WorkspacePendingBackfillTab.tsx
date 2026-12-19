@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ChevronRight, RefreshCw } from 'lucide-react'
 import type { ResolvedWeMMConfig, WeMMModuleId, WorkspaceDirectory } from '@firefly/types'
 import { UserTier } from '@firefly/types'
-import { resolveWorkspaceAutoIdleBackfillEnabled } from '@firefly/shared'
+import { LogCategory, logger, resolveWorkspaceAutoIdleBackfillEnabled } from '@firefly/shared'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
 import { Switch } from '../../ui/switch'
@@ -14,6 +14,7 @@ import { useEngineStore } from '../../../stores/engine-store'
 import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { useTierStore } from '../../../stores/tier-store'
+import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 import { useWorkspaceRuntimeContext } from '../../../stores/workspace-runtime-context-store'
 import {
   fetchWorkspacePendingBackfillVideos,
@@ -255,7 +256,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   const [avRunningStage, setAvRunningStage] = useState<'embed' | 'video' | null>(null)
   const [busyRestart, setBusyRestart] = useState(false)
 
-  const rawWorkspaceConfig = (workspace as any)?.config
+  const rawWorkspaceConfig = workspace.workspace_config ?? (workspace as any)?.config
   const [autoIdleBackfillEnabled, setAutoIdleBackfillEnabled] = useState<boolean>(() =>
     resolveWorkspaceAutoIdleBackfillEnabled(rawWorkspaceConfig)
   )
@@ -275,18 +276,28 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   const loadData = useCallback(async () => {
     if (workspace?.id == null) return
     const bridge = getAvEnhanceBridge()
+    const logLoadWarn = (tag: string) => (err: unknown) => {
+      logger.warn(
+        LogCategory.RENDERER,
+        `[WorkspacePendingBackfillTab] ${tag} 失败 (ws=${workspaceIdStr}):`,
+        err
+      )
+      return null
+    }
     try {
       const [videoRes, envRes, cfgRes, avListRes, activeRes] = await Promise.all([
-        fetchWorkspacePendingBackfillVideos(workspace.id).catch(() => null),
-        fetchWorkspaceRecoveryQueue(workspace.id).catch(() => null),
-        bridge ? bridge.getResolvedConfig(workspaceIdStr).catch(() => null) : Promise.resolve(null),
+        fetchWorkspacePendingBackfillVideos(workspace.id).catch(logLoadWarn('拉取待补长视频')),
+        fetchWorkspaceRecoveryQueue(workspace.id).catch(logLoadWarn('拉取能力恢复队列')),
+        bridge
+          ? bridge.getResolvedConfig(workspaceIdStr).catch(logLoadWarn('拉取影音增强配置'))
+          : Promise.resolve(null),
         bridge
           ? bridge
               .listPendingVideos(workspaceIdStr, { maxDurationSec: DEFAULT_MAX_DURATION_SEC })
-              .catch(() => null)
+              .catch(logLoadWarn('拉取影音增强列表'))
           : Promise.resolve(null),
         bridge && typeof bridge.getActiveProgress === 'function'
-          ? bridge.getActiveProgress().catch(() => null)
+          ? bridge.getActiveProgress().catch(logLoadWarn('拉取影音增强活跃进度'))
           : Promise.resolve(null)
       ])
       if (!mountedRef.current) return
@@ -388,6 +399,37 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
           if (mountedRef.current) setAutoIdleBackfillEnabled(prev)
           toast.error(t('更新空闲自动补全设置失败，请稍后重试'))
         } else {
+          const vdStore = useVirtualDirectoryStore.getState()
+          const patchConfig = (raw: unknown): Record<string, unknown> => {
+            if (typeof raw === 'string') {
+              try {
+                const parsed = JSON.parse(raw)
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                  return { ...(parsed as Record<string, unknown>), autoIdleBackfillEnabled: next }
+                }
+              } catch {
+                // ignore malformed json
+              }
+            } else if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+              return { ...(raw as Record<string, unknown>), autoIdleBackfillEnabled: next }
+            }
+            return { autoIdleBackfillEnabled: next }
+          }
+          const nextCfg = patchConfig(rawWorkspaceConfig)
+          if (vdStore.currentWorkspaceDirectory?.id === workspace.id) {
+            vdStore.setCurrentWorkspaceDirectory({
+              ...vdStore.currentWorkspaceDirectory,
+              workspace_config: nextCfg as any
+            })
+          }
+          if (vdStore.workspaceDirectories.some(w => w.id === workspace.id)) {
+            vdStore.setWorkspaceDirectories(
+              vdStore.workspaceDirectories.map(w =>
+                w.id === workspace.id ? { ...w, workspace_config: nextCfg as any } : w
+              )
+            )
+          }
+          window.dispatchEvent(new CustomEvent('workspace-directories-updated'))
           toast.success(next ? t('已开启此目录空闲时自动补全') : t('已暂停此目录空闲时自动补全'))
         }
       } catch {

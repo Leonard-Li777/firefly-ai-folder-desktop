@@ -99,6 +99,52 @@ describe('Ticket 01: Scoped queue mutations, idle backfill filter & queue locate
     expect(invalidateItemsSpy).toHaveBeenCalledWith([104])
   })
 
+  it('clearPending/clearAll while queue is paused does not resume global queue', async () => {
+    const startSpy = vi.fn()
+    const host: any = {
+      ensureInitialized: vi.fn(async () => {}),
+      getQueueManager: () => ({
+        clearPending: vi.fn(() => [11]),
+        clearAll: vi.fn(() => [12])
+      }),
+      getBatchPlanSession: () => ({
+        clear: vi.fn(),
+        invalidateItems: vi.fn()
+      }),
+      hasAbortController: () => false,
+      getCurrent: () => null,
+      getWarmingUpWorkspaceId: () => null,
+      triggerAbort: vi.fn(),
+      isRunning: () => false,
+      isInitialized: () => true,
+      start: startSpy
+    }
+
+    await clearPending(host, { workspaceId: 1, statusScope: 'pending' })
+    await clearAll(host, { workspaceId: 1, statusScope: 'all' })
+    expect(startSpy).not.toHaveBeenCalled()
+  })
+
+  it('IdleBackfillCoordinator.onVideoBackfillDrained skips workspaces with autoIdleBackfillEnabled=false', async () => {
+    const startedWeMM: number[] = []
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      startVideoBackfill: () => false,
+      listAllWorkspaceIds: () => [1, 2],
+      isWorkspaceAutoIdleEnabled: wsId => wsId !== 1,
+      tryStartWeMMAutoIdle: async wsId => {
+        startedWeMM.push(wsId)
+        return true
+      },
+      debounceMs: 0
+    })
+
+    coordinator.onVideoBackfillDrained()
+    await new Promise(resolve => setTimeout(resolve, 30))
+
+    expect(startedWeMM).toEqual([2])
+  })
+
   it('IdleBackfillCoordinator skips workspaces with isWorkspaceAutoIdleEnabled=false', async () => {
     const dispatchedWorkspaces: number[] = []
     const coordinator = new IdleBackfillCoordinator({

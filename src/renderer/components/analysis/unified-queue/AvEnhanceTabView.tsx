@@ -28,11 +28,18 @@ const ListComponent: any = isReactWindowV2
 
 export interface AvEnhanceDisplayItem {
   fileFingerprint: string
-  fileName?: string
-  smartName?: string
-  filePath?: string
+  segIndex?: number
+  version?: number
+  fileName?: string | null
+  smartName?: string | null
+  filePath?: string | null
   stage2Status?: string
   stage3Status?: string
+  stage2ChunkCount?: number
+  stage2CommittedChunkCount?: number
+  stage2ErrorCode?: string
+  stage3ErrorCode?: string
+  pendingReason?: string
   completedChunks?: number
   totalChunks?: number
   progressPct?: number
@@ -51,6 +58,8 @@ export interface AvEnhanceTabViewProps {
   onStart: (stage: AvQueueStage) => void
   onPause: () => void
   onRetryFailed: () => void
+  onPrioritize?: (fileFingerprint: string, segIndex: number, version: number) => void
+  onOpenUpgrade?: () => void
   onClearQueue: (stage: AvQueueStage) => void
   onOpenPluginSettings: () => void
 }
@@ -58,6 +67,7 @@ export interface AvEnhanceTabViewProps {
 function getStageStatus(item: AvEnhanceDisplayItem, stage: AvQueueStage): string {
   const raw = stage === 'stage2' ? item.stage2Status : item.stage3Status
   if (raw === 'done' || raw === 'completed') return 'completed'
+  if (raw === 'skipped') return 'skipped'
   if (raw === 'failed') return 'failed'
   if (raw === 'processing' || raw === 'running') return 'processing'
   return 'pending'
@@ -68,6 +78,8 @@ interface AvRowData {
   stage: AvQueueStage
   swapFileNameDisplay: boolean
   highlightedFp: string | null
+  onPrioritize?: (fileFingerprint: string, segIndex: number, version: number) => void
+  onOpenUpgrade?: () => void
 }
 
 const AvRowRenderer = React.memo(
@@ -76,8 +88,12 @@ const AvRowRenderer = React.memo(
     if (!item) return null
 
     const status = getStageStatus(item, data.stage)
-    const doneChunks = Number(item.completedChunks ?? 0)
-    const totalChunks = Number(item.totalChunks ?? 0)
+    const doneChunks = Number(item.completedChunks ?? item.stage2CommittedChunkCount ?? 0)
+    const totalChunks = Number(item.totalChunks ?? item.stage2ChunkCount ?? 0)
+    const stageErrorCode = data.stage === 'stage2' ? item.stage2ErrorCode : item.stage3ErrorCode
+    const errorText =
+      item.error || (stageErrorCode && stageErrorCode !== 'none' ? stageErrorCode : '')
+    const isLockedPro = item.pendingReason === 'locked_pro'
     const pct =
       status === 'completed'
         ? 100
@@ -176,14 +192,36 @@ const AvRowRenderer = React.memo(
                   : t('待处理')}
           </span>
         </div>
-        <div className="px-2 text-muted-foreground truncate" title={item.error || ''}>
-          {item.error || '—'}
+        <div className="px-2 text-muted-foreground truncate" title={errorText}>
+          {errorText || '—'}
         </div>
         <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
           {formatElapsedMs(item.totalElapsedMs)}
         </div>
-        <div className="px-2.5 text-right text-muted-foreground">
-          {status === 'completed' ? t('可检索') : t('排队中')}
+        <div className="px-2.5 flex justify-end shrink-0">
+          {isLockedPro && data.onOpenUpgrade ? (
+            <button
+              type="button"
+              onClick={() => data.onOpenUpgrade?.()}
+              className="text-xs text-amber-700 dark:text-amber-400 hover:underline font-semibold cursor-pointer"
+            >
+              {t('解锁整片')}
+            </button>
+          ) : (status === 'pending' || status === 'failed') && data.onPrioritize ? (
+            <button
+              type="button"
+              onClick={() =>
+                data.onPrioritize?.(item.fileFingerprint, item.segIndex ?? 0, item.version ?? 0)
+              }
+              className="text-xs text-primary hover:underline font-medium cursor-pointer"
+            >
+              {t('优先增强')}
+            </button>
+          ) : (
+            <span className="text-muted-foreground">
+              {status === 'completed' ? t('可检索') : t('排队中')}
+            </span>
+          )}
         </div>
       </div>
     )
@@ -200,6 +238,8 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
   onStart,
   onPause,
   onRetryFailed,
+  onPrioritize,
+  onOpenUpgrade,
   onClearQueue,
   onOpenPluginSettings
 }) => {
@@ -240,6 +280,7 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
     }
     return Array.from(byFp.values()).filter(item => {
       const status = getStageStatus(item, stage)
+      if (status === 'skipped') return false
       if (status === 'completed' && watermark > 0 && (item.updatedAt ?? 0) <= watermark) {
         return false
       }
@@ -290,6 +331,14 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
   }, [])
 
   useEffect(() => {
+    if (!highlightedFp) return
+    const timer = setTimeout(() => {
+      setHighlightedFp(prev => (prev === highlightedFp ? null : prev))
+    }, LOCATE_FLASH_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [highlightedFp])
+
+  useEffect(() => {
     if (!locatedTarget || locatedTarget.tab !== 'av') return
     if (locatedTarget.nonce === lastConsumedNonceRef.current) return
     if (
@@ -299,26 +348,32 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
     ) {
       return
     }
-    const idx = filteredItems.findIndex(item => {
+    const matchItem = (item: AvEnhanceDisplayItem) => {
       if (locatedTarget.fileFingerprint && item.fileFingerprint === locatedTarget.fileFingerprint)
         return true
       if (locatedTarget.filePath && item.filePath === locatedTarget.filePath) return true
       return false
-    })
+    }
+    const idx = filteredItems.findIndex(matchItem)
+    if (idx < 0) {
+      if (filter !== 'all' && stageItems.some(matchItem)) {
+        setFilter('all')
+        return
+      }
+      if (stageItems.length === 0) return
+      lastConsumedNonceRef.current = locatedTarget.nonce
+      onConsumeLocatedTarget()
+      return
+    }
     lastConsumedNonceRef.current = locatedTarget.nonce
     onConsumeLocatedTarget()
 
-    if (idx < 0) return
     const target = filteredItems[idx]
     scrollVirtualListToRow(listRef.current, idx)
     if (locatedTarget.highlight !== false) {
       setHighlightedFp(target.fileFingerprint)
-      const timer = setTimeout(() => {
-        setHighlightedFp(prev => (prev === target.fileFingerprint ? null : prev))
-      }, LOCATE_FLASH_DURATION_MS)
-      return () => clearTimeout(timer)
     }
-  }, [locatedTarget, workspaceId, filteredItems, onConsumeLocatedTarget])
+  }, [locatedTarget, workspaceId, stageItems, filteredItems, filter, onConsumeLocatedTarget])
 
   const handleClear = () => {
     if (filter === 'completed') {
@@ -335,8 +390,15 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
 
   const clearLabel = getAvClearLabel(filter)
   const rowData = useMemo<AvRowData>(
-    () => ({ items: filteredItems, stage, swapFileNameDisplay, highlightedFp }),
-    [filteredItems, stage, swapFileNameDisplay, highlightedFp]
+    () => ({
+      items: filteredItems,
+      stage,
+      swapFileNameDisplay,
+      highlightedFp,
+      onPrioritize,
+      onOpenUpgrade
+    }),
+    [filteredItems, stage, swapFileNameDisplay, highlightedFp, onPrioritize, onOpenUpgrade]
   )
 
   return (

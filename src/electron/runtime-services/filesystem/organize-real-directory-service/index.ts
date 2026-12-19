@@ -73,20 +73,20 @@ export class OrganizeRealDirectoryService {
   private resolveWorkspaceSwap(workspaceDirectoryPath: string): boolean {
     try {
       const exact = this.db
-        .prepare('SELECT config FROM workspace_directories WHERE path = ?')
-        .get(workspaceDirectoryPath) as { config?: string | null } | undefined
+        .prepare('SELECT workspace_config FROM workspaces WHERE path = ?')
+        .get(workspaceDirectoryPath) as { workspace_config?: string | null } | undefined
       if (exact) {
-        return resolveWorkspaceSwapFileNameDisplay(exact.config)
+        return resolveWorkspaceSwapFileNameDisplay(exact.workspace_config)
       }
       const targetKey = this.workspaceLockKey(workspaceDirectoryPath)
       const rows = this.db
-        .prepare('SELECT path, config FROM workspace_directories')
+        .prepare('SELECT path, workspace_config FROM workspaces')
         .all() as Array<{
         path: string
-        config?: string | null
+        workspace_config?: string | null
       }>
       const matched = rows.find(row => this.workspaceLockKey(row.path) === targetKey)
-      return resolveWorkspaceSwapFileNameDisplay(matched?.config)
+      return resolveWorkspaceSwapFileNameDisplay(matched?.workspace_config)
     } catch (err) {
       logger.warn(
         LogCategory.FILE_ORGANIZATION,

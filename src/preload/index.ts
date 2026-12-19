@@ -191,6 +191,7 @@ export interface IAvEnhanceDisplayItem extends AvEnhanceItem {
   smartName?: string | null
   fileName?: string | null
   filePath?: string | null
+  totalElapsedMs?: number | null
 }
 
 export interface IAvEnhanceBridge {

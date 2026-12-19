@@ -314,6 +314,8 @@ export interface RecoverableFileItem {
   fileFingerprint: string | null
   path: string
   name: string
+  smartName?: string | null
+  totalElapsedMs?: number | null
   fileSize: number
   missingReasons: string[]
   isPendingVideo: boolean

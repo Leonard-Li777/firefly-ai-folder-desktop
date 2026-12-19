@@ -320,7 +320,6 @@ export class VideoSegmentBackfillWorker {
   public async retryFailedForWorkspace(workspaceId: number): Promise<number> {
     const ctx = await this.deps.resolveWorkspaceContext(workspaceId)
     if (!this.isWorkspaceEligibleForExecution(ctx) || !ctx) return 0
-    this.deps.clearVideoBackfillClearedMeta?.(workspaceId)
     const resetCount = this.deps.resetFailedVideoSegmentsForWorkspace(
       workspaceId,
       ctx.effectiveLimitSec

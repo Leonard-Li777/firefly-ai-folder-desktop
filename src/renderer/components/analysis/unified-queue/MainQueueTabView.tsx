@@ -250,6 +250,15 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
     return () => observer.disconnect()
   }, [])
 
+  // 独立管理 2.2s 定位脉冲高亮定时器，防止消费游标触发重渲染时自取消
+  useEffect(() => {
+    if (highlightedId === null) return
+    const timer = setTimeout(() => {
+      setHighlightedId(prev => (prev === highlightedId ? null : prev))
+    }, LOCATE_FLASH_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [highlightedId])
+
   // 消费 Footer 定位游标：切换筛选、滚动居中、2.2s 脉冲高亮
   useEffect(() => {
     if (!locatedTarget || locatedTarget.tab !== 'main') return
@@ -266,26 +275,33 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
       return
     }
 
-    const idx = filteredItems.findIndex(item => {
+    const matchItem = (item: AnalysisQueueItem) => {
       if (locatedTarget.itemId !== undefined && item.id === locatedTarget.itemId) return true
       if (locatedTarget.filePath && item.path === locatedTarget.filePath) return true
       return false
-    })
+    }
+
+    const idx = filteredItems.findIndex(matchItem)
+    if (idx < 0) {
+      if (filter !== 'all' && items.some(matchItem)) {
+        setFilter('all')
+        return
+      }
+      if (items.length === 0) return
+      lastConsumedNonceRef.current = locatedTarget.nonce
+      onConsumeLocatedTarget()
+      return
+    }
 
     lastConsumedNonceRef.current = locatedTarget.nonce
     onConsumeLocatedTarget()
 
-    if (idx < 0) return
     const targetItem = filteredItems[idx]
     scrollVirtualListToRow(listRef.current, idx)
     if (locatedTarget.highlight !== false) {
       setHighlightedId(targetItem.id)
-      const timer = setTimeout(() => {
-        setHighlightedId(prev => (prev === targetItem.id ? null : prev))
-      }, LOCATE_FLASH_DURATION_MS)
-      return () => clearTimeout(timer)
     }
-  }, [locatedTarget, workspaceId, filteredItems, filter, onConsumeLocatedTarget])
+  }, [locatedTarget, workspaceId, items, filteredItems, filter, onConsumeLocatedTarget])
 
   const clearLabel = getMainClearLabel(filter)
   const clearCount =

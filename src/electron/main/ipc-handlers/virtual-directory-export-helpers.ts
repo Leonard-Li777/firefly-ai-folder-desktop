@@ -141,7 +141,7 @@ async function resolveSwapForTargetDir(targetDir: string, workspaceId?: number):
       const cfg = await databaseService.getWorkspaceConfig(workspaceId)
       return resolveWorkspaceSwapFileNameDisplay(cfg)
     }
-    const directWs = await databaseService.getWorkspaceDirectoryByPath(targetDir).catch(() => null)
+    const directWs = await databaseService.getWorkspaceDirectoryByPath(targetDir)
     if (directWs?.id) {
       const cfg = await databaseService.getWorkspaceConfig(directWs.id)
       return resolveWorkspaceSwapFileNameDisplay(cfg)
@@ -149,9 +149,7 @@ async function resolveSwapForTargetDir(targetDir: string, workspaceId?: number):
     // 虚拟目录导出目标形如 <workspace.path>/<VIRTUAL_DIRECTORY_ROOT>/<vd.name>
     const parentTwo = path.dirname(path.dirname(targetDir))
     if (parentTwo && parentTwo !== targetDir) {
-      const parentWs = await databaseService
-        .getWorkspaceDirectoryByPath(parentTwo)
-        .catch(() => null)
+      const parentWs = await databaseService.getWorkspaceDirectoryByPath(parentTwo)
       if (parentWs?.id) {
         const cfg = await databaseService.getWorkspaceConfig(parentWs.id)
         return resolveWorkspaceSwapFileNameDisplay(cfg)

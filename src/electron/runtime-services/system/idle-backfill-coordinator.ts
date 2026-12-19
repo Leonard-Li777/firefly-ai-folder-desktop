@@ -412,6 +412,12 @@ export class IdleBackfillCoordinator {
           this.setPhase('inactive')
           return
         }
+        const autoIdleEnabled = this.deps.isWorkspaceAutoIdleEnabled
+          ? await this.deps.isWorkspaceAutoIdleEnabled(wsId)
+          : true
+        if (!autoIdleEnabled) {
+          continue
+        }
         this.setPhase('p4_wemm_enhance')
         try {
           const started = await this.deps.tryStartWeMMAutoIdle(wsId)

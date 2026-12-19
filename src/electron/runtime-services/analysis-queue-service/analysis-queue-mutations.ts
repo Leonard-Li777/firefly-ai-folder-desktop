@@ -256,6 +256,7 @@ export async function clearPending(
   scope?: QueueActionScope
 ): Promise<void> {
   await host.ensureInitialized()
+  const wasRunning = host.isRunning()
   const targetWsId =
     scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
       ? Number(scope.workspaceId)
@@ -312,7 +313,7 @@ export async function clearPending(
     }
   }
   bumpRetagEpochsIfIdle(pendingFps)
-  if (!host.isRunning() && host.isInitialized()) {
+  if (wasRunning && !host.isRunning() && host.isInitialized()) {
     void host.start()
   }
 }
@@ -358,6 +359,7 @@ export async function clearAll(
   scope?: QueueActionScope
 ): Promise<void> {
   await host.ensureInitialized()
+  const wasRunning = host.isRunning()
   const targetWsId =
     scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
       ? Number(scope.workspaceId)
@@ -412,7 +414,7 @@ export async function clearAll(
     }
   }
   bumpRetagEpochsIfIdle(allFps)
-  if (!host.isRunning() && host.isInitialized()) {
+  if (wasRunning && !host.isRunning() && host.isInitialized()) {
     void host.start()
   }
 }

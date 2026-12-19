@@ -12,8 +12,7 @@ import {
   formatElapsedMs,
   getVideoClearLabel,
   resolveDualDisplayName,
-  scrollVirtualListToRow,
-  type SimpleQueueFilter
+  scrollVirtualListToRow
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
 
@@ -26,6 +25,7 @@ const ListComponent: any = isReactWindowV2
 export interface VideoBackfillTabViewProps {
   items: WorkspacePendingBackfillVideoItem[]
   running: boolean
+  activeFileFingerprint?: string | null
   userPaused?: boolean
   pauseReason?: string
   workspaceId?: number
@@ -39,10 +39,34 @@ export interface VideoBackfillTabViewProps {
   onPrioritize: (fileFingerprint: string) => void
 }
 
+type VideoBackfillFilter = 'all' | 'failed'
+
+function isVideoItemFailed(item: WorkspacePendingBackfillVideoItem): boolean {
+  const anyItem = item as any
+  return (
+    (typeof item.failedSlices === 'number' && item.failedSlices > 0) ||
+    anyItem.status === 'failed' ||
+    Boolean(anyItem.failed)
+  )
+}
+
+function isVideoItemCompleted(item: WorkspacePendingBackfillVideoItem): boolean {
+  if (isVideoItemFailed(item)) return false
+  const anyItem = item as any
+  const completedSlices = Number(item.completedSlices ?? anyItem.videoCompletedSlices ?? 0)
+  const targetSlices = Number(item.targetSlices ?? anyItem.videoTargetSlices ?? 0)
+  return (
+    (targetSlices > 0 && completedSlices >= targetSlices) ||
+    anyItem.status === 'completed' ||
+    anyItem.progressPct >= 100
+  )
+}
+
 interface VideoRowData {
   items: WorkspacePendingBackfillVideoItem[]
   swapFileNameDisplay: boolean
   running: boolean
+  activeFileFingerprint?: string | null
   highlightedFp: string | null
   onPrioritize: (fp: string) => void
 }
@@ -53,11 +77,13 @@ const VideoRowRenderer = React.memo(
     if (!item) return null
 
     const anyItem = item as any
-    const status: string =
-      anyItem.status ||
-      (anyItem.failed ? 'failed' : anyItem.progressPct >= 100 ? 'completed' : 'pending')
-    const completedSlices = Number(anyItem.completedSlices ?? anyItem.videoCompletedSlices ?? 0)
-    const targetSlices = Number(anyItem.targetSlices ?? anyItem.videoTargetSlices ?? 0)
+    const status: string = isVideoItemFailed(item)
+      ? 'failed'
+      : isVideoItemCompleted(item)
+        ? 'completed'
+        : anyItem.status || 'pending'
+    const completedSlices = Number(item.completedSlices ?? anyItem.videoCompletedSlices ?? 0)
+    const targetSlices = Number(item.targetSlices ?? anyItem.videoTargetSlices ?? 0)
     const pct =
       typeof anyItem.progressPct === 'number'
         ? anyItem.progressPct
@@ -67,12 +93,16 @@ const VideoRowRenderer = React.memo(
             ? 100
             : 0
 
+    const isActiveRow = data.activeFileFingerprint
+      ? item.fileFingerprint === data.activeFileFingerprint
+      : data.running && index === 0
+
     const tone: UnifiedProgressTone =
       status === 'failed'
         ? 'failed'
         : status === 'completed'
           ? 'done'
-          : data.running && index === 0
+          : isActiveRow
             ? 'active'
             : status === 'paused'
               ? 'paused'
@@ -116,7 +146,7 @@ const VideoRowRenderer = React.memo(
         </div>
         <div
           className="px-2.5 flex flex-col justify-center gap-0.5 min-w-0 overflow-hidden select-text"
-          title={displayName.tooltip || anyItem.filePath}
+          title={displayName.tooltip || item.path || anyItem.filePath}
         >
           <div className="font-semibold text-foreground truncate leading-tight">
             {displayName.primary}
@@ -158,7 +188,9 @@ const VideoRowRenderer = React.memo(
             : '—'}
         </div>
         <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
-          {anyItem.durationSec ? `${Math.round(anyItem.durationSec)}s` : '—'}
+          {(item.totalDurationSec ?? anyItem.durationSec)
+            ? `${Math.round(item.totalDurationSec ?? anyItem.durationSec)}s`
+            : '—'}
         </div>
         <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
           {formatElapsedMs(anyItem.totalElapsedMs)}
@@ -180,6 +212,7 @@ const VideoRowRenderer = React.memo(
 export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
   items,
   running,
+  activeFileFingerprint,
   userPaused,
   pauseReason,
   workspaceId,
@@ -192,7 +225,7 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
   onClearAll,
   onPrioritize
 }) => {
-  const [filter, setFilter] = useState<SimpleQueueFilter>('all')
+  const [filter, setFilter] = useState<VideoBackfillFilter>('all')
   const [highlightedFp, setHighlightedFp] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<any>(null)
@@ -200,31 +233,16 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
   const lastConsumedNonceRef = useRef<number>(0)
 
   const counts = useMemo(() => {
-    let pending = 0
     let failed = 0
-    let completed = 0
     for (const item of items) {
-      const status = (item as any).status
-      if (status === 'failed' || (item as any).failed) failed++
-      else if (status === 'completed' || (item as any).progressPct >= 100) completed++
-      else pending++
+      if (isVideoItemFailed(item)) failed++
     }
-    return { all: items.length, pending, failed, completed }
+    return { all: items.length, failed }
   }, [items])
 
   const filteredItems = useMemo(() => {
     if (filter === 'all') return items
-    return items.filter(item => {
-      const status = (item as any).status
-      if (filter === 'failed') return status === 'failed' || Boolean((item as any).failed)
-      if (filter === 'completed') return status === 'completed' || (item as any).progressPct >= 100
-      return (
-        status !== 'failed' &&
-        !(item as any).failed &&
-        status !== 'completed' &&
-        !((item as any).progressPct >= 100)
-      )
-    })
+    return items.filter(isVideoItemFailed)
   }, [items, filter])
 
   useEffect(() => {
@@ -246,6 +264,14 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
   }, [])
 
   useEffect(() => {
+    if (!highlightedFp) return
+    const timer = setTimeout(() => {
+      setHighlightedFp(prev => (prev === highlightedFp ? null : prev))
+    }, LOCATE_FLASH_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [highlightedFp])
+
+  useEffect(() => {
     if (!locatedTarget || locatedTarget.tab !== 'videos') return
     if (locatedTarget.nonce === lastConsumedNonceRef.current) return
     if (
@@ -255,31 +281,45 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
     ) {
       return
     }
-    const idx = filteredItems.findIndex(item => {
+    const matchItem = (item: WorkspacePendingBackfillVideoItem) => {
       if (locatedTarget.fileFingerprint && item.fileFingerprint === locatedTarget.fileFingerprint)
         return true
-      if (locatedTarget.filePath && (item as any).filePath === locatedTarget.filePath) return true
+      const p = item.path || (item as any).filePath
+      if (locatedTarget.filePath && p === locatedTarget.filePath) return true
       return false
-    })
+    }
+    const idx = filteredItems.findIndex(matchItem)
+    if (idx < 0) {
+      if (filter !== 'all' && items.some(matchItem)) {
+        setFilter('all')
+        return
+      }
+      if (items.length === 0) return
+      lastConsumedNonceRef.current = locatedTarget.nonce
+      onConsumeLocatedTarget()
+      return
+    }
     lastConsumedNonceRef.current = locatedTarget.nonce
     onConsumeLocatedTarget()
 
-    if (idx < 0) return
     const target = filteredItems[idx]
     scrollVirtualListToRow(listRef.current, idx)
     if (locatedTarget.highlight !== false) {
       setHighlightedFp(target.fileFingerprint)
-      const timer = setTimeout(() => {
-        setHighlightedFp(prev => (prev === target.fileFingerprint ? null : prev))
-      }, LOCATE_FLASH_DURATION_MS)
-      return () => clearTimeout(timer)
     }
-  }, [locatedTarget, workspaceId, filteredItems, onConsumeLocatedTarget])
+  }, [locatedTarget, workspaceId, items, filteredItems, filter, onConsumeLocatedTarget])
 
   const clearLabel = getVideoClearLabel(filter)
   const rowData = useMemo<VideoRowData>(
-    () => ({ items: filteredItems, swapFileNameDisplay, running, highlightedFp, onPrioritize }),
-    [filteredItems, swapFileNameDisplay, running, highlightedFp, onPrioritize]
+    () => ({
+      items: filteredItems,
+      swapFileNameDisplay,
+      running,
+      activeFileFingerprint,
+      highlightedFp,
+      onPrioritize
+    }),
+    [filteredItems, swapFileNameDisplay, running, activeFileFingerprint, highlightedFp, onPrioritize]
   )
 
   const statusText = running
@@ -308,7 +348,7 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
           </span>
           <span className="w-px h-4 bg-border hidden sm:inline-block" />
           <div className="inline-flex flex-wrap items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 border border-border/70">
-            {(['all', 'pending', 'failed', 'completed'] as SimpleQueueFilter[]).map(key => (
+            {(['all', 'failed'] as VideoBackfillFilter[]).map(key => (
               <button
                 key={key}
                 type="button"
@@ -320,15 +360,7 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                <span>
-                  {key === 'all'
-                    ? t('全部')
-                    : key === 'pending'
-                      ? t('待处理')
-                      : key === 'failed'
-                        ? t('失败')
-                        : t('已完成')}
-                </span>
+                <span>{key === 'all' ? t('全部视频') : t('含失败段')}</span>
                 <span className="font-mono text-[11px] opacity-75 tabular-nums">{counts[key]}</span>
               </button>
             ))}
