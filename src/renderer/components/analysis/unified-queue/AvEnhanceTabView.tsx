@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '@app/languages'
 import { cn } from '../../../lib/utils'
-import { Pause, Play, RotateCcw, Settings2, Trash2 } from 'lucide-react'
+import { Loader2, Pause, Play, RotateCcw, Settings2, Trash2 } from 'lucide-react'
 import * as ReactWindowModule from 'react-window'
 import { QueueUnifiedProgressBar, type UnifiedProgressTone } from './QueueUnifiedProgressBar'
 import {
@@ -54,6 +54,7 @@ export interface AvEnhanceTabViewProps {
   items: AvEnhanceDisplayItem[]
   running: boolean
   runningStage?: AvQueueStage | null
+  startingStage?: AvQueueStage | null
   workspaceId?: number
   swapFileNameDisplay: boolean
   locatedTarget: QueueLocateTarget | null
@@ -274,6 +275,7 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
   items,
   running,
   runningStage = null,
+  startingStage = null,
   workspaceId,
   swapFileNameDisplay,
   locatedTarget,
@@ -435,9 +437,13 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
 
   const isStage1 = stage === 'stage2'
   const startLabel = isStage1 ? t('开始阶段1') : t('开始阶段2')
+  const startingLabel = isStage1 ? t('正在启动阶段1...') : t('正在启动阶段2...')
   const pauseLabel = isStage1 ? t('暂停阶段1') : t('暂停阶段2')
+  const isCurrentStageStarting = startingStage === stage
+  const isOtherStageStarting = startingStage != null && startingStage !== stage
   const isCurrentStageRunning = running && (runningStage === stage || runningStage == null)
   const isOtherStageRunning = running && runningStage != null && runningStage !== stage
+  const isStartBlockedByOther = isOtherStageRunning || isOtherStageStarting
   const otherStageHint = isStage1
     ? t('阶段 2 正在运行，请先暂停后再启动阶段 1')
     : t('阶段 1 正在运行，请先暂停后再启动阶段 2')
@@ -561,18 +567,25 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
             <button
               type="button"
               data-testid="av-stage-start-btn"
-              disabled={isOtherStageRunning}
-              title={isOtherStageRunning ? otherStageHint : undefined}
+              disabled={isCurrentStageStarting || isStartBlockedByOther}
+              aria-busy={isCurrentStageStarting ? 'true' : undefined}
+              title={isStartBlockedByOther ? otherStageHint : undefined}
               onClick={() => onStart(stage)}
               className={cn(
                 'h-7 px-2.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap',
-                isOtherStageRunning
-                  ? 'bg-muted text-muted-foreground/50 cursor-not-allowed'
-                  : 'bg-primary text-primary-foreground hover:opacity-90 cursor-pointer'
+                isCurrentStageStarting
+                  ? 'bg-primary/80 text-primary-foreground cursor-wait'
+                  : isStartBlockedByOther
+                    ? 'bg-muted text-muted-foreground/50 cursor-not-allowed'
+                    : 'bg-primary text-primary-foreground hover:opacity-90 cursor-pointer'
               )}
             >
-              <Play className="w-3.5 h-3.5" />
-              <span>{startLabel}</span>
+              {isCurrentStageStarting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Play className="w-3.5 h-3.5" />
+              )}
+              <span>{isCurrentStageStarting ? startingLabel : startLabel}</span>
             </button>
           )}
           <div className="inline-flex items-center rounded-md border border-border overflow-hidden divide-x divide-border">

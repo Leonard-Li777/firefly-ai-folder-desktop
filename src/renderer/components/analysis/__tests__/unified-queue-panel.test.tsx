@@ -376,6 +376,35 @@ describe('unified-queue helpers & components', () => {
     // Switch back to Stage 1: shows 暂停阶段1
     fireEvent.click(screen.getByTestId('av-stage-tab-1'))
     expect(screen.getByTestId('av-stage-pause-btn').textContent).toContain('暂停阶段1')
+
+    // Starting stage 1 shows loading state on stage 1 and disables stage 2 start button
+    rerender(
+      <AvEnhanceTabView
+        items={sampleItems}
+        running={false}
+        runningStage={null}
+        startingStage="stage2"
+        workspaceId={7}
+        swapFileNameDisplay={false}
+        locatedTarget={null}
+        onConsumeLocatedTarget={vi.fn()}
+        onStart={onStart}
+        onPause={vi.fn()}
+        onRetryFailed={vi.fn()}
+        onClearQueue={vi.fn()}
+        onOpenPluginSettings={vi.fn()}
+      />
+    )
+    const loadingBtn = screen.getByTestId('av-stage-start-btn') as HTMLButtonElement
+    expect(loadingBtn.disabled).toBe(true)
+    expect(loadingBtn.getAttribute('aria-busy')).toBe('true')
+    expect(loadingBtn.textContent).toContain('正在启动阶段1...')
+
+    // Switching to stage 2 while stage 1 is starting keeps stage 2 disabled
+    fireEvent.click(screen.getByTestId('av-stage-tab-2'))
+    const blockedStage2Btn = screen.getByTestId('av-stage-start-btn') as HTMLButtonElement
+    expect(blockedStage2Btn.disabled).toBe(true)
+    expect(blockedStage2Btn.textContent).toContain('开始阶段2')
   })
 
   it('QueueTopBar renders workspace dropdown via document.body portal and selects workspace', async () => {
