@@ -309,7 +309,7 @@ export function AvEnhanceVideoItemList({
           className="p-8 text-center space-y-1 text-xs text-muted-foreground"
         >
           <div className="font-semibold text-foreground">{emptyTitle}</div>
-          <p>{t('可切换完成状态、时长范围或子目录筛选条件查看更多视频。')}</p>
+          <p>{t('可切换队列或完成状态筛选查看更多视频。')}</p>
         </div>
       ) : (
         <div className="divide-y divide-[var(--surface-band-border)]/70">

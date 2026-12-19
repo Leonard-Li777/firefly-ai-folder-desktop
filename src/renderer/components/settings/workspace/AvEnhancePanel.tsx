@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Info, Pause, Play, RefreshCw, Settings2 } from 'lucide-react'
+import { AlertTriangle, Info, Pause, Play, RefreshCw, Settings2, Trash2 } from 'lucide-react'
 import type { ResolvedWeMMConfig, WeMMModuleId, WorkspaceDirectory } from '@firefly/types'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
@@ -27,9 +27,13 @@ import {
   detectNonWindowsPlatform,
   computeAvEnhanceQueueCounts,
   filterAndSortAvEnhanceItems,
+  isItemCompletedForQueue,
+  loadClearedCompletedWatermarks,
+  saveClearedCompletedWatermark,
   type AvEnhanceGuideState,
   type AvEnhanceQueueKind,
-  type AvEnhanceCompletionFilter
+  type AvEnhanceCompletionFilter,
+  type AvEnhanceClearedWatermarks
 } from './av-enhance-panel-helpers'
 import {
   AvEnhanceHardwareBlockedView,
@@ -47,7 +51,7 @@ export {
   type AvEnhanceGuideState
 }
 
-const DEFAULT_MAX_DURATION_SEC = 600
+const DEFAULT_MAX_DURATION_SEC = 86400
 
 export interface AvEnhanceTabSummary {
   pendingVideoCount: number
@@ -84,6 +88,24 @@ interface AvEnhanceBridgeLike {
     workspaceId: string,
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
   ) => Promise<{ ok: true; items: AvEnhanceDisplayItem[] } | AvEnhanceErrorEnvelope>
+  getActiveProgress?: () => Promise<
+    | {
+        ok: true
+        running: boolean
+        workspaceId?: string
+        pendingCount: number
+        current: {
+          workspaceId: string
+          fileFingerprint: string
+          fileName: string
+          stage: 'stage2' | 'stage3'
+          completedChunks: number
+          totalChunks: number
+          progressPct: number
+        } | null
+      }
+    | AvEnhanceErrorEnvelope
+  >
   start: (
     workspaceId: string,
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
@@ -144,17 +166,21 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const avEnhanceQuota = useAvEnhanceQuotaDisplay(config)
   const [items, setItems] = useState<AvEnhanceDisplayItem[]>([])
   const [loadingConfig, setLoadingConfig] = useState(false)
-  const [directoryPrefix, setDirectoryPrefix] = useState('')
-  const [maxDurationSec, setMaxDurationSec] = useState(DEFAULT_MAX_DURATION_SEC)
   const [activeQueue, setActiveQueue] = useState<AvEnhanceQueueKind>('stage2')
   const [completionFilter, setCompletionFilter] = useState<AvEnhanceCompletionFilter>('incomplete')
+  const [clearedWatermarks, setClearedWatermarks] = useState<AvEnhanceClearedWatermarks>(() =>
+    loadClearedCompletedWatermarks(workspaceIdStr)
+  )
   const [isRunning, setIsRunning] = useState(false)
   const [isPausing, setIsPausing] = useState(false)
   const [busyAction, setBusyAction] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const autoExpandedDrawerRef = useRef(false)
-  const [avMoodFilterEnabled, setAvMoodFilterEnabled] = useState(false)
   const mountedRef = useRef(true)
+
+  useEffect(() => {
+    setClearedWatermarks(loadClearedCompletedWatermarks(workspaceIdStr))
+  }, [workspaceIdStr])
 
   useEffect(() => {
     mountedRef.current = true
@@ -180,40 +206,68 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     if (!bridge) return
     setLoadingConfig(true)
     try {
-      const [cfgRes, listRes] = await Promise.all([
+      const [cfgRes, listRes, activeRes] = await Promise.all([
         bridge.getResolvedConfig(workspaceIdStr),
         bridge.listPendingVideos(workspaceIdStr, {
-          directoryPrefix: directoryPrefix.trim() || undefined,
-          maxDurationSec
-        })
+          maxDurationSec: DEFAULT_MAX_DURATION_SEC
+        }),
+        typeof bridge.getActiveProgress === 'function'
+          ? bridge.getActiveProgress().catch(() => null)
+          : Promise.resolve(null)
       ])
       if (!mountedRef.current) return
       if (cfgRes.ok) setConfig(cfgRes.config)
+      const activeForWorkspace = Boolean(
+        activeRes &&
+        activeRes.ok &&
+        activeRes.running &&
+        (!activeRes.workspaceId || String(activeRes.workspaceId) === workspaceIdStr)
+      )
       if (listRes.ok) {
         setItems(listRes.items)
         setIsRunning(
-          listRes.items.some(
-            it => it.stage2Status === 'processing' || it.stage3Status === 'processing'
-          )
+          activeForWorkspace ||
+            listRes.items.some(
+              it => it.stage2Status === 'processing' || it.stage3Status === 'processing'
+            )
         )
+      } else if (activeForWorkspace) {
+        setIsRunning(true)
       }
     } finally {
       if (mountedRef.current) setLoadingConfig(false)
     }
-  }, [workspaceIdStr, directoryPrefix, maxDurationSec])
+  }, [workspaceIdStr])
 
   useEffect(() => {
     if (isActive) void loadConfigAndItems()
   }, [isActive, loadConfigAndItems])
 
   useEffect(() => {
-    if (!isActive || !isRunning) return
-    const timer = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return
-      void loadConfigAndItems()
-    }, 3000)
+    if (!isActive) return
+    const timer = window.setInterval(
+      () => {
+        if (typeof document !== 'undefined' && document.hidden) return
+        if (isRunning) {
+          void loadConfigAndItems()
+          return
+        }
+        const bridge = getAvEnhanceBridge()
+        if (typeof bridge?.getActiveProgress !== 'function') return
+        void bridge
+          .getActiveProgress()
+          .then(res => {
+            if (!mountedRef.current || !res || !res.ok || !res.running) return
+            if (!res.workspaceId || String(res.workspaceId) === workspaceIdStr) {
+              void loadConfigAndItems()
+            }
+          })
+          .catch(() => {})
+      },
+      isRunning ? 3000 : 4000
+    )
     return () => window.clearInterval(timer)
-  }, [isActive, isRunning, loadConfigAndItems])
+  }, [isActive, isRunning, workspaceIdStr, loadConfigAndItems])
 
   useEffect(() => {
     const bridge = getAvEnhanceBridge()
@@ -337,12 +391,39 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   const effectiveSearchDegraded = searchDegraded || isRunning
 
-  const queueCounts = useMemo(() => computeAvEnhanceQueueCounts(items), [items])
-  const activeQueueCounts = activeQueue === 'stage2' ? queueCounts.stage2 : queueCounts.stage3
-  const visibleItems = useMemo(
-    () => filterAndSortAvEnhanceItems(items, activeQueue, completionFilter, isPro),
-    [items, activeQueue, completionFilter, isPro]
+  const queueCounts = useMemo(
+    () => computeAvEnhanceQueueCounts(items, clearedWatermarks),
+    [items, clearedWatermarks]
   )
+  const activeQueueCounts = activeQueue === 'stage2' ? queueCounts.stage2 : queueCounts.stage3
+  const activeClearedBeforeTs =
+    activeQueue === 'stage2' ? clearedWatermarks.stage2 : clearedWatermarks.stage3
+  const visibleItems = useMemo(
+    () =>
+      filterAndSortAvEnhanceItems(
+        items,
+        activeQueue,
+        completionFilter,
+        isPro,
+        activeClearedBeforeTs
+      ),
+    [items, activeQueue, completionFilter, isPro, activeClearedBeforeTs]
+  )
+
+  const handleClearCompleted = useCallback(() => {
+    let maxTs = Date.now()
+    for (const item of items) {
+      if (isItemCompletedForQueue(item, activeQueue) && (item.updatedAt ?? 0) > maxTs) {
+        maxTs = item.updatedAt
+      }
+    }
+    saveClearedCompletedWatermark(workspaceIdStr, activeQueue, maxTs)
+    setClearedWatermarks(prev => ({
+      ...prev,
+      [activeQueue]: maxTs
+    }))
+    toast.info(t('已清理当前队列已完成记录（不会重新分析）'))
+  }, [items, activeQueue, workspaceIdStr])
 
   const { pendingVideoCount, remainingSec, hasFailedItems } = useMemo(() => {
     const files = new Set<string>()
@@ -391,8 +472,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     setBusyAction(true)
     try {
       const res = await bridge.start(workspaceIdStr, {
-        directoryPrefix: directoryPrefix.trim() || undefined,
-        maxDurationSec
+        maxDurationSec: DEFAULT_MAX_DURATION_SEC
       })
       if (res.ok) {
         setIsRunning(true)
@@ -405,7 +485,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     } finally {
       setBusyAction(false)
     }
-  }, [workspaceIdStr, directoryPrefix, maxDurationSec, loadConfigAndItems, moduleMap, setupStates])
+  }, [workspaceIdStr, loadConfigAndItems, moduleMap, setupStates])
 
   const runBusy = useCallback(async (fn: () => Promise<void>) => {
     setBusyAction(true)
@@ -828,50 +908,6 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       ) : null}
 
       <div
-        data-testid="av-enhance-filter-bar"
-        className="shrink-0 flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg border border-border/60 bg-muted/15 text-xs"
-      >
-        <input
-          type="text"
-          value={directoryPrefix}
-          onChange={e => setDirectoryPrefix(e.target.value)}
-          placeholder={t('按子目录筛选（可选）')}
-          data-testid="av-enhance-dir-filter"
-          className="h-7 px-2.5 rounded-md border border-border bg-background text-xs min-w-[160px] flex-1 max-w-[260px]"
-        />
-        <label className="flex items-center gap-1.5 text-muted-foreground">
-          <span>{t('视频时长范围')}</span>
-          <select
-            value={maxDurationSec}
-            onChange={e => setMaxDurationSec(Number(e.target.value))}
-            data-testid="av-enhance-duration-filter"
-            className="h-7 px-2 rounded-md border border-border bg-background text-xs text-foreground"
-          >
-            <option value={300}>{t('5 分钟以内')}</option>
-            <option value={600}>{t('10 分钟以内（默认）')}</option>
-            <option value={1800}>{t('30 分钟以内')}</option>
-            <option value={86400}>{t('不限时长')}</option>
-          </select>
-        </label>
-        <label
-          className={cn(
-            'flex items-center gap-1.5',
-            effectiveSearchDegraded ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-          )}
-          title={effectiveSearchDegraded ? t('深度检索将在本轮增强完成后恢复') : undefined}
-        >
-          <input
-            type="checkbox"
-            data-testid="av-enhance-mood-filter"
-            disabled={effectiveSearchDegraded}
-            checked={avMoodFilterEnabled}
-            onChange={e => setAvMoodFilterEnabled(e.target.checked)}
-          />
-          <span>{t('按音画氛围筛选')}</span>
-        </label>
-      </div>
-
-      <div
         data-testid="av-enhance-queue-toolbar"
         className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border/60 bg-muted/20 text-xs"
       >
@@ -924,49 +960,64 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
           </button>
         </div>
 
-        <div
-          data-testid="av-enhance-completion-filter"
-          className="inline-flex items-center rounded-md bg-muted/70 p-0.5 border border-border/50"
-        >
-          <button
-            type="button"
-            data-testid="av-enhance-filter-incomplete"
-            onClick={() => setCompletionFilter('incomplete')}
-            className={cn(
-              'px-2.5 py-1 rounded text-xs font-medium transition-colors',
-              completionFilter === 'incomplete'
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div
+            data-testid="av-enhance-completion-filter"
+            className="inline-flex items-center rounded-md bg-muted/70 p-0.5 border border-border/50"
           >
-            {t('未完成')} ({activeQueueCounts.incomplete})
-          </button>
-          <button
-            type="button"
-            data-testid="av-enhance-filter-completed"
-            onClick={() => setCompletionFilter('completed')}
-            className={cn(
-              'px-2.5 py-1 rounded text-xs font-medium transition-colors',
-              completionFilter === 'completed'
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {t('已完成')} ({activeQueueCounts.completed})
-          </button>
-          <button
-            type="button"
-            data-testid="av-enhance-filter-all"
-            onClick={() => setCompletionFilter('all')}
-            className={cn(
-              'px-2.5 py-1 rounded text-xs font-medium transition-colors',
-              completionFilter === 'all'
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {t('全部')} ({activeQueueCounts.total})
-          </button>
+            <button
+              type="button"
+              data-testid="av-enhance-filter-incomplete"
+              onClick={() => setCompletionFilter('incomplete')}
+              className={cn(
+                'px-2.5 py-1 rounded text-xs font-medium transition-colors',
+                completionFilter === 'incomplete'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('未完成')} ({activeQueueCounts.incomplete})
+            </button>
+            <button
+              type="button"
+              data-testid="av-enhance-filter-completed"
+              onClick={() => setCompletionFilter('completed')}
+              className={cn(
+                'px-2.5 py-1 rounded text-xs font-medium transition-colors',
+                completionFilter === 'completed'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('已完成')} ({activeQueueCounts.completed})
+            </button>
+            <button
+              type="button"
+              data-testid="av-enhance-filter-all"
+              onClick={() => setCompletionFilter('all')}
+              className={cn(
+                'px-2.5 py-1 rounded text-xs font-medium transition-colors',
+                completionFilter === 'all'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('全部')} ({activeQueueCounts.total})
+            </button>
+          </div>
+          {activeQueueCounts.completed > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              data-testid="av-enhance-clear-completed-btn"
+              className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+              onClick={handleClearCompleted}
+            >
+              <Trash2 className="h-3.5 w-3.5 mr-1" />
+              {t('清理已完成')}
+            </Button>
+          )}
         </div>
       </div>
 
