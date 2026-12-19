@@ -1761,8 +1761,10 @@ describe('AvEnhanceSetupService & WemmModelsLockManager (Ticket 05)', () => {
       downloadChunked: async opts => {
         if (opts.taskId.startsWith('wemm-runtime-')) {
           callOrder.push('download_runtime')
-          // 下载期间不应提前停服
+          // 下载期间不应提前停服，且已安装组件的 install_state 必须保持 active（不降级为 downloading 阻断用户启动增强）
           expect(currentFocusState).toBe('held')
+          expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('active')
+          expect(svc.getSetupState('av_embed').installState).toBe('active')
           await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
           await fs.promises.writeFile(opts.destPath, runtimeZipBuf)
           return {
