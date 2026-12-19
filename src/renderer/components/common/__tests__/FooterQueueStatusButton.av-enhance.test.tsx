@@ -1,0 +1,187 @@
+// @vitest-environment jsdom
+
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import React from 'react'
+import { render, screen, fireEvent } from '@testing-library/react'
+import {
+  FooterQueueStatusButton,
+  type FooterQueueStatusButtonProps
+} from '../FooterQueueStatusButton'
+
+vi.mock('@app/languages', () => ({
+  default: {},
+  t: (str: string) => str
+}))
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (str: string, params?: Record<string, any>) => {
+      if (!params) return str
+      return Object.entries(params).reduce(
+        (acc, [k, v]) => acc.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v)),
+        str
+      )
+    },
+    activeLanguage: 'zh-CN'
+  })
+}))
+
+vi.mock('@/renderer/components/analysis/AnalysisQueueContent', () => ({
+  getStageLabel: (stage: number) => `阶段${stage}`
+}))
+
+function buildBaseProps(
+  overrides: Partial<FooterQueueStatusButtonProps> = {}
+): FooterQueueStatusButtonProps {
+  const workspace = {
+    id: 7,
+    name: '影视库',
+    path: 'D:\\Videos'
+  } as any
+  return {
+    analyzing: null,
+    waiting: 0,
+    isPaused: false,
+    isQueueRunning: false,
+    videoBackfill: null,
+    avEnhance: null,
+    runningWorkspace: null,
+    currentWorkspaceDirectory: workspace,
+    workspaceDirectories: [workspace],
+    resolveEffectiveAnalysisMode: () => 'standard',
+    onToggleQueue: vi.fn(),
+    onOpenAvEnhance: vi.fn(),
+    ...overrides
+  }
+}
+
+describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('Stage 2 增强中时显示当前文件名、分片进度与待增强数量，不显示空闲，点击打开增强页', () => {
+    const onOpenAvEnhance = vi.fn()
+    const onToggleQueue = vi.fn()
+
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          onOpenAvEnhance,
+          onToggleQueue,
+          avEnhance: {
+            running: true,
+            workspaceId: '7',
+            pendingCount: 5,
+            current: {
+              workspaceId: '7',
+              fileFingerprint: 'fp-1',
+              fileName: 'demo.mp4',
+              stage: 'stage2',
+              completedChunks: 2,
+              totalChunks: 6,
+              progressPct: 33
+            }
+          }
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+    expect(button.textContent).toContain('音画增强 (2/6)')
+    expect(button.textContent).toContain('【影视库】demo.mp4')
+    expect(button.textContent).toContain('待增强: 5')
+    expect(button.textContent).not.toContain('空闲')
+    expect(screen.getByTestId('footer-av-enhance-bar')).toBeTruthy()
+
+    fireEvent.click(button)
+    expect(onOpenAvEnhance).toHaveBeenCalledWith(7)
+    expect(onToggleQueue).not.toHaveBeenCalled()
+  })
+
+  it('Stage 3 原生视频理解运行中时显示当前文件名与待增强数量', () => {
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          avEnhance: {
+            running: true,
+            workspaceId: '7',
+            pendingCount: 3,
+            current: {
+              workspaceId: '7',
+              fileFingerprint: 'fp-2',
+              fileName: 'clip.mp4',
+              stage: 'stage3',
+              completedChunks: 4,
+              totalChunks: 4,
+              progressPct: 100
+            }
+          }
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+    expect(button.textContent).toContain('视频理解:')
+    expect(button.textContent).toContain('【影视库】clip.mp4')
+    expect(button.textContent).toContain('待增强: 3')
+    expect(button.textContent).not.toContain('空闲')
+  })
+
+  it('文件切换间隙（running=true 但 current=null）时显示音画增强中，不回退为空闲', () => {
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          avEnhance: {
+            running: true,
+            workspaceId: '7',
+            pendingCount: 4,
+            current: null
+          }
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+    expect(button.textContent).toContain('音画增强中')
+    expect(button.textContent).toContain('待增强: 4')
+    expect(button.textContent).not.toContain('空闲')
+  })
+
+  it('主队列分析优先于音画增强展示', () => {
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          analyzing: {
+            id: 101,
+            name: 'main-doc.pdf',
+            workspaceId: 7,
+            stage: 2,
+            progress: 40
+          },
+          waiting: 2,
+          runningWorkspace: { id: 7, name: '影视库', path: 'D:\\Videos' } as any,
+          avEnhance: {
+            running: true,
+            workspaceId: '7',
+            pendingCount: 5,
+            current: {
+              workspaceId: '7',
+              fileFingerprint: 'fp-1',
+              fileName: 'demo.mp4',
+              stage: 'stage2',
+              completedChunks: 2,
+              totalChunks: 6,
+              progressPct: 33
+            }
+          }
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+    expect(button.textContent).toContain('main-doc.pdf')
+    expect(button.textContent).not.toContain('音画增强 (2/6)')
+    expect(screen.queryByTestId('footer-av-enhance-bar')).toBeNull()
+  })
+})

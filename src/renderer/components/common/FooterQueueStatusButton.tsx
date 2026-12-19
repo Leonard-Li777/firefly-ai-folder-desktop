@@ -49,6 +49,21 @@ export interface FooterAnalyzingItem {
   videoTotalSlices?: number
 }
 
+export interface FooterAvEnhanceProgress {
+  running: boolean
+  workspaceId?: string
+  pendingCount: number
+  current: {
+    workspaceId: string
+    fileFingerprint: string
+    fileName: string
+    stage: 'stage2' | 'stage3'
+    completedChunks: number
+    totalChunks: number
+    progressPct: number
+  } | null
+}
+
 export interface FooterQueueStatusButtonProps {
   analyzing: FooterAnalyzingItem | null
   waiting: number
@@ -70,6 +85,7 @@ export interface FooterQueueStatusButtonProps {
       progressPct: number
     }
   } | null
+  avEnhance?: FooterAvEnhanceProgress | null
   runningWorkspace: WorkspaceDirectory | null
   currentWorkspaceDirectory: WorkspaceDirectory | null
   workspaceDirectories: WorkspaceDirectory[]
@@ -78,6 +94,7 @@ export interface FooterQueueStatusButtonProps {
     workspaceConfigRaw?: Parameters<typeof parseWorkspaceConfig>[0]
   ) => string
   onToggleQueue: () => void
+  onOpenAvEnhance?: (workspaceId?: number) => void
 }
 
 /**
@@ -94,12 +111,14 @@ export function FooterQueueStatusButton({
   lifecyclePhase,
   warmupHintCode,
   videoBackfill,
+  avEnhance,
   runningWorkspace,
   currentWorkspaceDirectory,
   workspaceDirectories,
   globalAnalysisMode,
   resolveEffectiveAnalysisMode,
-  onToggleQueue
+  onToggleQueue,
+  onOpenAvEnhance
 }: FooterQueueStatusButtonProps) {
   const { t } = useVoerkaI18n(i18nScope)
   const isQueueAnalyzing = analyzing !== null
@@ -306,7 +325,30 @@ export function FooterQueueStatusButton({
       : 0.01
     : 0
 
+  const avEnhanceActive =
+    !activeDisplayItem &&
+    !activeAnalyzing &&
+    !activeQueueRunning &&
+    !backfillCurrent &&
+    Boolean(avEnhance?.running)
+  const avEnhanceCurrent = avEnhanceActive ? (avEnhance?.current ?? undefined) : undefined
+  const avEnhanceWorkspaceIdRaw = avEnhanceCurrent?.workspaceId ?? avEnhance?.workspaceId
+  const avEnhanceWorkspaceName =
+    avEnhanceWorkspaceIdRaw != null
+      ? workspaceDirectories.find(w => String(w.id) === String(avEnhanceWorkspaceIdRaw))?.name
+      : undefined
+  const avEnhanceScale = avEnhanceCurrent
+    ? Math.max(0.05, Math.min(0.98, avEnhanceCurrent.progressPct / 100))
+    : avEnhanceActive
+      ? 0.05
+      : 0
+
   const handleQueueButtonClick = async () => {
+    if (avEnhanceActive && onOpenAvEnhance) {
+      const parsedWsId = avEnhanceWorkspaceIdRaw != null ? Number(avEnhanceWorkspaceIdRaw) : NaN
+      onOpenAvEnhance(Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined)
+      return
+    }
     try {
       const targetWsId = activeDisplayItem?.workspaceId ?? backfillCurrent?.workspaceId
       const targetWs =
@@ -353,7 +395,13 @@ export function FooterQueueStatusButton({
                 done: backfillCurrent.completedSlices,
                 total: backfillCurrent.targetSlices
               })} · ${t('导入新文件会自动暂停让路')}`
-            : t('查看分析队列 - {count} 个文件等待中', { count: waiting })
+            : avEnhanceCurrent
+              ? `${
+                  avEnhanceCurrent.stage === 'stage3' ? t('视频理解') : t('音画增强')
+                }: ${avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}${avEnhanceCurrent.fileName} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks})`
+              : avEnhanceActive
+                ? t('音画增强中')
+                : t('查看分析队列 - {count} 个文件等待中', { count: waiting })
       }
     >
       {/* 背景进度条层：主队列自适应进度条 / 独立视频补全进度条（互不干扰） */}
@@ -417,6 +465,28 @@ export function FooterQueueStatusButton({
           />
           <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400/50 via-cyan-400/90 to-cyan-400/50" />
         </div>
+      ) : avEnhanceActive ? (
+        <div
+          data-testid="footer-av-enhance-bar"
+          className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
+          style={{
+            transform: `scaleX(${avEnhanceScale})`,
+            transformOrigin: 'left',
+            transition: 'transform 0.4s ease-out'
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/15 via-teal-500/20 to-emerald-600/20 dark:from-emerald-600/25 dark:via-teal-500/30 dark:to-emerald-400/30" />
+          <div
+            className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(167,243,208,0.3) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
+              backgroundSize: '800px 100%',
+              animation: 'shimmer 2.4s infinite ease-in-out'
+            }}
+          />
+          <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-emerald-400/50 via-emerald-400/90 to-emerald-400/50" />
+        </div>
       ) : null}
 
       {/* 前景文字内容 */}
@@ -428,7 +498,9 @@ export function FooterQueueStatusButton({
               ? 'bg-blue-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(59,130,246,0.6)]'
               : backfillCurrent
                 ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.6)]'
-                : 'bg-muted-foreground/40'
+                : avEnhanceActive
+                  ? 'bg-emerald-500 dark:bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.6)]'
+                  : 'bg-muted-foreground/40'
           }`}
         />
 
@@ -480,6 +552,32 @@ export function FooterQueueStatusButton({
             <span className="text-muted-foreground/40">·</span>
             <span className="text-muted-foreground font-normal">
               {t('待补: {count}', { count: videoBackfill?.pendingVideoCount ?? 0 })}
+            </span>
+          </>
+        ) : avEnhanceCurrent ? (
+          <>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-tight">
+              {avEnhanceCurrent.stage === 'stage3'
+                ? `${t('视频理解')}:`
+                : `${t('音画增强')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`}
+            </span>
+            <span className="max-w-[220px] truncate text-foreground/90 font-medium">
+              {avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}
+              {avEnhanceCurrent.fileName}
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span className="text-muted-foreground font-normal">
+              {t('待增强: {count}', { count: avEnhance?.pendingCount ?? 0 })}
+            </span>
+          </>
+        ) : avEnhanceActive ? (
+          <>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-tight animate-pulse">
+              {t('音画增强中')}
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span className="text-muted-foreground font-normal">
+              {t('待增强: {count}', { count: avEnhance?.pendingCount ?? 0 })}
             </span>
           </>
         ) : isPaused ? (
