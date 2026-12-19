@@ -268,7 +268,7 @@ export const FooterPendingBackfillTicker: React.FC<FooterPendingBackfillTickerPr
   }
 
   const currentItem = items[activeIndex % items.length]
-  const tooltipText = [
+  const tooltipText = [ // i18n-paragraph-ok
     t('待补分析文件：{name}', { name: currentWorkspace.name }),
     `${t('长视频分段补全')}：${t('{count} 部', { count: counts.videos })}`,
     `${t('其它文件待补全')}：${t('{count} 个', { count: counts.env })}`,

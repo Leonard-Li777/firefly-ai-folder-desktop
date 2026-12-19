@@ -153,26 +153,26 @@ function resolveAnalysisStatusBucket(item: FileType | DirectoryItem): {
 
 /** 低区分度系统维度/属性噪声词，不作为 AI 主题聚合主词 */
 const AI_TOPIC_NOISE_TAGS: ReadonlySet<string> = new Set([
-  '文件来源',
-  '文件用途',
-  '文件类型',
-  '文件质量',
-  '内容标签',
-  '内容分级',
-  '安全等级',
-  '语言细分',
-  '处理状态',
-  '本地创建',
-  '网络下载',
-  '高质量',
-  '中等质量',
-  '低质量',
-  '画质等级',
-  '打码程度',
-  '水印程度',
-  '有水印',
-  '无水印',
-  '缩略图'
+  '文件来源', // i18n-ignore
+  '文件用途', // i18n-ignore
+  '文件类型', // i18n-ignore
+  '文件质量', // i18n-ignore
+  '内容标签', // i18n-ignore
+  '内容分级', // i18n-ignore
+  '安全等级', // i18n-ignore
+  '语言细分', // i18n-ignore
+  '处理状态', // i18n-ignore
+  '本地创建', // i18n-ignore
+  '网络下载', // i18n-ignore
+  '高质量', // i18n-ignore
+  '中等质量', // i18n-ignore
+  '低质量', // i18n-ignore
+  '画质等级', // i18n-ignore
+  '打码程度', // i18n-ignore
+  '水印程度', // i18n-ignore
+  '有水印', // i18n-ignore
+  '无水印', // i18n-ignore
+  '缩略图' // i18n-ignore
 ])
 
 function extractAllTags(raw: unknown): string[] {

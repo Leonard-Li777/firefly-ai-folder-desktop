@@ -311,7 +311,7 @@ export const IgesWireframeViewport: React.FC<IgesWireframeViewportProps> = ({
         <canvas ref={canvasRef} className="block w-full h-full" />
         <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-1.5 text-[11px]">
           <span className="px-2 py-0.5 rounded-md bg-background/85 backdrop-blur border border-border/60 font-mono font-medium text-foreground">
-            IGES 3D 线框
+            {t('IGES 3D 线框')}
           </span>
           <span className="px-2 py-0.5 rounded-md bg-background/80 backdrop-blur border border-border/50 text-muted-foreground">
             {t('拖拽旋转 · 滚轮缩放 · 双击重置')}

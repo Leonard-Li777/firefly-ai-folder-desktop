@@ -51,7 +51,7 @@ function buffersDiffer(a: Uint8ClampedArray | null, b: Uint8ClampedArray | null)
  */
 export function detectCjkGlyphSupport(familyName: string): boolean {
   try {
-    const probes = ['永', '汉']
+    const probes = ['永', '汉'] // i18n-ignore
     let matched = 0
     for (const ch of probes) {
       const withSans = renderGlyphBytes(ch, `36px "${familyName}", sans-serif`)
@@ -162,13 +162,13 @@ export function renderFontSpecimenToCanvas(
   ctx.textBaseline = 'middle'
 
   if (hasCjk) {
-    const heroText = '永 Aa'
+    const heroText = '永 Aa' // i18n-ignore
     const heroSize = fitFontSize(ctx, heroText, familyName, 146, 72, contentWidth)
     ctx.font = `${heroSize}px "${familyName}", sans-serif`
     ctx.fillStyle = '#18181b'
     ctx.fillText(heroText, SPECIMEN_SIZE / 2, 168)
 
-    const cjkLine = '永字八法 · 春风得意'
+    const cjkLine = '永字八法 · 春风得意' // i18n-ignore
     const cjkSize = fitFontSize(ctx, cjkLine, familyName, 40, 22, contentWidth)
     ctx.font = `${cjkSize}px "${familyName}", sans-serif`
     ctx.fillStyle = '#3f3f46'
