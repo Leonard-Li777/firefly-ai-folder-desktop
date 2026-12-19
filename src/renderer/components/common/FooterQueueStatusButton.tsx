@@ -97,7 +97,6 @@ export interface FooterQueueStatusButtonProps {
     workspaceConfigRaw?: Parameters<typeof parseWorkspaceConfig>[0]
   ) => string
   onToggleQueue: () => void
-  onOpenAvEnhance?: (workspaceId?: number) => void
 }
 
 /**
@@ -120,8 +119,7 @@ export function FooterQueueStatusButton({
   workspaceDirectories,
   globalAnalysisMode,
   resolveEffectiveAnalysisMode,
-  onToggleQueue,
-  onOpenAvEnhance
+  onToggleQueue
 }: FooterQueueStatusButtonProps) {
   const { t } = useVoerkaI18n(i18nScope)
   const isQueueAnalyzing = analyzing !== null
@@ -460,18 +458,21 @@ export function FooterQueueStatusButton({
       const rawId = avEnhanceWorkspaceIdRaw
       const parsedWsId = rawId != null ? Number(rawId) : NaN
       const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
-      if (onOpenAvEnhance) {
-        onOpenAvEnhance(validWsId)
-      }
       const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
       if (typeof openAndLocate === 'function') {
-        void openAndLocate({
-          tab: 'av',
-          workspaceId: validWsId,
-          fileFingerprint: avEnhanceCurrent?.fileFingerprint,
-          highlight: true
+        void Promise.resolve(
+          openAndLocate({
+            tab: 'av',
+            workspaceId: validWsId,
+            fileFingerprint: avEnhanceCurrent?.fileFingerprint,
+            highlight: true
+          })
+        ).catch(err => {
+          logger.warn(LogCategory.RENDERER, '分析队列按钮：定位影音增强页签失败', err)
         })
+        return
       }
+      onToggleQueue()
       return
     }
     try {
