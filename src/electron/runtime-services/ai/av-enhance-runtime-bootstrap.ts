@@ -1298,6 +1298,22 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
   }
   void disposeAvEnhanceRuntimeSubscriptions()
   const runtime = createAvEnhanceIpcRuntime(targetDb)
+  try {
+    const recovered = runtime.dao.rollbackAvEnhancementProcessing()
+    if (recovered.rolledBackStage2 > 0 || recovered.rolledBackStage3 > 0) {
+      logger.warn(
+        LogCategory.AI_SERVICE,
+        `[AvEnhanceRuntime] 启动自愈已回滚遗留 processing 任务 (stage2=${recovered.rolledBackStage2}, stage3=${recovered.rolledBackStage3})`
+      )
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.AI_SERVICE,
+      `[AvEnhanceRuntime] 启动回滚遗留 processing 任务失败: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
   setAvEnhanceIpcRuntime(runtime)
   initializedDb = targetDb
   activeEntitlementActor = runtime.entitlementActor ?? null
