@@ -286,18 +286,22 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
     }
     try {
       const [videoRes, envRes, cfgRes, avListRes, activeRes] = await Promise.all([
-        fetchWorkspacePendingBackfillVideos(workspace.id).catch(logLoadWarn('拉取待补长视频')),
-        fetchWorkspaceRecoveryQueue(workspace.id).catch(logLoadWarn('拉取能力恢复队列')),
+        fetchWorkspacePendingBackfillVideos(workspace.id).catch(
+          logLoadWarn('fetchWorkspacePendingBackfillVideos')
+        ),
+        fetchWorkspaceRecoveryQueue(workspace.id).catch(logLoadWarn('fetchWorkspaceRecoveryQueue')),
         bridge
-          ? bridge.getResolvedConfig(workspaceIdStr).catch(logLoadWarn('拉取影音增强配置'))
+          ? bridge
+              .getResolvedConfig(workspaceIdStr)
+              .catch(logLoadWarn('avEnhance.getResolvedConfig'))
           : Promise.resolve(null),
         bridge
           ? bridge
               .listPendingVideos(workspaceIdStr, { maxDurationSec: DEFAULT_MAX_DURATION_SEC })
-              .catch(logLoadWarn('拉取影音增强列表'))
+              .catch(logLoadWarn('avEnhance.listPendingVideos'))
           : Promise.resolve(null),
         bridge && typeof bridge.getActiveProgress === 'function'
-          ? bridge.getActiveProgress().catch(logLoadWarn('拉取影音增强活跃进度'))
+          ? bridge.getActiveProgress().catch(logLoadWarn('avEnhance.getActiveProgress'))
           : Promise.resolve(null)
       ])
       if (!mountedRef.current) return

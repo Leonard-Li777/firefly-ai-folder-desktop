@@ -337,11 +337,11 @@ describe('unified-queue helpers & components', () => {
     )
 
     // Stage 2 has 1 incomplete item, Stage 3 has 0 because stage3Status === 'skipped'
-    expect(screen.getByRole('button', { name: /未完成/ }).textContent).toContain('1')
+    expect(screen.getByRole('button', { name: /^未完成/ }).textContent).toContain('1')
     fireEvent.click(screen.getByRole('button', { name: /开始增强/ }))
     expect(onStart).toHaveBeenCalledWith('stage2')
 
     fireEvent.click(screen.getByRole('button', { name: /长视频深度理解/ }))
-    expect(screen.getByRole('button', { name: /未完成/ }).textContent).toContain('0')
+    expect(screen.getByRole('button', { name: /^未完成/ }).textContent).toContain('0')
   })
 })

@@ -198,15 +198,19 @@ export function AnalysisQueueContent({
       return null
     }
     const [videoRes, envRes, avRes, avProg] = await Promise.all([
-      fetchWorkspacePendingBackfillVideos(effectiveWsId).catch(logReloadWarn('拉取长视频补全')),
-      fetchWorkspaceRecoveryQueue(effectiveWsId).catch(logReloadWarn('拉取能力恢复队列')),
+      fetchWorkspacePendingBackfillVideos(effectiveWsId).catch(
+        logReloadWarn('fetchWorkspacePendingBackfillVideos')
+      ),
+      fetchWorkspaceRecoveryQueue(effectiveWsId).catch(
+        logReloadWarn('fetchWorkspaceRecoveryQueue')
+      ),
       avBridge?.listPendingVideos
         ? avBridge
             .listPendingVideos(String(effectiveWsId), { maxDurationSec: 86400 })
-            .catch(logReloadWarn('拉取影音增强列表'))
+            .catch(logReloadWarn('avEnhance.listPendingVideos'))
         : Promise.resolve(null),
       avBridge?.getActiveProgress
-        ? avBridge.getActiveProgress().catch(logReloadWarn('拉取影音增强活跃进度'))
+        ? avBridge.getActiveProgress().catch(logReloadWarn('avEnhance.getActiveProgress'))
         : Promise.resolve(null)
     ])
     if (seq !== reloadSeqRef.current) return

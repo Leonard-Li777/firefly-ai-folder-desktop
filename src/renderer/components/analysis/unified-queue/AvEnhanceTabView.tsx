@@ -147,7 +147,7 @@ const AvRowRenderer = React.memo(
         </div>
         <div
           className="px-2.5 flex flex-col justify-center gap-0.5 min-w-0 overflow-hidden select-text"
-          title={displayName.tooltip || item.filePath}
+          title={displayName.tooltip || item.filePath || undefined}
         >
           <div className="font-semibold text-foreground truncate leading-tight">
             {displayName.primary}
