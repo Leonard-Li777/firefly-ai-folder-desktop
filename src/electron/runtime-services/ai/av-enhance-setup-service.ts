@@ -952,6 +952,7 @@ export class AvEnhanceSetupService {
     let lockHandle: WemmLockHandle | null = null
     let stopHeartbeat: (() => void) | null = null
     let enteredDownloadingState = false
+    let enteredUpgradeDownload = false
     let activeStagingDir: string | null = null
 
     const throwIfAborted = () => {
@@ -1087,6 +1088,7 @@ export class AvEnhanceSetupService {
 
       // 正式进入下载期：仅首次安装写入 'downloading'；已有本地可用组件（previousState === 'active'）的后台热更新保持 'active'，不阻断用户立即使用，直到原子切换
       if (previousState === 'active') {
+        enteredUpgradeDownload = true
         this.emitState(moduleId, { installState: 'active' })
       } else {
         this.dao.updateInstallStateSync(daoId, 'downloading')
@@ -1402,8 +1404,8 @@ export class AvEnhanceSetupService {
       }
 
       // 三条终态规则：
-      // ② 首次安装失败置 'error'；③ 升级覆盖失败保留旧版 'active' 并写入 error_message
-      if (previousState === 'active') {
+      // ② 首次安装失败置 'error'；③ 升级覆盖失败保留旧版 'active' 并写入 error_message（仅已进入下载期才回写，避免预检失败污染健康 active 行）
+      if (previousState === 'active' && enteredUpgradeDownload) {
         this.dao.updateInstallStateSync(daoId, 'active', errCode)
       } else if (enteredDownloadingState) {
         this.dao.updateInstallStateSync(daoId, 'error', errCode)
