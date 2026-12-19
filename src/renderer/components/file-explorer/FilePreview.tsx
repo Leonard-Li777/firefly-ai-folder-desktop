@@ -34,7 +34,11 @@ import {
   type ComputeSideBySideParams,
   type FilePreviewProps
 } from './FilePreview/layout-utils'
-import { useVideoStreamPlayback, releaseVideoElementMedia } from './hooks/useVideoStreamPlayback'
+import {
+  useVideoStreamPlayback,
+  releaseVideoElementMedia,
+  isNativeVideoMissingVisualTrack
+} from './hooks/useVideoStreamPlayback'
 import {
   UnsupportedPreview,
   ImagePreviewSection,
@@ -142,6 +146,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     pendingSeekRef,
     streamLoadedRef,
     setStreamLoaded,
+    nativeErrorHandledRef,
     resumePlayAfterSeekRef,
     markStreamActivity,
     resetStreamState,
@@ -321,12 +326,59 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     tryPlayNative(videoRef.current)
   }
 
+  /** ?? <video> ??????????????????????? Level 2 ???????? */
+  const degradeNativeVideoToStream = (
+    video: HTMLVideoElement,
+    reason: 'error' | 'no-video-track'
+  ) => {
+    if (streamSessionRef.current || nativeErrorHandledRef.current) return
+    // ???? <video> ????????????????????
+    // ?????????????????????????V-01 ????
+    // ???????? currentTime ??? 0?????????? props ????
+    const videoTime = video.currentTime
+    const liveTime =
+      typeof videoTime === 'number' && Number.isFinite(videoTime) && videoTime > 0
+        ? videoTime
+        : null
+    degradeSeekSnapshotRef.current =
+      liveTime !== null ? { key: seekKeyOf(filePath, currentTime), sec: liveTime } : null
+    const startSec = pickFallbackSeekSec(degradeSeekSnapshotRef.current, filePath, currentTime)
+    if (reason === 'no-video-track') {
+      // ??????????????? ffprobe ?????? autoPlay ??????
+      try {
+        video.pause()
+      } catch {
+        // ??????????????????
+      }
+      releaseVideoElementMedia(video)
+    }
+    logger.warn(
+      LogCategory.RENDERER,
+      reason === 'no-video-track'
+        ? `[????] ???????????????????????????: ${filePath} @ ${startSec}s`
+        : `[????] ????????????????: ${filePath} @ ${startSec}s`
+    )
+    void startStreamPlayback(startSec)
+  }
+
+  const handleNativeVideoLoadedData = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const v = e.currentTarget
+    if (streamSessionRef.current) return
+    if (isNativeVideoMissingVisualTrack(v)) {
+      degradeNativeVideoToStream(v, 'no-video-track')
+    }
+  }
+
   const handleCanPlay = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const v = e.currentTarget
     markStreamActivity()
     if (streamSessionRef.current) {
       pendingSeekRef.current = false
       tryResumeStreamPlay(v)
+      return
+    }
+    if (isNativeVideoMissingVisualTrack(v)) {
+      degradeNativeVideoToStream(v, 'no-video-track')
       return
     }
     const externalKey = seekKeyOf(filePath, currentTime)
@@ -365,6 +417,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       }
       return
     }
+    if (isNativeVideoMissingVisualTrack(v)) {
+      degradeNativeVideoToStream(v, 'no-video-track')
+      return
+    }
     setCurrentVideoPlaybackTime(v.currentTime)
     const nowMs = Date.now()
     if (nowMs - lastPlaybackTickMsRef.current >= 150) {
@@ -395,6 +451,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     setVideoDuration(validDuration)
     if (v.videoWidth && v.videoHeight) {
       setVideoNaturalSize({ width: v.videoWidth, height: v.videoHeight })
+    }
+    if (isNativeVideoMissingVisualTrack(v)) {
+      degradeNativeVideoToStream(v, 'no-video-track')
+      return
     }
     const externalKey = seekKeyOf(filePath, currentTime)
     if (
@@ -959,6 +1019,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       : undefined
                   }
                   onLoadedMetadata={handleVideoLoadedMetadata}
+                  onLoadedData={handleNativeVideoLoadedData}
                   onCanPlay={handleCanPlay}
                   onTimeUpdate={handleTimeUpdate}
                   onVolumeChange={e => {
@@ -973,28 +1034,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     }
                   }}
                   onError={e => {
-                    // 只读当前 <video> 实例的时间点：切文件后该实例时间会重置，
-                    // 不会读到模块级全局单例里上一个文件残留的播放进度（V-01 根因）。
-                    // 启动期解码失败时 currentTime 通常为 0，此时不记快照，回退 props 命中点。
-                    const videoTime = e.currentTarget.currentTime
-                    const liveTime =
-                      typeof videoTime === 'number' && Number.isFinite(videoTime) && videoTime > 0
-                        ? videoTime
-                        : null
-                    degradeSeekSnapshotRef.current =
-                      liveTime !== null
-                        ? { key: seekKeyOf(filePath, currentTime), sec: liveTime }
-                        : null
-                    const startSec = pickFallbackSeekSec(
-                      degradeSeekSnapshotRef.current,
-                      filePath,
-                      currentTime
-                    )
-                    logger.warn(
-                      LogCategory.RENDERER,
-                      `[视频预览] 浏览器无法解码视频，尝试流式播放: ${filePath} @ ${startSec}s`
-                    )
-                    void startStreamPlayback(startSec)
+                    degradeNativeVideoToStream(e.currentTarget, 'error')
                   }}
                   className={mediaLayout.mediaElement}
                 >

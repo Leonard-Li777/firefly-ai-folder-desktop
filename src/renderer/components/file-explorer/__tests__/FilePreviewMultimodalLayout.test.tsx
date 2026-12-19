@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { FilePreview, computeMediaMultimodalSideBySide } from '../FilePreview'
+import { isNativeVideoMissingVisualTrack } from '../hooks/useVideoStreamPlayback'
 import { buildCuratedTimelineTags, buildTimelineRepresentativeTags } from '../VideoChunkTagTimeline'
 import { PreviewSection } from '../FileDetailsPanel/components/PreviewSection'
 
@@ -411,6 +412,8 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       expect(video).toBeTruthy()
       Object.defineProperty(video, 'duration', { value: 240, configurable: true })
       Object.defineProperty(video, 'readyState', { value: 4, configurable: true })
+      Object.defineProperty(video, 'videoWidth', { value: 1280, configurable: true })
+      Object.defineProperty(video, 'videoHeight', { value: 720, configurable: true })
 
       // 首次 metadata + canplay 消费外部初始 currentTime=2
       fireEvent.loadedMetadata(video)
@@ -936,5 +939,98 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       api.getVideoChunkTagsByFilePath = prevFetcher
       api.onAnalysisQueueUpdated = prevOnQueueUpdated
     }
+  })
+
+  it('原生 <video> 有声无画（readyState >= 2 且 videoWidth/videoHeight 为 0）自动降级至流式转码播放并防重触发', async () => {
+    const utils = (window as unknown as { electronAPI: { utils: Record<string, unknown> } })
+      .electronAPI.utils
+    const prevPrepare = utils.prepareVideoStream
+    const prevRelease = utils.releaseVideoStream
+    const prepareMock = vi.fn().mockResolvedValue({
+      success: true,
+      streamId: 'stream-no-visual-1',
+      streamUrl: 'http://127.0.0.1:45678/stream/stream-no-visual-1?t=1',
+      durationSec: 7879,
+      actualStartSec: 3119,
+      mode: 'transcode'
+    })
+    utils.prepareVideoStream = prepareMock
+    utils.releaseVideoStream = vi.fn().mockResolvedValue({ success: true })
+
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+
+    try {
+      const targetPath = 'D:\\videos\\hevc-audio-only.mp4'
+      const { container } = render(
+        <FilePreview
+          filePath={targetPath}
+          fileName="hevc-audio-only.mp4"
+          extension="mp4"
+          currentTime={3119}
+        />
+      )
+
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      Object.defineProperty(video, 'duration', { value: 7879, configurable: true })
+      Object.defineProperty(video, 'readyState', { value: 1, configurable: true })
+      Object.defineProperty(video, 'videoWidth', { value: 0, configurable: true })
+      Object.defineProperty(video, 'videoHeight', { value: 0, configurable: true })
+      Object.defineProperty(video, 'paused', { value: false, configurable: true })
+
+      // readyState < 2（仅 HAVE_METADATA）时不误触发降级
+      fireEvent.loadedMetadata(video)
+      expect(prepareMock).not.toHaveBeenCalled()
+
+      // readyState >= 2 且仍无视频尺寸（有声无画）：暂停原生播放并仅触发一次流式转码降级
+      Object.defineProperty(video, 'readyState', { value: 2, configurable: true })
+      fireEvent.loadedData(video)
+      fireEvent.canPlay(video)
+      fireEvent.timeUpdate(video)
+
+      await waitFor(() => expect(prepareMock).toHaveBeenCalledTimes(1))
+      expect(prepareMock).toHaveBeenCalledWith(targetPath, 3119)
+      expect(pauseSpy).toHaveBeenCalledTimes(1)
+
+      // 切换为流式 <video> 实例（src 指向本地流式服务）
+      await waitFor(() => {
+        const streamVideo = container.querySelector('video') as HTMLVideoElement
+        expect(streamVideo?.getAttribute('src')).toBe(
+          'http://127.0.0.1:45678/stream/stream-no-visual-1?t=1'
+        )
+      })
+    } finally {
+      pauseSpy.mockRestore()
+      playSpy.mockRestore()
+      utils.prepareVideoStream = prevPrepare
+      utils.releaseVideoStream = prevRelease
+    }
+  })
+
+  it('isNativeVideoMissingVisualTrack 边界判定：过滤 null / 非有限 readyState / readyState<2 / 合法宽高，拦截单轴或双轴缺失', () => {
+    expect(isNativeVideoMissingVisualTrack(null)).toBe(false)
+    expect(
+      isNativeVideoMissingVisualTrack({ readyState: Number.NaN, videoWidth: 0, videoHeight: 0 })
+    ).toBe(false)
+    expect(
+      isNativeVideoMissingVisualTrack({
+        readyState: undefined as unknown as number,
+        videoWidth: 0,
+        videoHeight: 0
+      })
+    ).toBe(false)
+    expect(isNativeVideoMissingVisualTrack({ readyState: 1, videoWidth: 0, videoHeight: 0 })).toBe(
+      false
+    )
+    expect(
+      isNativeVideoMissingVisualTrack({ readyState: 2, videoWidth: 1920, videoHeight: 1080 })
+    ).toBe(false)
+    expect(
+      isNativeVideoMissingVisualTrack({ readyState: 2, videoWidth: 0, videoHeight: 720 })
+    ).toBe(true)
+    expect(
+      isNativeVideoMissingVisualTrack({ readyState: 3, videoWidth: 1280, videoHeight: Number.NaN })
+    ).toBe(true)
   })
 })
