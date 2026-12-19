@@ -200,4 +200,51 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     expect(button.textContent).not.toContain('音画增强 (2/6)')
     expect(screen.queryByTestId('footer-av-enhance-bar')).toBeNull()
   })
+
+  it('阶段 1 与阶段 2 进度条色彩分别对齐天蓝系与紫罗兰系（含 currentWave 准备期）', () => {
+    const { rerender } = render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          avEnhance: {
+            running: true,
+            workspaceId: '7',
+            currentWave: 'stage2',
+            pendingCount: 3,
+            current: {
+              workspaceId: '7',
+              fileFingerprint: 'fp-1',
+              fileName: 'clip.mp4',
+              stage: 'stage2',
+              completedChunks: 1,
+              totalChunks: 4,
+              progressPct: 25
+            }
+          }
+        })}
+      />
+    )
+
+    const barStage1 = screen.getByTestId('footer-av-enhance-bar')
+    expect(barStage1.getAttribute('data-stage')).toBe('stage2')
+    expect(barStage1.innerHTML).toContain('from-sky-500')
+
+    rerender(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          avEnhance: {
+            running: true,
+            workspaceId: '7',
+            currentWave: 'stage3',
+            pendingCount: 2,
+            current: null
+          }
+        })}
+      />
+    )
+
+    const barStage2 = screen.getByTestId('footer-av-enhance-bar')
+    expect(barStage2.getAttribute('data-stage')).toBe('stage3')
+    expect(barStage2.innerHTML).toContain('from-violet-500')
+    expect(screen.getByRole('button').textContent).toContain('视频理解中')
+  })
 })
