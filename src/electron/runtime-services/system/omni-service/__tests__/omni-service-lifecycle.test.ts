@@ -1522,7 +1522,9 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
       const prevInstance = (OmniService as any).instance
       ;(OmniService as any).instance = undefined
       try {
-        setOmniConfigValueProvider(<T>(key: string) => (key === 'TEST_KEY' ? ('ok' as T) : undefined))
+        setOmniConfigValueProvider(<T>(key: string) =>
+          key === 'TEST_KEY' ? ('ok' as T) : undefined
+        )
         expect((OmniService as any).instance).toBeUndefined()
       } finally {
         ;(OmniService as any).instance = prevInstance
@@ -1541,6 +1543,7 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
       )
       expect(svc.getConfigValue('OMNI_PORT')).toBe(18080)
 
+      const { logger } = await import('@firefly/shared')
       const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
       try {
         setOmniConfigValueProvider(() => {

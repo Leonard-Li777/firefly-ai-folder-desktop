@@ -1016,7 +1016,7 @@ ConfigOrchestrator.getInstance().onValueChange('HARDWARE_GPU_INFO', () => {
 setStartupTimelineLogger(logger)
 // 模块顶层完成 Omni 配置提供者注入（纯闭包赋值，零提前实例化副作用，彻底消除 ready 前窗口）
 setOmniConfigValueProvider(<T>(key: string) =>
-  ConfigOrchestrator.getInstance().getValue<T>(key)
+  ConfigOrchestrator.getInstance().getValue<T>(key as any)
 )
 mark('mod:eval:end')
 
