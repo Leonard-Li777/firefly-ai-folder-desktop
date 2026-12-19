@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, act, fireEvent } from '@testing-library/react'
+import { render, screen, act, fireEvent, within } from '@testing-library/react'
 
 vi.mock('@app/languages', () => ({
   t: (str: string, params?: Record<string, unknown>) => {
@@ -814,5 +814,81 @@ describe('unified-queue helpers & components', () => {
         Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
       }
     }
+  })
+
+  it('AnalysisQueueContent 在 pauseReason 为 main_queue 时渲染可关闭让路提示条，点击知道了和 X 均可关闭并在重新进入时恢复', async () => {
+    const { useAnalysisQueueStore } = await import('../../../stores/analysis-queue-store')
+    const { useVirtualDirectoryStore } = await import('../../../stores/virtual-directory-store')
+    const { AnalysisQueueContent: RealAnalysisQueueContent } =
+      await vi.importActual<typeof import('../AnalysisQueueContent')>('../AnalysisQueueContent')
+
+    ;(window as any).electronAPI = {
+      getConfig: vi.fn().mockResolvedValue({}),
+      onAnalysisQueueUpdated: vi.fn(() => () => {}),
+      onQueueViewModeChanged: vi.fn(() => () => {}),
+      getAnalysisQueue: vi.fn().mockResolvedValue({ items: [], running: false }),
+      setQueueViewMode: vi.fn()
+    }
+
+    useVirtualDirectoryStore.setState({
+      currentWorkspaceDirectory: { id: 7, name: 'TestWS', path: 'D:\\ws' } as any,
+      workspaceDirectories: [{ id: 7, name: 'TestWS', path: 'D:\\ws' } as any]
+    })
+
+    const baseSnapshot = {
+      items: [],
+      running: false,
+      status: 'idle' as const,
+      videoBackfill: {
+        running: false,
+        pendingVideoCount: 2,
+        pendingSliceCount: 5,
+        pauseReason: 'main_queue' as const
+      }
+    }
+
+    useAnalysisQueueStore.setState({
+      activeTab: 'videos',
+      queueWorkspaceId: 7,
+      isSplitMinimized: false,
+      snapshot: baseSnapshot as any
+    })
+
+    render(<RealAnalysisQueueContent mode="split" />)
+
+    // 1. 初始渲染：展示系统标准轻量可关闭消息条
+    const banner = await screen.findByTestId('queue-yield-banner')
+    expect(banner.getAttribute('role')).toBe('status')
+    expect(banner.textContent).toContain('新文件分析中，长视频补全自动让路')
+    expect(within(banner).getByRole('button', { name: '知道了' })).toBeTruthy()
+    expect(within(banner).getByRole('button', { name: '关闭' })).toBeTruthy()
+
+    // 2. 点击「知道了」立即关闭
+    fireEvent.click(within(banner).getByRole('button', { name: '知道了' }))
+    expect(screen.queryByTestId('queue-yield-banner')).toBeNull()
+
+    // 3. pauseReason 离开 main_queue 后再进入，重新提示
+    act(() => {
+      useAnalysisQueueStore.setState({
+        snapshot: {
+          ...baseSnapshot,
+          videoBackfill: { ...baseSnapshot.videoBackfill, pauseReason: 'user' }
+        } as any
+      })
+    })
+    act(() => {
+      useAnalysisQueueStore.setState({
+        snapshot: {
+          ...baseSnapshot,
+          videoBackfill: { ...baseSnapshot.videoBackfill, pauseReason: 'main_queue' }
+        } as any
+      })
+    })
+    const reShownBanner = await screen.findByTestId('queue-yield-banner')
+    expect(reShownBanner).toBeTruthy()
+
+    // 4. 点击右侧 X（aria-label="关闭"）立即关闭
+    fireEvent.click(within(reShownBanner).getByRole('button', { name: '关闭' }))
+    expect(screen.queryByTestId('queue-yield-banner')).toBeNull()
   })
 })
