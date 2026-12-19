@@ -461,7 +461,7 @@ export async function initializeMinimalServices(options?: {
     AIPackageConfigOrchestrator.setInstance(ConfigOrchestrator.getInstance())
     // 幂等补齐 Omni 配置提供者（确保独立调用 initializeMinimalServices 路径亦完成注入）
     setOmniConfigValueProvider(<T>(key: string) =>
-      ConfigOrchestrator.getInstance().getValue<T>(key)
+      ConfigOrchestrator.getInstance().getValue<T>(key as any)
     )
     logger.debug(LogCategory.MAIN, '正在初始化配置阶段所需的最小服务...')
     // 固化热更新启动序（Spec v1.4 §3.4 / Ticket 04）：
