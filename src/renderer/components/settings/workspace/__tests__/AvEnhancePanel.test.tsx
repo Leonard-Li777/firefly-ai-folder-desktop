@@ -1067,4 +1067,100 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       })
     })
   })
+
+  it('T-15: 分析中即使自占显存导致 canStart=false/stage3.enabled=false 两个队列开始按钮也保持互斥；双队列停止时两个按钮均可点击', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.getResolvedConfig.mockResolvedValue({
+      ok: true,
+      config: makeConfig({
+        hardwareTier: 'BLOCKED',
+        executionMode: 'paused_vram_busy',
+        stage3: {
+          enabled: false,
+          slot: 'av_video',
+          moduleId: 'keep_main_queue_summary',
+          qualityPreset: 'disabled',
+          device: 'disabled',
+          thinking: false,
+          ctxSize: 4096,
+          fps: 1,
+          maxFrames: 16,
+          totalPixels: 262144
+        },
+        pluginRequirements: {
+          requiredModuleIds: ['wemm-stage2-omni-0.9b'],
+          canInstall: true,
+          canStart: false,
+          estimatedDownloadMb: 1976
+        }
+      })
+    })
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_s2_busy',
+          fileName: 'running-s2.mp4',
+          stage2Status: 'processing',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+
+    const { unmount } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const runningStage2Btn = (await screen.findByTestId(
+      'av-enhance-start-stage2-btn'
+    )) as HTMLButtonElement
+    const runningStage3Btn = (await screen.findByTestId(
+      'av-enhance-start-stage3-btn'
+    )) as HTMLButtonElement
+
+    // Stage 2 运行中且自占显存触发 paused_vram_busy -> 仍严格互斥：Stage 2 禁用、Stage 3 可点
+    expect(runningStage2Btn.disabled).toBe(true)
+    expect(runningStage3Btn.disabled).toBe(false)
+
+    unmount()
+
+    // 双队列均停止 -> 两个队列的开始按钮都可点击
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_idle_1',
+          fileName: 'idle.mp4',
+          stage2Status: 'pending',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const idleStage2Btn = (await screen.findByTestId(
+      'av-enhance-start-stage2-btn'
+    )) as HTMLButtonElement
+    const idleStage3Btn = (await screen.findByTestId(
+      'av-enhance-start-stage3-btn'
+    )) as HTMLButtonElement
+    expect(idleStage2Btn.disabled).toBe(false)
+    expect(idleStage3Btn.disabled).toBe(false)
+  })
 })

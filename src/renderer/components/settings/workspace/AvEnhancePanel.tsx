@@ -177,6 +177,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     loadClearedCompletedWatermarks(workspaceIdStr)
   )
   const [isRunning, setIsRunning] = useState(false)
+  const [runningStage, setRunningStage] = useState<'stage2' | 'stage3' | null>(null)
   const [isPausing, setIsPausing] = useState(false)
   const [busyAction, setBusyAction] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -228,16 +229,26 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         activeRes.running &&
         (!activeRes.workspaceId || String(activeRes.workspaceId) === workspaceIdStr)
       )
+      const activeCurrentStage: 'stage2' | 'stage3' | null =
+        activeForWorkspace &&
+        (activeRes?.current?.stage === 'stage2' || activeRes?.current?.stage === 'stage3')
+          ? activeRes.current.stage
+          : null
       if (listRes.ok) {
         setItems(listRes.items)
-        setIsRunning(
-          activeForWorkspace ||
-            listRes.items.some(
-              it => it.stage2Status === 'processing' || it.stage3Status === 'processing'
-            )
+        const stage3Processing = listRes.items.some(it => it.stage3Status === 'processing')
+        const stage2Processing = listRes.items.some(it => it.stage2Status === 'processing')
+        const runningNow = activeForWorkspace || stage2Processing || stage3Processing
+        setIsRunning(runningNow)
+        setRunningStage(
+          runningNow
+            ? (activeCurrentStage ??
+                (stage3Processing ? 'stage3' : stage2Processing ? 'stage2' : null))
+            : null
         )
       } else if (activeForWorkspace) {
         setIsRunning(true)
+        setRunningStage(activeCurrentStage)
       }
     } finally {
       if (mountedRef.current) setLoadingConfig(false)
@@ -400,6 +411,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     () => computeAvEnhanceQueueCounts(items, clearedWatermarks),
     [items, clearedWatermarks]
   )
+  const effectiveRunningStage: 'stage2' | 'stage3' | null = isRunning
+    ? (runningStage ??
+      (queueCounts.stage3.running ? 'stage3' : queueCounts.stage2.running ? 'stage2' : null))
+    : null
   const activeQueueCounts = activeQueue === 'stage2' ? queueCounts.stage2 : queueCounts.stage3
   const activeClearedBeforeTs =
     activeQueue === 'stage2' ? clearedWatermarks.stage2 : clearedWatermarks.stage3
@@ -494,6 +509,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         })
         if (res.ok) {
           setIsRunning(true)
+          if (preferredQueue) setRunningStage(preferredQueue)
           toast.success(
             preferredQueue === 'stage3'
               ? t('已优先开始长视频深度理解与分段摘要')
@@ -532,6 +548,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
           const res = await bridge.pause(workspaceIdStr)
           if (res.ok) {
             setIsRunning(false)
+            setRunningStage(null)
             toast.info(t('已暂停影音深度增强，已处理的片段进度已保留'))
             await loadConfigAndItems()
           } else toast.error(resolveAvEnhanceErrorMessage(res.message))
@@ -973,7 +990,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              {queueCounts.stage2.running && (
+              {effectiveRunningStage === 'stage2' && (
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
               )}
               <span>{t('音画联合检索')}</span>
@@ -984,12 +1001,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             <button
               type="button"
               data-testid="av-enhance-start-stage2-btn"
-              disabled={
-                busyAction ||
-                effectiveQuarantined ||
-                config?.pluginRequirements?.canStart === false ||
-                (isRunning && queueCounts.stage2.running)
-              }
+              disabled={busyAction || effectiveQuarantined || effectiveRunningStage === 'stage2'}
               onClick={() => void handleStart('stage2')}
               title={t('优先运行音画联合检索队列')}
               className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
@@ -1017,7 +1029,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              {queueCounts.stage3.running && (
+              {effectiveRunningStage === 'stage3' && (
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
               )}
               <span>{t('长视频深度理解与分段摘要')}</span>
@@ -1028,13 +1040,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             <button
               type="button"
               data-testid="av-enhance-start-stage3-btn"
-              disabled={
-                busyAction ||
-                effectiveQuarantined ||
-                config?.pluginRequirements?.canStart === false ||
-                config?.stage3?.enabled === false ||
-                (isRunning && queueCounts.stage3.running)
-              }
+              disabled={busyAction || effectiveQuarantined || effectiveRunningStage === 'stage3'}
               onClick={() => void handleStart('stage3')}
               title={t('优先运行长视频深度理解与分段摘要队列')}
               className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
