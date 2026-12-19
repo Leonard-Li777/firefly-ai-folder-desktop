@@ -458,4 +458,36 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(retrySpy).toHaveBeenCalledWith('1')
     expect(res).toEqual({ ok: true })
   })
+
+  it('T-06: initializeAvEnhanceRuntime 启动时自动回滚遗留 processing 任务并保留已提交分片进度', () => {
+    const now = Date.now()
+    db.prepare(
+      `INSERT INTO video_av_enhancements (
+         workspace_id, file_fingerprint, seg_index, start_sec, end_sec, video_duration_sec,
+         stage2_status, stage2_chunk_count, stage2_committed_chunk_count, stage2_error_code,
+         stage3_status, stage3_error_code, active_job_id, priority, version, created_at, updated_at
+       ) VALUES (?, ?, 0, 0, 125, 125, 'processing', 7, 3, 'none', 'pending', 'none', 'dead-job-1', 0, 1, ?, ?)`
+    ).run('4', 'fp_zombie_1', now, now)
+
+    const rt = initializeAvEnhanceRuntime(db)
+    expect(rt).not.toBeNull()
+
+    const row = db
+      .prepare(
+        `SELECT stage2_status, stage2_committed_chunk_count, active_job_id, version
+         FROM video_av_enhancements
+         WHERE workspace_id = '4' AND file_fingerprint = 'fp_zombie_1' AND seg_index = 0`
+      )
+      .get() as {
+      stage2_status: string
+      stage2_committed_chunk_count: number
+      active_job_id: string | null
+      version: number
+    }
+
+    expect(row.stage2_status).toBe('pending')
+    expect(row.stage2_committed_chunk_count).toBe(3)
+    expect(row.active_job_id).toBeNull()
+    expect(row.version).toBe(2)
+  })
 })
