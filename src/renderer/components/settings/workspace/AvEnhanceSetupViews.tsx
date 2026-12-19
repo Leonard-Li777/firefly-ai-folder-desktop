@@ -29,6 +29,7 @@ export interface AvEnhanceRequiredModuleStatus {
   description: string
   manifestBytes: number
   installState: string
+  isUpdating?: boolean
   setupErrorCode?: AvEnhanceSetupErrorCode
   progress: {
     percentage: number
@@ -222,12 +223,13 @@ export function AvEnhanceDownloadingView({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {allModulesStatus.map(mod => {
           const isStage2 = mod.id === STAGE2_MODULE_ID
-          const pct =
-            mod.installState === 'active'
+          const showProgress = mod.installState === 'downloading' || Boolean(mod.isUpdating)
+          const pct = showProgress
+            ? Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
+            : mod.installState === 'active'
               ? 100
-              : Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
-          const speed =
-            mod.installState === 'active' ? 0 : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
+              : 0
+          const speed = showProgress ? Math.max(0, mod.progress.speed_bytes_per_sec || 0) : 0
           return (
             <div
               key={mod.id}
@@ -238,15 +240,15 @@ export function AvEnhanceDownloadingView({
                   {isStage2 ? mod.name : t('长视频深度理解与分段摘要')}
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground shrink-0">
-                  {mod.installState === 'active'
-                    ? t('已就绪')
-                    : mod.installState !== 'downloading'
-                      ? t('未安装')
-                      : pct >= 100
-                        ? t('校验与准备中…')
-                        : speed > 0
-                          ? `${pct}% · ${formatSpeed(speed)}`
-                          : `${pct}%`}
+                  {showProgress
+                    ? pct >= 100
+                      ? t('校验与准备中…')
+                      : speed > 0
+                        ? `${pct}% · ${formatSpeed(speed)}`
+                        : `${pct}%`
+                    : mod.installState === 'active'
+                      ? t('已就绪')
+                      : t('未安装')}
                 </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">

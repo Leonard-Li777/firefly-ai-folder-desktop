@@ -1275,4 +1275,80 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     expect(partialStage2Btn.disabled).toBe(true)
     expect(partialStage3Btn.disabled).toBe(false)
   })
+
+  it('T-18: 已安装组件后台热更新下载期间保持 active，显示实时下载进度横幅、互斥隐藏更新条且可直接点击启动增强', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_322_645_088 }
+    ]
+    ;(mockAvEnhanceBridge as any).getSetupState = vi.fn().mockResolvedValue({
+      ok: true,
+      states: {
+        av_embed: {
+          moduleId: 'av_embed',
+          phase: 'idle',
+          progress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          estimatedTotalBytes: 1_625_513_024,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.1',
+          latestRuntimeVersion: 'v1.0.2',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        },
+        av_video: {
+          moduleId: 'av_video',
+          phase: 'downloading_runtime',
+          progress: 54,
+          downloadedBytes: 540_000,
+          totalBytes: 1_000_000,
+          estimatedTotalBytes: 1_000_000,
+          speedBytesPerSec: 1_048_576,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.1',
+          latestRuntimeVersion: 'v1.0.2',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        }
+      }
+    })
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_hot_update_s3',
+          fileName: 'hot-update.mp4',
+          stage2Status: 'done',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    // 热更新下载期间显示顶部进度横幅并展示 54%，同时互斥隐藏更新提示条
+    const downloadingBanner = await screen.findByTestId('av-enhance-downloading')
+    expect(downloadingBanner.textContent).toContain('54%')
+    expect(screen.queryByTestId('av-enhance-runtime-update-banner')).toBeNull()
+
+    // 因为本地已有 active 版本，用户仍可直接点击长视频队列「开始」启动增强
+    const startStage3Btn = screen.getByTestId('av-enhance-start-stage3-btn') as HTMLButtonElement
+    expect(startStage3Btn.disabled).toBe(false)
+    fireEvent.click(startStage3Btn)
+    await waitFor(() => {
+      expect(mockAvEnhanceBridge.start).toHaveBeenCalledWith('7', {
+        maxDurationSec: 86400,
+        preferredQueue: 'stage3',
+        preemptRunning: true
+      })
+    })
+  })
 })

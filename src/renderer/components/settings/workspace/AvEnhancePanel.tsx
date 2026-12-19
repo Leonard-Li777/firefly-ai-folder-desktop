@@ -239,15 +239,15 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         const stage2Processing = listRes.items.some(it => it.stage2Status === 'processing')
         const runningNow = activeForWorkspace || stage2Processing || stage3Processing
         setIsRunning(runningNow)
-        setRunningStage(
+        setRunningStage(prev =>
           runningNow
             ? (activeCurrentStage ??
-                (stage3Processing ? 'stage3' : stage2Processing ? 'stage2' : null))
+              (stage3Processing ? 'stage3' : stage2Processing ? 'stage2' : prev))
             : null
         )
       } else if (activeForWorkspace) {
         setIsRunning(true)
-        setRunningStage(activeCurrentStage)
+        setRunningStage(prev => activeCurrentStage ?? prev)
       }
     } finally {
       if (mountedRef.current) setLoadingConfig(false)
@@ -345,6 +345,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         description: resolveModulePlainDescription(id),
         manifestBytes: estimatedBytes,
         installState: effectiveInstallState,
+        isUpdating: effectiveInstallState === 'active' && isSetupRunning,
         setupErrorCode: setup?.phase === 'error' ? setup.errorCode : undefined,
         progress: isSetupRunning
           ? {
@@ -509,7 +510,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         })
         if (res.ok) {
           setIsRunning(true)
-          if (preferredQueue) setRunningStage(preferredQueue)
+          setRunningStage(
+            preferredQueue ??
+              (hasStage2Incomplete ? 'stage2' : hasStage3Incomplete ? 'stage3' : null)
+          )
           toast.success(
             preferredQueue === 'stage3'
               ? t('已优先开始长视频深度理解与分段摘要')
@@ -526,7 +530,14 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         setBusyAction(false)
       }
     },
-    [workspaceIdStr, loadConfigAndItems, moduleMap, setupStates]
+    [
+      workspaceIdStr,
+      loadConfigAndItems,
+      moduleMap,
+      setupStates,
+      hasStage2Incomplete,
+      hasStage3Incomplete
+    ]
   )
 
   const runBusy = useCallback(async (fn: () => Promise<void>) => {
@@ -740,13 +751,15 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   }
 
   const isDownloadingState = guideState === 'DOWNLOADING'
+  const showDownloadingBanner =
+    isDownloadingState || stage2Downloading || stage3Downloading || updatingRuntime
 
   return (
     <div
       data-testid={isDownloadingState ? 'av-enhance-downloading-shell' : 'av-enhance-ready'}
       className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden relative"
     >
-      {isDownloadingState ? (
+      {showDownloadingBanner ? (
         <AvEnhanceDownloadingView
           allModulesStatus={allModulesStatus}
           onOpenPluginCenter={handleOpenPluginCenter}
@@ -846,12 +859,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
               type="button"
               size="sm"
               data-testid="av-enhance-start-btn"
-              disabled={
-                busyAction ||
-                effectiveQuarantined ||
-                config?.pluginRequirements?.canStart === false ||
-                !hasAnyIncomplete
-              }
+              disabled={busyAction || effectiveQuarantined || !hasAnyIncomplete}
               onClick={() => void handleStart()}
             >
               <Play className="h-3.5 w-3.5 mr-1" />
