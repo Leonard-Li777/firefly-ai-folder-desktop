@@ -297,34 +297,36 @@ describe('unified-queue helpers & components', () => {
     expect(screen.queryByRole('button', { name: /未完成/ })).toBeNull()
   })
 
-  it('AvEnhanceTabView filters out skipped stage items and forwards active stage to onStart', async () => {
+  it('AvEnhanceTabView filters out skipped stage items, displays stage-specific start labels, and enforces mutual exclusion', async () => {
     const onStart = vi.fn()
     const { AvEnhanceTabView } = await import('../unified-queue/AvEnhanceTabView')
-    render(
+    const sampleItems = [
+      {
+        workspaceId: 7,
+        fileFingerprint: 'fp-a1',
+        segIndex: 0,
+        videoDurationSec: 300,
+        startSec: 0,
+        endSec: 300,
+        hasAudioStream: true,
+        hasEffectiveAudio: true,
+        priority: 1,
+        stage2Status: 'pending',
+        stage2ChunkCount: 4,
+        stage2CommittedChunkCount: 1,
+        stage2ErrorCode: null,
+        stage3Status: 'skipped',
+        stage3ErrorCode: null,
+        pendingReason: null,
+        version: 1,
+        updatedAt: 1700000000000
+      }
+    ]
+    const { rerender } = render(
       <AvEnhanceTabView
-        items={[
-          {
-            workspaceId: 7,
-            fileFingerprint: 'fp-a1',
-            segIndex: 0,
-            videoDurationSec: 300,
-            startSec: 0,
-            endSec: 300,
-            hasAudioStream: true,
-            hasEffectiveAudio: true,
-            priority: 1,
-            stage2Status: 'pending',
-            stage2ChunkCount: 4,
-            stage2CommittedChunkCount: 1,
-            stage2ErrorCode: null,
-            stage3Status: 'skipped',
-            stage3ErrorCode: null,
-            pendingReason: null,
-            version: 1,
-            updatedAt: 1700000000000
-          }
-        ]}
+        items={sampleItems}
         running={false}
+        runningStage={null}
         workspaceId={7}
         swapFileNameDisplay={false}
         locatedTarget={null}
@@ -332,16 +334,85 @@ describe('unified-queue helpers & components', () => {
         onStart={onStart}
         onPause={vi.fn()}
         onRetryFailed={vi.fn()}
-        onClearScoped={vi.fn()}
+        onClearQueue={vi.fn()}
+        onOpenPluginSettings={vi.fn()}
       />
     )
 
-    // Stage 2 has 1 incomplete item, Stage 3 has 0 because stage3Status === 'skipped'
+    // Stage 1 (stage2): 1 incomplete item, button shows 开始阶段1
     expect(screen.getByRole('button', { name: /^未完成/ }).textContent).toContain('1')
-    fireEvent.click(screen.getByRole('button', { name: /开始增强/ }))
+    const startStage1Btn = screen.getByTestId('av-stage-start-btn')
+    expect(startStage1Btn.textContent).toContain('开始阶段1')
+    fireEvent.click(startStage1Btn)
     expect(onStart).toHaveBeenCalledWith('stage2')
 
-    fireEvent.click(screen.getByRole('button', { name: /长视频深度理解/ }))
+    // Switch to Stage 2 (stage3): 0 incomplete (skipped), button shows 开始阶段2
+    fireEvent.click(screen.getByTestId('av-stage-tab-2'))
     expect(screen.getByRole('button', { name: /^未完成/ }).textContent).toContain('0')
+    const startStage2Btn = screen.getByTestId('av-stage-start-btn')
+    expect(startStage2Btn.textContent).toContain('开始阶段2')
+    fireEvent.click(startStage2Btn)
+    expect(onStart).toHaveBeenCalledWith('stage3')
+
+    // When Stage 1 is running, Stage 2 start button is disabled (mutually exclusive)
+    rerender(
+      <AvEnhanceTabView
+        items={sampleItems}
+        running={true}
+        runningStage="stage2"
+        workspaceId={7}
+        swapFileNameDisplay={false}
+        locatedTarget={null}
+        onConsumeLocatedTarget={vi.fn()}
+        onStart={onStart}
+        onPause={vi.fn()}
+        onRetryFailed={vi.fn()}
+        onClearQueue={vi.fn()}
+        onOpenPluginSettings={vi.fn()}
+      />
+    )
+    expect((screen.getByTestId('av-stage-start-btn') as HTMLButtonElement).disabled).toBe(true)
+
+    // Switch back to Stage 1: shows 暂停阶段1
+    fireEvent.click(screen.getByTestId('av-stage-tab-1'))
+    expect(screen.getByTestId('av-stage-pause-btn').textContent).toContain('暂停阶段1')
+  })
+
+  it('QueueTopBar renders workspace dropdown via document.body portal and selects workspace', async () => {
+    const onSelectWorkspace = vi.fn()
+    const { QueueTopBar } = await import('../unified-queue/QueueTopBar')
+    render(
+      <QueueTopBar
+        mode="window"
+        viewMode="window"
+        isSplitMinimized={false}
+        activeTab="main"
+        onSelectTab={vi.fn()}
+        workspaces={[
+          { id: 1, name: '目录A', path: 'D:\\A' } as any,
+          { id: 2, name: '目录B', path: 'D:\\B' } as any
+        ]}
+        effectiveWorkspace={{ id: 1, name: '目录A', path: 'D:\\A' } as any}
+        tabBadges={{
+          main: { count: 1, running: false },
+          videos: { count: 0, running: false },
+          env: { count: 0, running: false },
+          av: { count: 0, running: false }
+        }}
+        onSelectWorkspace={onSelectWorkspace}
+        onOpenEngineSettings={vi.fn()}
+        onToggleViewMode={vi.fn()}
+        onToggleMinimize={vi.fn()}
+        onClose={vi.fn()}
+      />
+    )
+
+    fireEvent.click(screen.getByTestId('queue-workspace-dropdown-btn'))
+    const menu = screen.getByTestId('queue-workspace-dropdown-menu')
+    expect(menu.parentElement).toBe(document.body)
+
+    fireEvent.click(screen.getByTestId('queue-ws-option-2'))
+    expect(onSelectWorkspace).toHaveBeenCalledWith(2)
+    expect(screen.queryByTestId('queue-workspace-dropdown-menu')).toBeNull()
   })
 })
