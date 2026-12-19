@@ -1,4 +1,14 @@
 import { create } from 'zustand'
+import type { WeMMSearchStatus } from '../components/file-explorer/FileList/types'
+
+export interface WeMMSearchStatusState {
+  /** 已确认状态的世代号 */
+  requestEpoch: number
+  /** 进行中的新世代号（Phase 1 保留旧展示态期间用于拒绝更旧乱序帧） */
+  pendingEpoch?: number
+  status: WeMMSearchStatus | null
+  stale?: boolean
+}
 
 /**
  * 搜索历史项
@@ -25,10 +35,21 @@ interface SearchState {
   isSearchOverlayOpen: boolean
   setIsSearchOverlayOpen: (open: boolean) => void
 
+  // WeMM 搜索期双路/占卡降级会话状态（四态世代机，供 FooterNoticeBanner 消费）
+  wemmSearchStatusState: WeMMSearchStatusState | null
+  wemmDegradedBannerDismissed: boolean
+  setWemmSearchStatus: (
+    requestEpoch: number,
+    status: WeMMSearchStatus | null | undefined,
+    isTerminal?: boolean
+  ) => void
+  dismissWemmDegradedBanner: () => void
+  resetWemmSearchStatus: () => void
+
   // 真实目录搜索
   realDirectoryKeyword: string
   setRealDirectoryKeyword: (keyword: string) => void
-  
+
   // 虚拟目录搜索
   analyzedDirectoryKeyword: string
   setAnalyzedDirectoryKeyword: (keyword: string) => void
@@ -39,12 +60,18 @@ interface SearchState {
 
   // 搜索历史记录
   searchHistory: SearchHistoryItem[]
-  addSearchHistory: (keyword: string, type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory') => void
+  addSearchHistory: (
+    keyword: string,
+    type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory'
+  ) => void
   clearSearchHistory: () => void
   removeSearchHistoryItem: (id: string) => void
   removeSearchHistoryByKeyword: (keyword: string) => void
-  getSearchSuggestions: (type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory', currentKeyword: string) => string[]
-  
+  getSearchSuggestions: (
+    type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory',
+    currentKeyword: string
+  ) => string[]
+
   // 清除搜索
   clearRealDirectorySearch: () => void
   clearVirtualDirectorySearch: () => void
@@ -58,11 +85,13 @@ export const useSearchStore = create<SearchState>((set, get) => ({
   globalSearchKeyword: '',
   searchTokens: [],
   isSearchOverlayOpen: false,
+  wemmSearchStatusState: null,
+  wemmDegradedBannerDismissed: false,
   realDirectoryKeyword: '',
   analyzedDirectoryKeyword: '',
   virtualDirectoryKeyword: '',
   searchHistory: loadSearchHistory(),
-  
+
   // 设置全局全域搜索关键词
   setGlobalSearchKeyword: (keyword: string) => {
     set({
@@ -86,9 +115,80 @@ export const useSearchStore = create<SearchState>((set, get) => ({
       globalSearchKeyword: '',
       searchTokens: [],
       isSearchOverlayOpen: false,
+      wemmSearchStatusState: null,
+      wemmDegradedBannerDismissed: false,
       realDirectoryKeyword: '',
       analyzedDirectoryKeyword: '',
       virtualDirectoryKeyword: ''
+    })
+  },
+
+  setWemmSearchStatus: (
+    requestEpoch: number,
+    status: WeMMSearchStatus | null | undefined,
+    isTerminal = false
+  ) => {
+    const stored = get().wemmSearchStatusState
+    const highWaterEpoch = stored
+      ? Math.max(stored.requestEpoch, stored.pendingEpoch ?? stored.requestEpoch)
+      : -1
+
+    // 乱序旧世代帧一律丢弃（含晚到终帧）
+    if (stored && requestEpoch < highWaterEpoch) {
+      return
+    }
+
+    // 显式携带有效状态（含恢复态 [4, 5] 或 null 显式清空）
+    if (status !== undefined) {
+      if (status === null) {
+        set({
+          wemmSearchStatusState: null,
+          wemmDegradedBannerDismissed: false
+        })
+        return
+      }
+      const recovered = status.activeRoutes.includes(5) && !status.degradationReason
+      set({
+        wemmSearchStatusState: {
+          requestEpoch,
+          status,
+          stale: false
+        },
+        ...(recovered ? { wemmDegradedBannerDismissed: false } : {})
+      })
+      return
+    }
+
+    // status === undefined：区分新世代 Phase 1、同世代中间帧与终帧/取消清理
+    if (isTerminal) {
+      set({
+        wemmSearchStatusState: null,
+        wemmDegradedBannerDismissed: false
+      })
+      return
+    }
+
+    if (stored && requestEpoch > highWaterEpoch) {
+      // Phase 1 新世代到来但尚无新状态：保留旧展示态（含旧 requestEpoch），标记 stale 并推进 pendingEpoch 守卫
+      set({
+        wemmSearchStatusState: {
+          requestEpoch: stored.requestEpoch,
+          pendingEpoch: requestEpoch,
+          status: stored.status,
+          stale: true
+        }
+      })
+    }
+  },
+
+  dismissWemmDegradedBanner: () => {
+    set({ wemmDegradedBannerDismissed: true })
+  },
+
+  resetWemmSearchStatus: () => {
+    set({
+      wemmSearchStatusState: null,
+      wemmDegradedBannerDismissed: false
     })
   },
 
@@ -96,12 +196,12 @@ export const useSearchStore = create<SearchState>((set, get) => ({
   setIsSearchOverlayOpen: (open: boolean) => {
     set({ isSearchOverlayOpen: open })
   },
-  
+
   // 设置真实目录搜索关键词（不自动添加历史记录，由SearchBar组件控制）
   setRealDirectoryKeyword: (keyword: string) => {
     set({ realDirectoryKeyword: keyword })
   },
-  
+
   // 设置虚拟目录搜索关键词（不自动添加历史记录，由SearchBar组件控制）
   setAnalyzedDirectoryKeyword: (keyword: string) => {
     set({ analyzedDirectoryKeyword: keyword, virtualDirectoryKeyword: keyword })
@@ -111,21 +211,24 @@ export const useSearchStore = create<SearchState>((set, get) => ({
   setVirtualDirectoryKeyword: (keyword: string) => {
     set({ virtualDirectoryKeyword: keyword })
   },
-  
+
   // 添加搜索历史
-  addSearchHistory: (keyword: string, type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory') => {
+  addSearchHistory: (
+    keyword: string,
+    type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory'
+  ) => {
     const trimmedKeyword = keyword.trim()
     if (!trimmedKeyword) return
-    
+
     const state = get()
-    
+
     // 检查是否已存在相同的搜索记录
     const existingIndex = state.searchHistory.findIndex(
       item => item.keyword === trimmedKeyword && item.type === type
     )
-    
+
     let newHistory: SearchHistoryItem[]
-    
+
     if (existingIndex !== -1) {
       // 如果存在，更新时间戳并移到最前面
       const existingItem = state.searchHistory[existingIndex]
@@ -145,22 +248,22 @@ export const useSearchStore = create<SearchState>((set, get) => ({
         ...state.searchHistory
       ]
     }
-    
+
     // 限制历史记录数量为50条
     if (newHistory.length > 50) {
       newHistory = newHistory.slice(0, 50)
     }
-    
+
     set({ searchHistory: newHistory })
     saveSearchHistory(newHistory)
   },
-  
+
   // 清除所有搜索历史
   clearSearchHistory: () => {
     set({ searchHistory: [] })
     saveSearchHistory([])
   },
-  
+
   // 移除单条搜索历史
   removeSearchHistoryItem: (id: string) => {
     const state = get()
@@ -177,16 +280,20 @@ export const useSearchStore = create<SearchState>((set, get) => ({
     set({ searchHistory: newHistory })
     saveSearchHistory(newHistory)
   },
-  
+
   // 获取搜索建议
-  getSearchSuggestions: (type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory', currentKeyword: string) => {
+  getSearchSuggestions: (
+    type: 'global' | 'real-directory' | 'virtual-directory' | 'analyzed-directory',
+    currentKeyword: string
+  ) => {
     const state = get()
     const trimmedKeyword = currentKeyword.trim().toLowerCase()
 
     // global 模式下聚合全量历史并按 keyword 去重，兼容旧页面历史记录
-    const sourceList = type === 'global'
-      ? state.searchHistory
-      : state.searchHistory.filter(item => item.type === type)
+    const sourceList =
+      type === 'global'
+        ? state.searchHistory
+        : state.searchHistory.filter(item => item.type === type)
 
     const seen = new Set<string>()
     const dedupedKeywords: string[] = []
@@ -208,12 +315,12 @@ export const useSearchStore = create<SearchState>((set, get) => ({
       .filter(kw => kw.toLowerCase().includes(trimmedKeyword))
       .slice(0, maxCount)
   },
-  
+
   // 清除真实目录搜索
   clearRealDirectorySearch: () => {
     set({ realDirectoryKeyword: '' })
   },
-  
+
   // 清除虚拟目录搜索
   clearVirtualDirectorySearch: () => {
     set({ analyzedDirectoryKeyword: '' })

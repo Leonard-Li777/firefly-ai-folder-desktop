@@ -130,7 +130,8 @@ describe('wemm-search-integration & readStage3SummaryForFile', () => {
       chunkIndex: 2,
       startSec: 40,
       endSec: 60,
-      similarity: 0.89
+      similarity: 0.89,
+      source: 'wemm_av'
     })
 
     const r4Merged = vecRankMap.get('fp_r4')!
@@ -259,7 +260,8 @@ describe('wemm-search-integration & readStage3SummaryForFile', () => {
     const proDao = new VideoAvEnhancementDao(db, { resolveBoundAccountId: () => 'acc_pro' })
 
     const freeRes = readStage3SummaryForFile(db, '10', 'fp_s3', freeDao)
-    expect(freeRes?.segments).toHaveLength(1)
+    // Spec v1.7.2: 读路径零权益门控，已入库 Stage 3 摘要全量返回
+    expect(freeRes?.segments).toHaveLength(2)
     expect(freeRes?.segments[0].summary).toBe('前段画面')
 
     const proRes = readStage3SummaryForFile(db, '10', 'fp_s3', proDao)

@@ -41,6 +41,7 @@ import { useWorkspaceRuntimeContext } from '@/renderer/stores/workspace-runtime-
 import { useLlmGatewaySnapshot } from '@/renderer/hooks/useLlmGatewaySnapshot'
 import { EnvRecoveryBanner } from './EnvRecoveryBanner'
 import { FooterNoticeBanner } from './FooterNoticeBanner'
+import { useSearchStore } from '../../stores/search-store'
 import { ErrorNormalizer } from '@firefly/shared'
 import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTransparencyBadge'
 import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
@@ -107,6 +108,12 @@ export function Footer() {
   const config = useConfigStore(s => s.config)
   const openSettings = useSettingsStore(s => s.openSettings)
   const openWorkspaceSettings = useSettingsStore(s => s.openWorkspaceSettings)
+  const isSearchActive = useSearchStore(
+    s => Boolean(s.globalSearchKeyword.trim()) || s.isSearchOverlayOpen
+  )
+  const wemmSearchStatusState = useSearchStore(s => s.wemmSearchStatusState)
+  const wemmDegradedBannerDismissed = useSearchStore(s => s.wemmDegradedBannerDismissed)
+  const dismissWemmDegradedBanner = useSearchStore(s => s.dismissWemmDegradedBanner)
   const { capabilities } = useAIServiceStatus()
   const [hardwareInfo, setHardwareInfo] = useState<HardwareInfo | null>(null)
 
@@ -1336,10 +1343,73 @@ export function Footer() {
   // 注：PRD-0043 后"非最佳可用引擎"警告归属引擎应用（firefly-ai-engine）Footer 展示，
   // desktop 不再显示该警告（PRD-0049：BEST_ACCELERATION 记忆服务已清退）。
 
+  // 搜索期 WeMM 占卡降级通栏计算（单槽位优先级：error > 搜索期 WeMM 占卡降级 > EnvRecoveryBanner > 常规 AI 引导条）
+  const showSearchWemmWaveDegradedBanner =
+    isSearchActive &&
+    !wemmDegradedBannerDismissed &&
+    wemmSearchStatusState?.status?.degradationReason === 'wave_active'
+
+  const wemmWaveTargetWorkspaceId = useMemo(() => {
+    const raw = wemmSearchStatusState?.status?.waveWorkspaceId
+    if (raw !== undefined && raw !== null) {
+      const parsed = Number(raw)
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed
+      }
+    }
+    return currentWorkspaceDirectory?.id ?? undefined
+  }, [wemmSearchStatusState?.status?.waveWorkspaceId, currentWorkspaceDirectory?.id])
+
+  const activeFooterNoticeSlot = useMemo(() => {
+    if (topAiNoticeBanner?.tone === 'error') return 'error' as const
+    if (showSearchWemmWaveDegradedBanner) return 'wemm_wave_degraded' as const
+    if (recoverableCount > 0 && currentWorkspaceDirectory?.id != null)
+      return 'env_recovery' as const
+    if (topAiNoticeBanner) return 'ai_notice' as const
+    return null
+  }, [
+    topAiNoticeBanner,
+    showSearchWemmWaveDegradedBanner,
+    recoverableCount,
+    currentWorkspaceDirectory?.id
+  ])
+
   return (
     <>
-      {/* 待补全通栏横幅：独立一行，渲染在 Footer 上方（区别于 footer 内部行内状态） */}
-      {recoverableCount > 0 && currentWorkspaceDirectory?.id != null && (
+      {/* 单槽位统一通栏：error > 搜索期 WeMM 占卡降级 > EnvRecoveryBanner > 常规 AI 引导条 */}
+      {activeFooterNoticeSlot === 'wemm_wave_degraded' && (
+        <FooterNoticeBanner
+          tone="amber"
+          testId="search-wemm-wave-degraded-banner"
+          message={t(
+            '「影音深度增强」队列正在处理视频，音画联合检索暂不可用（当前仅展示基础检索结果）。如需立即使用，可前往暂停该队列。'
+          )}
+          actions={[
+            {
+              label: t('前往暂停队列'),
+              title: t('打开工作区设置并定位至影音深度增强队列'),
+              testId: 'search-wemm-wave-pause-cta',
+              disabled: wemmWaveTargetWorkspaceId == null,
+              onClick: e => {
+                e.stopPropagation()
+                if (wemmWaveTargetWorkspaceId == null) {
+                  console.warn('[Footer] 无法定位影音深度增强队列：缺少有效 workspaceId')
+                  return
+                }
+                void openWorkspaceSettings({
+                  workspaceId: wemmWaveTargetWorkspaceId,
+                  targetTab: 'pending_backfill:av_enhance'
+                })
+              }
+            }
+          ]}
+          dismissTextTestId="search-wemm-wave-dismiss-text"
+          closeButtonTestId="search-wemm-wave-close"
+          onDismiss={dismissWemmDegradedBanner}
+          className="border-t-0"
+        />
+      )}
+      {activeFooterNoticeSlot === 'env_recovery' && currentWorkspaceDirectory?.id != null && (
         <EnvRecoveryBanner
           workspaceId={currentWorkspaceDirectory.id}
           nonVideoCount={recoverableNonVideoCount}
@@ -1349,30 +1419,30 @@ export function Footer() {
           className="border-t-0"
         />
       )}
-      {/* AI 状态/引导/推荐/报错通栏横幅：与待补全提示共用 FooterNoticeBanner，渲染在 Footer 上方 */}
-      {topAiNoticeBanner && (
-        <FooterNoticeBanner
-          tone={topAiNoticeBanner.tone}
-          testId={topAiNoticeBanner.testId}
-          message={topAiNoticeBanner.message}
-          actions={[
-            {
-              label: topAiNoticeBanner.actionLabel,
-              title: topAiNoticeBanner.actionTitle,
-              testId: topAiNoticeBanner.actionTestId,
-              onClick: e => {
-                e.stopPropagation()
-                topAiNoticeBanner.onAction()
+      {(activeFooterNoticeSlot === 'error' || activeFooterNoticeSlot === 'ai_notice') &&
+        topAiNoticeBanner && (
+          <FooterNoticeBanner
+            tone={topAiNoticeBanner.tone}
+            testId={topAiNoticeBanner.testId}
+            message={topAiNoticeBanner.message}
+            actions={[
+              {
+                label: topAiNoticeBanner.actionLabel,
+                title: topAiNoticeBanner.actionTitle,
+                testId: topAiNoticeBanner.actionTestId,
+                onClick: e => {
+                  e.stopPropagation()
+                  topAiNoticeBanner.onAction()
+                }
               }
-            }
-          ]}
-          dismissTextTestId={topAiNoticeBanner.dismissTextTestId}
-          dismissTextTitle={topAiNoticeBanner.dismissTextTitle}
-          closeButtonTestId={topAiNoticeBanner.closeButtonTestId}
-          onDismiss={topAiNoticeBanner.onDismiss}
-          className="border-t-0"
-        />
-      )}
+            ]}
+            dismissTextTestId={topAiNoticeBanner.dismissTextTestId}
+            dismissTextTitle={topAiNoticeBanner.dismissTextTitle}
+            closeButtonTestId={topAiNoticeBanner.closeButtonTestId}
+            onDismiss={topAiNoticeBanner.onDismiss}
+            className="border-t-0"
+          />
+        )}
       <footer className="relative z-30 bg-[var(--surface-footer)] border-t border-[var(--surface-divider)] px-6 py-3 flex justify-between items-center text-xs text-foreground gap-2 overflow-x-clip">
         {/* 左侧AI状态区：严格单行展示，flex-1+min-w-0 允许在空间不足时省略收缩，防止撑破footer布局 */}
         <div className="flex-1 flex items-center gap-4 min-w-0 overflow-hidden">

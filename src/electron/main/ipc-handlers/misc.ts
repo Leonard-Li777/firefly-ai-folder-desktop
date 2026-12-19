@@ -505,6 +505,23 @@ export function registerMiscIPCHandlers() {
     }
   })
 
+  // WeMM Stage 3 预览端轻量 IPC（Spec §3.3）：严格按显式 workspaceId 隔离，无读路径权益门控，无有效工作区返回 null
+  ipcMain.handle(
+    'video-stage3-summary:get-by-path',
+    async (_event, payload: { filePath?: string; workspaceId?: number }) => {
+      try {
+        const db = databaseService.db
+        if (!db || !payload?.filePath) return null
+        const { resolveVideoStage3SummaryByFilePath } =
+          await import('../../runtime-services/ai/stage3-segment-index')
+        return await resolveVideoStage3SummaryByFilePath(db, payload.filePath, payload.workspaceId)
+      } catch (err) {
+        logger.warn(LogCategory.MAIN, '[IPC] video-stage3-summary:get-by-path 失败:', err)
+        return null
+      }
+    }
+  )
+
   ipcMain.handle('delete-file-tag', async (event, filePath: string, tagId: number) => {
     try {
       const db = databaseService.db

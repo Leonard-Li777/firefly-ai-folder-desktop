@@ -292,6 +292,21 @@ export const workspaceApi = {
       }>
     }>
   > => ipcRenderer.invoke('video-chunk-tags:get-by-path', { filePath, limit, locale }),
+  getVideoStage3SummaryByFilePath: (
+    filePath: string,
+    workspaceId?: number
+  ): Promise<{
+    hasEffectiveAudio: boolean
+    segments: Array<{
+      startSec: number
+      endSec: number
+      summary?: string
+      speechText?: string
+      bgmDescription?: string
+      moodTags?: string[]
+      cameraMovement?: string[]
+    }>
+  } | null> => ipcRenderer.invoke('video-stage3-summary:get-by-path', { filePath, workspaceId }),
   onWorkspaceRuntimeContextUpdated: (callback: (data: unknown) => void) => {
     const listener = (_event: unknown, data: unknown) => callback(data)
     ipcRenderer.on('workspace-runtime-context-updated', listener as any)

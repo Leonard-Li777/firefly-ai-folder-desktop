@@ -35,6 +35,141 @@ import { useFileItemActions } from '../hooks/useFileItemActions'
  */
 export const SEARCH_LIST_ROW_HEIGHT = 104
 
+export interface ProvenanceBadgeDescriptor {
+  key: 'wemm_av' | 'stage3_text' | 'gemma_semantic'
+  label: string
+  icon: string
+  className: string
+  tooltip: string
+}
+
+/**
+ * 纯函数解析搜索卡片来源徽标（Spec v1.7.2 §2.1.4）：
+ * - 按固定优先级最多展示 2 枚：
+ *   1. WeMM 音画召回（`wemmAvRank !== undefined` 且 `wemmAvScore > 0`）
+ *   2. Stage 3 分段文本（从 `searchProvenance.stage3TextMatch` 或 `matchedChunks` 派生，严禁显示伪百分比）
+ *   3. Gemma 语义召回（兜底有效语义得分）
+ * - Hover Tooltip 按行展示分路相似度明细，绝不泄露敏感台词正文。
+ */
+export function resolveSearchProvenanceBadges(
+  item: FileType,
+  translate: (key: string) => string = s => s
+): {
+  badges: ProvenanceBadgeDescriptor[]
+  stage3Match: {
+    kind: 'summary' | 'speech' | 'both'
+    startSec: number
+    endSec: number
+    snippet?: string
+  } | null
+} {
+  const prov = item.searchProvenance
+  const stage3Chunk =
+    item.matchedChunks?.find(c => c.source === 'stage3_summary' || c.source === 'stage3_speech') ??
+    (item.matchedChunk &&
+    (item.matchedChunk.source === 'stage3_summary' || item.matchedChunk.source === 'stage3_speech')
+      ? item.matchedChunk
+      : undefined)
+
+  const stage3Match = prov?.stage3TextMatch
+    ? prov.stage3TextMatch
+    : stage3Chunk
+      ? {
+          kind:
+            stage3Chunk.stage3Kind ??
+            (stage3Chunk.source === 'stage3_summary' ? 'summary' : 'speech'),
+          startSec: stage3Chunk.startSec,
+          endSec: stage3Chunk.endSec,
+          snippet: stage3Chunk.snippet
+        }
+      : null
+
+  const tooltipLines: string[] = []
+  if (typeof prov?.wemmAvScore === 'number' && prov.wemmAvScore > 0) {
+    tooltipLines.push(
+      `${translate('WeMM 音画')}: ${Math.round(Math.min(1, Math.max(0, prov.wemmAvScore)) * 100)}%`
+    )
+  }
+  if (typeof prov?.gemmaScore === 'number' && prov.gemmaScore > 0) {
+    tooltipLines.push(
+      `${translate('Gemma 语义')}: ${Math.round(Math.min(1, Math.max(0, prov.gemmaScore)) * 100)}%`
+    )
+  }
+  if (stage3Match) {
+    const kindText =
+      stage3Match.kind === 'both'
+        ? translate('画面+台词')
+        : stage3Match.kind === 'speech'
+          ? translate('分段台词')
+          : translate('分段画面')
+    tooltipLines.push(`${translate('影音时间轴')}: ${kindText}`)
+  }
+  const sharedTooltip = tooltipLines.join('\n') || translate('向量语义召回')
+
+  const badges: ProvenanceBadgeDescriptor[] = []
+
+  // 优先级 1：WeMM 音画召回（排名与分数阈值职责拆离）
+  if (
+    prov?.wemmAvRank !== undefined &&
+    typeof prov.wemmAvScore === 'number' &&
+    prov.wemmAvScore > 0
+  ) {
+    const wemmPct = Math.round(Math.min(1, Math.max(0, prov.wemmAvScore)) * 100)
+    if (wemmPct > 0) {
+      badges.push({
+        key: 'wemm_av',
+        label: `${translate('音画召回')} ${wemmPct}%`,
+        icon: 'movie_filter',
+        className:
+          'text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 border-teal-200 dark:border-teal-800',
+        tooltip: sharedTooltip
+      })
+    }
+  }
+
+  // 优先级 2：Stage 3 分段台词/画面（严禁显示百分比）
+  if (stage3Match && badges.length < 2) {
+    const stage3Label =
+      stage3Match.kind === 'both'
+        ? translate('画面+台词')
+        : stage3Match.kind === 'speech'
+          ? translate('分段台词')
+          : translate('分段画面')
+    badges.push({
+      key: 'stage3_text',
+      label: stage3Label,
+      icon: stage3Match.kind === 'summary' ? 'subtitles' : 'record_voice_over',
+      className:
+        'text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/70 border-sky-200 dark:border-sky-800',
+      tooltip: sharedTooltip
+    })
+  }
+
+  // 优先级 3：Gemma 语义召回（仅在仍有空位且无 WeMM 替代或有有效 Gemma 语义分时展示）
+  const rawGemmaScore = prov?.gemmaScore ?? item.similarity
+  const rawPercent =
+    typeof rawGemmaScore === 'number'
+      ? Math.round(Math.min(1, Math.max(0, rawGemmaScore)) * 100)
+      : null
+  const hasValidSimilarity = typeof rawPercent === 'number' && rawPercent > 0
+  const isSemantic =
+    hasValidSimilarity || (item.matchType === 'semantic' && typeof item.similarity !== 'number')
+
+  const hasWemmBadge = badges.some(b => b.key === 'wemm_av')
+  if (!hasWemmBadge && isSemantic && badges.length < 2) {
+    badges.push({
+      key: 'gemma_semantic',
+      label: hasValidSimilarity ? `${translate('语义召回')} ${rawPercent}%` : translate('语义召回'),
+      icon: 'psychology',
+      className:
+        'text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/70 border-violet-200 dark:border-violet-800',
+      tooltip: sharedTooltip
+    })
+  }
+
+  return { badges: badges.slice(0, 2), stage3Match }
+}
+
 /**
  * XSS 安全转义：将 snippet 中的 HTML 特殊字符转义后，仅放行受信任的 <mark> 高亮标签，
  * 服务端返回的其它任何标签（如 <script>、<img onerror>）都会被转义为纯文本展示
@@ -513,18 +648,12 @@ export const SearchListCardPure = React.memo(
       }
     }, [useFallbackImg, fallbackImageUrl])
 
-    // 仅基于有效语义召回时才打上标签，其他情况不打标签；
-    // 若相似度经计算为 0% 或负值，属于无相关性噪点，不应展示“语义召回 0%”
-    const rawPercent =
-      typeof item.similarity === 'number'
-        ? Math.round(Math.min(1, Math.max(0, item.similarity)) * 100)
-        : null
-
-    const hasValidSimilarity = typeof rawPercent === 'number' && rawPercent > 0
-    const isSemantic =
-      hasValidSimilarity || (item.matchType === 'semantic' && typeof item.similarity !== 'number')
-
-    const semanticLabel = hasValidSimilarity ? `${t('语义召回')} ${rawPercent}%` : t('语义召回')
+    // 检索来源徽标（WeMM 音画 > Stage 3 分段文本 > Gemma 语义，最多 2 枚）
+    const { badges: provenanceBadges, stage3Match } = useMemo(
+      () => resolveSearchProvenanceBadges(item, t),
+      [item, t]
+    )
+    const isPrivateItem = Boolean((item as any).isPrivate)
 
     const isSwapped = Boolean(swapFileNameDisplay)
     const hasDiffSmartName = Boolean(item.smartName) && item.smartName !== safeItemName
@@ -604,11 +733,14 @@ export const SearchListCardPure = React.memo(
       [isRowActive, onItemClick, index]
     )
 
-    // 视频切片合集（兼容多切片 matchedChunks 与单切片 matchedChunk）
+    // 视频切片合集（排除纯 Stage 3 文本命中切片，避免渲染伪 0% 缩略帧）
     const videoChunks = useMemo(() => {
-      if (hasMatchedChunks) return item.matchedChunks!
-      if (item.matchedChunk) return [item.matchedChunk]
-      return []
+      const raw = hasMatchedChunks
+        ? item.matchedChunks!
+        : item.matchedChunk
+          ? [item.matchedChunk]
+          : []
+      return raw.filter(c => c.source !== 'stage3_summary' && c.source !== 'stage3_speech')
     }, [hasMatchedChunks, item.matchedChunks, item.matchedChunk])
 
     // 音频切片合集（兼容多切片 matchedChunks 与单切片 matchedChunk）
@@ -874,15 +1006,20 @@ export const SearchListCardPure = React.memo(
                     <span className="truncate max-w-[90px]">{item.matchedPinyinCandidate}</span>
                   </span>
                 )}
-                {isSemantic && (
+                {provenanceBadges.map(badge => (
                   <span
-                    className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/70 border-violet-200 dark:border-violet-800 shrink-0 whitespace-nowrap"
-                    title={t('向量语义召回')}
+                    key={badge.key}
+                    data-testid={`search-provenance-badge-${badge.key}`}
+                    className={cn(
+                      'inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border shrink-0 whitespace-nowrap',
+                      badge.className
+                    )}
+                    title={badge.tooltip}
                   >
-                    <MaterialIcon icon="psychology" className="text-[11px]" />
-                    <span>{semanticLabel}</span>
+                    <MaterialIcon icon={badge.icon} className="text-[11px]" />
+                    <span>{badge.label}</span>
                   </span>
-                )}
+                ))}
               </div>
 
               {/* 2. 确定宽度度量列 (时间固定 78px 靠左，大小固定 70px 靠右，纵向对齐) */}
@@ -1018,6 +1155,20 @@ export const SearchListCardPure = React.memo(
                     />
                   </button>
                 )}
+                {stage3Match?.snippet && (
+                  <p
+                    data-testid="search-stage3-snippet"
+                    className={cn(
+                      'mt-1 text-xs text-foreground/80 leading-snug line-clamp-2 overflow-hidden',
+                      isPrivateItem && 'ph-mask'
+                    )}
+                  >
+                    <span className="font-mono text-[11px] text-sky-700 dark:text-sky-300 mr-1.5">
+                      [{formatVideoTimestamp(stage3Match.startSec)}]
+                    </span>
+                    <span>{stage3Match.snippet}</span>
+                  </p>
+                )}
               </div>
             ) : isAudio && audioChunks.length > 0 ? (
               /* 分支 2: 音频时序 ASR 命名切片芯片序列（自动折行，默认最多 3 行） */
@@ -1100,6 +1251,25 @@ export const SearchListCardPure = React.memo(
                   <span>{isQueueSubmitting ? t('已提交') : t('立即分析')}</span>
                 </button>
               </div>
+            ) : stage3Match?.snippet ? (
+              /* 分支 4.5: Stage 3 分段命中片段（带时间前缀，私有目录施加 ph-mask） */
+              <p
+                data-testid="search-stage3-snippet"
+                className={cn(
+                  'text-xs text-foreground/80 leading-snug overflow-hidden',
+                  isPrivateItem && 'ph-mask',
+                  effectiveCardHeight > 170
+                    ? 'line-clamp-6'
+                    : effectiveCardHeight > 135
+                      ? 'line-clamp-4'
+                      : 'line-clamp-2'
+                )}
+              >
+                <span className="font-mono text-[11px] text-sky-700 dark:text-sky-300 mr-1.5">
+                  [{formatVideoTimestamp(stage3Match.startSec)}]
+                </span>
+                <span>{stage3Match.snippet}</span>
+              </p>
             ) : item.snippet ? (
               /* 分支 5: 文本富高亮摘要 */
               <p

@@ -230,3 +230,32 @@ export function classifyStage3ColumnMatch(
   )
   return allAcrossBoth ? 'both' : null
 }
+
+/**
+ * 预览端轻量 Stage 3 摘要查询（Spec §3.3）：
+ * - 强制显式 workspaceId 隔离（缺失或非法直接返回 null，严禁跨工作区兜底）
+ * - 直接复用单一读源 readStage3SummaryForFile（无读路径 Pro→Free 门控）
+ */
+export async function resolveVideoStage3SummaryByFilePath(
+  db: any,
+  filePath: string,
+  workspaceId?: number | null
+) {
+  if (!db || typeof filePath !== 'string' || !filePath.trim()) return null
+  if (workspaceId === undefined || workspaceId === null) return null
+  const parsedWorkspaceId = Number(workspaceId)
+  if (!Number.isFinite(parsedWorkspaceId) || parsedWorkspaceId <= 0) return null
+
+  const normalizedPath = filePath.trim()
+  const row = db
+    .prepare(
+      'SELECT file_fingerprint FROM workspace_files WHERE workspace_id = ? AND lower(path) = lower(?) LIMIT 1'
+    )
+    .get(parsedWorkspaceId, normalizedPath) as { file_fingerprint?: string | null } | undefined
+
+  if (!row?.file_fingerprint) return null
+
+  const { readStage3SummaryForFile } =
+    await import('../filesystem/virtual-directory-service/HybridSearchArbiter')
+  return readStage3SummaryForFile(db, parsedWorkspaceId, row.file_fingerprint)
+}
