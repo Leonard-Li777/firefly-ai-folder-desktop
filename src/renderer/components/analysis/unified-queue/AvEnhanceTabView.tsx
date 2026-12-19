@@ -326,6 +326,10 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
   const listRef = useRef<any>(null)
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
   const lastConsumedNonceRef = useRef<number>(0)
+  // 首次挂载时虚拟列表尚未拿到容器尺寸（listRef.current === null），暂存待滚动目标，待容器就绪后补滚
+  const pendingScrollTargetRef = useRef<{ stage: AvQueueStage; fileFingerprint: string } | null>(
+    null
+  )
 
   // 跨窗口同步已完成隐藏水位线
   useEffect(() => {
@@ -423,6 +427,16 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
     ) {
       return
     }
+    // 先切换到目标子阶段（阶段 1 = stage2 / 阶段 2 = stage3），防止同一文件在另一阶段被误命中
+    if (locatedTarget.avStage && stage !== locatedTarget.avStage) {
+      setStage(locatedTarget.avStage)
+      return
+    }
+    if (!locatedTarget.fileFingerprint && !locatedTarget.filePath) {
+      lastConsumedNonceRef.current = locatedTarget.nonce
+      onConsumeLocatedTarget()
+      return
+    }
     const matchItem = (item: AvEnhanceDisplayItem) => {
       if (locatedTarget.fileFingerprint && item.fileFingerprint === locatedTarget.fileFingerprint)
         return true
@@ -444,11 +458,28 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
     onConsumeLocatedTarget()
 
     const target = filteredItems[idx]
-    scrollVirtualListToRow(listRef.current, idx)
+    if (listRef.current) {
+      pendingScrollTargetRef.current = null
+      scrollVirtualListToRow(listRef.current, idx)
+    } else {
+      pendingScrollTargetRef.current = { stage, fileFingerprint: target.fileFingerprint }
+    }
     if (locatedTarget.highlight !== false) {
       setHighlightedFp(target.fileFingerprint)
     }
-  }, [locatedTarget, workspaceId, stageItems, filteredItems, filter, onConsumeLocatedTarget])
+  }, [locatedTarget, workspaceId, stage, stageItems, filteredItems, filter, onConsumeLocatedTarget])
+
+  // 容器尺寸就绪且虚拟列表挂载后，补执行首次定位滚动
+  useEffect(() => {
+    const pending = pendingScrollTargetRef.current
+    if (!pending || pending.stage !== stage) return
+    if (containerSize.width <= 0 || containerSize.height <= 0 || !listRef.current) return
+    const idx = filteredItems.findIndex(item => item.fileFingerprint === pending.fileFingerprint)
+    pendingScrollTargetRef.current = null
+    if (idx >= 0) {
+      scrollVirtualListToRow(listRef.current, idx)
+    }
+  }, [containerSize.width, containerSize.height, stage, filteredItems])
 
   const handleClear = () => {
     if (filter === 'completed') {

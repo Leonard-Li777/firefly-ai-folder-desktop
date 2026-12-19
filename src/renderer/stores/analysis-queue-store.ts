@@ -22,6 +22,8 @@ export type QueueTabId = 'main' | 'videos' | 'env' | 'av'
 
 export interface QueueLocatePayload {
   tab: QueueTabId
+  /** 音画增强（av）页签精准定位到的子阶段：stage2=阶段1，stage3=阶段2 */
+  avStage?: 'stage2' | 'stage3'
   workspaceId?: number
   statusFilter?: string
   filePath?: string

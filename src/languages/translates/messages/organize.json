@@ -1196,7 +1196,7 @@
     "de-DE": "Keine Verzeichnisstruktur-Vorschau vorhanden",
     "fr-FR": "Aperçu de la structure du répertoire indisponible",
     "ko-KR": "아직 디렉토리 구조 미리보기 없음",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(910-922)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(997-1009)"],
     "$id": 4171,
     "$reviewed": {
       "ar-EG": "aef6c5d6",
@@ -1220,7 +1220,7 @@
     "de-DE": "Verzeichnisstruktur ist leer",
     "fr-FR": "La structure du répertoire est vide",
     "ko-KR": "디렉토리 구조가 비어 있음",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(1079-1089)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(1166-1176)"],
     "$id": 4172,
     "$reviewed": {
       "ar-EG": "3f0d8c6e",
@@ -1244,7 +1244,7 @@
     "de-DE": "Organisieren Sie schnell schreibgeschützte Vorschauen und unterstützen Sie keine Feinabstimmungsinteraktionen",
     "fr-FR": "Organisez rapidement des aperçus en lecture seule et ne prenez pas en charge les interactions de réglage fin",
     "ko-KR": "읽기 전용 미리보기를 빠르게 구성하고 미세 조정 상호 작용을 지원하지 않습니다.",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(2310-2330)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(2397-2417)"],
     "$id": 10540,
     "$reviewed": {
       "ar-EG": "80010b77",
@@ -1269,8 +1269,8 @@
     "fr-FR": "Lecture seule",
     "ko-KR": "읽기 전용",
     "$files": [
-      "src/renderer/components/organize/DirectoryTreePreview.tsx(4622-4628)",
-      "src/renderer/components/organize/DirectoryTreePreview.tsx(6927-6933)"
+      "src/renderer/components/organize/DirectoryTreePreview.tsx(4775-4781)",
+      "src/renderer/components/organize/DirectoryTreePreview.tsx(7080-7086)"
     ],
     "$id": 10541,
     "$reviewed": {
@@ -1295,7 +1295,7 @@
     "de-DE": "({count}) Dateien",
     "fr-FR": "{count} fichiers",
     "ko-KR": "({count})개 파일",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(4728-4745)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(4881-4898)"],
     "$id": 4173,
     "$reviewed": {
       "ar-EG": "2f570c83",
@@ -1319,7 +1319,7 @@
     "de-DE": "Verzeichnis löschen",
     "fr-FR": "Supprimer le répertoire",
     "ko-KR": "디렉토리 삭제",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(5338-5346)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(5491-5499)"],
     "$id": 7725,
     "$reviewed": {
       "ar-EG": "0e52d3cc",
@@ -2687,7 +2687,6 @@
       "en-US": "3724db2c",
       "es-ES": "f66c33c1",
       "fr-FR": "0c1a9306",
-      "ja-JP": "2d762ac9",
       "ko-KR": "3e5cbe8b",
       "pt-PT": "f66c33c1",
       "ru-RU": "70b36eab"

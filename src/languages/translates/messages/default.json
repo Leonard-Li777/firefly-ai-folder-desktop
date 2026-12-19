@@ -9,7 +9,7 @@
     "de-DE": "Auf Pfade außerhalb des Home-Verzeichnisses kann nicht zugegriffen werden. Bitte autorisieren Sie das Verzeichnis separat in den Flatpak-Berechtigungen",
     "fr-FR": "Impossible d'accéder aux chemins en dehors du répertoire personnel, veuillez autoriser le répertoire séparément dans les autorisations Flatpak",
     "ko-KR": "홈 디렉터리 외부 경로에 접근할 수 없습니다. Flatpak 권한에서 해당 디렉터리를 별도로 승인해 주세요.",
-    "$files": ["src/renderer/App.tsx(15097-15135)"],
+    "$files": ["src/renderer/App.tsx(15284-15322)"],
     "$id": 37488,
     "$reviewed": {
       "ar-EG": "15b2c917",
@@ -33,7 +33,7 @@
     "de-DE": "Auf das Verzeichnis kann nicht zugegriffen werden. Bitte überprüfen Sie die Ordnerberechtigungen oder erlauben Sie dieser App den Zugriff auf kontrollierte Ordner im Windows-Sicherheitscenter",
     "fr-FR": "Le répertoire n'est pas accessible, veuillez vérifier les autorisations du dossier ou autoriser cette application à accéder aux dossiers contrôlés dans le Centre de sécurité Windows.",
     "ko-KR": "디렉터리에 액세스할 수 없습니다. 폴더 권한을 확인하거나 이 앱이 Windows 보안 센터에서 제어된 폴더에 액세스하도록 허용하세요.",
-    "$files": ["src/renderer/App.tsx(15379-15426)"],
+    "$files": ["src/renderer/App.tsx(15566-15613)"],
     "$id": 37489,
     "$reviewed": {
       "ar-EG": "801067b5",
@@ -58,9 +58,9 @@
     "fr-FR": "Échec de la nouvelle tentative de démarrage. Veuillez réessayer plus tard.",
     "ko-KR": "다시 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/App.tsx(30201-30217)",
-      "src/renderer/App.tsx(30771-30787)",
-      "src/renderer/App.tsx(33497-33513)"
+      "src/renderer/App.tsx(30388-30404)",
+      "src/renderer/App.tsx(30958-30974)",
+      "src/renderer/App.tsx(33684-33700)"
     ],
     "$id": 35247,
     "$reviewed": {
@@ -85,7 +85,7 @@
     "de-DE": "Die Arbeitsverzeichnisliste konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut",
     "fr-FR": "Échec de la restauration de la liste des répertoires de travail, veuillez réessayer",
     "ko-KR": "작업 디렉터리 목록을 복원하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/App.tsx(30561-30579)"],
+    "$files": ["src/renderer/App.tsx(30748-30766)"],
     "$id": 38060,
     "$reviewed": {
       "ar-EG": "b4637bc8",
@@ -109,7 +109,7 @@
     "de-DE": "Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen",
     "fr-FR": "Veuillez vous connecter à votre compte avant d'acheter des articles",
     "ko-KR": "아이템을 구매하려면 먼저 계정에 로그인하세요",
-    "$files": ["src/renderer/App.tsx(34249-34264)"],
+    "$files": ["src/renderer/App.tsx(34436-34451)"],
     "$id": 35248,
     "$reviewed": {
       "ar-EG": "7e519a31",
@@ -133,7 +133,7 @@
     "de-DE": "Anwendungsumgebung wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de l'environnement d'application, veuillez patienter...",
     "ko-KR": "애플리케이션 환경을 준비 중입니다. 잠시 기다려 주십시오...",
-    "$files": ["src/renderer/App.tsx(72562-72581)"],
+    "$files": ["src/renderer/App.tsx(72749-72768)"],
     "$id": 38061,
     "$reviewed": {
       "ar-EG": "bcfc8e62",
@@ -157,7 +157,7 @@
     "de-DE": "Die Vorbereitung der Anwendung dauert länger als üblich",
     "fr-FR": "La préparation de l'application prend plus de temps que prévu",
     "ko-KR": "앱 준비에 시간이 오래 걸리고 있습니다",
-    "$files": ["src/renderer/App.tsx(73132-73144)"],
+    "$files": ["src/renderer/App.tsx(73319-73331)"],
     "$id": 54185,
     "$reviewed": {
       "ar-EG": "744a4ef8",
@@ -181,7 +181,7 @@
     "de-DE": "Anwendungsinitialisierung fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation de l'application",
     "ko-KR": "앱 초기화에 실패했습니다",
-    "$files": ["src/renderer/App.tsx(73148-73159)"],
+    "$files": ["src/renderer/App.tsx(73335-73346)"],
     "$id": 54186,
     "$reviewed": {
       "ar-EG": "88cb9bcb",
@@ -205,7 +205,7 @@
     "de-DE": "Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
     "ko-KR": "백그라운드에서 앱 환경을 계속 준비 중입니다. 잠시 기다려 주시거나(준비가 완료되면 자동으로 진입합니다) 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(73315-73356)"],
+    "$files": ["src/renderer/App.tsx(73502-73543)"],
     "$id": 54187,
     "$reviewed": {
       "ar-EG": "7b73e1fa",
@@ -229,7 +229,7 @@
     "de-DE": "Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 읽지 못했습니다. 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(73378-73403)"],
+    "$files": ["src/renderer/App.tsx(73565-73590)"],
     "$id": 54188,
     "$reviewed": {
       "ar-EG": "6bb3275f",
@@ -253,7 +253,7 @@
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(73905-73918)"],
+    "$files": ["src/renderer/App.tsx(74092-74105)"],
     "$id": 38064,
     "$reviewed": {
       "ar-EG": "f445040f",
@@ -277,7 +277,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(73922-73930)"],
+    "$files": ["src/renderer/App.tsx(74109-74117)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -301,7 +301,7 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(74462-74478)"],
+    "$files": ["src/renderer/App.tsx(74649-74665)"],
     "$id": 38066,
     "$reviewed": {
       "ar-EG": "a5a34444",
@@ -325,7 +325,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(74563-74603)"],
+    "$files": ["src/renderer/App.tsx(74750-74790)"],
     "$id": 38067,
     "$reviewed": {
       "ar-EG": "a09b0b6c",
@@ -349,7 +349,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(75142-75153)"],
+    "$files": ["src/renderer/App.tsx(75329-75340)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -373,7 +373,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(75157-75163)"],
+    "$files": ["src/renderer/App.tsx(75344-75350)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -397,7 +397,7 @@
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(75994-76002)"],
+    "$files": ["src/renderer/App.tsx(76181-76189)"],
     "$id": 38072,
     "$reviewed": {
       "ar-EG": "2c3f94f8",
@@ -421,7 +421,7 @@
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(76815-76823)"],
+    "$files": ["src/renderer/App.tsx(77002-77010)"],
     "$id": 38073,
     "$reviewed": {
       "ar-EG": "0c2b2845",
@@ -1289,7 +1289,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(50370-50384)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(53419-53433)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",
@@ -1301,30 +1301,6 @@
       "ko-KR": "38b0b6fb",
       "pt-PT": "f0f47c04",
       "ru-RU": "2fa6a640"
-    }
-  },
-  "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
-    "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
-    "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
-    "ar-EG": "تم استنفاد الحصة: {count} من ملفات الدليل الخاص التي تم تحليلها، والحصة الحالية هي {quota} من الملفات. يمكنك فتح المزيد من الاعتمادات عن طريق دعوة الأصدقاء.",
-    "pt-PT": "Cota esgotada: {count} arquivos de diretório privado analisados, a cota atual é de {quota} arquivos. Você pode desbloquear mais créditos convidando amigos.",
-    "ru-RU": "Квота исчерпана: проанализировано {count} файлов частного каталога, текущая квота — {quota} файлов. Вы можете разблокировать больше кредитов, пригласив друзей.",
-    "ja-JP": "クォータが枯渇しました: {count} 個のプライベート ディレクトリ ファイルが分析されました。現在のクォータは {quota} ファイルです。友達を招待すると、より多くのクレジットのロックを解除できます。",
-    "de-DE": "Kontingent erschöpft: {count} private Verzeichnisdateien analysiert, aktuelles Kontingent beträgt {quota} Dateien. Sie können weitere Credits freischalten, indem Sie Freunde einladen.",
-    "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
-    "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
-    "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4562-4636)"],
-    "$id": 7662,
-    "$reviewed": {
-      "ar-EG": "6cb9f8a8",
-      "de-DE": "aa126957",
-      "en-US": "a702684b",
-      "es-ES": "48ebd7ce",
-      "fr-FR": "86f538cc",
-      "ja-JP": "42090805",
-      "ko-KR": "65f096cf",
-      "pt-PT": "77aa09dd",
-      "ru-RU": "e5830b9e"
     }
   },
   "正在处理中，请等待当前任务完成": {
@@ -1349,6 +1325,30 @@
       "ko-KR": "5841ca18",
       "pt-PT": "7e395997",
       "ru-RU": "ec45c3a1"
+    }
+  },
+  "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
+    "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
+    "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
+    "ar-EG": "تم استنفاد الحصة: {count} من ملفات الدليل الخاص التي تم تحليلها، والحصة الحالية هي {quota} من الملفات. يمكنك فتح المزيد من الاعتمادات عن طريق دعوة الأصدقاء.",
+    "pt-PT": "Cota esgotada: {count} arquivos de diretório privado analisados, a cota atual é de {quota} arquivos. Você pode desbloquear mais créditos convidando amigos.",
+    "ru-RU": "Квота исчерпана: проанализировано {count} файлов частного каталога, текущая квота — {quota} файлов. Вы можете разблокировать больше кредитов, пригласив друзей.",
+    "ja-JP": "クォータが枯渇しました: {count} 個のプライベート ディレクトリ ファイルが分析されました。現在のクォータは {quota} ファイルです。友達を招待すると、より多くのクレジットのロックを解除できます。",
+    "de-DE": "Kontingent erschöpft: {count} private Verzeichnisdateien analysiert, aktuelles Kontingent beträgt {quota} Dateien. Sie können weitere Credits freischalten, indem Sie Freunde einladen.",
+    "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
+    "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
+    "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4562-4636)"],
+    "$id": 7662,
+    "$reviewed": {
+      "ar-EG": "6cb9f8a8",
+      "de-DE": "aa126957",
+      "en-US": "a702684b",
+      "es-ES": "48ebd7ce",
+      "fr-FR": "86f538cc",
+      "ja-JP": "42090805",
+      "ko-KR": "65f096cf",
+      "pt-PT": "77aa09dd",
+      "ru-RU": "e5830b9e"
     }
   },
   "云端执行失败": {
@@ -1570,28 +1570,265 @@
       "ru-RU": "342745fa"
     }
   },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
+  "未找到可用的嵌入模型文件，请在模型管理中检查或下载": {
+    "en-US": "No available embedding model file found, please check or download in model management",
+    "es-ES": "No se encontró ningún archivo de modelo de incrustación disponible; compruébelo o descárguelo en la gestión de modelos.",
+    "ar-EG": "لم يتم العثور على ملف نموذج مضمن متاح، يرجى التحقق من ذلك أو تنزيله في إدارة النماذج",
+    "pt-PT": "Nenhum ficheiro de modelo de incorporação disponível encontrado. Verifique ou transfira na gestão de modelos.",
+    "ru-RU": "Доступный файл встроенной модели не найден, проверьте или загрузите в управлении моделями.",
+    "ja-JP": "利用可能な埋め込みモデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
+    "de-DE": "Keine verfügbare eingebettete Modelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
+    "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
+    "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3609-3638)"
+    ],
+    "$id": 37462,
     "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
+      "ar-EG": "ca073790",
+      "de-DE": "85fa10f6",
+      "en-US": "78b18d10",
+      "es-ES": "7993d760",
+      "fr-FR": "5726b741",
+      "ja-JP": "291f0fb8",
+      "ko-KR": "5ef32115",
+      "pt-PT": "702c757f",
+      "ru-RU": "ab4b2df3"
+    }
+  },
+  "未找到可用的语言模型文件，请在模型管理中检查或下载": {
+    "en-US": "No available language model file found, please check or download in model management",
+    "es-ES": "No se encontró ningún archivo de modelo de idioma disponible; compruébelo o descárguelo en la gestión de modelos.",
+    "ar-EG": "لم يتم العثور على ملف نموذج اللغة المتاح، يرجى التحقق أو التنزيل في إدارة النماذج",
+    "pt-PT": "Nenhum ficheiro de modelo de idioma disponível encontrado. Verifique ou transfira na gestão de modelos.",
+    "ru-RU": "Доступный файл языковой модели не найден. Проверьте или загрузите в разделе «Управление моделью».",
+    "ja-JP": "利用可能な言語モデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
+    "de-DE": "Keine verfügbare Sprachmodelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
+    "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
+    "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3653-3682)"
+    ],
+    "$id": 37463,
+    "$reviewed": {
+      "ar-EG": "3c9e2314",
+      "de-DE": "fb247269",
+      "en-US": "13a10d4f",
+      "es-ES": "8ea568c2",
+      "fr-FR": "ef1d683f",
+      "ja-JP": "dd53f2ab",
+      "ko-KR": "63f846cb",
+      "pt-PT": "7f7f83f7",
+      "ru-RU": "fcd70526"
+    }
+  },
+  "未检测到可用的本地 AI 引擎，请在模型管理中安装": {
+    "en-US": "No available local AI engine detected, please install it in model management",
+    "es-ES": "No se detectó ningún motor de IA local disponible; instálelo en la gestión de modelos",
+    "ar-EG": "لم يتم اكتشاف أي محرك ذكاء اصطناعي محلي متاح، يرجى تثبيته في إدارة النموذج",
+    "pt-PT": "Não foi detetado nenhum motor de IA local disponível. Instale-o na gestão de modelos.",
+    "ru-RU": "Не обнаружен доступный локальный механизм искусственного интеллекта, установите его в разделе управления моделями.",
+    "ja-JP": "利用可能なローカル AI エンジンが検出されませんでした。モデル管理にインストールしてください。",
+    "de-DE": "Es wurde keine verfügbare lokale KI-Engine erkannt. Bitte installieren Sie sie in der Modellverwaltung",
+    "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
+    "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4073-4102)"
+    ],
+    "$id": 37464,
+    "$reviewed": {
+      "ar-EG": "b30e7933",
+      "de-DE": "d0350b35",
+      "en-US": "c9928526",
+      "es-ES": "75dd6fd0",
+      "fr-FR": "77498667",
+      "ja-JP": "986fda89",
+      "ko-KR": "3e30be17",
+      "pt-PT": "b1856c0f",
+      "ru-RU": "27f47caa"
+    }
+  },
+  "本地 AI 引擎启动失败，请稍后重试或查看日志": {
+    "en-US": "The local AI engine failed to start, please try again later or check the log",
+    "es-ES": "El motor de IA local no pudo iniciarse. Vuelva a intentarlo más tarde o consulte el registro.",
+    "ar-EG": "فشل محرك الذكاء الاصطناعي المحلي في البدء، يرجى المحاولة مرة أخرى لاحقًا أو التحقق من السجل",
+    "pt-PT": "O motor de IA local falhou ao iniciar. Tente novamente mais tarde ou verifique o registo.",
+    "ru-RU": "Не удалось запустить локальный механизм искусственного интеллекта. Повторите попытку позже или проверьте журнал.",
+    "ja-JP": "ローカル AI エンジンの起動に失敗しました。後で再試行するか、ログを確認してください。",
+    "de-DE": "Die lokale KI-Engine konnte nicht gestartet werden. Bitte versuchen Sie es später noch einmal oder überprüfen Sie das Protokoll",
+    "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
+    "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4207-4234)",
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4867-4894)"
+    ],
+    "$id": 37465,
+    "$reviewed": {
+      "ar-EG": "21777d74",
+      "de-DE": "0c813b2a",
+      "en-US": "5abbfefa",
+      "es-ES": "3d48b82e",
+      "fr-FR": "eaf22538",
+      "ja-JP": "201d0793",
+      "ko-KR": "c15c0e21",
+      "pt-PT": "dc5ba3bb",
+      "ru-RU": "a3397454"
+    }
+  },
+  "本地 AI 引擎运行中意外中断，正在尝试自动恢复，请稍后重试": {
+    "en-US": "The local AI engine was unexpectedly interrupted and is trying to recover automatically. Please try again later.",
+    "es-ES": "El motor de IA local se interrumpió inesperadamente y está intentando recuperarse automáticamente. Inténtelo de nuevo más tarde.",
+    "ar-EG": "تمت مقاطعة محرك الذكاء الاصطناعي المحلي بشكل غير متوقع ويحاول التعافي تلقائيًا. يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "O motor de IA local foi interrompido inesperadamente e está a tentar recuperar automaticamente. Por favor, tente novamente mais tarde.",
+    "ru-RU": "Локальный ИИ-движок неожиданно прервал работу и пытается автоматически восстановиться. Пожалуйста, повторите попытку позже.",
+    "ja-JP": "ローカル AI エンジンが予期せず中断されたため、自動的に回復しようとしています。後でもう一度試してください。",
+    "de-DE": "Die lokale KI-Engine wurde unerwartet unterbrochen und versucht, sich automatisch wiederherzustellen. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Le moteur d'IA local a été interrompu de manière inattendue et tente de se rétablir automatiquement. Veuillez réessayer plus tard.",
+    "ko-KR": "로컬 AI 엔진이 예기치 않게 중단되어 자동 복구를 시도하고 있습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4345-4379)"
+    ],
+    "$id": 39713,
+    "$reviewed": {
+      "ar-EG": "43456b6d",
+      "de-DE": "14c7b263",
+      "en-US": "382be60d",
+      "es-ES": "9574d175",
+      "fr-FR": "7725a5cc",
+      "ja-JP": "49edc013",
+      "ko-KR": "77265c54",
+      "pt-PT": "009ae85a",
+      "ru-RU": "16bef043"
+    }
+  },
+  "显存不足，本地 AI 引擎正在尝试降级恢复": {
+    "en-US": "Insufficient VRAM. The local AI engine is attempting fallback recovery.",
+    "es-ES": "Memoria de vídeo insuficiente. El motor de IA local está intentando una recuperación en modo degradado.",
+    "ar-EG": "ذاكرة الفيديو غير كافية، يحاول محرك الذكاء الاصطناعي المحلي الاسترداد في وضع مخفّض.",
+    "pt-PT": "Memória de vídeo insuficiente. O motor de IA local está a tentar recuperar em modo reduzido.",
+    "ru-RU": "Недостаточно видеопамяти. Локальный ИИ-движок пытается восстановиться в облегчённом режиме.",
+    "ja-JP": "VRAM が不足しています。ローカル AI エンジンが省リソースモードで自動回復を試みています。",
+    "de-DE": "Unzureichender Videospeicher. Die lokale KI-Engine versucht eine Wiederherstellung im abgesicherten Modus.",
+    "fr-FR": "Mémoire vidéo insuffisante. Le moteur d'IA local tente une récupération en mode dégradé.",
+    "ko-KR": "VRAM이 부족합니다. 로컬 AI 엔진이 저사양 모드로 자동 복구를 시도하고 있습니다.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4498-4523)"
+    ],
+    "$id": 39714,
+    "$reviewed": {
+      "ar-EG": "b938d4fc",
+      "de-DE": "3ab69986",
+      "en-US": "2c9864cd",
+      "es-ES": "2edf155c",
+      "fr-FR": "87ee818c",
+      "ja-JP": "1c95a12f",
+      "ko-KR": "88793bf0",
+      "pt-PT": "37a39147",
+      "ru-RU": "29cbe341"
+    }
+  },
+  "显卡驱动版本过低，建议更新驱动后重试": {
+    "en-US": "The graphics card driver version is too old. It is recommended to update the driver and try again.",
+    "es-ES": "La versión del controlador de la tarjeta gráfica es demasiado antigua. Se recomienda actualizar el controlador y volver a intentarlo.",
+    "ar-EG": "إصدار برنامج تشغيل بطاقة الرسومات قديم جدًا. يوصى بتحديث برنامج التشغيل والمحاولة مرة أخرى.",
+    "pt-PT": "A versão do controlador da placa gráfica é demasiado antiga. Recomenda-se atualizar o controlador e tentar novamente.",
+    "ru-RU": "Версия драйвера видеокарты слишком старая. Рекомендуется обновить драйвер и повторить попытку.",
+    "ja-JP": "グラフィックカードドライバーのバージョンが古すぎます。ドライバーを更新して再試行することをお勧めします。",
+    "de-DE": "Die Version des Grafikkartentreibers ist zu alt. Es wird empfohlen, den Treiber zu aktualisieren und es erneut zu versuchen.",
+    "fr-FR": "La version du pilote de la carte graphique est trop ancienne. Il est recommandé de mettre à jour le pilote et de réessayer.",
+    "ko-KR": "그래픽 카드 드라이버 버전이 너무 오래되었습니다. 드라이버를 업데이트하고 다시 시도하는 것이 좋습니다.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4605-4627)"
+    ],
+    "$id": 39715,
+    "$reviewed": {
+      "ar-EG": "938df98f",
+      "de-DE": "a9f4d167",
+      "en-US": "04d04f20",
+      "es-ES": "68a289f6",
+      "fr-FR": "579f38e1",
+      "ja-JP": "8d2b9800",
+      "ko-KR": "c4ea7237",
+      "pt-PT": "171254f7",
+      "ru-RU": "8f4fbddd"
+    }
+  },
+  "本地 AI 引擎缺少必要运行组件，请重新安装或修复引擎": {
+    "en-US": "The local AI engine is missing required runtime components. Please reinstall or repair the engine.",
+    "es-ES": "Al motor de IA local le faltan componentes de ejecución necesarios. Reinstale o repare el motor.",
+    "ar-EG": "يفتقر محرك الذكاء الاصطناعي المحلي إلى مكونات التشغيل الضرورية. يرجى إعادة تثبيت أو إصلاح المحرك.",
+    "pt-PT": "O motor de IA local não tem os componentes de execução necessários. Por favor, reinstale ou repare o motor.",
+    "ru-RU": "В локальном ИИ-движке отсутствуют необходимые компоненты запуска. Переустановите или восстановите движок.",
+    "ja-JP": "ローカル AI エンジンに必要な実行コンポーネントが不足しています。エンジンを再インストールまたは修復してください。",
+    "de-DE": "Der lokalen KI-Engine fehlen erforderliche Laufzeitkomponenten. Bitte installieren oder reparieren Sie die Engine neu.",
+    "fr-FR": "Des composants d'exécution nécessaires manquent au moteur d'IA local. Veuillez réinstaller ou réparer le moteur.",
+    "ko-KR": "로컬 AI 엔진에 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 복구해 주세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4703-4734)"
+    ],
+    "$id": 39716,
+    "$reviewed": {
+      "ar-EG": "90d75d38",
+      "de-DE": "1c88f0d0",
+      "en-US": "407c1ba0",
+      "es-ES": "7d00bead",
+      "fr-FR": "35f7e097",
+      "ja-JP": "7f96c04c",
+      "ko-KR": "28b00597",
+      "pt-PT": "f170b565",
+      "ru-RU": "b623e5f5"
+    }
+  },
+  "当前处理器不支持所选引擎版本，系统将尝试切换兼容引擎": {
+    "en-US": "The current processor does not support the selected engine version. The system will try to switch to a compatible engine.",
+    "es-ES": "El procesador actual no es compatible con la versión del motor seleccionado. El sistema intentará cambiar a un motor compatible.",
+    "ar-EG": "المعالج الحالي لا يدعم إصدار المحرك المحدد. سيحاول النظام التبديل إلى محرك متوافق.",
+    "pt-PT": "O processador atual não suporta a versão selecionada do motor. O sistema tentará mudar para um motor compatível.",
+    "ru-RU": "Текущий процессор не поддерживает выбранную версию движка. Система попытается переключиться на совместимый движок.",
+    "ja-JP": "現在のプロセッサは、選択したエンジンのバージョンをサポートしていません。システムは互換性のあるエンジンへの切り替えを試みます。",
+    "de-DE": "Der aktuelle Prozessor unterstützt die ausgewählte Engine-Version nicht. Das System wird versuchen, auf eine kompatible Engine umzuschalten.",
+    "fr-FR": "Le processeur actuel ne prend pas en charge la version du moteur sélectionnée. Le système tentera de passer à un moteur compatible.",
+    "ko-KR": "현재 프로세서는 선택한 엔진 버전을 지원하지 않습니다. 시스템은 호환 가능한 엔진으로 전환을 시도합니다.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4818-4848)"
+    ],
+    "$id": 39717,
+    "$reviewed": {
+      "ar-EG": "b1f52a3b",
+      "de-DE": "6ff12ade",
+      "en-US": "0a32c141",
+      "es-ES": "14816478",
+      "fr-FR": "f7cf4980",
+      "ja-JP": "6352f093",
+      "ko-KR": "993fd514",
+      "pt-PT": "43edccce",
+      "ru-RU": "77670a0c"
+    }
+  },
+  "无法连接到本地 AI 引擎服务，请检查引擎是否正常运行": {
+    "en-US": "Unable to connect to local AI engine service, please check if the engine is running properly",
+    "es-ES": "No se puede conectar al servicio del motor de IA local; verifique si el motor está funcionando correctamente",
+    "ar-EG": "غير قادر على الاتصال بخدمة محرك الذكاء الاصطناعي المحلي، يرجى التحقق مما إذا كان المحرك يعمل بشكل صحيح",
+    "pt-PT": "Não foi possível ligar-se ao serviço do motor de IA local. Verifique se o motor está a funcionar corretamente.",
+    "ru-RU": "Невозможно подключиться к локальному сервису движка AI. Проверьте, правильно ли работает движок.",
+    "ja-JP": "ローカル AI エンジン サービスに接続できません。エンジンが適切に実行されているかどうかを確認してください。",
+    "de-DE": "Es konnte keine Verbindung zum lokalen KI-Engine-Dienst hergestellt werden. Bitte überprüfen Sie, ob die Engine ordnungsgemäß läuft",
+    "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
+    "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(49209-49240)"
+    ],
+    "$id": 37466,
+    "$reviewed": {
+      "ar-EG": "7ef8b697",
+      "de-DE": "d9dc8629",
+      "en-US": "d8883c45",
+      "es-ES": "298716d4",
+      "fr-FR": "1adb6641",
+      "ja-JP": "8958c6db",
+      "ko-KR": "622c6c62",
+      "pt-PT": "3030b4c6",
+      "ru-RU": "0a9479be"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -1604,7 +1841,7 @@
     "de-DE": "Datenbank kann nicht automatisch initialisiert werden: Es wurde keine Sprache angegeben",
     "fr-FR": "Impossible d'initialiser automatiquement la base de données : aucune langue n'a été spécifiée",
     "ko-KR": "데이터베이스를 자동 초기화할 수 없습니다. 언어가 지정되지 않았습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6504-6525)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6533-6554)"],
     "$id": 7771,
     "$reviewed": {
       "ar-EG": "1f2617cb",
@@ -1628,7 +1865,7 @@
     "de-DE": "Bei der Datenbankinitialisierung muss der Sprachcode angegeben werden",
     "fr-FR": "L'initialisation de la base de données doit spécifier le code de langue",
     "ko-KR": "데이터베이스 초기화에서는 언어 코드를 지정해야 합니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(7059-7077)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(7088-7106)"],
     "$id": 7772,
     "$reviewed": {
       "ar-EG": "0ab0cb70",
@@ -1652,7 +1889,7 @@
     "de-DE": "Migrationssicherungsdatei erkannt, wird wiederhergestellt...",
     "fr-FR": "Fichier de sauvegarde de migration détecté, restauration...",
     "ko-KR": "마이그레이션 백업 파일이 감지되었습니다. 복원 중...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(8231-8252)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(8260-8281)"],
     "$id": 7633,
     "$reviewed": {
       "ar-EG": "001362dc",
@@ -1676,7 +1913,7 @@
     "de-DE": "Datenbank aus Sicherung wiederhergestellt",
     "fr-FR": "Base de données restaurée à partir d'une sauvegarde",
     "ko-KR": "백업에서 복원된 데이터베이스",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9187-9200)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9216-9229)"],
     "$id": 7634,
     "$reviewed": {
       "ar-EG": "4e4a5c28",
@@ -1700,7 +1937,7 @@
     "de-DE": "Das Wiederherstellen des Backups ist fehlgeschlagen",
     "fr-FR": "La restauration de la sauvegarde a échoué",
     "ko-KR": "백업 복원 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9293-9303)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9322-9332)"],
     "$id": 7635,
     "$reviewed": {
       "ar-EG": "429b25eb",
@@ -1724,7 +1961,7 @@
     "de-DE": "Lokale Datenanomalie erkannt und gesichert; einige Daten müssen möglicherweise erneut synchronisiert werden.",
     "fr-FR": "Anomalie détectée dans les données locales et sauvegardée ; certaines données devront peut-être être resynchronisées.",
     "ko-KR": "로컬 데이터 이상이 감지되어 백업되었습니다. 일부 데이터는 다시 동기화해야 할 수 있습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(15127-15152)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16107-16132)"],
     "$id": 35102,
     "$reviewed": {
       "ar-EG": "2d375011",
@@ -1748,7 +1985,7 @@
     "de-DE": "Die Datenbankinitialisierung ist fehlgeschlagen",
     "fr-FR": "L'initialisation de la base de données a échoué",
     "ko-KR": "데이터베이스 초기화 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(15316-15328)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16296-16308)"],
     "$id": 7636,
     "$reviewed": {
       "ar-EG": "ee103169",
@@ -1772,7 +2009,7 @@
     "de-DE": "Das Bereinigen verwaister Elemente in der Analysewarteschlange ist fehlgeschlagen",
     "fr-FR": "Échec du nettoyage des éléments orphelins de la file d'attente d'analyse",
     "ko-KR": "분석 대기열 고아 항목을 정리하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16329-16344)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(17309-17324)"],
     "$id": 7653,
     "$reviewed": {
       "ar-EG": "ff29ab73",
@@ -1796,7 +2033,7 @@
     "de-DE": "Brandneue Installation, bereit für die Architekturinitialisierung (Genesis Baseline V1)...",
     "fr-FR": "Nouvelle installation, prête à effectuer l'initialisation de l'architecture (Genesis Baseline V1)...",
     "ko-KR": "새로운 설치,아키텍처 초기화를 수행 할 준비가되었습니다...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16707-16750)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(17687-17730)"],
     "$id": 19637,
     "$reviewed": {
       "ar-EG": "3ef49030",
@@ -1820,7 +2057,7 @@
     "de-DE": "Datentabelle konnte nicht erstellt werden",
     "fr-FR": "Échec de la création de la table de données",
     "ko-KR": "데이터 테이블을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16841-16852)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(17821-17832)"],
     "$id": 7657,
     "$reviewed": {
       "ar-EG": "53b849e8",
@@ -1844,7 +2081,7 @@
     "de-DE": "Es wurde festgestellt, dass die lokale Datenbank beschädigt ist und in den schreibgeschützten Schutzmodus wechselt. Bitte bestätigen, isolieren, reparieren und neu starten.",
     "fr-FR": "La base de données locale a été détectée comme étant endommagée et est passée en mode de protection en lecture seule. Veuillez confirmer, isoler, réparer et redémarrer.",
     "ko-KR": "로컬 데이터베이스가 손상된 것으로 감지되어 읽기 전용 보호 모드로 전환되었습니다. 확인, 분리, 수리 후 다시 시작하십시오.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(30252-30288)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(31232-31268)"],
     "$id": 37599,
     "$reviewed": {
       "ar-EG": "a87453f7",
@@ -1868,7 +2105,7 @@
     "de-DE": "Das Senden der Frontend-Benachrichtigung ist fehlgeschlagen",
     "fr-FR": "Échec de l'envoi de la notification frontale",
     "ko-KR": "프런트엔드 알림을 보내지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(33388-33400)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(34368-34380)"],
     "$id": 7658,
     "$reviewed": {
       "ar-EG": "e097b0a7",
@@ -2280,265 +2517,28 @@
       "ru-RU": "3ad8ccef"
     }
   },
-  "未找到可用的嵌入模型文件，请在模型管理中检查或下载": {
-    "en-US": "No available embedding model file found, please check or download in model management",
-    "es-ES": "No se encontró ningún archivo de modelo de incrustación disponible; compruébelo o descárguelo en la gestión de modelos.",
-    "ar-EG": "لم يتم العثور على ملف نموذج مضمن متاح، يرجى التحقق من ذلك أو تنزيله في إدارة النماذج",
-    "pt-PT": "Nenhum ficheiro de modelo de incorporação disponível encontrado. Verifique ou transfira na gestão de modelos.",
-    "ru-RU": "Доступный файл встроенной модели не найден, проверьте или загрузите в управлении моделями.",
-    "ja-JP": "利用可能な埋め込みモデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
-    "de-DE": "Keine verfügbare eingebettete Modelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
-    "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
-    "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3609-3638)"
-    ],
-    "$id": 37462,
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124,
     "$reviewed": {
-      "ar-EG": "ca073790",
-      "de-DE": "85fa10f6",
-      "en-US": "78b18d10",
-      "es-ES": "7993d760",
-      "fr-FR": "5726b741",
-      "ja-JP": "291f0fb8",
-      "ko-KR": "5ef32115",
-      "pt-PT": "702c757f",
-      "ru-RU": "ab4b2df3"
-    }
-  },
-  "未找到可用的语言模型文件，请在模型管理中检查或下载": {
-    "en-US": "No available language model file found, please check or download in model management",
-    "es-ES": "No se encontró ningún archivo de modelo de idioma disponible; compruébelo o descárguelo en la gestión de modelos.",
-    "ar-EG": "لم يتم العثور على ملف نموذج اللغة المتاح، يرجى التحقق أو التنزيل في إدارة النماذج",
-    "pt-PT": "Nenhum ficheiro de modelo de idioma disponível encontrado. Verifique ou transfira na gestão de modelos.",
-    "ru-RU": "Доступный файл языковой модели не найден. Проверьте или загрузите в разделе «Управление моделью».",
-    "ja-JP": "利用可能な言語モデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
-    "de-DE": "Keine verfügbare Sprachmodelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
-    "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
-    "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3653-3682)"
-    ],
-    "$id": 37463,
-    "$reviewed": {
-      "ar-EG": "3c9e2314",
-      "de-DE": "fb247269",
-      "en-US": "13a10d4f",
-      "es-ES": "8ea568c2",
-      "fr-FR": "ef1d683f",
-      "ja-JP": "dd53f2ab",
-      "ko-KR": "63f846cb",
-      "pt-PT": "7f7f83f7",
-      "ru-RU": "fcd70526"
-    }
-  },
-  "未检测到可用的本地 AI 引擎，请在模型管理中安装": {
-    "en-US": "No available local AI engine detected, please install it in model management",
-    "es-ES": "No se detectó ningún motor de IA local disponible; instálelo en la gestión de modelos",
-    "ar-EG": "لم يتم اكتشاف أي محرك ذكاء اصطناعي محلي متاح، يرجى تثبيته في إدارة النموذج",
-    "pt-PT": "Não foi detetado nenhum motor de IA local disponível. Instale-o na gestão de modelos.",
-    "ru-RU": "Не обнаружен доступный локальный механизм искусственного интеллекта, установите его в разделе управления моделями.",
-    "ja-JP": "利用可能なローカル AI エンジンが検出されませんでした。モデル管理にインストールしてください。",
-    "de-DE": "Es wurde keine verfügbare lokale KI-Engine erkannt. Bitte installieren Sie sie in der Modellverwaltung",
-    "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
-    "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4073-4102)"
-    ],
-    "$id": 37464,
-    "$reviewed": {
-      "ar-EG": "b30e7933",
-      "de-DE": "d0350b35",
-      "en-US": "c9928526",
-      "es-ES": "75dd6fd0",
-      "fr-FR": "77498667",
-      "ja-JP": "986fda89",
-      "ko-KR": "3e30be17",
-      "pt-PT": "b1856c0f",
-      "ru-RU": "27f47caa"
-    }
-  },
-  "本地 AI 引擎启动失败，请稍后重试或查看日志": {
-    "en-US": "The local AI engine failed to start, please try again later or check the log",
-    "es-ES": "El motor de IA local no pudo iniciarse. Vuelva a intentarlo más tarde o consulte el registro.",
-    "ar-EG": "فشل محرك الذكاء الاصطناعي المحلي في البدء، يرجى المحاولة مرة أخرى لاحقًا أو التحقق من السجل",
-    "pt-PT": "O motor de IA local falhou ao iniciar. Tente novamente mais tarde ou verifique o registo.",
-    "ru-RU": "Не удалось запустить локальный механизм искусственного интеллекта. Повторите попытку позже или проверьте журнал.",
-    "ja-JP": "ローカル AI エンジンの起動に失敗しました。後で再試行するか、ログを確認してください。",
-    "de-DE": "Die lokale KI-Engine konnte nicht gestartet werden. Bitte versuchen Sie es später noch einmal oder überprüfen Sie das Protokoll",
-    "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
-    "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4207-4234)",
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4867-4894)"
-    ],
-    "$id": 37465,
-    "$reviewed": {
-      "ar-EG": "21777d74",
-      "de-DE": "0c813b2a",
-      "en-US": "5abbfefa",
-      "es-ES": "3d48b82e",
-      "fr-FR": "eaf22538",
-      "ja-JP": "201d0793",
-      "ko-KR": "c15c0e21",
-      "pt-PT": "dc5ba3bb",
-      "ru-RU": "a3397454"
-    }
-  },
-  "本地 AI 引擎运行中意外中断，正在尝试自动恢复，请稍后重试": {
-    "en-US": "The local AI engine was unexpectedly interrupted and is trying to recover automatically. Please try again later.",
-    "es-ES": "El motor de IA local se interrumpió inesperadamente y está intentando recuperarse automáticamente. Inténtelo de nuevo más tarde.",
-    "ar-EG": "تمت مقاطعة محرك الذكاء الاصطناعي المحلي بشكل غير متوقع ويحاول التعافي تلقائيًا. يرجى المحاولة مرة أخرى في وقت لاحق.",
-    "pt-PT": "O motor de IA local foi interrompido inesperadamente e está a tentar recuperar automaticamente. Por favor, tente novamente mais tarde.",
-    "ru-RU": "Локальный ИИ-движок неожиданно прервал работу и пытается автоматически восстановиться. Пожалуйста, повторите попытку позже.",
-    "ja-JP": "ローカル AI エンジンが予期せず中断されたため、自動的に回復しようとしています。後でもう一度試してください。",
-    "de-DE": "Die lokale KI-Engine wurde unerwartet unterbrochen und versucht, sich automatisch wiederherzustellen. Bitte versuchen Sie es später noch einmal.",
-    "fr-FR": "Le moteur d'IA local a été interrompu de manière inattendue et tente de se rétablir automatiquement. Veuillez réessayer plus tard.",
-    "ko-KR": "로컬 AI 엔진이 예기치 않게 중단되어 자동 복구를 시도하고 있습니다. 나중에 다시 시도해 주세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4345-4379)"
-    ],
-    "$id": 39713,
-    "$reviewed": {
-      "ar-EG": "43456b6d",
-      "de-DE": "14c7b263",
-      "en-US": "382be60d",
-      "es-ES": "9574d175",
-      "fr-FR": "7725a5cc",
-      "ja-JP": "49edc013",
-      "ko-KR": "77265c54",
-      "pt-PT": "009ae85a",
-      "ru-RU": "16bef043"
-    }
-  },
-  "显存不足，本地 AI 引擎正在尝试降级恢复": {
-    "en-US": "Insufficient VRAM. The local AI engine is attempting fallback recovery.",
-    "es-ES": "Memoria de vídeo insuficiente. El motor de IA local está intentando una recuperación en modo degradado.",
-    "ar-EG": "ذاكرة الفيديو غير كافية، يحاول محرك الذكاء الاصطناعي المحلي الاسترداد في وضع مخفّض.",
-    "pt-PT": "Memória de vídeo insuficiente. O motor de IA local está a tentar recuperar em modo reduzido.",
-    "ru-RU": "Недостаточно видеопамяти. Локальный ИИ-движок пытается восстановиться в облегчённом режиме.",
-    "ja-JP": "VRAM が不足しています。ローカル AI エンジンが省リソースモードで自動回復を試みています。",
-    "de-DE": "Unzureichender Videospeicher. Die lokale KI-Engine versucht eine Wiederherstellung im abgesicherten Modus.",
-    "fr-FR": "Mémoire vidéo insuffisante. Le moteur d'IA local tente une récupération en mode dégradé.",
-    "ko-KR": "VRAM이 부족합니다. 로컬 AI 엔진이 저사양 모드로 자동 복구를 시도하고 있습니다.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4498-4523)"
-    ],
-    "$id": 39714,
-    "$reviewed": {
-      "ar-EG": "b938d4fc",
-      "de-DE": "3ab69986",
-      "en-US": "2c9864cd",
-      "es-ES": "2edf155c",
-      "fr-FR": "87ee818c",
-      "ja-JP": "1c95a12f",
-      "ko-KR": "88793bf0",
-      "pt-PT": "37a39147",
-      "ru-RU": "29cbe341"
-    }
-  },
-  "显卡驱动版本过低，建议更新驱动后重试": {
-    "en-US": "The graphics card driver version is too old. It is recommended to update the driver and try again.",
-    "es-ES": "La versión del controlador de la tarjeta gráfica es demasiado antigua. Se recomienda actualizar el controlador y volver a intentarlo.",
-    "ar-EG": "إصدار برنامج تشغيل بطاقة الرسومات قديم جدًا. يوصى بتحديث برنامج التشغيل والمحاولة مرة أخرى.",
-    "pt-PT": "A versão do controlador da placa gráfica é demasiado antiga. Recomenda-se atualizar o controlador e tentar novamente.",
-    "ru-RU": "Версия драйвера видеокарты слишком старая. Рекомендуется обновить драйвер и повторить попытку.",
-    "ja-JP": "グラフィックカードドライバーのバージョンが古すぎます。ドライバーを更新して再試行することをお勧めします。",
-    "de-DE": "Die Version des Grafikkartentreibers ist zu alt. Es wird empfohlen, den Treiber zu aktualisieren und es erneut zu versuchen.",
-    "fr-FR": "La version du pilote de la carte graphique est trop ancienne. Il est recommandé de mettre à jour le pilote et de réessayer.",
-    "ko-KR": "그래픽 카드 드라이버 버전이 너무 오래되었습니다. 드라이버를 업데이트하고 다시 시도하는 것이 좋습니다.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4605-4627)"
-    ],
-    "$id": 39715,
-    "$reviewed": {
-      "ar-EG": "938df98f",
-      "de-DE": "a9f4d167",
-      "en-US": "04d04f20",
-      "es-ES": "68a289f6",
-      "fr-FR": "579f38e1",
-      "ja-JP": "8d2b9800",
-      "ko-KR": "c4ea7237",
-      "pt-PT": "171254f7",
-      "ru-RU": "8f4fbddd"
-    }
-  },
-  "本地 AI 引擎缺少必要运行组件，请重新安装或修复引擎": {
-    "en-US": "The local AI engine is missing required runtime components. Please reinstall or repair the engine.",
-    "es-ES": "Al motor de IA local le faltan componentes de ejecución necesarios. Reinstale o repare el motor.",
-    "ar-EG": "يفتقر محرك الذكاء الاصطناعي المحلي إلى مكونات التشغيل الضرورية. يرجى إعادة تثبيت أو إصلاح المحرك.",
-    "pt-PT": "O motor de IA local não tem os componentes de execução necessários. Por favor, reinstale ou repare o motor.",
-    "ru-RU": "В локальном ИИ-движке отсутствуют необходимые компоненты запуска. Переустановите или восстановите движок.",
-    "ja-JP": "ローカル AI エンジンに必要な実行コンポーネントが不足しています。エンジンを再インストールまたは修復してください。",
-    "de-DE": "Der lokalen KI-Engine fehlen erforderliche Laufzeitkomponenten. Bitte installieren oder reparieren Sie die Engine neu.",
-    "fr-FR": "Des composants d'exécution nécessaires manquent au moteur d'IA local. Veuillez réinstaller ou réparer le moteur.",
-    "ko-KR": "로컬 AI 엔진에 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 복구해 주세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4703-4734)"
-    ],
-    "$id": 39716,
-    "$reviewed": {
-      "ar-EG": "90d75d38",
-      "de-DE": "1c88f0d0",
-      "en-US": "407c1ba0",
-      "es-ES": "7d00bead",
-      "fr-FR": "35f7e097",
-      "ja-JP": "7f96c04c",
-      "ko-KR": "28b00597",
-      "pt-PT": "f170b565",
-      "ru-RU": "b623e5f5"
-    }
-  },
-  "当前处理器不支持所选引擎版本，系统将尝试切换兼容引擎": {
-    "en-US": "The current processor does not support the selected engine version. The system will try to switch to a compatible engine.",
-    "es-ES": "El procesador actual no es compatible con la versión del motor seleccionado. El sistema intentará cambiar a un motor compatible.",
-    "ar-EG": "المعالج الحالي لا يدعم إصدار المحرك المحدد. سيحاول النظام التبديل إلى محرك متوافق.",
-    "pt-PT": "O processador atual não suporta a versão selecionada do motor. O sistema tentará mudar para um motor compatível.",
-    "ru-RU": "Текущий процессор не поддерживает выбранную версию движка. Система попытается переключиться на совместимый движок.",
-    "ja-JP": "現在のプロセッサは、選択したエンジンのバージョンをサポートしていません。システムは互換性のあるエンジンへの切り替えを試みます。",
-    "de-DE": "Der aktuelle Prozessor unterstützt die ausgewählte Engine-Version nicht. Das System wird versuchen, auf eine kompatible Engine umzuschalten.",
-    "fr-FR": "Le processeur actuel ne prend pas en charge la version du moteur sélectionnée. Le système tentera de passer à un moteur compatible.",
-    "ko-KR": "현재 프로세서는 선택한 엔진 버전을 지원하지 않습니다. 시스템은 호환 가능한 엔진으로 전환을 시도합니다.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4818-4848)"
-    ],
-    "$id": 39717,
-    "$reviewed": {
-      "ar-EG": "b1f52a3b",
-      "de-DE": "6ff12ade",
-      "en-US": "0a32c141",
-      "es-ES": "14816478",
-      "fr-FR": "f7cf4980",
-      "ja-JP": "6352f093",
-      "ko-KR": "993fd514",
-      "pt-PT": "43edccce",
-      "ru-RU": "77670a0c"
-    }
-  },
-  "无法连接到本地 AI 引擎服务，请检查引擎是否正常运行": {
-    "en-US": "Unable to connect to local AI engine service, please check if the engine is running properly",
-    "es-ES": "No se puede conectar al servicio del motor de IA local; verifique si el motor está funcionando correctamente",
-    "ar-EG": "غير قادر على الاتصال بخدمة محرك الذكاء الاصطناعي المحلي، يرجى التحقق مما إذا كان المحرك يعمل بشكل صحيح",
-    "pt-PT": "Não foi possível ligar-se ao serviço do motor de IA local. Verifique se o motor está a funcionar corretamente.",
-    "ru-RU": "Невозможно подключиться к локальному сервису движка AI. Проверьте, правильно ли работает движок.",
-    "ja-JP": "ローカル AI エンジン サービスに接続できません。エンジンが適切に実行されているかどうかを確認してください。",
-    "de-DE": "Es konnte keine Verbindung zum lokalen KI-Engine-Dienst hergestellt werden. Bitte überprüfen Sie, ob die Engine ordnungsgemäß läuft",
-    "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
-    "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(49209-49240)"
-    ],
-    "$id": 37466,
-    "$reviewed": {
-      "ar-EG": "7ef8b697",
-      "de-DE": "d9dc8629",
-      "en-US": "d8883c45",
-      "es-ES": "298716d4",
-      "fr-FR": "1adb6641",
-      "ja-JP": "8958c6db",
-      "ko-KR": "622c6c62",
-      "pt-PT": "3030b4c6",
-      "ru-RU": "0a9479be"
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
     }
   },
   "正文摘要": {

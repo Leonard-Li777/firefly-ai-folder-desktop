@@ -552,7 +552,7 @@
     "fr-FR": "Et {{count}} autres fichiers",
     "ko-KR": "등 {{count}}개 파일",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(5313-5332)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(5466-5485)"
     ],
     "$id": 8782,
     "$reviewed": {
@@ -578,7 +578,7 @@
     "fr-FR": "Non coché :",
     "ko-KR": "선택 해제됨:",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(6195-6203)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(6348-6356)"
     ],
     "$id": 8783,
     "$reviewed": {
@@ -604,7 +604,7 @@
     "fr-FR": "Après vérification :",
     "ko-KR": "확인한 후:",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(6525-6533)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(6678-6686)"
     ],
     "$id": 8784,
     "$reviewed": {
@@ -630,7 +630,7 @@
     "fr-FR": "Veuillez vérifier les balises à gauche pour prévisualiser la structure d'exportation",
     "ko-KR": "내보내기 구조를 미리 보려면 왼쪽의 태그를 확인하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(7204-7223)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(7357-7376)"
     ],
     "$id": 8785,
     "$reviewed": {
@@ -656,7 +656,7 @@
     "fr-FR": "Chargement de l'aperçu...",
     "ko-KR": "미리보기 로드 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(7641-7653)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(7794-7806)"
     ],
     "$id": 8786,
     "$reviewed": {
@@ -682,7 +682,7 @@
     "fr-FR": "Trop de balises",
     "ko-KR": "태그가 너무 많습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8169-8177)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8322-8330)"
     ],
     "$id": 8787,
     "$reviewed": {
@@ -708,7 +708,7 @@
     "fr-FR": "Il y a trop de balises actuellement sélectionnées et toutes les combinaisons ne peuvent pas être prévisualisées. Veuillez réduire le nombre de balises ou exporter directement.",
     "ko-KR": "현재 선택한 태그가 너무 많아 모든 조합을 미리 볼 수 없습니다. 태그 수를 줄이거나 직접 내보내십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8292-8329)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8445-8482)"
     ],
     "$id": 8788,
     "$reviewed": {
@@ -734,7 +734,7 @@
     "fr-FR": "Aperçu de l'exportation",
     "ko-KR": "미리보기 내보내기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8828-8836)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8981-8989)"
     ],
     "$id": 8789,
     "$reviewed": {
@@ -760,8 +760,8 @@
     "fr-FR": "Tout réduire",
     "ko-KR": "모두 접기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9253-9261)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9460-9468)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9406-9414)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9613-9621)"
     ],
     "$id": 22283,
     "$reviewed": {
@@ -787,8 +787,8 @@
     "fr-FR": "Tout développer",
     "ko-KR": "모두 펼치기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9265-9273)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9472-9480)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9418-9426)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9625-9633)"
     ],
     "$id": 22284,
     "$reviewed": {
@@ -814,7 +814,7 @@
     "fr-FR": "{count} fichiers",
     "ko-KR": "{count}개 파일",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9649-9664)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9802-9817)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(8230-8245)"
     ],
     "$id": 8790,
@@ -841,7 +841,7 @@
     "fr-FR": "Aucun fichier correspondant",
     "ko-KR": "일치하는 파일이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10086-10095)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10239-10248)"
     ],
     "$id": 8791,
     "$reviewed": {
@@ -867,8 +867,8 @@
     "fr-FR": "Déduplication de fichiers",
     "ko-KR": "파일 중복 제거",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10669-10677)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10755-10763)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10822-10830)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10908-10916)"
     ],
     "$id": 8792,
     "$reviewed": {
@@ -894,12 +894,12 @@
     "fr-FR": "Image",
     "ko-KR": "그림",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10803-10809)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10885-10891)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11272-11278)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11367-11373)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11851-11857)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12660-12666)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10956-10962)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11038-11044)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11425-11431)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11520-11526)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12004-12010)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12813-12819)"
     ],
     "$id": 8793,
     "$reviewed": {
@@ -925,8 +925,8 @@
     "fr-FR": "Couleur chaude",
     "ko-KR": "따뜻한 색",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10827-10833)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10909-10915)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10980-10986)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11062-11068)"
     ],
     "$id": 8794,
     "$reviewed": {
@@ -952,7 +952,7 @@
     "fr-FR": "Les doublons ont été supprimés",
     "ko-KR": "중복된 내용이 삭제되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10932-10939)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11085-11092)"
     ],
     "$id": 8795,
     "$reviewed": {
@@ -978,8 +978,8 @@
     "fr-FR": "Ne pas afficher les répertoires vides",
     "ko-KR": "빈 디렉토리를 표시하지 않음",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11134-11144)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11222-11232)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11287-11297)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11375-11385)"
     ],
     "$id": 8796,
     "$reviewed": {
@@ -1005,9 +1005,9 @@
     "fr-FR": "Fichiers",
     "ko-KR": "파일",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11286-11293)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11319-11326)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11381-11388)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11439-11446)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11472-11479)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11534-11541)"
     ],
     "$id": 8797,
     "$reviewed": {
@@ -1033,7 +1033,7 @@
     "fr-FR": "Non classé",
     "ko-KR": "분류되지 않음",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11304-11311)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11457-11464)"
     ],
     "$id": 8798,
     "$reviewed": {
@@ -1059,8 +1059,8 @@
     "fr-FR": "Répertoire des tuiles",
     "ko-KR": "타일 디렉토리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11654-11662)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11784-11792)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11807-11815)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11937-11945)"
     ],
     "$id": 8799,
     "$reviewed": {
@@ -1086,8 +1086,8 @@
     "fr-FR": "Bandes dessinées",
     "ko-KR": "만화",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11890-11896)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12671-12677)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12043-12049)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12824-12830)"
     ],
     "$id": 8800,
     "$reviewed": {
@@ -1113,9 +1113,9 @@
     "fr-FR": "Complété",
     "ko-KR": "완전한",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11933-11940)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12144-12151)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12682-12689)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12086-12093)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12297-12304)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12835-12842)"
     ],
     "$id": 8801,
     "$reviewed": {
@@ -1141,12 +1141,12 @@
     "fr-FR": "Fichier",
     "ko-KR": "파일",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11949-11955)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12008-12014)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12062-12068)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12160-12166)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12211-12217)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12261-12267)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12102-12108)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12161-12167)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12215-12221)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12313-12319)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12364-12370)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12414-12420)"
     ],
     "$id": 8802,
     "$reviewed": {
@@ -1172,8 +1172,8 @@
     "fr-FR": "Sérialisation",
     "ko-KR": "연재 중",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11992-11999)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12195-12202)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12145-12152)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12348-12355)"
     ],
     "$id": 8803,
     "$reviewed": {
@@ -1199,8 +1199,8 @@
     "fr-FR": "Illustration",
     "ko-KR": "삽화",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12047-12053)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12246-12252)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12200-12206)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12399-12405)"
     ],
     "$id": 8804,
     "$reviewed": {
@@ -1226,8 +1226,8 @@
     "fr-FR": "Fichiers de tuiles",
     "ko-KR": "타일 파일",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12476-12484)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12612-12620)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12629-12637)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12765-12773)"
     ],
     "$id": 8805,
     "$reviewed": {
@@ -1863,8 +1863,8 @@
     "fr-FR": "Répertoire de fichiers",
     "ko-KR": "파일 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(4865-4873)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5435-5443)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(4836-4844)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5406-5414)"
     ],
     "$id": 8756,
     "$reviewed": {
@@ -1890,8 +1890,8 @@
     "fr-FR": "Dimension de classement",
     "ko-KR": "분류 차원",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5549-5557)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6113-6121)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5520-5528)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6084-6092)"
     ],
     "$id": 8757,
     "$reviewed": {
@@ -1917,7 +1917,7 @@
     "fr-FR": "Mode filtre",
     "ko-KR": "필터 모드",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6529-6537)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6500-6508)"
     ],
     "$id": 8758,
     "$reviewed": {
@@ -1943,7 +1943,7 @@
     "fr-FR": "Sélection multiple",
     "ko-KR": "다중 선택",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6685-6691)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6656-6662)"
     ],
     "$id": 8759,
     "$reviewed": {
@@ -1969,7 +1969,7 @@
     "fr-FR": "Chargement en cours...",
     "ko-KR": "불러오는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12222-12232)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12193-12203)"
     ],
     "$id": 8761,
     "$reviewed": {
@@ -1995,7 +1995,7 @@
     "fr-FR": "Aucune donnée de dimension pour l'instant",
     "ko-KR": "아직 측정기준 데이터가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12413-12423)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12384-12394)"
     ],
     "$id": 8762,
     "$reviewed": {
@@ -2021,7 +2021,7 @@
     "fr-FR": "{count} sous-répertoire",
     "ko-KR": "{count} 하위 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14068-14084)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14039-14055)"
     ],
     "$id": 8763,
     "$reviewed": {
@@ -2047,7 +2047,7 @@
     "fr-FR": "{count} groupes de dimensions",
     "ko-KR": "{count} 차원 그룹",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14130-14146)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14101-14117)"
     ],
     "$id": 8764,
     "$reviewed": {
@@ -2242,33 +2242,6 @@
       "ko-KR": "eeb0f70a",
       "pt-PT": "7ffc9f6f",
       "ru-RU": "4c0057aa"
-    }
-  },
-  "新虚拟目录": {
-    "en-US": "New virtual directory",
-    "es-ES": "Nuevo directorio virtual",
-    "ar-EG": "الدليل الظاهري الجديد",
-    "pt-PT": "Novo diretório virtual",
-    "ru-RU": "новый виртуальный каталог",
-    "ja-JP": "新しい仮想ディレクトリ",
-    "de-DE": "Neues virtuelles Verzeichnis",
-    "fr-FR": "Nouveau répertoire virtuel",
-    "ko-KR": "새 가상 디렉터리",
-    "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
-    ],
-    "$id": 8856,
-    "$reviewed": {
-      "ar-EG": "454a1a5b",
-      "de-DE": "b8aede71",
-      "en-US": "44d8f6d0",
-      "es-ES": "33c7e5c9",
-      "fr-FR": "a3e7221f",
-      "ja-JP": "91915fcd",
-      "ko-KR": "f8734683",
-      "pt-PT": "c8483b27",
-      "ru-RU": "36d3f626"
     }
   },
   "正在通过拷贝模式重试...": {
@@ -2634,6 +2607,33 @@
       "ko-KR": "11c57e37",
       "pt-PT": "b4f1bf84",
       "ru-RU": "03940f35"
+    }
+  },
+  "新虚拟目录": {
+    "en-US": "New virtual directory",
+    "es-ES": "Nuevo directorio virtual",
+    "ar-EG": "الدليل الظاهري الجديد",
+    "pt-PT": "Novo diretório virtual",
+    "ru-RU": "новый виртуальный каталог",
+    "ja-JP": "新しい仮想ディレクトリ",
+    "de-DE": "Neues virtuelles Verzeichnis",
+    "fr-FR": "Nouveau répertoire virtuel",
+    "ko-KR": "새 가상 디렉터리",
+    "$files": [
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
+    ],
+    "$id": 8856,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
     }
   }
 }

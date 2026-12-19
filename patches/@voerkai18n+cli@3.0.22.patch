@@ -676,9 +676,9 @@ index 0000000..d8e1fc2
 +const path = require("path");
 +const fs = require("node:fs");
 +const crypto = require("node:crypto");
-+const {readFile, writeFile } = require('flex-tools/fs/nodefs'); 
++const { readFile } = require('flex-tools/fs/nodefs');
 +const glob = require("fast-glob");
-+const { getDefaultLanguage } = require("./utils");
++const { getDefaultLanguage, writeFileSafe } = require("./utils");
 +
 +
 +let messageIds = []
@@ -840,7 +840,7 @@ index 0000000..d8e1fc2
 +    for(let newMessage of Object.values(newMessages)){
 +        newMessage.$id = getNextId()
 +    }
-+    await writeFile(namespaceFile,formatJson(newMessages))
++    await writeFileSafe(namespaceFile,formatJson(newMessages))
 +}
 +
 +/**
@@ -927,7 +927,7 @@ index 0000000..d8e1fc2
 +        results[message]["$id"] = getNextId();
 +      }
 +    }
-+    await writeFile(namespaceFile, formatJson(results));
++    await writeFileSafe(namespaceFile, formatJson(results));
 +    return results;
 +  }
 +
@@ -947,14 +947,15 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/src/commands/extract/paragraphs.js
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,128 @@
 +const { t } = require("../../i18n");
 +const crypto = require("node:crypto");
 +const fs = require("node:fs");
 +const path = require("node:path");
-+const { readFile, writeFile } = require("flex-tools/fs/nodefs");
++const { readFile } = require("flex-tools/fs/nodefs");
 +const htmlParser = require("node-html-parser");
 +const { indentString } = require("@voerkai18n/utils");
++const { writeFileSafe } = require("./utils");
 +
 +function normalizeWs(str) {
 +    return String(str || "").replace(/\s+/g, " ").trim();
@@ -992,7 +993,7 @@ index 0000000..1111111
 +        const oldContent = normalizeLf(await readFile(paragraphFile, { encoding: "utf-8" }));
 +        if (oldContent === nextContent) return;
 +    }
-+    await writeFile(paragraphFile, nextContent, { encoding: "utf-8" });
++    await writeFileSafe(paragraphFile, nextContent, { encoding: "utf-8" });
 +}
 +
 +async function syncParagraph(paragraph) {
@@ -1042,7 +1043,7 @@ index 0000000..1111111
 +
 +    const nextContent = normalizeLf(oldParagraphObj.innerHTML);
 +    if (existed && normalizeLf(oldParagraph) === nextContent) return;
-+    await writeFile(paragraphFile, nextContent, { encoding: "utf-8" });
++    await writeFileSafe(paragraphFile, nextContent, { encoding: "utf-8" });
 +}
 +
 +/**
@@ -1080,7 +1081,72 @@ new file mode 100644
 index 0000000..bd8e8ba
 --- /dev/null
 +++ b/src/commands/extract/utils.js
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,75 @@
++
++const fs = require("node:fs");
++const path = require("node:path");
++
++const RETRYABLE_FS_CODES = new Set(["UNKNOWN", "EBUSY", "EPERM", "EACCES", "EAGAIN"]);
++const RETRY_DELAYS_MS = [80, 160, 320, 640, 1280, 2000];
++
++function sleep(ms) {
++    return new Promise((resolve) => setTimeout(resolve, ms));
++}
++
++/**
++ * Windows 防文件占用写盘：
++ * 1. 内容与现有文件字节完全一致时跳过写盘，避免触发文件监听器二次扫描；
++ * 2. 先写入同目录临时文件再原子 rename 替换，遇 Windows 瞬时句柄占用（UNKNOWN/EBUSY/EPERM/EACCES）退避重试；
++ * 3. rename 仍受阻时回退为带重试的原地写入，并在 finally 清理残留临时文件。
++ */
++async function writeFileSafe(targetPath, content, options = { encoding: "utf-8" }) {
++    const encoding = typeof options === "string" ? options : (options && options.encoding) || "utf-8";
++    const text = typeof content === "string" ? content : String(content);
++
++    try {
++        const existing = await fs.promises.readFile(targetPath, { encoding });
++        if (existing === text) return;
++    } catch (err) {
++        if (!err || err.code !== "ENOENT") {
++            // 读取失败（如瞬时占用）不阻塞后续写入尝试
++        }
++    }
++
++    const dir = path.dirname(targetPath);
++    await fs.promises.mkdir(dir, { recursive: true });
++    const tmpPath = `${targetPath}.tmp.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}`;
++
++    try {
++        await fs.promises.writeFile(tmpPath, text, { encoding });
++        let lastErr = null;
++        for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
++            try {
++                await fs.promises.rename(tmpPath, targetPath);
++                return;
++            } catch (err) {
++                lastErr = err;
++                if (!err || !RETRYABLE_FS_CODES.has(err.code) || attempt === RETRY_DELAYS_MS.length) {
++                    break;
++                }
++                await sleep(RETRY_DELAYS_MS[attempt]);
++            }
++        }
++        for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
++            try {
++                await fs.promises.writeFile(targetPath, text, { encoding });
++                return;
++            } catch (err) {
++                lastErr = err;
++                if (!err || !RETRYABLE_FS_CODES.has(err.code) || attempt === RETRY_DELAYS_MS.length) {
++                    throw lastErr;
++                }
++                await sleep(RETRY_DELAYS_MS[attempt]);
++            }
++        }
++    } finally {
++        await fs.promises.unlink(tmpPath).catch(() => {});
++    }
++}
 +
 +function getDefaultLanguage(languages){
 +    return languages.find(lng=>lng.default) || languages[0]
@@ -1088,7 +1154,8 @@ index 0000000..bd8e8ba
 +
 +
 +module.exports = {
-+    getDefaultLanguage
++    getDefaultLanguage,
++    writeFileSafe
 +}
 \ No newline at end of file
 diff --git a/src/commands/init/index.js b/src/commands/init/index.js

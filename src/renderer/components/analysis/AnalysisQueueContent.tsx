@@ -245,6 +245,7 @@ export function AnalysisQueueContent({
   const [avStartingStage, setAvStartingStage] = useState<AvQueueStage | null>(null)
 
   const reloadSeqRef = useRef(0)
+  const lastSubQueueWsIdRef = useRef<number | undefined>(undefined)
 
   const reloadSubQueues = useCallback(async () => {
     const seq = ++reloadSeqRef.current
@@ -310,8 +311,20 @@ export function AnalysisQueueContent({
   }, [avRunning, activeTab, reloadSubQueues])
 
   useEffect(() => {
+    // 切换工作目录时立即清空旧目录的子队列缓存，防止跨目录定位误匹配旧数据提前消费 locatedTarget
+    if (lastSubQueueWsIdRef.current !== effectiveWsId) {
+      lastSubQueueWsIdRef.current = effectiveWsId
+      setVideoItems([])
+      setEnvItems([])
+      setAvItems([])
+    }
     void reloadSubQueues()
-  }, [reloadSubQueues, snapshot.videoBackfill?.running, snapshot.videoBackfill?.pendingSliceCount])
+  }, [
+    effectiveWsId,
+    reloadSubQueues,
+    snapshot.videoBackfill?.running,
+    snapshot.videoBackfill?.pendingSliceCount
+  ])
 
   const tabBadges = useMemo<Record<QueueTabId, QueueTabBadgeState>>(() => {
     const mainUnfinished = items.filter(i => i.status !== 'completed').length

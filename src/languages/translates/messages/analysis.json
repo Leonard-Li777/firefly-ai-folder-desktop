@@ -625,7 +625,7 @@
     "de-DE": "Das Löschen ist fehlgeschlagen",
     "fr-FR": "Échec de la compensation",
     "ko-KR": "삭제 실패",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(14825-14833)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(15419-15427)"],
     "$id": 40783
   },
   "文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作": {
@@ -639,8 +639,8 @@
     "fr-FR": "Le CPU continuera à être occupé pendant l'analyse des fichiers. S'il y a des retards dans la recherche, la synthèse vocale, le tri des fichiers et le nettoyage des fichiers, vous pouvez suspendre la file d'attente d'analyse et abandonner la puissance de calcul pour l'opération en cours.",
     "ko-KR": "파일을 분석하는 동안 CPU는 계속해서 점유됩니다. 검색, 음성 합성, 파일 정렬, 파일 정리에 지연이 있는 경우 분석 대기열을 일시 중지하고 현재 작업에 컴퓨팅 성능을 포기할 수 있습니다.",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(16436-16514)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(16811-16889)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(18016-18094)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(18391-18469)"
     ],
     "$id": 32268,
     "$reviewed": {
@@ -665,7 +665,10 @@
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(16684-16691)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(18264-18271)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(19011-19018)"
+    ],
     "$id": 22300,
     "$reviewed": {
       "ar-EG": "659d0fe5",
@@ -689,8 +692,116 @@
     "de-DE": "Bei der Analyse neuer Dateien gibt die Vervollständigung langer Videos automatisch nach.",
     "fr-FR": "Lors de l’analyse d’un nouveau fichier, la complétion d’une vidéo longue cède automatiquement la place.",
     "ko-KR": "새 파일을 분석하는 동안 긴 비디오 완성이 자동으로 중단됩니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(17344-17364)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(18803-18823)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(19184-19204)"
+    ],
     "$id": 40784
+  },
+  "关闭": {
+    "en-US": "Close",
+    "es-ES": "Cerrar",
+    "ar-EG": "إغلاق",
+    "pt-PT": "Fechar",
+    "ru-RU": "Закрыть",
+    "ja-JP": "閉じる",
+    "de-DE": "Schließen",
+    "fr-FR": "Fermer",
+    "ko-KR": "닫기",
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(19146-19152)",
+      "src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(14317-14323)"
+    ],
+    "$id": 7804,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
+  },
+  "当前显存不足，无法启动阶段 2 长视频深度理解": {
+    "en-US": "The current video memory is insufficient, and the stage 2 long video cannot be started. In-depth understanding",
+    "es-ES": "La memoria de video actual es insuficiente y no se puede iniciar el video largo de la etapa 2. Comprensión profunda",
+    "ar-EG": "ذاكرة الفيديو الحالية غير كافية ، ولا يمكن بدء تشغيل الفيديو الطويل في المرحلة 2. فهم متعمق",
+    "pt-PT": "A memória de vídeo atual é insuficiente e o vídeo longo do Estágio 2 não pode ser iniciado. Compreensão aprofundada",
+    "ru-RU": "Текущей видеопамяти недостаточно, и длинное видео этапа 2 не может быть запущено. Углубленное понимание",
+    "ja-JP": "現在のビデオメモリが不足しており、ステージ2の長いビデオを開始できません。 詳細な理解",
+    "de-DE": "Der aktuelle Videospeicher reicht nicht aus und das lange Video der Stufe 2 kann nicht gestartet werden. Tiefes Verständnis",
+    "fr-FR": "La mémoire vidéo actuelle est insuffisante et la vidéo longue de l'étape 2 ne peut pas être démarrée. Compréhension approfondie",
+    "ko-KR": "현재 비디오 메모리가 부족하여 2 단계 긴 비디오를 시작할 수 없습니다. 심층 이해",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24386-24413)"],
+    "$id": 41128
+  },
+  "当前显存紧张，暂无法启动影音增强": {
+    "en-US": "The current video memory is tight, and the audio and video enhancement cannot be activated for the time being.",
+    "es-ES": "La memoria de video actual es escasa y la mejora de audio y video no se puede activar por el momento.",
+    "ar-EG": "ذاكرة الفيديو الحالية ضيقة ، ولا يمكن تنشيط تحسين الصوت والفيديو في الوقت الحالي.",
+    "pt-PT": "A memória de vídeo actual está apertada e a melhoria de áudio e vídeo não pode ser activada por enquanto.",
+    "ru-RU": "В настоящее время объем видеопамяти ограничен, и в настоящее время функция улучшения звука и видео не может быть активирована.",
+    "ja-JP": "現在のビデオメモリはタイトであり、オーディオとビデオのエンハンスメントは当分の間アクティブにすることはできません。",
+    "de-DE": "Der aktuelle Videospeicher ist knapp und die Audio- und Videoverbesserung kann vorerst nicht aktiviert werden.",
+    "fr-FR": "La mémoire vidéo actuelle est restreinte et l'amélioration audio et vidéo ne peut pas être activée pour le moment.",
+    "ko-KR": "현재 비디오 메모리가 빡빡하고 오디오 및 비디오 향상 기능을 당분간 활성화 할 수 없습니다.",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24445-24465)"],
+    "$id": 41129
+  },
+  "当前有其他工作区正在执行影音增强，请稍后再试": {
+    "en-US": "There are currently other workspaces performing audio and video enhancements, please try again later",
+    "es-ES": "Actualmente hay otros espacios de trabajo que realizan mejoras de audio y video, inténtelo de nuevo más tarde",
+    "ar-EG": "توجد حاليا مساحات عمل أخرى تؤدي تحسينات الصوت والفيديو ، يرجى المحاولة مرة أخرى لاحقا",
+    "pt-PT": "Existem atualmente outros espaços de trabalho que executam melhorias de áudio e vídeo, tente novamente mais tarde",
+    "ru-RU": "В настоящее время в других рабочих пространствах выполняются улучшения звука и видео, пожалуйста, повторите попытку позже",
+    "ja-JP": "現在、オーディオとビデオの機能強化を実行している他のワークスペースがありますが、後で再試行してください",
+    "de-DE": "Derzeit gibt es andere Arbeitsbereiche, die Audio- und Videoverbesserungen durchführen. Bitte versuchen Sie es später erneut",
+    "fr-FR": "Il existe actuellement d'autres espaces de travail effectuant des améliorations audio et vidéo, veuillez réessayer plus tard",
+    "ko-KR": "현재 오디오 및 비디오 향상을 수행하는 다른 작업 영역이 있으므로 나중에 다시 시도하십시오",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24598-24624)"],
+    "$id": 41130
+  },
+  "当前工作区影音增强已在运行中": {
+    "en-US": "The current workspace audio and video enhancement is already in operation",
+    "es-ES": "La mejora de audio y video del espacio de trabajo actual ya está en funcionamiento",
+    "ar-EG": "مساحة العمل الحالية تحسين الصوت والفيديو قيد التشغيل بالفعل",
+    "pt-PT": "O atual aprimoramento de áudio e vídeo do espaço de trabalho já está em operação",
+    "ru-RU": "Текущее приложение workspace для улучшения звука и видео уже запущено в эксплуатацию",
+    "ja-JP": "現在のワークスペースのオーディオとビデオの拡張機能はすでに動作しています",
+    "de-DE": "Die aktuelle Audio- und Videoverbesserung des Arbeitsbereichs ist bereits in Betrieb",
+    "fr-FR": "L'amélioration audio et vidéo de l'espace de travail actuel est déjà opérationnelle",
+    "ko-KR": "현재 작업 영역 오디오 및 비디오 향상 기능이 이미 작동 중입니다",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24737-24755)"],
+    "$id": 41131
+  },
+  "启动阶段 2 失败，请稍后重试": {
+    "en-US": "Startup phase 2 failed, please try again later",
+    "es-ES": "La fase de inicio 2 falló, inténtelo de nuevo más tarde",
+    "ar-EG": "فشلت مرحلة بدء التشغيل 2 ، يرجى المحاولة مرة أخرى لاحقا",
+    "pt-PT": "Falha na fase de arranque 2, tente novamente mais tarde",
+    "ru-RU": "Не удалось запустить этап 2, пожалуйста, повторите попытку позже",
+    "ja-JP": "起動フェーズ2に失敗しました。",
+    "de-DE": "Startphase 2 fehlgeschlagen, bitte versuchen Sie es später erneut",
+    "fr-FR": "La phase de démarrage 2 a échoué, veuillez réessayer plus tard",
+    "ko-KR": "시작 단계 2 실패,나중에 다시 시도하십시오",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24901-24920)"],
+    "$id": 41132
+  },
+  "启动阶段 1 失败，请稍后重试": {
+    "en-US": "Startup phase 1 failed, please try again later",
+    "es-ES": "Error en la fase 1 de inicio, inténtelo de nuevo más tarde",
+    "ar-EG": "فشل مرحلة بدء التشغيل 1 ، يرجى المحاولة مرة أخرى لاحقا",
+    "pt-PT": "Falha na fase de Arranque 1, tente novamente mais tarde",
+    "ru-RU": "Не удалось выполнить этап запуска 1, пожалуйста, повторите попытку позже",
+    "ja-JP": "起動フェーズ1に失敗しました。",
+    "de-DE": "Startphase 1 fehlgeschlagen, bitte versuchen Sie es später erneut",
+    "fr-FR": "La phase de démarrage 1 a échoué, veuillez réessayer plus tard",
+    "ko-KR": "시작 단계 1 실패,나중에 다시 시도하십시오",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24952-24971)"],
+    "$id": 41133
   },
   "智能文件名扩展名确认": {
     "en-US": "Smart filename extension confirmation",
@@ -919,8 +1030,8 @@
     "fr-FR": "{done}/{total} partie",
     "ko-KR": "{done}/{total} 부분",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4203-4223)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4034-4054)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4523-4543)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4135-4155)"
     ],
     "$id": 40785
   },
@@ -935,14 +1046,14 @@
     "fr-FR": "Terminé",
     "ko-KR": "완료됨",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18842-18849)",
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4312-4319)",
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7871-7878)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14813-14820)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3651-3658)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4149-4156)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7479-7486)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4883-4890)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22137-22144)",
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4632-4639)",
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(8567-8574)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16101-16108)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3752-3759)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4250-4257)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7580-7587)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4960-4967)"
     ],
     "$id": 3870,
     "$reviewed": {
@@ -967,7 +1078,7 @@
     "de-DE": "Die Erweiterung ist fehlgeschlagen",
     "fr-FR": "L'amélioration a échoué",
     "ko-KR": "개선 실패",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4367-4375)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4687-4695)"],
     "$id": 40786
   },
   "等待中": {
@@ -981,10 +1092,10 @@
     "fr-FR": "En attente",
     "ko-KR": "대기 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4391-4398)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4228-4235)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5002-5009)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5196-5203)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4711-4718)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4329-4336)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5079-5086)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5273-5280)"
     ],
     "$id": 40787,
     "$reviewed": {
@@ -1009,9 +1120,9 @@
     "fr-FR": "Pas encore de noms de fichiers intelligents",
     "ko-KR": "아직 스마트 파일 이름이 없습니다.",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(6773-6784)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(6054-6065)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(6725-6736)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7093-7104)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(8231-8242)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(6826-6837)"
     ],
     "$id": 40788
   },
@@ -1025,7 +1136,7 @@
     "de-DE": "Stufe 1",
     "fr-FR": "Étape 1",
     "ko-KR": "1단계",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7027-7035)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7548-7556)"],
     "$id": 40789
   },
   "阶段 2": {
@@ -1038,7 +1149,7 @@
     "de-DE": "Stufe 2",
     "fr-FR": "Étape 2",
     "ko-KR": "2단계",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7039-7047)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7560-7568)"],
     "$id": 40790
   },
   "失败": {
@@ -1052,9 +1163,9 @@
     "fr-FR": "Échec",
     "ko-KR": "실패",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18804-18810)",
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7806-7812)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14752-14758)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22099-22105)",
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(8502-8508)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16040-16046)"
     ],
     "$id": 40791,
     "$reviewed": {
@@ -1079,8 +1190,8 @@
     "fr-FR": "Traitement",
     "ko-KR": "처리",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7942-7949)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3411-3418)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(8638-8645)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3512-3519)"
     ],
     "$id": 7961,
     "$reviewed": {
@@ -1106,10 +1217,10 @@
     "fr-FR": "En attente",
     "ko-KR": "처리 대기 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18720-18727)",
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7971-7978)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14692-14699)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3788-3795)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22015-22022)",
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(8667-8674)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15980-15987)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3889-3896)"
     ],
     "$id": 3868,
     "$reviewed": {
@@ -1134,7 +1245,7 @@
     "de-DE": "Schalte das gesamte Teil frei",
     "fr-FR": "Débloquez la pièce entière",
     "ko-KR": "전체 조각을 잠금 해제하세요",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(8768-8776)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(9770-9778)"],
     "$id": 40792
   },
   "优先增强": {
@@ -1147,7 +1258,7 @@
     "de-DE": "Priorisieren Sie die Verbesserung",
     "fr-FR": "Prioriser l’amélioration",
     "ko-KR": "개선 우선순위",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(9288-9296)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(10290-10298)"],
     "$id": 40793
   },
   "可检索": {
@@ -1160,12 +1271,12 @@
     "de-DE": "Durchsuchbar",
     "fr-FR": "Consultable",
     "ko-KR": "검색 가능",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(9430-9437)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(10432-10439)"],
     "$id": 40794
   },
   "排队中": {
     "en-US": "Queuing",
-    "es-ES": "hacer cola",
+    "es-ES": "Hacer cola",
     "ar-EG": "الطابور",
     "pt-PT": "Na fila",
     "ru-RU": "Очередь",
@@ -1173,7 +1284,7 @@
     "de-DE": "Warteschlange",
     "fr-FR": "File d'attente",
     "ko-KR": "대기열",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(9441-9448)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(10443-10450)"],
     "$id": 40795
   },
   "开始阶段1": {
@@ -1186,7 +1297,7 @@
     "de-DE": "Anfangsphase 1",
     "fr-FR": "Début de l'étape 1",
     "ko-KR": "1단계 시작",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(14923-14932)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17213-17222)"],
     "$id": 40796
   },
   "开始阶段2": {
@@ -1199,8 +1310,34 @@
     "de-DE": "Beginn Phase 2",
     "fr-FR": "Début de la phase 2",
     "ko-KR": "2단계 시작",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(14936-14945)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17226-17235)"],
     "$id": 40797
+  },
+  "正在启动阶段1...": {
+    "en-US": "Starting phase 1...",
+    "es-ES": "Fase de inicio 1...",
+    "ar-EG": "بدء المرحلة 1...",
+    "pt-PT": "Fase inicial 1...",
+    "ru-RU": "Начинаем этап 1...",
+    "ja-JP": "フェーズ1を開始します。..",
+    "de-DE": "Startphase 1...",
+    "fr-FR": "Démarrage de la phase 1...",
+    "ko-KR": "1 단계 시작...",
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17272-17286)"],
+    "$id": 41134
+  },
+  "正在启动阶段2...": {
+    "en-US": "Starting phase 2...",
+    "es-ES": "Fase de inicio 2...",
+    "ar-EG": "بدء المرحلة 2...",
+    "pt-PT": "Fase inicial 2...",
+    "ru-RU": "Начинаем этап 2...",
+    "ja-JP": "フェーズ2を開始します。..",
+    "de-DE": "Startphase 2...",
+    "fr-FR": "Démarrage de la phase 2...",
+    "ko-KR": "2 단계 시작...",
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17290-17304)"],
+    "$id": 41135
   },
   "暂停阶段1": {
     "en-US": "Pause phase 1",
@@ -1212,7 +1349,7 @@
     "de-DE": "Phase 1 pausieren",
     "fr-FR": "Suspendre la phase 1",
     "ko-KR": "1단계 일시중지",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(14979-14988)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17338-17347)"],
     "$id": 40798
   },
   "暂停阶段2": {
@@ -1225,7 +1362,7 @@
     "de-DE": "Phase 2 pausieren",
     "fr-FR": "Suspendre la phase 2",
     "ko-KR": "2단계 일시중지",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(14992-15001)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17351-17360)"],
     "$id": 40799
   },
   "阶段 2 正在运行，请先暂停后再启动阶段 1": {
@@ -1238,7 +1375,7 @@
     "de-DE": "Phase 2 läuft, bitte pausieren Sie, bevor Sie mit Phase 1 beginnen",
     "fr-FR": "La phase 2 est en cours, veuillez faire une pause avant de commencer la phase 1",
     "ko-KR": "2단계가 실행 중입니다. 1단계를 시작하기 전에 일시 중지하세요.",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(15223-15249)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17795-17821)"],
     "$id": 40800
   },
   "阶段 1 正在运行，请先暂停后再启动阶段 2": {
@@ -1251,7 +1388,7 @@
     "de-DE": "Phase 1 läuft, bitte pausieren Sie, bevor Sie mit Phase 2 beginnen",
     "fr-FR": "La phase 1 est en cours, veuillez faire une pause avant de commencer la phase 2",
     "ko-KR": "1단계가 실행 중입니다. 2단계를 시작하기 전에 일시 중지하세요.",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(15257-15283)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17829-17855)"],
     "$id": 40801
   },
   "增强中": {
@@ -1264,7 +1401,7 @@
     "de-DE": "Wird verbessert",
     "fr-FR": "Amélioration en cours",
     "ko-KR": "향상 중",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(16324-16331)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(19355-19362)"],
     "$id": 40802,
     "$reviewed": {
       "ar-EG": "e6a33301",
@@ -1288,8 +1425,8 @@
     "fr-FR": "Inactif",
     "ko-KR": "게으른",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(16335-16341)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(12591-12597)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(19366-19372)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13831-13837)"
     ],
     "$id": 40803,
     "$reviewed": {
@@ -1314,7 +1451,7 @@
     "de-DE": "Stufe 1 gemeinsame Suche nach Audio und Video",
     "fr-FR": "Étape 1 : recherche conjointe d'audio et de vidéo",
     "ko-KR": "1단계 오디오 및 비디오 공동 검색",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17101-17116)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(20261-20276)"],
     "$id": 40804
   },
   "阶段 2 长视频深度理解与分段摘要": {
@@ -1327,7 +1464,7 @@
     "de-DE": "Stufe 2: Langes Video, detailliertes Verständnis und Segmentierungszusammenfassung",
     "fr-FR": "Étape 2 Longue compréhension approfondie de la vidéo et résumé de la segmentation",
     "ko-KR": "2단계 긴 영상의 심층적인 이해와 세분화 요약",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17640-17661)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(20935-20956)"],
     "$id": 40805
   },
   "未完成": {
@@ -1340,7 +1477,7 @@
     "de-DE": "Nicht abgeschlossen",
     "fr-FR": "Non terminé",
     "ko-KR": "완료되지 않음",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18567-18574)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(21862-21869)"],
     "$id": 40806
   },
   "全部": {
@@ -1354,9 +1491,9 @@
     "fr-FR": "Tous",
     "ko-KR": "전체",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18640-18646)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(12253-12259)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14571-14577)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(21935-21941)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14472-14478)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15859-15865)"
     ],
     "$id": 40807,
     "$reviewed": {
@@ -1382,9 +1519,9 @@
     "fr-FR": "Échec de la nouvelle tentative ({count})",
     "ko-KR": "재시도 실패({count})",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(21181-21199)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16592-16610)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15867-15885)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(24884-24902)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(17880-17898)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17107-17125)"
     ],
     "$id": 40808
   },
@@ -1399,10 +1536,10 @@
     "fr-FR": "La nouvelle tentative a échoué",
     "ko-KR": "재시도 실패",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(21247-21255)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(13855-13863)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16658-16666)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15933-15941)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(24950-24958)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(16074-16082)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(17946-17954)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17173-17181)"
     ],
     "$id": 7794,
     "$reviewed": {
@@ -1427,22 +1564,22 @@
     "de-DE": "Plugin-Einstellungen",
     "fr-FR": "Paramètres du plugin",
     "ko-KR": "플러그인 설정",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22347-22355)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26050-26058)"],
     "$id": 40809
   },
   "视频文件": {
-    "en-US": "video file",
-    "es-ES": "archivo de vídeo",
+    "en-US": "Video file",
+    "es-ES": "Archivo de vídeo",
     "ar-EG": "ملف فيديو",
-    "pt-PT": "arquivo de vídeo",
+    "pt-PT": "Arquivo de vídeo",
     "ru-RU": "видеофайл",
     "ja-JP": "ビデオファイル",
     "de-DE": "Videodatei",
-    "fr-FR": "fichier vidéo",
+    "fr-FR": "Fichier vidéo",
     "ko-KR": "비디오 파일",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22849-22857)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17226-17234)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26552-26560)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18466-18474)"
     ],
     "$id": 40810
   },
@@ -1456,7 +1593,7 @@
     "de-DE": "Verstärkungsphase",
     "fr-FR": "Phase de renforcement",
     "ko-KR": "강화 단계",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22902-22910)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26605-26613)"],
     "$id": 40811
   },
   "处理进度": {
@@ -1469,7 +1606,7 @@
     "de-DE": "Bearbeitungsfortschritt",
     "fr-FR": "Progression du traitement",
     "ko-KR": "처리 진행 상황",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22955-22963)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26658-26666)"],
     "$id": 40812
   },
   "状态": {
@@ -1483,10 +1620,10 @@
     "fr-FR": "Statut",
     "ko-KR": "상태",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(23023-23029)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15266-15272)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18025-18031)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17347-17353)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26726-26732)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17485-17491)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19313-19319)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18587-18593)"
     ],
     "$id": 3879,
     "$reviewed": {
@@ -1511,7 +1648,7 @@
     "de-DE": "Hinweise/Fehler",
     "fr-FR": "Remarques/erreurs",
     "ko-KR": "참고/오류",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(23074-23083)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26777-26786)"],
     "$id": 40813
   },
   "总耗时": {
@@ -1525,23 +1662,23 @@
     "fr-FR": "Temps total passé",
     "ko-KR": "총 소요 시간",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(23143-23150)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15202-15209)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17532-17539)"
+      "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26846-26853)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17421-17428)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18772-18779)"
     ],
     "$id": 40814
   },
   "结果": {
-    "en-US": "result",
-    "es-ES": "resultado",
+    "en-US": "Result",
+    "es-ES": "Resultado",
     "ar-EG": "نتيجة",
-    "pt-PT": "resultado",
+    "pt-PT": "Resultado",
     "ru-RU": "результат",
     "ja-JP": "結果",
     "de-DE": "Ergebnis",
-    "fr-FR": "résultat",
+    "fr-FR": "Résultat",
     "ko-KR": "결과",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(23207-23213)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26910-26916)"],
     "$id": 40815
   },
   "暂无待增强的影音文件": {
@@ -1554,8 +1691,294 @@
     "de-DE": "Es sind noch keine Videodateien vorhanden, die verbessert werden müssen",
     "fr-FR": "Il n'y a pas encore de fichiers vidéo à améliorer",
     "ko-KR": "아직 향상시킬 비디오 파일이 없습니다.",
-    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(23509-23523)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27212-27226)"],
     "$id": 40816
+  },
+  "视频切片规则已更新": {
+    "en-US": "Video slicing rules have been updated",
+    "es-ES": "Se han actualizado las reglas de segmentación de video",
+    "ar-EG": "تم تحديث قواعد تشريح الفيديو",
+    "pt-PT": "As regras de fatiamento de vídeo foram atualizadas",
+    "ru-RU": "Обновлены правила нарезки видео",
+    "ja-JP": "ビデオスライスルールが更新されました",
+    "de-DE": "Video-Slicing-Regeln wurden aktualisiert",
+    "fr-FR": "Les règles de découpage vidéo ont été mises à jour",
+    "ko-KR": "비디오 슬라이싱 규칙이 업데이트되었습니다",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(2883-2896)"],
+    "$id": 41182
+  },
+  "缺少图片文字识别": {
+    "en-US": "Lack of picture text recognition",
+    "es-ES": "Falta de reconocimiento de texto de imagen",
+    "ar-EG": "عدم التعرف على نص الصورة",
+    "pt-PT": "Falta de reconhecimento de texto de imagem",
+    "ru-RU": "Отсутствие распознавания текста на картинке",
+    "ja-JP": "画像テキスト認識の欠如",
+    "de-DE": "Fehlende Bildtexterkennung",
+    "fr-FR": "Manque de reconnaissance du texte de l'image",
+    "ko-KR": "그림 텍스트 인식 부족",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3013-3025)"],
+    "$id": 41183
+  },
+  "文字识别模型已升级": {
+    "en-US": "The text recognition model has been upgraded",
+    "es-ES": "Se ha actualizado el modelo de reconocimiento de texto",
+    "ar-EG": "تمت ترقية نموذج التعرف على النص",
+    "pt-PT": "O modelo de reconhecimento de texto foi atualizado",
+    "ru-RU": "Была обновлена модель распознавания текста",
+    "ja-JP": "テキスト認識モデルがアップグレードされました",
+    "de-DE": "Das Texterkennungsmodell wurde aktualisiert",
+    "fr-FR": "Le modèle de reconnaissance de texte a été amélioré",
+    "ko-KR": "텍스트 인식 모델이 업그레이드되었습니다",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3071-3084)"],
+    "$id": 41184
+  },
+  "缺少文档正文": {
+    "en-US": "Missing document body",
+    "es-ES": "Falta el cuerpo del documento",
+    "ar-EG": "نص المستند المفقود",
+    "pt-PT": "Corpo do documento em falta",
+    "ru-RU": "Отсутствующий текст документа",
+    "ja-JP": "文書本文が欠落しています",
+    "de-DE": "Fehlender Dokumentkörper",
+    "fr-FR": "Corps du document manquant",
+    "ko-KR": "문서 본문 누락",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3136-3146)"],
+    "$id": 41185
+  },
+  "缺少文档封面预览": {
+    "en-US": "Missing document cover preview",
+    "es-ES": "Vista previa de la portada del documento faltante",
+    "ar-EG": "معاينة غلاف المستند المفقود",
+    "pt-PT": "Pré-visualização da capa do documento em falta",
+    "ru-RU": "Предварительный просмотр отсутствующей обложки документа",
+    "ja-JP": "不足している文書カバープレビュー",
+    "de-DE": "Vorschau auf fehlende Dokumentumschläge",
+    "fr-FR": "Aperçu de la couverture du document manquant",
+    "ko-KR": "누락 된 문서 표지 미리보기",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3194-3206)"],
+    "$id": 41186
+  },
+  "缺少缩略图": {
+    "en-US": "Missing thumbnail",
+    "es-ES": "Miniatura faltante",
+    "ar-EG": "الصورة المصغرة المفقودة",
+    "pt-PT": "Miniatura em falta",
+    "ru-RU": "Отсутствующий ноготь большого пальца",
+    "ja-JP": "サムネイルが欠落しています",
+    "de-DE": "Fehlendes Miniaturbild",
+    "fr-FR": "Miniature manquante",
+    "ko-KR": "누락 된 썸네일",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3251-3260)"],
+    "$id": 41187
+  },
+  "缺少语音转写": {
+    "en-US": "Lack of voice transcription",
+    "es-ES": "Falta de transcripción de voz",
+    "ar-EG": "عدم وجود نسخ صوتي",
+    "pt-PT": "Falta de transcrição de voz",
+    "ru-RU": "Отсутствие транскрипции голоса",
+    "ja-JP": "音声転写の欠如",
+    "de-DE": "Fehlende Sprachtranskription",
+    "fr-FR": "Absence de transcription vocale",
+    "ko-KR": "음성 전사 부족",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3342-3352)"],
+    "$id": 41188
+  },
+  "缺少语义检索索引": {
+    "en-US": "Lack of semantic retrieval index",
+    "es-ES": "Falta de índice de recuperación semántica",
+    "ar-EG": "عدم وجود مؤشر استرجاع الدلالي",
+    "pt-PT": "Falta de índice de recuperação semântica",
+    "ru-RU": "Отсутствие индекса семантического поиска",
+    "ja-JP": "セマンティック検索インデックスの欠如",
+    "de-DE": "Fehlender semantischer Retrieval-Index",
+    "fr-FR": "Manque d'index de récupération sémantique",
+    "ko-KR": "의미 검색 인덱스 부족",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3399-3411)"],
+    "$id": 41189
+  },
+  "语义检索索引校验失败": {
+    "en-US": "Semantic retrieval index verification failed",
+    "es-ES": "Error en la verificación del índice de recuperación semántica",
+    "ar-EG": "فشل التحقق من مؤشر الاسترجاع الدلالي",
+    "pt-PT": "Falha na verificação do Índice de recuperação semântica",
+    "ru-RU": "Не удалось проверить индекс семантического поиска",
+    "ja-JP": "セマンティック検索インデックスの検証に失敗しました",
+    "de-DE": "Überprüfung des semantischen Retrieval-Index fehlgeschlagen",
+    "fr-FR": "Échec de la vérification de l'index de récupération sémantique",
+    "ko-KR": "의미 검색 인덱스 확인 실패",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3462-3476)"],
+    "$id": 41190
+  },
+  "缺少视频切片": {
+    "en-US": "Missing video slices",
+    "es-ES": "Segmentos de video faltantes",
+    "ar-EG": "شرائح الفيديو المفقودة",
+    "pt-PT": "Fatias de vídeo em falta",
+    "ru-RU": "Отсутствующие фрагменты видео",
+    "ja-JP": "ビデオスライスが欠落しています",
+    "de-DE": "Fehlende Video-Slices",
+    "fr-FR": "Tranches vidéo manquantes",
+    "ko-KR": "누락 된 비디오 조각",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3524-3534)"],
+    "$id": 41191
+  },
+  "缺少视频片段检索索引": {
+    "en-US": "Missing video clip retrieval index",
+    "es-ES": "Índice de recuperación de videoclips faltantes",
+    "ar-EG": "مؤشر استرجاع مقطع الفيديو المفقود",
+    "pt-PT": "Índice de recuperação de clip de vídeo em falta",
+    "ru-RU": "Индекс поиска отсутствующего видеоклипа",
+    "ja-JP": "ビデオクリップ検索インデックスが欠落しています",
+    "de-DE": "Index zum Abrufen fehlender Videoclips",
+    "fr-FR": "Index de récupération de clip vidéo manquant",
+    "ko-KR": "누락 된 비디오 클립 검색 색인",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3589-3603)"],
+    "$id": 41192
+  },
+  "视频片段检索索引校验失败": {
+    "en-US": "Video clip retrieval index verification failed",
+    "es-ES": "Error en la verificación del índice de recuperación de videoclips",
+    "ar-EG": "فشل التحقق من مؤشر استرجاع مقاطع الفيديو",
+    "pt-PT": "Falha na verificação do Índice de recuperação do clip de vídeo",
+    "ru-RU": "Не удалось проверить индекс поиска видеоклипа",
+    "ja-JP": "ビデオクリップ検索インデックスの検証に失敗しました",
+    "de-DE": "Überprüfung des Videoclip-Abrufindex fehlgeschlagen",
+    "fr-FR": "Échec de la vérification de l'index de récupération du clip vidéo",
+    "ko-KR": "비디오 클립 검색 인덱스 확인 실패",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3655-3671)"],
+    "$id": 41193
+  },
+  "视频分段分析未完成": {
+    "en-US": "Video segmentation analysis is not completed",
+    "es-ES": "No se ha completado el análisis de segmentación de vídeo",
+    "ar-EG": "لم يكتمل تحليل تجزئة الفيديو",
+    "pt-PT": "A análise de segmentação de vídeo não está concluída",
+    "ru-RU": "Анализ сегментации видео еще не завершен",
+    "ja-JP": "ビデオセグメンテーション分析が完了していません",
+    "de-DE": "Die Videosegmentierungsanalyse ist nicht abgeschlossen",
+    "fr-FR": "L'analyse de segmentation vidéo n'est pas terminée",
+    "ko-KR": "비디오 분할 분석이 완료되지 않았습니다",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3724-3737)"],
+    "$id": 41194
+  },
+  "长视频待继续分析": {
+    "en-US": "Long video to continue analysis",
+    "es-ES": "Video largo para continuar con el análisis",
+    "ar-EG": "فيديو طويل لمواصلة التحليل",
+    "pt-PT": "Vídeo longo para continuar a análise",
+    "ru-RU": "Длинное видео для продолжения анализа",
+    "ja-JP": "分析を続けるための長いビデオ",
+    "de-DE": "Langes Video zur Fortsetzung der Analyse",
+    "fr-FR": "Longue vidéo pour continuer l'analyse",
+    "ko-KR": "분석을 계속하기위한 긴 비디오",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3778-3790)"],
+    "$id": 41195
+  },
+  "缺少画面分析": {
+    "en-US": "Lack of picture analysis",
+    "es-ES": "Falta de análisis de imágenes",
+    "ar-EG": "عدم وجود تحليل الصورة",
+    "pt-PT": "Falta de análise de imagens",
+    "ru-RU": "Отсутствие анализа изображений",
+    "ja-JP": "画像分析の欠如",
+    "de-DE": "Fehlende Bildanalyse",
+    "fr-FR": "Manque d'analyse d'image",
+    "ko-KR": "사진 분석 부족",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3841-3851)"],
+    "$id": 41196
+  },
+  "缺少画面标签": {
+    "en-US": "Missing screen label",
+    "es-ES": "Falta la etiqueta de la pantalla",
+    "ar-EG": "تسمية الشاشة المفقودة",
+    "pt-PT": "Etiqueta do ecrã em falta",
+    "ru-RU": "Отсутствующая надпись на экране",
+    "ja-JP": "画面ラベルが欠落しています",
+    "de-DE": "Fehlende Bildschirmbeschriftung",
+    "fr-FR": "Étiquette d'écran manquante",
+    "ko-KR": "누락 된 화면 레이블",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3898-3908)"],
+    "$id": 41197
+  },
+  "缺少内容安全识别": {
+    "en-US": "Lack of content security identification",
+    "es-ES": "Falta de identificación de seguridad de contenido",
+    "ar-EG": "عدم وجود تعريف أمان المحتوى",
+    "pt-PT": "Falta de identificação de segurança de conteúdo",
+    "ru-RU": "Отсутствие идентификации безопасности контента",
+    "ja-JP": "コンテンツセキュリティ識別の欠如",
+    "de-DE": "Fehlende Identifizierung der Inhaltssicherheit",
+    "fr-FR": "Manque d'identification de la sécurité du contenu",
+    "ko-KR": "콘텐츠 보안 식별 부족",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3959-3971)"],
+    "$id": 41198
+  },
+  "检索模型档位已变更": {
+    "en-US": "Retrieve model gear has been changed",
+    "es-ES": "Recuperar modelo se ha cambiado el equipo",
+    "ar-EG": "تم تغيير استرداد نموذج والعتاد",
+    "pt-PT": "Recuperar modelo de engrenagem foi alterado",
+    "ru-RU": "Механизм извлечения модели был изменен",
+    "ja-JP": "モデルギアを取得しました変更されました",
+    "de-DE": "Modellausrüstung abrufen wurde geändert",
+    "fr-FR": "Récupérer l'équipement du modèle a été modifié",
+    "ko-KR": "모델 기어 검색이 변경되었습니다.",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4024-4037)"],
+    "$id": 41199
+  },
+  "文件路径缺失": {
+    "en-US": "Missing file path",
+    "es-ES": "Ruta de archivo faltante",
+    "ar-EG": "مسار الملف المفقود",
+    "pt-PT": "Caminho do ficheiro em falta",
+    "ru-RU": "Отсутствующий путь к файлу",
+    "ja-JP": "不足しているファイルパス",
+    "de-DE": "Fehlender Dateipfad",
+    "fr-FR": "Chemin de fichier manquant",
+    "ko-KR": "누락된 파일 경로",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4077-4087)"],
+    "$id": 41200
+  },
+  "文件信息待初始化": {
+    "en-US": "File information to be initialized",
+    "es-ES": "Información del archivo a inicializar",
+    "ar-EG": "معلومات الملف المراد تهيئتها",
+    "pt-PT": "Informação do ficheiro a iniciar",
+    "ru-RU": "Информация о файле, подлежащая инициализации",
+    "ja-JP": "初期化するファイル情報",
+    "de-DE": "Zu initialisierende Dateiinformationen",
+    "fr-FR": "Informations sur le fichier à initialiser",
+    "ko-KR": "초기화할 파일 정보",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4129-4141)"],
+    "$id": 41201
+  },
+  "基础分析未完成": {
+    "en-US": "Basic analysis is not completed",
+    "es-ES": "El análisis básico no se ha completado",
+    "ar-EG": "لم يكتمل التحليل الأساسي",
+    "pt-PT": "A análise de base não está concluída",
+    "ru-RU": "Базовый анализ еще не завершен",
+    "ja-JP": "基本的な分析は完了していません",
+    "de-DE": "Grundlegende Analyse ist nicht abgeschlossen",
+    "fr-FR": "L'analyse de base n'est pas terminée",
+    "ko-KR": "기본 분석이 완료되지 않았습니다.",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4182-4193)"],
+    "$id": 41202
+  },
+  "待重新分析": {
+    "en-US": "To be re-analyzed",
+    "es-ES": "Para ser re-analizado",
+    "ar-EG": "ليتم إعادة تحليلها",
+    "pt-PT": "A reanalisar",
+    "ru-RU": "Подлежит повторному анализу",
+    "ja-JP": "再分析されるべき",
+    "de-DE": "Neu analysiert werden",
+    "fr-FR": "À réanalyser",
+    "ko-KR": "다시 분석 할",
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4273-4282)"],
+    "$id": 41203
   },
   "等待环境能力就绪后补全": {
     "en-US": "Wait for the environment capabilities to be completed before they are ready.",
@@ -1567,22 +1990,25 @@
     "de-DE": "Warten Sie, bis die Umgebungsfunktionen abgeschlossen sind, bevor sie bereit sind.",
     "fr-FR": "Attendez que les fonctionnalités de l'environnement soient terminées avant qu'elles ne soient prêtes.",
     "ko-KR": "환경 기능이 준비되기 전에 완료될 때까지 기다리십시오.",
-    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(2856-2871)"],
+    "$files": [
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4399-4414)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5033-5048)"
+    ],
     "$id": 40817
   },
   "文字识别": {
-    "en-US": "text recognition",
-    "es-ES": "reconocimiento de texto",
+    "en-US": "Text recognition",
+    "es-ES": "Reconocimiento de texto",
     "ar-EG": "التعرف على النص",
-    "pt-PT": "reconhecimento de texto",
+    "pt-PT": "Reconhecimento de texto",
     "ru-RU": "распознавание текста",
     "ja-JP": "テキスト認識",
     "de-DE": "Texterkennung",
-    "fr-FR": "reconnaissance de texte",
+    "fr-FR": "Reconnaissance de texte",
     "ko-KR": "텍스트 인식",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(12321-12329)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3001-3009)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14540-14548)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5178-5186)"
     ],
     "$id": 40818
   },
@@ -1597,8 +2023,8 @@
     "fr-FR": "Extraction de texte",
     "ko-KR": "텍스트 추출",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(12399-12407)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3044-3052)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14618-14626)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5221-5229)"
     ],
     "$id": 40819
   },
@@ -1613,8 +2039,8 @@
     "fr-FR": "Transcription du discours",
     "ko-KR": "음성 전사",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(12477-12485)",
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3083-3091)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14696-14704)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5260-5268)"
     ],
     "$id": 40820
   },
@@ -1629,7 +2055,7 @@
     "fr-FR": "Autres en attente",
     "ko-KR": "기타 보완 대기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3137-3145)",
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5314-5322)",
       "src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(11029-11037)"
     ],
     "$id": 40821,
@@ -1654,7 +2080,7 @@
     "de-DE": "Sofort abschließen",
     "fr-FR": "Terminez immédiatement",
     "ko-KR": "즉시 완료",
-    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(7098-7106)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(9275-9283)"],
     "$id": 40822,
     "$reviewed": {
       "ar-EG": "b0e267da",
@@ -1678,8 +2104,8 @@
     "fr-FR": "A compléter",
     "ko-KR": "완료 예정",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(7200-7207)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7506-7513)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(9377-9384)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7607-7614)"
     ],
     "$id": 40823
   },
@@ -1694,7 +2120,7 @@
     "fr-FR": "{count} éléments à ajouter",
     "ko-KR": "추가할 항목 {count}개",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(11302-11318)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(13521-13537)"
     ],
     "$id": 40824
   },
@@ -1709,7 +2135,7 @@
     "fr-FR": "Tout est prêt",
     "ko-KR": "다 준비됐어",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(11347-11356)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(13566-13575)"
     ],
     "$id": 40825
   },
@@ -1724,7 +2150,7 @@
     "fr-FR": "Autre",
     "ko-KR": "기타",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(12515-12521)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14734-14740)"
     ],
     "$id": 40826,
     "$reviewed": {
@@ -1749,8 +2175,8 @@
     "fr-FR": "Commencez à terminer",
     "ko-KR": "완료 시작",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(13338-13346)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15076-15084)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15557-15565)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(16316-16324)"
     ],
     "$id": 40827
   },
@@ -1765,8 +2191,8 @@
     "fr-FR": "Nom du fichier",
     "ko-KR": "파일명",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15029-15036)",
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(17905-17912)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17248-17255)",
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19193-19200)"
     ],
     "$id": 3877,
     "$reviewed": {
@@ -1783,7 +2209,7 @@
   },
   "缺失能力": {
     "en-US": "Missing ability",
-    "es-ES": "habilidad faltante",
+    "es-ES": "Habilidad faltante",
     "ar-EG": "القدرة المفقودة",
     "pt-PT": "Habilidade ausente",
     "ru-RU": "Отсутствующая способность",
@@ -1792,13 +2218,13 @@
     "fr-FR": "Capacité manquante",
     "ko-KR": "누락된 능력",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15081-15089)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17300-17308)"
     ],
     "$id": 40828
   },
   "原因说明": {
     "en-US": "Reason explanation",
-    "es-ES": "explicación de la razón",
+    "es-ES": "Explicación de la razón",
     "ar-EG": "شرح السبب",
     "pt-PT": "Explicação do motivo",
     "ru-RU": "Объяснение причины",
@@ -1807,7 +2233,7 @@
     "fr-FR": "Explication de la raison",
     "ko-KR": "이유 설명",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15134-15142)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17353-17361)"
     ],
     "$id": 40829
   },
@@ -1822,7 +2248,7 @@
     "fr-FR": "Aucun autre document à ajouter pour le moment",
     "ko-KR": "아직 추가할 다른 문서가 없습니다.",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15568-15580)"
+      "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17787-17799)"
     ],
     "$id": 40830
   },
@@ -1837,8 +2263,8 @@
     "fr-FR": "L'analyse a échoué",
     "ko-KR": "분석 실패",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3235-3243)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4926-4934)"
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3336-3344)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5003-5011)"
     ],
     "$id": 7960,
     "$reviewed": {
@@ -1863,7 +2289,7 @@
     "de-DE": "Bereits organisiert, Analyse wird übersprungen. Für eine obligatorische Analyse erstellen Sie bitte ein unabhängiges Arbeitsverzeichnis.",
     "fr-FR": "Déjà organisé, analyse ignorée. Pour une analyse obligatoire, veuillez créer un répertoire de travail indépendant.",
     "ko-KR": "이미 정리되어 분석을 건너뜁니다. 강제 분석이 필요한 경우 독립적인 작업 디렉토리를 생성하십시오.",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3868-3899)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3969-4000)"],
     "$id": 6234,
     "$reviewed": {
       "ar-EG": "89f71019",
@@ -1887,7 +2313,7 @@
     "de-DE": "Unbekannter Fehlergrund",
     "fr-FR": "Raison d'échec inconnue",
     "ko-KR": "알 수 없는 실패 원인",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(3958-3968)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(4059-4069)"],
     "$id": 3872,
     "$reviewed": {
       "ar-EG": "b0ef7a7d",
@@ -1911,7 +2337,7 @@
     "de-DE": "Aus Cloud-Cache",
     "fr-FR": "Depuis le cache cloud",
     "ko-KR": "클라우드 캐시에서",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(6960-6970)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(7209-7219)"],
     "$id": 3378,
     "$reviewed": {
       "ar-EG": "632ebe78",
@@ -1935,7 +2361,7 @@
     "de-DE": "Cache",
     "fr-FR": "Cache",
     "ko-KR": "은닉처",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(7002-7008)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(7251-7257)"],
     "$id": 40831,
     "$reviewed": {
       "ar-EG": "35c5382f",
@@ -1959,7 +2385,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(7974-7980)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(8414-8420)"],
     "$id": 3873,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -1983,7 +2409,7 @@
     "de-DE": "Löschen",
     "fr-FR": "Supprimer",
     "ko-KR": "삭제",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(8406-8412)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(8846-8852)"],
     "$id": 3874,
     "$reviewed": {
       "ar-EG": "2d2bbdc2",
@@ -2007,7 +2433,7 @@
     "de-DE": "Analysieren",
     "fr-FR": "En cours d'analyse",
     "ko-KR": "분석 중",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14144-14151)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15432-15439)"],
     "$id": 40832,
     "$reviewed": {
       "ar-EG": "0dc07db1",
@@ -2031,8 +2457,8 @@
     "fr-FR": "En pause",
     "ko-KR": "일시 중지됨",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14155-14162)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(12570-12577)"
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15443-15450)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13810-13817)"
     ],
     "$id": 40833,
     "$reviewed": {
@@ -2047,16 +2473,16 @@
     }
   },
   "进行中": {
-    "en-US": "in progress",
-    "es-ES": "en curso",
+    "en-US": "In progress",
+    "es-ES": "En curso",
     "ar-EG": "في تَقَدم",
-    "pt-PT": "em andamento",
+    "pt-PT": "Em andamento",
     "ru-RU": "в ходе выполнения",
     "ja-JP": "進行中",
-    "de-DE": "im Gange",
-    "fr-FR": "en cours",
+    "de-DE": "Im Gange",
+    "fr-FR": "En cours",
     "ko-KR": "진행 중",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(14629-14636)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15917-15924)"],
     "$id": 40834
   },
   "暂停分析": {
@@ -2069,7 +2495,7 @@
     "de-DE": "Analyse unterbrechen",
     "fr-FR": "Suspendre l'analyse",
     "ko-KR": "분석 일시 중지",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15348-15356)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16636-16644)"],
     "$id": 40835
   },
   "开始分析": {
@@ -2082,7 +2508,7 @@
     "de-DE": "Analyse starten",
     "fr-FR": "Démarrer l'analyse",
     "ko-KR": "분석 시작",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(15754-15762)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(17042-17050)"],
     "$id": 40836
   },
   "当前阶段": {
@@ -2095,7 +2521,7 @@
     "de-DE": "Aktuelle Stufe",
     "fr-FR": "Stade actuel",
     "ko-KR": "현재 단계",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(17957-17965)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19245-19253)"],
     "$id": 38314,
     "$reviewed": {
       "ar-EG": "5257ff23",
@@ -2119,7 +2545,7 @@
     "de-DE": "Fehler-/Übersprungsgrund",
     "fr-FR": "Raison de l'échec/du saut",
     "ko-KR": "실패/건너뛰기 이유",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18076-18087)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19364-19375)"],
     "$id": 7805,
     "$reviewed": {
       "ar-EG": "e5cc7f83",
@@ -2143,7 +2569,7 @@
     "de-DE": "Cache / Laufzeit",
     "fr-FR": "Cache / Temps écoulé",
     "ko-KR": "캐시/소요 시간",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18147-18156)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19435-19444)"],
     "$id": 3416,
     "$reviewed": {
       "ar-EG": "008cb204",
@@ -2167,7 +2593,7 @@
     "de-DE": "Mindesteinheit",
     "fr-FR": "Unité minimale",
     "ko-KR": "최소 단위",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18201-18209)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19489-19497)"],
     "$id": 6232,
     "$reviewed": {
       "ar-EG": "efe4f1e3",
@@ -2192,8 +2618,8 @@
     "fr-FR": "Opérations",
     "ko-KR": "작업",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18266-18272)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17596-17602)"
+      "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19554-19560)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18836-18842)"
     ],
     "$id": 3881,
     "$reviewed": {
@@ -2218,7 +2644,7 @@
     "de-DE": "In der Analysewarteschlange befinden sich derzeit keine Dokumente.",
     "fr-FR": "Aucun fichier n'est actuellement présent dans la file d'attente d'analyse",
     "ko-KR": "분석 대기열에 파일이 없습니다.",
-    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18590-18602)"],
+    "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(19878-19890)"],
     "$id": 11245,
     "$reviewed": {
       "ar-EG": "5b1970b4",
@@ -2243,9 +2669,9 @@
     "fr-FR": "Vider les éléments en attente",
     "ko-KR": "처리 대기 중 전체 삭제",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3316-3325)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3646-3655)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4291-4300)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3393-3402)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3723-3732)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4368-4377)"
     ],
     "$id": 3884,
     "$reviewed": {
@@ -2271,9 +2697,9 @@
     "fr-FR": "Effacer les éléments ayant échoué",
     "ko-KR": "실패한 항목 지우기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3359-3368)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3689-3698)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4334-4343)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3436-3445)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3766-3775)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4411-4420)"
     ],
     "$id": 40837
   },
@@ -2288,9 +2714,9 @@
     "fr-FR": "Clearing terminé",
     "ko-KR": "클리어 완료",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3405-3414)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3735-3744)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4380-4389)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3482-3491)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3812-3821)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4457-4466)"
     ],
     "$id": 40838
   },
@@ -2305,7 +2731,7 @@
     "fr-FR": "Dégagement en cours",
     "ko-KR": "청산 진행 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3451-3460)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3528-3537)"
     ],
     "$id": 40839
   },
@@ -2320,8 +2746,8 @@
     "fr-FR": "Tout effacer",
     "ko-KR": "모두 지우기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3504-3512)",
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4109-4117)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3581-3589)",
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4186-4194)"
     ],
     "$id": 40840
   },
@@ -2336,7 +2762,7 @@
     "fr-FR": "Effacer la liste actuelle",
     "ko-KR": "현재 목록 지우기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3788-3798)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3865-3875)"
     ],
     "$id": 40841
   },
@@ -2351,7 +2777,7 @@
     "fr-FR": "Reconnaissance de texte clair",
     "ko-KR": "일반 텍스트 인식",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3926-3936)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4003-4013)"
     ],
     "$id": 40842
   },
@@ -2366,7 +2792,7 @@
     "fr-FR": "Extraction de texte clair",
     "ko-KR": "일반 텍스트 추출",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3971-3981)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4048-4058)"
     ],
     "$id": 40843
   },
@@ -2381,7 +2807,7 @@
     "fr-FR": "Transcription claire du discours",
     "ko-KR": "명확한 음성 전사",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4012-4022)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4089-4099)"
     ],
     "$id": 40844
   },
@@ -2396,7 +2822,7 @@
     "fr-FR": "Effacer autre à remplir",
     "ko-KR": "채워야 할 다른 항목 지우기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4055-4065)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4132-4142)"
     ],
     "$id": 40845
   },
@@ -2411,7 +2837,7 @@
     "fr-FR": "Effacer inachevé",
     "ko-KR": "미완성 클리어",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4247-4256)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4324-4333)"
     ],
     "$id": 40846
   },
@@ -2426,7 +2852,7 @@
     "fr-FR": "Effacer l'étape actuelle",
     "ko-KR": "현재 단계 지우기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4433-4443)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4510-4520)"
     ],
     "$id": 40847
   },
@@ -2441,7 +2867,7 @@
     "fr-FR": "Reconnaissance des fonctionnalités en cours",
     "ko-KR": "특징 인식 진행 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4664-4673)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4741-4750)"
     ],
     "$id": 9494,
     "$reviewed": {
@@ -2467,7 +2893,7 @@
     "fr-FR": "Extraction de contenu en cours",
     "ko-KR": "콘텐츠 추출 진행 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4704-4713)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4781-4790)"
     ],
     "$id": 9495,
     "$reviewed": {
@@ -2493,7 +2919,7 @@
     "fr-FR": "Évaluation de la qualité en cours",
     "ko-KR": "품질 평가 진행 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4744-4753)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4821-4830)"
     ],
     "$id": 9496,
     "$reviewed": {
@@ -2519,7 +2945,7 @@
     "fr-FR": "Analyse dimensionnelle en cours",
     "ko-KR": "차원 분석 진행 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4784-4793)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4861-4870)"
     ],
     "$id": 9497,
     "$reviewed": {
@@ -2545,7 +2971,7 @@
     "fr-FR": "Préparation à l'analyse",
     "ko-KR": "분석 준비",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4825-4834)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4902-4911)"
     ],
     "$id": 40848
   },
@@ -2560,7 +2986,7 @@
     "fr-FR": "Reconnaissance des fonctionnalités",
     "ko-KR": "특징 인식",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5055-5063)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5132-5140)"
     ],
     "$id": 9498,
     "$reviewed": {
@@ -2586,7 +3012,7 @@
     "fr-FR": "Extraction de contenu",
     "ko-KR": "컨텐츠 추출",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5090-5098)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5167-5175)"
     ],
     "$id": 9499,
     "$reviewed": {
@@ -2612,7 +3038,7 @@
     "fr-FR": "Niveau de qualité",
     "ko-KR": "품질평가점수",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5125-5133)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5202-5210)"
     ],
     "$id": 9500,
     "$reviewed": {
@@ -2638,7 +3064,7 @@
     "fr-FR": "Analyse dimensionnelle",
     "ko-KR": "차원 분석",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5160-5168)"
+      "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5237-5245)"
     ],
     "$id": 9501,
     "$reviewed": {
@@ -3006,30 +3432,6 @@
       "ru-RU": "4d899af8"
     }
   },
-  "关闭": {
-    "en-US": "Close",
-    "es-ES": "Cerrar",
-    "ar-EG": "إغلاق",
-    "pt-PT": "Fechar",
-    "ru-RU": "Закрыть",
-    "ja-JP": "閉じる",
-    "de-DE": "Schließen",
-    "fr-FR": "Fermer",
-    "ko-KR": "닫기",
-    "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(14317-14323)"],
-    "$id": 7804,
-    "$reviewed": {
-      "ar-EG": "5bf826c5",
-      "de-DE": "44424b18",
-      "en-US": "bbfa773e",
-      "es-ES": "4b0816bb",
-      "fr-FR": "5ab4ec64",
-      "ja-JP": "3da5c185",
-      "ko-KR": "94b7dba1",
-      "pt-PT": "7b2006fd",
-      "ru-RU": "4ae50d30"
-    }
-  },
   "补全失败": {
     "en-US": "Completion failed",
     "es-ES": "Finalización fallida",
@@ -3041,8 +3443,8 @@
     "fr-FR": "L'achèvement a échoué",
     "ko-KR": "완료 실패",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4204-4212)",
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7412-7420)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4305-4313)",
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7513-7521)"
     ],
     "$id": 40857
   },
@@ -3057,7 +3459,7 @@
     "fr-FR": "{count} segments restants",
     "ko-KR": "{count} 세그먼트 남음",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7666-7682)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7767-7783)"
     ],
     "$id": 40858
   },
@@ -3072,7 +3474,7 @@
     "fr-FR": "Prioriser l’achèvement",
     "ko-KR": "완료 우선순위",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(8596-8604)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(9086-9094)"
     ],
     "$id": 40859
   },
@@ -3087,7 +3489,7 @@
     "fr-FR": "En cours d'achèvement",
     "ko-KR": "완료 중",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(12410-12417)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13650-13657)"
     ],
     "$id": 40860,
     "$reviewed": {
@@ -3112,7 +3514,7 @@
     "fr-FR": "Céder automatiquement",
     "ko-KR": "자동으로 양보하기",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(12462-12471)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13702-13711)"
     ],
     "$id": 40861
   },
@@ -3127,7 +3529,7 @@
     "fr-FR": "Le composant d'identification n'est pas prêt",
     "ko-KR": "구성 요소가 준비되지 않았는지 식별합니다.",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(12524-12535)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13764-13775)"
     ],
     "$id": 40862
   },
@@ -3142,7 +3544,7 @@
     "fr-FR": "Toutes les vidéos",
     "ko-KR": "모든 동영상",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(14004-14012)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15244-15252)"
     ],
     "$id": 40863
   },
@@ -3157,7 +3559,7 @@
     "fr-FR": "Contient une section d'échec",
     "ko-KR": "실패 섹션이 포함되어 있습니다.",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(14016-14024)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15256-15264)"
     ],
     "$id": 40864
   },
@@ -3172,7 +3574,7 @@
     "fr-FR": "Suspendre l'achèvement",
     "ko-KR": "완료 일시중지",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(14670-14678)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15910-15918)"
     ],
     "$id": 40865
   },
@@ -3187,22 +3589,22 @@
     "fr-FR": "Avancement de l'achèvement",
     "ko-KR": "완료 진행",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17279-17287)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18519-18527)"
     ],
     "$id": 40866
   },
   "剩余切片": {
-    "en-US": "remaining slices",
-    "es-ES": "rebanadas restantes",
+    "en-US": "Remaining slices",
+    "es-ES": "Rebanadas restantes",
     "ar-EG": "الشرائح المتبقية",
-    "pt-PT": "fatias restantes",
+    "pt-PT": "Fatias restantes",
     "ru-RU": "оставшиеся ломтики",
     "ja-JP": "残りのスライス",
-    "de-DE": "restliche Scheiben",
-    "fr-FR": "tranches restantes",
+    "de-DE": "Restliche Scheiben",
+    "fr-FR": "Tranches restantes",
     "ko-KR": "남은 조각",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17398-17406)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18638-18646)"
     ],
     "$id": 40867
   },
@@ -3217,7 +3619,7 @@
     "fr-FR": "Durée",
     "ko-KR": "지속",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17466-17472)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18706-18712)"
     ],
     "$id": 40868,
     "$reviewed": {
@@ -3242,7 +3644,7 @@
     "fr-FR": "Il n'y a pas encore de longues vidéos à terminer",
     "ko-KR": "아직 완성할 긴 영상이 없습니다",
     "$files": [
-      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17898-17911)"
+      "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(19138-19151)"
     ],
     "$id": 40869
   }

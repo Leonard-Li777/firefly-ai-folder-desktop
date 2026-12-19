@@ -18,7 +18,8 @@ import {
   isSubPath,
   logger,
   LogCategory,
-  normalizeWeMMQuotaPolicy
+  normalizeWeMMQuotaPolicy,
+  ResourceLocator
 } from '@firefly/shared'
 import {
   DEFAULT_WEMM_QUOTA_POLICY,
@@ -1126,21 +1127,12 @@ async function defaultSliceAudioWindowToTempWav(params: {
   const durationSec = Math.max(0.1, endSec - startSec)
 
   let ffmpegPath: string | null = null
-  let resolveSafeMediaCwd: ((binPath: string, mediaPaths: string[]) => string | undefined) | null =
-    null
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { ffmpegService } = require('../system/ffmpeg-service') as {
       ffmpegService: { getFfmpegPath: () => string | null }
     }
     ffmpegPath = ffmpegService.getFfmpegPath()
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { ResourceLocator } = require('../system/resource-locator') as {
-      ResourceLocator?: {
-        resolveSafeMediaCwd?: (binPath: string, mediaPaths: string[]) => string | undefined
-      }
-    }
-    resolveSafeMediaCwd = ResourceLocator?.resolveSafeMediaCwd ?? null
   } catch {
     return null
   }
@@ -1173,9 +1165,7 @@ async function defaultSliceAudioWindowToTempWav(params: {
   ]
 
   return new Promise<string | null>(resolve => {
-    const cwd = resolveSafeMediaCwd
-      ? resolveSafeMediaCwd(ffmpegPath!, [mediaPath, tmpWav])
-      : undefined
+    const cwd = ResourceLocator.resolveSafeMediaCwd(ffmpegPath!, [mediaPath, tmpWav])
     const child = execFile(
       ffmpegPath!,
       args,

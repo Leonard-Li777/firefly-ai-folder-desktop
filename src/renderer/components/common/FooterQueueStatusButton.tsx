@@ -467,6 +467,7 @@ export function FooterQueueStatusButton({
         void Promise.resolve(
           openAndLocate({
             tab: 'av',
+            avStage: avEnhanceStage,
             workspaceId: validWsId,
             fileFingerprint: avEnhanceCurrent?.fileFingerprint,
             highlight: true

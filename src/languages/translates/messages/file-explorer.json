@@ -6410,14 +6410,14 @@
     }
   },
   "双行": {
-    "en-US": "double row",
-    "es-ES": "doble fila",
+    "en-US": "Double row",
+    "es-ES": "Doble fila",
     "ar-EG": "صف مزدوج",
-    "pt-PT": "fila dupla",
+    "pt-PT": "Fila dupla",
     "ru-RU": "двойной ряд",
     "ja-JP": "2列",
-    "de-DE": "zweireihig",
-    "fr-FR": "double rangée",
+    "de-DE": "Zweireihig",
+    "fr-FR": "Double rangée",
     "ko-KR": "이중 행",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(18152-18158)"
@@ -6440,14 +6440,14 @@
     "$id": 40917
   },
   "跟随": {
-    "en-US": "follow",
-    "es-ES": "seguir",
+    "en-US": "Follow",
+    "es-ES": "Seguir",
     "ar-EG": "يتبع",
-    "pt-PT": "seguir",
+    "pt-PT": "Seguir",
     "ru-RU": "следовать",
     "ja-JP": "フォローする",
-    "de-DE": "folgen",
-    "fr-FR": "suivre",
+    "de-DE": "Folgen",
+    "fr-FR": "Suivre",
     "ko-KR": "따르다",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24172-24178)"
@@ -6455,14 +6455,14 @@
     "$id": 40918
   },
   "全文": {
-    "en-US": "full text",
-    "es-ES": "texto completo",
+    "en-US": "Full text",
+    "es-ES": "Texto completo",
     "ar-EG": "النص الكامل",
-    "pt-PT": "texto completo",
+    "pt-PT": "Texto completo",
     "ru-RU": "полный текст",
     "ja-JP": "全文",
     "de-DE": "Volltext",
-    "fr-FR": "texte intégral",
+    "fr-FR": "Texte intégral",
     "ko-KR": "전문",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24739-24745)"
@@ -6496,14 +6496,14 @@
     }
   },
   "画面": {
-    "en-US": "picture",
-    "es-ES": "imagen",
+    "en-US": "Picture",
+    "es-ES": "Imagen",
     "ar-EG": "صورة",
-    "pt-PT": "foto",
+    "pt-PT": "Foto",
     "ru-RU": "картина",
     "ja-JP": "写真",
     "de-DE": "Bild",
-    "fr-FR": "image",
+    "fr-FR": "Image",
     "ko-KR": "그림",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(26020-26026)"
@@ -6511,14 +6511,14 @@
     "$id": 40921
   },
   "语音": {
-    "en-US": "voice",
-    "es-ES": "voz",
+    "en-US": "Voice",
+    "es-ES": "Voz",
     "ar-EG": "صوت",
-    "pt-PT": "voz",
+    "pt-PT": "Voz",
     "ru-RU": "голос",
     "ja-JP": "声",
     "de-DE": "Stimme",
-    "fr-FR": "voix",
+    "fr-FR": "Voix",
     "ko-KR": "목소리",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(26643-26649)",
@@ -6527,14 +6527,14 @@
     "$id": 40922
   },
   "音乐/环境": {
-    "en-US": "music/environment",
-    "es-ES": "música/ambiente",
+    "en-US": "Music/environment",
+    "es-ES": "Música/ambiente",
     "ar-EG": "الموسيقى/البيئة",
-    "pt-PT": "música/ambiente",
+    "pt-PT": "Música/ambiente",
     "ru-RU": "музыка/окружение",
     "ja-JP": "音楽/環境",
     "de-DE": "Musik/Umgebung",
-    "fr-FR": "musique/environnement",
+    "fr-FR": "Musique/environnement",
     "ko-KR": "음악/환경",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31741-31750)"
@@ -6542,14 +6542,14 @@
     "$id": 40923
   },
   "氛围/情绪": {
-    "en-US": "atmosphere/mood",
-    "es-ES": "atmósfera/estado de ánimo",
+    "en-US": "Atmosphere/mood",
+    "es-ES": "Atmósfera/estado de ánimo",
     "ar-EG": "الجو / المزاج",
-    "pt-PT": "atmosfera/humor",
+    "pt-PT": "Atmosfera/humor",
     "ru-RU": "атмосфера/настроение",
     "ja-JP": "雰囲気/気分",
     "de-DE": "Atmosphäre/Stimmung",
-    "fr-FR": "ambiance/humeur",
+    "fr-FR": "Ambiance/humeur",
     "ko-KR": "분위기/기분",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32411-32420)"
@@ -6557,14 +6557,14 @@
     "$id": 40924
   },
   "氛围": {
-    "en-US": "atmosphere",
-    "es-ES": "atmósfera",
+    "en-US": "Atmosphere",
+    "es-ES": "Atmósfera",
     "ar-EG": "أَجواء",
-    "pt-PT": "atmosfera",
+    "pt-PT": "Atmosfera",
     "ru-RU": "атмосфера",
     "ja-JP": "雰囲気",
     "de-DE": "Atmosphäre",
-    "fr-FR": "atmosphère",
+    "fr-FR": "Atmosphère",
     "ko-KR": "대기",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32823-32829)"
@@ -6573,7 +6573,7 @@
   },
   "运镜": {
     "en-US": "Movement of the mirror",
-    "es-ES": "movimiento del espejo",
+    "es-ES": "Movimiento del espejo",
     "ar-EG": "حركة المرآة",
     "pt-PT": "Movimento do espelho",
     "ru-RU": "Движение зеркала",
@@ -6588,14 +6588,14 @@
     "$id": 40926
   },
   "关键词": {
-    "en-US": "keywords",
-    "es-ES": "palabras clave",
+    "en-US": "Keywords",
+    "es-ES": "Palabras clave",
     "ar-EG": "الكلمات الرئيسية",
-    "pt-PT": "palavras-chave",
+    "pt-PT": "Palavras-chave",
     "ru-RU": "ключевые слова",
     "ja-JP": "キーワード",
     "de-DE": "Schlüsselwörter",
-    "fr-FR": "mots-clés",
+    "fr-FR": "Mots-clés",
     "ko-KR": "키워드",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(34031-34038)"
@@ -7411,6 +7411,30 @@
       "ru-RU": "5dc820e3"
     }
   },
+  "打开文件失败: {message}": {
+    "en-US": "Failed to open file: {message}",
+    "es-ES": "No se pudo abrir el archivo: {message}",
+    "ar-EG": "فشل في فتح الملف: {message}",
+    "pt-PT": "Falha ao abrir o arquivo: {message}",
+    "ru-RU": "Не удалось открыть файл: {message}",
+    "ja-JP": "ファイルを開けませんでした: {message}",
+    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
+    "fr-FR": "Échec de l'ouverture du fichier : {message}",
+    "ko-KR": "파일을 열지 못했습니다: {message}",
+    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
+    "$id": 37478,
+    "$reviewed": {
+      "ar-EG": "66e3c1f8",
+      "de-DE": "230402ff",
+      "en-US": "39987501",
+      "es-ES": "620c4de8",
+      "fr-FR": "015b29bd",
+      "ja-JP": "c3ca944b",
+      "ko-KR": "171a69ce",
+      "pt-PT": "2b59a44c",
+      "ru-RU": "6f23ff84"
+    }
+  },
   "仅列表": {
     "en-US": "List only",
     "es-ES": "Solo lista",
@@ -7782,30 +7806,6 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
-    }
-  },
-  "打开文件失败: {message}": {
-    "en-US": "Failed to open file: {message}",
-    "es-ES": "No se pudo abrir el archivo: {message}",
-    "ar-EG": "فشل في فتح الملف: {message}",
-    "pt-PT": "Falha ao abrir o arquivo: {message}",
-    "ru-RU": "Не удалось открыть файл: {message}",
-    "ja-JP": "ファイルを開けませんでした: {message}",
-    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
-    "fr-FR": "Échec de l'ouverture du fichier : {message}",
-    "ko-KR": "파일을 열지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
-    "$id": 37478,
-    "$reviewed": {
-      "ar-EG": "66e3c1f8",
-      "de-DE": "230402ff",
-      "en-US": "39987501",
-      "es-ES": "620c4de8",
-      "fr-FR": "015b29bd",
-      "ja-JP": "c3ca944b",
-      "ko-KR": "171a69ce",
-      "pt-PT": "2b59a44c",
-      "ru-RU": "6f23ff84"
     }
   }
 }

@@ -108,6 +108,7 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     fireEvent.click(button)
     expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
       tab: 'av',
+      avStage: 'stage2',
       workspaceId: 7,
       fileFingerprint: 'fp-1',
       highlight: true
@@ -115,7 +116,7 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     expect(onToggleQueue).not.toHaveBeenCalled()
   })
 
-  it('Stage 3 原生视频理解运行中时显示当前文件名与待增强数量', () => {
+  it('Stage 3 原生视频理解运行中时显示当前文件名与待增强数量，点击精准定位到阶段2 (stage3)', () => {
     render(
       <FooterQueueStatusButton
         {...buildBaseProps({
@@ -142,15 +143,25 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     expect(button.textContent).toContain('【影视库】clip.mp4')
     expect(button.textContent).toContain('待增强: 3')
     expect(button.textContent).not.toContain('空闲')
+
+    fireEvent.click(button)
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'av',
+      avStage: 'stage3',
+      workspaceId: 7,
+      fileFingerprint: 'fp-2',
+      highlight: true
+    })
   })
 
-  it('文件切换间隙（running=true 但 current=null）时显示音画增强中，不回退为空闲', () => {
+  it('文件切换间隙（running=true 但 current=null）时显示音画增强中，点击仍按 currentWave 精准定位阶段', () => {
     render(
       <FooterQueueStatusButton
         {...buildBaseProps({
           avEnhance: {
             running: true,
             workspaceId: '7',
+            currentWave: 'stage3',
             pendingCount: 4,
             current: null
           }
@@ -159,9 +170,18 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     )
 
     const button = screen.getByRole('button')
-    expect(button.textContent).toContain('音画增强中')
+    expect(button.textContent).toContain('视频理解中')
     expect(button.textContent).toContain('待增强: 4')
     expect(button.textContent).not.toContain('空闲')
+
+    fireEvent.click(button)
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'av',
+      avStage: 'stage3',
+      workspaceId: 7,
+      fileFingerprint: undefined,
+      highlight: true
+    })
   })
 
   it('主队列分析优先于音画增强展示', () => {

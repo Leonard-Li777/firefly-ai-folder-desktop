@@ -374,6 +374,7 @@ export const workspaceApi = {
     ipcRenderer.invoke('queue-window-control', action),
   locateQueueWindow: (payload: {
     tab: 'main' | 'videos' | 'env' | 'av'
+    avStage?: 'stage2' | 'stage3'
     workspaceId?: number
     statusFilter?: string
     filePath?: string
@@ -382,6 +383,7 @@ export const workspaceApi = {
     highlight?: boolean
   }): Promise<{
     tab: 'main' | 'videos' | 'env' | 'av'
+    avStage?: 'stage2' | 'stage3'
     workspaceId?: number
     statusFilter?: string
     filePath?: string
@@ -392,6 +394,7 @@ export const workspaceApi = {
   }> => ipcRenderer.invoke('queue-window:locate', payload),
   consumePendingQueueLocate: (): Promise<{
     tab: 'main' | 'videos' | 'env' | 'av'
+    avStage?: 'stage2' | 'stage3'
     workspaceId?: number
     statusFilter?: string
     filePath?: string
@@ -403,6 +406,7 @@ export const workspaceApi = {
   onQueueWindowLocated: (
     callback: (payload: {
       tab: 'main' | 'videos' | 'env' | 'av'
+      avStage?: 'stage2' | 'stage3'
       workspaceId?: number
       statusFilter?: string
       filePath?: string
