@@ -451,15 +451,21 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     let rem = 0
     let failed = false
     for (const item of items) {
-      if (item.stage2Status !== 'done' || item.stage3Status === 'failed')
+      const stage2Incomplete = !isItemCompletedForQueue(item, 'stage2')
+      const stage3Incomplete = !isItemCompletedForQueue(item, 'stage3')
+      if (stage2Incomplete || stage3Incomplete) {
         files.add(item.fileFingerprint)
-      const ratio =
-        item.stage2ChunkCount > 0
-          ? Math.min(1, item.stage2CommittedChunkCount / item.stage2ChunkCount)
-          : item.stage2Status === 'done'
-            ? 1
+      }
+      const segDuration = Math.max(0, item.endSec - item.startSec)
+      if (stage2Incomplete) {
+        const ratio =
+          item.stage2ChunkCount > 0
+            ? Math.min(1, item.stage2CommittedChunkCount / item.stage2ChunkCount)
             : 0
-      rem += Math.max(0, item.endSec - item.startSec) * (1 - ratio)
+        rem += segDuration * (1 - ratio)
+      } else if (stage3Incomplete) {
+        rem += segDuration
+      }
       if (item.stage2Status === 'failed' || item.stage3Status === 'failed') failed = true
     }
     return { pendingVideoCount: files.size, remainingSec: rem, hasFailedItems: failed }
