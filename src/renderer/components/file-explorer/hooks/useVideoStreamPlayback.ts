@@ -21,6 +21,24 @@ export function releaseVideoElementMedia(video: HTMLVideoElement | null): void {
   }
 }
 
+/**
+ * 判定原生 <video> 是否处于「有声无画」（音频轨可播但视频轨编码不被 Chromium 支持）：
+ * 仅当 readyState >= HAVE_CURRENT_DATA (2) 且 videoWidth/videoHeight 仍 <= 0 时返回 true，
+ * 避免元数据未就绪或单测未加载媒体阶段误判。
+ */
+export function isNativeVideoMissingVisualTrack(
+  video: Pick<HTMLVideoElement, 'readyState' | 'videoWidth' | 'videoHeight'> | null
+): boolean {
+  if (!video) return false
+  if (!Number.isFinite(video.readyState) || video.readyState < 2) return false
+  return (
+    !Number.isFinite(video.videoWidth) ||
+    !Number.isFinite(video.videoHeight) ||
+    video.videoWidth <= 0 ||
+    video.videoHeight <= 0
+  )
+}
+
 export interface UseVideoStreamPlaybackParams {
   filePath: string
   category: FileCategory
@@ -508,6 +526,7 @@ export function useVideoStreamPlayback({
     pendingSeekRef,
     streamLoadedRef,
     setStreamLoaded,
+    nativeErrorHandledRef,
     resumePlayAfterSeekRef,
     markStreamActivity,
     resetStreamState,
