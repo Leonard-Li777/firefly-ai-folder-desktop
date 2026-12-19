@@ -32,7 +32,16 @@ import {
   SHORT_HAN_INVERTED_MIN_HITS,
   SHORT_HAN_TOKEN_PATTERN
 } from './hybrid-search-constants'
-import type { HybridSearchHost, VectorMatch } from './hybrid-search-host'
+import type {
+  HybridSearchHost,
+  MatchedChunkItem,
+  Stage3SegmentMatchHit,
+  VectorMatch
+} from './hybrid-search-host'
+import {
+  classifyStage3ColumnMatch,
+  normalizeStage3SearchQuery
+} from '../../ai/stage3-segment-index'
 
 /**
  * 包装精确短语查询字符串，转义内部引号并包裹双引号
@@ -773,4 +782,188 @@ export function queryFtsCandidates(
     logger.warn(LogCategory.VIRTUAL_DIRECTORY, '[HybridSearchArbiter] FTS5 检索失败，降级: ', msg)
     return null
   }
+}
+
+function buildStage3Snippet(text: string, maxChars = 120): string | undefined {
+  const cleaned = text.replace(/\s+/g, ' ').trim()
+  if (!cleaned) return undefined
+  return cleaned.length <= maxChars ? cleaned : `${cleaned.slice(0, maxChars - 1)}…`
+}
+
+/**
+ * Phase 1 本地 SQLite Stage 3 分段结构化索引召回（Spec v1.7.2 §2.3.2）：
+ * - 按 Unicode 码点将空白分词后的 token 分为长词（>=3）与短词（1~2）；
+ * - 存在长词时走 `video_av_segment_fts MATCH` + 同层 `JOIN video_av_segment_index` 下推
+ *   `workspace_id`、目录/标签过滤与短词 `LIKE ... ESCAPE '\'` 后 `ORDER BY bm25(...) ASC LIMIT 100`；
+ * - 仅短词时走 `video_av_segment_index` 前置过滤 + 多短词 `AND` `LIKE ... ESCAPE '\'` 后 `LIMIT 200`；
+ * - 应用层使用原始未转义 token（ASCII 大小写折叠）判定列归属（`summary` / `speech` / `both`），
+ *   同段双命中合并为单锚点（`stage3Kind: 'both'`, `source: 'stage3_speech'`，snippet 优先语音）。
+ */
+export function queryStage3SegmentCandidates(
+  db: Database.Database,
+  workspaceId: number,
+  keyword: string,
+  whereClauses: string[],
+  queryParams: unknown[]
+): Map<string, Stage3SegmentMatchHit> {
+  const result = new Map<string, Stage3SegmentMatchHit>()
+  const normalized = normalizeStage3SearchQuery(keyword)
+  if (normalized.rawTokens.length === 0) return result
+
+  try {
+    const tableCheck = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM sqlite_master
+         WHERE type = 'table' AND name IN ('video_av_segment_index', 'video_av_segment_fts')`
+      )
+      .get() as { c?: number } | undefined
+    if ((tableCheck?.c ?? 0) < 2) {
+      return result
+    }
+
+    const wsKey = String(workspaceId)
+    const shortClauses: string[] = []
+    const shortParams: string[] = []
+    for (const pattern of normalized.shortLikePatterns) {
+      shortClauses.push(`AND (s.summary LIKE ? ESCAPE '\\' OR s.speech_text LIKE ? ESCAPE '\\')`)
+      shortParams.push(pattern, pattern)
+    }
+
+    const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+    const scopeClause =
+      whereClauses.length > 0
+        ? `AND s.file_fingerprint IN (
+             SELECT f.file_fingerprint
+             FROM files f
+             JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+             WHERE 1=1 ${extraWhere}
+           )`
+        : ''
+    const scopeParams = whereClauses.length > 0 ? queryParams : []
+
+    interface RawSegmentRow {
+      file_fingerprint: string
+      seg_index: number
+      start_sec: number
+      end_sec: number
+      summary: string
+      speech_text: string
+    }
+
+    let rows: RawSegmentRow[]
+    if (normalized.ftsMatchExpr) {
+      const sql = `
+        SELECT
+          s.file_fingerprint,
+          s.seg_index,
+          s.start_sec,
+          s.end_sec,
+          s.summary,
+          s.speech_text
+        FROM video_av_segment_fts
+        JOIN video_av_segment_index s ON s.id = video_av_segment_fts.rowid
+        WHERE video_av_segment_fts MATCH ?
+          AND s.workspace_id = ?
+          ${shortClauses.join('\n          ')}
+          ${scopeClause}
+        ORDER BY bm25(video_av_segment_fts) ASC
+        LIMIT 100
+      `
+      rows = db
+        .prepare(sql)
+        .all(normalized.ftsMatchExpr, wsKey, ...shortParams, ...scopeParams) as RawSegmentRow[]
+    } else {
+      const sql = `
+        SELECT
+          s.file_fingerprint,
+          s.seg_index,
+          s.start_sec,
+          s.end_sec,
+          s.summary,
+          s.speech_text
+        FROM video_av_segment_index s
+        WHERE s.workspace_id = ?
+          ${shortClauses.join('\n          ')}
+          ${scopeClause}
+        ORDER BY s.start_sec ASC
+        LIMIT 200
+      `
+      rows = db.prepare(sql).all(wsKey, ...shortParams, ...scopeParams) as RawSegmentRow[]
+    }
+
+    let nextRank = 1
+    const grouped = new Map<
+      string,
+      {
+        rank: number
+        chunks: MatchedChunkItem[]
+        primaryChunk: MatchedChunkItem
+        primaryKind: 'summary' | 'speech' | 'both'
+      }
+    >()
+
+    for (const row of rows) {
+      const kind = classifyStage3ColumnMatch(
+        row.summary ?? '',
+        row.speech_text ?? '',
+        normalized.rawTokens
+      )
+      if (!kind) continue
+
+      const source: MatchedChunkItem['source'] =
+        kind === 'summary' ? 'stage3_summary' : 'stage3_speech'
+      const snippet =
+        kind === 'summary'
+          ? buildStage3Snippet(row.summary ?? '')
+          : buildStage3Snippet(row.speech_text || row.summary || '')
+
+      const chunk: MatchedChunkItem = {
+        chunkIndex: row.seg_index,
+        startSec: row.start_sec,
+        endSec: row.end_sec,
+        seekSec: row.start_sec,
+        source,
+        stage3Kind: kind,
+        ...(snippet ? { snippet } : {})
+      }
+
+      const existing = grouped.get(row.file_fingerprint)
+      if (!existing) {
+        grouped.set(row.file_fingerprint, {
+          rank: nextRank++,
+          chunks: [chunk],
+          primaryChunk: chunk,
+          primaryKind: kind
+        })
+      } else if (existing.chunks.length < 12) {
+        existing.chunks.push(chunk)
+      }
+    }
+
+    for (const [fp, entry] of grouped) {
+      const sortedChunks = [...entry.chunks].sort(
+        (a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex
+      )
+      result.set(fp, {
+        rank: entry.rank,
+        matchedChunk: entry.primaryChunk,
+        matchedChunks: sortedChunks,
+        stage3TextMatch: {
+          kind: entry.primaryKind,
+          startSec: entry.primaryChunk.startSec,
+          endSec: entry.primaryChunk.endSec,
+          ...(entry.primaryChunk.snippet ? { snippet: entry.primaryChunk.snippet } : {})
+        }
+      })
+    }
+  } catch (err: unknown) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[HybridSearchArbiter] Phase 1 Stage 3 分段 FTS 检索异常降级: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
+
+  return result
 }

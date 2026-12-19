@@ -34,6 +34,7 @@ import {
 } from '@firefly/shared'
 import {
   ensureDimensionTreeSnapshotTable,
+  ensureWeMMAvSegmentSchema,
   findTagCodeTwoStage,
   getDatabaseConfig,
   migrations,
@@ -340,6 +341,30 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
         if (config.migrations) {
           await this.createTables()
           await this.runMigrationsWithBackup(language)
+        }
+
+        // 确保 WeMM Stage 3 分段结构化索引与 FTS5 触发器在 runMigrations() 之后幂等就绪（兼容开发态 user_version >= 4 早期库）
+        ensureWeMMAvSegmentSchema(this._db!)
+
+        // 换库/切区重开时同步重绑 AvEnhance runtime 的 db 句柄，防止 wemm-search-integration 因 db_handle_mismatch 静默跳过 Route 5
+        try {
+          void import('../../ai/av-enhance-runtime-registry')
+            .then(({ getRegisteredAvEnhanceRuntime }) => {
+              const existing = getRegisteredAvEnhanceRuntime()
+              if (existing && existing.db !== this._db && this._db) {
+                return import('../../ai/av-enhance-runtime-bootstrap').then(
+                  ({ initializeAvEnhanceRuntime }) => {
+                    if (this._db) {
+                      initializeAvEnhanceRuntime(this._db)
+                    }
+                  }
+                )
+              }
+              return undefined
+            })
+            .catch(() => {})
+        } catch {
+          // ignore
         }
 
         // 确保过渡期兼容表存在 (兼容已有老库不用强制删库自愈)

@@ -35,25 +35,21 @@ import type {
   HybridRankedCandidate,
   HybridSearchHost,
   HybridUnanalyzedHit,
+  MatchedChunkItem,
   NameMapEntry,
   PinyinVerifyHit,
+  SearchProvenance,
+  Stage3SegmentMatchHit,
   VectorMatch
 } from './hybrid-search-host'
 import type { VideoChunkTagMatchHit } from './hybrid-candidates-lexical'
+import type { VecRankEntry } from './wemm-search-integration'
 
 export interface BuildRankedCandidatesOptions {
   keyword: string
   ftsRankMap: Map<string, number>
   exactRankMap: Map<string, number>
-  vecRankMap: Map<
-    string,
-    {
-      rank: number
-      score: number
-      matchedChunk?: VectorMatch['matchedChunk']
-      matchedChunks?: VectorMatch['matchedChunks']
-    }
-  >
+  vecRankMap: Map<string, VecRankEntry>
   /** 工单 12：CLIP 文本第 5 路候选（fingerprint → rank/score） */
   clipRankMap?: Map<string, { rank: number; score: number }>
   /** 拼音正排索引第 6 路候选（fingerprint → bm25 排名） */
@@ -62,6 +58,8 @@ export interface BuildRankedCandidatesOptions {
   pinyinVerifyMap?: Map<string, PinyinVerifyHit>
   /** Phase 1 本地 SQLite 视频切片标签命中（`file_chunk_tags`），携带命中切片时间戳 */
   chunkTagMap?: Map<string, VideoChunkTagMatchHit>
+  /** Phase 1 本地 SQLite Stage 3 分段结构化索引命中（`video_av_segment_index`/`video_av_segment_fts`） */
+  stage3SegmentMap?: Map<string, Stage3SegmentMatchHit>
   existingNameMap?: Map<string, NameMapEntry>
   /** 本轮检索解析后的多通道联动门限（省略时回退默认标定常量） */
   thresholds?: ResolvedSearchThresholds
@@ -86,6 +84,7 @@ export function buildRankedCandidates(
     pinyinRankMap,
     pinyinVerifyMap,
     chunkTagMap,
+    stage3SegmentMap,
     existingNameMap,
     thresholds
   } = opts
@@ -101,6 +100,8 @@ export function buildRankedCandidates(
   if (pinyinRankMap) for (const fp of pinyinRankMap.keys()) fpSet.add(fp)
   // Phase 1 视频切片标签路：确保命中视频进入候选池与 nameMap
   if (chunkTagMap) for (const fp of chunkTagMap.keys()) fpSet.add(fp)
+  // Phase 1 Stage 3 分段结构化索引路：确保命中视频进入候选池与 nameMap（与 Stage 1 ASR 按文件去重）
+  if (stage3SegmentMap) for (const fp of stage3SegmentMap.keys()) fpSet.add(fp)
 
   let nameMap: Map<string, NameMapEntry>
   if (existingNameMap) {
@@ -125,7 +126,13 @@ export function buildRankedCandidates(
     const exactRank = exactRankMap.get(fp)
     const clip = clipRankMap?.get(fp)
     const chunkTagHit = chunkTagMap?.get(fp)
-    const effectiveFtsRank = ftsRank ?? chunkTagHit?.rank
+    const stage3Hit = stage3SegmentMap?.get(fp)
+    // 同文件同时命中 Stage 1 ASR (ftsRankMap) 与 Stage 3 分段 (stage3SegmentMap) 时按文件去重取最优排名
+    const ftsRankCandidates = [ftsRank, chunkTagHit?.rank, stage3Hit?.rank].filter(
+      (r): r is number => r !== undefined
+    )
+    const effectiveFtsRank =
+      ftsRankCandidates.length > 0 ? Math.min(...ftsRankCandidates) : undefined
     // §5.3-4：未通过音节边界校验的候选（跨音节假阳性 / 超出 Top-30 回填限额）不得加权、不计 literal——
     // 假阳性在索引侧必然被 trigram 召回，但校验层按音节边界硬约束判负时其拼音贡献必须剥离
     const pinyinRank = pinyinVerifyMap?.get(fp) ? pinyinRankMap?.get(fp) : undefined
@@ -160,6 +167,7 @@ export function buildRankedCandidates(
       exactRank !== undefined ||
       ftsRank !== undefined ||
       chunkTagHit !== undefined ||
+      stage3Hit !== undefined ||
       pinyinRank !== undefined ||
       nameBoost >= 0.85
     // 工单 12：CLIP 命中只有达到准入分才算「有语义依据」，否则等同未命中，
@@ -174,27 +182,55 @@ export function buildRankedCandidates(
       }
     }
 
-    // 合并 Phase 1 视频切片标签命中与 Phase 2 向量切片命中：
-    // 优先保留切片标签命中的精确片段，并去重合并向量补充片段，按时间升序展示
-    let mergedMatchedChunks: VectorMatch['matchedChunks'] = vec?.matchedChunks
+    // 合并 Phase 1 Stage 3 分段命中、视频切片标签命中与 Phase 2 向量切片命中：
+    // 同文件双来源去重时完整保留 Stage 3 精确时间轴锚点、source、stage3Kind 与 snippet
+    let mergedMatchedChunks: MatchedChunkItem[] | undefined = vec?.matchedChunks
+    const lexicalChunks: MatchedChunkItem[] = []
+    if (stage3Hit?.matchedChunks && stage3Hit.matchedChunks.length > 0) {
+      lexicalChunks.push(...stage3Hit.matchedChunks)
+    }
     if (chunkTagHit?.matchedChunks && chunkTagHit.matchedChunks.length > 0) {
-      if (!vec?.matchedChunks || vec.matchedChunks.length === 0) {
-        mergedMatchedChunks = chunkTagHit.matchedChunks
-      } else {
-        const seenChunkIdx = new Set(chunkTagHit.matchedChunks.map(c => c.chunkIndex))
-        const combined = [...chunkTagHit.matchedChunks]
-        for (const vc of vec.matchedChunks) {
-          if (!seenChunkIdx.has(vc.chunkIndex)) {
-            seenChunkIdx.add(vc.chunkIndex)
-            combined.push(vc)
-          }
-        }
-        mergedMatchedChunks = combined
-          .slice(0, 12)
-          .sort((a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex)
+      for (const ct of chunkTagHit.matchedChunks) {
+        lexicalChunks.push({ ...ct, source: ct.source ?? 'chunk_tag' })
       }
     }
-    const mergedMatchedChunk = chunkTagHit?.matchedChunk ?? vec?.matchedChunk
+    if (lexicalChunks.length > 0) {
+      const seenKeys = new Set<string>()
+      const combined: MatchedChunkItem[] = []
+      for (const lc of lexicalChunks) {
+        const key = `${lc.source ?? 'lex'}:${Math.round(lc.startSec)}:${lc.chunkIndex}`
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key)
+          combined.push(lc)
+        }
+      }
+      for (const vc of vec?.matchedChunks ?? []) {
+        const key = `${vc.source ?? 'vec'}:${Math.round(vc.startSec)}:${vc.chunkIndex}`
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key)
+          combined.push(vc)
+        }
+      }
+      mergedMatchedChunks = combined
+        .slice(0, 12)
+        .sort((a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex)
+    }
+    const mergedMatchedChunk: MatchedChunkItem | undefined =
+      stage3Hit?.matchedChunk ??
+      (chunkTagHit?.matchedChunk
+        ? { ...chunkTagHit.matchedChunk, source: chunkTagHit.matchedChunk.source ?? 'chunk_tag' }
+        : undefined) ??
+      vec?.matchedChunk
+
+    let searchProvenance: SearchProvenance | undefined = vec?.searchProvenance
+      ? { ...vec.searchProvenance }
+      : undefined
+    if (stage3Hit?.stage3TextMatch) {
+      searchProvenance = {
+        ...searchProvenance,
+        stage3TextMatch: stage3Hit.stage3TextMatch
+      }
+    }
 
     candidates.push({
       fileFingerprint: fp,
@@ -226,7 +262,8 @@ export function buildRankedCandidates(
       ),
       hasLiteral,
       matchedChunk: mergedMatchedChunk,
-      matchedChunks: mergedMatchedChunks
+      matchedChunks: mergedMatchedChunks,
+      ...(searchProvenance ? { searchProvenance } : {})
     })
   }
   candidates.sort((a, b) => {

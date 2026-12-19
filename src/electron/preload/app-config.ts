@@ -96,6 +96,12 @@ export const appConfigApi = {
       tokens?: string[]
       /** 工单 13：冷态视觉模型首次加载中（仅 phase2 携带），phase3 到达或超时后应隐藏提示 */
       clipPending?: boolean
+      wemmSearchStatus?: {
+        activeRoutes: Array<4 | 5>
+        degradationReason?: 'wave_active' | 'not_warm_resident' | 'no_v5_vectors' | 'route5_error'
+        waveSlot?: 'av_embed' | 'av_video'
+        waveWorkspaceId?: number
+      }
       requestEpoch?: number
       errorCode?: string
       errorMessage?: string
@@ -111,6 +117,12 @@ export const appConfigApi = {
         total: number
         tokens?: string[]
         clipPending?: boolean
+        wemmSearchStatus?: {
+          activeRoutes: Array<4 | 5>
+          degradationReason?: 'wave_active' | 'not_warm_resident' | 'no_v5_vectors' | 'route5_error'
+          waveSlot?: 'av_embed' | 'av_video'
+          waveWorkspaceId?: number
+        }
         requestEpoch?: number
         errorCode?: string
         errorMessage?: string

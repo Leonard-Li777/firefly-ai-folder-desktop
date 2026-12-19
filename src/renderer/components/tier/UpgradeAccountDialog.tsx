@@ -55,14 +55,26 @@ export const UpgradeAccountDialog: React.FC<UpgradeAccountDialogProps> = ({
       icon: Rocket,
       description: t('适合个人轻量使用'),
       features: [
-        t('{count} 个极速目录槽位', { count: freeLimits.speedy_dir_slot_limit }),
-        t('{count} 个私有目录槽位', { count: freeLimits.private_dir_slot_limit }),
-        t('每目录 {count} 个虚拟目录槽位', { count: freeLimits.vdir_slot_limit }),
+        t('300+ 文件格式原生预览（含 49 种专业设计源文件深度解析）'),
+        t('全文件格式缩略图生成'),
+        t('支持 3 小时视频分析与检索（含画面时间轴标签）'),
+        t(
+          '影音深度增强：免费体验每部视频前 {percent}%（最长 {minutes} 分钟），含更精确检索与时间轴内容描述',
+          {
+            percent: avEnhanceQuota.freeCapPercent,
+            minutes: avEnhanceQuota.freeMaxMinutes
+          }
+        ),
         t('极速目录无限文件分析额度'),
         t('私有目录共享 {count} 个文件基础分析额度', { count: tierConstants.freeBaseQuota }),
-        t('支持最长 3 小时视频基础分析'),
-        t('赠送 {count} 萤火，体验各项功能', { count: tierConstants.welcomeGrantFirecores }),
-        t('不断通过萤火兑换等同Pro的权益'),
+        t('极速目录 {speedy} 个 / 私有目录 {private} 个 / 每目录 {vdir} 个虚拟目录槽位', {
+          speedy: freeLimits.speedy_dir_slot_limit,
+          private: freeLimits.private_dir_slot_limit,
+          vdir: freeLimits.vdir_slot_limit
+        }),
+        t('赠送 {count} 萤火，攒萤火可兑换等同 Pro 权益', {
+          count: tierConstants.welcomeGrantFirecores
+        }),
         t('专业技术支持')
       ],
       current: tier === UserTier.FREE,
@@ -78,19 +90,11 @@ export const UpgradeAccountDialog: React.FC<UpgradeAccountDialogProps> = ({
         ? t('低至 {price}/月，为生产力而生', { price: getProMonthlyPrice() })
         : t('为生产力而生'),
       features: [
-        t(
-          '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 {percent}% · 最长 {minutes} 分钟）',
-          {
-            percent: avEnhanceQuota.freeCapPercent,
-            minutes: avEnhanceQuota.freeMaxMinutes
-          }
-        ),
-        t('无限文件分析额度'),
-        t('无限极速目录槽位'),
-        t('无限私有目录槽位'),
-        t('无限虚拟目录槽位'),
-        t('无限导出'),
-        t('专业技术支持')
+        t('拥有免费版所有权益'),
+        t('全片影音深度增强（更精确检索与时间轴内容描述）'),
+        t('全目录无限文件分析额度'),
+        t('无限极速 / 私有 / 虚拟目录槽位'),
+        t('无限虚拟目录、真实目录导出')
       ],
       current: tier === UserTier.PRO,
       buttonText: tier === UserTier.PRO ? t('当前计划') : t('立即升级'),

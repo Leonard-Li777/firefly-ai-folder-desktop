@@ -3592,7 +3592,7 @@
     "de-DE": "Über Firefly",
     "fr-FR": "À propos de Firefly",
     "ko-KR": "‘잉허’에 대하여",
-    "$files": ["src/renderer/components/common/Footer.tsx(53979-53987)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(54187-54195)"],
     "$id": 39747,
     "$reviewed": {
       "ar-EG": "34e7c7df",
@@ -4204,8 +4204,8 @@
     "$files": [
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(6642-6655)",
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(7289-7302)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8879-8892)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9009-9022)"
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8900-8913)",
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9030-9043)"
     ],
     "$id": 40113,
     "$reviewed": {
@@ -4256,7 +4256,7 @@
     "ko-KR": "{count}개",
     "$files": [
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(6965-6978)",
-      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8946-8959)"
+      "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8967-8980)"
     ],
     "$id": 40115,
     "$reviewed": {
@@ -4353,7 +4353,7 @@
     "de-DE": "Datei mit ausstehender Analyse: {name}",
     "fr-FR": "Fichier en attente d'analyse : {name}",
     "ko-KR": "보완 분석 대기 파일: {name}",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8803-8820)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8824-8841)"],
     "$id": 40119,
     "$reviewed": {
       "ar-EG": "bb00cd15",
@@ -4377,7 +4377,7 @@
     "de-DE": "Fertigstellung eines langen Videosegments",
     "fr-FR": "Achèvement d'un long segment vidéo",
     "ko-KR": "긴 비디오 세그먼트 완성",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8863-8874)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8884-8895)"],
     "$id": 40120,
     "$reviewed": {
       "ar-EG": "334e4a2d",
@@ -4401,7 +4401,7 @@
     "de-DE": "Andere auszufüllende Dokumente",
     "fr-FR": "Autres documents à compléter",
     "ko-KR": "기타 완료해야 할 서류",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8930-8941)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8951-8962)"],
     "$id": 40121,
     "$reviewed": {
       "ar-EG": "ca7cb154",
@@ -4425,7 +4425,7 @@
     "de-DE": "Verbesserung der Audio- und Videotiefe",
     "fr-FR": "Amélioration de la profondeur audio et vidéo",
     "ko-KR": "오디오 및 비디오 깊이 향상",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8994-9004)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9015-9025)"],
     "$id": 40122,
     "$reviewed": {
       "ar-EG": "de9a7c1e",
@@ -4449,7 +4449,7 @@
     "de-DE": "Klicken Sie, um direkt zur Datei mit ausstehender Analyse zu gelangen",
     "fr-FR": "Cliquez pour accéder directement au fichier en attente d'analyse",
     "ko-KR": "클릭하여 보완 분석 대기 파일로 바로 이동",
-    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9060-9074)"],
+    "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9081-9095)"],
     "$id": 40123,
     "$reviewed": {
       "ar-EG": "acbf8875",
@@ -8725,6 +8725,21 @@
       "ru-RU": "e8affcf3"
     }
   },
+  "IGES 3D 线框": {
+    "en-US": "IGES 3D Wireframe",
+    "es-ES": "Estructura alámbrica 3D IGES",
+    "ar-EG": "IGES إطار سلكي ثلاثي الأبعاد",
+    "pt-PT": "Estrutura de arame 3D IGES",
+    "ru-RU": "IGES 3D-каркас",
+    "ja-JP": "IGES 3D ワイヤーフレーム",
+    "de-DE": "IGES 3D-Drahtmodell",
+    "fr-FR": "Filaire IGES 3D",
+    "ko-KR": "IGES 3D 와이어프레임",
+    "$files": [
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10236-10250)"
+    ],
+    "$id": 40592
+  },
   "拖拽旋转 · 滚轮缩放 · 双击重置": {
     "en-US": "Drag to rotate · Scroll to zoom · Double-click to reset",
     "es-ES": "Arrastrar para rotar · Rueda para zoom · Doble clic para restablecer",
@@ -8736,7 +8751,7 @@
     "fr-FR": "Glisser pour pivoter · Molette pour zoomer · Double-clic pour réinitialiser",
     "ko-KR": "드래그하여 회전 · 휠로 확대/축소 · 더블클릭으로 초기화",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10406-10428)"
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10413-10435)"
     ],
     "$id": 39760,
     "$reviewed": {
@@ -8762,7 +8777,7 @@
     "fr-FR": "Entités géométriques",
     "ko-KR": "기하 엔티티",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10714-10722)"
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10721-10729)"
     ],
     "$id": 39761,
     "$reviewed": {
@@ -8788,7 +8803,7 @@
     "fr-FR": "courbes",
     "ko-KR": "개 곡선",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10833-10840)"
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10840-10847)"
     ],
     "$id": 39762,
     "$reviewed": {
@@ -8814,7 +8829,7 @@
     "fr-FR": "Dimensions d'encombrement",
     "ko-KR": "외곽 치수",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11012-11020)"
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11019-11027)"
     ],
     "$id": 39763,
     "$reviewed": {
@@ -8840,7 +8855,7 @@
     "fr-FR": "Logiciel source",
     "ko-KR": "소스 소프트웨어",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11339-11347)"
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11346-11354)"
     ],
     "$id": 39764,
     "$reviewed": {
@@ -8866,7 +8881,7 @@
     "fr-FR": "Fichier",
     "ko-KR": "파일",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11651-11657)"
+      "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11658-11664)"
     ],
     "$id": 39765,
     "$reviewed": {

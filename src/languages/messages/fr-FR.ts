@@ -996,7 +996,6 @@ export default {
   '7384': "Extension de fichier d'image disque",
   '7385': 'Segmentation du code source',
   '7386': 'Extension du code source',
-  '7387': 'Scénario',
   '7388': 'Langage de programmation',
   '7389': "L'extrémité avant",
   '7390': 'Back-end',
@@ -1331,6 +1330,8 @@ export default {
     "Après l'avoir activé, les modèles locaux et cloud sont autorisés à passer en mode réflexion, ce qui peut améliorer la qualité de l'analyse de l'IA, mais augmentera considérablement le temps de réponse.",
   '7874': "File d'attente d'analyse",
   '7900': 'Le modèle est en cours de commutation, veuillez patienter',
+  '7906':
+    'Projet de conception : un projet de conception contenant des fichiers de projet et des répertoires de ressources (tels que .prproj, .aep, .blend)',
   '7907': "Personnalisation avancée des mots d'invite de l'IA",
   '7908':
     "Personnalisez les mots d'invite pour affiner le modèle afin de nommer la catégorie et d'évaluer la qualité, et recommandez au modèle cloud de mieux suivre",
@@ -2278,23 +2279,14 @@ export default {
   '11009': 'Modèles de dénomination présentés',
   '11011': 'Version de base',
   '11012': 'Convient pour un usage personnel et léger',
-  '11013': '{count} emplacements de répertoire rapides',
-  '11014': '{count} emplacements de répertoire privé',
-  '11015': '{count} emplacements de répertoire virtuel par répertoire',
   '11016': "Quota d'analyse de fichiers illimité pour Extreme Speed Directory",
   '11017': "Partage de répertoire privé {count} quota d'analyse de base des fichiers",
-  '11018': 'Offrez {count} Firecores en cadeau pour découvrir diverses fonctions',
-  '11019': 'Échangez en continu des avantages équivalents à Pro via Firecores',
   '11020': 'Assistance technique professionnelle',
   '11021': 'Forfait actuel',
   '11022': 'Édition Professionnelle Pro',
   '11023': 'Rechercher des modèles...',
   '11024': 'Né pour la productivité',
   '11025': "Quota d'analyse de fichiers illimité",
-  '11026': 'Emplacements de répertoire rapides illimités',
-  '11027': 'Emplacements de répertoires privés illimités',
-  '11028': 'Emplacements de répertoire virtuel illimités',
-  '11029': 'Exportation illimitée',
   '11030': 'Mettre à niveau maintenant',
   '11031': 'Seulement {price}/an, normes de confidentialité les plus élevées requises',
   '11032': 'Normes de confidentialité les plus élevées requises',
@@ -2612,10 +2604,6 @@ export default {
   '11487': 'Distribution des autorisations multi-postes',
   '11488': "Canal d'assistance technique prioritaire",
   '11489': 'Analyse de fichiers illimitée de répertoire extrêmement rapide',
-  '11490': 'Analyse limitée des fichiers des répertoires privés',
-  '11491': 'Nombre limité / Privé / Emplacements de répertoires virtuels',
-  '11492': 'Exportation limitée',
-  '11493': 'Collectez des lucioles pour obtenir des avantages équivalents à Pro',
   '11494': 'Fréquence de paiement annuelle',
   '11495': 'Paiement semestriel',
   '11496': 'Fréquence de paiement trimestrielle',
@@ -3561,8 +3549,6 @@ export default {
     'Séries de fichiers : documents ou images numérotés de manière séquentielle (par ex. 01.jpg, 02.jpg, 03.jpg)',
   '20691':
     'Audio Album : Ensemble de fichiers audio appartenant au même album (par ex. .flac, .mp3)',
-  '20692':
-    'Projet de design : Projet de conception incluant le fichier de projet et le répertoire des ressources (par ex. .prproj, .aep, .blend)',
   '20693':
     'Astuce : Une fois désactivé, tous les fichiers seront analysés indépendamment, ce qui convient aux scénarios où une description et des étiquettes doivent être générées individuellement pour chaque fichier',
   '20694': "Mot-clé de l'identification de l'unité minimale",
@@ -15168,6 +15154,31 @@ export default {
     "[La dénomination et le marquage intelligents sont plus fiables] Standardisez soigneusement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel des noms personnalisés, nettoyez automatiquement les extensions redondantes et les balises en double, optimisez la classification précise des bandes dessinées, des codes, etc., nettoyez les balises chinoises et anglaises et identifiez les emplacements des photos.",
   '40587':
     "[Téléchargements plus stables dans plusieurs langues et plus complets] Ajout d'un commutateur de mise à jour automatique et d'une fenêtre contextuelle du journal de mise à jour (cliquez sur le numéro de version dans la barre inférieure pour l'afficher à tout moment), prend en charge les sources de téléchargement alternatives, la vérification de l'intégrité et Microsoft App Store, corrige les fausses alarmes d'état dormant et calibre entièrement les traductions en 10 langues",
+  '40592': 'Filaire IGES 3D',
+  '40594': 'Objet',
+  '40598': 'Lumière',
+  '40602': 'Rassembler',
+  '40603': 'Scénario',
+  '40604': 'Bénéficiez de tous les avantages de la version gratuite',
+  '40605':
+    'Amélioration de la profondeur audio et vidéo du film complet (récupération plus précise et description du contenu de la chronologie)',
+  '40606': "Quota d'analyse de fichiers illimité pour l'ensemble du répertoire",
+  '40607': 'Emplacements de répertoire vitesse/privé/virtuel illimités',
+  '40608': 'Exportation illimitée de répertoires virtuels et de répertoires réels',
+  '40609':
+    'Aperçu natif de plus de 300 formats de fichiers (y compris une analyse approfondie de 49 fichiers sources de conception professionnelle)',
+  '40610': 'Génération de vignettes au format de fichier complet',
+  '40611':
+    "Prend en charge 3 heures d'analyse et de récupération vidéo (y compris les étiquettes de chronologie d'écran)",
+  '40612':
+    "Amélioration de la profondeur de la vidéo : expérience gratuite des premiers {percent} % (jusqu'à {minutes} minutes) de chaque vidéo, y compris une recherche plus précise et une description du contenu de la chronologie",
+  '40613': "Quota d'analyse de base du répertoire privé (illimité en sauvegardant les lucioles)",
+  '40614': 'Emplacements et exportations de répertoires privés/virtuels à vitesse limitée',
+  '40615': 'Les lucioles sauvegardées peuvent être échangées contre des avantages Pro équivalents',
+  '40616':
+    '{speedy} répertoires rapides / {private} répertoires privés / {vdir} emplacements de répertoire virtuel par répertoire',
+  '40617':
+    'Offrez {count} lucioles en cadeau et vous pourrez les échanger contre des avantages Pro équivalents si vous sauvegardez des lucioles.',
   '40886': 'Liste uniquement',
   '40887': 'Liste + aperçu',
   '40888': 'Liste + attributs',
@@ -15315,7 +15326,6 @@ export default {
     "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
   '54188':
     "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
-  '54190': "Prend en charge l'analyse vidéo de base jusqu'à 3 heures",
   '54193': "Commun à toutes les versions · Jusqu'à 3 heures",
   '54194':
     "La limite supérieure du temps d'analyse de base de l'écran vidéo est ouverte à toutes les versions et peut être ajustée librement jusqu'à 3 heures ; si vous avez besoin d'une récupération conjointe de l'audio et de la vidéo de l'intégralité du film et d'une compréhension approfondie de la vidéo originale, vous pouvez activer l'amélioration de la profondeur audio et vidéo dans le « Fichier d'analyse en attente ».",
@@ -15323,8 +15333,6 @@ export default {
     "L'offre gratuite inclut l'amélioration audiovisuelle approfondie complète sur les {percent}% initiaux de chaque vidéo (jusqu'à {minutes} min)",
   '54196':
     "L'analyse visuelle de base des vidéos longues est ouverte à toutes les offres ; pour l'Amélioration audiovisuelle approfondie, l'offre gratuite couvre les {percent}% initiaux de chaque vidéo (jusqu'à {minutes} min) et Pro débloque la recherche audiovisuelle intégrale",
-  '54197':
-    "Amélioration audiovisuelle approfondie intégrale (débloque la recherche audiovisuelle complète et la compréhension vidéo native ; gratuit : {percent}% initiaux · jusqu'à {minutes} min)",
   '54198':
     "L'utilisation des Firecores suit le principe « déduire d'abord, utiliser ensuite » pour débloquer des emplacements de dossiers, un quota privé illimité et l'exportation (certaines options débloquées restent permanentes) ; l'amélioration audiovisuelle approfondie intégrale est réservée à Pro, et l'offre gratuite couvre les {percent}% initiaux de chaque vidéo (jusqu'à {minutes} min)."
 }

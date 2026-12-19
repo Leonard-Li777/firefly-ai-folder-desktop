@@ -220,7 +220,85 @@ export const GENESIS_WEMM_AV_ENHANCE_DDL = `
   WHERE seg_index = 0
     AND stage3_status = 'done'
     AND stage3_summary_json IS NOT NULL;
+
+  -- Stage 3 分段结构化检索索引表（本地派生投影，不参与 Supabase 云端同步；Spec v1.7.2 §3.1）
+  CREATE TABLE IF NOT EXISTS video_av_segment_index (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id     TEXT NOT NULL,
+    file_fingerprint TEXT NOT NULL,
+    seg_index        INTEGER NOT NULL DEFAULT 0,
+    start_sec        REAL NOT NULL,
+    end_sec          REAL NOT NULL,
+    summary          TEXT NOT NULL DEFAULT '',
+    speech_text      TEXT NOT NULL DEFAULT ''
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_video_av_seg_idx_key
+    ON video_av_segment_index(workspace_id, file_fingerprint, seg_index);
+  CREATE INDEX IF NOT EXISTS idx_video_av_seg_idx_fp
+    ON video_av_segment_index(file_fingerprint);
+
+  -- 外部内容 FTS5 虚表（trigram 分词，由三触发器严格按 'delete' 协议维护倒排）
+  CREATE VIRTUAL TABLE IF NOT EXISTS video_av_segment_fts USING fts5(
+    summary,
+    speech_text,
+    content='video_av_segment_index',
+    content_rowid='id',
+    tokenize='trigram'
+  );
+
+  CREATE TRIGGER IF NOT EXISTS trg_video_av_seg_fts_ai
+  AFTER INSERT ON video_av_segment_index BEGIN
+    INSERT INTO video_av_segment_fts(rowid, summary, speech_text)
+    VALUES (new.id, new.summary, new.speech_text);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS trg_video_av_seg_fts_ad
+  AFTER DELETE ON video_av_segment_index BEGIN
+    INSERT INTO video_av_segment_fts(video_av_segment_fts, rowid, summary, speech_text)
+    VALUES ('delete', old.id, old.summary, old.speech_text);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS trg_video_av_seg_fts_au
+  AFTER UPDATE ON video_av_segment_index BEGIN
+    INSERT INTO video_av_segment_fts(video_av_segment_fts, rowid, summary, speech_text)
+    VALUES ('delete', old.id, old.summary, old.speech_text);
+    INSERT INTO video_av_segment_fts(rowid, summary, speech_text)
+    VALUES (new.id, new.summary, new.speech_text);
+  END;
+
+  -- 纯增量独立清理触发器（零碰触既有共享触发器 trg_files_fts_delete）
+  CREATE TRIGGER IF NOT EXISTS trg_files_delete_segments
+  AFTER DELETE ON files BEGIN
+    DELETE FROM video_av_segment_index WHERE file_fingerprint = old.file_fingerprint;
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS trg_video_av_enh_cleanup_segments_ad
+  AFTER DELETE ON video_av_enhancements BEGIN
+    DELETE FROM video_av_segment_index
+    WHERE workspace_id = old.workspace_id
+      AND file_fingerprint = old.file_fingerprint;
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS trg_video_av_enh_cleanup_segments_au
+  AFTER UPDATE OF stage3_status, stage3_summary_json ON video_av_enhancements
+  WHEN NEW.stage3_status IS NOT 'done'
+    OR NEW.stage3_summary_json IS NULL
+    OR TRIM(NEW.stage3_summary_json) = ''
+  BEGIN
+    DELETE FROM video_av_segment_index
+    WHERE workspace_id = old.workspace_id
+      AND file_fingerprint = old.file_fingerprint;
+  END;
 `
+
+/**
+ * 启动期幂等补齐 WeMM 影音深度增强与分段 FTS Schema（Spec v1.7.2 §3.1）：
+ * 必须严格位于 `runMigrations()` 之后调用（确保 `files` 与 `video_av_enhancements` 已就绪），
+ * 使生产 `v4.1.4 -> v4.2.0` 与早期开发库（`user_version >= 4`）共用同一 `GENESIS_WEMM_AV_ENHANCE_DDL` 单源。
+ */
+export function ensureWeMMAvSegmentSchema(db: Database): void {
+  db.exec(GENESIS_WEMM_AV_ENHANCE_DDL)
+}
 
 /**
  * 虚拟目录质心本地派生表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
@@ -1453,6 +1531,14 @@ export const V4_WEMM_AV_ENHANCEMENT_UP_SQL = `
 `
 
 export const V4_WEMM_AV_ENHANCEMENT_DOWN_SQL = `
+  DROP TRIGGER IF EXISTS trg_files_delete_segments;
+  DROP TRIGGER IF EXISTS trg_video_av_enh_cleanup_segments_ad;
+  DROP TRIGGER IF EXISTS trg_video_av_enh_cleanup_segments_au;
+  DROP TRIGGER IF EXISTS trg_video_av_seg_fts_ai;
+  DROP TRIGGER IF EXISTS trg_video_av_seg_fts_ad;
+  DROP TRIGGER IF EXISTS trg_video_av_seg_fts_au;
+  DROP TABLE IF EXISTS video_av_segment_fts;
+  DROP TABLE IF EXISTS video_av_segment_index;
   DROP VIEW IF EXISTS v_video_av_summary;
   DROP TABLE IF EXISTS video_av_enhancements;
   DROP TABLE IF EXISTS workspace_av_control;

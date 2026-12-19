@@ -24,7 +24,6 @@ import { LogCategory, logger, isTestEnvironment } from '@firefly/shared'
 import type { Stage3Summary } from '@firefly/types'
 import {
   VideoAvEnhancementDao,
-  filterStage3SummaryForTier,
   type Stage2ReadChunkCandidate
 } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import { WEMM_CHUNK_WINDOW_SEC } from '@firefly/core-engine/av-enhance/wemm-config-resolver'
@@ -68,12 +67,15 @@ import type {
   NameMapEntry,
   PinyinVerifyHit,
   SplitPassagesOptions,
-  VectorMatch
+  Stage3SegmentMatchHit,
+  VectorMatch,
+  WeMMSearchStatus
 } from './hybrid-search-host'
 import {
   queryExactPhraseCandidates as queryExactPhraseCandidatesImpl,
   queryFtsCandidates as queryFtsCandidatesImpl,
   queryShortHanInvertedIndexCandidates as queryShortHanInvertedIndexCandidatesImpl,
+  queryStage3SegmentCandidates as queryStage3SegmentCandidatesImpl,
   queryTagBTreeCandidates as queryTagBTreeCandidatesImpl,
   queryVideoChunkTagCandidates as queryVideoChunkTagCandidatesImpl,
   resolveWorkspaceIdFromPath as resolveWorkspaceIdFromPathImpl,
@@ -95,7 +97,7 @@ import {
   queryNameMap as queryNameMapImpl,
   type BuildRankedCandidatesOptions
 } from './hybrid-ranking-and-assembly'
-import { tryAugmentVecRankMapWithWeMMRoute5 } from './wemm-search-integration'
+import { tryAugmentVecRankMapWithWeMMRoute5, type VecRankEntry } from './wemm-search-integration'
 
 export * from './hybrid-search-constants'
 export * from './clip-gate'
@@ -140,7 +142,9 @@ export interface WeMMDualRouteFileHit {
   fileFingerprint: string
   rrfScore: number
   route4Rank?: number
+  route4Score?: number
   route5Rank?: number
+  route5Score?: number
   topAnchors: WeMMAnchorHit[]
   stage3Summary?: Stage3Summary
 }
@@ -235,13 +239,16 @@ export function fuseWeMMTwoStageFileRrf(params: {
     const r4 = route4RankMap.get(fp)
     const r5 = route5RankMap.get(fp)
     const rrfScore = (r4 ? 1 / (rrfK + r4) : 0) + (r5 ? 1 / (rrfK + r5) : 0)
+    const topAnchors = route5TopAnchorsByFile.get(fp) ?? []
     fused.push({
       workspaceId: wsId,
       fileFingerprint: fp,
       rrfScore,
       route4Rank: r4,
+      route4Score: route4BestByFile.get(fp),
       route5Rank: r5,
-      topAnchors: route5TopAnchorsByFile.get(fp) ?? []
+      route5Score: topAnchors[0]?.score,
+      topAnchors
     })
   }
 
@@ -421,7 +428,8 @@ function resolveSharedAvEnhanceDao(
 }
 
 /**
- * 读路径 Stage 3 摘要权益门控独立入口（供 `HybridSearchArbiter.getStage3SummaryForRead` 与 IPC 详情页复用）
+ * 读路径 Stage 3 摘要独立入口（供 `HybridSearchArbiter.getStage3SummaryForRead` 与 IPC 详情/预览复用）
+ * 权益边界（Spec v1.7.2）：会员权限仅在写路径控制是否全片增强，读路径零 Pro→Free 过滤门禁。
  */
 export function readStage3SummaryForFile(
   db: Database.Database,
@@ -435,14 +443,7 @@ export function readStage3SummaryForFile(
   const seg0 = segments.find(s => s.seg_index === 0)
   if (!seg0 || !seg0.stage3_summary_json) return null
   try {
-    const parsed = JSON.parse(seg0.stage3_summary_json) as Stage3Summary
-    const tier = effectiveDao.getWorkspaceEffectiveTier(wsId)
-    return filterStage3SummaryForTier(
-      parsed,
-      seg0.video_duration_sec,
-      tier,
-      effectiveDao.getCurrentQuotaPolicy()
-    )
+    return JSON.parse(seg0.stage3_summary_json) as Stage3Summary
   } catch (err) {
     logger.warn(
       LogCategory.VIRTUAL_DIRECTORY,
@@ -715,14 +716,29 @@ export class HybridSearchArbiter {
     const chunkTagPromise = Promise.resolve().then(() =>
       queryVideoChunkTagCandidatesImpl(this.db, keyword, whereClauses, queryParams, poolSize)
     )
+    // Stage 3 分段结构化索引路：纯本地 SQLite 查询 video_av_segment_fts / video_av_segment_index
+    const stage3SegmentPromise =
+      shortHanWorkspaceId != null
+        ? Promise.resolve().then(() =>
+            queryStage3SegmentCandidatesImpl(
+              this.db,
+              shortHanWorkspaceId,
+              keyword,
+              whereClauses,
+              queryParams
+            )
+          )
+        : Promise.resolve(new Map<string, Stage3SegmentMatchHit>())
 
     // Phase 1: 容错屏障（Promise.allSettled），单路异常记 warn 降级为空，绝不阻断首屏
-    const [ftsSettled, exactSettled, pinyinSettled, chunkTagSettled] = await Promise.allSettled([
-      ftsPromise,
-      exactPromise,
-      pinyinPromise,
-      chunkTagPromise
-    ])
+    const [ftsSettled, exactSettled, pinyinSettled, chunkTagSettled, stage3SegmentSettled] =
+      await Promise.allSettled([
+        ftsPromise,
+        exactPromise,
+        pinyinPromise,
+        chunkTagPromise,
+        stage3SegmentPromise
+      ])
 
     let ftsResult: string[] | null = null
     if (ftsSettled.status === 'fulfilled') {
@@ -770,6 +786,16 @@ export class HybridSearchArbiter {
             LogCategory.VIRTUAL_DIRECTORY,
             '[HybridSearchArbiter] Phase 1 视频切片标签路异常降级:',
             chunkTagSettled.reason
+          ),
+          new Map())
+
+    const stage3SegmentMap: Map<string, Stage3SegmentMatchHit> =
+      stage3SegmentSettled.status === 'fulfilled'
+        ? stage3SegmentSettled.value
+        : (logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 1 Stage 3 分段索引路异常降级:',
+            stage3SegmentSettled.reason
           ),
           new Map())
 
@@ -894,7 +920,8 @@ export class HybridSearchArbiter {
         vecRankMap: new Map(),
         pinyinRankMap,
         pinyinVerifyMap,
-        chunkTagMap
+        chunkTagMap,
+        stage3SegmentMap
       })
       p1NameMap = p1.nameMap
       try {
@@ -956,15 +983,7 @@ export class HybridSearchArbiter {
         )
       })
     }
-    const vecRankMap = new Map<
-      string,
-      {
-        rank: number
-        score: number
-        matchedChunk?: VectorMatch['matchedChunk']
-        matchedChunks?: VectorMatch['matchedChunks']
-      }
-    >()
+    const vecRankMap = new Map<string, VecRankEntry>()
     for (const v of vectorResult ?? []) {
       vecRankMap.set(v.fileFingerprint, {
         rank: v.rank,
@@ -975,8 +994,9 @@ export class HybridSearchArbiter {
     }
 
     // WeMM Route 5 双路增强融合（仅工作区检索且非拼音命中时，0ms 门控无 v5 向量/冷态/Wave 占用直接跳过）
+    let wemmSearchStatus: WeMMSearchStatus | undefined
     if (!pinyinHit && shortHanWorkspaceId != null) {
-      await tryAugmentVecRankMapWithWeMMRoute5({
+      wemmSearchStatus = await tryAugmentVecRankMapWithWeMMRoute5({
         db: this.db,
         workspaceId: shortHanWorkspaceId,
         keyword,
@@ -1013,6 +1033,7 @@ export class HybridSearchArbiter {
       pinyinRankMap,
       pinyinVerifyMap,
       chunkTagMap,
+      stage3SegmentMap,
       existingNameMap: p1NameMap,
       thresholds
     })
@@ -1030,7 +1051,8 @@ export class HybridSearchArbiter {
       total: p2.candidates.length + unanalyzedHits.length,
       // 工单 13：仅当冷态发起且未并入 phase2 时，才交出 pendingClip Promise；
       // 热态（clipJoined）或未启用/跳过时必须为 undefined，严禁传出假 Promise
-      pendingClip: shouldRunClip && !clipJoined && clipPromise ? clipPromise : undefined
+      pendingClip: shouldRunClip && !clipJoined && clipPromise ? clipPromise : undefined,
+      ...(wemmSearchStatus ? { wemmSearchStatus } : {})
     }
   }
 

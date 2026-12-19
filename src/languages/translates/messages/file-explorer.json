@@ -4187,7 +4187,7 @@
     "ko-KR": "시스템 기본 프로그램으로 열기",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(3983-3996)",
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4967-4980)",
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5120-5133)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(15611-15624)",
       "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4772-4785)",
       "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8469-8482)",
@@ -4221,7 +4221,7 @@
     "ko-KR": "폴더에서 찾기",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(4206-4217)",
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5190-5201)",
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5343-5354)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(15842-15853)",
       "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4995-5006)",
       "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8787-8798)",
@@ -4373,6 +4373,281 @@
       "ru-RU": "36896193"
     }
   },
+  "场景": {
+    "en-US": "spectacle",
+    "es-ES": "espectáculo",
+    "ar-EG": "مناسبة",
+    "pt-PT": "espetáculo",
+    "ru-RU": "сцена",
+    "ja-JP": "シーン",
+    "de-DE": "Spektakel",
+    "fr-FR": "Occasion",
+    "ko-KR": "장면",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1026-1032)"
+    ],
+    "$id": 40593,
+    "$reviewed": {
+      "ar-EG": "8e8efc57",
+      "de-DE": "0f450bc3",
+      "en-US": "8088292a",
+      "es-ES": "31bc3e42",
+      "fr-FR": "5bd2183c",
+      "ko-KR": "ffbb9e67",
+      "pt-PT": "db22a015",
+      "ru-RU": "08fcd06b"
+    }
+  },
+  "物体": {
+    "en-US": "Object",
+    "es-ES": "Objeto",
+    "ar-EG": "هدف",
+    "pt-PT": "Objeto",
+    "ru-RU": "объект",
+    "ja-JP": "物体",
+    "de-DE": "Objekt",
+    "fr-FR": "Objet",
+    "ko-KR": "물체",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1087-1093)"
+    ],
+    "$id": 40594
+  },
+  "网格": {
+    "en-US": "Grid",
+    "es-ES": "Cuadrícula",
+    "ar-EG": "الشبكة",
+    "pt-PT": "Grelha",
+    "ru-RU": "сетка",
+    "ja-JP": "グリッド",
+    "de-DE": "Grid",
+    "fr-FR": "Grille",
+    "ko-KR": "그리드",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1147-1153)",
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17108-17114)"
+    ],
+    "$id": 39794,
+    "$reviewed": {
+      "ar-EG": "f78c0162",
+      "de-DE": "701c483f",
+      "en-US": "701c483f",
+      "es-ES": "663bb5da",
+      "fr-FR": "25ee2ce6",
+      "ja-JP": "0defa1e2",
+      "ko-KR": "0038d7fc",
+      "pt-PT": "55c641b2",
+      "ru-RU": "379a2cee"
+    }
+  },
+  "材质": {
+    "en-US": "Material",
+    "es-ES": "Material",
+    "ar-EG": "مادة",
+    "pt-PT": "Material",
+    "ru-RU": "Материал",
+    "ja-JP": "材料",
+    "de-DE": "Material",
+    "fr-FR": "Matériel",
+    "ko-KR": "재료",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1207-1213)"
+    ],
+    "$id": 40595,
+    "$reviewed": {
+      "ar-EG": "1d2502b6",
+      "de-DE": "d8169782",
+      "en-US": "d8169782",
+      "es-ES": "d8169782",
+      "fr-FR": "c39e887b",
+      "ko-KR": "ed17a518",
+      "pt-PT": "d8169782",
+      "ru-RU": "19114f71"
+    }
+  },
+  "纹理": {
+    "en-US": "texture",
+    "es-ES": "textura",
+    "ar-EG": "نسيج",
+    "pt-PT": "Textura",
+    "ru-RU": "фактура",
+    "ja-JP": "テクスチャ",
+    "de-DE": "Textur",
+    "fr-FR": "texture",
+    "ko-KR": "질감",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1266-1272)"
+    ],
+    "$id": 40596,
+    "$reviewed": {
+      "ar-EG": "c5aa4a1e",
+      "de-DE": "3aae370b",
+      "en-US": "8ab5cbe2",
+      "es-ES": "460c6aea",
+      "fr-FR": "8ab5cbe2",
+      "ja-JP": "07f80170",
+      "ko-KR": "26c5bdb6",
+      "pt-PT": "fa191db3",
+      "ru-RU": "887c03f4"
+    }
+  },
+  "相机": {
+    "en-US": "camera",
+    "es-ES": "cámara",
+    "ar-EG": "الكاميرا",
+    "pt-PT": "câmara",
+    "ru-RU": "Фотоаппарат",
+    "ja-JP": "カメラ",
+    "de-DE": "Fotoapparat",
+    "fr-FR": "appareil photo",
+    "ko-KR": "사진기",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1325-1331)"
+    ],
+    "$id": 40597,
+    "$reviewed": {
+      "ar-EG": "cbc75aa1",
+      "de-DE": "5063bbf4",
+      "en-US": "251e382f",
+      "es-ES": "dbe4368e",
+      "fr-FR": "9712c723",
+      "ja-JP": "fb6e4872",
+      "ko-KR": "aa9b6433",
+      "pt-PT": "0e878d8c",
+      "ru-RU": "a073675b"
+    }
+  },
+  "灯光": {
+    "en-US": "Light",
+    "es-ES": "Luz",
+    "ar-EG": "ضوء",
+    "pt-PT": "Luz",
+    "ru-RU": "свет",
+    "ja-JP": "ライト",
+    "de-DE": "Licht",
+    "fr-FR": "Lumière",
+    "ko-KR": "빛",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1385-1391)"
+    ],
+    "$id": 40598
+  },
+  "世界": {
+    "en-US": "reality",
+    "es-ES": "mundo",
+    "ar-EG": "حياة",
+    "pt-PT": "mundo",
+    "ru-RU": "мир",
+    "ja-JP": "世界",
+    "de-DE": "Welt",
+    "fr-FR": "monde",
+    "ko-KR": "현실",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1447-1453)"
+    ],
+    "$id": 40599,
+    "$reviewed": {
+      "ar-EG": "03360ba0",
+      "de-DE": "83c05122",
+      "en-US": "1dd4642c",
+      "es-ES": "5956a2b2",
+      "fr-FR": "e4e00d3d",
+      "ko-KR": "e47e4fd5",
+      "pt-PT": "5956a2b2",
+      "ru-RU": "88eed5cb"
+    }
+  },
+  "图像": {
+    "en-US": "Image",
+    "es-ES": "Imagen",
+    "ar-EG": "صورة",
+    "pt-PT": "Imagem",
+    "ru-RU": "Изображение",
+    "ja-JP": "画像",
+    "de-DE": "Bild",
+    "fr-FR": "Image",
+    "ko-KR": "이미지",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1505-1511)"
+    ],
+    "$id": 40600,
+    "$reviewed": {
+      "ar-EG": "b9419568",
+      "de-DE": "d4248534",
+      "en-US": "50e19fda",
+      "es-ES": "100f9979",
+      "fr-FR": "50e19fda",
+      "ko-KR": "981f89bf",
+      "pt-PT": "17bac153",
+      "ru-RU": "56a1fd52"
+    }
+  },
+  "骨骼": {
+    "en-US": "bony",
+    "es-ES": "Esqueleto",
+    "ar-EG": "الهيكل العظمي",
+    "pt-PT": "Esqueleto",
+    "ru-RU": "Скелет",
+    "ja-JP": "スケルトン",
+    "de-DE": "abgemagert",
+    "fr-FR": "Squelette",
+    "ko-KR": "골격",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1562-1568)"
+    ],
+    "$id": 40601,
+    "$reviewed": {
+      "ar-EG": "88ab1d82",
+      "de-DE": "bc6fce30",
+      "en-US": "8f3691f2",
+      "es-ES": "3f40363b",
+      "fr-FR": "ca522fef",
+      "ko-KR": "ec7b5e4b",
+      "pt-PT": "3f40363b",
+      "ru-RU": "8fa4bd70"
+    }
+  },
+  "集合": {
+    "en-US": "Gather",
+    "es-ES": "Recolectar",
+    "ar-EG": "يجتمع",
+    "pt-PT": "Juntar",
+    "ru-RU": "собирать",
+    "ja-JP": "集める",
+    "de-DE": "Versammeln",
+    "fr-FR": "Rassembler",
+    "ko-KR": "모으다",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1631-1637)"
+    ],
+    "$id": 40602
+  },
+  "脚本": {
+    "en-US": "Script",
+    "es-ES": "Guion",
+    "ar-EG": "البرنامج النصي",
+    "pt-PT": "Script",
+    "ru-RU": "сценарий",
+    "ja-JP": "スクリプト",
+    "de-DE": "Skript",
+    "fr-FR": "Scénario",
+    "ko-KR": "스크립트",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1693-1699)"
+    ],
+    "$id": 40603,
+    "$reviewed": {
+      "ar-EG": "abe36343",
+      "de-DE": "46639659",
+      "en-US": "ee6d6afa",
+      "es-ES": "1288b2fe",
+      "fr-FR": "8b9a2a34",
+      "ja-JP": "2d198984",
+      "ko-KR": "8b330f37",
+      "pt-PT": "ee6d6afa",
+      "ru-RU": "28e8d8d2"
+    }
+  },
   "无法解析 Blender 文件": {
     "en-US": "Unable to parse Blender file",
     "es-ES": "No se puede analizar el archivo de Blender",
@@ -4384,7 +4659,7 @@
     "fr-FR": "Impossible d'analyser le fichier Blender",
     "ko-KR": "Blender 파일을 구문 분석할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(2876-2895)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(3029-3048)"
     ],
     "$id": 39776,
     "$reviewed": {
@@ -4410,7 +4685,7 @@
     "fr-FR": "Analyse du fichier de scène Blender...",
     "ko-KR": "Blender 장면 파일을 구문 분석하는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4040-4064)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4193-4217)"
     ],
     "$id": 39777,
     "$reviewed": {
@@ -4436,7 +4711,7 @@
     "fr-FR": "Le contenu du fichier Blender ne peut pas être analysé. Il est recommandé d'utiliser une application externe par défaut pour l'ouvrir et l'afficher.",
     "ko-KR": "Blender 파일의 내용을 구문 분석할 수 없습니다. 열어서 보려면 외부 기본 애플리케이션을 사용하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4657-4695)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4810-4848)"
     ],
     "$id": 39778,
     "$reviewed": {
@@ -4462,7 +4737,7 @@
     "fr-FR": "Non compressé",
     "ko-KR": "압축 안 됨",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5376-5383)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5529-5536)"
     ],
     "$id": 39779,
     "$reviewed": {
@@ -4488,7 +4763,7 @@
     "fr-FR": "Vignette d'aperçu intégrée",
     "ko-KR": "내장 미리보기 썸네일",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6392-6403)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6545-6556)"
     ],
     "$id": 39780,
     "$reviewed": {
@@ -4514,7 +4789,7 @@
     "fr-FR": "Fichier de scène",
     "ko-KR": "장면 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6990-6998)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7143-7151)"
     ],
     "$id": 39781,
     "$reviewed": {
@@ -4540,7 +4815,7 @@
     "fr-FR": "Le fichier .blend ne contient pas de vignettes d'aperçu intégrées. Ce qui suit est la structure du projet analysée et le résumé de la scène.",
     "ko-KR": ".blend 파일에는 미리보기 축소판이 포함되어 있지 않습니다. 다음은 파싱된 프로젝트 구조와 장면 요약입니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7176-7217)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7329-7370)"
     ],
     "$id": 39782,
     "$reviewed": {
@@ -4566,7 +4841,7 @@
     "fr-FR": "Version Blender",
     "ko-KR": "Blender 버전",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7546-7560)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7699-7713)"
     ],
     "$id": 39783,
     "$reviewed": {
@@ -4592,7 +4867,7 @@
     "fr-FR": "Architecture / Boutisme",
     "ko-KR": "아키텍처 / 엔디안",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7799-7811)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7952-7964)"
     ],
     "$id": 39784,
     "$reviewed": {
@@ -4618,7 +4893,7 @@
     "fr-FR": "Méthode de compression",
     "ko-KR": "압축방식",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8101-8109)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8254-8262)"
     ],
     "$id": 39785,
     "$reviewed": {
@@ -4644,7 +4919,7 @@
     "fr-FR": "Taille du fichier",
     "ko-KR": "파일 크기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8349-8357)",
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8502-8510)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(13030-13038)",
       "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(10001-10009)",
       "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8691-8699)",
@@ -4674,7 +4949,7 @@
     "fr-FR": "Résumé de la structure de la scène",
     "ko-KR": "장면 구조 요약",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9025-9035)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9178-9188)"
     ],
     "$id": 39787,
     "$reviewed": {
@@ -4700,7 +4975,7 @@
     "fr-FR": "{count} blocs de données au total",
     "ko-KR": "총 {count}개의 데이터 블록",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9079-9097)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9232-9250)"
     ],
     "$id": 39788,
     "$reviewed": {
@@ -4726,7 +5001,7 @@
     "fr-FR": "Tronqué par limite de mémoire",
     "ko-KR": "메모리 제한으로 인해 잘림",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9170-9182)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9323-9335)"
     ],
     "$id": 39789,
     "$reviewed": {
@@ -4843,32 +5118,6 @@
       "ko-KR": "89a7d85a",
       "pt-PT": "ea93ad46",
       "ru-RU": "0f0d5971"
-    }
-  },
-  "网格": {
-    "en-US": "Grid",
-    "es-ES": "Cuadrícula",
-    "ar-EG": "الشبكة",
-    "pt-PT": "Grelha",
-    "ru-RU": "сетка",
-    "ja-JP": "グリッド",
-    "de-DE": "Grid",
-    "fr-FR": "Grille",
-    "ko-KR": "그리드",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17108-17114)"
-    ],
-    "$id": 39794,
-    "$reviewed": {
-      "ar-EG": "f78c0162",
-      "de-DE": "701c483f",
-      "en-US": "701c483f",
-      "es-ES": "663bb5da",
-      "fr-FR": "25ee2ce6",
-      "ja-JP": "0defa1e2",
-      "ko-KR": "0038d7fc",
-      "pt-PT": "55c641b2",
-      "ru-RU": "379a2cee"
     }
   },
   "顶点": {
@@ -6818,30 +7067,6 @@
       "ru-RU": "ca6e7e05"
     }
   },
-  "系统图标与元数据": {
-    "en-US": "System icons and metadata",
-    "es-ES": "Iconos y metadatos del sistema",
-    "ar-EG": "أيقونات النظام وبيانات التعريف",
-    "pt-PT": "Ícones e metadados do sistema",
-    "ru-RU": "Системные значки и метаданные",
-    "ja-JP": "システムアイコンとメタデータ",
-    "de-DE": "Systemsymbole und Metadaten",
-    "fr-FR": "Icônes système et métadonnées",
-    "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
-    "$id": 38323,
-    "$reviewed": {
-      "ar-EG": "1e58e501",
-      "de-DE": "5adf410d",
-      "en-US": "de199ed5",
-      "es-ES": "783f5734",
-      "fr-FR": "b841bdf8",
-      "ja-JP": "e2515977",
-      "ko-KR": "f85043b7",
-      "pt-PT": "e2a5db57",
-      "ru-RU": "5dc820e3"
-    }
-  },
   "仅列表": {
     "en-US": "List only",
     "es-ES": "Solo lista",
@@ -7213,6 +7438,30 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
+    }
+  },
+  "系统图标与元数据": {
+    "en-US": "System icons and metadata",
+    "es-ES": "Iconos y metadatos del sistema",
+    "ar-EG": "أيقونات النظام وبيانات التعريف",
+    "pt-PT": "Ícones e metadados do sistema",
+    "ru-RU": "Системные значки и метаданные",
+    "ja-JP": "システムアイコンとメタデータ",
+    "de-DE": "Systemsymbole und Metadaten",
+    "fr-FR": "Icônes système et métadonnées",
+    "ko-KR": "시스템 아이콘 및 메타데이터",
+    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
+    "$id": 38323,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
     }
   },
   "打开文件失败: {message}": {

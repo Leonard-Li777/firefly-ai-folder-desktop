@@ -469,7 +469,7 @@ export function registerMiscIPCHandlers() {
         )
       }
 
-      // WeMM Stage 3 影音摘要读路径接入（按账号权益实时门控，不删库内数据）
+      // WeMM Stage 3 影音摘要读路径接入（读路径零 Pro→Free 门禁，直接读取本地已落库摘要）
       if (
         result &&
         result.fileFingerprint &&

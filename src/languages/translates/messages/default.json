@@ -2291,7 +2291,7 @@
     "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
     "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1708-1737)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3609-3638)"
     ],
     "$id": 37462,
     "$reviewed": {
@@ -2317,7 +2317,7 @@
     "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
     "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1752-1781)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3653-3682)"
     ],
     "$id": 37463,
     "$reviewed": {
@@ -2343,7 +2343,7 @@
     "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
     "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2172-2201)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4073-4102)"
     ],
     "$id": 37464,
     "$reviewed": {
@@ -2369,8 +2369,8 @@
     "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
     "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2306-2333)",
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2966-2993)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4207-4234)",
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4867-4894)"
     ],
     "$id": 37465,
     "$reviewed": {
@@ -2396,7 +2396,7 @@
     "fr-FR": "Le moteur d'IA local a été interrompu de manière inattendue et tente de se rétablir automatiquement. Veuillez réessayer plus tard.",
     "ko-KR": "로컬 AI 엔진이 예기치 않게 중단되어 자동 복구를 시도하고 있습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2444-2478)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4345-4379)"
     ],
     "$id": 39713,
     "$reviewed": {
@@ -2422,7 +2422,7 @@
     "fr-FR": "Mémoire vidéo insuffisante. Le moteur d'IA local tente une récupération en mode dégradé.",
     "ko-KR": "VRAM이 부족합니다. 로컬 AI 엔진이 저사양 모드로 자동 복구를 시도하고 있습니다.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2597-2622)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4498-4523)"
     ],
     "$id": 39714,
     "$reviewed": {
@@ -2448,7 +2448,7 @@
     "fr-FR": "La version du pilote de la carte graphique est trop ancienne. Il est recommandé de mettre à jour le pilote et de réessayer.",
     "ko-KR": "그래픽 카드 드라이버 버전이 너무 오래되었습니다. 드라이버를 업데이트하고 다시 시도하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2704-2726)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4605-4627)"
     ],
     "$id": 39715,
     "$reviewed": {
@@ -2474,7 +2474,7 @@
     "fr-FR": "Des composants d'exécution nécessaires manquent au moteur d'IA local. Veuillez réinstaller ou réparer le moteur.",
     "ko-KR": "로컬 AI 엔진에 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 복구해 주세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2802-2833)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4703-4734)"
     ],
     "$id": 39716,
     "$reviewed": {
@@ -2500,7 +2500,7 @@
     "fr-FR": "Le processeur actuel ne prend pas en charge la version du moteur sélectionnée. Le système tentera de passer à un moteur compatible.",
     "ko-KR": "현재 프로세서는 선택한 엔진 버전을 지원하지 않습니다. 시스템은 호환 가능한 엔진으로 전환을 시도합니다.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2917-2947)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4818-4848)"
     ],
     "$id": 39717,
     "$reviewed": {
@@ -2526,7 +2526,7 @@
     "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
     "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(47071-47102)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(49209-49240)"
     ],
     "$id": 37466,
     "$reviewed": {

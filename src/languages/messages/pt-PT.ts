@@ -988,7 +988,6 @@ export default {
   '7384': 'Extensão de arquivo de imagem de disco',
   '7385': 'Segmentação de código-fonte',
   '7386': 'Extensão do código-fonte',
-  '7387': 'Script',
   '7388': 'Linguagem de programação',
   '7389': 'Front-end',
   '7390': 'Back-end',
@@ -1323,6 +1322,8 @@ export default {
     'Depois de ligá-lo, os modelos locais e de nuvem podem iniciar o modo de pensamento, o que pode melhorar a qualidade da análise de IA, mas aumentará muito o tempo de resposta.',
   '7874': 'Fila de análise',
   '7900': 'O modelo está a ser alterado, aguarde',
+  '7906':
+    'Projeto de design: um projeto de design contendo arquivos de projeto e diretórios de recursos (como .prproj, .aep, .blend)',
   '7907': 'Personalização avançada de palavras de prompt de IA',
   '7908':
     'Personalize palavras de prompt para ajustar o modelo para nomear a categoria e pontuar a qualidade e recomendar o modelo de nuvem para seguir melhor',
@@ -2256,23 +2257,14 @@ export default {
   '11009': 'Modelos de nomenclatura em destaque',
   '11011': 'Versão básica',
   '11012': 'Adequado para uso pessoal e leve',
-  '11013': '{count} slots de diretório rápidos',
-  '11014': '{count} slots de diretório privado',
-  '11015': '{count} slots de diretório virtual por diretório',
   '11016': 'Cota ilimitada de análise de arquivos para Extreme Speed Directory',
   '11017': 'Cota de análise básica de arquivos {count} de compartilhamento de diretório privado',
-  '11018': 'Dê {count} feijões de fogo como presente para experimentar diversas funções',
-  '11019': 'Resgatar continuamente benefícios equivalentes ao Pro através do Firecores',
   '11020': 'Suporte técnico profissional',
   '11021': 'Plano atual',
   '11022': 'Edição Profissional Profissional',
   '11023': 'Pesquisar modelos...',
   '11024': 'Nascido para a produtividade',
   '11025': 'Cota ilimitada de análise de arquivos',
-  '11026': 'Slots de diretório rápidos e ilimitados',
-  '11027': 'Slots de diretório privado ilimitados',
-  '11028': 'Slots de diretório virtual ilimitados',
-  '11029': 'Exportação ilimitada',
   '11030': 'Atualize agora',
   '11031': 'Apenas {price}/ano, são exigidos os mais altos padrões de privacidade',
   '11032': 'Os mais altos padrões de privacidade exigidos',
@@ -2588,10 +2580,6 @@ export default {
   '11487': 'Distribuição de licenças para vários utilizadores',
   '11488': 'Canal de assistência técnica prioritária',
   '11489': 'Análise de arquivos ilimitada de diretório extremamente rápida',
-  '11490': 'Análise limitada de arquivos de diretórios privados',
-  '11491': 'Espaço limitado de alta velocidade/privado/espaço de diretório virtual',
-  '11492': 'Exportação limitada',
-  '11493': 'Colete vaga-lumes para obter benefícios equivalentes ao Pro',
   '11494': 'Ciclo de pagamento anual',
   '11495': 'Ciclo de pagamento semestral',
   '11496': 'Ciclo de pagamento trimestral',
@@ -3520,8 +3508,6 @@ export default {
   '20690':
     'Ficheiros de série: documentos ou imagens com numeração sequencial (ex.: 01.jpg, 02.jpg, 03.jpg)',
   '20691': 'Álbum de áudio: coleção de ficheiros de faixas do mesmo álbum (como .flac, .mp3)',
-  '20692':
-    'Projeto de design: projeto de design com ficheiros de projeto e diretórios de recursos (como .prproj, .aep, .blend)',
   '20693':
     'Dica: após ser desativado, todos os ficheiros serão analisados de forma independente, adequado para cenários em que cada ficheiro requer a geração individual de descrições e etiquetas',
   '20694': 'Palavra-chave para identificação de unidades mínimas',
@@ -15028,6 +15014,31 @@ export default {
     '[Nomeação e marcação inteligentes são mais confiáveis] Padronize completamente os sufixos de arquivo para evitar duplicação e substituição acidental de nomes personalizados, limpe automaticamente extensões redundantes e tags duplicadas, otimize a classificação precisa de quadrinhos, códigos, etc., limpe tags em chinês e inglês e identifique locais de fotos',
   '40587':
     '[Downloads mais estáveis ​​​​em vários idiomas e mais completos] Adicionado interruptor de atualização automática e janela pop-up de registro de atualização (clique no número da versão na barra inferior para visualizá-lo a qualquer momento), suporta fontes alternativas de download, verificação de integridade e Microsoft App Store, corrige alarmes falsos de estado inativo e calibra totalmente traduções de 10 idiomas',
+  '40592': 'Estrutura de arame 3D IGES',
+  '40594': 'Objeto',
+  '40598': 'Luz',
+  '40602': 'Juntar',
+  '40603': 'Script',
+  '40604': 'Tenha todos os benefícios da versão gratuita',
+  '40605':
+    'Aprimoramento total da profundidade de áudio e vídeo do filme (recuperação mais precisa e descrição do conteúdo da linha do tempo)',
+  '40606': 'Cota ilimitada de análise de arquivos para todo o diretório',
+  '40607': 'Slots de diretório virtual/velocidade ilimitada/privada',
+  '40608': 'Diretórios virtuais ilimitados e exportação de diretórios reais',
+  '40609':
+    'Visualização nativa de mais de 300 formatos de arquivo (incluindo análise aprofundada de 49 arquivos de origem de design profissional)',
+  '40610': 'Geração de miniaturas de formato de arquivo completo',
+  '40611':
+    'Suporta 3 horas de análise e recuperação de vídeo (incluindo rótulos de linha do tempo da tela)',
+  '40612':
+    'Aprimoramento da profundidade do vídeo: experiência gratuita nos primeiros {percent}% (até {minutes} minutos) de cada vídeo, incluindo pesquisa mais precisa e descrição do conteúdo da linha do tempo',
+  '40613': 'Cota de análise básica de diretório privado (ilimitada ao salvar Fireflies)',
+  '40614': 'Slots e exportações de diretório privado/virtual/velocidade limitada',
+  '40615': 'Salvar vaga-lumes pode ser trocado por benefícios Pro equivalentes',
+  '40616':
+    '{speedy} diretórios rápidos / {private} diretórios privados / {vdir} slots de diretório virtual por diretório',
+  '40617':
+    'Dê {count} vaga-lumes de presente e você poderá trocá-los por benefícios Pro equivalentes se salvar vaga-lumes.',
   '40886': 'Apenas lista',
   '40887': 'Lista + pré-visualização',
   '40888': 'Lista + Atributos',
@@ -15173,7 +15184,6 @@ export default {
   '54187':
     'O ambiente da aplicação ainda está a ser preparado em segundo plano. Aguarde (entrará automaticamente quando estiver pronto) ou clique no botão abaixo para recarregar.',
   '54188': 'Não foi possível ler o estado de arranque. Clique no botão abaixo para recarregar.',
-  '54190': 'Suporta análise básica de vídeo por até 3 horas',
   '54193': 'Comum a todas as versões · Até 3 horas',
   '54194':
     'O limite superior de tempo da análise visual básica de vídeo está aberto a todas as versões e pode ser ajustado livremente abaixo até 3 horas; se precisar de pesquisa conjunta audiovisual do vídeo completo e compreensão profunda de vídeo nativo, pode ativar o aprimoramento profundo audiovisual em «Ficheiros com análise pendente».',
@@ -15181,8 +15191,6 @@ export default {
     'O plano gratuito inclui Melhoria Profunda de Áudio e Vídeo completa nos primeiros {percent}% de cada vídeo (até {minutes} min)',
   '54196':
     'A análise visual básica de vídeos longos está disponível em todos os planos; na Melhoria Profunda de Áudio e Vídeo, o plano gratuito inclui os primeiros {percent}% de cada vídeo (até {minutes} min) e o Pro desbloqueia a pesquisa audiovisual completa',
-  '54197':
-    'Melhoria audiovisual profunda de vídeo completo (desbloqueia pesquisa audiovisual completa e compreensão nativa de vídeo; grátis: primeiros {percent}% · até {minutes} min)',
   '54198':
     'O consumo de Firecores segue o princípio "deduzir primeiro, usar depois", permitindo resgatar espaços de diretórios, quota ilimitada para diretórios privados e exportações (algumas funcionalidades desbloqueadas são permanentes); a melhoria audiovisual profunda de vídeo completo é exclusiva do Pro, enquanto o plano gratuito inclui os primeiros {percent}% de cada vídeo (até {minutes} min).'
 }

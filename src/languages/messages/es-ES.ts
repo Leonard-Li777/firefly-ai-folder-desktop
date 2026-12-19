@@ -995,7 +995,6 @@ export default {
   '7384': 'Extensión de archivo de imagen de disco',
   '7385': 'Segmentación del código fuente',
   '7386': 'Extensión del código fuente',
-  '7387': 'Guion',
   '7388': 'Lenguaje de programación',
   '7389': 'Front-end',
   '7390': 'Back-end',
@@ -1331,6 +1330,8 @@ export default {
     'Después de encenderlo, los modelos locales y en la nube pueden comenzar a pensar, lo que puede mejorar la calidad del análisis de IA, pero aumentará considerablemente el tiempo de respuesta.',
   '7874': 'Cola de análisis',
   '7900': 'El modelo está cambiando, por favor espere',
+  '7906':
+    'Proyecto de diseño: un proyecto de diseño que contiene archivos de proyecto y directorios de recursos (como .prproj, .aep, .blend)',
   '7907': 'Personalización avanzada de palabras de aviso de IA',
   '7908':
     'Personalice las palabras clave para ajustar el modelo para nombrar la categoría y calificar la calidad, y recomendar el modelo en la nube para seguir mejor',
@@ -2274,23 +2275,14 @@ export default {
   '11009': 'Plantillas de nombres destacadas',
   '11011': 'Versión básica',
   '11012': 'Adecuado para uso personal y ligero.',
-  '11013': '{count} espacios de directorio rápidos',
-  '11014': '{count} espacios de directorio privado',
-  '11015': '{count} espacios de directorio virtual por directorio',
   '11016': 'Cuota ilimitada de análisis de archivos para Extreme Speed Directory',
   '11017': 'Compartir directorio privado {count} cuota de análisis básico de archivos',
-  '11018': 'Regale {count} Firecores para experimentar diversas funciones',
-  '11019': 'Canjee continuamente beneficios equivalentes a Pro a través de Firecores',
   '11020': 'Soporte técnico profesional',
   '11021': 'Plan actual',
   '11022': 'Edición profesional profesional',
   '11023': 'Buscar plantillas...',
   '11024': 'Nacido para la productividad',
   '11025': 'Cuota ilimitada de análisis de archivos',
-  '11026': 'Espacios de directorio rápidos ilimitados',
-  '11027': 'Espacios ilimitados en el directorio privado',
-  '11028': 'Espacios ilimitados en el directorio virtual',
-  '11029': 'Exportación ilimitada',
   '11030': 'Actualiza ahora',
   '11031': 'Solo {price}/año, se requieren los más altos estándares de privacidad',
   '11032': 'Se requieren los más altos estándares de privacidad',
@@ -2611,10 +2603,6 @@ export default {
   '11487': 'Distribución de licencias para varios puestos',
   '11488': 'Canal de asistencia técnica prioritaria',
   '11489': 'Análisis de archivos ilimitado de directorio extremadamente rápido',
-  '11490': 'Análisis de archivos limitado de directorios privados.',
-  '11491': 'Espacios limitados para directorios rápidos/privados/virtuales',
-  '11492': 'Exportación limitada',
-  '11493': 'Recoge luciérnagas para obtener beneficios equivalentes a Pro',
   '11494': 'Ciclo de pago anual',
   '11495': 'Ciclo de pago semestral',
   '11496': 'Ciclo de pago trimestral',
@@ -3551,8 +3539,6 @@ export default {
   '20690':
     'Archivos en serie: documentos o imágenes numerados consecutivamente (p. ej., 01.jpg, 02.jpg, 03.jpg)',
   '20691': 'Álbum de audio: conjunto de archivos de pistas de un mismo álbum (como .flac, .mp3)',
-  '20692':
-    'Proyecto de diseño: proyecto de diseño que incluye archivos de proyecto y directorios de recursos (como .prproj, .aep, .blend)',
   '20693':
     'Sugerencia: al desactivarlo, todos los archivos se analizarán de forma independiente; aplicable a escenarios que requieran generar descripciones y etiquetas para cada archivo de forma individual',
   '20694': 'Palabras clave de identificación de la unidad mínima',
@@ -15128,6 +15114,31 @@ export default {
     '[Los nombres y etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de nombres personalizados, limpie automáticamente extensiones redundantes y etiquetas duplicadas, optimice la clasificación precisa de cómics, códigos, etc., limpie etiquetas en chino e inglés e identifique ubicaciones de fotografías',
   '40587':
     '[Descargas más estables en varios idiomas y más completas] Se agregó interruptor de actualización automática y ventana emergente de registro de actualización (haga clic en el número de versión en la barra inferior para verlo en cualquier momento), admite fuentes de descarga alternativas, verificación de integridad y Microsoft App Store, corrige falsas alarmas de estado inactivo y calibra completamente traducciones de 10 idiomas',
+  '40592': 'Estructura alámbrica 3D IGES',
+  '40594': 'Objeto',
+  '40598': 'Luz',
+  '40602': 'Recolectar',
+  '40603': 'Guion',
+  '40604': 'Ten todos los beneficios de la versión gratuita',
+  '40605':
+    'Mejora completa de la profundidad de audio y vídeo de la película (recuperación más precisa y descripción del contenido de la línea de tiempo)',
+  '40606': 'Cuota ilimitada de análisis de archivos para todo el directorio',
+  '40607': 'Ranuras ilimitadas de velocidad/privado/directorio virtual',
+  '40608': 'Exportación ilimitada de directorios virtuales y directorios reales',
+  '40609':
+    'Vista previa nativa de más de 300 formatos de archivo (incluido un análisis en profundidad de 49 archivos fuente de diseño profesional)',
+  '40610': 'Generación de miniaturas en formato de archivo completo',
+  '40611':
+    'Admite 3 horas de análisis y recuperación de video (incluidas etiquetas de línea de tiempo en pantalla)',
+  '40612':
+    'Mejora de la profundidad del video: experiencia gratuita del primer {percent}% (hasta {minutes} minutos) de cada video, incluida una búsqueda más precisa y una descripción del contenido de la línea de tiempo.',
+  '40613': 'Cuota de análisis básico del directorio privado (ilimitada guardando Fireflies)',
+  '40614': 'Exportaciones y espacios de directorio privado/virtual/velocidad limitada',
+  '40615': 'Salvar luciérnagas se puede canjear por beneficios Pro equivalentes',
+  '40616':
+    '{speedy} directorios rápidos / {private} directorios privados / {vdir} espacios de directorio virtual por directorio',
+  '40617':
+    'Regale {count} luciérnagas y podrá canjearlas por beneficios Pro equivalentes si guarda luciérnagas.',
   '40886': 'Solo lista',
   '40887': 'Lista + vista previa',
   '40888': 'Lista + atributos',
@@ -15274,7 +15285,6 @@ export default {
   '54187':
     'El entorno de la aplicación aún se está preparando en segundo plano. Espere un momento (se abrirá automáticamente cuando esté listo) o haga clic en el botón de abajo para recargar.',
   '54188': 'No se pudo leer el estado de inicio. Haga clic en el botón de abajo para recargar.',
-  '54190': 'Admite análisis de video básico por hasta 3 horas',
   '54193': 'Común a todas las versiones · Hasta 3 horas',
   '54194':
     'El límite superior del tiempo básico de análisis de pantalla de vídeo está abierto a todas las versiones y se puede ajustar libremente a continuación hasta un máximo de 3 horas; si necesita una recuperación conjunta del audio y el video de toda la película y una comprensión profunda del video original, puede activar la mejora de profundidad de audio y video en el "Archivo de análisis pendiente".',
@@ -15282,8 +15292,6 @@ export default {
     'El plan gratuito incluye mejora audiovisual profunda completa para el primer {percent}% de cada vídeo (hasta {minutes} min)',
   '54196':
     'El análisis visual básico de vídeos largos está disponible en todos los planes; en Mejora audiovisual profunda, el plan gratuito incluye el primer {percent}% de cada vídeo (hasta {minutes} min) y Pro desbloquea la búsqueda audiovisual completa',
-  '54197':
-    'Mejora audiovisual profunda de vídeo completo (desbloquea búsqueda audiovisual completa y comprensión nativa de vídeo; gratis: primer {percent}% · hasta {minutes} min)',
   '54198':
     'El consumo de Firecores sigue la regla "primero deducir, luego usar" para canjear ranuras de directorios, cuota ilimitada de directorios privados y exportaciones (algunas funciones desbloqueadas son permanentes); la mejora audiovisual profunda de vídeo completo es exclusiva de Pro y el plan gratuito incluye el primer {percent}% de cada vídeo (hasta {minutes} min).'
 }

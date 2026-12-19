@@ -979,7 +979,6 @@ export default {
   '7384': 'Disk Image File Extensions',
   '7385': 'Source code segmentation',
   '7386': 'Source Code Extensions',
-  '7387': 'Script',
   '7388': 'Programming Language',
   '7389': 'Front End',
   '7390': 'Back End',
@@ -1312,6 +1311,8 @@ export default {
     'After turning it on, local and cloud models are allowed to start thinking mode, which may improve the quality of AI analysis, but will greatly increase the response time.',
   '7874': 'Analysis queue',
   '7900': 'Model is switching, please wait',
+  '7906':
+    'Design project: a design project containing project files and resource directories (such as .prproj, .aep, .blend)',
   '7907': 'Advanced AI prompt word customization',
   '7908':
     'Customize prompt words to fine-tune the model to name the category and score the quality, and recommend the cloud model to follow better',
@@ -2223,23 +2224,14 @@ export default {
   '11009': 'Featured Naming Templates',
   '11011': 'Basic version',
   '11012': 'Suitable for personal and lightweight use',
-  '11013': '{count} fast directory slots',
-  '11014': '{count} private directory slots',
-  '11015': '{count} virtual directory slots per directory',
   '11016': 'Unlimited file analysis quota for Extreme Speed Directory',
   '11017': 'Private directory share {count} files basic analysis quota',
-  '11018': 'Give {count} Firecores as a gift to experience various functions',
-  '11019': 'Continuously redeem benefits equivalent to Pro through Firecores',
   '11020': 'Professional technical support',
   '11021': 'Current plan',
   '11022': 'Pro Professional Edition',
   '11023': 'Search templates...',
   '11024': 'Born for productivity',
   '11025': 'Unlimited file analysis quota',
-  '11026': 'Unlimited fast directory slots',
-  '11027': 'Unlimited private directory slots',
-  '11028': 'Unlimited virtual directory slots',
-  '11029': 'Unlimited export',
   '11030': 'Upgrade now',
   '11031': 'Only {price}/year, highest standards of privacy required',
   '11032': 'Highest standards of privacy required',
@@ -2556,10 +2548,6 @@ export default {
   '11487': 'Multi-Seat License Distribution',
   '11488': 'Priority Technical Support Channel',
   '11489': 'Extremely fast directory unlimited file analysis',
-  '11490': 'Limited file analysis of private directories',
-  '11491': 'Limited High-Speed/Private/Virtual Directory Slots',
-  '11492': 'Limited export',
-  '11493': 'Collect fireflies to obtain benefits equivalent to Pro',
   '11494': 'Annual Payment Cycle',
   '11495': 'Semi-annual payment cycle',
   '11496': 'Quarterly payment cycle',
@@ -3478,8 +3466,6 @@ export default {
   '20690':
     'Series files: consecutively numbered documents or pictures (such as 01.jpg, 02.jpg, 03.jpg)',
   '20691': 'Audio album: a collection of audio track files of the same album (such as .flac, .mp3)',
-  '20692':
-    'Design project: a design project containing project files and resource directories (such as .prproj, .aep, .blend)',
   '20693':
     'Tip: After closing, all files will be analyzed independently, which is suitable for scenarios where descriptions and labels need to be generated separately for each file.',
   '20694': 'Minimum unit recognition prompt word',
@@ -14840,6 +14826,30 @@ export default {
     '[Intelligent naming and tagging are more reliable] Thoroughly standardize file suffixes to prevent duplication and accidental overwriting of custom names, automatically clean up redundant extensions and duplicate tags, optimize accurate classification of comics, codes, etc., clean Chinese and English tags, and identify photo locations',
   '40587':
     '[More stable downloads in multiple languages ​​and more complete] Added automatic update switch and update log pop-up window (click the version number in the bottom bar to view it at any time), supports alternate download sources, integrity verification and Microsoft App Store, fixes dormant state false alarms and fully calibrates 10 language translations',
+  '40592': 'IGES 3D Wireframe',
+  '40594': 'Object',
+  '40598': 'Light',
+  '40602': 'Gather',
+  '40603': 'Script',
+  '40604': 'Have all the benefits of the free version',
+  '40605':
+    'Full film audio and video depth enhancement (more precise retrieval and timeline content description)',
+  '40606': 'Unlimited file analysis quota for the entire directory',
+  '40607': 'Unlimited speed/private/virtual directory slots',
+  '40608': 'Unlimited virtual directories and real directories export',
+  '40609':
+    'Native preview of 300+ file formats (including in-depth analysis of 49 professional design source files)',
+  '40610': 'Full file format thumbnail generation',
+  '40611': 'Supports 3 hours of video analysis and retrieval (including screen timeline labels)',
+  '40612':
+    'Video depth enhancement: Free experience of the first {percent}% (up to {minutes} minutes) of each video, including more precise search and timeline content description',
+  '40613': 'Private directory basic analysis quota (unlimited by saving Fireflies)',
+  '40614': 'Limited speed/private/virtual directory slots and exports',
+  '40615': 'Saving fireflies can be redeemed for equivalent Pro benefits',
+  '40616':
+    '{speedy} speed directories / {private} private directories / {vdir} virtual directory slots per directory',
+  '40617':
+    'Give {count} fireflies as a gift, and you can redeem them for equivalent Pro benefits if you save fireflies.',
   '40886': 'List only',
   '40887': 'List + preview',
   '40888': 'List + attributes',
@@ -14984,7 +14994,6 @@ export default {
   '54187':
     'The application environment is still being prepared in the background. Please wait (it will open automatically once ready), or click the button below to reload.',
   '54188': 'Failed to read startup status. Please click the button below to reload.',
-  '54190': 'Supports basic video analysis for up to 3 hours',
   '54193': 'Common to all versions · Up to 3 hours',
   '54194':
     'The upper limit of basic video screen analysis time is open to all versions and can be adjusted freely below to up to 3 hours; if you need joint retrieval of the entire film\'s audio and video and in-depth understanding of the original video, you can turn on the audio and video depth enhancement in the "Pending Analysis File".',
@@ -14992,8 +15001,6 @@ export default {
     'Free plan includes full Deep Audio-Visual Enhancement for the first {percent}% of each video (up to {minutes} min)',
   '54196':
     'Basic long-video visual analysis is open to all plans; for advanced Deep Audio-Visual Enhancement, Free includes the first {percent}% of each video (up to {minutes} min) — upgrade to Pro to unlock full-video audio-visual search',
-  '54197':
-    'Full-video Deep Audio-Visual Enhancement (unlocks full-video audio-visual search & native video understanding; Free includes first {percent}% · up to {minutes} min)',
   '54198':
     'Firecores follow a "deduct first, use after" rule and can redeem directory slots, unlimited private directory quota, exports, and more (some unlocked features stay permanent); full-video Deep Audio-Visual Enhancement is exclusive to Pro, while Free includes the first {percent}% of each video (up to {minutes} min).'
 }
