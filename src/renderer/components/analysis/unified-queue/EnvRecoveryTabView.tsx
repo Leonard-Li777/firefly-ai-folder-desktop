@@ -79,11 +79,93 @@ function classifyEnvItem(item: EnvRecoveryItem): Exclude<EnvRecoveryFilter, 'all
   return 'other'
 }
 
-function formatEnvReasonText(item: EnvRecoveryItem): string {
-  if (item.reason && item.reason.trim()) return item.reason.trim()
+const RAW_ENUM_CODE_PATTERN = /^[a-z][a-z0-9_]*$/
+
+/**
+ * 静态字面量 switch 映射：将环境补齐原因枚举码转换为通俗易懂的本地化标签（严禁动态 t(var)）。
+ */
+export function getEnvReasonLabel(rawCode: string): string {
+  const code = rawCode.trim()
+  if (!code) return ''
+  const lower = code.toLowerCase()
+
+  if (lower.startsWith('video_chunk_span_outdated')) {
+    return t('视频切片规则已更新')
+  }
+
+  switch (lower) {
+    case 'missing_image_ocr':
+    case 'missing_ocr':
+    case 'ocr_missing':
+      return t('缺少图片文字识别')
+    case 'ocr_model_upgraded':
+      return t('文字识别模型已升级')
+    case 'missing_document_content':
+      return t('缺少文档正文')
+    case 'missing_office_cover':
+      return t('缺少文档封面预览')
+    case 'missing_thumbnail':
+      return t('缺少缩略图')
+    case 'missing_audio_transcript':
+    case 'audio_asr_missing':
+      return t('缺少语音转写')
+    case 'missing_file_vector':
+      return t('缺少语义检索索引')
+    case 'file_vector_probe_error':
+      return t('语义检索索引校验失败')
+    case 'missing_video_chunks':
+      return t('缺少视频切片')
+    case 'missing_video_chunk_vectors':
+      return t('缺少视频片段检索索引')
+    case 'video_vector_probe_error':
+      return t('视频片段检索索引校验失败')
+    case 'incomplete_video_segments':
+      return t('视频分段分析未完成')
+    case 'pending_video':
+      return t('长视频待继续分析')
+    case 'missing_visual_analysis':
+      return t('缺少画面分析')
+    case 'missing_visual_tags':
+      return t('缺少画面标签')
+    case 'missing_nsfw_perception':
+      return t('缺少内容安全识别')
+    case 'embedding_profile_changed':
+      return t('检索模型档位已变更')
+    case 'missing_path':
+      return t('文件路径缺失')
+    case 'no_fingerprint':
+      return t('文件信息待初始化')
+    case 'stage_below_2':
+      return t('基础分析未完成')
+    case 'force_reanalyze':
+    case 'already_analyzed_requeue':
+      return t('待重新分析')
+    default:
+      // 未知内部英文枚举码安全降级为通用文案，避免直接裸露工程标识符
+      if (RAW_ENUM_CODE_PATTERN.test(lower)) {
+        return t('等待环境能力就绪后补全')
+      }
+      return code
+  }
+}
+
+export function formatEnvReasonText(item: EnvRecoveryItem): string {
+  const customReason = item.reason?.trim()
+  if (customReason) {
+    return getEnvReasonLabel(customReason)
+  }
   const reasons = item.missingReasons?.length ? item.missingReasons : item.missingCapabilities
   if (reasons && reasons.length > 0) {
-    return reasons.join('、')
+    const labels: string[] = []
+    for (const r of reasons) {
+      const label = getEnvReasonLabel(r)
+      if (label && !labels.includes(label)) {
+        labels.push(label)
+      }
+    }
+    if (labels.length > 0) {
+      return labels.join('、')
+    }
   }
   return t('等待环境能力就绪后补全')
 }
