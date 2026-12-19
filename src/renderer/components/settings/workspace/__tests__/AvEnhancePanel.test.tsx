@@ -1351,4 +1351,76 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       })
     })
   })
+
+  it('T-19: 音画联合检索已完成但长视频深度理解仍排队待理解时，顶部汇总仍正确计入待增强部数与时长', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_322_645_088 }
+    ]
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_s3_only_1',
+          fileName: 'video-1.mp4',
+          startSec: 0,
+          endSec: 212,
+          stage2Status: 'done',
+          stage3Status: 'pending',
+          stage2ChunkCount: 4,
+          stage2CommittedChunkCount: 4
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s3_only_2',
+          fileName: 'video-2.mp4',
+          startSec: 0,
+          endSec: 93,
+          stage2Status: 'done',
+          stage3Status: 'pending',
+          stage2ChunkCount: 2,
+          stage2CommittedChunkCount: 2
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s3_only_3',
+          fileName: 'video-3.mp4',
+          startSec: 0,
+          endSec: 93,
+          stage2Status: 'done',
+          stage3Status: 'pending',
+          stage2ChunkCount: 2,
+          stage2CommittedChunkCount: 2
+        }),
+        makeItem({
+          fileFingerprint: 'fp_all_done',
+          fileName: 'video-done.mp4',
+          startSec: 0,
+          endSec: 120,
+          stage2Status: 'done',
+          stage3Status: 'done',
+          stage2ChunkCount: 2,
+          stage2CommittedChunkCount: 2
+        })
+      ]
+    })
+
+    const onSummaryChange = vi.fn()
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+        onSummaryChange={onSummaryChange}
+      />
+    )
+
+    await waitFor(() => {
+      expect(onSummaryChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          pendingVideoCount: 3,
+          remainingSec: 398
+        })
+      )
+    })
+  })
 })
