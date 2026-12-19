@@ -149,7 +149,6 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   onOpenUpgradeDialog,
   onSummaryChange,
   platformOverride,
-  searchDegraded = false,
   isQuarantinedOverride,
   onJumpToTimestamp
 }) => {
@@ -404,8 +403,6 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       config.executionMode !== 'unsupported'
     )
   }, [isQuarantinedOverride, engineSnapshot, config])
-
-  const effectiveSearchDegraded = searchDegraded || isRunning
 
   const queueCounts = useMemo(
     () => computeAvEnhanceQueueCounts(items, clearedWatermarks),
@@ -746,49 +743,12 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       data-testid={isDownloadingState ? 'av-enhance-downloading-shell' : 'av-enhance-ready'}
       className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden relative"
     >
-      {isDownloadingState && (
+      {isDownloadingState ? (
         <AvEnhanceDownloadingView
           allModulesStatus={allModulesStatus}
           onOpenPluginCenter={handleOpenPluginCenter}
         />
-      )}
-      {effectiveQuarantined && (
-        <div
-          data-testid="av-enhance-quarantined-alert"
-          className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs"
-        >
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>
-              {t('显卡加速通道当前处于保护隔离状态，影音深度增强已暂停，请重启引擎后恢复。')}
-            </span>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            data-testid="av-enhance-restart-engine-btn"
-            disabled={busyAction}
-            className="h-7 text-xs border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 shrink-0"
-            onClick={() => void handleRestartEngine()}
-          >
-            <RefreshCw className="h-3.5 w-3.5 mr-1" />
-            {t('重启引擎')}
-          </Button>
-        </div>
-      )}
-
-      {effectiveSearchDegraded && (
-        <div
-          data-testid="av-enhance-search-degraded-notice"
-          className="shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-xs"
-        >
-          <Info className="h-3.5 w-3.5 shrink-0" />
-          <span>{t('深度检索将在本轮增强完成后恢复')}</span>
-        </div>
-      )}
-
-      {updatableModules.length > 0 && (
+      ) : updatableModules.length > 0 ? (
         <div
           data-testid="av-enhance-runtime-update-banner"
           className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs"
@@ -814,6 +774,31 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
           >
             <RefreshCw className={cn('h-3.5 w-3.5 mr-1', updatingRuntime && 'animate-spin')} />
             {runtimeUpdateButtonLabel}
+          </Button>
+        </div>
+      ) : null}
+      {effectiveQuarantined && (
+        <div
+          data-testid="av-enhance-quarantined-alert"
+          className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs"
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              {t('显卡加速通道当前处于保护隔离状态，影音深度增强已暂停，请重启引擎后恢复。')}
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="av-enhance-restart-engine-btn"
+            disabled={busyAction}
+            className="h-7 text-xs border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 shrink-0"
+            onClick={() => void handleRestartEngine()}
+          >
+            <RefreshCw className="h-3.5 w-3.5 mr-1" />
+            {t('重启引擎')}
           </Button>
         </div>
       )}
