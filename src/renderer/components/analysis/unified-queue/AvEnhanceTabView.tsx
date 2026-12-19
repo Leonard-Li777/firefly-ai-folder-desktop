@@ -11,12 +11,14 @@ import {
   formatElapsedMs,
   getAvClearLabel,
   getAvEnhanceClearedWatermarkKey,
+  isSameQueueFilePath,
   readAvClearedWatermark,
   resolveDualDisplayName,
   scrollVirtualListToRow,
   writeAvClearedWatermark,
   type AvQueueFilter,
-  type AvQueueStage
+  type AvQueueStage,
+  type QueueRowSelectHandler
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
 
@@ -63,6 +65,8 @@ export interface AvEnhanceTabViewProps {
   onOpenUpgrade?: () => void
   onClearQueue: (stage: AvQueueStage) => void
   onOpenPluginSettings: () => void
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
 }
 
 function getStageStatus(item: AvEnhanceDisplayItem, stage: AvQueueStage): string {
@@ -79,6 +83,8 @@ interface AvRowData {
   stage: AvQueueStage
   swapFileNameDisplay: boolean
   highlightedFp: string | null
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
   onPrioritize?: (fileFingerprint: string, segIndex: number, version: number) => void
   onOpenUpgrade?: () => void
 }
@@ -126,13 +132,42 @@ const AvRowRenderer = React.memo(
       { name: item.fileName, smartName: item.smartName },
       data.swapFileNameDisplay
     )
+    const rowPath = item.filePath || ''
     const isHighlighted = data.highlightedFp === item.fileFingerprint
+    const isSelected = isSameQueueFilePath(rowPath, data.selectedFilePath)
+    const canSelect = Boolean(rowPath && data.onSelectFile)
 
     return (
       <div
         data-testid={`av-enhance-row-${item.fileFingerprint}`}
+        data-selected={isSelected ? 'true' : undefined}
+        onClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.({
+              path: rowPath,
+              name: item.fileName,
+              smartName: item.smartName,
+              id: item.fileFingerprint
+            })
+          }
+        }}
+        onDoubleClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.(
+              {
+                path: rowPath,
+                name: item.fileName,
+                smartName: item.smartName,
+                id: item.fileFingerprint
+              },
+              { openPreviewPanel: true }
+            )
+          }
+        }}
         className={cn(
           'w-full border-b border-border/50 hover:bg-accent/40 transition-colors text-xs select-none',
+          canSelect && 'cursor-pointer',
+          isSelected && 'bg-primary/10 hover:bg-primary/15',
           isHighlighted && 'row-located'
         )}
         style={{
@@ -203,7 +238,11 @@ const AvRowRenderer = React.memo(
           {isLockedPro && data.onOpenUpgrade ? (
             <button
               type="button"
-              onClick={() => data.onOpenUpgrade?.()}
+              onClick={e => {
+                e.stopPropagation()
+                data.onOpenUpgrade?.()
+              }}
+              onDoubleClick={e => e.stopPropagation()}
               className="text-xs text-amber-700 dark:text-amber-400 hover:underline font-semibold cursor-pointer"
             >
               {t('解锁整片')}
@@ -211,9 +250,11 @@ const AvRowRenderer = React.memo(
           ) : (status === 'pending' || status === 'failed') && data.onPrioritize ? (
             <button
               type="button"
-              onClick={() =>
+              onClick={e => {
+                e.stopPropagation()
                 data.onPrioritize?.(item.fileFingerprint, item.segIndex ?? 0, item.version ?? 0)
-              }
+              }}
+              onDoubleClick={e => e.stopPropagation()}
               className="text-xs text-primary hover:underline font-medium cursor-pointer"
             >
               {t('优先增强')}
@@ -243,7 +284,9 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
   onPrioritize,
   onOpenUpgrade,
   onClearQueue,
-  onOpenPluginSettings
+  onOpenPluginSettings,
+  selectedFilePath,
+  onSelectFile
 }) => {
   const [stage, setStage] = useState<AvQueueStage>('stage2')
   const [filter, setFilter] = useState<AvQueueFilter>('incomplete')
@@ -406,10 +449,21 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
       stage,
       swapFileNameDisplay,
       highlightedFp,
+      selectedFilePath,
+      onSelectFile,
       onPrioritize,
       onOpenUpgrade
     }),
-    [filteredItems, stage, swapFileNameDisplay, highlightedFp, onPrioritize, onOpenUpgrade]
+    [
+      filteredItems,
+      stage,
+      swapFileNameDisplay,
+      highlightedFp,
+      selectedFilePath,
+      onSelectFile,
+      onPrioritize,
+      onOpenUpgrade
+    ]
   )
 
   return (

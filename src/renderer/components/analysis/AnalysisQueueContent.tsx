@@ -13,6 +13,14 @@ import { useAnalysisQueueStore, type QueueTabId } from '../../stores/analysis-qu
 import { useSettingsStore } from '../../stores/settings-store'
 import { useTierStore } from '../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
+import { usePluginCenterStore } from '../../stores/plugin-center-store'
+import { useSearchStore } from '../../stores/search-store'
+import {
+  inspectFileFromQueue,
+  resolveCurrentRoutePath,
+  resolveInspectablePageId,
+  useExternalInspectStore
+} from '../../stores/external-inspect-store'
 import { notifyEnqueueResult } from '../../utils/enqueue-notifier'
 import { toast } from '../common/Toast'
 import {
@@ -35,7 +43,8 @@ import {
   getMainStageLabel,
   getWorkspaceSwapPref,
   type AvQueueStage,
-  type EnvRecoveryFilter
+  type EnvRecoveryFilter,
+  type QueueRowSelectHandler
 } from './unified-queue/queue-display-helpers'
 
 /** 保留导出以兼容 FooterQueueStatusButton 等调用方 */
@@ -140,6 +149,54 @@ export function AnalysisQueueContent({
     () => getWorkspaceSwapPref(effectiveWorkspace?.workspace_config),
     [effectiveWorkspace?.workspace_config]
   )
+
+  const storeRoutePath = useExternalInspectStore(s => s.currentRoutePath)
+  const [windowRoutePath, setWindowRoutePath] = useState<string>(() => resolveCurrentRoutePath())
+  useEffect(() => {
+    const syncRoute = () => setWindowRoutePath(resolveCurrentRoutePath())
+    window.addEventListener('hashchange', syncRoute)
+    window.addEventListener('popstate', syncRoute)
+    return () => {
+      window.removeEventListener('hashchange', syncRoute)
+      window.removeEventListener('popstate', syncRoute)
+    }
+  }, [])
+  const routePath = storeRoutePath ?? windowRoutePath
+
+  const isPluginCenterOpen = usePluginCenterStore(s => s.isOverlayOpen)
+  const globalSearchKeyword = useSearchStore(s => s.globalSearchKeyword)
+  const activeInspectPageId = useMemo(
+    () =>
+      resolveInspectablePageId({
+        mode,
+        pathname: routePath,
+        isPluginCenterOpen,
+        isGlobalSearchOpen: Boolean(globalSearchKeyword.trim())
+      }),
+    [mode, routePath, isPluginCenterOpen, globalSearchKeyword]
+  )
+
+  const selectedFilePath = useExternalInspectStore(s =>
+    activeInspectPageId ? (s.entriesByPage[activeInspectPageId]?.item?.path ?? null) : null
+  )
+
+  const handleSelectQueueFile = useCallback<QueueRowSelectHandler>(
+    (target, options) => {
+      inspectFileFromQueue({
+        path: target.path,
+        name: target.name,
+        smartName: target.smartName,
+        id: target.id,
+        workspaceDirectoryPath: effectiveWorkspace?.path,
+        mode,
+        pathname: routePath,
+        openPreviewPanel: options?.openPreviewPanel
+      })
+    },
+    [effectiveWorkspace?.path, mode, routePath]
+  )
+
+  const rowSelectHandler = activeInspectPageId ? handleSelectQueueFile : undefined
 
   const analysisMode = useSettingsStore(s => {
     const isAdvancedAi = (s.config?.aiServiceMode ?? 'local') !== 'disabled'
@@ -432,6 +489,8 @@ export function AnalysisQueueContent({
               onClearScoped={handleClearMainScoped}
               onRetryItem={handleRetryMainItem}
               onDeleteItem={handleDeleteMainItem}
+              selectedFilePath={selectedFilePath}
+              onSelectFile={rowSelectHandler}
             />
           )}
 
@@ -463,6 +522,8 @@ export function AnalysisQueueContent({
                   void prioritizeVideoBackfill(effectiveWsId, fp).then(() => reloadSubQueues())
                 }
               }}
+              selectedFilePath={selectedFilePath}
+              onSelectFile={rowSelectHandler}
             />
           )}
 
@@ -495,6 +556,8 @@ export function AnalysisQueueContent({
                 }
               }}
               onClearFilter={f => void handleClearEnv(f)}
+              selectedFilePath={selectedFilePath}
+              onSelectFile={rowSelectHandler}
             />
           )}
 
@@ -560,6 +623,8 @@ export function AnalysisQueueContent({
                   targetTab: 'pending_backfill:av_enhance'
                 })
               }}
+              selectedFilePath={selectedFilePath}
+              onSelectFile={rowSelectHandler}
             />
           )}
         </div>

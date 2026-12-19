@@ -11,8 +11,10 @@ import {
   ROW_HEIGHT_DOUBLE,
   formatElapsedMs,
   getVideoClearLabel,
+  isSameQueueFilePath,
   resolveDualDisplayName,
-  scrollVirtualListToRow
+  scrollVirtualListToRow,
+  type QueueRowSelectHandler
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
 
@@ -37,6 +39,8 @@ export interface VideoBackfillTabViewProps {
   onRetryFailed: () => void
   onClearAll: (scope?: 'all' | 'failed') => void
   onPrioritize: (fileFingerprint: string) => void
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
 }
 
 type VideoBackfillFilter = 'all' | 'failed'
@@ -68,6 +72,8 @@ interface VideoRowData {
   running: boolean
   activeFileFingerprint?: string | null
   highlightedFp: string | null
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
   onPrioritize: (fp: string) => void
 }
 
@@ -124,13 +130,42 @@ const VideoRowRenderer = React.memo(
       },
       data.swapFileNameDisplay
     )
+    const rowPath = item.path || anyItem.filePath || ''
     const isHighlighted = data.highlightedFp === item.fileFingerprint
+    const isSelected = isSameQueueFilePath(rowPath, data.selectedFilePath)
+    const canSelect = Boolean(rowPath && data.onSelectFile)
 
     return (
       <div
         data-testid={`video-backfill-row-${item.fileFingerprint}`}
+        data-selected={isSelected ? 'true' : undefined}
+        onClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.({
+              path: rowPath,
+              name: anyItem.fileName || anyItem.name,
+              smartName: anyItem.smartName,
+              id: item.fileFingerprint
+            })
+          }
+        }}
+        onDoubleClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.(
+              {
+                path: rowPath,
+                name: anyItem.fileName || anyItem.name,
+                smartName: anyItem.smartName,
+                id: item.fileFingerprint
+              },
+              { openPreviewPanel: true }
+            )
+          }
+        }}
         className={cn(
           'w-full border-b border-border/50 hover:bg-accent/40 transition-colors text-xs select-none',
+          canSelect && 'cursor-pointer',
+          isSelected && 'bg-primary/10 hover:bg-primary/15',
           isHighlighted && 'row-located'
         )}
         style={{
@@ -198,7 +233,11 @@ const VideoRowRenderer = React.memo(
         <div className="px-2.5 flex justify-end gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => data.onPrioritize(item.fileFingerprint)}
+            onClick={e => {
+              e.stopPropagation()
+              data.onPrioritize(item.fileFingerprint)
+            }}
+            onDoubleClick={e => e.stopPropagation()}
             className="text-xs text-primary hover:underline font-medium cursor-pointer"
           >
             {t('优先补全')}
@@ -223,7 +262,9 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
   onPause,
   onRetryFailed,
   onClearAll,
-  onPrioritize
+  onPrioritize,
+  selectedFilePath,
+  onSelectFile
 }) => {
   const [filter, setFilter] = useState<VideoBackfillFilter>('all')
   const [highlightedFp, setHighlightedFp] = useState<string | null>(null)
@@ -317,9 +358,20 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
       running,
       activeFileFingerprint,
       highlightedFp,
+      selectedFilePath,
+      onSelectFile,
       onPrioritize
     }),
-    [filteredItems, swapFileNameDisplay, running, activeFileFingerprint, highlightedFp, onPrioritize]
+    [
+      filteredItems,
+      swapFileNameDisplay,
+      running,
+      activeFileFingerprint,
+      highlightedFp,
+      selectedFilePath,
+      onSelectFile,
+      onPrioritize
+    ]
   )
 
   const statusText = running

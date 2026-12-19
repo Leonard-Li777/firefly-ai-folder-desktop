@@ -23,6 +23,29 @@ export type AvQueueFilter = 'incomplete' | SimpleQueueFilter
 export type EnvRecoveryFilter = 'all' | 'ocr' | 'content' | 'asr' | 'other'
 export type AvQueueStage = 'stage2' | 'stage3'
 
+export interface QueueRowInspectTarget {
+  path: string
+  name?: string | null
+  smartName?: string | null
+  id?: string | number
+}
+
+export type QueueRowSelectHandler = (
+  target: QueueRowInspectTarget,
+  options?: { openPreviewPanel?: boolean }
+) => void
+
+export function isSameQueueFilePath(a?: string | null, b?: string | null): boolean {
+  if (!a || !b) return false
+  if (a === b) return true
+  const norm = (p: string) =>
+    p
+      .replace(/[\\/]+/g, '/')
+      .replace(/\/+$/, '')
+      .toLowerCase()
+  return norm(a) === norm(b)
+}
+
 export interface DualDisplayNameResult {
   primary: string
   secondary: string

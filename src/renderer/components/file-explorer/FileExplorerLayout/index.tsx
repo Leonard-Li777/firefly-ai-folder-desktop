@@ -19,6 +19,7 @@ import { PAGE_IDS } from '../../../constants/page-ids'
 import { t } from '@app/languages'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { usePreviewOverlayStore } from '../../../stores/preview-overlay-store'
+import { useExternalInspectStore } from '../../../stores/external-inspect-store'
 import { getPreviewRouteType, resolvePreviewExtension } from '../../../lib/preview-utils'
 import { FileExplorerLayoutProps, ViewMode, FileExplorerLayoutContext } from './types'
 import { cn, MaterialIcon } from '../../../lib/utils'
@@ -220,6 +221,16 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     return set
   }, [isDetailsUnavailable, showDetailsPanel, showPreviewPanel, targetPageId])
 
+  // 跨目录外部检视联动（如分析队列点击文件）：仅在支持预览或属性面板的页面生效，整理页等直接忽略
+  const supportsExternalInspect =
+    !unavailableSet.has(PANEL_IDS.DETAILS) || !unavailableSet.has(PANEL_IDS.PREVIEW)
+  const externalInspectEntry = useExternalInspectStore(s =>
+    supportsExternalInspect ? (s.entriesByPage[targetPageId] ?? null) : null
+  )
+  const effectiveActiveItem = externalInspectEntry?.item ?? activeItem
+  const detailsWorkspaceDirectoryPath =
+    externalInspectEntry?.workspaceDirectoryPath ?? workspaceDirectoryPath
+
   const containerRef = useRef<HTMLDivElement>(null)
   const previewSlotRef = useRef<HTMLDivElement | null>(null)
   const detailsSlotRef = useRef<HTMLDivElement | null>(null)
@@ -405,15 +416,25 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     return internalSelectedFiles
   }, [externalSelectedFiles, selectedFileIds, files, directories, internalSelectedFiles])
 
-  // 受控模式下，外部 activeItem 是权威来源：其变化时同步内部 active 状态
+  // 受控模式下，外部 activeItem 是权威来源：其变化时同步内部 active 状态并退出跨目录外部检视
+  const prevExternalActiveItemRef = useRef(externalActiveItem)
   useEffect(() => {
     if (externalActiveItem !== undefined) {
       setInternalActiveItem(externalActiveItem || null)
+      if (prevExternalActiveItemRef.current !== externalActiveItem) {
+        prevExternalActiveItemRef.current = externalActiveItem
+        if (supportsExternalInspect) {
+          useExternalInspectStore.getState().clearInspectOnPage(targetPageId)
+        }
+      }
     }
-  }, [externalActiveItem])
+  }, [externalActiveItem, supportsExternalInspect, targetPageId])
 
   const handleFileSelect = useCallback(
     (filesOrItem: any, isFromCheckbox?: boolean) => {
+      if (supportsExternalInspect) {
+        useExternalInspectStore.getState().clearInspectOnPage(targetPageId)
+      }
       let selectedList: any[] = []
       if (Array.isArray(filesOrItem)) {
         selectedList = filesOrItem
@@ -471,21 +492,29 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
         externalOnFileSelect(filesOrItem, isFromCheckbox)
       }
     },
-    [externalOnFileSelect, onSelectionChange, selectedFiles, files, directories]
+    [
+      externalOnFileSelect,
+      onSelectionChange,
+      selectedFiles,
+      files,
+      directories,
+      supportsExternalInspect,
+      targetPageId
+    ]
   )
 
   const currentFile = useMemo(() => {
-    const item = activeItem || (selectedFiles.length === 1 ? selectedFiles[0] : null)
+    const item = effectiveActiveItem || (selectedFiles.length === 1 ? selectedFiles[0] : null)
     if (item && !isDirectoryLikeItem(item)) {
       return item as FileItem
     }
     return null
-  }, [activeItem, selectedFiles])
+  }, [effectiveActiveItem, selectedFiles])
 
-  // 与下方分栏预览同步 effect 严格同源（仅消费 activeItem，不经 currentFile 回退 selectedFiles[0]），
+  // 与下方分栏预览同步 effect 严格同源（仅消费 effectiveActiveItem，不经 currentFile 回退 selectedFiles[0]），
   // 防止切 Tab 或切虚拟目录后残留旧不可预览文件卡片。
   const unsupportedPreviewFile = useMemo<UnsupportedPreviewHint | null>(() => {
-    const item = activeItem
+    const item = effectiveActiveItem
     if (!item || isDirectoryLikeItem(item)) return null
     const filePath = (item as any).originalPath || item.path
     if (!filePath) return null
@@ -501,7 +530,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
       fileName,
       extension: ext
     }
-  }, [activeItem])
+  }, [effectiveActiveItem])
 
   const getSelectedFiles = useCallback((): FileItem[] => {
     if (externalGetSelectedFiles) return externalGetSelectedFiles()
@@ -517,7 +546,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
         const hasPagePreview =
           Boolean(splitState.pageStates[pageId]?.filePath) ||
           (splitState.activePageId === pageId && Boolean(splitState.filePath))
-        const item = activeItem
+        const item = effectiveActiveItem
         if (item && (item.path || (item as any).originalPath) && !isDirectoryLikeItem(item)) {
           const filePath = (item as any).originalPath || item.path
           const fileName =
@@ -555,7 +584,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
         }
       }
     }
-  }, [pageId, showPreviewPanel, activeItem])
+  }, [pageId, showPreviewPanel, effectiveActiveItem])
 
   // 针对每页 & 每种视图模式单独保存卡片尺寸 (如: page_card_width_real-directory_grid)
   const pageCardWidthKey = pageId
@@ -824,12 +853,13 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                         <FileDetailsPanel
                           pageId={targetPageId}
                           item={
-                            activeItem || (selectedFiles.length > 0 ? selectedFiles[0] : undefined)
+                            effectiveActiveItem ||
+                            (selectedFiles.length > 0 ? selectedFiles[0] : undefined)
                           }
-                          workspaceDirectoryPath={workspaceDirectoryPath}
+                          workspaceDirectoryPath={detailsWorkspaceDirectoryPath}
                           workspaceDirectoryType={workspaceDirectoryType}
                           currentDirectoryPath={
-                            isRealDirectory ? currentPath : workspaceDirectoryPath
+                            isRealDirectory ? currentPath : detailsWorkspaceDirectoryPath
                           }
                           onClose={() => {
                             closePanel(

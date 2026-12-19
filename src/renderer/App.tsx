@@ -67,6 +67,7 @@ import { useInvitation } from './hooks/useInvitation'
 import { useAnalyzedDirectoryStore } from './stores/analyzed-directory-store'
 import { useVirtualDirectoryStore } from './stores/virtual-directory-store'
 import { usePreviewOverlayStore } from './stores/preview-overlay-store'
+import { useExternalInspectStore } from './stores/external-inspect-store'
 import { useOrganizeStore } from './stores/organize-store'
 import { PAGE_IDS } from './constants/page-ids'
 import { useTierStore } from './stores/tier-store'
@@ -197,6 +198,10 @@ const App: React.FC = () => {
   const location = useLocation()
   const currentPath = location.pathname
   const navigate = useNavigate()
+
+  useEffect(() => {
+    useExternalInspectStore.getState().setCurrentRoutePath(currentPath)
+  }, [currentPath])
 
   // Keep-Alive 状态：记录组件是否已经挂载过
   const [hasMountedReal, setHasMountedReal] = useState(false)
