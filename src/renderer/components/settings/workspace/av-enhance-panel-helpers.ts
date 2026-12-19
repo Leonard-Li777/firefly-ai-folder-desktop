@@ -247,33 +247,90 @@ export function isItemCompletedForQueue(item: AvEnhanceItem, queue: AvEnhanceQue
   return status === 'done' || status === 'skipped'
 }
 
-export function computeAvEnhanceQueueCounts(items: AvEnhanceItem[]): AvEnhanceQueueCounts {
+export interface AvEnhanceClearedWatermarks {
+  stage2: number
+  stage3: number
+}
+
+function getClearedWatermarkKey(workspaceId: string, queue: AvEnhanceQueueKind): string {
+  return `firefly:av-enhance:cleared-completed:${workspaceId}:${queue}`
+}
+
+export function loadClearedCompletedWatermarks(workspaceId: string): AvEnhanceClearedWatermarks {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return { stage2: 0, stage3: 0 }
+  }
+  const read = (queue: AvEnhanceQueueKind): number => {
+    try {
+      const raw = window.localStorage.getItem(getClearedWatermarkKey(workspaceId, queue))
+      const parsed = raw ? Number(raw) : 0
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+    } catch {
+      return 0
+    }
+  }
+  return { stage2: read('stage2'), stage3: read('stage3') }
+}
+
+export function saveClearedCompletedWatermark(
+  workspaceId: string,
+  queue: AvEnhanceQueueKind,
+  watermarkTs: number
+): void {
+  if (typeof window === 'undefined' || !window.localStorage) return
+  try {
+    window.localStorage.setItem(getClearedWatermarkKey(workspaceId, queue), String(watermarkTs))
+  } catch {
+    // ignore storage quota / privacy mode errors
+  }
+}
+
+export function isItemClearedCompletedForQueue(
+  item: AvEnhanceItem,
+  queue: AvEnhanceQueueKind,
+  clearedBeforeTs = 0
+): boolean {
+  if (clearedBeforeTs <= 0) return false
+  if (!isItemCompletedForQueue(item, queue)) return false
+  return (item.updatedAt ?? 0) <= clearedBeforeTs
+}
+
+export function computeAvEnhanceQueueCounts(
+  items: AvEnhanceItem[],
+  clearedWatermarks: AvEnhanceClearedWatermarks = { stage2: 0, stage3: 0 }
+): AvEnhanceQueueCounts {
   const stage2: AvEnhanceSingleQueueCounts = {
     incomplete: 0,
     completed: 0,
-    total: items.length,
+    total: 0,
     running: false
   }
   const stage3: AvEnhanceSingleQueueCounts = {
     incomplete: 0,
     completed: 0,
-    total: items.length,
+    total: 0,
     running: false
   }
   for (const item of items) {
-    if (isItemCompletedForQueue(item, 'stage2')) {
-      stage2.completed += 1
-    } else {
-      stage2.incomplete += 1
+    if (!isItemClearedCompletedForQueue(item, 'stage2', clearedWatermarks.stage2)) {
+      stage2.total += 1
+      if (isItemCompletedForQueue(item, 'stage2')) {
+        stage2.completed += 1
+      } else {
+        stage2.incomplete += 1
+      }
     }
     if (item.stage2Status === 'processing') {
       stage2.running = true
     }
 
-    if (isItemCompletedForQueue(item, 'stage3')) {
-      stage3.completed += 1
-    } else {
-      stage3.incomplete += 1
+    if (!isItemClearedCompletedForQueue(item, 'stage3', clearedWatermarks.stage3)) {
+      stage3.total += 1
+      if (isItemCompletedForQueue(item, 'stage3')) {
+        stage3.completed += 1
+      } else {
+        stage3.incomplete += 1
+      }
     }
     if (item.stage3Status === 'processing') {
       stage3.running = true
@@ -350,12 +407,16 @@ export function filterAndSortAvEnhanceItems<T extends AvEnhanceItem>(
   items: T[],
   queue: AvEnhanceQueueKind,
   completionFilter: AvEnhanceCompletionFilter,
-  isPro: boolean
+  isPro: boolean,
+  clearedBeforeTs = 0
 ): T[] {
+  const visible = items.filter(
+    item => !isItemClearedCompletedForQueue(item, queue, clearedBeforeTs)
+  )
   const filtered =
     completionFilter === 'all'
-      ? items
-      : items.filter(item =>
+      ? visible
+      : visible.filter(item =>
           completionFilter === 'completed'
             ? isItemCompletedForQueue(item, queue)
             : !isItemCompletedForQueue(item, queue)

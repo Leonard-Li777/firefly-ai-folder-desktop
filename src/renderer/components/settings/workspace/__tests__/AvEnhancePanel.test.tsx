@@ -219,12 +219,19 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
 
   beforeEach(() => {
     vi.clearAllMocks()
+    window.localStorage?.clear()
     prevElectronAPI = (window as any).electronAPI
     mockAbortAll = vi.fn().mockResolvedValue(true)
     mockEngineStart = vi.fn().mockResolvedValue(true)
     mockAvEnhanceBridge = {
       getResolvedConfig: vi.fn().mockResolvedValue({ ok: true, config: makeConfig() }),
       listPendingVideos: vi.fn().mockResolvedValue({ ok: true, items: [] }),
+      getActiveProgress: vi.fn().mockResolvedValue({
+        ok: true,
+        running: false,
+        pendingCount: 0,
+        current: null
+      }),
       start: vi.fn().mockResolvedValue({
         ok: true,
         jobId: 'job-1',
@@ -425,23 +432,20 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       expect(screen.getByTestId('av-enhance-ready')).toBeTruthy()
     })
 
-    // 默认 maxDurationSec = 600
+    // 默认不限时长拉取（maxDurationSec = 86400），且已移除冗余的旧筛选栏
     expect(mockAvEnhanceBridge.listPendingVideos).toHaveBeenCalledWith('7', {
-      directoryPrefix: undefined,
-      maxDurationSec: 600
+      maxDurationSec: 86400
     })
-    expect((screen.getByTestId('av-enhance-duration-filter') as HTMLSelectElement).value).toBe(
-      '600'
-    )
+    expect(screen.queryByTestId('av-enhance-filter-bar')).toBeNull()
+    expect(screen.queryByTestId('av-enhance-mood-filter')).toBeNull()
 
     // Quarantined 提醒与重启引擎入口
     expect(screen.getByTestId('av-enhance-quarantined-alert')).toBeTruthy()
     fireEvent.click(screen.getByTestId('av-enhance-restart-engine-btn'))
     await waitFor(() => expect(mockEngineStart).toHaveBeenCalledTimes(1))
 
-    // 搜索降级轻提示与依赖音画路的筛选项置灰
+    // 搜索降级轻提示
     expect(screen.getByText('深度检索将在本轮增强完成后恢复')).toBeTruthy()
-    expect((screen.getByTestId('av-enhance-mood-filter') as HTMLInputElement).disabled).toBe(true)
 
     // 无有效音轨提示
     expect(screen.getByText('未检测到有效音轨，已跳过音频分析')).toBeTruthy()
@@ -874,5 +878,76 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     fireEvent.click(screen.getByTestId('av-enhance-filter-all'))
     expect(getRowIds()).toHaveLength(5)
     assertZeroForbiddenJargon(container.textContent || '', 'DUAL_QUEUE_STAGE3')
+  })
+
+  it('T-12: 支持按当前队列软清理已完成项（不删库、不影响另一队列）并同步主进程活跃运行态', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.getActiveProgress.mockResolvedValue({
+      ok: true,
+      running: true,
+      workspaceId: '7',
+      pendingCount: 1,
+      current: {
+        workspaceId: '7',
+        fileFingerprint: 'fp_pending',
+        fileName: 'running.mp4',
+        stage: 'stage2',
+        completedChunks: 1,
+        totalChunks: 4,
+        progressPct: 25
+      }
+    })
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_done_1',
+          fileName: 'done-1.mp4',
+          updatedAt: 1000,
+          stage2Status: 'done',
+          stage3Status: 'done',
+          stage2ChunkCount: 4,
+          stage2CommittedChunkCount: 4
+        }),
+        makeItem({
+          fileFingerprint: 'fp_pending',
+          fileName: 'running.mp4',
+          updatedAt: 2000,
+          stage2Status: 'pending',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    // 主进程活跃态驱动显示「暂停增强」按钮（即使列表行尚未变为 processing）
+    await screen.findByTestId('av-enhance-pause-btn')
+
+    // 切到 Stage 2「已完成」，应可见 fp_done_1 和「清理已完成」按钮
+    fireEvent.click(screen.getByTestId('av-enhance-filter-completed'))
+    expect(screen.getByTestId('av-enhance-row-fp_done_1-0')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('av-enhance-clear-completed-btn'))
+
+    // 清理后 Stage 2「已完成」归零，按钮隐藏，未完成项不受影响
+    expect(screen.queryByTestId('av-enhance-row-fp_done_1-0')).toBeNull()
+    expect(screen.queryByTestId('av-enhance-clear-completed-btn')).toBeNull()
+    expect(screen.getByTestId('av-enhance-filter-completed').textContent).toContain('(0)')
+    expect(screen.getByTestId('av-enhance-filter-incomplete').textContent).toContain('(1)')
+
+    // 切到 Stage 3「已完成」，其独立水位未清理，仍可看到 fp_done_1
+    fireEvent.click(screen.getByTestId('av-enhance-queue-stage3'))
+    expect(screen.getByTestId('av-enhance-row-fp_done_1-0')).toBeTruthy()
+    assertZeroForbiddenJargon(container.textContent || '', 'CLEAR_COMPLETED')
   })
 })
