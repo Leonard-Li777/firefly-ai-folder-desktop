@@ -1353,6 +1353,7 @@ export function Footer() {
               ? {
                   running: true,
                   workspaceId: res.workspaceId,
+                  currentWave: res.currentWave,
                   pendingCount: res.pendingCount,
                   current: res.current ?? null
                 }

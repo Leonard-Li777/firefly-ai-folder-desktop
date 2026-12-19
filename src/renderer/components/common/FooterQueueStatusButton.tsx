@@ -53,6 +53,7 @@ export interface FooterAnalyzingItem {
 export interface FooterAvEnhanceProgress {
   running: boolean
   workspaceId?: string
+  currentWave?: 'stage2' | 'stage3'
   pendingCount: number
   current: {
     workspaceId: string
@@ -375,6 +376,9 @@ export function FooterQueueStatusButton({
     !backfillCurrent &&
     Boolean(avEnhance?.running)
   const avEnhanceCurrent = avEnhanceActive ? (avEnhance?.current ?? undefined) : undefined
+  const avEnhanceStage: 'stage2' | 'stage3' =
+    avEnhanceCurrent?.stage ?? avEnhance?.currentWave ?? 'stage2'
+  const isAvStage2 = avEnhanceStage === 'stage3'
   const avEnhanceWorkspaceIdRaw = avEnhanceCurrent?.workspaceId ?? avEnhance?.workspaceId
   const avEnhanceWorkspaceName =
     avEnhanceWorkspaceIdRaw != null
@@ -637,6 +641,7 @@ export function FooterQueueStatusButton({
       ) : avEnhanceActive ? (
         <div
           data-testid="footer-av-enhance-bar"
+          data-stage={avEnhanceStage}
           className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
           style={{
             transform: `scaleX(${avEnhanceScale})`,
@@ -646,17 +651,30 @@ export function FooterQueueStatusButton({
               : 'none'
           }}
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/15 via-teal-500/20 to-emerald-600/20 dark:from-emerald-600/25 dark:via-teal-500/30 dark:to-emerald-400/30" />
+          <div
+            className={`absolute inset-0 bg-gradient-to-r ${
+              isAvStage2
+                ? 'from-violet-500/15 via-violet-500/22 to-violet-600/22 dark:from-violet-500/25 dark:via-violet-400/30 dark:to-violet-400/32'
+                : 'from-sky-500/15 via-sky-500/22 to-sky-600/22 dark:from-sky-500/25 dark:via-sky-400/30 dark:to-sky-400/32'
+            }`}
+          />
           <div
             className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
             style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(167,243,208,0.3) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
+              backgroundImage: isAvStage2
+                ? 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(221,214,254,0.34) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)'
+                : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(186,230,253,0.32) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
               backgroundSize: '800px 100%',
               animation: 'shimmer 2.4s infinite ease-in-out'
             }}
           />
-          <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-emerald-400/50 via-emerald-400/90 to-emerald-400/50" />
+          <div
+            className={`absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b ${
+              isAvStage2
+                ? 'from-violet-400/50 via-violet-400/90 to-violet-400/50 dark:from-violet-300/60 dark:via-violet-200/90 dark:to-violet-300/60'
+                : 'from-sky-400/50 via-sky-400/90 to-sky-400/50 dark:from-sky-300/60 dark:via-sky-200/90 dark:to-sky-300/60'
+            }`}
+          />
         </div>
       ) : null}
 
@@ -670,7 +688,9 @@ export function FooterQueueStatusButton({
               : backfillCurrent
                 ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.6)]'
                 : avEnhanceActive
-                  ? 'bg-emerald-500 dark:bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.6)]'
+                  ? isAvStage2
+                    ? 'bg-violet-500 dark:bg-violet-400 animate-pulse shadow-[0_0_6px_rgba(139,92,246,0.6)]'
+                    : 'bg-sky-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(14,165,233,0.6)]'
                   : 'bg-muted-foreground/40'
           }`}
         />
@@ -727,8 +747,14 @@ export function FooterQueueStatusButton({
           </>
         ) : avEnhanceCurrent ? (
           <>
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-tight">
-              {avEnhanceCurrent.stage === 'stage3'
+            <span
+              className={`font-semibold tracking-tight ${
+                isAvStage2
+                  ? 'text-violet-700 dark:text-violet-300'
+                  : 'text-sky-700 dark:text-sky-300'
+              }`}
+            >
+              {isAvStage2
                 ? `${t('视频理解')}:`
                 : `${t('音画增强')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`}
             </span>
@@ -743,8 +769,14 @@ export function FooterQueueStatusButton({
           </>
         ) : avEnhanceActive ? (
           <>
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-tight animate-pulse">
-              {t('音画增强中')}
+            <span
+              className={`font-semibold tracking-tight animate-pulse ${
+                isAvStage2
+                  ? 'text-violet-700 dark:text-violet-300'
+                  : 'text-sky-700 dark:text-sky-300'
+              }`}
+            >
+              {isAvStage2 ? t('视频理解中') : t('音画增强中')}
             </span>
             <span className="text-muted-foreground/40">·</span>
             <span className="text-muted-foreground font-normal">
