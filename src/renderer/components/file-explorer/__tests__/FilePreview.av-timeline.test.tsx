@@ -8,7 +8,7 @@ import {
   findActiveStage3SegmentIndex,
   type Stage3TimelineSegment
 } from '../FilePreview/MediaPreviewSections'
-import { findActiveTimelineSliceIndex } from '../VideoChunkTagTimeline'
+import { findActiveCuratedTagCode, findActiveTimelineSliceIndex } from '../VideoChunkTagTimeline'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 
 vi.mock('@app/languages', () => ({
@@ -99,10 +99,89 @@ describe('VideoChunkTagTimeline: findActiveTimelineSliceIndex single-active guar
     expect(findActiveTimelineSliceIndex(gappedSlices, 120, 'exact')).toBe(-1)
     // 重叠切片：nearest 同样仅高亮最后一个 startSec <= t 的切片
     expect(findActiveTimelineSliceIndex(overlappingSlices, 82, 'nearest')).toBe(6)
+    // 嵌套重叠切片在 exact 模式下不向前回跳至旧跨片区间（t=55.5 位于 [49,55] 之后，不回跳到 [42,95]）
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 55.5, 'exact')).toBe(-1)
     // 无效时间或空数组：均返回 -1
     expect(findActiveTimelineSliceIndex(gappedSlices, undefined, 'nearest')).toBe(-1)
     expect(findActiveTimelineSliceIndex(gappedSlices, -1, 'nearest')).toBe(-1)
     expect(findActiveTimelineSliceIndex([], 10, 'nearest')).toBe(-1)
+  })
+
+  it('findActiveCuratedTagCode highlights at most 1 curated tag, handles NaN/tie-break/preferredTagCode, and prefers matching second', () => {
+    const curated = [
+      { tagCode: 'omw.1001.n', firstStartSec: 0 },
+      { tagCode: 'omw.1002.n', firstStartSec: 24.4 },
+      { tagCode: 'omw.1003.n', firstStartSec: 24.9 }
+    ]
+    // 当前切片在 00:24 同时命中 00:00 的高频标签与 00:24 的同秒浮点标签，只高亮 00:24 对应标签
+    expect(
+      findActiveCuratedTagCode(curated, {
+        chunkIndex: 4,
+        startSec: 24.1,
+        endSec: 28,
+        tags: [
+          { tagCode: 'omw.1001.n', tagName: '按摩', confidence: 0.95 },
+          { tagCode: 'omw.1002.n', tagName: '筋肉', confidence: 0.85 }
+        ]
+      })
+    ).toBe('omw.1002.n')
+
+    // 若用户显式点击了该切片内共存的精选标签（preferredTagCode），优先高亮用户点击项
+    expect(
+      findActiveCuratedTagCode(
+        curated,
+        {
+          chunkIndex: 4,
+          startSec: 24.1,
+          endSec: 28,
+          tags: [
+            { tagCode: 'omw.1001.n', tagName: '按摩', confidence: 0.95 },
+            { tagCode: 'omw.1002.n', tagName: '筋肉', confidence: 0.85 }
+          ]
+        },
+        'omw.1001.n'
+      )
+    ).toBe('omw.1001.n')
+
+    // confidence 为 NaN 不污染比较，且同置信度按 tagCode 码点升序破平局
+    expect(
+      findActiveCuratedTagCode(curated, {
+        chunkIndex: 4,
+        startSec: 24.0,
+        endSec: 28,
+        tags: [
+          { tagCode: 'omw.1003.n', tagName: '标签C', confidence: Number.NaN },
+          { tagCode: 'omw.1002.n', tagName: '标签B', confidence: 0.7 }
+        ]
+      })
+    ).toBe('omw.1002.n')
+    expect(
+      findActiveCuratedTagCode(curated, {
+        chunkIndex: 4,
+        startSec: 24.0,
+        endSec: 28,
+        tags: [
+          { tagCode: 'omw.1003.n', tagName: '标签C', confidence: 0.8 },
+          { tagCode: 'omw.1002.n', tagName: '标签B', confidence: 0.8 }
+        ]
+      })
+    ).toBe('omw.1002.n')
+
+    // 若当前切片内多个精选标签都非本秒首次出现，则仅高亮置信度最高的那 1 个
+    expect(
+      findActiveCuratedTagCode(curated, {
+        chunkIndex: 6,
+        startSec: 40,
+        endSec: 45,
+        tags: [
+          { tagCode: 'omw.1002.n', tagName: '筋肉', confidence: 0.82 },
+          { tagCode: 'omw.1001.n', tagName: '按摩', confidence: 0.91 }
+        ]
+      })
+    ).toBe('omw.1001.n')
+
+    // 未精确命中切片时返回 null
+    expect(findActiveCuratedTagCode(curated, null)).toBeNull()
   })
 })
 
@@ -322,7 +401,7 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
 
     try {
       // t=25 位于 12-18 与 40-46 两个切片之间的空档
-      const { container } = render(
+      const { container, rerender } = render(
         <FilePreview
           filePath="D:\\videos\\gap-highlight.mp4"
           fileName="gap-highlight.mp4"
@@ -357,6 +436,106 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       // 3. 切换「精选」：空档期未精确命中，不应有任何标签高亮
       fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
       expect(timelineEl.querySelectorAll('button[data-active="true"]')).toHaveLength(0)
+
+      // 4. 片头前（t=0）与片尾后（t=120）：「按时间」分别高亮首项「钢琴」与末项「舞台」，「精选」均 0 高亮
+      fireEvent.click(screen.getByTestId('video-timeline-tab-timeline'))
+      rerender(
+        <FilePreview
+          filePath="D:\\videos\\gap-highlight.mp4"
+          fileName="gap-highlight.mp4"
+          extension=".mp4"
+          currentTime={0}
+          isPrivate={false}
+        />
+      )
+      const leadInActive = timelineEl.querySelectorAll('button[data-active="true"]')
+      expect(leadInActive).toHaveLength(1)
+      expect(leadInActive[0].textContent).toContain('钢琴')
+
+      rerender(
+        <FilePreview
+          filePath="D:\\videos\\gap-highlight.mp4"
+          fileName="gap-highlight.mp4"
+          extension=".mp4"
+          currentTime={120}
+          isPrivate={false}
+        />
+      )
+      const tailActive = timelineEl.querySelectorAll('button[data-active="true"]')
+      expect(tailActive).toHaveLength(1)
+      expect(tailActive[0].textContent).toContain('舞台')
+
+      fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
+      expect(timelineEl.querySelectorAll('button[data-active="true"]')).toHaveLength(0)
+    } finally {
+      playSpy.mockRestore()
+    }
+  })
+
+  it('highlights strictly 1 curated tag when a slice matches multiple curated tags and honors user-clicked curated tag', async () => {
+    ;(window as any).electronAPI.getVideoChunkTagsByFilePath = vi.fn().mockResolvedValue([
+      {
+        tagCode: 'omw.1001.n',
+        tagName: '按摩',
+        viaParentCode: null,
+        frequency: 2,
+        episodeCount: 2,
+        maxConfidence: 0.95,
+        firstStartSec: 0,
+        timestamps: [
+          { chunkIndex: 0, startSec: 0, endSec: 6, confidence: 0.95 },
+          { chunkIndex: 4, startSec: 24, endSec: 28, confidence: 0.92 }
+        ]
+      },
+      {
+        tagCode: 'omw.1002.n',
+        tagName: '筋肉',
+        viaParentCode: null,
+        frequency: 2,
+        episodeCount: 2,
+        maxConfidence: 0.88,
+        firstStartSec: 24,
+        timestamps: [{ chunkIndex: 4, startSec: 24, endSec: 28, confidence: 0.85 }]
+      }
+    ])
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      const { container } = render(
+        <FilePreview
+          filePath="D:\\videos\\curated-single.mp4"
+          fileName="curated-single.mp4"
+          extension=".mp4"
+          currentTime={25}
+          isPrivate={false}
+        />
+      )
+
+      const timelineEl = await screen.findByTestId('video-chunk-tag-timeline')
+      fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
+
+      // t=25 同时命中「按摩」(00:00) 与「筋肉」(00:24)，仅高亮 1 项且优先本秒「筋肉」
+      const activeCurated = timelineEl.querySelectorAll('button[data-active="true"]')
+      expect(activeCurated).toHaveLength(1)
+      expect(activeCurated[0].textContent).toContain('筋肉')
+
+      // 连续点击「按摩」：首次跳 0s 高亮「按摩」，第二次跳 24s 仍优先高亮用户点击的「按摩」且仅高亮 1 项
+      const massageBtn = screen.getByText('按摩').closest('button') as HTMLButtonElement
+      const videoEl = container.querySelector('video') as HTMLVideoElement
+      fireEvent.click(massageBtn)
+      expect(videoEl.currentTime).toBe(0)
+      let clickedActive = timelineEl.querySelectorAll('button[data-active="true"]')
+      expect(clickedActive).toHaveLength(1)
+      expect(clickedActive[0].textContent).toContain('按摩')
+
+      fireEvent.click(massageBtn)
+      expect(videoEl.currentTime).toBe(24)
+      clickedActive = timelineEl.querySelectorAll('button[data-active="true"]')
+      expect(clickedActive).toHaveLength(1)
+      expect(clickedActive[0].textContent).toContain('按摩')
     } finally {
       playSpy.mockRestore()
     }
