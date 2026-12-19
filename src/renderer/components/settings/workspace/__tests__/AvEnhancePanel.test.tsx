@@ -551,7 +551,11 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       expect(screen.getByTestId('av-enhance-downloading')).toBeTruthy()
     })
     expect(screen.getByText('42% · 12.5 MB/s')).toBeTruthy()
-    expect(screen.getByText('长视频深度理解与分段摘要')).toBeTruthy()
+    expect(screen.getAllByText('长视频深度理解与分段摘要').length).toBeGreaterThanOrEqual(1)
+    // 后台下载 WeMM 组件期间不应隐藏增强队列列表
+    expect(screen.getByTestId('av-enhance-queue-toolbar')).toBeTruthy()
+    expect(screen.getByTestId('av-enhance-queue-stage2')).toBeTruthy()
+    expect(screen.getByTestId('av-enhance-queue-stage3')).toBeTruthy()
   })
 
   it('T-07: READY 态存在未安装组件时自动展开组件状态面板，并直达插件中心安装与管理', async () => {

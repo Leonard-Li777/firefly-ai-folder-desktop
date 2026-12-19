@@ -200,68 +200,64 @@ export function AvEnhanceDownloadingView({
   return (
     <div
       data-testid="av-enhance-downloading"
-      className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1"
+      className="shrink-0 rounded-xl border border-border/80 bg-card p-3.5 space-y-2.5"
     >
-      <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm font-bold text-foreground">
-            {t('正在插件中心下载并校验增强组件')}
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            data-testid="av-enhance-open-plugin-center-btn"
-            onClick={onOpenPluginCenter}
-          >
-            <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
-            {t('前往插件中心查看')}
-          </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs font-bold text-foreground">
+          {t('正在后台下载并校验增强组件（完成后自动激活）')}
         </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          data-testid="av-enhance-open-plugin-center-btn"
+          className="h-7 text-xs"
+          onClick={onOpenPluginCenter}
+        >
+          <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
+          {t('前往插件中心查看')}
+        </Button>
+      </div>
 
-        <div className="space-y-3">
-          {allModulesStatus.map(mod => {
-            const isStage2 = mod.id === STAGE2_MODULE_ID
-            const pct =
-              mod.installState === 'active'
-                ? 100
-                : Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
-            const speed =
-              mod.installState === 'active' ? 0 : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
-            return (
-              <div
-                key={mod.id}
-                className="p-3 rounded-lg border border-border/60 bg-muted/15 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-foreground">
-                    {isStage2 ? mod.name : t('长视频深度理解与分段摘要')}
-                  </span>
-                  <span className="font-mono text-muted-foreground">
-                    {mod.installState === 'active'
-                      ? t('已就绪')
-                      : mod.installState !== 'downloading'
-                        ? t('未安装')
-                        : pct >= 100
-                          ? t('校验与准备中…')
-                          : speed > 0
-                            ? `${pct}% · ${formatSpeed(speed)}`
-                            : `${pct}%`}
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted/70 overflow-hidden">
-                  <div
-                    className="h-full bg-primary rounded-full transition-all duration-300"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {allModulesStatus.map(mod => {
+          const isStage2 = mod.id === STAGE2_MODULE_ID
+          const pct =
+            mod.installState === 'active'
+              ? 100
+              : Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
+          const speed =
+            mod.installState === 'active' ? 0 : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
+          return (
+            <div
+              key={mod.id}
+              className="p-2.5 rounded-lg border border-border/60 bg-muted/15 space-y-1.5"
+            >
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-foreground truncate">
+                  {isStage2 ? mod.name : t('长视频深度理解与分段摘要')}
+                </span>
+                <span className="font-mono text-[11px] text-muted-foreground shrink-0">
+                  {mod.installState === 'active'
+                    ? t('已就绪')
+                    : mod.installState !== 'downloading'
+                      ? t('未安装')
+                      : pct >= 100
+                        ? t('校验与准备中…')
+                        : speed > 0
+                          ? `${pct}% · ${formatSpeed(speed)}`
+                          : `${pct}%`}
+                </span>
               </div>
-            )
-          })}
-        </div>
-        <p className="text-[11px] text-muted-foreground">
-          {t('组件下载完成后将自动完成完整性校验并激活，请耐心等待。')}
-        </p>
+              <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-300"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
