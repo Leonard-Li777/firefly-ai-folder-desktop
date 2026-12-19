@@ -722,20 +722,19 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     )
   }
 
-  if (guideState === 'DOWNLOADING') {
-    return (
-      <AvEnhanceDownloadingView
-        allModulesStatus={allModulesStatus}
-        onOpenPluginCenter={handleOpenPluginCenter}
-      />
-    )
-  }
+  const isDownloadingState = guideState === 'DOWNLOADING'
 
   return (
     <div
-      data-testid="av-enhance-ready"
+      data-testid={isDownloadingState ? 'av-enhance-downloading-shell' : 'av-enhance-ready'}
       className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden relative"
     >
+      {isDownloadingState && (
+        <AvEnhanceDownloadingView
+          allModulesStatus={allModulesStatus}
+          onOpenPluginCenter={handleOpenPluginCenter}
+        />
+      )}
       {effectiveQuarantined && (
         <div
           data-testid="av-enhance-quarantined-alert"
