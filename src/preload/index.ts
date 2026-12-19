@@ -207,6 +207,7 @@ export interface IAvEnhanceBridge {
         ok: true
         running: boolean
         workspaceId?: string
+        currentWave?: 'stage2' | 'stage3'
         pendingCount: number
         current: {
           workspaceId: string

@@ -15,9 +15,11 @@ import {
   readAvClearedWatermark,
   resolveDualDisplayName,
   scrollVirtualListToRow,
+  useLiveElapsedTracker,
   writeAvClearedWatermark,
   type AvQueueFilter,
   type AvQueueStage,
+  type LiveElapsedTrackerResult,
   type QueueRowSelectHandler
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
@@ -85,6 +87,7 @@ interface AvRowData {
   swapFileNameDisplay: boolean
   highlightedFp: string | null
   selectedFilePath?: string | null
+  elapsedTracker: LiveElapsedTrackerResult
   onSelectFile?: QueueRowSelectHandler
   onPrioritize?: (fileFingerprint: string, segIndex: number, version: number) => void
   onOpenUpgrade?: () => void
@@ -111,14 +114,19 @@ const AvRowRenderer = React.memo(
             ? Math.round((doneChunks / totalChunks) * 100)
             : 0
 
+    const isStage1Row = data.stage === 'stage2'
     const tone: UnifiedProgressTone =
       status === 'processing'
-        ? 'active'
+        ? isStage1Row
+          ? 'stage1-active'
+          : 'stage2-active'
         : status === 'completed'
           ? 'done'
           : status === 'failed'
             ? 'failed'
-            : 'idle'
+            : isStage1Row
+              ? 'stage1-idle'
+              : 'stage2-idle'
 
     const label =
       totalChunks > 0
@@ -200,8 +208,15 @@ const AvRowRenderer = React.memo(
           )}
         </div>
         <div className="px-2 truncate">
-          <span className="px-1.5 py-0.5 rounded bg-amber-500/12 text-amber-700 dark:text-amber-400 font-medium">
-            {data.stage === 'stage2' ? t('阶段 1') : t('阶段 2')}
+          <span
+            className={cn(
+              'px-1.5 py-0.5 rounded font-medium',
+              isStage1Row
+                ? 'bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300'
+                : 'bg-violet-500/12 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300'
+            )}
+          >
+            {isStage1Row ? t('阶段 1') : t('阶段 2')}
           </span>
         </div>
         <div className="px-2 min-w-0">
@@ -216,7 +231,9 @@ const AvRowRenderer = React.memo(
                 : status === 'completed'
                   ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
                   : status === 'processing'
-                    ? 'bg-primary/12 text-primary'
+                    ? isStage1Row
+                      ? 'bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300'
+                      : 'bg-violet-500/12 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300'
                     : 'bg-muted text-muted-foreground'
             )}
           >
@@ -232,8 +249,19 @@ const AvRowRenderer = React.memo(
         <div className="px-2 text-muted-foreground truncate" title={errorText}>
           {errorText || '—'}
         </div>
-        <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
-          {formatElapsedMs(item.totalElapsedMs)}
+        <div
+          className={cn(
+            'px-1.5 text-center font-mono tabular-nums',
+            status === 'processing' ? 'text-foreground font-medium' : 'text-muted-foreground'
+          )}
+        >
+          {formatElapsedMs(
+            data.elapsedTracker.resolveElapsedMs(
+              `${data.stage}:${item.fileFingerprint}`,
+              item.totalElapsedMs,
+              status === 'processing'
+            )
+          )}
         </div>
         <div className="px-2.5 flex justify-end shrink-0">
           {isLockedPro && data.onOpenUpgrade ? (
@@ -448,6 +476,19 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
     ? t('阶段 2 正在运行，请先暂停后再启动阶段 1')
     : t('阶段 1 正在运行，请先暂停后再启动阶段 2')
 
+  const activeElapsedEntries = useMemo(
+    () =>
+      filteredItems
+        .filter(item => getStageStatus(item, stage) === 'processing')
+        .map(item => ({
+          key: `${stage}:${item.fileFingerprint}`,
+          baseElapsedMs: item.totalElapsedMs,
+          seedStartedAt: item.updatedAt
+        })),
+    [filteredItems, stage]
+  )
+  const elapsedTracker = useLiveElapsedTracker(activeElapsedEntries)
+
   const clearLabel = getAvClearLabel(filter)
   const rowData = useMemo<AvRowData>(
     () => ({
@@ -456,6 +497,7 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
       swapFileNameDisplay,
       highlightedFp,
       selectedFilePath,
+      elapsedTracker,
       onSelectFile,
       onPrioritize,
       onOpenUpgrade
@@ -466,6 +508,7 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
       swapFileNameDisplay,
       highlightedFp,
       selectedFilePath,
+      elapsedTracker,
       onSelectFile,
       onPrioritize,
       onOpenUpgrade
@@ -495,12 +538,13 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
               data-testid="av-stage-tab-1"
               onClick={() => setStage('stage2')}
               className={cn(
-                'h-6 px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap transition-colors',
+                'h-6 px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap transition-colors inline-flex items-center gap-1.5',
                 stage === 'stage2'
                   ? 'bg-card text-foreground shadow-2xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 dark:bg-sky-400 shrink-0" />
               {t('阶段 1 音画联合检索')}
             </button>
             <button
@@ -508,12 +552,13 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
               data-testid="av-stage-tab-2"
               onClick={() => setStage('stage3')}
               className={cn(
-                'h-6 px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap transition-colors',
+                'h-6 px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap transition-colors inline-flex items-center gap-1.5',
                 stage === 'stage3'
                   ? 'bg-card text-foreground shadow-2xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-violet-500 dark:bg-violet-400 shrink-0" />
               {t('阶段 2 长视频深度理解与分段摘要')}
             </button>
           </div>

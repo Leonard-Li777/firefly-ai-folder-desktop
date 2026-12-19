@@ -1,7 +1,16 @@
 import React from 'react'
 import { cn } from '../../../lib/utils'
 
-export type UnifiedProgressTone = 'active' | 'paused' | 'done' | 'failed' | 'idle'
+export type UnifiedProgressTone =
+  | 'active'
+  | 'stage1-active'
+  | 'stage1-idle'
+  | 'stage2-active'
+  | 'stage2-idle'
+  | 'paused'
+  | 'done'
+  | 'failed'
+  | 'idle'
 
 export interface QueueUnifiedProgressBarProps {
   pct: number
@@ -32,6 +41,24 @@ export const QueueUnifiedProgressBar: React.FC<QueueUnifiedProgressBarProps> = (
     trackCls = 'border-primary/40 bg-primary/[0.07] text-primary'
     fillCls = 'bg-primary/25'
     shimmerCls = 'bar-shimmer'
+  } else if (tone === 'stage1-active') {
+    trackCls =
+      'border-sky-500/45 bg-sky-500/[0.08] text-sky-700 dark:border-sky-400/45 dark:bg-sky-400/[0.11] dark:text-sky-300'
+    fillCls = 'bg-sky-500/28 dark:bg-sky-400/30'
+    shimmerCls = 'bar-shimmer'
+  } else if (tone === 'stage1-idle') {
+    trackCls =
+      'border-sky-500/25 bg-sky-500/[0.04] text-sky-700/80 dark:border-sky-400/25 dark:bg-sky-400/[0.06] dark:text-sky-300/80'
+    fillCls = 'bg-sky-500/18 dark:bg-sky-400/20'
+  } else if (tone === 'stage2-active') {
+    trackCls =
+      'border-violet-500/45 bg-violet-500/[0.08] text-violet-700 dark:border-violet-400/45 dark:bg-violet-400/[0.12] dark:text-violet-300'
+    fillCls = 'bg-violet-500/28 dark:bg-violet-400/32'
+    shimmerCls = 'bar-shimmer'
+  } else if (tone === 'stage2-idle') {
+    trackCls =
+      'border-violet-500/25 bg-violet-500/[0.04] text-violet-700/80 dark:border-violet-400/25 dark:bg-violet-400/[0.06] dark:text-violet-300/80'
+    fillCls = 'bg-violet-500/18 dark:bg-violet-400/22'
   } else if (tone === 'done') {
     trackCls = 'border-emerald-500/35 bg-emerald-500/[0.07] text-emerald-700 dark:text-emerald-400'
     fillCls = 'bg-emerald-500/25'
