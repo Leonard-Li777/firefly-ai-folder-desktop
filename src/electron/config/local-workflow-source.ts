@@ -20672,27 +20672,6 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     ],
     customExcludeRules: [
       {
-        id: 'builtin.workflow.wedding-planning-ignore-1',
-        type: 'extension',
-        value: '.cr3',
-        isActive: true,
-        isSystem: true
-      },
-      {
-        id: 'builtin.workflow.wedding-planning-ignore-2',
-        type: 'extension',
-        value: '.arw',
-        isActive: true,
-        isSystem: true
-      },
-      {
-        id: 'builtin.workflow.wedding-planning-ignore-3',
-        type: 'extension',
-        value: '.srw',
-        isActive: true,
-        isSystem: true
-      },
-      {
         id: 'builtin.workflow.wedding-planning-ignore-4',
         type: 'extension',
         value: '.mp3',
