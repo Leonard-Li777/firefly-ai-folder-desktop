@@ -1251,6 +1251,35 @@ export default defineConfig(({ command, mode }) => {
         cssLogicalRtlPlugin(),
         voerkai18nVitePlugin(),
         react(),
+        isProd && {
+          // 清理 Vite 从 public/file-viewer 预拷贝进 out_build/renderer/file-viewer 的已打 CSP 补丁脚本，
+          // 避免 @file-viewer/vite-plugin >=3.4 在 closeBundle 校验字节一致性时误报 Asset owners conflict；
+          // 随后由 closeBundle(order: 'post') 阶段的 patchOcctCspPlugin / patchLibredwgCspPlugin 重新原地打补丁。
+          name: 'ff-clear-csp-patched-viewer-assets',
+          apply: 'build',
+          closeBundle: {
+            order: 'pre',
+            sequential: true,
+            handler() {
+              const viewerRoot = path.resolve(__dirname, outDirName, 'renderer', 'file-viewer')
+              for (const rel of [
+                path.join('wasm', 'model', 'occt-import-js.js'),
+                path.join('wasm', 'cad', 'libredwg-web.js')
+              ]) {
+                const target = path.join(viewerRoot, rel)
+                if (fs.existsSync(target)) {
+                  try {
+                    fs.unlinkSync(target)
+                  } catch (err) {
+                    console.warn(
+                      `[vite-config] ⚠️ 预清理 CSP 补丁产物失败 (${target}): ${(err as Error).message}`
+                    )
+                  }
+                }
+              }
+            }
+          }
+        },
         isProd && // 如果开启会导致开发模式启动非常慢
           fileViewerRenderers({
             preset: 'standard',
