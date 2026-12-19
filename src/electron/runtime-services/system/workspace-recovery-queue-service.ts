@@ -2,7 +2,13 @@ import {
   isRendererThumbnailCapable,
   isThumbnailVisualAnalysisCapable
 } from '../filesystem/renderer-thumbnail-extensions'
-import { LogCategory, logger, getFileCategory, FileCategory } from '@firefly/shared'
+import {
+  LogCategory,
+  logger,
+  getFileCategory,
+  FileCategory,
+  extractAnalysisElapsedMs
+} from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
 import {
@@ -53,6 +59,10 @@ export interface RecoverableFileItem {
   fileFingerprint: string | null
   path: string
   name: string
+  /** AI / 用户智能文件名（来自 files.smart_name） */
+  smartName?: string | null
+  /** 已记录的总分析耗时（毫秒，来自 file_contents.analysis_stats） */
+  totalElapsedMs?: number | null
   fileSize: number
   /** 具体待补项缺口码（missingReasons）；pending_video 表示待续跑长视频切片 */
   missingReasons: string[]
@@ -181,12 +191,22 @@ function hasAnalysisFootprint(
   return typeof fileFingerprint === 'string' && fileFingerprint.length > 0
 }
 
-/** 判断某文件当前是否被标记为「已清除」（不再补全；前置子串短路避免对未清除行做无效 JSON.parse） */
+/** 判断某文件当前是否被标记为「已清除」（兼容历史 recovery_cleared 与独立 env_recovery_cleared；前置子串短路） */
 function isCleared(metaRaw: string | null, workspaceFileId?: number): boolean {
-  if (!metaRaw || !metaRaw.includes('recovery_cleared')) return false
+  if (
+    !metaRaw ||
+    (!metaRaw.includes('recovery_cleared') && !metaRaw.includes('env_recovery_cleared'))
+  ) {
+    return false
+  }
   try {
     const meta = JSON.parse(metaRaw)
-    return meta?.recovery_cleared === true
+    return (
+      meta?.recovery_cleared === true ||
+      meta?.recovery_cleared === 1 ||
+      meta?.env_recovery_cleared === true ||
+      meta?.env_recovery_cleared === 1
+    )
   } catch (err) {
     logger.warn(
       LogCategory.FILE_ANALYSIS,
@@ -464,8 +484,13 @@ export async function listRecoverableFilesPrecise(
     )
     const rows = db
       .prepare(
-        `SELECT id, file_fingerprint, path, name, file_size, meta
-         FROM workspace_files WHERE workspace_id = ?`
+        `SELECT wf.id, wf.file_fingerprint, wf.path, wf.name, wf.file_size, wf.meta,
+                f.smart_name AS smart_name,
+                fc.analysis_stats AS analysis_stats
+         FROM workspace_files wf
+         LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+         LEFT JOIN file_contents fc ON wf.file_fingerprint = fc.file_fingerprint
+         WHERE wf.workspace_id = ?`
       )
       .all(workspaceId) as Array<{
       id: number
@@ -474,6 +499,8 @@ export async function listRecoverableFilesPrecise(
       name: string
       file_size: number
       meta: string
+      smart_name: string | null
+      analysis_stats: string | null
     }>
 
     const items: RecoverableFileItem[] = []
@@ -522,6 +549,11 @@ export async function listRecoverableFilesPrecise(
           fileFingerprint: row.file_fingerprint,
           path: row.path,
           name: row.name,
+          smartName:
+            typeof row.smart_name === 'string' && row.smart_name.trim()
+              ? row.smart_name.trim()
+              : null,
+          totalElapsedMs: extractAnalysisElapsedMs(row.analysis_stats),
           fileSize: Number(row.file_size ?? 0),
           missingReasons,
           isPendingVideo: missingReasons.includes('pending_video')
@@ -599,6 +631,135 @@ export function clearRecoverableFiles(
     logger.warn(LogCategory.SYSTEM, '[RecoveryQueue] 清除待补文件失败:', error)
     return { success: false, error: message }
   }
+}
+
+export type EnvRecoverySkipFilter = 'all' | 'ocr' | 'content' | 'asr' | 'other'
+
+function matchesEnvRecoveryFilter(
+  missingReasons: string[],
+  filter: EnvRecoverySkipFilter
+): boolean {
+  const nonVideoReasons = missingReasons.filter(r => classifyMissingReason(r) !== 'video')
+  if (nonVideoReasons.length === 0) return false
+  if (filter === 'all') return true
+  return nonVideoReasons.some(reason => {
+    const category = classifyMissingReason(reason)
+    if (filter === 'ocr') return category === 'ocr'
+    if (filter === 'content') return category === 'content'
+    if (filter === 'asr') return category === 'asr'
+    return (
+      category === 'cover' ||
+      category === 'thumbnail' ||
+      category === 'vector' ||
+      category === 'other'
+    )
+  })
+}
+
+/**
+ * 仅跳过指定工作区能力恢复队列中的匹配项：写独立键 meta.env_recovery_cleared，
+ * 绝不影响长视频待补页签，并广播 recovery_cleared 刷新运行时上下文。
+ */
+export async function skipRecoverableFiles(
+  workspaceId: number,
+  filter: EnvRecoverySkipFilter = 'all'
+): Promise<{ success: boolean; cleared?: number; error?: string }> {
+  const db = databaseService.db
+  if (!db || !Number.isFinite(workspaceId)) {
+    return { success: false, error: 'INVALID_WORKSPACE_OR_DB' }
+  }
+  const precise = await listRecoverableFilesPrecise(workspaceId)
+  if (!precise.success) {
+    return { success: false, error: precise.error }
+  }
+  const targetIds = precise.items
+    .filter(item => matchesEnvRecoveryFilter(item.missingReasons, filter))
+    .map(item => item.workspaceFileId)
+
+  if (targetIds.length === 0) {
+    return { success: true, cleared: 0 }
+  }
+  try {
+    const getIdStmt = db.prepare(
+      `SELECT id, meta FROM workspace_files WHERE id = ? AND workspace_id = ?`
+    )
+    const updStmt = db.prepare(`UPDATE workspace_files SET meta = ? WHERE id = ?`)
+    const nowIso = new Date().toISOString()
+    let cleared = 0
+    const tx = db.transaction((ids: number[]) => {
+      for (const id of ids) {
+        const row = getIdStmt.get(id, workspaceId) as { id: number; meta: string } | undefined
+        if (!row) continue
+        let meta: Record<string, unknown> = {}
+        try {
+          meta = row.meta ? JSON.parse(row.meta) : {}
+        } catch {
+          meta = {}
+        }
+        meta.env_recovery_cleared = true
+        meta.env_recovery_cleared_at = nowIso
+        updStmt.run(JSON.stringify(meta), row.id)
+        cleared += 1
+      }
+    })
+    tx(targetIds)
+
+    if (cleared > 0) {
+      try {
+        const { workspaceRuntimeContextService } = require('./workspace-runtime-context-service')
+        workspaceRuntimeContextService.notifyChanged('recovery_cleared')
+      } catch (err) {
+        logger.warn(LogCategory.SYSTEM, '[RecoveryQueue] 广播运行时上下文变更失败:', err)
+      }
+    }
+    return { success: true, cleared }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    logger.warn(LogCategory.SYSTEM, '[RecoveryQueue] 按过滤维度跳过能力恢复项失败:', error)
+    return { success: false, error: message }
+  }
+}
+
+/** 手动重投/重试能力恢复项时，双清 recovery_cleared 与 env_recovery_cleared */
+function clearEnvRecoveryClearedMetaForIds(
+  db: any,
+  workspaceId: number,
+  workspaceFileIds: number[]
+): void {
+  if (workspaceFileIds.length === 0) return
+  const getStmt = db.prepare(
+    `SELECT id, meta FROM workspace_files WHERE id = ? AND workspace_id = ?`
+  )
+  const updStmt = db.prepare(`UPDATE workspace_files SET meta = ? WHERE id = ?`)
+  const tx = db.transaction((ids: number[]) => {
+    for (const id of ids) {
+      const row = getStmt.get(id, workspaceId) as { id: number; meta: string | null } | undefined
+      if (
+        !row?.meta ||
+        (!row.meta.includes('recovery_cleared') && !row.meta.includes('env_recovery_cleared'))
+      ) {
+        continue
+      }
+      try {
+        const meta = JSON.parse(row.meta) as Record<string, unknown>
+        if (
+          meta.recovery_cleared ||
+          meta.env_recovery_cleared ||
+          meta.recovery_cleared_at ||
+          meta.env_recovery_cleared_at
+        ) {
+          delete meta.recovery_cleared
+          delete meta.recovery_cleared_at
+          delete meta.env_recovery_cleared
+          delete meta.env_recovery_cleared_at
+          updStmt.run(JSON.stringify(meta), row.id)
+        }
+      } catch {
+        continue
+      }
+    }
+  })
+  tx(workspaceFileIds)
 }
 
 /** 读取横幅静默时间戳；null = 未静默或已过 24h */
@@ -706,6 +867,9 @@ export async function enqueueRecovery(
     }
     if (options?.isStillEligible && !options.isStillEligible()) {
       return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
+    }
+    if (options?.source !== 'auto_idle' && workspaceFileIds && workspaceFileIds.length > 0) {
+      clearEnvRecoveryClearedMetaForIds(db, workspaceId, workspaceFileIds)
     }
     let items = scanRecoverableFilesLight(db, workspaceId, scanOptions)
     if (workspaceFileIds && workspaceFileIds.length > 0) {

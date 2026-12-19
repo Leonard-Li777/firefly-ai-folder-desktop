@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { QueueActionScope } from '@firefly/types'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import { logger, LogCategory } from '@firefly/shared'
 import { registerSafeIpcHandler } from './safe-ipc-handler'
@@ -46,25 +47,31 @@ export function registerAnalysisQueueIPCHandlers() {
       }
     }
   )
-  registerSafeIpcHandler('analysis-queue/retry-failed', async () => {
-    try {
-      await analysisQueueService.retryFailed()
-    } catch (error) {
-      logger.error(LogCategory.MAIN, '[IPC] 重试失败队列项目失败:', error)
-      throw error
+  registerSafeIpcHandler(
+    'analysis-queue/retry-failed',
+    async (_event, scope?: QueueActionScope) => {
+      try {
+        await analysisQueueService.retryFailed(scope)
+      } catch (error) {
+        logger.error(LogCategory.MAIN, '[IPC] 重试失败队列项目失败:', error)
+        throw error
+      }
     }
-  })
-  registerSafeIpcHandler('analysis-queue/clear-pending', async () => {
-    try {
-      await analysisQueueService.clearPending()
-    } catch (error) {
-      logger.error(LogCategory.MAIN, '[IPC] 清空待处理队列失败:', error)
-      throw error
+  )
+  registerSafeIpcHandler(
+    'analysis-queue/clear-pending',
+    async (_event, scope?: QueueActionScope) => {
+      try {
+        await analysisQueueService.clearPending(scope)
+      } catch (error) {
+        logger.error(LogCategory.MAIN, '[IPC] 清空待处理队列失败:', error)
+        throw error
+      }
     }
-  })
-  registerSafeIpcHandler('analysis-queue/clear-all', async () => {
+  )
+  registerSafeIpcHandler('analysis-queue/clear-all', async (_event, scope?: QueueActionScope) => {
     try {
-      await analysisQueueService.clearAll()
+      await analysisQueueService.clearAll(scope)
     } catch (error) {
       logger.error(LogCategory.MAIN, '[IPC] 清空全部队列失败:', error)
       throw error

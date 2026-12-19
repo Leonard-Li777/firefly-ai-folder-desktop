@@ -6,7 +6,12 @@ import {
   OrganizeStatistics
 } from '@firefly/types/organize-types'
 import { FileInfoForAI, SavedVirtualDirectory } from '@firefly/types'
-import { LogCategory, logger, loadPromptParagraph } from '@firefly/shared'
+import {
+  LogCategory,
+  logger,
+  loadPromptParagraph,
+  resolveWorkspaceSwapFileNameDisplay
+} from '@firefly/shared'
 import { getPlatform } from '@firefly/shared/utils/path'
 import { platformAdapter } from '@firefly/electron-llamaIndex-service'
 
@@ -15,7 +20,6 @@ import Database from 'better-sqlite3'
 import { promises as fsp } from 'node:fs'
 import path from 'node:path'
 
-import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { ConflictResolver } from './ConflictResolver'
 import { DatabaseHelper, LightweightFileItem } from './DatabaseHelper'
 export type { LightweightFileItem }
@@ -63,6 +67,33 @@ export class OrganizeRealDirectoryService {
     } finally {
       release()
       if (this.workspaceChains.get(key) === chained) this.workspaceChains.delete(key)
+    }
+  }
+
+  private resolveWorkspaceSwap(workspaceDirectoryPath: string): boolean {
+    try {
+      const exact = this.db
+        .prepare('SELECT config FROM workspace_directories WHERE path = ?')
+        .get(workspaceDirectoryPath) as { config?: string | null } | undefined
+      if (exact) {
+        return resolveWorkspaceSwapFileNameDisplay(exact.config)
+      }
+      const targetKey = this.workspaceLockKey(workspaceDirectoryPath)
+      const rows = this.db
+        .prepare('SELECT path, config FROM workspace_directories')
+        .all() as Array<{
+        path: string
+        config?: string | null
+      }>
+      const matched = rows.find(row => this.workspaceLockKey(row.path) === targetKey)
+      return resolveWorkspaceSwapFileNameDisplay(matched?.config)
+    } catch (err) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        '[OrganizeRealDirectoryService] 读取工作区 swapFileNameDisplay 失败，回退默认 false:',
+        err
+      )
+      return false
     }
   }
 
@@ -127,10 +158,8 @@ export class OrganizeRealDirectoryService {
         uniqueFiles.push(f)
       }
 
+      const swapFileName = this.resolveWorkspaceSwap(workspaceDirectoryPath)
       const fileOperations: FileOperation[] = uniqueFiles.map((file: any) => {
-        const swapFileName =
-          ConfigOrchestrator.getInstance().getValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
-
         const originalBasename = file.originalPath ? path.basename(file.originalPath) : undefined
         const realFileName = originalBasename || file.fileName || file.name || `file_${file.fileId}`
         const smartName = file.smartName || realFileName
@@ -238,8 +267,7 @@ export class OrganizeRealDirectoryService {
         await this.fileOperationManager.ensureDirectoryExists(targetDirPath)
         overallStatistics.createdDirectories++
 
-        const swapFileName =
-          ConfigOrchestrator.getInstance().getValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
+        const swapFileName = this.resolveWorkspaceSwap(workspaceDirectoryPath)
         const fileOperations: FileOperation[] = files.map(file => {
           const targetFileName =
             (swapFileName ? file.name || file.smartName : file.smartName || file.name) ||

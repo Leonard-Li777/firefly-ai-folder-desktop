@@ -14,8 +14,27 @@ import {
   type AnalysisItemDelta,
   type AnalysisQueueUpdateInput,
   type AnalysisTerminalDelta,
+  type QueueActionScope,
   type QueueMetaPatch
 } from '@firefly/types'
+
+export type QueueTabId = 'main' | 'videos' | 'env' | 'av'
+
+export interface QueueLocatePayload {
+  tab: QueueTabId
+  workspaceId?: number
+  statusFilter?: string
+  filePath?: string
+  fileFingerprint?: string
+  itemId?: number
+  highlight?: boolean
+}
+
+export interface QueueLocateTarget extends QueueLocatePayload {
+  nonce: number
+}
+
+let localLocateNonce = 0
 
 interface AnalysisQueueState {
   snapshot: AnalysisQueueSnapshot
@@ -25,20 +44,31 @@ interface AnalysisQueueState {
   splitHeight: number
   isSplitOpen: boolean
   isSplitMinimized: boolean
+  /** 分析队列独立查看的工作目录 ID；null 表示跟随主窗口当前浏览目录 */
+  queueWorkspaceId: number | null
+  /** 当前激活的统一队列主 Tab */
+  activeTab: QueueTabId
+  /** 待消费的定位游标（含单调递增 nonce，防止重复高亮） */
+  locatedTarget: QueueLocateTarget | null
+  setQueueWorkspaceId: (wsId: number | null) => void
+  setActiveTab: (tab: QueueTabId) => void
+  setLocatedTarget: (target: QueueLocateTarget | null) => void
+  consumeLocatedTarget: () => QueueLocateTarget | null
+  openAndLocateQueue: (payload: QueueLocatePayload) => Promise<void>
   setIsSplitMinimized: (minimized: boolean) => void
   setViewMode: (mode: 'split' | 'window') => void
   setSplitHeight: (height: number) => void
   setIsSplitOpen: (open: boolean) => void
   setShowModal: (v: boolean) => void
   toggleQueue: () => void
-  refresh: () => Promise<void>
+  refresh: (workspaceId?: number) => Promise<void>
   addItems: (
     items: { path: string; name: string; size: number; type: string; expand?: boolean }[],
     forceReanalyze?: boolean
   ) => Promise<any>
-  retryFailed: () => Promise<void>
-  clearPending: () => Promise<void>
-  clearAll: () => Promise<void>
+  retryFailed: (scope?: QueueActionScope) => Promise<void>
+  clearPending: (scope?: QueueActionScope) => Promise<void>
+  clearAll: (scope?: QueueActionScope) => Promise<void>
   deleteItem: (id: number) => Promise<void>
   start: () => Promise<void>
   // 传参可显式指定要暂停的工作目录（默认取当前工作目录）；
@@ -367,6 +397,9 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
     viewMode: getInitialViewMode(),
     splitHeight: getInitialSplitHeight(),
     isSplitOpen: false,
+    queueWorkspaceId: null,
+    activeTab: 'main',
+    locatedTarget: null,
     reconciliationFiles: [],
     showReconciliationDialog: false,
     isCheckingReconciliation: false,
@@ -509,6 +542,89 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
 
     setIsSplitOpen: open => set({ isSplitOpen: open }),
 
+    setQueueWorkspaceId: wsId => {
+      const normalizedWsId =
+        typeof wsId === 'number' && Number.isFinite(wsId) && wsId > 0 ? wsId : null
+      // 绝不修改主窗口 currentWorkspaceDirectory；仅独立更新队列视图投影并拉取目标工作区快照
+      flushAnalysisQueueUpdates()
+      cachedSnapshot = null
+      const effectiveWsId =
+        normalizedWsId ?? useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
+      set({
+        queueWorkspaceId: normalizedWsId,
+        snapshot: projectSnapshotForWorkspace(rawSnapshotState, effectiveWsId)
+      })
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.electronAPI?.getAnalysisQueue === 'function'
+      ) {
+        void get().refresh(effectiveWsId)
+      }
+    },
+
+    setActiveTab: tab => set({ activeTab: tab }),
+
+    setLocatedTarget: target => set({ locatedTarget: target }),
+
+    consumeLocatedTarget: () => {
+      const current = get().locatedTarget
+      if (current) {
+        set({ locatedTarget: null })
+      }
+      return current
+    },
+
+    openAndLocateQueue: async payload => {
+      const { viewMode } = get()
+      const targetWsId =
+        typeof payload.workspaceId === 'number' &&
+        Number.isFinite(payload.workspaceId) &&
+        payload.workspaceId > 0
+          ? payload.workspaceId
+          : undefined
+
+      if (viewMode === 'window' && typeof window.electronAPI?.locateQueueWindow === 'function') {
+        try {
+          await window.electronAPI.locateQueueWindow({
+            ...payload,
+            workspaceId: targetWsId,
+            highlight: payload.highlight ?? true
+          })
+        } catch (err) {
+          console.error('🖥️ 独立队列窗口定位失败:', err)
+        }
+        return
+      }
+
+      const nonce = ++localLocateNonce
+      const nextTarget: QueueLocateTarget = {
+        ...payload,
+        workspaceId: targetWsId,
+        highlight: payload.highlight ?? true,
+        nonce
+      }
+      const nextWsId = targetWsId ?? get().queueWorkspaceId
+      const effectiveWsId =
+        nextWsId ?? useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
+
+      cachedSnapshot = null
+      set({
+        activeTab: payload.tab,
+        queueWorkspaceId: nextWsId ?? null,
+        locatedTarget: nextTarget,
+        isSplitOpen: true,
+        isSplitMinimized: false,
+        showModal: false,
+        snapshot: projectSnapshotForWorkspace(rawSnapshotState, effectiveWsId)
+      })
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.electronAPI?.getAnalysisQueue === 'function'
+      ) {
+        void get().refresh(effectiveWsId)
+      }
+    },
+
     setShowModal: v => set({ showModal: v, backgroundMode: !v }),
     setShowReconciliationDialog: v => set({ showReconciliationDialog: v }),
 
@@ -533,14 +649,20 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
       }
     },
 
-    refresh: async () => {
+    refresh: async (workspaceId?: number) => {
       const reqSeq = ++refreshRequestSeq
       const currentWs = useVirtualDirectoryStore.getState().currentWorkspaceDirectory
-      const wsId = currentWs?.id ?? 0
+      const queueWsId = get().queueWorkspaceId
+      const wsId =
+        typeof workspaceId === 'number' && Number.isFinite(workspaceId) && workspaceId > 0
+          ? workspaceId
+          : (queueWsId ?? currentWs?.id ?? 0)
       const snap = await window.electronAPI!.getAnalysisQueue(wsId)
       // 若期间发起了更新的 refresh（例如快速切换工作区），丢弃过时响应防覆写
       if (reqSeq !== refreshRequestSeq) return
-      const latestWsId = useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
+      const latestQueueWsId = get().queueWorkspaceId
+      const latestWsId =
+        latestQueueWsId ?? useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
       const merged = mergeRawSnapshotFromRefresh(
         (snap as AnalysisQueueSnapshot) || emptySnapshot,
         wsId
@@ -625,22 +747,22 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
       return res || { addedCount: 0, updatedCount: 0, blockedCount: 0, blockedWorkspaces: [] }
     },
 
-    retryFailed: async () => {
+    retryFailed: async (scope?: QueueActionScope) => {
       captureEvent('点击重试失败分析')
-      await window.electronAPI!.retryFailedAnalysis()
-      await get().refresh()
+      await window.electronAPI!.retryFailedAnalysis(scope)
+      await get().refresh(scope?.workspaceId)
     },
 
-    clearPending: async () => {
+    clearPending: async (scope?: QueueActionScope) => {
       captureEvent('点击清除待处理分析')
-      await window.electronAPI!.clearPendingAnalysis()
-      await get().refresh()
+      await window.electronAPI!.clearPendingAnalysis(scope)
+      await get().refresh(scope?.workspaceId)
     },
 
-    clearAll: async () => {
+    clearAll: async (scope?: QueueActionScope) => {
       captureEvent('点击清空所有队列')
-      await window.electronAPI!.clearAllAnalysis()
-      await get().refresh()
+      await window.electronAPI!.clearAllAnalysis?.(scope)
+      await get().refresh(scope?.workspaceId)
     },
 
     deleteItem: async (id: number) => {
@@ -901,7 +1023,9 @@ function flushBucket(key: string): void {
   bucket.pendingMode = 'none'
 
   let appliedDeltaIncremental = false
-  const currentWsId = useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
+  const storeQueueWsId = useAnalysisQueueStore.getState().queueWorkspaceId
+  const currentWsId =
+    storeQueueWsId ?? useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
   const belongsToCurrentWs = (item: AnalysisQueueItem): boolean => {
     if (currentWsId === undefined || currentWsId === null || (currentWsId as any) === '') {
       return true
@@ -1214,6 +1338,9 @@ if (!(typeof window !== 'undefined' && (window as any)[GLOBAL_INIT_KEY])) {
   // Subscribe to workspace directory changes
   useVirtualDirectoryStore.subscribe((state, prevState) => {
     if (state.currentWorkspaceDirectory?.id !== prevState.currentWorkspaceDirectory?.id) {
+      // 仅当队列未手动解耦切换工作目录（queueWorkspaceId === null）时跟随主窗口切换
+      const decoupledWsId = useAnalysisQueueStore.getState().queueWorkspaceId
+      if (decoupledWsId !== null) return
       // 切换 wsId 时：flush 旧桶并取消旧定时器，不得无差别丢弃未消费原始状态
       flushAnalysisQueueUpdates()
       hasInitialSnapshotLoaded = false

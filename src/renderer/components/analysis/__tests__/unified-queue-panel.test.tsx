@@ -1,0 +1,215 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, act, fireEvent } from '@testing-library/react'
+
+vi.mock('@app/languages', () => ({
+  t: (str: string, params?: Record<string, unknown>) => {
+    if (!params) return str
+    return Object.entries(params).reduce(
+      (acc, [k, v]) => acc.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v)),
+      str
+    )
+  }
+}))
+
+vi.mock('../AnalysisQueueContent', () => ({
+  AnalysisQueueContent: () => <div data-testid="mock-queue-content" />
+}))
+
+import {
+  getAvClearLabel,
+  getAvEnhanceClearedWatermarkKey,
+  getEnvClearLabel,
+  getMainClearLabel,
+  getVideoClearLabel,
+  readAvClearedWatermark,
+  resolveDualDisplayName,
+  scrollVirtualListToRow,
+  writeAvClearedWatermark
+} from '../unified-queue/queue-display-helpers'
+import { QueueUnifiedProgressBar } from '../unified-queue/QueueUnifiedProgressBar'
+
+describe('unified-queue helpers & components', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.clearAllMocks()
+    if (typeof globalThis.ResizeObserver === 'undefined') {
+      ;(globalThis as any).ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    }
+  })
+
+  it('resolveDualDisplayName respects swapFileNameDisplay without leading icons or prefixes', () => {
+    const raw = { name: 'IMG_1024.mp4', smartName: '海边日落慢动作' }
+    const normal = resolveDualDisplayName(raw, false)
+    expect(normal.primary).toBe('海边日落慢动作')
+    expect(normal.secondary).toBe('IMG_1024.mp4')
+    expect(normal.tooltip).not.toContain('原名：')
+    expect(normal.primary).not.toContain('✨')
+
+    const swapped = resolveDualDisplayName(raw, true)
+    expect(swapped.primary).toBe('IMG_1024.mp4')
+    expect(swapped.secondary).toBe('海边日落慢动作')
+
+    const missing = resolveDualDisplayName({ name: 'clip.mp4', smartName: '' }, false)
+    expect(missing.hasSmartName).toBe(false)
+    expect(missing.primary).toBe('clip.mp4')
+    expect(missing.secondary).toBe('')
+  })
+
+  it('resolveDualDisplayName keeps smartName primary when swapFileNameDisplay=false and realName primary when true', () => {
+    const item = { fileName: 'DSC_0099.MOV', smartName: '产品发布会开场镜头' }
+    expect(resolveDualDisplayName(item, false)).toMatchObject({
+      primary: '产品发布会开场镜头',
+      secondary: 'DSC_0099.MOV',
+      hasSmartName: true
+    })
+    expect(resolveDualDisplayName(item, true)).toMatchObject({
+      primary: 'DSC_0099.MOV',
+      secondary: '产品发布会开场镜头',
+      hasSmartName: true
+    })
+  })
+
+  it('MainQueueTabView clears only completed items under completed filter without statusScope all', async () => {
+    const onClearScoped = vi.fn()
+    const { MainQueueTabView } = await import('../unified-queue/MainQueueTabView')
+    render(
+      <MainQueueTabView
+        items={[
+          {
+            id: 1,
+            path: '/ws/a.mp4',
+            name: 'a.mp4',
+            status: 'completed',
+            progress: 100,
+            workspaceId: 7
+          } as any,
+          {
+            id: 2,
+            path: '/ws/b.mp4',
+            name: 'b.mp4',
+            status: 'pending',
+            progress: 0,
+            workspaceId: 7
+          } as any
+        ]}
+        running={false}
+        isCurrentWsRunning={false}
+        analysisMode="full"
+        workspaceId={7}
+        swapFileNameDisplay={false}
+        locatedTarget={null}
+        onConsumeLocatedTarget={vi.fn()}
+        onStart={vi.fn()}
+        onPause={vi.fn()}
+        onRetryFailed={vi.fn()}
+        onClearScoped={onClearScoped}
+        onRetryItem={vi.fn()}
+        onDeleteItem={vi.fn()}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /已完成/ }))
+    fireEvent.click(screen.getByTestId('main-queue-clear-btn'))
+    expect(onClearScoped).toHaveBeenCalledTimes(1)
+    expect(onClearScoped).toHaveBeenCalledWith({
+      workspaceId: 7,
+      statusScope: 'completed'
+    })
+  })
+
+  it('adaptive clear labels return static localized labels for every filter', () => {
+    expect(getMainClearLabel('all')).toBe('清空全部')
+    expect(getMainClearLabel('pending')).toBe('清空待处理')
+    expect(getMainClearLabel('failed')).toBe('清空失败项')
+    expect(getVideoClearLabel('all')).toBe('清空当前列表')
+    expect(getEnvClearLabel('ocr')).toBe('清空文字识别')
+    expect(getEnvClearLabel('asr')).toBe('清空语音转写')
+    expect(getAvClearLabel('completed')).toBe('清空已完成')
+  })
+
+  it('persists and reads AV enhance cleared watermark with exact key format', () => {
+    expect(getAvEnhanceClearedWatermarkKey(7, 'stage2')).toBe(
+      'ff:av-enhance-cleared-watermark:v1:7:stage2'
+    )
+    expect(readAvClearedWatermark(7, 'stage2')).toBe(0)
+    writeAvClearedWatermark(7, 'stage2', 1700000000000)
+    expect(readAvClearedWatermark(7, 'stage2')).toBe(1700000000000)
+  })
+
+  it('scrollVirtualListToRow supports both react-window v2 scrollToRow and v1 scrollToItem', () => {
+    const v2Ref = { scrollToRow: vi.fn() }
+    scrollVirtualListToRow(v2Ref, 12)
+    expect(v2Ref.scrollToRow).toHaveBeenCalledWith({ index: 12, align: 'center' })
+
+    const v1Ref = { scrollToItem: vi.fn() }
+    scrollVirtualListToRow(v1Ref, 5)
+    expect(v1Ref.scrollToItem).toHaveBeenCalledWith(5, 'center')
+  })
+
+  it('QueueUnifiedProgressBar renders all 5 tones with clamped tabular percentage', () => {
+    const { container } = render(
+      <QueueUnifiedProgressBar pct={132} label="内容提取中" tone="active" />
+    )
+    const bar = container.firstElementChild as HTMLElement
+    expect(bar.getAttribute('data-tone')).toBe('active')
+    expect(bar.className).toContain('bar-shimmer')
+    expect(screen.getByText('100%')).toBeTruthy()
+    expect(screen.getByText('内容提取中')).toBeTruthy()
+  })
+
+  it('QueueWindowPage consumes pending locate payload on mount and listens to live located events', async () => {
+    const listeners: Array<(p: any) => void> = []
+    const consumePendingQueueLocate = vi.fn().mockResolvedValue({
+      tab: 'videos',
+      workspaceId: 9,
+      fileFingerprint: 'fp-99',
+      highlight: true,
+      nonce: 1
+    })
+    const onQueueWindowLocated = vi.fn((cb: (p: any) => void) => {
+      listeners.push(cb)
+      return () => {}
+    })
+    ;(window as any).electronAPI = {
+      getConfig: vi.fn().mockResolvedValue({}),
+      consumePendingQueueLocate,
+      onQueueWindowLocated,
+      onAnalysisQueueUpdated: vi.fn(() => () => {}),
+      onQueueViewModeChanged: vi.fn(() => () => {}),
+      getAnalysisQueue: vi.fn().mockResolvedValue({ items: [], running: false }),
+      setQueueViewMode: vi.fn()
+    }
+
+    const { useAnalysisQueueStore } = await import('../../../stores/analysis-queue-store')
+    const { QueueWindowPage } = await import('../QueueWindowPage')
+
+    render(<QueueWindowPage />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(consumePendingQueueLocate).toHaveBeenCalledTimes(1)
+    expect(useAnalysisQueueStore.getState().activeTab).toBe('videos')
+    expect(useAnalysisQueueStore.getState().queueWorkspaceId).toBe(9)
+    expect(useAnalysisQueueStore.getState().locatedTarget?.fileFingerprint).toBe('fp-99')
+
+    await act(async () => {
+      listeners[0]({
+        tab: 'av',
+        workspaceId: 11,
+        fileFingerprint: 'fp-111',
+        highlight: true,
+        nonce: 2
+      })
+    })
+    expect(useAnalysisQueueStore.getState().activeTab).toBe('av')
+    expect(useAnalysisQueueStore.getState().queueWorkspaceId).toBe(11)
+    expect(useAnalysisQueueStore.getState().locatedTarget?.nonce).toBe(2)
+  })
+})

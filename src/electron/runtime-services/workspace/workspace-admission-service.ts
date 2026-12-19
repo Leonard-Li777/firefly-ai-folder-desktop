@@ -93,6 +93,10 @@ export interface WorkspacePolicyMutation {
   restorePluginOverrideIds?: WorkspacePluginId[]
   advancedAIPrompts?: WorkspaceConfigReady['advancedAIPrompts']
   unitRecognition?: WorkspaceConfigReady['unitRecognition']
+  /** 工作区级文件名显示优先级（true = 原文件名优先，false = AI 文件名优先） */
+  swapFileNameDisplay?: boolean
+  /** 工作区级空闲自动后台补全开关（false = 禁用自动空闲补全，true = 允许） */
+  autoIdleBackfillEnabled?: boolean
   /** 显式切换工作流时默认清空旧 overrides/pluginOverrides；传 true 可显式保留 */
   preserveOverrides?: boolean
   /** 轻量乐观锁：可选传入期望 policyVersion 防止双端并发写覆写 */
@@ -341,7 +345,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
     if (!workflowId) return null
     try {
       const row = db.prepare('SELECT * FROM local_workflows WHERE id = ?').get(workflowId) as
-        Partial<LocalWorkflowRecord> | undefined
+        | Partial<LocalWorkflowRecord>
+        | undefined
       if (row) return row
     } catch {
       // 表未就绪或查询异常时回退内置源
@@ -631,7 +636,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       (isExplicitUnbind
         ? []
         : ((currentReady as WorkspaceConfigReadyV2 | null)?.workflowPluginDefaults as
-            WorkspacePluginId[] | undefined)) ??
+            | WorkspacePluginId[]
+            | undefined)) ??
       []
 
     // 4. 计算扩展名期望占比权重 (Spec §3.1.3 覆盖优先级修复)
@@ -773,6 +779,14 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
         : isWorkflowReset
           ? mutation.unitRecognition
           : (mutation.unitRecognition ?? currentReady?.unitRecognition),
+      swapFileNameDisplay:
+        mutation.swapFileNameDisplay !== undefined
+          ? mutation.swapFileNameDisplay
+          : currentReady?.swapFileNameDisplay,
+      autoIdleBackfillEnabled:
+        mutation.autoIdleBackfillEnabled !== undefined
+          ? mutation.autoIdleBackfillEnabled
+          : currentReady?.autoIdleBackfillEnabled,
       configuredAt: Date.now()
     }
 
@@ -1332,7 +1346,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       pluginOverrides: sanitized.pluginOverrides as Partial<Record<WorkspacePluginId, boolean>>,
       workflowPluginDefaults:
         ((templateOverlay as WorkspaceConfigReadyV2).workflowPluginDefaults as
-          WorkspacePluginId[] | undefined) ??
+          | WorkspacePluginId[]
+          | undefined) ??
         (current as WorkspaceConfigReadyV2).workflowPluginDefaults ??
         [],
       presetVersion: toPresetVersion,

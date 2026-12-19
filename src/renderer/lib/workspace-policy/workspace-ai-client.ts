@@ -66,7 +66,12 @@ export type ConfigOriginSource = 'workflow_default' | 'system_default' | 'user_c
  * - unavailable_soon: 即将上线（预告区，不计降级）
  */
 export type ConfigApplicability =
-  'active' | 'degraded' | 'cascaded_off' | 'frozen_by_engine' | 'pending' | 'unavailable_soon'
+  | 'active'
+  | 'degraded'
+  | 'cascaded_off'
+  | 'frozen_by_engine'
+  | 'pending'
+  | 'unavailable_soon'
 
 /** 环境降级根因码（严格剔除 workspace_plugin_disabled，由目录级开关承载） */
 export type DegradationReasonCode =
@@ -210,6 +215,10 @@ export interface WorkspacePolicyMutation {
   customExcludeRules?: unknown[]
   /** 解绑时保留包含/排除规则安全快照（默认 true） */
   preserveInclusionSnapshot?: boolean
+  /** 工作区级文件名显示优先级（true = 原文件名优先，false = AI 文件名优先） */
+  swapFileNameDisplay?: boolean
+  /** 工作区级空闲自动后台补全开关（false = 禁用自动空闲补全，true = 允许） */
+  autoIdleBackfillEnabled?: boolean
 }
 
 /** 补丁提交结果 */

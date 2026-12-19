@@ -1,987 +1,818 @@
-// @doc-anchor: docs/specs/video-fast-first-slice-and-idle-backfill-spec.md#34-目录设置新增常驻-tab待补分析文件workspacependingbackfilltabtsx
-import React, { memo, useEffect, useMemo, useState, useCallback, useRef } from 'react'
-import type { WorkspaceDirectory, WorkspacePendingBackfillVideoItem } from '@firefly/types'
+// @doc-anchor: docs/specs/unified-analysis-queue-and-pending-settings-refactor-spec.md
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, ChevronRight, RefreshCw } from 'lucide-react'
+import type { ResolvedWeMMConfig, WeMMModuleId, WorkspaceDirectory } from '@firefly/types'
 import { UserTier } from '@firefly/types'
+import { resolveWorkspaceAutoIdleBackfillEnabled } from '@firefly/shared'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs'
+import { Switch } from '../../ui/switch'
 import { toast } from '../../common/Toast'
-import { VirtualList, type VirtualListRowProps } from '../../common/VirtualList'
-import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
-import { useWorkspaceRuntimeContext } from '../../../stores/workspace-runtime-context-store'
+import { cn } from '../../../lib/utils'
+import { useAnalysisQueueStore, type QueueTabId } from '../../../stores/analysis-queue-store'
+import { useEngineStore } from '../../../stores/engine-store'
+import { usePluginCenterStore } from '../../../stores/plugin-center-store'
+import { useSettingsStore } from '../../../stores/settings-store'
 import { useTierStore } from '../../../stores/tier-store'
+import { useWorkspaceRuntimeContext } from '../../../stores/workspace-runtime-context-store'
 import {
   fetchWorkspacePendingBackfillVideos,
-  startVideoBackfill,
-  pauseVideoBackfill,
-  prioritizeVideoBackfill,
-  retryFailedVideoBackfill,
   fetchWorkspaceRecoveryQueue,
-  enqueueWorkspaceRecoveryItems,
-  clearWorkspaceRecoveryItems,
-  type RecoverableFileItem
+  submitWorkspacePolicyMutation
 } from '../../../lib/workspace-policy/workspace-ai-client'
-import { cn } from '../../../lib/utils'
-import { AvEnhancePanel, type AvEnhanceTabSummary } from './AvEnhancePanel'
+import {
+  STAGE2_MODULE_ID,
+  STAGE3_MODULE_ID,
+  detectNonWindowsPlatform,
+  getModuleManifestBytes
+} from './av-enhance-panel-helpers'
 
 export interface WorkspacePendingBackfillTabProps {
   workspace: WorkspaceDirectory
   isActive?: boolean
   initialSubTab?: 'videos' | 'env' | 'av_enhance'
   onNavigateTab?: (tabId: 'basic_ai_engine') => void
+  onClose?: () => void
 }
 
 /** 静态徽标常量（严禁进入翻译字典） */
 const PRO_BADGE_TEXT = '★ PRO'
+const DEFAULT_MAX_DURATION_SEC = 86400
 
-/** 虚拟列表行高与默认视口高度常量（固定高度确保万级数据滚动无抖动） */
-const VIDEO_ROW_HEIGHT = 106
-const ENV_ROW_HEIGHT = 70
-const DEFAULT_VIRTUAL_LIST_HEIGHT = 420
-const MAX_INLINE_CHIPS = 3
+type HardwareSupportTier = 'FULL' | 'PARTIAL' | 'UNSUPPORTED'
 
-function toSafeSec(sec: unknown): number {
-  return typeof sec === 'number' && Number.isFinite(sec) ? Math.max(0, sec) : 0
+interface AvEnhanceSummaryItem {
+  stage2Status?: string
+  stage3Status?: string
 }
 
-/** 单个待补项展示徽章（同语义缺口码合并为一枚，杜绝同一文案重复渲染） */
-interface MissingReasonChip {
-  /** 展示语义键：同一键只渲染一枚徽章 */
-  key: string
-  label: string
-  className: string
+interface AvEnhanceBridgeLike {
+  getResolvedConfig: (
+    workspaceId: string
+  ) => Promise<{ ok: true; config: ResolvedWeMMConfig } | { ok: false; message?: string }>
+  listPendingVideos: (
+    workspaceId: string,
+    filter?: { directoryPrefix?: string; maxDurationSec?: number }
+  ) => Promise<{ ok: true; items: AvEnhanceSummaryItem[] } | { ok: false; message?: string }>
+  getActiveProgress?: () => Promise<
+    | {
+        ok: true
+        running: boolean
+        workspaceId?: string
+        current?: { stage?: string } | null
+      }
+    | { ok: false }
+  >
+  clearDegradation?: (workspaceId: string) => Promise<{ ok: true } | { ok: false }>
+  onConfigChanged?: (
+    callback: (payload: { workspaceId: string; config: ResolvedWeMMConfig }) => void
+  ) => () => void
+  onVramRecovered?: (
+    callback: (payload: { workspaceId: string; config: ResolvedWeMMConfig }) => void
+  ) => () => void
 }
 
-/** 徽章配色台账（按展示语义分组，视觉上区分缺口类型） */
-const MISSING_REASON_CHIP_STYLE = {
-  ocr: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20',
-  ocrUpgrade: 'bg-cyan-600/10 text-cyan-800 dark:text-cyan-300 border-cyan-600/20',
-  asr: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
-  cover: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
-  content: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
-  visual: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20',
-  nsfw: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20',
-  vector: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20',
-  profile: 'bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/20',
-  video: 'bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20',
-  thumbnail: 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20',
-  other: 'bg-muted text-muted-foreground border-border/50'
-} as const
-
-function makeMissingReasonChip(
-  key: keyof typeof MISSING_REASON_CHIP_STYLE,
-  label: string
-): MissingReasonChip {
-  return { key, label, className: MISSING_REASON_CHIP_STYLE[key] }
+function getAvEnhanceBridge(): AvEnhanceBridgeLike | null {
+  if (typeof window === 'undefined') return null
+  const win = window as any
+  return (win.electronAPI?.avEnhance ?? win.avEnhance ?? null) as AvEnhanceBridgeLike | null
 }
 
-/**
- * 缺口码 → 展示徽章（Egress 反查唯一入口）
- *
- * 内部缺口码 100% 受控（来自 `evaluateRowCompleteness` 与恢复队列扫描），此处只做两件事：
- * 1. 语义归并：同一能力缺口的多个码（如缺失向量 / 向量探活失败）合并为同一展示键；
- * 2. 大白话命名：严禁把内部 code 直接抛给用户，也严禁多条不同缺口共用一个兜底文案
- *    （否则同一文件会并列渲染两枚一模一样的「内容补全」）。
- */
-function resolveMissingReasonChip(reason: string): MissingReasonChip {
-  if (reason === 'pending_video') return makeMissingReasonChip('video', t('长视频后续片段'))
-  if (
-    reason === 'missing_video_chunks' ||
-    reason.startsWith('video_chunk_span_outdated') ||
-    reason === 'missing_video_chunk_vectors' ||
-    reason === 'video_vector_probe_error' ||
-    reason === 'incomplete_video_segments'
-  ) {
-    return makeMissingReasonChip('video', t('画面深度分析'))
-  }
-  if (reason === 'missing_image_ocr') return makeMissingReasonChip('ocr', t('图片文字识别'))
-  if (reason === 'ocr_model_upgraded') {
-    return makeMissingReasonChip('ocrUpgrade', t('文字识别精度升级'))
-  }
-  if (reason === 'missing_office_cover') return makeMissingReasonChip('cover', t('文档首页封面'))
-  if (reason === 'missing_thumbnail') return makeMissingReasonChip('thumbnail', t('缩略图'))
-  if (reason === 'missing_document_content') {
-    return makeMissingReasonChip('content', t('文档正文提取'))
-  }
-  if (reason === 'missing_audio_transcript') {
-    return makeMissingReasonChip('asr', t('语音转文字'))
-  }
-  if (reason === 'missing_file_vector' || reason === 'file_vector_probe_error') {
-    return makeMissingReasonChip('vector', t('内容索引'))
-  }
-  if (reason === 'embedding_profile_changed') {
-    return makeMissingReasonChip('profile', t('索引版本升级'))
-  }
-  if (reason === 'missing_visual_tags') {
-    return makeMissingReasonChip('visual', t('画面内容识别'))
-  }
-  if (reason === 'missing_nsfw_perception') {
-    return makeMissingReasonChip('nsfw', t('内容安全识别'))
-  }
-  return makeMissingReasonChip('other', t('内容补全'))
+function formatMbToGb(mb: number): string {
+  if (!Number.isFinite(mb) || mb <= 0) return '0.0 GB'
+  return `${(mb / 1024).toFixed(1)} GB`
 }
 
-/** 单文件徽章列表：按展示语义键去重，同一缺口只出一枚 */
-function buildMissingReasonChips(missingReasons: string[]): MissingReasonChip[] {
-  const seenKeys = new Set<string>()
-  const chips: MissingReasonChip[] = []
-  for (const reason of missingReasons) {
-    const chip = resolveMissingReasonChip(reason)
-    if (seenKeys.has(chip.key)) continue
-    seenKeys.add(chip.key)
-    chips.push(chip)
-  }
-  return chips
-}
-
-interface VideoRowContext {
-  items: WorkspacePendingBackfillVideoItem[]
-  running: boolean
-  currentFingerprint?: string
-  currentCompletedSlices?: number
-  currentProgressPct?: number
-  busyAction: boolean
-  onPrioritizeVideo: (fileFingerprint: string) => void
-  onClearVideo: (workspaceFileId: number) => void
-}
-
-const VideoBackfillVirtualRow = memo(function VideoBackfillVirtualRow({
-  index,
-  style,
-  data
-}: VirtualListRowProps<VideoRowContext>) {
-  const v = data.items[index]
-  if (!v) return <div style={style} />
-
-  const isCurrent = data.running && data.currentFingerprint === v.fileFingerprint
-  const completedSlices =
-    isCurrent && data.currentCompletedSlices != null
-      ? data.currentCompletedSlices
-      : v.completedSlices
-  const targetSlices = Math.max(1, v.targetSlices)
-  const pct =
-    isCurrent && data.currentProgressPct != null
-      ? Math.round(data.currentProgressPct)
-      : Math.min(100, Math.round((completedSlices / targetSlices) * 100))
-  const completedSec = toSafeSec(v.completedDurationSec)
-  const targetSec = toSafeSec(v.targetDurationSec)
-  const totalSec = toSafeSec(v.totalDurationSec)
-  const isShortVideoInSec = totalSec > 0 && totalSec < 60
-  const rawCompletedMins = Math.round(completedSec / 60)
-  const completedMins =
-    completedSec > 0 && rawCompletedMins === 0
-      ? Number((completedSec / 60).toFixed(1))
-      : rawCompletedMins
-  const targetMins = Math.round(targetSec / 60)
-  const totalMins = Math.round(totalSec / 60)
-
+function isModuleUpdateAvailable(mod: any): boolean {
+  if (!mod) return false
   return (
-    <div style={style}>
-      <div
-        className={cn(
-          'h-full px-4 py-3 border-b border-[var(--surface-band-border)]/70 flex flex-col justify-between transition-colors overflow-hidden',
-          isCurrent ? 'bg-cyan-500/8' : 'hover:bg-muted/35'
-        )}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1 flex items-center gap-3">
-            {/* 视频缩略图槽位 */}
-            <div className="w-12 h-10 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-muted-foreground text-sm font-mono">
-              ▶
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xs font-semibold text-foreground truncate">{v.name}</span>
-                {isCurrent ? (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 animate-pulse shrink-0">
-                    {t('补全中')} {pct}%
-                  </span>
-                ) : v.failedSlices > 0 ? (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                    {t('部分片段失败')} ({v.failedSlices})
-                  </span>
-                ) : (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
-                    {t('等待空闲补全')}
-                  </span>
-                )}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-2 truncate">
-                <span className="truncate">
-                  {isShortVideoInSec
-                    ? t('已分析 {done} / 目标 {target} 秒（共 {total} 秒）', {
-                        done: Math.round(completedSec),
-                        target: Math.round(targetSec),
-                        total: Math.round(totalSec)
-                      })
-                    : t('已分析 {done} / 目标 {target} 分钟（共 {total} 分钟）', {
-                        done: completedMins,
-                        target: targetMins,
-                        total: totalMins
-                      })}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 单卡操作栏 */}
-          <div className="flex items-center gap-2 shrink-0">
-            {!isCurrent && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 text-xs shrink-0"
-                onClick={() => data.onPrioritizeVideo(v.fileFingerprint)}
-              >
-                {t('优先补全此文件')}
-              </Button>
-            )}
-            {v.workspaceFileId != null && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="h-7 text-xs shrink-0 text-muted-foreground hover:text-foreground"
-                disabled={data.busyAction}
-                onClick={() => data.onClearVideo(v.workspaceFileId!)}
-              >
-                {t('不再补全')}
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* 连续平滑分段进度条 */}
-        <div className="h-2 w-full rounded-full bg-muted/80 overflow-hidden flex">
-          <div
-            className={cn(
-              'h-full rounded-full transition-all duration-300',
-              isCurrent ? 'bg-cyan-500' : 'bg-emerald-500'
-            )}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      </div>
-    </div>
+    mod.auto_upgrade_state === 'update_available' ||
+    mod.hasUpdate === true ||
+    mod.updateAvailable === true
   )
-})
-
-interface EnvRowContext {
-  items: RecoverableFileItem[]
-  busyAction: boolean
-  onRecoverSingle: (workspaceFileId: number) => void
 }
 
-const EnvRecoveryVirtualRow = memo(function EnvRecoveryVirtualRow({
-  index,
-  style,
-  data
-}: VirtualListRowProps<EnvRowContext>) {
-  const item = data.items[index]
-  if (!item) return <div style={style} />
+function countIncompleteAvItems(items: AvEnhanceSummaryItem[]): number {
+  let count = 0
+  for (const item of items) {
+    const s2Done = item.stage2Status === 'done' || item.stage2Status === 'skipped'
+    const s3Done = item.stage3Status === 'done' || item.stage3Status === 'skipped'
+    if (!s2Done || !s3Done) count += 1
+  }
+  return count
+}
 
-  const chips = buildMissingReasonChips(item.missingReasons)
-  const visibleChips = chips.slice(0, MAX_INLINE_CHIPS)
-  const overflowChips = chips.slice(MAX_INLINE_CHIPS)
+interface PluginObservationCardProps {
+  testId: string
+  title: string
+  subtitle: string
+  supported: boolean
+  installed: boolean
+  quarantined: boolean
+  connectionText: string
+  loadedModelText: string
+  vramUsageText: string
+  onOpenPluginCenter: () => void
+}
+
+const PluginObservationCard: React.FC<PluginObservationCardProps> = ({
+  testId,
+  title,
+  subtitle,
+  supported,
+  installed,
+  quarantined,
+  connectionText,
+  loadedModelText,
+  vramUsageText,
+  onOpenPluginCenter
+}) => {
   return (
-    <div style={style}>
-      <div className="h-full px-4 py-2 border-b border-[var(--surface-band-border)]/70 flex items-center justify-between gap-2 hover:bg-muted/35 transition-colors overflow-hidden">
-        <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
-          <div className="text-xs text-muted-foreground truncate">{item.path}</div>
+    <div
+      data-testid={testId}
+      className="p-3.5 rounded-xl border border-border bg-muted/25 flex flex-col gap-3"
+    >
+      <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-border/70">
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-foreground">{title}</div>
+          <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{subtitle}</div>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {visibleChips.map(chip => (
-            <span
-              key={chip.key}
-              className={cn(
-                'text-xs px-2 py-0.5 rounded-full border font-medium whitespace-nowrap',
-                chip.className
-              )}
-            >
-              {chip.label}
+        <div className="shrink-0">
+          {!supported ? (
+            <span className="inline-flex items-center px-2 py-0.5 rounded bg-card border border-border text-xs text-muted-foreground font-medium whitespace-nowrap">
+              {t('硬件不支持')}
             </span>
-          ))}
-          {overflowChips.length > 0 && (
-            <span
-              title={overflowChips.map(c => c.label).join('、')}
-              className="text-xs px-2 py-0.5 rounded-full border font-medium whitespace-nowrap bg-muted text-muted-foreground border-border/60"
+          ) : !installed ? (
+            <Button
+              type="button"
+              size="sm"
+              className="h-7 px-2.5 text-xs font-semibold gap-1 shrink-0"
+              onClick={onOpenPluginCenter}
             >
-              +{overflowChips.length}
+              <span>{t('去插件中心安装')}</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Button>
+          ) : (
+            <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 text-xs font-semibold whitespace-nowrap">
+              {t('已安装')}
             </span>
           )}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs ml-1 shrink-0"
-            disabled={data.busyAction}
-            onClick={() => data.onRecoverSingle(item.workspaceFileId)}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-y-2 gap-x-3 text-xs">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="text-muted-foreground">{t('连接与运行状态')}</span>
+          <div className="truncate">
+            {!supported ? (
+              <span className="text-muted-foreground">{t('不可用')}</span>
+            ) : !installed ? (
+              <span className="text-muted-foreground">{t('未安装')}</span>
+            ) : quarantined ? (
+              <span className="text-rose-600 dark:text-rose-400 font-medium">
+                {t('连接中断 · 保护暂停')}
+              </span>
+            ) : (
+              <span className="text-foreground font-medium">{connectionText}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="text-muted-foreground">{t('健康状态')}</span>
+          <div>
+            {!supported || !installed ? (
+              <span className="text-muted-foreground">—</span>
+            ) : quarantined ? (
+              <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                {t('异常（需重启引擎）')}
+              </span>
+            ) : (
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                {t('健康')}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="text-muted-foreground">{t('当前加载模型')}</span>
+          <div
+            className="truncate"
+            title={!supported || !installed ? t('未加载') : loadedModelText}
           >
-            {t('立即补全')}
-          </Button>
+            {!supported || !installed ? (
+              <span className="text-muted-foreground">{t('未加载')}</span>
+            ) : (
+              <span className="text-foreground font-medium">{loadedModelText}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="text-muted-foreground">{t('显存占用')}</span>
+          <div>
+            {!supported || !installed || quarantined ? (
+              <span className="font-mono text-muted-foreground">{t('0.0 GB（未占用）')}</span>
+            ) : (
+              <span className="font-mono text-foreground font-medium">{vramUsageText}</span>
+            )}
+          </div>
         </div>
       </div>
     </div>
   )
-})
+}
 
 /**
- * 目录设置 · 待补分析文件（方案 A 英雄卡片双栏工作台，Spec v2.1）
- * - 卡片 Tab 1：长视频分段补全（全版本普惠中性展示）
- * - 卡片 Tab 2：其它文件待补全（能力恢复徽章、大字指标与受控彩色标签）
+ * 目录设置 · 待补分析文件（纯粹化三卡片架构）
+ * - 卡片 1：当前目录待补全概况（三联磁贴直达统一分析队列对应页签）
+ * - 卡片 2：空闲时自动补全（目录级 autoIdleBackfillEnabled 开关）
+ * - 卡片 3：影音深度增强插件与环境管理（硬件显存三级检测 + 条件横幅 + 双插件 5 维运行态观测）
  */
 export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabProps> = ({
   workspace,
   isActive = true,
-  initialSubTab
+  onClose
 }) => {
-  const videoBackfill = useAnalysisQueueStore(s => s.snapshot?.videoBackfill)
-  const mainQueueRunning = useAnalysisQueueStore(s =>
-    Boolean(s.snapshot?.running || s.snapshot?.status === 'running')
-  )
-  const refreshRuntimeContext = useWorkspaceRuntimeContext(s => s.refresh)
-  const runtimeSnapshot = useWorkspaceRuntimeContext(s => s.snapshot)
+  const workspaceIdStr = String(workspace.id)
+  const mountedRef = useRef(true)
 
-  // 权威判定会员 Pro 状态：工作区运行时快照优先，回落响应式 tier-store 枚举判定
+  const runtimeSnapshot = useWorkspaceRuntimeContext(s => s.snapshot)
   const storeTier = useTierStore(s => s.tier)
   const tierReady = runtimeSnapshot !== null || Boolean(storeTier)
   const isPro = runtimeSnapshot?.isProTier ?? (storeTier ?? UserTier.FREE) !== UserTier.FREE
 
-  const [videoItems, setVideoItems] = useState<WorkspacePendingBackfillVideoItem[]>([])
-  const [envItems, setEnvItems] = useState<RecoverableFileItem[]>([])
-  const [avSummary, setAvSummary] = useState<AvEnhanceTabSummary>({
-    pendingVideoCount: 0,
-    remainingSec: 0,
-    guideState: 'NOT_INSTALLED'
-  })
-  const [loading, setLoading] = useState<boolean>(false)
-  const [busyAction, setBusyAction] = useState<boolean>(false)
-  const [activeTab, setActiveTab] = useState<'videos' | 'env' | 'av_enhance'>(
-    initialSubTab ?? 'videos'
+  const modules = usePluginCenterStore(s => s.modules)
+  const loadModules = usePluginCenterStore(s => s.loadModules)
+  const engineSnapshot = useEngineStore(s => s.snapshot)
+
+  const [envCount, setEnvCount] = useState(0)
+  const [videoCount, setVideoCount] = useState(0)
+  const [avPendingCount, setAvPendingCount] = useState(0)
+  const [avConfig, setAvConfig] = useState<ResolvedWeMMConfig | null>(null)
+  const [avRunning, setAvRunning] = useState(false)
+  const [avRunningStage, setAvRunningStage] = useState<'embed' | 'video' | null>(null)
+  const [busyRestart, setBusyRestart] = useState(false)
+
+  const rawWorkspaceConfig = (workspace as any)?.config
+  const [autoIdleBackfillEnabled, setAutoIdleBackfillEnabled] = useState<boolean>(() =>
+    resolveWorkspaceAutoIdleBackfillEnabled(rawWorkspaceConfig)
   )
-  const userSwitchedRef = useRef<boolean>(Boolean(initialSubTab))
+  const [savingAutoIdle, setSavingAutoIdle] = useState(false)
 
   useEffect(() => {
-    if (initialSubTab) {
-      userSwitchedRef.current = true
-      setActiveTab(initialSubTab)
-    }
-  }, [initialSubTab])
-
-  const handleTabChange = (val: string) => {
-    userSwitchedRef.current = true
-    setActiveTab(val as 'videos' | 'env' | 'av_enhance')
-  }
+    setAutoIdleBackfillEnabled(resolveWorkspaceAutoIdleBackfillEnabled(rawWorkspaceConfig))
+  }, [workspace.id, rawWorkspaceConfig])
 
   useEffect(() => {
-    if (!userSwitchedRef.current) {
-      if (videoItems.length === 0 && envItems.length > 0) {
-        setActiveTab('env')
-      } else if (videoItems.length > 0) {
-        setActiveTab('videos')
-      }
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
     }
-  }, [videoItems.length, envItems.length])
+  }, [])
 
   const loadData = useCallback(async () => {
     if (workspace?.id == null) return
-    setLoading(true)
+    const bridge = getAvEnhanceBridge()
     try {
-      const [videoRes, envRes] = await Promise.all([
-        fetchWorkspacePendingBackfillVideos(workspace.id),
-        fetchWorkspaceRecoveryQueue(workspace.id)
+      const [videoRes, envRes, cfgRes, avListRes, activeRes] = await Promise.all([
+        fetchWorkspacePendingBackfillVideos(workspace.id).catch(() => null),
+        fetchWorkspaceRecoveryQueue(workspace.id).catch(() => null),
+        bridge ? bridge.getResolvedConfig(workspaceIdStr).catch(() => null) : Promise.resolve(null),
+        bridge
+          ? bridge
+              .listPendingVideos(workspaceIdStr, { maxDurationSec: DEFAULT_MAX_DURATION_SEC })
+              .catch(() => null)
+          : Promise.resolve(null),
+        bridge && typeof bridge.getActiveProgress === 'function'
+          ? bridge.getActiveProgress().catch(() => null)
+          : Promise.resolve(null)
       ])
+      if (!mountedRef.current) return
+
       if (videoRes?.success) {
-        setVideoItems(videoRes.items || [])
+        setVideoCount(Array.isArray(videoRes.items) ? videoRes.items.length : 0)
       }
       if (envRes?.success) {
-        setEnvItems((envRes.items || []).filter(it => !it.isPendingVideo))
+        const items = Array.isArray(envRes.items) ? envRes.items : []
+        setEnvCount(items.filter(it => !it.isPendingVideo).length)
       }
-    } finally {
-      setLoading(false)
+      if (cfgRes && cfgRes.ok) {
+        setAvConfig(cfgRes.config)
+      }
+      if (avListRes && avListRes.ok) {
+        setAvPendingCount(countIncompleteAvItems(avListRes.items || []))
+      }
+      if (activeRes && activeRes.ok) {
+        const activeForWs =
+          activeRes.running &&
+          (!activeRes.workspaceId || String(activeRes.workspaceId) === workspaceIdStr)
+        setAvRunning(activeForWs)
+        if (activeForWs) {
+          const stage = activeRes.current?.stage
+          setAvRunningStage(stage === 'stage3' ? 'video' : stage === 'stage2' ? 'embed' : null)
+        } else {
+          setAvRunningStage(null)
+        }
+      }
+    } catch {
+      // 数据拉取失败时保留当前显示值，避免界面闪烁
     }
-  }, [workspace?.id])
+  }, [workspace?.id, workspaceIdStr])
 
   useEffect(() => {
-    if (isActive) {
-      void loadData()
-    }
-  }, [isActive, loadData, videoBackfill?.pendingSliceCount, videoBackfill?.running])
+    if (!isActive) return
+    void loadData()
+    void loadModules?.()
+  }, [isActive, loadData, loadModules])
 
-  const isBackfillRunning = Boolean(videoBackfill?.running)
-  const canStartBackfill = Boolean(videoBackfill?.userPaused || !isBackfillRunning)
-
-  const handleToggleBackfill = async () => {
-    setBusyAction(true)
-    try {
-      if (canStartBackfill) {
-        await startVideoBackfill(workspace.id)
-        toast.success(t('已恢复后台空闲补全'))
-      } else {
-        await pauseVideoBackfill()
-        toast.info(t('已暂停后台视频补全'))
+  useEffect(() => {
+    const bridge = getAvEnhanceBridge()
+    if (!bridge) return
+    const unsubConfig = bridge.onConfigChanged?.(payload => {
+      if (String(payload.workspaceId) === workspaceIdStr && mountedRef.current) {
+        setAvConfig(payload.config)
+        void loadData()
       }
-      await loadData()
-    } finally {
-      setBusyAction(false)
-    }
-  }
-
-  const handleRetryAllFailed = async () => {
-    if (workspace?.id == null) return
-    setBusyAction(true)
-    try {
-      const res = await retryFailedVideoBackfill(workspace.id)
-      if (res.resetCount > 0) {
-        toast.success(t('已重置 {count} 个失败片段并开始重新补全', { count: res.resetCount }))
+    })
+    const unsubVram = bridge.onVramRecovered?.(payload => {
+      if (String(payload.workspaceId) === workspaceIdStr && mountedRef.current) {
+        setAvConfig(payload.config)
+        void loadData()
       }
-      await loadData()
-    } finally {
-      setBusyAction(false)
+    })
+    return () => {
+      unsubConfig?.()
+      unsubVram?.()
     }
-  }
+  }, [workspaceIdStr, loadData])
 
-  const handlePrioritizeVideo = useCallback(
-    async (fileFingerprint: string) => {
-      if (workspace?.id == null) return
-      await prioritizeVideoBackfill(workspace.id, fileFingerprint)
-      toast.success(t('已设为优先补全'))
-      await loadData()
+  const closeSettingsModal = useCallback(() => {
+    onClose?.()
+    void useSettingsStore.getState().closeWorkspaceSettings?.()
+  }, [onClose])
+
+  const handleJumpToQueue = useCallback(
+    (tab: QueueTabId) => {
+      closeSettingsModal()
+      void useAnalysisQueueStore.getState().openAndLocateQueue({
+        tab,
+        workspaceId: workspace.id,
+        highlight: false
+      })
     },
-    [workspace?.id, loadData]
+    [closeSettingsModal, workspace.id]
   )
+
+  const handleOpenPluginCenter = useCallback(() => {
+    closeSettingsModal()
+    void usePluginCenterStore.getState().openOverlay?.({ focusSlot: 'av_enhance' })
+  }, [closeSettingsModal])
 
   const handleOpenUpgradeDialog = useCallback(() => {
     useTierStore.getState().openUpgradeDialog()
   }, [])
 
-  const handleRecoverEnvItems = useCallback(
-    async (ids?: number[]) => {
-      if (workspace?.id == null) return
-      setBusyAction(true)
+  const handleToggleAutoIdle = useCallback(
+    async (next: boolean) => {
+      if (workspace.id == null) return
+      const prev = autoIdleBackfillEnabled
+      setAutoIdleBackfillEnabled(next)
+      setSavingAutoIdle(true)
       try {
-        const res = await enqueueWorkspaceRecoveryItems(workspace.id, ids)
-        if (res.success) {
-          toast.success(t('已将 {count} 个文件加入分析队列补全内容', { count: res.queued ?? 0 }))
-          await loadData()
-        }
-      } finally {
-        setBusyAction(false)
-      }
-    },
-    [workspace?.id, loadData]
-  )
-
-  const handleClearAllItems = useCallback(
-    async (targetFileIds?: number[]) => {
-      if (workspace?.id == null) return
-      setBusyAction(true)
-      try {
-        let ids = targetFileIds
-        if (!ids) {
-          const idSet = new Set<number>()
-          for (const v of videoItems) {
-            if (v.workspaceFileId != null) idSet.add(v.workspaceFileId)
-          }
-          for (const e of envItems) {
-            if (e.workspaceFileId != null) idSet.add(e.workspaceFileId)
-          }
-          ids = Array.from(idSet)
-        }
-        const res = await clearWorkspaceRecoveryItems(
-          workspace.id,
-          ids && ids.length > 0 ? ids : undefined
-        )
-        if (res.success) {
-          toast.info(t('已清除待补列表'))
-          if (!targetFileIds) {
-            setVideoItems([])
-            setEnvItems([])
-          }
-          await loadData()
-          await refreshRuntimeContext()
+        const res = await submitWorkspacePolicyMutation(workspace.id, {
+          autoIdleBackfillEnabled: next
+        } as Parameters<typeof submitWorkspacePolicyMutation>[1])
+        if (!res?.success) {
+          if (mountedRef.current) setAutoIdleBackfillEnabled(prev)
+          toast.error(t('更新空闲自动补全设置失败，请稍后重试'))
         } else {
-          toast.error(res.error || t('清除待补列表失败'))
+          toast.success(next ? t('已开启此目录空闲时自动补全') : t('已暂停此目录空闲时自动补全'))
         }
+      } catch {
+        if (mountedRef.current) setAutoIdleBackfillEnabled(prev)
+        toast.error(t('更新空闲自动补全设置失败，请稍后重试'))
       } finally {
-        setBusyAction(false)
+        if (mountedRef.current) setSavingAutoIdle(false)
       }
     },
-    [workspace?.id, videoItems, envItems, loadData, refreshRuntimeContext]
+    [autoIdleBackfillEnabled, workspace.id]
   )
 
-  const handleClearSingleVideo = useCallback(
-    (workspaceFileId: number) => {
-      void handleClearAllItems([workspaceFileId])
-    },
-    [handleClearAllItems]
-  )
-
-  const handleRecoverSingleEnv = useCallback(
-    (workspaceFileId: number) => {
-      void handleRecoverEnvItems([workspaceFileId])
-    },
-    [handleRecoverEnvItems]
-  )
-
-  const { totalFailedSlices, remainingSec } = useMemo(() => {
-    let failed = 0
-    let rem = 0
-    for (const v of videoItems) {
-      failed += v.failedSlices
-      rem += Math.max(0, toSafeSec(v.targetDurationSec) - toSafeSec(v.completedDurationSec))
+  const handleRestartEngine = useCallback(async () => {
+    setBusyRestart(true)
+    try {
+      const eb = (window as any).electronAPI?.engineBridge
+      if (typeof eb?.shutdown === 'function') {
+        await eb.shutdown().catch(() => {})
+      }
+      if (typeof eb?.start === 'function') await eb.start()
+      else if (typeof eb?.startService === 'function') await eb.startService()
+      const bridge = getAvEnhanceBridge()
+      if (typeof bridge?.clearDegradation === 'function') {
+        await bridge.clearDegradation(workspaceIdStr).catch(() => {})
+      }
+      if (typeof eb?.getStatus === 'function') {
+        await eb.getStatus({ recordFailure: false }).catch(() => {})
+      }
+      toast.success(t('正在重启本地计算引擎，请稍候片刻'))
+      await loadData()
+    } finally {
+      if (mountedRef.current) setBusyRestart(false)
     }
-    return { totalFailedSlices: failed, remainingSec: rem }
-  }, [videoItems])
+  }, [workspaceIdStr, loadData])
 
-  const remainingRoundedSec = remainingSec > 0 ? Math.max(1, Math.round(remainingSec)) : 0
-  const useSecondsForRemaining = remainingSec > 0 && remainingSec < 60
-  const remainingMinutes = remainingSec > 0 ? Math.max(1, Math.round(remainingSec / 60)) : 0
+  const moduleMap = useMemo(() => new Map(modules.map(m => [m.id, m])), [modules])
+  const embedMod = moduleMap.get(STAGE2_MODULE_ID as WeMMModuleId)
+  const videoMod = moduleMap.get(STAGE3_MODULE_ID as WeMMModuleId)
 
-  const avRemainingSec = toSafeSec(avSummary.remainingSec)
-  const avRemainingRoundedSec = avRemainingSec > 0 ? Math.max(1, Math.round(avRemainingSec)) : 0
-  const avUseSeconds = avRemainingSec > 0 && avRemainingSec < 60
-  const avRemainingMinutes = avRemainingSec > 0 ? Math.max(1, Math.round(avRemainingSec / 60)) : 0
+  const isNonWindows = detectNonWindowsPlatform()
+  const physicalVramMb = avConfig?.physicalVramMb ?? 0
+  const netVramMb = avConfig?.netVramMb ?? 0
 
-  const totalMissingCapabilities = useMemo(
-    () => envItems.reduce((sum, e) => sum + buildMissingReasonChips(e.missingReasons).length, 0),
-    [envItems]
-  )
-  const hasVideos = videoItems.length > 0
-  const hasEnv = envItems.length > 0
+  const hardwareTier: HardwareSupportTier = useMemo(() => {
+    if (isNonWindows) return 'UNSUPPORTED'
+    if (!avConfig) return 'UNSUPPORTED'
+    if (
+      avConfig.executionMode === 'unsupported' ||
+      !avConfig.pluginRequirements?.canInstall ||
+      (physicalVramMb > 0 && physicalVramMb < 6144)
+    ) {
+      return 'UNSUPPORTED'
+    }
+    if (avConfig.hardwareTier === 'STAGE2_ONLY' || (physicalVramMb > 0 && physicalVramMb < 8192)) {
+      return 'PARTIAL'
+    }
+    return 'FULL'
+  }, [isNonWindows, avConfig, physicalVramMb])
 
-  const videoRowData = useMemo<VideoRowContext>(
-    () => ({
-      items: videoItems,
-      running: Boolean(videoBackfill?.running),
-      currentFingerprint: videoBackfill?.current?.fileFingerprint,
-      currentCompletedSlices: videoBackfill?.current?.completedSlices,
-      currentProgressPct: videoBackfill?.current?.progressPct,
-      busyAction,
-      onPrioritizeVideo: fp => void handlePrioritizeVideo(fp),
-      onClearVideo: handleClearSingleVideo
-    }),
-    [
-      videoItems,
-      videoBackfill?.running,
-      videoBackfill?.current?.fileFingerprint,
-      videoBackfill?.current?.completedSlices,
-      videoBackfill?.current?.progressPct,
-      busyAction,
-      handlePrioritizeVideo,
-      handleClearSingleVideo
-    ]
-  )
+  const embedSupported = hardwareTier === 'FULL' || hardwareTier === 'PARTIAL'
+  const videoSupported = hardwareTier === 'FULL'
+  const embedInstalled = embedSupported && embedMod?.install_state === 'active'
+  const videoInstalled = videoSupported && videoMod?.install_state === 'active'
 
-  const envRowData = useMemo<EnvRowContext>(
-    () => ({
-      items: envItems,
-      busyAction,
-      onRecoverSingle: handleRecoverSingleEnv
-    }),
-    [envItems, busyAction, handleRecoverSingleEnv]
-  )
+  const hasPluginUpdate =
+    (embedInstalled && isModuleUpdateAvailable(embedMod)) ||
+    (videoInstalled && isModuleUpdateAvailable(videoMod))
+
+  const isQuarantined = useMemo(() => {
+    const raw = engineSnapshot?.raw as any
+    if (raw?.arbiter?.phase === 'quarantined' || raw?.quarantined === true) return true
+    if (
+      avConfig &&
+      hardwareTier !== 'UNSUPPORTED' &&
+      avConfig.pluginRequirements?.canStart === false &&
+      avConfig.executionMode !== 'paused_vram_busy'
+    ) {
+      return true
+    }
+    return false
+  }, [engineSnapshot?.raw, avConfig, hardwareTier])
+
+  const embedBytes = getModuleManifestBytes(STAGE2_MODULE_ID, modules)
+  const videoBytes = getModuleManifestBytes(STAGE3_MODULE_ID, modules)
+  const embedVramMb = embedBytes > 0 ? Math.round(embedBytes / (1024 * 1024)) : 0
+  const videoVramMb = videoBytes > 0 ? Math.round(videoBytes / (1024 * 1024)) : 0
+  const usedVramMb = useMemo(() => {
+    if (isQuarantined) return 0
+    let total = 0
+    if (embedInstalled) total += embedVramMb
+    if (videoInstalled && avRunning && avRunningStage === 'video') {
+      total += videoVramMb
+    }
+    return physicalVramMb > 0 ? Math.min(physicalVramMb, total) : total
+  }, [
+    isQuarantined,
+    embedInstalled,
+    videoInstalled,
+    avRunning,
+    avRunningStage,
+    embedVramMb,
+    videoVramMb,
+    physicalVramMb
+  ])
+
+  const usedVramPct =
+    physicalVramMb > 0
+      ? Math.max(0, Math.min(100, Math.round((usedVramMb / physicalVramMb) * 100)))
+      : 0
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-5 gap-4">
-      {/* 顶部全局运行状态通知条 */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs bg-[var(--surface-panel-header)] rounded-lg px-4 py-2.5 border border-[var(--surface-band-border)] min-w-0">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-          <span className="font-medium text-foreground whitespace-nowrap">
-            {t('空闲自动补全工作台')}
-          </span>
-          <span className="text-muted-foreground shrink-0">·</span>
-          {videoBackfill?.running ? (
-            <span className="text-cyan-600 dark:text-cyan-400 font-medium animate-pulse whitespace-nowrap">
-              {t('正在后台补全')}
-            </span>
-          ) : mainQueueRunning || videoBackfill?.pauseReason === 'main_queue' ? (
-            <span className="text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap">
-              {t('正在分析新文件，后台补全自动让路中')}
-            </span>
-          ) : videoBackfill?.pauseReason === 'visual_breaker' ? (
-            <span className="text-amber-600 dark:text-amber-400 font-medium">
-              {t('画面识别组件暂未就绪，后台补全已暂停')}
-            </span>
-          ) : videoBackfill?.userPaused ? (
-            <span className="text-muted-foreground whitespace-nowrap">
-              {t('已手动暂停后台补全')}
-            </span>
-          ) : (
-            <span className="text-muted-foreground whitespace-nowrap">
-              {hasVideos ? t('等待空闲补全') : t('暂无待补视频')}
-            </span>
-          )}
-        </div>
-        <div
-          className="text-muted-foreground text-[11px] leading-relaxed min-w-0"
-          title={t('空闲时自动逐段补全；导入新文件时自动暂停让路')}
-        >
-          {t('空闲时自动逐段补全；导入新文件时自动暂停让路')}
-        </div>
-      </div>
-
-      {/* 方案 A 英雄卡片式三栏大号 Tab */}
-      <Tabs
-        value={activeTab}
-        onValueChange={handleTabChange}
-        className="w-full flex-1 min-h-0 flex flex-col gap-4"
+    <div className="flex-1 min-h-0 flex flex-col overflow-y-auto p-5 gap-4">
+      {/* 卡片 1：当前目录待补全概况 */}
+      <section
+        data-testid="pending-settings-overview-card"
+        className="bg-card border border-border rounded-xl p-4 flex flex-col gap-3 shadow-xs"
       >
-        <TabsList
-          data-testid="pending-backfill-hero-grid"
-          className="shrink-0 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 h-auto w-full bg-transparent p-0 border-0"
-        >
-          {/* 卡 1：长视频分段补全（普惠中性浅蓝徽标） */}
-          <TabsTrigger
-            value="videos"
-            data-testid="pending-backfill-card-videos"
-            className={cn(
-              'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
-              'border-border/70 hover:border-border/90 bg-card surface-elev-1',
-              'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
-            )}
-            onClick={() => handleTabChange('videos')}
-          >
-            <div className="w-full flex items-center justify-between gap-3 min-w-0">
-              <span
-                className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
-                title={t('长视频分段补全')}
-              >
-                <span className="text-base leading-none shrink-0">🎬</span>
-                <span className="truncate">{t('长视频分段补全')}</span>
-              </span>
-              <span
-                data-testid="videos-hero-neutral-badge"
-                className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 shrink-0 whitespace-nowrap"
-              >
-                {t('分段补全')}
-              </span>
-            </div>
-            <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                  {videoItems.length}
-                </span>
-                <span className="text-xs text-muted-foreground">{t('部视频')}</span>
-              </div>
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                  {useSecondsForRemaining ? remainingRoundedSec : remainingMinutes}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {useSecondsForRemaining ? t('秒待补') : t('分钟待补')}
-                </span>
-              </div>
-            </div>
-            <div
-              className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
-              title={t('自动逐段切片建立全文台词与画面索引')}
-            >
-              {t('自动逐段切片建立全文台词与画面索引')}
-            </div>
-          </TabsTrigger>
-
-          {/* 卡 2：其它文件待补全 */}
-          <TabsTrigger
-            value="env"
-            data-testid="pending-backfill-card-env"
-            className={cn(
-              'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
-              'border-border/70 hover:border-border/90 bg-card surface-elev-1',
-              'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
-            )}
-            onClick={() => handleTabChange('env')}
-          >
-            <div className="w-full flex items-center justify-between gap-3 min-w-0">
-              <span
-                className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
-                title={t('其它文件待补全')}
-              >
-                <span className="text-base leading-none shrink-0">📑</span>
-                <span className="truncate">{t('其它文件待补全')}</span>
-              </span>
-              <span
-                title={t('能力恢复')}
-                className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 shrink-0 whitespace-nowrap max-w-[42%] truncate"
-              >
-                {t('能力恢复')}
-              </span>
-            </div>
-            <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                  {envItems.length}
-                </span>
-                <span className="text-xs text-muted-foreground">{t('个文件')}</span>
-              </div>
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                  {totalMissingCapabilities}
-                </span>
-                <span className="text-xs text-muted-foreground">{t('项能力缺口')}</span>
-              </div>
-            </div>
-            <div
-              className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
-              title={t('文档正文、OCR文字或语音转录缺口')}
-            >
-              {t('文档正文、OCR文字或语音转录缺口')}
-            </div>
-          </TabsTrigger>
-
-          {/* 卡 3：★ PRO 影音深度增强 */}
-          <TabsTrigger
-            value="av_enhance"
-            data-testid="pending-backfill-card-av-enhance"
-            className={cn(
-              'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
-              'border-border/70 hover:border-border/90 bg-card surface-elev-1',
-              'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
-            )}
-            onClick={() => handleTabChange('av_enhance')}
-          >
-            <div className="w-full flex items-center justify-between gap-3 min-w-0">
-              <span
-                className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
-                title={t('影音深度增强')}
-              >
-                <span className="text-base leading-none shrink-0">✨</span>
-                <span className="truncate">{t('影音深度增强')}</span>
-              </span>
-              <span
-                data-testid="av-enhance-hero-pro-badge"
-                className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0 whitespace-nowrap"
-              >
-                {PRO_BADGE_TEXT}
-              </span>
-            </div>
-            <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                  {avSummary.pendingVideoCount}
-                </span>
-                <span className="text-xs text-muted-foreground">{t('部待增强')}</span>
-              </div>
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                  {avUseSeconds ? avRemainingRoundedSec : avRemainingMinutes}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {avUseSeconds ? t('秒待增强') : t('分钟待增强')}
-                </span>
-              </div>
-            </div>
-            <div
-              className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
-              title={t('音画联合语义检索与原生视频深度理解')}
-            >
-              {t('音画联合语义检索与原生视频深度理解')}
-            </div>
-          </TabsTrigger>
-        </TabsList>
-
-        {/* 选项卡内容 1：长视频 */}
-        <TabsContent
-          value="videos"
-          forceMount
-          data-testid="pending-backfill-videos-tab"
-          className={cn(
-            'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
-            activeTab !== 'videos' && 'hidden'
-          )}
-        >
-          {hasVideos ? (
-            <div
-              className="flex-1 min-h-0 flex flex-col gap-3"
-              data-testid="pending-backfill-video-section"
-            >
-              {/* 视频操作控制栏 */}
-              <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
-                <div>
-                  <div className="text-xs font-semibold text-foreground">
-                    {t('待补全长视频清单')}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {t('支持优先补全单部视频，或一键重试失败片段')}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={canStartBackfill ? 'default' : 'outline'}
-                    disabled={busyAction}
-                    onClick={() => void handleToggleBackfill()}
-                  >
-                    {canStartBackfill ? t('立即补全全部长视频') : t('暂停后台补全')}
-                  </Button>
-                  {totalFailedSlices > 0 && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busyAction}
-                      onClick={() => void handleRetryAllFailed()}
-                    >
-                      {t('重试全部失败片段')} ({totalFailedSlices})
-                    </Button>
-                  )}
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busyAction}
-                    onClick={() => void handleClearAllItems()}
-                    className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/5"
-                  >
-                    {t('清除待补列表')}
-                  </Button>
-                </div>
-              </div>
-
-              {/* 视频待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
-              <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
-                <VirtualList
-                  data-testid="pending-backfill-video-virtual-list"
-                  className="flex-1 min-h-0"
-                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
-                  rowCount={videoItems.length}
-                  rowHeight={VIDEO_ROW_HEIGHT}
-                  overscanCount={5}
-                  rowData={videoRowData}
-                  rowComponent={VideoBackfillVirtualRow}
-                />
-              </div>
-            </div>
-          ) : (
-            <div
-              data-testid="pending-backfill-video-empty"
-              className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
-            >
-              <div className="text-xs font-semibold text-foreground">
-                {t('当前目录暂无待续跑的长视频片段。')}
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {t('导入视频后，未完成全片分析的剩余画面会自动在此排队等待补齐。')}
-              </p>
-            </div>
-          )}
-        </TabsContent>
-
-        {/* 选项卡内容 2：其它待补全文件 */}
-        <TabsContent
-          value="env"
-          forceMount
-          data-testid="pending-backfill-env-tab"
-          className={cn(
-            'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
-            activeTab !== 'env' && 'hidden'
-          )}
-        >
-          {hasEnv ? (
-            <div
-              className="flex-1 min-h-0 flex flex-col gap-3"
-              data-testid="pending-backfill-env-section"
-            >
-              <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">
-                    {t('其它待补全文件（能力恢复）')}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-                    {t('补齐图片文字识别、文档封面或语音转文字后，将自动重新整理标签与描述。')}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap shrink-0">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="default"
-                    disabled={busyAction}
-                    onClick={() => void handleRecoverEnvItems(envItems.map(i => i.workspaceFileId))}
-                  >
-                    {t('立即补全全部')}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busyAction}
-                    onClick={() => void handleClearAllItems()}
-                    className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/5"
-                  >
-                    {t('清除待补列表')}
-                  </Button>
-                </div>
-              </div>
-
-              {/* 其它文件待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
-              <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
-                <VirtualList
-                  data-testid="pending-backfill-env-virtual-list"
-                  className="flex-1 min-h-0"
-                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
-                  rowCount={envItems.length}
-                  rowHeight={ENV_ROW_HEIGHT}
-                  overscanCount={5}
-                  rowData={envRowData}
-                  rowComponent={EnvRecoveryVirtualRow}
-                />
-              </div>
-            </div>
-          ) : (
-            <div
-              data-testid="pending-backfill-env-empty"
-              className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
-            >
-              <div className="text-xs font-semibold text-foreground">
-                {t('当前目录暂无其它环境恢复或缺失正文/OCR/转录的待补文件。')}
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {t(
-                  '若环境恢复（如补全模型、安装依赖组件）后发现缺口，会自动在此列出以便一键补齐。'
-                )}
-              </p>
-            </div>
-          )}
-        </TabsContent>
-        {/* 选项卡内容 3：★ PRO 影音深度增强 */}
-        <TabsContent
-          value="av_enhance"
-          forceMount
-          data-testid="pending-backfill-av-enhance-tab"
-          className={cn(
-            'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
-            activeTab !== 'av_enhance' && 'hidden'
-          )}
-        >
-          <AvEnhancePanel
-            workspace={workspace}
-            isActive={isActive}
-            isPro={isPro}
-            tierReady={tierReady}
-            onOpenUpgradeDialog={handleOpenUpgradeDialog}
-            onSummaryChange={setAvSummary}
-          />
-        </TabsContent>
-      </Tabs>
-
-      {/* 双区全空态（仅当用户未切至影音深度增强且无待补项时提供补充提示） */}
-      {!loading && !hasVideos && !hasEnv && activeTab !== 'av_enhance' && (
-        <div
-          data-testid="pending-backfill-empty"
-          className="rounded-xl border border-dashed border-border p-10 text-center space-y-1.5 hidden"
-        >
-          <div className="text-sm font-semibold text-foreground">
-            {t('当前目录所有文件均已按设定标准分析完成，暂无待补全文件。')}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-foreground">{t('当前目录待补全概况')}</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {t('点击任意磁贴打开分析队列并定位至对应页签查看明细或执行快捷操作')}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t('导入视频后，未完成全片分析的剩余画面会自动出现在这里并在空闲时补齐。')}
+          <Button
+            type="button"
+            size="sm"
+            data-testid="open-analysis-queue-btn"
+            className="h-8 px-3.5 rounded-lg text-xs font-semibold gap-1 shrink-0"
+            onClick={() => handleJumpToQueue('main')}
+          >
+            <span>{t('打开文件分析队列')}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            data-testid="overview-tile-env"
+            onClick={() => handleJumpToQueue('env')}
+            className="group p-3 rounded-lg border border-border bg-muted/35 hover:border-primary/50 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <div className="text-xs text-muted-foreground">{t('1 · 其它文件能力恢复')}</div>
+              <div className="text-base font-bold font-mono text-foreground mt-0.5">
+                {envCount}{' '}
+                <span className="text-xs font-normal text-muted-foreground">{t('个文件')}</span>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-0.5 text-xs text-primary font-medium shrink-0">
+              <span>{t('查看')}</span>
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="overview-tile-videos"
+            onClick={() => handleJumpToQueue('videos')}
+            className="group p-3 rounded-lg border border-border bg-muted/35 hover:border-primary/50 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <div className="text-xs text-muted-foreground">{t('2 · 长视频分段补全')}</div>
+              <div className="text-base font-bold font-mono text-foreground mt-0.5">
+                {videoCount}{' '}
+                <span className="text-xs font-normal text-muted-foreground">{t('部待补')}</span>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-0.5 text-xs text-primary font-medium shrink-0">
+              <span>{t('查看')}</span>
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="overview-tile-av"
+            onClick={() => handleJumpToQueue('av')}
+            className="group p-3 rounded-lg border border-amber-500/25 bg-amber-500/5 hover:border-amber-500/50 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <div className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+                {t('3 · 影音深度增强 · PRO')}
+              </div>
+              <div className="text-base font-bold font-mono text-foreground mt-0.5">
+                {avPendingCount}{' '}
+                <span className="text-xs font-normal text-muted-foreground">{t('项未完成')}</span>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-0.5 text-xs text-amber-700 dark:text-amber-400 font-semibold shrink-0">
+              <span>{t('查看')}</span>
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* 卡片 2：空闲时自动补全 */}
+      <section
+        data-testid="pending-settings-auto-idle-card"
+        className="bg-card border border-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-xs"
+      >
+        <div className="max-w-xl min-w-0">
+          <h2 className="text-sm font-bold text-foreground">{t('空闲时自动补全')}</h2>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+            {t(
+              '自动按顺序补文件分析数据（默认优先级：其它文件能力恢复、长视频分段补全、影音深度增强）'
+            )}
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {t('关闭后暂停此目录的空闲自动补全，仍可随时手动触发。')}
           </p>
         </div>
-      )}
+        <Switch
+          data-testid="auto-idle-backfill-switch"
+          checked={autoIdleBackfillEnabled}
+          disabled={savingAutoIdle}
+          onCheckedChange={checked => void handleToggleAutoIdle(checked)}
+          aria-label={t('空闲时自动补全')}
+        />
+      </section>
+
+      {/* 卡片 3：影音深度增强插件与环境管理 */}
+      <section
+        data-testid="pending-settings-av-card"
+        className="bg-card border border-border rounded-xl p-4 flex flex-col gap-3.5 shadow-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-foreground">
+              {t('影音深度增强插件与环境管理')}（{PRO_BADGE_TEXT}）
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {t('检测当前硬件显存支持范围，查看双插件连接、运行、模型驻留与显存占用状态')}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="open-plugin-center-btn"
+            className="h-7 px-2.5 text-xs font-medium gap-1 shrink-0"
+            onClick={handleOpenPluginCenter}
+          >
+            <span>{t('打开插件中心')}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+
+        {/* 子区 A：硬件与显存支持度检测横栏（全自动，无手动重检按钮） */}
+        <div
+          data-testid="av-hardware-banner"
+          className="p-3.5 rounded-xl bg-[var(--surface-panel-header)] border border-border flex flex-col gap-2 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="font-bold text-foreground">{t('硬件与显存支持检测：')}</span>
+              <span className="font-mono text-muted-foreground">
+                {physicalVramMb > 0
+                  ? t('总显存 {total}（当前可用 {free}）', {
+                      total: formatMbToGb(physicalVramMb),
+                      free: formatMbToGb(netVramMb)
+                    })
+                  : t('自动检测中或暂未识别独立显存')}
+              </span>
+            </div>
+            <span
+              data-testid="av-hardware-tier-badge"
+              className={cn(
+                'px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0',
+                hardwareTier === 'FULL' &&
+                  'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
+                hardwareTier === 'PARTIAL' &&
+                  'bg-sky-500/12 text-sky-700 dark:text-sky-400 border-sky-500/25',
+                hardwareTier === 'UNSUPPORTED' &&
+                  'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30'
+              )}
+            >
+              {hardwareTier === 'FULL'
+                ? t('完整支持双插件')
+                : hardwareTier === 'PARTIAL'
+                  ? t('部分支持')
+                  : t('当前设备暂不支持')}
+            </span>
+          </div>
+
+          <div className="text-muted-foreground leading-relaxed">
+            {hardwareTier === 'FULL'
+              ? t(
+                  '≥ 8 GB 显存推荐完整体验：当前显存充足，支持音画联合检索插件与长视频深度理解与分段摘要插件。'
+                )
+              : hardwareTier === 'PARTIAL'
+                ? t(
+                    '6–8 GB 兼容模式：当前显存可运行音画联合检索插件；长视频深度理解与分段摘要插件需 8 GB 以上显存。'
+                  )
+                : t(
+                    '< 6 GB 显存不足提示：当前设备暂不支持运行影音深度增强插件（基础文字识别与长视频切片不受影响）。'
+                  )}
+          </div>
+
+          <div className="flex items-center gap-2.5 pt-1">
+            <span className="text-muted-foreground shrink-0">{t('显存总占用：')}</span>
+            <div className="flex-1 max-w-xs h-2 rounded-full bg-card border border-border overflow-hidden">
+              <div
+                className="h-full bg-primary transition-all"
+                style={{ width: `${usedVramPct}%` }}
+              />
+            </div>
+            <span className="font-mono text-foreground font-medium">
+              {formatMbToGb(usedVramMb)} / {formatMbToGb(physicalVramMb)}
+            </span>
+          </div>
+        </div>
+
+        {/* 子区 B：条件横幅（更新提示 / 保护隔离告警 / 免费版体验提示） */}
+        {hasPluginUpdate && (
+          <div
+            data-testid="av-update-banner"
+            className="px-3.5 py-2.5 rounded-lg border border-primary/30 bg-primary/8 text-xs flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="text-foreground">
+              {t('检测到已安装的影音深度增强插件有新版本可用。')}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              className="h-7 px-3 text-xs font-semibold gap-1 shrink-0"
+              onClick={handleOpenPluginCenter}
+            >
+              <span>{t('前往插件中心更新')}</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        )}
+
+        {isQuarantined && (
+          <div
+            data-testid="av-enhance-quarantined-alert"
+            className="px-3.5 py-2.5 rounded-lg border border-rose-500/35 bg-rose-500/10 text-xs text-rose-700 dark:text-rose-400 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{t('检测到显卡运行通道异常，插件已进入安全保护暂停状态。')}</span>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={busyRestart}
+              className="h-7 px-3 text-xs font-semibold border-rose-500/35 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 gap-1 shrink-0"
+              onClick={() => void handleRestartEngine()}
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{t('重启引擎恢复')}</span>
+            </Button>
+          </div>
+        )}
+
+        {/* 子区 C：双插件 5 维运行态观测双联卡（零下载速度与安装进度条） */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <PluginObservationCard
+            testId="av-plugin-card-embed"
+            title={t('音画联合检索插件')}
+            subtitle={t('支持按画面动作与台词语义联合搜索视频片段')}
+            supported={embedSupported}
+            installed={embedInstalled}
+            quarantined={isQuarantined}
+            connectionText={avRunning ? t('已连接 · 正在处理片段') : t('已连接 · 常驻待命')}
+            loadedModelText={t('音画联合多模态向量模型（已驻留）')}
+            vramUsageText={
+              embedVramMb > 0
+                ? t('{size}（常驻槽位）', { size: formatMbToGb(embedVramMb) })
+                : t('0.0 GB（未占用）')
+            }
+            onOpenPluginCenter={handleOpenPluginCenter}
+          />
+          <PluginObservationCard
+            testId="av-plugin-card-video"
+            title={t('长视频深度理解与分段摘要插件')}
+            subtitle={t('自动提炼长视频时间轴章节与分段看点摘要')}
+            supported={videoSupported}
+            installed={videoInstalled}
+            quarantined={isQuarantined}
+            connectionText={
+              avRunning && avRunningStage === 'video'
+                ? t('已连接 · 深度理解中')
+                : t('已连接 · 按需唤醒')
+            }
+            loadedModelText={
+              avRunning && avRunningStage === 'video'
+                ? t('长视频视觉语言理解模型（已加载）')
+                : t('长视频视觉语言理解模型（空闲已释放）')
+            }
+            vramUsageText={
+              avRunning && avRunningStage === 'video'
+                ? videoVramMb > 0
+                  ? t('{size}（专注槽位）', { size: formatMbToGb(videoVramMb) })
+                  : t('运行中（按需分配）')
+                : t('0.0 GB（空闲自动释放）')
+            }
+            onOpenPluginCenter={handleOpenPluginCenter}
+          />
+        </div>
+
+        {tierReady && !isPro && (
+          <div
+            data-testid="av-free-tier-banner"
+            className="px-3.5 py-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="text-amber-800 dark:text-amber-300">
+              {t('免费体验版默认增强每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片深度增强。')}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              className="h-7 px-3 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white gap-1 shrink-0"
+              onClick={handleOpenUpgradeDialog}
+            >
+              <span>{t('升级 Pro')}</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

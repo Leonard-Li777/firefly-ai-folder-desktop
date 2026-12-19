@@ -1,6 +1,6 @@
 import React from 'react'
 import { t } from '@app/languages'
-import { getFileNameFromPath } from '@firefly/shared'
+import { getFileNameFromPath, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { TreeView } from '../../../../components/common/TreeView'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { FileTypeIcon, extractFileExtension } from '../../../../components/common/FileTypeIcon'
@@ -99,8 +99,9 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
     expandedKeys,
     setExpandedKeys
   }) => {
-    const swapFileNameDisplay =
-      useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+    const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(
+      currentWorkspaceDirectory?.workspace_config
+    )
 
     const { handleTreeKeyDown } = useKeyboardNavigation({
       treeData,

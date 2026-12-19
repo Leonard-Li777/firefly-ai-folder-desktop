@@ -1,6 +1,6 @@
 import { VirtualDirectoryNode, VirtualDirectoryFileInput } from '@firefly/types'
-import { SENTINEL_NAMES } from '@firefly/shared'
-import { useSettingsStore } from '../../../../stores/settings-store'
+import { SENTINEL_NAMES, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
 
 export function exportTreeToFiles(
   tree: VirtualDirectoryNode[],
@@ -8,8 +8,9 @@ export function exportTreeToFiles(
   skipEmptyDirs = false
 ): VirtualDirectoryFileInput[] {
   const result: VirtualDirectoryFileInput[] = []
-  const getConfigValue = useSettingsStore.getState().getConfigValue
-  const swapFileNameDisplay = getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(
+    useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.workspace_config
+  )
 
   // 首先在整棵树中找到任意一个真实文件的 fileId 与 fileFingerprint，作为空目录占位记录的 fileId 锚点
   let anyFile: { fileId: number; fileFingerprint: string } | undefined = fallbackFile

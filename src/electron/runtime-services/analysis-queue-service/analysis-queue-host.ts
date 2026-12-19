@@ -12,7 +12,12 @@ import {
   UnitRecognitionService,
   FileProcessorService
 } from '@firefly/core-engine'
-import { DEFAULT_VIDEO_QUOTA_MAX, LogCategory, logger } from '@firefly/shared'
+import {
+  DEFAULT_VIDEO_QUOTA_MAX,
+  LogCategory,
+  logger,
+  resolveWorkspaceAutoIdleBackfillEnabled
+} from '@firefly/shared'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { cloudSyncWorker } from '../ai/cloud-sync-worker'
 import { ConfigDbManager } from '../config/config-db-manager'
@@ -192,11 +197,16 @@ export function createVideoSegmentBackfillWorker(deps: {
       )
       const allWs = (await databaseService.getAllWorkspaceDirectories?.()) ?? []
       const ws = allWs.find((w: any) => Number(w.id) === Number(workspaceId))
+      const wsConfig =
+        typeof databaseService.getWorkspaceConfig === 'function'
+          ? await databaseService.getWorkspaceConfig(workspaceId)
+          : undefined
       return {
         isFreeTier,
         effectiveLimitSec,
         configuredLimitSec,
         videoVisualAnalysisEnabled: effectiveConfig.capabilities.videoVisualAnalysisEnabled,
+        autoIdleBackfillEnabled: resolveWorkspaceAutoIdleBackfillEnabled(wsConfig),
         workspaceName: ws?.name,
         paramsHash,
         perceptionParams: {
@@ -225,6 +235,8 @@ export function createVideoSegmentBackfillWorker(deps: {
       databaseService.getWorkspacePendingBackfillVideos(wsId, effectiveLimitSec),
     resetFailedVideoSegmentsForWorkspace: (wsId, effectiveLimitSec) =>
       databaseService.resetFailedVideoSegmentsForWorkspace(wsId, effectiveLimitSec),
+    clearVideoBackfillClearedMeta: (wsId, fileFingerprint) =>
+      databaseService.clearVideoBackfillClearedMeta(wsId, fileFingerprint),
     resetUpgradedVideoSegmentsForWorkspace: (wsId, effectiveLimitSec, expectedHash, isReusableFn) =>
       databaseService.resetUpgradedVideoSegmentsForWorkspace(
         wsId,

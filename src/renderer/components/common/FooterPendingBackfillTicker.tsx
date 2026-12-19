@@ -35,7 +35,8 @@ export interface FooterPendingBackfillTickerProps {
   currentWorkspace: WorkspaceDirectory | null
   runtimeSnapshot: WorkspaceRuntimeContextSnapshot | null
   isQueueRunning?: boolean
-  onOpenPendingBackfill: (targetTab: FooterPendingBackfillTargetTab) => void
+  /** 保留可选属性以兼容尚未切换的调用方；点击统一改为定位打开分析队列对应页签 */
+  onOpenPendingBackfill?: (targetTab: FooterPendingBackfillTargetTab) => void
 }
 
 interface PendingBackfillCounts {
@@ -248,6 +249,26 @@ export const FooterPendingBackfillTicker: React.FC<FooterPendingBackfillTickerPr
     return () => window.clearInterval(timer)
   }, [isPaused, items.length])
 
+  const handleOpenQueueTab = (target: FooterPendingBackfillTargetTab) => {
+    const tab: 'main' | 'videos' | 'env' | 'av' =
+      target === 'pending_backfill:videos'
+        ? 'videos'
+        : target === 'pending_backfill:env'
+          ? 'env'
+          : target === 'pending_backfill:av_enhance'
+            ? 'av'
+            : 'videos'
+    const wsIdRaw = currentWorkspace?.id
+    const wsId =
+      typeof wsIdRaw === 'number' && Number.isFinite(wsIdRaw) && wsIdRaw > 0 ? wsIdRaw : undefined
+    const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
+    if (typeof openAndLocate === 'function') {
+      void openAndLocate({ tab, workspaceId: wsId, highlight: false })
+      return
+    }
+    onOpenPendingBackfill?.(target)
+  }
+
   // 无活动工作目录时：静态入口
   if (items.length === 0 || !currentWorkspace) {
     return (
@@ -256,9 +277,9 @@ export const FooterPendingBackfillTicker: React.FC<FooterPendingBackfillTickerPr
         data-testid="footer-pending-backfill-ticker"
         onMouseEnter={prefetchWorkspaceSettingsDialog}
         onFocus={prefetchWorkspaceSettingsDialog}
-        onClick={() => onOpenPendingBackfill('pending_backfill')}
+        onClick={() => handleOpenQueueTab('pending_backfill')}
         className="text-xs text-muted-foreground opacity-70 hover:opacity-100 cursor-pointer transition-opacity"
-        title={t('点击打开待补分析文件')}
+        title={t('点击打开待补分析队列')}
       >
         <span className="font-semibold px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground">
           {t('待补文件')}
@@ -268,7 +289,8 @@ export const FooterPendingBackfillTicker: React.FC<FooterPendingBackfillTickerPr
   }
 
   const currentItem = items[activeIndex % items.length]
-  const tooltipText = [ // i18n-paragraph-ok
+  const tooltipText = [
+    // i18n-paragraph-ok
     t('待补分析文件：{name}', { name: currentWorkspace.name }),
     `${t('长视频分段补全')}：${t('{count} 部', { count: counts.videos })}`,
     `${t('其它文件待补全')}：${t('{count} 个', { count: counts.env })}`,
@@ -291,7 +313,7 @@ export const FooterPendingBackfillTicker: React.FC<FooterPendingBackfillTickerPr
         prefetchWorkspaceSettingsDialog()
       }}
       onBlur={() => setIsPaused(false)}
-      onClick={() => onOpenPendingBackfill(currentItem.targetTab)}
+      onClick={() => handleOpenQueueTab(currentItem.targetTab)}
       title={tooltipText}
       className="group inline-flex items-center gap-1.5 text-xs opacity-85 hover:opacity-100 cursor-pointer transition-opacity min-w-0 max-w-[240px] overflow-hidden"
     >

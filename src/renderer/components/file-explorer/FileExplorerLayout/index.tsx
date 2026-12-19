@@ -1,5 +1,10 @@
 import React, { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import { LogCategory, logger, getFileNameFromPath } from '@firefly/shared'
+import {
+  LogCategory,
+  logger,
+  getFileNameFromPath,
+  resolveWorkspaceSwapFileNameDisplay
+} from '@firefly/shared'
 import { FileItem, DirectoryItem } from '@firefly/types'
 import { FileList } from '../FileList'
 import { SEARCH_LIST_ROW_HEIGHT } from '../FileList/components/SearchListCard'
@@ -123,8 +128,10 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
 }) => {
   const showMissingFiles =
     useSettingsStore(s => s.getConfigValue<boolean>('SHOW_MISSING_FILES')) ?? true
-  const storeSwap =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const storeSwap = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
   const swapFileNameDisplay = propSwapFileNameDisplay ?? storeSwap
   const gridShowFullFileName =
     useSettingsStore(s => s.getConfigValue<boolean>('GRID_SHOW_FULL_FILE_NAME')) ?? false

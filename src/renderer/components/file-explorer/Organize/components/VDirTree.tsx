@@ -5,7 +5,8 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { FileTypeIcon, extractFileExtension } from '../../../common/FileTypeIcon'
 import { Folder, Edit2, FolderPlus, Plus, Trash2, Check, X } from 'lucide-react'
 import { t } from '@app/languages'
-import { useSettingsStore } from '../../../../stores/settings-store'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { Button } from '../../../ui/button'
 import { isUnclassifiedNodeName, isNodeRenameable as checkNodeRenameable } from '../utils/helpers'
 import { getDirectoryStructureFingerprint } from '../utils/rescue-helpers'
@@ -53,14 +54,12 @@ export function VDirTree({
   const inputRef = useRef<HTMLInputElement>(null)
 
   /**
-   * 文件名显示顺序（订阅式读取）
-   *
-   * 旧实现在 `getLabel` 渲染回调里用 `useSettingsStore.getState().getConfigValue(...)` 取快照，
-   * 既不订阅也不重渲染 ⇒ 在「列表设置」里改动该项后，树节点标签要等下次无关重渲染才更新。
-   * 这里上提到组件顶层订阅，渲染回调直接复用。
+   * 文件名显示顺序（订阅当前工作区配置）
    */
-  const swapFileNameDisplay =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
 
   /** 计算目录节点的路径唯一 key */
   const dirKey = (node: any): string => {
@@ -443,7 +442,10 @@ export function VDirTree({
               return (
                 <div
                   className="flex items-center gap-1.5 min-w-0 flex-1"
-                  title={(isRescued && rescueReason) || t('支持将其他文件拖放到此文件旁边，共同归入该目录')}
+                  title={
+                    (isRescued && rescueReason) ||
+                    t('支持将其他文件拖放到此文件旁边，共同归入该目录')
+                  }
                 >
                   <span className="truncate">{displayName}</span>
                   {isRescued && (

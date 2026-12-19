@@ -18,7 +18,13 @@
  */
 
 import { app, BrowserWindow } from 'electron'
-import { isPathEqual, isSubPath, logger, LogCategory } from '@firefly/shared'
+import {
+  extractAnalysisElapsedMs,
+  isPathEqual,
+  isSubPath,
+  logger,
+  LogCategory
+} from '@firefly/shared'
 import type {
   AvEnhanceItem,
   MemoryBudgetSnapshot,
@@ -56,6 +62,7 @@ export const AV_ENHANCE_CHANNELS = {
   RETRY: 'av-enhance:retry',
   CLEAR_DEGRADATION: 'av-enhance:clear-degradation',
   PRIORITIZE: 'av-enhance:prioritize',
+  SKIP_WORKSPACE: 'av-enhance:skip-workspace',
   SETUP_GET_STATE: 'av-enhance:setup-get-state',
   SETUP_INSTALL: 'av-enhance:setup-install',
   SETUP_CANCEL: 'av-enhance:setup-cancel',
@@ -104,6 +111,8 @@ export interface AvEnhanceDisplayItem extends AvEnhanceItem {
   fileName?: string | null
   /** 物理完整路径（来自 `workspace_files.path`） */
   filePath?: string | null
+  /** 已记录的总分析耗时（毫秒，来自 `file_contents.analysis_stats`） */
+  totalElapsedMs?: number | null
 }
 
 export type AvEnhanceListPendingVideosResult =
@@ -283,6 +292,7 @@ function enrichPendingVideoItemsWithFileNames(
       smartName: string | null
       fileName: string | null
       filePath: string | null
+      totalElapsedMs: number | null
       matchedPrefix: boolean
     }
   >()
@@ -297,9 +307,11 @@ function enrichPendingVideoItemsWithFileNames(
           `SELECT wf.file_fingerprint AS file_fingerprint,
                   wf.name AS file_name,
                   wf.path AS file_path,
-                  f.smart_name AS smart_name
+                  f.smart_name AS smart_name,
+                  fc.analysis_stats AS analysis_stats
            FROM workspace_files wf
            LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
+           LEFT JOIN file_contents fc ON fc.file_fingerprint = wf.file_fingerprint
            WHERE wf.workspace_id = ?
              AND wf.file_fingerprint IN (${placeholders})
            ORDER BY wf.id ASC`
@@ -309,6 +321,7 @@ function enrichPendingVideoItemsWithFileNames(
         file_name: string | null
         file_path: string | null
         smart_name: string | null
+        analysis_stats: string | null
       }>
 
       for (const row of rows) {
@@ -317,6 +330,7 @@ function enrichPendingVideoItemsWithFileNames(
         const filePath = row.file_path?.trim() || null
         const fileName = row.file_name?.trim() || extractBasenameFromPath(filePath)
         const smartName = row.smart_name?.trim() || null
+        const totalElapsedMs = extractAnalysisElapsedMs(row.analysis_stats)
         const matchedPrefix = Boolean(
           trimmedPrefix &&
           filePath &&
@@ -325,24 +339,27 @@ function enrichPendingVideoItemsWithFileNames(
 
         const existing = metaByFp.get(fp)
         if (!existing) {
-          metaByFp.set(fp, { smartName, fileName, filePath, matchedPrefix })
+          metaByFp.set(fp, { smartName, fileName, filePath, totalElapsedMs, matchedPrefix })
         } else if (matchedPrefix && !existing.matchedPrefix) {
           // 同指纹在多个目录存在副本时，优先绑定命中当前 directoryPrefix 筛选条件的路径
           metaByFp.set(fp, {
             smartName: smartName ?? existing.smartName,
             fileName: fileName ?? existing.fileName,
             filePath: filePath ?? existing.filePath,
+            totalElapsedMs: totalElapsedMs ?? existing.totalElapsedMs,
             matchedPrefix: true
           })
         } else if (
           (!existing.fileName && fileName) ||
           (!existing.smartName && smartName) ||
-          (!existing.filePath && filePath)
+          (!existing.filePath && filePath) ||
+          (existing.totalElapsedMs == null && totalElapsedMs != null)
         ) {
           metaByFp.set(fp, {
             smartName: existing.smartName ?? smartName,
             fileName: existing.fileName ?? fileName,
             filePath: existing.filePath ?? filePath,
+            totalElapsedMs: existing.totalElapsedMs ?? totalElapsedMs,
             matchedPrefix: existing.matchedPrefix
           })
         }
@@ -356,17 +373,29 @@ function enrichPendingVideoItemsWithFileNames(
       const placeholders = chunk.map(() => '?').join(',')
       const fileRows = db
         .prepare(
-          `SELECT file_fingerprint, smart_name
-           FROM files
-           WHERE file_fingerprint IN (${placeholders})`
+          `SELECT f.file_fingerprint, f.smart_name, fc.analysis_stats
+           FROM files f
+           LEFT JOIN file_contents fc ON fc.file_fingerprint = f.file_fingerprint
+           WHERE f.file_fingerprint IN (${placeholders})`
         )
-        .all(...chunk) as Array<{ file_fingerprint: string; smart_name: string | null }>
+        .all(...chunk) as Array<{
+        file_fingerprint: string
+        smart_name: string | null
+        analysis_stats: string | null
+      }>
 
       for (const row of fileRows) {
         const fp = row.file_fingerprint?.trim()
         const smartName = row.smart_name?.trim() || null
-        if (!fp || !smartName || metaByFp.has(fp)) continue
-        metaByFp.set(fp, { smartName, fileName: null, filePath: null, matchedPrefix: false })
+        const totalElapsedMs = extractAnalysisElapsedMs(row.analysis_stats)
+        if (!fp || (!smartName && totalElapsedMs == null) || metaByFp.has(fp)) continue
+        metaByFp.set(fp, {
+          smartName,
+          fileName: null,
+          filePath: null,
+          totalElapsedMs,
+          matchedPrefix: false
+        })
       }
     }
   } catch (err) {
@@ -387,7 +416,8 @@ function enrichPendingVideoItemsWithFileNames(
       ...item,
       smartName: meta.smartName,
       fileName: meta.fileName,
-      filePath: meta.filePath
+      filePath: meta.filePath,
+      totalElapsedMs: meta.totalElapsedMs
     }
   })
 }
@@ -432,6 +462,32 @@ export function broadcastAvEnhanceVramRecovered(payload: AvEnhanceVramRecoveredE
     logger.warn(
       LogCategory.MAIN,
       `[AvEnhanceIPC] 广播 ${AV_ENHANCE_EVENTS.VRAM_RECOVERED} 失败: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
+}
+
+/** Stage 3 检查点或落盘完成后向渲染窗口广播 `file-analysis-updated`，驱动预览区时间轴实时增量刷新 */
+export function broadcastAvEnhanceStage3Updated(payload: {
+  workspaceId: string
+  fileFingerprint: string
+  status: 'stage3_checkpoint' | 'stage3_done'
+}): void {
+  try {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) {
+        win.webContents.send('file-analysis-updated', {
+          fileFingerprint: payload.fileFingerprint,
+          status: payload.status,
+          source: 'av_enhance'
+        })
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] 广播 file-analysis-updated 失败: ${
         err instanceof Error ? err.message : String(err)
       }`
     )
@@ -669,7 +725,7 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
             .prepare(
               `SELECT workspace_id, file_fingerprint, seg_index, start_sec, end_sec, video_duration_sec,
                       stage2_status, stage2_chunk_count, stage2_committed_chunk_count, stage2_error_code,
-                      stage3_status, stage3_error_code, has_audio_stream, has_effective_audio,
+                      stage3_status, stage3_error_code, stage3_summary_json, has_audio_stream, has_effective_audio,
                       priority, version, updated_at
                FROM video_av_enhancements
                WHERE workspace_id = ?
@@ -691,6 +747,7 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
                 stage2_error_code: string
                 stage3_status: string
                 stage3_error_code: string
+                stage3_summary_json: string | null
                 has_audio_stream: number
                 has_effective_audio: number
                 priority: number
@@ -703,7 +760,9 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
               `SELECT COUNT(*) AS cnt
                FROM video_av_enhancements
                WHERE workspace_id = ?
-                 AND (stage2_status = 'pending' OR (stage2_status = 'done' AND stage3_status = 'pending'))`
+                 AND stage2_status != 'processing'
+                 AND stage3_status != 'processing'
+                 AND (stage2_status = 'pending' OR stage3_status = 'pending')`
             )
             .get(wsId) as { cnt?: number } | undefined
           pendingCount = Number(countRow?.cnt ?? 0)
@@ -732,11 +791,76 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
               enriched?.smartName?.trim() || enriched?.fileName?.trim() || procRow.file_fingerprint
             const stage: 'stage2' | 'stage3' =
               procRow.stage3_status === 'processing' ? 'stage3' : 'stage2'
-            const totalChunks = Math.max(1, Number(procRow.stage2_chunk_count ?? 1))
-            const completedChunks = Math.max(0, Number(procRow.stage2_committed_chunk_count ?? 0))
+            // 按整部视频（同 file_fingerprint 的全部切片）聚合进度，避免长视频每跨一个 5 分钟切片就从 0% 重头开始
+            const aggRow = rt.db
+              .prepare(
+                `SELECT
+                   COUNT(*) AS seg_total,
+                   SUM(CASE WHEN stage3_status IN ('done', 'skipped') THEN 1 ELSE 0 END) AS stage3_done,
+                   SUM(MAX(1, COALESCE(stage2_chunk_count, 1))) AS total_chunks,
+                   SUM(
+                     CASE
+                       WHEN stage2_status = 'done' THEN MAX(1, COALESCE(stage2_chunk_count, 1))
+                       ELSE MAX(0, COALESCE(stage2_committed_chunk_count, 0))
+                     END
+                   ) AS completed_chunks
+                 FROM video_av_enhancements
+                 WHERE workspace_id = ? AND file_fingerprint = ?`
+              )
+              .get(wsId, procRow.file_fingerprint) as
+              | {
+                  seg_total?: number
+                  stage3_done?: number
+                  total_chunks?: number
+                  completed_chunks?: number
+                }
+              | undefined
+            const totalChunks = Math.max(
+              1,
+              Number(aggRow?.total_chunks ?? procRow.stage2_chunk_count ?? 1)
+            )
+            const completedChunks = Math.max(
+              0,
+              Math.min(
+                totalChunks,
+                Number(aggRow?.completed_chunks ?? procRow.stage2_committed_chunk_count ?? 0)
+              )
+            )
+            const totalSegs = Math.max(1, Number(aggRow?.seg_total ?? 1))
+            const doneSegs = Math.max(0, Math.min(totalSegs - 1, Number(aggRow?.stage3_done ?? 0)))
+            let stage3SegFraction = 0.05
+            if (
+              stage === 'stage3' &&
+              procRow.stage3_summary_json &&
+              procRow.end_sec > procRow.start_sec
+            ) {
+              try {
+                const parsed = JSON.parse(procRow.stage3_summary_json) as {
+                  segments?: Array<{ endSec?: number }>
+                }
+                if (parsed && Array.isArray(parsed.segments) && parsed.segments.length > 0) {
+                  let maxEnd = procRow.start_sec
+                  for (const s of parsed.segments) {
+                    if (typeof s?.endSec === 'number' && Number.isFinite(s.endSec)) {
+                      maxEnd = Math.max(maxEnd, s.endSec)
+                    }
+                  }
+                  const segDur = Math.max(0.1, procRow.end_sec - procRow.start_sec)
+                  stage3SegFraction = Math.max(
+                    0.05,
+                    Math.min(0.99, (maxEnd - procRow.start_sec) / segDur)
+                  )
+                }
+              } catch {
+                // 忽略解析异常，回退至默认估算
+              }
+            }
             const progressPct =
               stage === 'stage3'
-                ? 50
+                ? Math.min(
+                    99,
+                    Math.max(1, Math.round(((doneSegs + stage3SegFraction) / totalSegs) * 100))
+                  )
                 : Math.min(100, Math.round((completedChunks / totalChunks) * 100))
 
             current = {
@@ -885,6 +1009,36 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         logger.warn(
           LogCategory.MAIN,
           `[AvEnhanceIPC] clear-degradation 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.SKIP_WORKSPACE,
+    async (
+      _event,
+      workspaceId: string,
+      queue: 'stage2' | 'stage3' = 'stage2'
+    ): Promise<{ ok: true; skipped: number } | AvEnhanceIpcError> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        const safeQueue: 'stage2' | 'stage3' = queue === 'stage3' ? 'stage3' : 'stage2'
+        const res = rt.dao.skipWorkspaceQueue(wsId, safeQueue)
+        return { ok: true, skipped: res.skipped }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] skip-workspace 失败 (workspace=${wsId}, queue=${queue}): ${
             err instanceof Error ? err.message : String(err)
           }`
         )

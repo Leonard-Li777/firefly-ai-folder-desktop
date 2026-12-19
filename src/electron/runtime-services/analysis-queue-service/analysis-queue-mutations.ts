@@ -1,4 +1,5 @@
 import { LogCategory, logger, isPathEqual, isSubPath } from '@firefly/shared'
+import type { QueueActionScope } from '@firefly/types'
 import { databaseService } from '../database/database-service'
 import type { AnalysisQueueMutationHost } from './analysis-queue-host'
 import { bumpRetagEpochIfNoActiveTask } from './file-processor/stage-reuse-planner'
@@ -250,32 +251,66 @@ export async function abortAndDeleteItemsByDirectory(
   bumpRetagEpochsIfIdle(affectedFps)
 }
 
-export async function clearPending(host: AnalysisQueueMutationHost): Promise<void> {
+export async function clearPending(
+  host: AnalysisQueueMutationHost,
+  scope?: QueueActionScope
+): Promise<void> {
   await host.ensureInitialized()
+  const targetWsId =
+    scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
+      ? Number(scope.workspaceId)
+      : undefined
+  const statusScope = scope?.statusScope
   const db = databaseService.db
   let pendingFps: string[] = []
   if (db) {
     try {
-      const rows = db
-        .prepare(
-          `SELECT DISTINCT wf.file_fingerprint AS fp
-           FROM analysis_queue aq
-           JOIN workspace_files wf ON wf.id = aq.item_id
-           WHERE aq.item_type = 'file'
-             AND aq.status = 'pending'
-             AND wf.file_fingerprint IS NOT NULL`
-        )
-        .all() as Array<{ fp?: string }>
+      const sql =
+        targetWsId !== undefined
+          ? `SELECT DISTINCT wf.file_fingerprint AS fp
+             FROM analysis_queue aq
+             JOIN workspace_files wf ON wf.id = aq.item_id
+             WHERE aq.item_type = 'file'
+               AND aq.status = 'pending'
+               AND wf.workspace_id = ?
+               AND wf.file_fingerprint IS NOT NULL`
+          : `SELECT DISTINCT wf.file_fingerprint AS fp
+             FROM analysis_queue aq
+             JOIN workspace_files wf ON wf.id = aq.item_id
+             WHERE aq.item_type = 'file'
+               AND aq.status = 'pending'
+               AND wf.file_fingerprint IS NOT NULL`
+      const rows = (
+        targetWsId !== undefined ? db.prepare(sql).all(targetWsId) : db.prepare(sql).all()
+      ) as Array<{ fp?: string }>
       pendingFps = rows.map(r => r.fp).filter((fp): fp is string => Boolean(fp))
     } catch (error) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 清理待处理任务前查询指纹失败:', error)
     }
   }
-  host.getBatchPlanSession().clear()
-  if (host.hasAbortController() || host.getWarmingUpWorkspaceId() !== null) {
-    host.triggerAbort('drain')
+  const removedIds = host.getQueueManager().clearPending(scope)
+  if (targetWsId === undefined && (!statusScope || statusScope === 'all')) {
+    host.getBatchPlanSession().clear()
+    if (host.hasAbortController() || host.getWarmingUpWorkspaceId() !== null) {
+      host.triggerAbort('drain')
+    }
+  } else {
+    if (removedIds.length > 0) {
+      host.getBatchPlanSession().invalidateItems(removedIds)
+    }
+    const touchesAnalyzing = !statusScope || statusScope === 'all' || statusScope === 'analyzing'
+    const currentWsHit =
+      targetWsId === undefined
+        ? host.hasAbortController()
+        : host.getCurrent()?.workspaceId === targetWsId
+    const warmupWsHit =
+      targetWsId === undefined
+        ? host.getWarmingUpWorkspaceId() !== null
+        : host.getWarmingUpWorkspaceId() === targetWsId
+    if (touchesAnalyzing && (currentWsHit || warmupWsHit)) {
+      host.triggerAbort('drain')
+    }
   }
-  host.getQueueManager().clearPending()
   bumpRetagEpochsIfIdle(pendingFps)
   if (!host.isRunning() && host.isInitialized()) {
     void host.start()
@@ -318,41 +353,83 @@ export async function cancelUnmatchedTasks(
   return result
 }
 
-export async function clearAll(host: AnalysisQueueMutationHost): Promise<void> {
+export async function clearAll(
+  host: AnalysisQueueMutationHost,
+  scope?: QueueActionScope
+): Promise<void> {
   await host.ensureInitialized()
+  const targetWsId =
+    scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
+      ? Number(scope.workspaceId)
+      : undefined
+  const statusScope = scope?.statusScope
   const db = databaseService.db
   let allFps: string[] = []
   if (db) {
     try {
-      const rows = db
-        .prepare(
-          `SELECT DISTINCT wf.file_fingerprint AS fp
-           FROM analysis_queue aq
-           JOIN workspace_files wf ON wf.id = aq.item_id
-           WHERE aq.item_type = 'file'
-             AND wf.file_fingerprint IS NOT NULL`
-        )
-        .all() as Array<{ fp?: string }>
+      const sql =
+        targetWsId !== undefined
+          ? `SELECT DISTINCT wf.file_fingerprint AS fp
+             FROM analysis_queue aq
+             JOIN workspace_files wf ON wf.id = aq.item_id
+             WHERE aq.item_type = 'file'
+               AND wf.workspace_id = ?
+               AND wf.file_fingerprint IS NOT NULL`
+          : `SELECT DISTINCT wf.file_fingerprint AS fp
+             FROM analysis_queue aq
+             JOIN workspace_files wf ON wf.id = aq.item_id
+             WHERE aq.item_type = 'file'
+               AND wf.file_fingerprint IS NOT NULL`
+      const rows = (
+        targetWsId !== undefined ? db.prepare(sql).all(targetWsId) : db.prepare(sql).all()
+      ) as Array<{ fp?: string }>
       allFps = rows.map(r => r.fp).filter((fp): fp is string => Boolean(fp))
     } catch (error) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 清空队列前查询指纹失败:', error)
     }
   }
-  host.getBatchPlanSession().clear()
-  if (host.hasAbortController() || host.getWarmingUpWorkspaceId() !== null) {
-    host.triggerAbort('drain')
+  const removedIds = host.getQueueManager().clearAll(scope)
+  if (targetWsId === undefined && (!statusScope || statusScope === 'all')) {
+    host.getBatchPlanSession().clear()
+    if (host.hasAbortController() || host.getWarmingUpWorkspaceId() !== null) {
+      host.triggerAbort('drain')
+    }
+  } else {
+    if (removedIds.length > 0) {
+      host.getBatchPlanSession().invalidateItems(removedIds)
+    }
+    const touchesAnalyzing = !statusScope || statusScope === 'all' || statusScope === 'analyzing'
+    const currentWsHit =
+      targetWsId === undefined
+        ? host.hasAbortController()
+        : host.getCurrent()?.workspaceId === targetWsId
+    const warmupWsHit =
+      targetWsId === undefined
+        ? host.getWarmingUpWorkspaceId() !== null
+        : host.getWarmingUpWorkspaceId() === targetWsId
+    if (touchesAnalyzing && (currentWsHit || warmupWsHit)) {
+      host.triggerAbort('drain')
+    }
   }
-  host.getQueueManager().clearAll()
   bumpRetagEpochsIfIdle(allFps)
   if (!host.isRunning() && host.isInitialized()) {
     void host.start()
   }
 }
 
-export async function retryFailed(host: AnalysisQueueMutationHost): Promise<void> {
+export async function retryFailed(
+  host: AnalysisQueueMutationHost,
+  scope?: QueueActionScope
+): Promise<void> {
   await host.ensureInitialized()
-  host.getBatchPlanSession().clear()
-  host.getQueueManager().retryFailed()
+  const retriedIds = host.getQueueManager().retryFailed(scope)
+  if (scope?.workspaceId != null) {
+    if (retriedIds.length > 0) {
+      host.getBatchPlanSession().invalidateItems(retriedIds)
+    }
+  } else {
+    host.getBatchPlanSession().clear()
+  }
   if (!host.isRunning() && host.isInitialized()) {
     void host.start()
   }

@@ -1,6 +1,6 @@
 // 由 preload.ts 按领域分片（工单 01 preload IPC 桥拆分）。正文为原 electronAPI 区间逐字节等价搬运、零行为改动、零顶层 key 增删。
 
-import type { AIClassificationResult } from '@firefly/types'
+import type { AIClassificationResult, QueueActionScope } from '@firefly/types'
 import type { GenerativeEngineSnapshot } from '@firefly/shared'
 import type {
   EngineBridgeSnapshot,
@@ -129,9 +129,12 @@ export const aiEngineApi = {
     items: { path: string; name: string; size: number; type: string }[],
     forceReanalyze?: boolean
   ) => ipcRenderer.invoke('analysis-queue/add-resolve', items, forceReanalyze),
-  retryFailedAnalysis: () => ipcRenderer.invoke('analysis-queue/retry-failed'),
-  clearPendingAnalysis: () => ipcRenderer.invoke('analysis-queue/clear-pending'),
-  clearAllAnalysis: () => ipcRenderer.invoke('analysis-queue/clear-all'),
+  retryFailedAnalysis: (scope?: QueueActionScope) =>
+    ipcRenderer.invoke('analysis-queue/retry-failed', scope),
+  clearPendingAnalysis: (scope?: QueueActionScope) =>
+    ipcRenderer.invoke('analysis-queue/clear-pending', scope),
+  clearAllAnalysis: (scope?: QueueActionScope) =>
+    ipcRenderer.invoke('analysis-queue/clear-all', scope),
   deleteAnalysisItem: (id: number | string) =>
     ipcRenderer.invoke(
       'analysis-queue/delete-item',

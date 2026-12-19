@@ -520,7 +520,7 @@ declare global {
       }
 
       // 分析队列
-      getAnalysisQueue: () => Promise<AnalysisQueue>
+      getAnalysisQueue: (workspaceId?: number) => Promise<AnalysisQueue>
       addToAnalysisQueue: (
         items: { path: string; name: string; size: number; type: string; expand?: boolean }[],
         forceReanalyze?: boolean
@@ -529,8 +529,66 @@ declare global {
         items: { path: string; name: string; size: number; type: string; expand?: boolean }[],
         forceReanalyze?: boolean
       ) => Promise<void>
-      retryFailedAnalysis: () => Promise<void>
-      clearPendingAnalysis: () => Promise<void>
+      retryFailedAnalysis: (scope?: {
+        workspaceId?: number
+        statusScope?: 'all' | 'analyzing' | 'pending' | 'failed'
+      }) => Promise<void>
+      clearPendingAnalysis: (scope?: {
+        workspaceId?: number
+        statusScope?: 'all' | 'analyzing' | 'pending' | 'failed' | 'completed'
+      }) => Promise<void>
+      clearAllAnalysis?: (scope?: {
+        workspaceId?: number
+        statusScope?: 'all' | 'analyzing' | 'pending' | 'failed' | 'completed'
+      }) => Promise<void>
+      skipWorkspaceVideoBackfill?: (
+        workspaceId: number,
+        scope?: 'all' | 'failed'
+      ) => Promise<{ skipped: number }>
+      skipWorkspaceRecoveryFiles?: (
+        workspaceId: number,
+        filter?: 'all' | 'ocr' | 'content' | 'asr' | 'other'
+      ) => Promise<{ success: boolean; cleared?: number; error?: string }>
+      locateQueueWindow?: (payload: {
+        tab: 'main' | 'videos' | 'env' | 'av'
+        workspaceId?: number
+        statusFilter?: string
+        filePath?: string
+        fileFingerprint?: string
+        itemId?: number
+        highlight?: boolean
+      }) => Promise<{
+        tab: 'main' | 'videos' | 'env' | 'av'
+        workspaceId?: number
+        statusFilter?: string
+        filePath?: string
+        fileFingerprint?: string
+        itemId?: number
+        highlight?: boolean
+        nonce: number
+      }>
+      consumePendingQueueLocate?: () => Promise<{
+        tab: 'main' | 'videos' | 'env' | 'av'
+        workspaceId?: number
+        statusFilter?: string
+        filePath?: string
+        fileFingerprint?: string
+        itemId?: number
+        highlight?: boolean
+        nonce: number
+      } | null>
+      onQueueWindowLocated?: (
+        callback: (payload: {
+          tab: 'main' | 'videos' | 'env' | 'av'
+          workspaceId?: number
+          statusFilter?: string
+          filePath?: string
+          fileFingerprint?: string
+          itemId?: number
+          highlight?: boolean
+          nonce: number
+        }) => void
+      ) => () => void
       deleteAnalysisItem: (id: string) => Promise<void>
       startAnalysis: () => Promise<void>
       pauseAnalysis: () => Promise<void>

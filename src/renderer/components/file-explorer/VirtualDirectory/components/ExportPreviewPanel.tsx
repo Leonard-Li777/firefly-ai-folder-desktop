@@ -5,7 +5,8 @@ import { EmptyState } from '../../../common/EmptyState'
 import { t } from '@app/languages'
 import { ExportPreviewOptions } from '../hooks/useExportPreview'
 import { Checkbox } from '../../../ui/checkbox'
-import { useSettingsStore } from '../../../../stores/settings-store'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 
 interface ExportPreviewPanelProps {
   previewTree: VirtualDirectoryNode[]
@@ -45,9 +46,11 @@ const TreeNode: React.FC<{
       setIsExpanded(true)
     }
   }, [hasFiles])
-  // 订阅式读取：改用 getState() 快照会导致「列表设置」改动后本视图不重渲染
-  const swapFileNameDisplay =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  // 订阅式读取当前工作区文件名主次配置
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
 
   // 结构容器（name=''）不显示UI，仅让子层标签增加缩进
   if (node.name === '') {
