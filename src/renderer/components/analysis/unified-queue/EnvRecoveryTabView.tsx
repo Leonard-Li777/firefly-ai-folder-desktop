@@ -9,9 +9,11 @@ import {
   ROW_HEIGHT_DOUBLE,
   formatElapsedMs,
   getEnvClearLabel,
+  isSameQueueFilePath,
   resolveDualDisplayName,
   scrollVirtualListToRow,
-  type EnvRecoveryFilter
+  type EnvRecoveryFilter,
+  type QueueRowSelectHandler
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
 
@@ -46,6 +48,8 @@ export interface EnvRecoveryTabViewProps {
   onRetryFailed: () => void
   onEnqueueItem?: (workspaceFileId: number) => void
   onClearFilter: (filter: EnvRecoveryFilter) => void
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
 }
 
 function classifyEnvItem(item: EnvRecoveryItem): Exclude<EnvRecoveryFilter, 'all'> {
@@ -102,6 +106,8 @@ interface EnvRowData {
   items: EnvRecoveryItem[]
   swapFileNameDisplay: boolean
   highlightedId: number | null
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
   onEnqueueItem?: (workspaceFileId: number) => void
 }
 
@@ -114,13 +120,42 @@ const EnvRowRenderer = React.memo(
       { name: item.fileName || item.name, smartName: item.smartName },
       data.swapFileNameDisplay
     )
+    const rowPath = item.path || item.filePath || ''
     const isHighlighted = data.highlightedId === item.workspaceFileId
+    const isSelected = isSameQueueFilePath(rowPath, data.selectedFilePath)
+    const canSelect = Boolean(rowPath && data.onSelectFile)
 
     return (
       <div
         data-testid={`env-recovery-row-${item.workspaceFileId}`}
+        data-selected={isSelected ? 'true' : undefined}
+        onClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.({
+              path: rowPath,
+              name: item.fileName || item.name,
+              smartName: item.smartName,
+              id: item.workspaceFileId
+            })
+          }
+        }}
+        onDoubleClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.(
+              {
+                path: rowPath,
+                name: item.fileName || item.name,
+                smartName: item.smartName,
+                id: item.workspaceFileId
+              },
+              { openPreviewPanel: true }
+            )
+          }
+        }}
         className={cn(
           'w-full border-b border-border/50 hover:bg-accent/40 transition-colors text-xs select-none',
+          canSelect && 'cursor-pointer',
+          isSelected && 'bg-primary/10 hover:bg-primary/15',
           isHighlighted && 'row-located'
         )}
         style={{
@@ -166,7 +201,11 @@ const EnvRowRenderer = React.memo(
           {data.onEnqueueItem ? (
             <button
               type="button"
-              onClick={() => data.onEnqueueItem?.(item.workspaceFileId)}
+              onClick={e => {
+                e.stopPropagation()
+                data.onEnqueueItem?.(item.workspaceFileId)
+              }}
+              onDoubleClick={e => e.stopPropagation()}
               className="text-xs text-primary hover:underline font-medium cursor-pointer"
             >
               {t('立即补全')}
@@ -189,7 +228,9 @@ export const EnvRecoveryTabView: React.FC<EnvRecoveryTabViewProps> = ({
   onStartRecovery,
   onRetryFailed,
   onEnqueueItem,
-  onClearFilter
+  onClearFilter,
+  selectedFilePath,
+  onSelectFile
 }) => {
   const [filter, setFilter] = useState<EnvRecoveryFilter>('all')
   const [highlightedId, setHighlightedId] = useState<number | null>(null)
@@ -281,8 +322,22 @@ export const EnvRecoveryTabView: React.FC<EnvRecoveryTabViewProps> = ({
 
   const clearLabel = getEnvClearLabel(filter)
   const rowData = useMemo<EnvRowData>(
-    () => ({ items: filteredItems, swapFileNameDisplay, highlightedId, onEnqueueItem }),
-    [filteredItems, swapFileNameDisplay, highlightedId, onEnqueueItem]
+    () => ({
+      items: filteredItems,
+      swapFileNameDisplay,
+      highlightedId,
+      selectedFilePath,
+      onSelectFile,
+      onEnqueueItem
+    }),
+    [
+      filteredItems,
+      swapFileNameDisplay,
+      highlightedId,
+      selectedFilePath,
+      onSelectFile,
+      onEnqueueItem
+    ]
   )
 
   return (

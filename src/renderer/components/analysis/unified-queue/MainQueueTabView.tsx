@@ -15,9 +15,11 @@ import {
   formatElapsedMs,
   getMainClearLabel,
   getMainStageLabel,
+  isSameQueueFilePath,
   resolveDualDisplayName,
   scrollVirtualListToRow,
-  type MainQueueFilter
+  type MainQueueFilter,
+  type QueueRowSelectHandler
 } from './queue-display-helpers'
 import type { QueueLocateTarget } from '../../../stores/analysis-queue-store'
 
@@ -42,6 +44,8 @@ export interface MainQueueTabViewProps {
   onClearScoped: (scope: QueueActionScope) => void
   onRetryItem: (item: AnalysisQueueItem) => void
   onDeleteItem: (id: number) => void
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
 }
 
 interface MainRowData {
@@ -49,6 +53,8 @@ interface MainRowData {
   analysisMode: string
   swapFileNameDisplay: boolean
   highlightedId: number | null
+  selectedFilePath?: string | null
+  onSelectFile?: QueueRowSelectHandler
   onDeleteItem: (id: number) => void
   onRetryItem: (item: AnalysisQueueItem) => void
 }
@@ -109,12 +115,40 @@ const MainRowRenderer = React.memo(
 
     const displayName = resolveDualDisplayName(item, data.swapFileNameDisplay)
     const isHighlighted = data.highlightedId === item.id
+    const isSelected = isSameQueueFilePath(item.path, data.selectedFilePath)
+    const canSelect = Boolean(item.path && data.onSelectFile)
 
     return (
       <div
         data-testid={`main-queue-row-${item.id}`}
+        data-selected={isSelected ? 'true' : undefined}
+        onClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.({
+              path: item.path,
+              name: item.name,
+              smartName: item.smartName,
+              id: item.id
+            })
+          }
+        }}
+        onDoubleClick={() => {
+          if (canSelect) {
+            data.onSelectFile?.(
+              {
+                path: item.path,
+                name: item.name,
+                smartName: item.smartName,
+                id: item.id
+              },
+              { openPreviewPanel: true }
+            )
+          }
+        }}
         className={cn(
           'w-full border-b border-border/50 hover:bg-accent/40 transition-colors text-xs select-none',
+          canSelect && 'cursor-pointer',
+          isSelected && 'bg-primary/10 hover:bg-primary/15',
           isHighlighted && 'row-located'
         )}
         style={{
@@ -173,7 +207,11 @@ const MainRowRenderer = React.memo(
             <button
               type="button"
               className="text-xs text-primary hover:underline font-medium cursor-pointer"
-              onClick={() => data.onRetryItem(item)}
+              onClick={e => {
+                e.stopPropagation()
+                data.onRetryItem(item)
+              }}
+              onDoubleClick={e => e.stopPropagation()}
             >
               {t('重试')}
             </button>
@@ -181,7 +219,11 @@ const MainRowRenderer = React.memo(
           <button
             type="button"
             className="text-xs text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:underline transition-colors cursor-pointer"
-            onClick={() => data.onDeleteItem(item.id)}
+            onClick={e => {
+              e.stopPropagation()
+              data.onDeleteItem(item.id)
+            }}
+            onDoubleClick={e => e.stopPropagation()}
           >
             {t('删除')}
           </button>
@@ -204,7 +246,9 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
   onRetryFailed,
   onClearScoped,
   onRetryItem,
-  onDeleteItem
+  onDeleteItem,
+  selectedFilePath,
+  onSelectFile
 }) => {
   const [filter, setFilter] = useState<MainQueueFilter>('all')
   const [highlightedId, setHighlightedId] = useState<number | null>(null)
@@ -326,10 +370,21 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
       analysisMode,
       swapFileNameDisplay,
       highlightedId,
+      selectedFilePath,
+      onSelectFile,
       onDeleteItem,
       onRetryItem
     }),
-    [filteredItems, analysisMode, swapFileNameDisplay, highlightedId, onDeleteItem, onRetryItem]
+    [
+      filteredItems,
+      analysisMode,
+      swapFileNameDisplay,
+      highlightedId,
+      selectedFilePath,
+      onSelectFile,
+      onDeleteItem,
+      onRetryItem
+    ]
   )
 
   const filterBtn = (key: MainQueueFilter, label: string, count: number) => (

@@ -415,4 +415,192 @@ describe('unified-queue helpers & components', () => {
     expect(onSelectWorkspace).toHaveBeenCalledWith(2)
     expect(screen.queryByTestId('queue-workspace-dropdown-menu')).toBeNull()
   })
+
+  it('resolveInspectablePageId gates supported pages and rejects organize, export, plugin center, and window mode', async () => {
+    const { resolveInspectablePageId } = await import('../../../stores/external-inspect-store')
+    const { PAGE_IDS } = await import('../../../constants/page-ids')
+
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/real-directory',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBe(PAGE_IDS.REAL_DIRECTORY)
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBe(PAGE_IDS.REAL_DIRECTORY)
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/analyzed-directory',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBe(PAGE_IDS.ANALYZED_DIRECTORY)
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/virtual-directory',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBe(PAGE_IDS.VIRTUAL_DIRECTORY)
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/organize',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: true
+      })
+    ).toBe(PAGE_IDS.SEARCH_OVERLAY)
+
+    // 不支持的场景返回 null
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/organize',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBeNull()
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/virtual-directory/export',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBeNull()
+    expect(
+      resolveInspectablePageId({
+        mode: 'window',
+        pathname: '/real-directory',
+        isPluginCenterOpen: false,
+        isGlobalSearchOpen: false
+      })
+    ).toBeNull()
+    expect(
+      resolveInspectablePageId({
+        mode: 'split',
+        pathname: '/real-directory',
+        isPluginCenterOpen: true,
+        isGlobalSearchOpen: false
+      })
+    ).toBeNull()
+  })
+
+  it('inspectFileFromQueue updates external inspect & preview across workspaces on supported pages and no-ops on organize', async () => {
+    const { inspectFileFromQueue, useExternalInspectStore } =
+      await import('../../../stores/external-inspect-store')
+    const { usePreviewOverlayStore } = await import('../../../stores/preview-overlay-store')
+    const { PAGE_IDS } = await import('../../../constants/page-ids')
+
+    useExternalInspectStore.getState().clearAllInspects()
+    usePreviewOverlayStore.getState().clearPreview(PAGE_IDS.REAL_DIRECTORY)
+
+    // 整理页面不联动
+    const blocked = inspectFileFromQueue({
+      path: 'D:\\OtherWorkspace\\clip.mp4',
+      name: 'clip.mp4',
+      smartName: '跨目录视频',
+      workspaceDirectoryPath: 'D:\\OtherWorkspace',
+      mode: 'split',
+      pathname: '/organize'
+    })
+    expect(blocked).toBeNull()
+    expect(useExternalInspectStore.getState().entriesByPage[PAGE_IDS.ORGANIZE]).toBeUndefined()
+
+    // 真实目录页可跨工作目录联动属性与预览
+    const pageId = inspectFileFromQueue({
+      path: 'D:\\OtherWorkspace\\clip.mp4',
+      name: 'clip.mp4',
+      smartName: '跨目录视频',
+      workspaceDirectoryPath: 'D:\\OtherWorkspace',
+      mode: 'split',
+      pathname: '/real-directory'
+    })
+    expect(pageId).toBe(PAGE_IDS.REAL_DIRECTORY)
+    const entry = useExternalInspectStore.getState().entriesByPage[PAGE_IDS.REAL_DIRECTORY]
+    expect(entry?.item.path).toBe('D:\\OtherWorkspace\\clip.mp4')
+    expect(entry?.item.smartName).toBe('跨目录视频')
+    expect(entry?.workspaceDirectoryPath).toBe('D:\\OtherWorkspace')
+    expect(
+      usePreviewOverlayStore.getState().getPagePreviewFile(PAGE_IDS.REAL_DIRECTORY)?.filePath
+    ).toBe('D:\\OtherWorkspace\\clip.mp4')
+  })
+
+  it('clicking queue rows invokes onSelectFile while inline action buttons stop propagation', async () => {
+    const onSelectFile = vi.fn()
+    const onDeleteItem = vi.fn()
+    const { MainQueueTabView } = await import('../unified-queue/MainQueueTabView')
+
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const origClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 900 })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 400 })
+
+    try {
+      render(
+        <MainQueueTabView
+          items={[
+            {
+              id: 101,
+              path: 'D:\\OtherWs\\demo.mp4',
+              name: 'demo.mp4',
+              smartName: '演示视频',
+              status: 'completed',
+              progress: 100,
+              workspaceId: 9
+            } as any
+          ]}
+          running={false}
+          isCurrentWsRunning={false}
+          analysisMode="full"
+          workspaceId={9}
+          swapFileNameDisplay={false}
+          locatedTarget={null}
+          onConsumeLocatedTarget={vi.fn()}
+          onStart={vi.fn()}
+          onPause={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onClearScoped={vi.fn()}
+          onRetryItem={vi.fn()}
+          onDeleteItem={onDeleteItem}
+          selectedFilePath={'D:\\OtherWs\\demo.mp4'}
+          onSelectFile={onSelectFile}
+        />
+      )
+
+      const row = screen.getByTestId('main-queue-row-101')
+      expect(row.getAttribute('data-selected')).toBe('true')
+
+      // 点击行内删除按钮不应触发行选中
+      fireEvent.click(screen.getByText('删除'))
+      expect(onDeleteItem).toHaveBeenCalledWith(101)
+      expect(onSelectFile).not.toHaveBeenCalled()
+
+      // 点击行本身触发选中联动
+      fireEvent.click(row)
+      expect(onSelectFile).toHaveBeenCalledWith({
+        path: 'D:\\OtherWs\\demo.mp4',
+        name: 'demo.mp4',
+        smartName: '演示视频',
+        id: 101
+      })
+    } finally {
+      if (origClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+      if (origClientHeight) {
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+      }
+    }
+  })
 })
