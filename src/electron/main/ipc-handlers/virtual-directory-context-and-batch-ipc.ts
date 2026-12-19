@@ -73,7 +73,7 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
       }
     }
     // 画象时也检测最小单元并创建记录，与 processDirectory 行为一致
-    // 开关关闭时跳过可选识别器（设计工程/音频专辑/系列文件），与批量分析路径保持一致
+    // 开关关闭时跳过可选识别器（音频专辑/系列文件），与批量分析路径保持一致
     try {
       const adapters = await createCoreEngineAdapters()
       const recognizer = new UnitRecognitionService(adapters.fileSystem, adapters.logger)
