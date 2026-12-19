@@ -8,6 +8,7 @@ import React from 'react'
 import { Button } from '../../ui/button'
 import { EmptyState } from '../../common/EmptyState'
 import { MaterialIcon, cn } from '../../../lib/utils'
+import { sanitizeStage3SummaryText } from '@firefly/shared'
 import { t } from '@app/languages'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
 import type { MediaFitMode } from '../../../stores/preview-overlay-store'
@@ -542,7 +543,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   const activeSeg = activeIndex >= 0 && activeIndex < segments.length ? segments[activeIndex] : null
   const activeText = activeSeg
     ? (hasEffectiveAudio ? sanitizeStage3AudioField(activeSeg.speechText) : '') ||
-      activeSeg.summary?.trim() ||
+      sanitizeStage3SummaryText(activeSeg.summary) ||
       ''
     : ''
 
@@ -829,12 +830,13 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               const isActive = idx === activeSegmentIndex
               const moodTags = normalizeStringTags(seg.moodTags)
               const cameraMovement = normalizeStringTags(seg.cameraMovement)
+              const summaryText = sanitizeStage3SummaryText(seg.summary)
               const spokenKeywords = normalizeStringTags(seg.spokenKeywords)
               const speechText = sanitizeStage3AudioField(seg.speechText)
               const bgmText = sanitizeStage3AudioField(seg.bgmDescription)
 
               const showVisual =
-                (trackFilter === 'all' || trackFilter === 'visual') && Boolean(seg.summary?.trim())
+                (trackFilter === 'all' || trackFilter === 'visual') && Boolean(summaryText)
               const showSpeech =
                 hasEffectiveAudio &&
                 (trackFilter === 'all' || trackFilter === 'speech') &&
@@ -891,7 +893,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                         isPrivate && 'ph-mask'
                       )}
                     >
-                      {seg.summary}
+                      {summaryText}
                     </p>
                   )}
                   {showSpeech && (
