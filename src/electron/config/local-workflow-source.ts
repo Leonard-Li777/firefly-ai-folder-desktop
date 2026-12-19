@@ -389,13 +389,30 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.fig': 0.28,
-      '.sketch': 0.12,
-      '.xd': 0.1,
-      '.psd': 0.2,
-      '.ai': 0.1,
-      '.svg': 0.1,
-      '.png': 0.1
+      '.fig': 0.2657,
+      '.sketch': 0.1139,
+      '.xd': 0.0949,
+      '.psd': 0.1898,
+      '.ai': 0.0949,
+      '.svg': 0.0949,
+      '.png': 0.0949,
+      '.psb': 0.003,
+      '.af': 0.003,
+      '.afdesign': 0.003,
+      '.afphoto': 0.003,
+      '.afpub': 0.003,
+      '.eps': 0.003,
+      '.cdr': 0.003,
+      '.idml': 0.003,
+      '.lottie': 0.003,
+      '.excalidraw': 0.003,
+      '.drawio': 0.003,
+      '.ttf': 0.003,
+      '.otf': 0.003,
+      '.woff': 0.003,
+      '.woff2': 0.003,
+      '.ttc': 0.003,
+      '.eot': 0.003
     },
     customIncludeRules: [
       {
@@ -444,6 +461,125 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.design-dev-common-4',
         type: 'extension',
         value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-af',
+        type: 'extension',
+        value: '.af',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-afdesign',
+        type: 'extension',
+        value: '.afdesign',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-afpub',
+        type: 'extension',
+        value: '.afpub',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-eps',
+        type: 'extension',
+        value: '.eps',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-cdr',
+        type: 'extension',
+        value: '.cdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-idml',
+        type: 'extension',
+        value: '.idml',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-excalidraw',
+        type: 'extension',
+        value: '.excalidraw',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-drawio',
+        type: 'extension',
+        value: '.drawio',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-woff',
+        type: 'extension',
+        value: '.woff',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-woff2',
+        type: 'extension',
+        value: '.woff2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-ttc',
+        type: 'extension',
+        value: '.ttc',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.design-dev-ext-eot',
+        type: 'extension',
+        value: '.eot',
         isActive: true,
         isSystem: true
       }
@@ -502,15 +638,26 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.vue': 0.1538,
-      '.tsx': 0.1538,
-      '.jsx': 0.1538,
-      '.svelte': 0.1538,
-      '.ts': 0.0769,
-      '.js': 0.0769,
-      '.css': 0.0769,
-      '.html': 0.0769,
-      '.json': 0.0772
+      '.vue': 0.1453,
+      '.tsx': 0.1453,
+      '.jsx': 0.1453,
+      '.svelte': 0.1453,
+      '.ts': 0.0727,
+      '.js': 0.0727,
+      '.css': 0.0727,
+      '.html': 0.0727,
+      '.json': 0.073,
+      '.svg': 0.005,
+      '.lottie': 0.005,
+      '.woff': 0.005,
+      '.woff2': 0.005,
+      '.ttf': 0.005,
+      '.otf': 0.005,
+      '.eot': 0.005,
+      '.excalidraw': 0.005,
+      '.glb': 0.005,
+      '.gltf': 0.005,
+      '.ktx2': 0.005
     },
     customIncludeRules: [
       {
@@ -573,6 +720,83 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.frontend-dev-common-5',
         type: 'extension',
         value: '.json',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-svg',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-woff',
+        type: 'extension',
+        value: '.woff',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-woff2',
+        type: 'extension',
+        value: '.woff2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-eot',
+        type: 'extension',
+        value: '.eot',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-excalidraw',
+        type: 'extension',
+        value: '.excalidraw',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-gltf',
+        type: 'extension',
+        value: '.gltf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.frontend-dev-ext-ktx2',
+        type: 'extension',
+        value: '.ktx2',
         isActive: true,
         isSystem: true
       }
@@ -989,16 +1213,22 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.cr3': 0.125,
-      '.cr2': 0.125,
-      '.arw': 0.125,
-      '.nef': 0.125,
-      '.raf': 0.125,
-      '.rw2': 0.125,
-      '.dng': 0.0625,
-      '.jpg': 0.0625,
-      '.tif': 0.0625,
-      '.lrtemplate': 0.0625
+      '.cr3': 0.1211,
+      '.cr2': 0.1213,
+      '.arw': 0.1213,
+      '.nef': 0.1213,
+      '.raf': 0.1213,
+      '.rw2': 0.1213,
+      '.dng': 0.0606,
+      '.jpg': 0.0606,
+      '.tif': 0.0606,
+      '.lrtemplate': 0.0606,
+      '.orf': 0.005,
+      '.hdr': 0.005,
+      '.exr': 0.005,
+      '.psd': 0.005,
+      '.psb': 0.005,
+      '.afphoto': 0.005
     },
     customIncludeRules: [
       {
@@ -1070,6 +1300,48 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.lrtemplate',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.photography-raw-ext-orf',
+        type: 'extension',
+        value: '.orf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.photography-raw-ext-hdr',
+        type: 'extension',
+        value: '.hdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.photography-raw-ext-exr',
+        type: 'extension',
+        value: '.exr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.photography-raw-ext-psd',
+        type: 'extension',
+        value: '.psd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.photography-raw-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.photography-raw-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [],
@@ -1127,18 +1399,27 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.prproj': 0.13,
-      '.drp': 0.13,
-      '.aep': 0.13,
-      '.fcpxml': 0.13,
-      '.mp4': 0.12,
-      '.mov': 0.1,
-      '.mkv': 0.06,
-      '.wav': 0.06,
-      '.cube': 0.05,
-      '.srt': 0.05,
-      '.jpg': 0.02,
-      '.png': 0.02
+      '.prproj': 0.1239,
+      '.drp': 0.1242,
+      '.aep': 0.1242,
+      '.fcpxml': 0.1242,
+      '.mp4': 0.1146,
+      '.mov': 0.0955,
+      '.mkv': 0.0573,
+      '.wav': 0.0573,
+      '.cube': 0.0478,
+      '.srt': 0.0478,
+      '.jpg': 0.0191,
+      '.png': 0.0191,
+      '.lottie': 0.005,
+      '.exr': 0.005,
+      '.hdr': 0.005,
+      '.psd': 0.005,
+      '.ai': 0.005,
+      '.svg': 0.005,
+      '.blend': 0.005,
+      '.ttf': 0.005,
+      '.otf': 0.005
     },
     customIncludeRules: [
       {
@@ -1222,6 +1503,69 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.video-production-common-8',
         type: 'extension',
         value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-exr',
+        type: 'extension',
+        value: '.exr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-hdr',
+        type: 'extension',
+        value: '.hdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-psd',
+        type: 'extension',
+        value: '.psd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-ai',
+        type: 'extension',
+        value: '.ai',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-svg',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-blend',
+        type: 'extension',
+        value: '.blend',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-ext-otf',
+        type: 'extension',
+        value: '.otf',
         isActive: true,
         isSystem: true
       }
@@ -1664,17 +2008,24 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
     extensionWeights: {
-      '.mp4': 0.36,
-      '.mov': 0.08,
-      '.jpg': 0.14,
-      '.png': 0.12,
-      '.srt': 0.08,
-      '.wav': 0.06,
-      '.mp3': 0.06,
-      '.docx': 0.04,
-      '.psd': 0.02,
-      '.aep': 0.02,
-      '.prproj': 0.02
+      '.mp4': 0.3474,
+      '.mov': 0.0772,
+      '.jpg': 0.1351,
+      '.png': 0.1158,
+      '.srt': 0.0772,
+      '.wav': 0.0579,
+      '.mp3': 0.0579,
+      '.docx': 0.0386,
+      '.psd': 0.0193,
+      '.aep': 0.0193,
+      '.prproj': 0.0193,
+      '.lottie': 0.005,
+      '.svg': 0.005,
+      '.ai': 0.005,
+      '.psb': 0.005,
+      '.afphoto': 0.005,
+      '.ttf': 0.005,
+      '.otf': 0.005
     },
     customIncludeRules: [
       {
@@ -1753,6 +2104,55 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.mp3',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-svg',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-ai',
+        type: 'extension',
+        value: '.ai',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [],
@@ -1810,13 +2210,22 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.xlsx': 0.15,
-      '.csv': 0.15,
-      '.psd': 0.15,
-      '.jpg': 0.125,
-      '.png': 0.125,
-      '.docx': 0.15,
-      '.pdf': 0.15
+      '.xlsx': 0.1434,
+      '.csv': 0.1432,
+      '.psd': 0.1432,
+      '.jpg': 0.1194,
+      '.png': 0.1194,
+      '.docx': 0.1432,
+      '.pdf': 0.1432,
+      '.psb': 0.005,
+      '.ai': 0.005,
+      '.eps': 0.005,
+      '.cdr': 0.005,
+      '.svg': 0.005,
+      '.afdesign': 0.005,
+      '.afphoto': 0.005,
+      '.ttf': 0.005,
+      '.otf': 0.005
     },
     customIncludeRules: [
       {
@@ -1867,6 +2276,69 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.pdf',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-ai',
+        type: 'extension',
+        value: '.ai',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-eps',
+        type: 'extension',
+        value: '.eps',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-cdr',
+        type: 'extension',
+        value: '.cdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-svg',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-afdesign',
+        type: 'extension',
+        value: '.afdesign',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.ecommerce-ops-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [],
@@ -1914,16 +2386,35 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.unity': 0.1429,
-      '.uproject': 0.1429,
-      '.blend': 0.1429,
-      '.fbx': 0.1429,
-      '.png': 0.0714,
-      '.tga': 0.0714,
-      '.wav': 0.0714,
-      '.ogg': 0.0714,
-      '.cs': 0.0714,
-      '.cpp': 0.0714
+      '.unity': 0.1348,
+      '.uproject': 0.1348,
+      '.blend': 0.1348,
+      '.fbx': 0.1348,
+      '.png': 0.0673,
+      '.tga': 0.0673,
+      '.wav': 0.0673,
+      '.ogg': 0.0673,
+      '.cs': 0.0673,
+      '.cpp': 0.0673,
+      '.ktx2': 0.003,
+      '.dds': 0.003,
+      '.lottie': 0.003,
+      '.moc3': 0.003,
+      '.atlas': 0.003,
+      '.ase': 0.003,
+      '.aseprite': 0.003,
+      '.hdr': 0.003,
+      '.exr': 0.003,
+      '.glb': 0.003,
+      '.gltf': 0.003,
+      '.obj': 0.003,
+      '.ply': 0.003,
+      '.dae': 0.003,
+      '.psd': 0.003,
+      '.svg': 0.003,
+      '.ttf': 0.003,
+      '.otf': 0.003,
+      '.woff2': 0.003
     },
     customIncludeRules: [
       {
@@ -1993,6 +2484,139 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.game-dev-assets-common-6',
         type: 'extension',
         value: '.cpp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-ktx2',
+        type: 'extension',
+        value: '.ktx2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-dds',
+        type: 'extension',
+        value: '.dds',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-moc3',
+        type: 'extension',
+        value: '.moc3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-atlas',
+        type: 'extension',
+        value: '.atlas',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-ase',
+        type: 'extension',
+        value: '.ase',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-aseprite',
+        type: 'extension',
+        value: '.aseprite',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-hdr',
+        type: 'extension',
+        value: '.hdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-exr',
+        type: 'extension',
+        value: '.exr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-gltf',
+        type: 'extension',
+        value: '.gltf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-obj',
+        type: 'extension',
+        value: '.obj',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-ply',
+        type: 'extension',
+        value: '.ply',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-dae',
+        type: 'extension',
+        value: '.dae',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-psd',
+        type: 'extension',
+        value: '.psd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-svg',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-dev-assets-ext-woff2',
+        type: 'extension',
+        value: '.woff2',
         isActive: true,
         isSystem: true
       }
@@ -3467,37 +4091,48 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.dwg': 0.2,
-      '.dxf': 0.04,
-      '.dwt': 0.01,
-      '.dgn': 0.01,
-      '.rvt': 0.06,
-      '.rfa': 0.02,
-      '.ifc': 0.02,
-      '.skp': 0.06,
-      '.pln': 0.02,
-      '.3dm': 0.02,
-      '.max': 0.03,
-      '.obj': 0.01,
-      '.fbx': 0.01,
-      '.stl': 0.01,
-      '.dae': 0.01,
-      '.pdf': 0.12,
-      '.docx': 0.04,
-      '.doc': 0.01,
-      '.pptx': 0.03,
-      '.xlsx': 0.04,
-      '.xls': 0.01,
-      '.jpg': 0.06,
-      '.jpeg': 0.02,
-      '.png': 0.04,
-      '.tif': 0.02,
-      '.tiff': 0.01,
-      '.psd': 0.02,
-      '.mp4': 0.01,
-      '.zip': 0.02,
-      '.rar': 0.01,
-      '.7z': 0.01
+      '.dwg': 0.1885,
+      '.dxf': 0.0378,
+      '.dwt': 0.0095,
+      '.dgn': 0.0095,
+      '.rvt': 0.0567,
+      '.rfa': 0.0189,
+      '.ifc': 0.0189,
+      '.skp': 0.0567,
+      '.pln': 0.0189,
+      '.3dm': 0.0189,
+      '.max': 0.0283,
+      '.obj': 0.0095,
+      '.fbx': 0.0095,
+      '.stl': 0.0095,
+      '.dae': 0.0095,
+      '.pdf': 0.1134,
+      '.docx': 0.0378,
+      '.doc': 0.0095,
+      '.pptx': 0.0283,
+      '.xlsx': 0.0378,
+      '.xls': 0.0095,
+      '.jpg': 0.0567,
+      '.jpeg': 0.0189,
+      '.png': 0.0378,
+      '.tif': 0.0189,
+      '.tiff': 0.0095,
+      '.psd': 0.0189,
+      '.mp4': 0.0095,
+      '.zip': 0.0189,
+      '.rar': 0.0095,
+      '.7z': 0.0095,
+      '.igs': 0.005,
+      '.iges': 0.005,
+      '.step': 0.005,
+      '.stp': 0.005,
+      '.ply': 0.005,
+      '.glb': 0.005,
+      '.gltf': 0.005,
+      '.3mf': 0.005,
+      '.blend': 0.005,
+      '.hdr': 0.005,
+      '.exr': 0.005
     },
     customIncludeRules: [
       {
@@ -3714,6 +4349,83 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.architectural-cad-design-common-17',
         type: 'extension',
         value: '.7z',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-igs',
+        type: 'extension',
+        value: '.igs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-iges',
+        type: 'extension',
+        value: '.iges',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-step',
+        type: 'extension',
+        value: '.step',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-stp',
+        type: 'extension',
+        value: '.stp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-ply',
+        type: 'extension',
+        value: '.ply',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-gltf',
+        type: 'extension',
+        value: '.gltf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-3mf',
+        type: 'extension',
+        value: '.3mf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-blend',
+        type: 'extension',
+        value: '.blend',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-hdr',
+        type: 'extension',
+        value: '.hdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.architectural-cad-design-ext-exr',
+        type: 'extension',
+        value: '.exr',
         isActive: true,
         isSystem: true
       }
@@ -4417,27 +5129,32 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.rp': 0.1,
-      '.xmind': 0.08,
-      '.vsdx': 0.04,
-      '.drawio': 0.03,
-      '.fig': 0.06,
-      '.docx': 0.14,
-      '.doc': 0.03,
-      '.md': 0.06,
-      '.txt': 0.01,
-      '.pdf': 0.1,
-      '.xlsx': 0.07,
-      '.xls': 0.02,
-      '.csv': 0.02,
-      '.pptx': 0.06,
-      '.ppt': 0.02,
-      '.png': 0.06,
-      '.jpg': 0.03,
-      '.jpeg': 0.01,
-      '.html': 0.02,
-      '.mp4': 0.01,
-      '.zip': 0.03
+      '.rp': 0.0975,
+      '.xmind': 0.078,
+      '.vsdx': 0.039,
+      '.drawio': 0.0293,
+      '.fig': 0.0585,
+      '.docx': 0.1361,
+      '.doc': 0.0293,
+      '.md': 0.0585,
+      '.txt': 0.0098,
+      '.pdf': 0.0975,
+      '.xlsx': 0.0683,
+      '.xls': 0.0195,
+      '.csv': 0.0195,
+      '.pptx': 0.0585,
+      '.ppt': 0.0195,
+      '.png': 0.0585,
+      '.jpg': 0.0293,
+      '.jpeg': 0.0098,
+      '.html': 0.0195,
+      '.mp4': 0.0098,
+      '.zip': 0.0293,
+      '.excalidraw': 0.005,
+      '.sketch': 0.005,
+      '.xd': 0.005,
+      '.svg': 0.005,
+      '.lottie': 0.005
     },
     customIncludeRules: [
       {
@@ -4584,6 +5301,41 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.pm-product-workflow-common-16',
         type: 'extension',
         value: '.zip',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pm-product-workflow-ext-excalidraw',
+        type: 'extension',
+        value: '.excalidraw',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pm-product-workflow-ext-sketch',
+        type: 'extension',
+        value: '.sketch',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pm-product-workflow-ext-xd',
+        type: 'extension',
+        value: '.xd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pm-product-workflow-ext-svg',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pm-product-workflow-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
         isActive: true,
         isSystem: true
       }
@@ -6209,38 +6961,50 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.pptx': 0.13,
-      '.ppt': 0.03,
-      '.pdf': 0.1,
-      '.docx': 0.07,
-      '.doc': 0.02,
-      '.xlsx': 0.06,
-      '.xls': 0.02,
-      '.csv': 0.02,
-      '.psd': 0.05,
-      '.ai': 0.03,
-      '.eps': 0.01,
-      '.cdr': 0.01,
-      '.indd': 0.01,
-      '.svg': 0.02,
-      '.jpg': 0.08,
-      '.jpeg': 0.03,
-      '.png': 0.06,
-      '.gif': 0.01,
-      '.webp': 0.01,
-      '.tif': 0.02,
-      '.tiff': 0.01,
-      '.mp4': 0.06,
-      '.mov': 0.02,
-      '.avi': 0.01,
-      '.aep': 0.01,
-      '.prproj': 0.01,
-      '.mp3': 0.01,
-      '.wav': 0.01,
-      '.txt': 0.01,
-      '.zip': 0.03,
-      '.rar': 0.02,
-      '.7z': 0.01
+      '.pptx': 0.1222,
+      '.ppt': 0.0282,
+      '.pdf': 0.094,
+      '.docx': 0.0658,
+      '.doc': 0.0188,
+      '.xlsx': 0.0564,
+      '.xls': 0.0188,
+      '.csv': 0.0188,
+      '.psd': 0.047,
+      '.ai': 0.0282,
+      '.eps': 0.0094,
+      '.cdr': 0.0094,
+      '.indd': 0.0094,
+      '.svg': 0.0188,
+      '.jpg': 0.0752,
+      '.jpeg': 0.0282,
+      '.png': 0.0564,
+      '.gif': 0.0094,
+      '.webp': 0.0094,
+      '.tif': 0.0188,
+      '.tiff': 0.0094,
+      '.mp4': 0.0564,
+      '.mov': 0.0188,
+      '.avi': 0.0094,
+      '.aep': 0.0094,
+      '.prproj': 0.0094,
+      '.mp3': 0.0094,
+      '.wav': 0.0094,
+      '.txt': 0.0094,
+      '.zip': 0.0282,
+      '.rar': 0.0188,
+      '.7z': 0.0094,
+      '.psb': 0.005,
+      '.idml': 0.005,
+      '.af': 0.005,
+      '.afdesign': 0.005,
+      '.afphoto': 0.005,
+      '.afpub': 0.005,
+      '.fig': 0.005,
+      '.sketch': 0.005,
+      '.lottie': 0.005,
+      '.ttf': 0.005,
+      '.otf': 0.005,
+      '.woff2': 0.005
     },
     customIncludeRules: [
       {
@@ -6464,6 +7228,90 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.marketing-campaign-imc-common-27',
         type: 'extension',
         value: '.7z',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-idml',
+        type: 'extension',
+        value: '.idml',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-af',
+        type: 'extension',
+        value: '.af',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-afdesign',
+        type: 'extension',
+        value: '.afdesign',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-afpub',
+        type: 'extension',
+        value: '.afpub',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-fig',
+        type: 'extension',
+        value: '.fig',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-sketch',
+        type: 'extension',
+        value: '.sketch',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.marketing-campaign-imc-ext-woff2',
+        type: 'extension',
+        value: '.woff2',
         isActive: true,
         isSystem: true
       }
@@ -7255,38 +8103,53 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.blend': 0.1,
-      '.c4d': 0.06,
-      '.max': 0.06,
-      '.ma': 0.04,
-      '.mb': 0.03,
-      '.zpr': 0.04,
-      '.ztl': 0.03,
-      '.hip': 0.02,
-      '.spp': 0.04,
-      '.sbsar': 0.01,
-      '.obj': 0.05,
-      '.mtl': 0.01,
-      '.fbx': 0.08,
-      '.gltf': 0.02,
-      '.glb': 0.03,
-      '.usd': 0.02,
-      '.usdz': 0.01,
-      '.abc': 0.02,
-      '.dae': 0.01,
-      '.stl': 0.02,
-      '.exr': 0.04,
-      '.hdr': 0.02,
-      '.tif': 0.02,
-      '.tiff': 0.01,
-      '.png': 0.05,
-      '.jpg': 0.03,
-      '.tga': 0.02,
-      '.psd': 0.03,
-      '.aep': 0.02,
-      '.mp4': 0.03,
-      '.mov': 0.01,
-      '.zip': 0.02
+      '.blend': 0.0948,
+      '.c4d': 0.0573,
+      '.max': 0.0573,
+      '.ma': 0.0382,
+      '.mb': 0.0287,
+      '.zpr': 0.0382,
+      '.ztl': 0.0287,
+      '.hip': 0.0191,
+      '.spp': 0.0382,
+      '.sbsar': 0.0096,
+      '.obj': 0.0478,
+      '.mtl': 0.0096,
+      '.fbx': 0.0764,
+      '.gltf': 0.0191,
+      '.glb': 0.0287,
+      '.usd': 0.0191,
+      '.usdz': 0.0096,
+      '.abc': 0.0191,
+      '.dae': 0.0096,
+      '.stl': 0.0191,
+      '.exr': 0.0382,
+      '.hdr': 0.0191,
+      '.tif': 0.0191,
+      '.tiff': 0.0096,
+      '.png': 0.0478,
+      '.jpg': 0.0287,
+      '.tga': 0.0191,
+      '.psd': 0.0287,
+      '.aep': 0.0191,
+      '.mp4': 0.0287,
+      '.mov': 0.0096,
+      '.zip': 0.0191,
+      '.igs': 0.003,
+      '.iges': 0.003,
+      '.step': 0.003,
+      '.stp': 0.003,
+      '.ifc': 0.003,
+      '.ply': 0.003,
+      '.3mf': 0.003,
+      '.dxf': 0.003,
+      '.dwg': 0.003,
+      '.blend1': 0.003,
+      '.ktx2': 0.003,
+      '.dds': 0.003,
+      '.lottie': 0.003,
+      '.moc3': 0.003,
+      '.atlas': 0.003
     },
     customIncludeRules: [
       {
@@ -7512,6 +8375,111 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.zip',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-igs',
+        type: 'extension',
+        value: '.igs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-iges',
+        type: 'extension',
+        value: '.iges',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-step',
+        type: 'extension',
+        value: '.step',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-stp',
+        type: 'extension',
+        value: '.stp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-ifc',
+        type: 'extension',
+        value: '.ifc',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-ply',
+        type: 'extension',
+        value: '.ply',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-3mf',
+        type: 'extension',
+        value: '.3mf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-dxf',
+        type: 'extension',
+        value: '.dxf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-dwg',
+        type: 'extension',
+        value: '.dwg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-blend1',
+        type: 'extension',
+        value: '.blend1',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-ktx2',
+        type: 'extension',
+        value: '.ktx2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-dds',
+        type: 'extension',
+        value: '.dds',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-moc3',
+        type: 'extension',
+        value: '.moc3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.creative-assets-ext-atlas',
+        type: 'extension',
+        value: '.atlas',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [
@@ -7519,13 +8487,6 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.creative-assets-ignore-3',
         type: 'extension',
         value: '.bak',
-        isActive: true,
-        isSystem: true
-      },
-      {
-        id: 'builtin.workflow.creative-assets-ignore-4',
-        type: 'extension',
-        value: '.blend1',
         isActive: true,
         isSystem: true
       },
@@ -7586,28 +8547,44 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.pdf': 0.23,
-      '.docx': 0.13,
-      '.doc': 0.02,
-      '.xlsx': 0.1,
-      '.xls': 0.01,
-      '.pptx': 0.03,
-      '.md': 0.02,
-      '.txt': 0.02,
-      '.psd': 0.05,
-      '.ai': 0.03,
-      '.fig': 0.01,
-      '.indd': 0.01,
-      '.svg': 0.02,
-      '.png': 0.08,
-      '.jpg': 0.06,
-      '.jpeg': 0.02,
-      '.zip': 0.07,
-      '.rar': 0.02,
-      '.7z': 0.01,
-      '.mp4': 0.03,
-      '.mov': 0.01,
-      '.ofd': 0.02
+      '.pdf': 0.2192,
+      '.docx': 0.1238,
+      '.doc': 0.019,
+      '.xlsx': 0.0952,
+      '.xls': 0.0095,
+      '.pptx': 0.0286,
+      '.md': 0.019,
+      '.txt': 0.019,
+      '.psd': 0.0476,
+      '.ai': 0.0286,
+      '.fig': 0.0095,
+      '.indd': 0.0095,
+      '.svg': 0.019,
+      '.png': 0.0762,
+      '.jpg': 0.0571,
+      '.jpeg': 0.019,
+      '.zip': 0.0666,
+      '.rar': 0.019,
+      '.7z': 0.0095,
+      '.mp4': 0.0286,
+      '.mov': 0.0095,
+      '.ofd': 0.019,
+      '.psb': 0.003,
+      '.eps': 0.003,
+      '.cdr': 0.003,
+      '.idml': 0.003,
+      '.af': 0.003,
+      '.afdesign': 0.003,
+      '.afphoto': 0.003,
+      '.afpub': 0.003,
+      '.sketch': 0.003,
+      '.xd': 0.003,
+      '.blend': 0.003,
+      '.glb': 0.003,
+      '.step': 0.003,
+      '.dwg': 0.003,
+      '.ttf': 0.003,
+      '.otf': 0.003
     },
     customIncludeRules: [
       {
@@ -7763,6 +8740,118 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.ofd',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-eps',
+        type: 'extension',
+        value: '.eps',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-cdr',
+        type: 'extension',
+        value: '.cdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-idml',
+        type: 'extension',
+        value: '.idml',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-af',
+        type: 'extension',
+        value: '.af',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-afdesign',
+        type: 'extension',
+        value: '.afdesign',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-afpub',
+        type: 'extension',
+        value: '.afpub',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-sketch',
+        type: 'extension',
+        value: '.sketch',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-xd',
+        type: 'extension',
+        value: '.xd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-blend',
+        type: 'extension',
+        value: '.blend',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-step',
+        type: 'extension',
+        value: '.step',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-dwg',
+        type: 'extension',
+        value: '.dwg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.freelance-business-delivery-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [
@@ -7849,18 +8938,21 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
     extensionWeights: {
-      '.md': 0.3,
-      '.markdown': 0.02,
-      '.txt': 0.12,
-      '.pdf': 0.15,
-      '.epub': 0.06,
-      '.html': 0.06,
-      '.mhtml': 0.03,
-      '.docx': 0.06,
-      '.xmind': 0.04,
-      '.canvas': 0.03,
-      '.png': 0.08,
-      '.jpg': 0.05
+      '.md': 0.2953,
+      '.markdown': 0.0197,
+      '.txt': 0.1182,
+      '.pdf': 0.1478,
+      '.epub': 0.0591,
+      '.html': 0.0591,
+      '.mhtml': 0.0296,
+      '.docx': 0.0591,
+      '.xmind': 0.0394,
+      '.canvas': 0.0296,
+      '.png': 0.0788,
+      '.jpg': 0.0493,
+      '.excalidraw': 0.005,
+      '.drawio': 0.005,
+      '.svg': 0.005
     },
     customIncludeRules: [
       {
@@ -7944,6 +9036,27 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.pkm-knowledge-vault-common-8',
         type: 'extension',
         value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pkm-knowledge-vault-ext-excalidraw',
+        type: 'extension',
+        value: '.excalidraw',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pkm-knowledge-vault-ext-drawio',
+        type: 'extension',
+        value: '.drawio',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.pkm-knowledge-vault-ext-svg',
+        type: 'extension',
+        value: '.svg',
         isActive: true,
         isSystem: true
       }
@@ -8862,27 +9975,36 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
     extensionWeights: {
-      '.cbz': 0.18,
-      '.cbr': 0.1,
-      '.cb7': 0.02,
-      '.cbt': 0.01,
-      '.pdf': 0.06,
-      '.epub': 0.03,
-      '.zip': 0.1,
-      '.rar': 0.06,
-      '.7z': 0.03,
-      '.jpg': 0.12,
-      '.jpeg': 0.03,
-      '.png': 0.08,
-      '.webp': 0.02,
-      '.gif': 0.01,
-      '.psd': 0.02,
-      '.clip': 0.02,
-      '.mp3': 0.04,
-      '.flac': 0.03,
-      '.wav': 0.01,
-      '.m4a': 0.01,
-      '.txt': 0.02
+      '.cbz': 0.1715,
+      '.cbr': 0.0955,
+      '.cb7': 0.0191,
+      '.cbt': 0.0096,
+      '.pdf': 0.0573,
+      '.epub': 0.0287,
+      '.zip': 0.0955,
+      '.rar': 0.0573,
+      '.7z': 0.0287,
+      '.jpg': 0.1146,
+      '.jpeg': 0.0287,
+      '.png': 0.0764,
+      '.webp': 0.0191,
+      '.gif': 0.0096,
+      '.psd': 0.0191,
+      '.clip': 0.0191,
+      '.mp3': 0.0382,
+      '.flac': 0.0287,
+      '.wav': 0.0096,
+      '.m4a': 0.0096,
+      '.txt': 0.0191,
+      '.moc3': 0.005,
+      '.atlas': 0.005,
+      '.lottie': 0.005,
+      '.ase': 0.005,
+      '.aseprite': 0.005,
+      '.psb': 0.005,
+      '.afphoto': 0.005,
+      '.ai': 0.005,
+      '.svg': 0.005
     },
     customIncludeRules: [
       {
@@ -9029,6 +10151,69 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.anime-comic-common-14',
         type: 'extension',
         value: '.txt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-moc3',
+        type: 'extension',
+        value: '.moc3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-atlas',
+        type: 'extension',
+        value: '.atlas',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-ase',
+        type: 'extension',
+        value: '.ase',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-aseprite',
+        type: 'extension',
+        value: '.aseprite',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-psb',
+        type: 'extension',
+        value: '.psb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-ai',
+        type: 'extension',
+        value: '.ai',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.anime-comic-ext-svg',
+        type: 'extension',
+        value: '.svg',
         isActive: true,
         isSystem: true
       }
@@ -10265,28 +11450,35 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.ai': 0.16,
-      '.cdr': 0.08,
-      '.indd': 0.08,
-      '.idml': 0.02,
-      '.psd': 0.1,
-      '.psb': 0.01,
-      '.afdesign': 0.01,
-      '.afpub': 0.01,
-      '.fig': 0.02,
-      '.eps': 0.05,
-      '.svg': 0.05,
-      '.pdf': 0.14,
-      '.png': 0.08,
-      '.jpg': 0.04,
-      '.jpeg': 0.01,
-      '.tif': 0.03,
-      '.tiff': 0.01,
-      '.ttf': 0.03,
-      '.otf': 0.03,
-      '.woff': 0.01,
-      '.woff2': 0.01,
-      '.zip': 0.02
+      '.ai': 0.1541,
+      '.cdr': 0.0772,
+      '.indd': 0.0772,
+      '.idml': 0.0193,
+      '.psd': 0.0965,
+      '.psb': 0.0097,
+      '.afdesign': 0.0097,
+      '.afpub': 0.0097,
+      '.fig': 0.0193,
+      '.eps': 0.0483,
+      '.svg': 0.0483,
+      '.pdf': 0.1351,
+      '.png': 0.0772,
+      '.jpg': 0.0386,
+      '.jpeg': 0.0097,
+      '.tif': 0.0289,
+      '.tiff': 0.0097,
+      '.ttf': 0.0289,
+      '.otf': 0.0289,
+      '.woff': 0.0097,
+      '.woff2': 0.0097,
+      '.zip': 0.0193,
+      '.af': 0.005,
+      '.afphoto': 0.005,
+      '.ttc': 0.005,
+      '.eot': 0.005,
+      '.xd': 0.005,
+      '.sketch': 0.005,
+      '.exr': 0.005
     },
     customIncludeRules: [
       {
@@ -10442,6 +11634,55 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.zip',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-af',
+        type: 'extension',
+        value: '.af',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-ttc',
+        type: 'extension',
+        value: '.ttc',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-eot',
+        type: 'extension',
+        value: '.eot',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-xd',
+        type: 'extension',
+        value: '.xd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-sketch',
+        type: 'extension',
+        value: '.sketch',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.graphic-brand-design-ext-exr',
+        type: 'extension',
+        value: '.exr',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [
@@ -10499,31 +11740,44 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.psd': 0.15,
-      '.clip': 0.13,
-      '.procreate': 0.09,
-      '.sai': 0.05,
-      '.sai2': 0.03,
-      '.psb': 0.02,
-      '.kra': 0.025,
-      '.mdp': 0.01,
-      '.csp': 0.02,
-      '.ai': 0.03,
-      '.eps': 0.01,
-      '.svg': 0.02,
-      '.png': 0.155,
-      '.jpg': 0.07,
-      '.jpeg': 0.02,
-      '.tif': 0.03,
-      '.tiff': 0.01,
-      '.webp': 0.02,
-      '.tga': 0.01,
-      '.abr': 0.02,
-      '.sut': 0.01,
-      '.brushset': 0.015,
-      '.pdf': 0.03,
-      '.docx': 0.01,
-      '.zip': 0.015
+      '.psd': 0.1442,
+      '.clip': 0.1249,
+      '.procreate': 0.0865,
+      '.sai': 0.0481,
+      '.sai2': 0.0288,
+      '.psb': 0.0192,
+      '.kra': 0.024,
+      '.mdp': 0.0096,
+      '.csp': 0.0192,
+      '.ai': 0.0288,
+      '.eps': 0.0096,
+      '.svg': 0.0192,
+      '.png': 0.1492,
+      '.jpg': 0.0673,
+      '.jpeg': 0.0192,
+      '.tif': 0.0288,
+      '.tiff': 0.0096,
+      '.webp': 0.0192,
+      '.tga': 0.0096,
+      '.abr': 0.0192,
+      '.sut': 0.0096,
+      '.brushset': 0.0144,
+      '.pdf': 0.0288,
+      '.docx': 0.0096,
+      '.zip': 0.0144,
+      '.ase': 0.003,
+      '.aseprite': 0.003,
+      '.moc3': 0.003,
+      '.atlas': 0.003,
+      '.lottie': 0.003,
+      '.af': 0.003,
+      '.afphoto': 0.003,
+      '.afdesign': 0.003,
+      '.cdr': 0.003,
+      '.exr': 0.003,
+      '.hdr': 0.003,
+      '.ttf': 0.003,
+      '.otf': 0.003
     },
     customIncludeRules: [
       {
@@ -10700,6 +11954,97 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.zip',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-ase',
+        type: 'extension',
+        value: '.ase',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-aseprite',
+        type: 'extension',
+        value: '.aseprite',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-moc3',
+        type: 'extension',
+        value: '.moc3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-atlas',
+        type: 'extension',
+        value: '.atlas',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-af',
+        type: 'extension',
+        value: '.af',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-afphoto',
+        type: 'extension',
+        value: '.afphoto',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-afdesign',
+        type: 'extension',
+        value: '.afdesign',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-cdr',
+        type: 'extension',
+        value: '.cdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-exr',
+        type: 'extension',
+        value: '.exr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-hdr',
+        type: 'extension',
+        value: '.hdr',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.illustration-cg-art-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [
@@ -10766,44 +12111,50 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.swift': 0.11,
-      '.m': 0.02,
-      '.h': 0.03,
-      '.mm': 0.005,
-      '.kt': 0.105,
-      '.kts': 0.01,
-      '.java': 0.055,
-      '.dart': 0.075,
-      '.js': 0.025,
-      '.jsx': 0.01,
-      '.ts': 0.04,
-      '.tsx': 0.02,
-      '.xml': 0.075,
-      '.json': 0.055,
-      '.yaml': 0.02,
-      '.yml': 0.015,
-      '.gradle': 0.03,
-      '.properties': 0.01,
-      '.plist': 0.015,
-      '.storyboard': 0.01,
-      '.xib': 0.008,
-      '.pbxproj': 0.008,
-      '.xcconfig': 0.005,
-      '.entitlements': 0.004,
-      '.mobileprovision': 0.005,
-      '.p12': 0.003,
-      '.cer': 0.003,
-      '.keystore': 0.003,
-      '.jks': 0.003,
-      '.ipa': 0.025,
-      '.apk': 0.03,
-      '.aab': 0.015,
-      '.aar': 0.008,
-      '.png': 0.07,
-      '.jpg': 0.015,
-      '.svg': 0.025,
-      '.md': 0.02,
-      '.zip': 0.015
+      '.swift': 0.1058,
+      '.m': 0.0194,
+      '.h': 0.0291,
+      '.mm': 0.0049,
+      '.kt': 0.1019,
+      '.kts': 0.0097,
+      '.java': 0.0534,
+      '.dart': 0.0728,
+      '.js': 0.0243,
+      '.jsx': 0.0097,
+      '.ts': 0.0388,
+      '.tsx': 0.0194,
+      '.xml': 0.0728,
+      '.json': 0.0534,
+      '.yaml': 0.0194,
+      '.yml': 0.0146,
+      '.gradle': 0.0291,
+      '.properties': 0.0097,
+      '.plist': 0.0146,
+      '.storyboard': 0.0097,
+      '.xib': 0.0078,
+      '.pbxproj': 0.0078,
+      '.xcconfig': 0.0049,
+      '.entitlements': 0.0039,
+      '.mobileprovision': 0.0049,
+      '.p12': 0.0029,
+      '.cer': 0.0029,
+      '.keystore': 0.0029,
+      '.jks': 0.0029,
+      '.ipa': 0.0243,
+      '.apk': 0.0291,
+      '.aab': 0.0146,
+      '.aar': 0.0078,
+      '.png': 0.0679,
+      '.jpg': 0.0146,
+      '.svg': 0.0243,
+      '.md': 0.0194,
+      '.zip': 0.0146,
+      '.lottie': 0.005,
+      '.ttf': 0.005,
+      '.otf': 0.005,
+      '.woff2': 0.005,
+      '.ktx2': 0.005,
+      '.excalidraw': 0.005
     },
     customIncludeRules: [
       {
@@ -11069,6 +12420,48 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.mobile-app-dev-common-20',
         type: 'extension',
         value: '.zip',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.mobile-app-dev-ext-lottie',
+        type: 'extension',
+        value: '.lottie',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.mobile-app-dev-ext-ttf',
+        type: 'extension',
+        value: '.ttf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.mobile-app-dev-ext-otf',
+        type: 'extension',
+        value: '.otf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.mobile-app-dev-ext-woff2',
+        type: 'extension',
+        value: '.woff2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.mobile-app-dev-ext-ktx2',
+        type: 'extension',
+        value: '.ktx2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.mobile-app-dev-ext-excalidraw',
+        type: 'extension',
+        value: '.excalidraw',
         isActive: true,
         isSystem: true
       }
@@ -17631,21 +19024,31 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.dwg': 0.12,
-      '.dxf': 0.03,
-      '.3ds': 0.02,
-      '.skp': 0.02,
-      '.pdf': 0.14,
-      '.xlsx': 0.13,
-      '.docx': 0.09,
-      '.jpg': 0.17,
-      '.jpeg': 0.03,
-      '.png': 0.09,
-      '.heic': 0.03,
-      '.mp4': 0.06,
-      '.mov': 0.03,
-      '.txt': 0.02,
-      '.zip': 0.02
+      '.dwg': 0.114,
+      '.dxf': 0.0285,
+      '.3ds': 0.019,
+      '.skp': 0.019,
+      '.pdf': 0.133,
+      '.xlsx': 0.1235,
+      '.docx': 0.0855,
+      '.jpg': 0.1615,
+      '.jpeg': 0.0285,
+      '.png': 0.0855,
+      '.heic': 0.0285,
+      '.mp4': 0.057,
+      '.mov': 0.0285,
+      '.txt': 0.019,
+      '.zip': 0.019,
+      '.ifc': 0.005,
+      '.glb': 0.005,
+      '.gltf': 0.005,
+      '.obj': 0.005,
+      '.fbx': 0.005,
+      '.blend': 0.005,
+      '.step': 0.005,
+      '.stp': 0.005,
+      '.igs': 0.005,
+      '.iges': 0.005
     },
     customIncludeRules: [
       {
@@ -17750,6 +19153,76 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.renovation-project-common-11',
         type: 'extension',
         value: '.zip',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-ifc',
+        type: 'extension',
+        value: '.ifc',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-gltf',
+        type: 'extension',
+        value: '.gltf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-obj',
+        type: 'extension',
+        value: '.obj',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-fbx',
+        type: 'extension',
+        value: '.fbx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-blend',
+        type: 'extension',
+        value: '.blend',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-step',
+        type: 'extension',
+        value: '.step',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-stp',
+        type: 'extension',
+        value: '.stp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-igs',
+        type: 'extension',
+        value: '.igs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.renovation-project-ext-iges',
+        type: 'extension',
+        value: '.iges',
         isActive: true,
         isSystem: true
       }
@@ -18621,19 +20094,24 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.jpg': 0.26,
-      '.jpeg': 0.08,
-      '.png': 0.12,
-      '.heic': 0.05,
-      '.cr2': 0.06,
-      '.arw': 0.05,
-      '.nef': 0.04,
-      '.dng': 0.04,
-      '.mp4': 0.12,
-      '.mov': 0.08,
-      '.psd': 0.04,
-      '.docx': 0.03,
-      '.xlsx': 0.03
+      '.jpg': 0.2533,
+      '.jpeg': 0.078,
+      '.png': 0.117,
+      '.heic': 0.0488,
+      '.cr2': 0.0585,
+      '.arw': 0.0488,
+      '.nef': 0.039,
+      '.dng': 0.039,
+      '.mp4': 0.117,
+      '.mov': 0.078,
+      '.psd': 0.039,
+      '.docx': 0.0293,
+      '.xlsx': 0.0293,
+      '.cr3': 0.005,
+      '.raf': 0.005,
+      '.rw2': 0.005,
+      '.orf': 0.005,
+      '.hdr': 0.005
     },
     customIncludeRules: [
       {
@@ -18724,6 +20202,41 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.travelblogger-shoot-studio-common-8',
         type: 'extension',
         value: '.xlsx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.travelblogger-shoot-studio-ext-cr3',
+        type: 'extension',
+        value: '.cr3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.travelblogger-shoot-studio-ext-raf',
+        type: 'extension',
+        value: '.raf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.travelblogger-shoot-studio-ext-rw2',
+        type: 'extension',
+        value: '.rw2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.travelblogger-shoot-studio-ext-orf',
+        type: 'extension',
+        value: '.orf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.travelblogger-shoot-studio-ext-hdr',
+        type: 'extension',
+        value: '.hdr',
         isActive: true,
         isSystem: true
       }
@@ -18946,23 +20459,32 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.jpg': 0.2,
-      '.jpeg': 0.04,
-      '.png': 0.08,
-      '.heic': 0.03,
-      '.raw': 0.02,
-      '.cr2': 0.02,
-      '.nef': 0.02,
-      '.mp4': 0.14,
-      '.mov': 0.03,
-      '.psd': 0.05,
-      '.ai': 0.04,
-      '.indd': 0.02,
-      '.pdf': 0.12,
-      '.xlsx': 0.1,
-      '.docx': 0.04,
-      '.zip': 0.03,
-      '.rar': 0.02
+      '.jpg': 0.1908,
+      '.jpeg': 0.0382,
+      '.png': 0.0764,
+      '.heic': 0.0287,
+      '.raw': 0.0191,
+      '.cr2': 0.0191,
+      '.nef': 0.0191,
+      '.mp4': 0.1337,
+      '.mov': 0.0287,
+      '.psd': 0.0478,
+      '.ai': 0.0382,
+      '.indd': 0.0191,
+      '.pdf': 0.1146,
+      '.xlsx': 0.0955,
+      '.docx': 0.0382,
+      '.zip': 0.0287,
+      '.rar': 0.0191,
+      '.cr3': 0.005,
+      '.arw': 0.005,
+      '.dng': 0.005,
+      '.raf': 0.005,
+      '.rw2': 0.005,
+      '.orf': 0.005,
+      '.idml': 0.005,
+      '.eps': 0.005,
+      '.svg': 0.005
     },
     customIncludeRules: [
       {
@@ -19081,6 +20603,69 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.wedding-planning-common-16',
         type: 'extension',
         value: '.rar',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-cr3',
+        type: 'extension',
+        value: '.cr3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-arw',
+        type: 'extension',
+        value: '.arw',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-dng',
+        type: 'extension',
+        value: '.dng',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-raf',
+        type: 'extension',
+        value: '.raf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-rw2',
+        type: 'extension',
+        value: '.rw2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-orf',
+        type: 'extension',
+        value: '.orf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-idml',
+        type: 'extension',
+        value: '.idml',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-eps',
+        type: 'extension',
+        value: '.eps',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wedding-planning-ext-svg',
+        type: 'extension',
+        value: '.svg',
         isActive: true,
         isSystem: true
       }
@@ -20178,22 +21763,34 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.3mf': 0.16,
-      '.gcode': 0.12,
-      '.stl': 0.06,
-      '.obj': 0.04,
-      '.step': 0.04,
-      '.fcstd': 0.05,
-      '.png': 0.11,
-      '.jpg': 0.08,
-      '.jpeg': 0.02,
-      '.mp4': 0.06,
-      '.ino': 0.03,
-      '.pdf': 0.06,
-      '.xlsx': 0.06,
-      '.txt': 0.03,
-      '.json': 0.03,
-      '.zip': 0.05
+      '.3mf': 0.1504,
+      '.gcode': 0.1128,
+      '.stl': 0.0564,
+      '.obj': 0.0376,
+      '.step': 0.0376,
+      '.fcstd': 0.047,
+      '.png': 0.1034,
+      '.jpg': 0.0752,
+      '.jpeg': 0.0188,
+      '.mp4': 0.0564,
+      '.ino': 0.0282,
+      '.pdf': 0.0564,
+      '.xlsx': 0.0564,
+      '.txt': 0.0282,
+      '.json': 0.0282,
+      '.zip': 0.047,
+      '.igs': 0.005,
+      '.iges': 0.005,
+      '.stp': 0.005,
+      '.ply': 0.005,
+      '.glb': 0.005,
+      '.gltf': 0.005,
+      '.fbx': 0.005,
+      '.dae': 0.005,
+      '.blend': 0.005,
+      '.blend1': 0.005,
+      '.dxf': 0.005,
+      '.dwg': 0.005
     },
     customIncludeRules: [
       {
@@ -20307,6 +21904,90 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.zip',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-igs',
+        type: 'extension',
+        value: '.igs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-iges',
+        type: 'extension',
+        value: '.iges',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-stp',
+        type: 'extension',
+        value: '.stp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-ply',
+        type: 'extension',
+        value: '.ply',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-gltf',
+        type: 'extension',
+        value: '.gltf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-fbx',
+        type: 'extension',
+        value: '.fbx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-dae',
+        type: 'extension',
+        value: '.dae',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-blend',
+        type: 'extension',
+        value: '.blend',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-blend1',
+        type: 'extension',
+        value: '.blend1',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-dxf',
+        type: 'extension',
+        value: '.dxf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.3dprint-maker-ext-dwg',
+        type: 'extension',
+        value: '.dwg',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [
@@ -20380,20 +22061,30 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.jpg': 0.24,
-      '.jpeg': 0.06,
-      '.png': 0.12,
-      '.heic': 0.03,
-      '.webp': 0.02,
-      '.pdf': 0.14,
-      '.xlsx': 0.1,
-      '.docx': 0.04,
-      '.csv': 0.05,
-      '.mp4': 0.06,
-      '.mov': 0.02,
-      '.txt': 0.02,
-      '.zip': 0.05,
-      '.rar': 0.05
+      '.jpg': 0.228,
+      '.jpeg': 0.057,
+      '.png': 0.114,
+      '.heic': 0.0285,
+      '.webp': 0.019,
+      '.pdf': 0.133,
+      '.xlsx': 0.095,
+      '.docx': 0.038,
+      '.csv': 0.0475,
+      '.mp4': 0.057,
+      '.mov': 0.019,
+      '.txt': 0.019,
+      '.zip': 0.0475,
+      '.rar': 0.0475,
+      '.stl': 0.005,
+      '.3mf': 0.005,
+      '.obj': 0.005,
+      '.fbx': 0.005,
+      '.glb': 0.005,
+      '.gltf': 0.005,
+      '.ply': 0.005,
+      '.step': 0.005,
+      '.stp': 0.005,
+      '.blend': 0.005
     },
     customIncludeRules: [
       {
@@ -20493,6 +22184,76 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         value: '.rar',
         isActive: true,
         isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-stl',
+        type: 'extension',
+        value: '.stl',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-3mf',
+        type: 'extension',
+        value: '.3mf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-obj',
+        type: 'extension',
+        value: '.obj',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-fbx',
+        type: 'extension',
+        value: '.fbx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-glb',
+        type: 'extension',
+        value: '.glb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-gltf',
+        type: 'extension',
+        value: '.gltf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-ply',
+        type: 'extension',
+        value: '.ply',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-step',
+        type: 'extension',
+        value: '.step',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-stp',
+        type: 'extension',
+        value: '.stp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.collectible-model-archive-ext-blend',
+        type: 'extension',
+        value: '.blend',
+        isActive: true,
+        isSystem: true
       }
     ],
     customExcludeRules: [
@@ -20514,13 +22275,6 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.collectible-model-archive-ignore-3',
         type: 'extension',
         value: '.wav',
-        isActive: true,
-        isSystem: true
-      },
-      {
-        id: 'builtin.workflow.collectible-model-archive-ignore-4',
-        type: 'extension',
-        value: '.blend',
         isActive: true,
         isSystem: true
       }
@@ -21879,13 +23633,16 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.md': 0.5,
-      '.pdf': 0.15,
-      '.png': 0.15,
-      '.jpg': 0.08,
-      '.webp': 0.05,
-      '.txt': 0.04,
-      '.svg': 0.03
+      '.md': 0.4923,
+      '.pdf': 0.1478,
+      '.png': 0.1478,
+      '.jpg': 0.0788,
+      '.webp': 0.0493,
+      '.txt': 0.0394,
+      '.svg': 0.0296,
+      '.excalidraw': 0.005,
+      '.drawio': 0.005,
+      '.xmind': 0.005
     },
     matchMarkers: {
       anyOf: ['.obsidian', 'logseq'],
@@ -21939,6 +23696,27 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.obsidian-logseq-vault-common-7',
         type: 'extension',
         value: '.svg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ext-excalidraw',
+        type: 'extension',
+        value: '.excalidraw',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ext-drawio',
+        type: 'extension',
+        value: '.drawio',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ext-xmind',
+        type: 'extension',
+        value: '.xmind',
         isActive: true,
         isSystem: true
       }

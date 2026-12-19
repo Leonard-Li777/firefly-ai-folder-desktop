@@ -578,7 +578,6 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
           <ul className="list-disc list-inside space-y-1">
             <li>{t('系列文件：连续编号的文档或图片（如 01.jpg, 02.jpg, 03.jpg）')}</li>
             <li>{t('音频专辑：同一专辑的音轨文件集合（如 .flac, .mp3）')}</li>
-            <li>{t('设计工程：含工程文件及资源目录的设计项目（如 .prproj、.aep、.blend）')}</li>
           </ul>
           <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
             {t('提示：关闭后所有文件将独立分析，适用于需对每个文件单独生成描述和标签的场景')}

@@ -151,7 +151,7 @@ export class DirectoryProcessor {
       )
 
       // 始终运行内置识别器（系统目录/软件安装/缓存/虚拟环境/工程项目/游戏包/数据集）
-      // 开关关闭时跳过可选识别器（设计工程/音频专辑/系列文件）
+      // 开关关闭时跳过可选识别器（音频专辑/系列文件）
       const unitResult = await unitRecognitionService.recognizeDirectory(
         item.path,
         !enableUnitRecognition
