@@ -490,4 +490,65 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(row.active_job_id).toBeNull()
     expect(row.version).toBe(2)
   })
+
+  it('T-07: av-enhance:get-active-progress 返回当前增强文件名、分片进度与待增强数量', async () => {
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    vi.spyOn(rt.orchestrator, 'getActiveJobInfo').mockReturnValue({
+      jobId: 'job-active-1',
+      workspaceId: '4'
+    })
+
+    const now = Date.now()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (4, 'fp_active_1', 'demo_clip.mp4', 'D:\\\\videos\\\\demo_clip.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, smart_name) VALUES ('fp_active_1', '[录影]演示片段.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO video_av_enhancements (
+         workspace_id, file_fingerprint, seg_index, start_sec, end_sec, video_duration_sec,
+         stage2_status, stage2_chunk_count, stage2_committed_chunk_count, stage2_error_code,
+         stage3_status, stage3_error_code, active_job_id, priority, version, created_at, updated_at
+       ) VALUES ('4', 'fp_active_1', 0, 0, 120, 120, 'processing', 6, 2, 'none', 'pending', 'none', 'job-active-1', 0, 1, ?, ?)`
+    ).run(now, now)
+    db.prepare(
+      `INSERT INTO video_av_enhancements (
+         workspace_id, file_fingerprint, seg_index, start_sec, end_sec, video_duration_sec,
+         stage2_status, stage2_chunk_count, stage2_committed_chunk_count, stage2_error_code,
+         stage3_status, stage3_error_code, active_job_id, priority, version, created_at, updated_at
+       ) VALUES ('4', 'fp_pending_1', 0, 0, 60, 60, 'pending', 3, 0, 'none', 'pending', 'none', NULL, 0, 1, ?, ?)`
+    ).run(now, now)
+
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    const getActiveProgress = handlers.get(AV_ENHANCE_CHANNELS.GET_ACTIVE_PROGRESS)!
+    const res = await getActiveProgress({})
+    expect(res).toEqual({
+      ok: true,
+      running: true,
+      workspaceId: '4',
+      pendingCount: 1,
+      current: {
+        workspaceId: '4',
+        fileFingerprint: 'fp_active_1',
+        fileName: '[录影]演示片段.mp4',
+        stage: 'stage2',
+        completedChunks: 2,
+        totalChunks: 6,
+        progressPct: 33
+      }
+    })
+  })
 })

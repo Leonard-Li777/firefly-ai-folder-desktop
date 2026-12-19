@@ -50,6 +50,7 @@ import {
 export const AV_ENHANCE_CHANNELS = {
   GET_RESOLVED_CONFIG: 'av-enhance:get-resolved-config',
   LIST_PENDING_VIDEOS: 'av-enhance:list-pending-videos',
+  GET_ACTIVE_PROGRESS: 'av-enhance:get-active-progress',
   START: 'av-enhance:start',
   PAUSE: 'av-enhance:pause',
   RETRY: 'av-enhance:retry',
@@ -114,6 +115,27 @@ export type AvEnhanceStartResult =
 export type AvEnhanceSimpleResult = { ok: true } | AvEnhanceIpcError
 
 export type AvEnhancePrioritizeIpcResult = { ok: true; version: number } | AvEnhanceIpcError
+
+export interface AvEnhanceActiveTask {
+  workspaceId: string
+  fileFingerprint: string
+  fileName: string
+  stage: 'stage2' | 'stage3'
+  completedChunks: number
+  totalChunks: number
+  progressPct: number
+}
+
+export interface AvEnhanceActiveProgressSnapshot {
+  running: boolean
+  workspaceId?: string
+  pendingCount: number
+  current: AvEnhanceActiveTask | null
+}
+
+export type AvEnhanceGetActiveProgressResult =
+  | ({ ok: true } & AvEnhanceActiveProgressSnapshot)
+  | AvEnhanceIpcError
 
 export interface AvEnhanceIpcRuntime {
   db?: Database
@@ -612,6 +634,129 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
           }`
         )
         return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.GET_ACTIVE_PROGRESS,
+    async (): Promise<AvEnhanceGetActiveProgressResult> => {
+      const rt = getAvEnhanceIpcRuntime()
+      if (!rt) {
+        return { ok: true, running: false, pendingCount: 0, current: null }
+      }
+      try {
+        const activeJob = rt.orchestrator.getActiveJobInfo()
+        if (!activeJob) {
+          return { ok: true, running: false, pendingCount: 0, current: null }
+        }
+        const wsId = activeJob.workspaceId
+        let current: AvEnhanceActiveTask | null = null
+        let pendingCount = 0
+
+        if (rt.db) {
+          const procRow = rt.db
+            .prepare(
+              `SELECT workspace_id, file_fingerprint, seg_index, start_sec, end_sec, video_duration_sec,
+                      stage2_status, stage2_chunk_count, stage2_committed_chunk_count, stage2_error_code,
+                      stage3_status, stage3_error_code, has_audio_stream, has_effective_audio,
+                      priority, version, updated_at
+               FROM video_av_enhancements
+               WHERE workspace_id = ?
+                 AND (stage2_status = 'processing' OR stage3_status = 'processing')
+               ORDER BY updated_at DESC
+               LIMIT 1`
+            )
+            .get(wsId) as
+            | {
+                workspace_id: string
+                file_fingerprint: string
+                seg_index: number
+                start_sec: number
+                end_sec: number
+                video_duration_sec: number
+                stage2_status: string
+                stage2_chunk_count: number
+                stage2_committed_chunk_count: number
+                stage2_error_code: string
+                stage3_status: string
+                stage3_error_code: string
+                has_audio_stream: number
+                has_effective_audio: number
+                priority: number
+                version: number
+              }
+            | undefined
+
+          const countRow = rt.db
+            .prepare(
+              `SELECT COUNT(*) AS cnt
+               FROM video_av_enhancements
+               WHERE workspace_id = ?
+                 AND (stage2_status = 'pending' OR (stage2_status = 'done' AND stage3_status = 'pending'))`
+            )
+            .get(wsId) as { cnt?: number } | undefined
+          pendingCount = Number(countRow?.cnt ?? 0)
+
+          if (procRow) {
+            const syntheticItem = {
+              workspaceId: String(procRow.workspace_id),
+              fileFingerprint: procRow.file_fingerprint,
+              segIndex: procRow.seg_index,
+              startSec: procRow.start_sec,
+              endSec: procRow.end_sec,
+              videoDurationSec: procRow.video_duration_sec,
+              stage2Status: procRow.stage2_status as AvEnhanceItem['stage2Status'],
+              stage2ChunkCount: procRow.stage2_chunk_count,
+              stage2CommittedChunkCount: procRow.stage2_committed_chunk_count,
+              stage2ErrorCode: procRow.stage2_error_code as AvEnhanceItem['stage2ErrorCode'],
+              stage3Status: procRow.stage3_status as AvEnhanceItem['stage3Status'],
+              stage3ErrorCode: procRow.stage3_error_code as AvEnhanceItem['stage3ErrorCode'],
+              hasAudioStream: procRow.has_audio_stream !== 0,
+              hasEffectiveAudio: procRow.has_effective_audio !== 0,
+              priority: procRow.priority,
+              version: procRow.version
+            } as AvEnhanceItem
+            const [enriched] = enrichPendingVideoItemsWithFileNames(rt.db, wsId, [syntheticItem])
+            const displayName =
+              enriched?.smartName?.trim() || enriched?.fileName?.trim() || procRow.file_fingerprint
+            const stage: 'stage2' | 'stage3' =
+              procRow.stage3_status === 'processing' ? 'stage3' : 'stage2'
+            const totalChunks = Math.max(1, Number(procRow.stage2_chunk_count ?? 1))
+            const completedChunks = Math.max(0, Number(procRow.stage2_committed_chunk_count ?? 0))
+            const progressPct =
+              stage === 'stage3'
+                ? 50
+                : Math.min(100, Math.round((completedChunks / totalChunks) * 100))
+
+            current = {
+              workspaceId: wsId,
+              fileFingerprint: procRow.file_fingerprint,
+              fileName: displayName,
+              stage,
+              completedChunks,
+              totalChunks,
+              progressPct
+            }
+          }
+        }
+
+        return {
+          ok: true,
+          running: true,
+          workspaceId: wsId,
+          pendingCount,
+          current
+        }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] get-active-progress 失败: ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: true, running: false, pendingCount: 0, current: null }
       }
     },
     targetIpcMain

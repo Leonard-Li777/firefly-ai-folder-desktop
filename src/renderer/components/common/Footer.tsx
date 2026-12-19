@@ -49,7 +49,10 @@ import { FooterPendingBackfillTicker } from '@/renderer/components/common/Footer
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
 import { selectNextVersionInfo } from '@/shared/types/update-state'
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
-import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
+import {
+  FooterQueueStatusButton,
+  type FooterAvEnhanceProgress
+} from '@/renderer/components/common/FooterQueueStatusButton'
 import { AboutDialog } from '@/renderer/components/settings/about-dialog'
 import { pickFriendlyErrorText } from './footer-display-helpers'
 
@@ -1319,6 +1322,50 @@ export function Footer() {
     }
   }, [isLocalEngineAnalyzing])
 
+  // 当左侧展示「音画联合检索引擎运行中 / 原生视频理解引擎运行中」时，同步轮询当前正在增强的具体视频文件，
+  // 供右侧 FooterQueueStatusButton 展示文件名与分片进度，消除「左侧运行中、右侧空闲 · 等待: 0」的视觉矛盾。
+  const isWemmServing =
+    activeFooterSlot.kind === 'wemm_overlay' && activeFooterSlot.state === 'serving'
+  const [avEnhanceProgress, setAvEnhanceProgress] = useState<FooterAvEnhanceProgress | null>(null)
+
+  useEffect(() => {
+    if (!isWemmServing) {
+      setAvEnhanceProgress(null)
+      return
+    }
+    let cancelled = false
+    const poll = async () => {
+      if (cancelled || (typeof document !== 'undefined' && document.hidden)) return
+      try {
+        const api = (window as any).electronAPI?.avEnhance
+        if (!api || typeof api.getActiveProgress !== 'function') return
+        const res = await api.getActiveProgress()
+        if (!cancelled && res && res.ok) {
+          setAvEnhanceProgress(
+            res.running
+              ? {
+                  running: true,
+                  workspaceId: res.workspaceId,
+                  pendingCount: res.pendingCount,
+                  current: res.current ?? null
+                }
+              : null
+          )
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    }
+    void poll()
+    const timer = setInterval(() => {
+      void poll()
+    }, 2000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [isWemmServing])
+
   // 最终展示状态：
   // 1) 影音增强单行热切换覆盖层生效时优先展示，不被基础AI引擎（Omni）覆盖；
   // 2) 高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
@@ -1496,12 +1543,19 @@ export function Footer() {
             lifecyclePhase={lifecyclePhase}
             warmupHintCode={warmupHintCode}
             videoBackfill={videoBackfill}
+            avEnhance={avEnhanceProgress}
             runningWorkspace={runningWorkspace}
             currentWorkspaceDirectory={currentWorkspaceDirectory}
             workspaceDirectories={workspaceDirectories}
             globalAnalysisMode={config?.analysisMode}
             resolveEffectiveAnalysisMode={resolveEffectiveAnalysisMode}
             onToggleQueue={toggleQueue}
+            onOpenAvEnhance={wsId => {
+              void openWorkspaceSettings({
+                workspaceId: wsId ?? currentWorkspaceDirectory?.id,
+                targetTab: 'pending_backfill:av_enhance'
+              })
+            }}
           />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <FooterPendingBackfillTicker

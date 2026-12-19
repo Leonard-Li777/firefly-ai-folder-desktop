@@ -199,6 +199,24 @@ export interface IAvEnhanceBridge {
     workspaceId: string,
     filter?: IAvEnhanceListFilter
   ) => Promise<{ ok: true; items: IAvEnhanceDisplayItem[] } | IAvEnhanceErrorEnvelope>
+  getActiveProgress: () => Promise<
+    | {
+        ok: true
+        running: boolean
+        workspaceId?: string
+        pendingCount: number
+        current: {
+          workspaceId: string
+          fileFingerprint: string
+          fileName: string
+          stage: 'stage2' | 'stage3'
+          completedChunks: number
+          totalChunks: number
+          progressPct: number
+        } | null
+      }
+    | IAvEnhanceErrorEnvelope
+  >
   start: (
     workspaceId: string,
     filter?: IAvEnhanceListFilter
@@ -237,6 +255,7 @@ export const avEnhancePreloadBridge: IAvEnhanceBridge = {
     ipcRenderer.invoke('av-enhance:get-resolved-config', workspaceId),
   listPendingVideos: (workspaceId: string, filter?: IAvEnhanceListFilter) =>
     ipcRenderer.invoke('av-enhance:list-pending-videos', workspaceId, filter),
+  getActiveProgress: () => ipcRenderer.invoke('av-enhance:get-active-progress'),
   start: (workspaceId: string, filter?: IAvEnhanceListFilter) =>
     ipcRenderer.invoke('av-enhance:start', workspaceId, filter),
   pause: (workspaceId: string) => ipcRenderer.invoke('av-enhance:pause', workspaceId),
