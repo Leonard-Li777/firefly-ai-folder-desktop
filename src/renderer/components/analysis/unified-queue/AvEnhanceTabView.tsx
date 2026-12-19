@@ -41,6 +41,8 @@ export interface AvEnhanceDisplayItem {
   stage3Status?: string
   stage2ChunkCount?: number
   stage2CommittedChunkCount?: number
+  stage3CompletedWindows?: number
+  stage3TotalWindows?: number
   stage2ErrorCode?: string
   stage3ErrorCode?: string
   pendingReason?: string
@@ -99,9 +101,15 @@ const AvRowRenderer = React.memo(
     if (!item) return null
 
     const status = getStageStatus(item, data.stage)
-    const doneChunks = Number(item.completedChunks ?? item.stage2CommittedChunkCount ?? 0)
-    const totalChunks = Number(item.totalChunks ?? item.stage2ChunkCount ?? 0)
-    const stageErrorCode = data.stage === 'stage2' ? item.stage2ErrorCode : item.stage3ErrorCode
+    const isStage1Row = data.stage === 'stage2'
+    const rawDoneChunks = isStage1Row
+      ? Number(item.completedChunks ?? item.stage2CommittedChunkCount ?? 0)
+      : Number(item.stage3CompletedWindows ?? item.completedChunks ?? 0)
+    const totalChunks = isStage1Row
+      ? Number(item.totalChunks ?? item.stage2ChunkCount ?? 0)
+      : Number(item.stage3TotalWindows ?? item.totalChunks ?? 0)
+    const doneChunks = status === 'completed' && totalChunks > 0 ? totalChunks : rawDoneChunks
+    const stageErrorCode = isStage1Row ? item.stage2ErrorCode : item.stage3ErrorCode
     const errorText =
       item.error || (stageErrorCode && stageErrorCode !== 'none' ? stageErrorCode : '')
     const isLockedPro = item.pendingReason === 'locked_pro'
@@ -114,7 +122,6 @@ const AvRowRenderer = React.memo(
             ? Math.round((doneChunks / totalChunks) * 100)
             : 0
 
-    const isStage1Row = data.stage === 'stage2'
     const tone: UnifiedProgressTone =
       status === 'processing'
         ? isStage1Row
