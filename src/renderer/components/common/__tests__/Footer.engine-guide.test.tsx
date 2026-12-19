@@ -106,6 +106,8 @@ import { useEngineStore } from '@/renderer/stores/engine-store'
 import { useHibernationStore } from '@/renderer/stores/hibernation-store'
 import { useConfigStore } from '@/renderer/stores/config-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
+import { useWemmRuntimeStore } from '@/renderer/stores/wemm-runtime-store'
+import { useSettingsStore } from '@/renderer/stores/settings-store'
 
 describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () => {
   const originalUpdateConfigValue = useConfigStore.getState().updateConfigValue
@@ -1381,5 +1383,46 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(
       Boolean(pendingEl.compareDocumentPosition(configEl) & Node.DOCUMENT_POSITION_FOLLOWING)
     ).toBe(true)
+  })
+
+  it('Footer 处于影音深度增强运行中（音画联合检索引擎运行中）时，点击跳转工作区设置并定位到影音深度增强 Tab', () => {
+    const openWorkspaceSettingsSpy = vi.fn().mockResolvedValue(undefined)
+    const openSettingsSpy = vi.fn().mockResolvedValue(undefined)
+    const origOpenWorkspace = useSettingsStore.getState().openWorkspaceSettings
+    const origOpenSettings = useSettingsStore.getState().openSettings
+    useSettingsStore.setState({
+      openWorkspaceSettings: openWorkspaceSettingsSpy,
+      openSettings: openSettingsSpy
+    })
+    useVirtualDirectoryStore.setState({
+      currentWorkspaceDirectory: { id: 42, name: '测试目录', path: '/tmp/ws' } as any
+    })
+    useWemmRuntimeStore.getState().resetForTest()
+    useWemmRuntimeStore.getState().applyPayload({
+      engineBootId: 'boot-1',
+      connectionState: 'live',
+      slot: 'wemm_embed',
+      phase: 'serving',
+      projectionRevision: 1,
+      updatedAtMs: Date.now()
+    })
+
+    try {
+      render(<Footer />)
+      const statusBtn = screen.getByRole('button', { name: '音画联合检索引擎运行中' })
+      fireEvent.click(statusBtn)
+
+      expect(openWorkspaceSettingsSpy).toHaveBeenCalledWith({
+        workspaceId: 42,
+        targetTab: 'pending_backfill:av_enhance'
+      })
+      expect(openSettingsSpy).not.toHaveBeenCalled()
+    } finally {
+      useSettingsStore.setState({
+        openWorkspaceSettings: origOpenWorkspace,
+        openSettings: origOpenSettings
+      })
+      useWemmRuntimeStore.getState().resetForTest()
+    }
   })
 })

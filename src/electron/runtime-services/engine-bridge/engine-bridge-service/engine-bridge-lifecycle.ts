@@ -4,7 +4,13 @@
  */
 import { ChildProcess, spawn } from 'node:child_process'
 import * as path from 'node:path'
-import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
+import {
+  logger,
+  LogCategory,
+  isTestEnvironment,
+  getFfmpegPathAsync,
+  getFfprobePathAsync
+} from '@firefly/shared'
 import { t } from '@app/languages'
 import { isEngineMissingCooldownActive, isModelCooldownActive } from '../service-start-policy'
 import {
@@ -45,6 +51,62 @@ import {
 } from './constants'
 
 import { EngineBridgeStreamMixin } from './engine-bridge-stream'
+
+/**
+ * 解析桌面端内置 FFmpeg / FFprobe 所在目录并按系统 PATH 分隔符去重拼接，
+ * 供 Tier 2 引擎通过 `FIREFLY_FFMPEG_DIR` 注入受托管 WeMM 子进程的 `PATH` 首位。
+ */
+export async function resolveWeMMFfmpegDirEnv(
+  overrideEnv?: string | null,
+  resolvers?: {
+    getFfmpeg?: () => Promise<string | null>
+    getFfprobe?: () => Promise<string | null>
+  }
+): Promise<string | null> {
+  const explicit = overrideEnv?.trim()
+  if (explicit) {
+    const validOverrideDirs: string[] = []
+    const seenOverride = new Set<string>()
+    for (const rawEntry of explicit.split(path.delimiter)) {
+      const entry = rawEntry.trim()
+      if (!entry || !path.isAbsolute(entry)) continue
+      const key = process.platform === 'win32' ? entry.toLowerCase() : entry
+      if (!seenOverride.has(key)) {
+        seenOverride.add(key)
+        validOverrideDirs.push(entry)
+      }
+    }
+    if (validOverrideDirs.length > 0) {
+      return validOverrideDirs.join(path.delimiter)
+    }
+  }
+  const getFfmpeg =
+    resolvers?.getFfmpeg ??
+    (() =>
+      typeof getFfmpegPathAsync === 'function'
+        ? getFfmpegPathAsync().catch(() => null)
+        : Promise.resolve(null))
+  const getFfprobe =
+    resolvers?.getFfprobe ??
+    (() =>
+      typeof getFfprobePathAsync === 'function'
+        ? getFfprobePathAsync().catch(() => null)
+        : Promise.resolve(null))
+  const [ffmpegPath, ffprobePath] = await Promise.all([getFfmpeg(), getFfprobe()])
+  const dirs: string[] = []
+  const seen = new Set<string>()
+  for (const binPath of [ffmpegPath, ffprobePath]) {
+    const trimmed = binPath?.trim()
+    if (!trimmed || !path.isAbsolute(trimmed)) continue
+    const dir = path.dirname(trimmed)
+    const key = process.platform === 'win32' ? dir.toLowerCase() : dir
+    if (!seen.has(key)) {
+      seen.add(key)
+      dirs.push(dir)
+    }
+  }
+  return dirs.length > 0 ? dirs.join(path.delimiter) : null
+}
 
 /**
  * 缺模型统一大白话提示（严格静态 `t('...')` 字面量，覆盖「未下载」与「所选路径缺失」双场景）
@@ -318,6 +380,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           ? 'canary'
           : 'production'
       const resolvedWorktreeName = (process.env.WORKTREE_NAME || '').trim()
+      const resolvedFfmpegDir = await resolveWeMMFfmpegDirEnv(process.env.FIREFLY_FFMPEG_DIR)
       const env: NodeJS.ProcessEnv = {
         ...process.env,
         APP_ENV: resolvedAppEnv,
@@ -341,6 +404,11 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         env.WORKTREE_NAME = resolvedWorktreeName
       } else {
         delete env.WORKTREE_NAME
+      }
+      if (resolvedFfmpegDir) {
+        env.FIREFLY_FFMPEG_DIR = resolvedFfmpegDir
+      } else {
+        delete env.FIREFLY_FFMPEG_DIR
       }
       // windowsHide: 抑制 Windows 控制台窗口闪烁（debug 构建的引擎为控制台子系统）
       // stdio[0] 必须保留 'pipe'：'ignore' 会让引擎拿到 NUL 设备句柄而永远读不到 EOF；

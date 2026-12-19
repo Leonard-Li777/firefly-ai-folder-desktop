@@ -1,7 +1,27 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readEngineBridgeServiceSources } from './_read-engine-bridge-sources'
+
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => '',
+    isPackaged: false,
+    getVersion: () => '4.1.4'
+  },
+  BrowserWindow: { getAllWindows: () => [] }
+}))
+
+vi.mock('electron-conf', () => ({
+  Conf: class MockConf {
+    get() {
+      return undefined
+    }
+    set() {}
+  }
+}))
+
+import { resolveWeMMFfmpegDirEnv } from '../engine-bridge-service/engine-bridge-lifecycle'
 
 /**
  * 源码契约护栏：桌面端拉起 Tier 2 引擎时必须保留 stdin 管道并声明 ENGINE_WATCH_STDIN=1。
@@ -40,5 +60,41 @@ describe('EngineBridgeService 引擎拉起契约', () => {
     expect(source).toMatch(/delete env\.FIREFLY_ENGINE_DEV/)
     expect(source).toMatch(/delete env\.OMNI_DEV_MODE/)
     expect(source).toMatch(/env\.WORKTREE_NAME\s*=\s*resolvedWorktreeName/)
+  })
+
+  it('必须向引擎子进程注入 FIREFLY_FFMPEG_DIR，确保受托管 WeMM 服务在无系统 PATH 时可定位内置 ffmpeg/ffprobe', () => {
+    expect(source).toMatch(/env\.FIREFLY_FFMPEG_DIR\s*=\s*resolvedFfmpegDir/)
+    expect(source).toMatch(/delete env\.FIREFLY_FFMPEG_DIR/)
+  })
+})
+
+describe('resolveWeMMFfmpegDirEnv', () => {
+  it('优先使用显式 overrideEnv，否则去重拼接内置 ffmpeg 与 ffprobe 绝对目录并忽略裸命令名', async () => {
+    const sep = path.delimiter
+    const binRoot = path.resolve(here, 'fake-bin')
+    const customDir = path.join(binRoot, 'custom')
+    await expect(
+      resolveWeMMFfmpegDirEnv(`  .${sep}..${sep}${customDir}${sep}${customDir}  `)
+    ).resolves.toBe(customDir)
+
+    const ffmpegExe = path.join(binRoot, 'ffmpeg', 'ffmpeg.exe')
+    const ffprobeExe = path.join(binRoot, 'ffprobe', 'ffprobe.exe')
+    const joined = await resolveWeMMFfmpegDirEnv('   ', {
+      getFfmpeg: async () => ffmpegExe,
+      getFfprobe: async () => ffprobeExe
+    })
+    expect(joined).toBe(`${path.dirname(ffmpegExe)}${sep}${path.dirname(ffprobeExe)}`)
+
+    const sameDir = await resolveWeMMFfmpegDirEnv(null, {
+      getFfmpeg: async () => path.join(binRoot, 'ffmpeg', 'ffmpeg.exe'),
+      getFfprobe: async () => path.join(binRoot, 'ffmpeg', 'ffprobe.exe')
+    })
+    expect(sameDir).toBe(path.join(binRoot, 'ffmpeg'))
+
+    const bareOnly = await resolveWeMMFfmpegDirEnv('relative/dir', {
+      getFfmpeg: async () => 'ffmpeg',
+      getFfprobe: async () => null
+    })
+    expect(bareOnly).toBeNull()
   })
 })

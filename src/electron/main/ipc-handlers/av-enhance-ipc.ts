@@ -125,6 +125,8 @@ export interface AvEnhanceIpcRuntime {
   entitlementActor?: AvEnhanceEntitlementActor
   /** 非阻塞 O(1) 单行快照对齐 + 投递异步收敛（严禁在 IPC 同步路径批量改写大表） */
   ensureEntitlementSynced?: (workspaceId?: string) => void
+  /** 可选：在 get-resolved-config 遇到引擎未启动连接失败时按需唤醒引擎 */
+  wakeEngineForProfile?: () => Promise<boolean>
   /** 可选：根据 `directoryPrefix` 过滤待增强视频列表 */
   filterItemsByDirectoryPrefix?: (
     workspaceId: string,
@@ -477,6 +479,46 @@ async function resolveConfigFallbackFromEngine(): Promise<ResolvedWeMMConfig | n
   }
 }
 
+function isEngineConnectionError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '')
+  return /fetch failed|ECONNREFUSED|ECONNRESET|socket hang up|ERR_ENGINE_UNREACHABLE/i.test(msg)
+}
+
+async function tryWakeEngineForProfile(rt?: AvEnhanceIpcRuntime): Promise<boolean> {
+  if (typeof rt?.wakeEngineForProfile === 'function') {
+    try {
+      return Boolean(await rt.wakeEngineForProfile())
+    } catch (err) {
+      logger.warn(
+        LogCategory.MAIN,
+        `[AvEnhanceIPC] wakeEngineForProfile 回调异常: ${err instanceof Error ? err.message : String(err)}`
+      )
+      return false
+    }
+  }
+  try {
+    const mod = await import('../../runtime-services/engine-bridge')
+    const engineBridgeService = mod?.engineBridgeService as
+      | {
+          ensureManagedTokenHost?: (options: {
+            explicit: boolean
+          }) => Promise<{ ok: boolean; code?: string }>
+        }
+      | undefined
+    if (typeof engineBridgeService?.ensureManagedTokenHost !== 'function') {
+      return false
+    }
+    const res = await engineBridgeService.ensureManagedTokenHost({ explicit: true })
+    return Boolean(res?.ok)
+  } catch (err) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] 按需唤醒引擎失败: ${err instanceof Error ? err.message : String(err)}`
+    )
+    return false
+  }
+}
+
 export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void {
   registerSafeIpcHandler(
     AV_ENHANCE_CHANNELS.GET_RESOLVED_CONFIG,
@@ -498,6 +540,28 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
         return { ok: true, config }
       } catch (err) {
+        if (isEngineConnectionError(err)) {
+          const woke = await tryWakeEngineForProfile(rt)
+          if (woke) {
+            try {
+              const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
+              return { ok: true, config }
+            } catch (retryErr) {
+              logger.warn(
+                LogCategory.MAIN,
+                `[AvEnhanceIPC] get-resolved-config 唤醒引擎后重试仍失败 (workspace=${wsId}): ${
+                  retryErr instanceof Error ? retryErr.message : String(retryErr)
+                }`
+              )
+              return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+            }
+          }
+          logger.info(
+            LogCategory.MAIN,
+            `[AvEnhanceIPC] get-resolved-config 跳过：本地 AI 引擎尚未就绪 (workspace=${wsId})`
+          )
+          return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+        }
         logger.warn(
           LogCategory.MAIN,
           `[AvEnhanceIPC] get-resolved-config 失败 (workspace=${wsId}): ${
@@ -622,7 +686,8 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       const rt = requireRuntime()
       if ('ok' in rt) return rt
       try {
-        const res = await rt.orchestrator.startWorkspaceWave(wsId)
+        rt.ensureEntitlementSynced?.(wsId)
+        const res = await rt.orchestrator.retryWorkspaceWave(wsId)
         if (!res.ok) {
           return {
             ok: false,

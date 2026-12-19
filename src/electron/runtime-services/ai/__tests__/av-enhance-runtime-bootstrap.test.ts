@@ -1,6 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 
+vi.mock('electron-conf', () => ({
+  Conf: class MockConf {
+    get() {
+      return undefined
+    }
+    set() {}
+  }
+}))
+
 vi.mock('electron', () => ({
   app: {
     getPath: vi.fn(() => '.tmp-wemm-test'),
@@ -383,5 +392,70 @@ describe('av-enhance-runtime-bootstrap', () => {
     const subBItem = filteredRes.items.find((i: any) => i.fileFingerprint === 'fp-smart')
     expect(subBItem?.fileName).toBe('promo_b.mp4')
     expect(subBItem?.filePath).toBe('F:\\lilun\\Videos\\subB\\promo_b.mp4')
+  })
+
+  it('get-resolved-config 遇到引擎未启动 fetch failed 时自动唤醒引擎并重试成功', async () => {
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    let profileCalls = 0
+    const mockConfig = { hardwareTier: 'FULL', executionMode: 'gpu_auto' } as any
+    const wakeEngineForProfile = vi.fn().mockResolvedValue(true)
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    rt.wakeEngineForProfile = wakeEngineForProfile
+    vi.spyOn(rt.orchestrator, 'resolveConfigForWorkspace').mockImplementation(async () => {
+      profileCalls += 1
+      if (profileCalls === 1) {
+        throw new TypeError('fetch failed')
+      }
+      return { config: mockConfig, snapshot: {} as any, profileVersion: 'v1' }
+    })
+
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    const getConfigHandler = handlers.get(AV_ENHANCE_CHANNELS.GET_RESOLVED_CONFIG)!
+    const res = await getConfigHandler({}, '1')
+    expect(wakeEngineForProfile).toHaveBeenCalledTimes(1)
+    expect(profileCalls).toBe(2)
+    expect(res).toEqual({ ok: true, config: mockConfig })
+  })
+
+  it('av-enhance:retry 委托给 retryWorkspaceWave 并触发权益同步', async () => {
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    const syncSpy = vi.fn()
+    rt.ensureEntitlementSynced = syncSpy
+    const retrySpy = vi.spyOn(rt.orchestrator, 'retryWorkspaceWave').mockResolvedValue({
+      ok: true,
+      jobId: 'job-retry',
+      mode: 'gpu_auto',
+      pendingCount: 2
+    })
+
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    const retryHandler = handlers.get(AV_ENHANCE_CHANNELS.RETRY)!
+    const res = await retryHandler({}, '1')
+    expect(syncSpy).toHaveBeenCalledWith('1')
+    expect(retrySpy).toHaveBeenCalledWith('1')
+    expect(res).toEqual({ ok: true })
   })
 })

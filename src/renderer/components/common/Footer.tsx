@@ -1390,12 +1390,15 @@ export function Footer() {
                       finalAiServiceInfo.color
                     } transition-all duration-200 hover:underline cursor-pointer text-xs text-left min-w-0 max-w-[min(480px,100%)] truncate i18n-truncate block`}
                     onClick={() => {
-                      if (
-                        activeFooterSlot.kind === 'wemm_overlay' &&
-                        activeFooterSlot.state === 'error' &&
-                        activeFooterSlot.slotId
-                      ) {
-                        useWemmRuntimeStore.getState().consumeSlotError(activeFooterSlot.slotId)
+                      if (activeFooterSlot.kind === 'wemm_overlay') {
+                        if (activeFooterSlot.state === 'error' && activeFooterSlot.slotId) {
+                          useWemmRuntimeStore.getState().consumeSlotError(activeFooterSlot.slotId)
+                        }
+                        void openWorkspaceSettings({
+                          workspaceId: currentWorkspaceDirectory?.id,
+                          targetTab: 'pending_backfill:av_enhance'
+                        })
+                        return
                       }
                       openSettings(SettingsCategory.AI_ENGINE_CONFIG)
                     }}
