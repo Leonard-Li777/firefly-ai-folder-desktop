@@ -54,7 +54,7 @@ export interface ProvenanceBadgeDescriptor {
  */
 export function resolveSearchProvenanceBadges(
   item: FileType,
-  translate: (key: string) => string = s => s
+  t: (key: string) => string = s => s
 ): {
   badges: ProvenanceBadgeDescriptor[]
   stage3Match: {
@@ -88,24 +88,24 @@ export function resolveSearchProvenanceBadges(
   const tooltipLines: string[] = []
   if (typeof prov?.wemmAvScore === 'number' && prov.wemmAvScore > 0) {
     tooltipLines.push(
-      `${translate('WeMM 音画')}: ${Math.round(Math.min(1, Math.max(0, prov.wemmAvScore)) * 100)}%`
+      `${t('WeMM 音画')}: ${Math.round(Math.min(1, Math.max(0, prov.wemmAvScore)) * 100)}%`
     )
   }
   if (typeof prov?.gemmaScore === 'number' && prov.gemmaScore > 0) {
     tooltipLines.push(
-      `${translate('Gemma 语义')}: ${Math.round(Math.min(1, Math.max(0, prov.gemmaScore)) * 100)}%`
+      `${t('Gemma 语义')}: ${Math.round(Math.min(1, Math.max(0, prov.gemmaScore)) * 100)}%`
     )
   }
   if (stage3Match) {
     const kindText =
       stage3Match.kind === 'both'
-        ? translate('画面+台词')
+        ? t('画面+台词')
         : stage3Match.kind === 'speech'
-          ? translate('分段台词')
-          : translate('分段画面')
-    tooltipLines.push(`${translate('影音时间轴')}: ${kindText}`)
+          ? t('分段台词')
+          : t('分段画面')
+    tooltipLines.push(`${t('影音时间轴')}: ${kindText}`)
   }
-  const sharedTooltip = tooltipLines.join('\n') || translate('向量语义召回')
+  const sharedTooltip = tooltipLines.join('\n') || t('向量语义召回')
 
   const badges: ProvenanceBadgeDescriptor[] = []
 
@@ -119,7 +119,7 @@ export function resolveSearchProvenanceBadges(
     if (wemmPct > 0) {
       badges.push({
         key: 'wemm_av',
-        label: `${translate('音画召回')} ${wemmPct}%`,
+        label: `${t('音画召回')} ${wemmPct}%`,
         icon: 'movie_filter',
         className:
           'text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 border-teal-200 dark:border-teal-800',
@@ -132,10 +132,10 @@ export function resolveSearchProvenanceBadges(
   if (stage3Match && badges.length < 2) {
     const stage3Label =
       stage3Match.kind === 'both'
-        ? translate('画面+台词')
+        ? t('画面+台词')
         : stage3Match.kind === 'speech'
-          ? translate('分段台词')
-          : translate('分段画面')
+          ? t('分段台词')
+          : t('分段画面')
     badges.push({
       key: 'stage3_text',
       label: stage3Label,
@@ -160,7 +160,7 @@ export function resolveSearchProvenanceBadges(
   if (!hasWemmBadge && isSemantic && badges.length < 2) {
     badges.push({
       key: 'gemma_semantic',
-      label: hasValidSimilarity ? `${translate('语义召回')} ${rawPercent}%` : translate('语义召回'),
+      label: hasValidSimilarity ? `${t('语义召回')} ${rawPercent}%` : t('语义召回'),
       icon: 'psychology',
       className:
         'text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/70 border-violet-200 dark:border-violet-800',
