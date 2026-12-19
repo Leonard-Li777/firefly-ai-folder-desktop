@@ -296,7 +296,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       // 流式视频跳转切片：无论此前是否暂停，明确标记恢复播放
       resumePlayAfterSeekRef.current = true
       const dur = session.durationSec ?? Number.POSITIVE_INFINITY
-      handleStreamSeek(clampVideoTime(targetTime, dur))
+      const clamped = clampVideoTime(targetTime, dur)
+      setPlaybackTimeSec(clamped)
+      handleStreamSeek(clamped)
       return
     }
     if (!videoRef.current) {
@@ -312,6 +314,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const duration = videoRef.current.duration
     const safeTime = clampVideoTime(targetTime, duration)
     videoRef.current.currentTime = safeTime
+    setPlaybackTimeSec(safeTime)
     // 对齐全局音视频音量与静音偏好（办公防打扰）
     videoRef.current.volume = mediaVolume
     videoRef.current.muted = isMediaMuted
