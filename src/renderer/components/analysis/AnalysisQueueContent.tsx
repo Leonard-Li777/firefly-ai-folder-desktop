@@ -236,6 +236,7 @@ export function AnalysisQueueContent({
   const [avItems, setAvItems] = useState<AvEnhanceDisplayItem[]>([])
   const [avRunning, setAvRunning] = useState(false)
   const [avRunningStage, setAvRunningStage] = useState<AvQueueStage | null>(null)
+  const [avStartingStage, setAvStartingStage] = useState<AvQueueStage | null>(null)
 
   const reloadSeqRef = useRef(0)
 
@@ -566,25 +567,34 @@ export function AnalysisQueueContent({
               items={avItems}
               running={avRunning}
               runningStage={avRunningStage}
+              startingStage={avStartingStage}
               workspaceId={effectiveWsId}
               swapFileNameDisplay={swapFileNameDisplay}
               locatedTarget={locatedTarget}
               onConsumeLocatedTarget={() => void consumeLocatedTarget()}
               onStart={stage => {
-                if (effectiveWsId != null) {
-                  void getAvBridge()
-                    ?.start?.(String(effectiveWsId), {
-                      preferredQueue: stage,
-                      preemptRunning: true
-                    })
-                    .then(res => {
-                      if (res && res.ok) {
-                        setAvRunning(true)
-                        setAvRunningStage(stage)
-                      }
-                      return reloadSubQueues()
-                    })
-                }
+                if (effectiveWsId == null || avStartingStage != null) return
+                const bridge = getAvBridge()
+                if (!bridge?.start) return
+                setAvStartingStage(stage)
+                void bridge
+                  .start(String(effectiveWsId), {
+                    preferredQueue: stage,
+                    preemptRunning: true
+                  })
+                  .then(res => {
+                    if (res && res.ok) {
+                      setAvRunning(true)
+                      setAvRunningStage(stage)
+                    }
+                    return reloadSubQueues()
+                  })
+                  .catch(err => {
+                    logger.warn(LogCategory.RENDERER, '[AnalysisQueueContent] AV 启动失败:', err)
+                  })
+                  .finally(() => {
+                    setAvStartingStage(prev => (prev === stage ? null : prev))
+                  })
               }}
               onPause={() => {
                 if (effectiveWsId != null) {
