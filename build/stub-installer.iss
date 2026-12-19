@@ -31,8 +31,12 @@
 #define MANIFEST_URL "https://download.iocn.cn/firefly-ai-folder/latest-global.ini"
 #endif
 
+#ifndef APP_VERSION
+#define APP_VERSION "4.2.0"
+#endif
+
 #define AppName "Firefly AI Folder"
-#define AppVersion "4.0.0"
+#define AppVersion APP_VERSION
 #if LowerCase(APP_REGION) == "cn"
 #define AppPublisher "李伦"
 #else
