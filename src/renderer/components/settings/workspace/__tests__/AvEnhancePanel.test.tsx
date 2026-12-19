@@ -1010,4 +1010,57 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       expect(installModule).toHaveBeenCalledWith('av_embed')
     })
   })
+
+  it('T-14: 两个队列各自提供独立「开始」按钮，点击指定队列优先启动并传入 preferredQueue + preemptRunning', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_s2_running',
+          fileName: 'running-s2.mp4',
+          stage2Status: 'processing',
+          stage3Status: 'pending'
+        }),
+        makeItem({
+          fileFingerprint: 'fp_s3_waiting',
+          fileName: 'waiting-s3.mp4',
+          stage2Status: 'done',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const startStage2Btn = (await screen.findByTestId(
+      'av-enhance-start-stage2-btn'
+    )) as HTMLButtonElement
+    const startStage3Btn = (await screen.findByTestId(
+      'av-enhance-start-stage3-btn'
+    )) as HTMLButtonElement
+
+    // Stage 2 正在运行中 -> Stage 2 开始按钮禁用，Stage 3 开始按钮可用以便切换优先队列
+    expect(startStage2Btn.disabled).toBe(true)
+    expect(startStage3Btn.disabled).toBe(false)
+
+    fireEvent.click(startStage3Btn)
+    await waitFor(() => {
+      expect(mockAvEnhanceBridge.start).toHaveBeenCalledWith('7', {
+        maxDurationSec: 86400,
+        preferredQueue: 'stage3',
+        preemptRunning: true
+      })
+    })
+  })
 })
