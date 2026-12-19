@@ -239,6 +239,8 @@ export async function tryAugmentVecRankMapWithWeMMRoute5(params: {
   const wsKey = String(params.workspaceId)
   const provider: WeMMRoute5Provider = {
     isWaveActive: () => runtime.isWaveActive?.() ?? false,
+    getActiveWaveStage: () => runtime.getActiveWaveStage?.() ?? null,
+    preemptStage2ForSearch: runtime.preemptStage2ForSearch,
     isWeMMWarmResident: () => runtime.isWeMMWarmResident?.() ?? false,
     hasWorkspaceV5Vectors: wsId => hasWorkspaceWeMMV5Vectors(params.db, wsId),
     searchRoute4Vectors: async () =>
@@ -298,9 +300,18 @@ export async function tryAugmentVecRankMapWithWeMMRoute5(params: {
       activeRoutes: dualRoute.active_routes,
       degradationReason: dualRoute.degradationReason
     })
+    const rawWaveWsId =
+      dualRoute.degradationReason === 'wave_active'
+        ? runtime.getActiveWaveWorkspaceId?.()
+        : undefined
+    const parsedWaveWsId =
+      rawWaveWsId !== undefined && rawWaveWsId !== null && Number.isFinite(Number(rawWaveWsId))
+        ? Number(rawWaveWsId)
+        : undefined
     return {
       activeRoutes: dualRoute.active_routes,
-      ...(dualRoute.degradationReason ? { degradationReason: dualRoute.degradationReason } : {})
+      ...(dualRoute.degradationReason ? { degradationReason: dualRoute.degradationReason } : {}),
+      ...(parsedWaveWsId !== undefined ? { waveWorkspaceId: parsedWaveWsId } : {})
     }
   } catch (err) {
     logger.warn(

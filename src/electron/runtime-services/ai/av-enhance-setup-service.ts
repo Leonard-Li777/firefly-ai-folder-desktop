@@ -775,41 +775,9 @@ export class AvEnhanceSetupService {
       return this.failResult(moduleId, errCode)
     }
 
-    if (this.engine.requestStopWeMMFocus) {
-      await this.engine.requestStopWeMMFocus().catch(() => false)
-    }
-
-    // 轮询等待 focusState === 'free'（上限 10s）
-    const deadline = this.now() + this.uninstallFreeWaitTimeoutMs
-    let isFree = false
-    let retriedAuth = false
-    while (this.now() <= deadline) {
-      const profile = await this.engine.fetchWemmProfile()
-      if (profile.status === 401 && !retriedAuth) {
-        retriedAuth = true
-        const retryHost = await this.engine.ensureManagedTokenHost({
-          explicit: true,
-          forceTakeover: true
-        })
-        if (!retryHost.ok) {
-          const errCode: AvEnhanceSetupErrorCode =
-            retryHost.code === 'busy_processing' ? 'ERR_ENGINE_BUSY' : 'ERR_ENGINE_START_FAILED'
-          return this.failResult(moduleId, errCode)
-        }
-        if (this.engine.requestStopWeMMFocus) {
-          await this.engine.requestStopWeMMFocus().catch(() => false)
-        }
-        continue
-      }
-      if (profile.ok && (!profile.data?.focusState || profile.data.focusState === 'free')) {
-        isFree = true
-        break
-      }
-      await new Promise<void>(r => setTimeout(r, this.uninstallFreePollIntervalMs))
-    }
-
-    if (!isFree) {
-      return this.failResult(moduleId, 'ERR_UNINSTALL_BUSY')
+    const stopErr = await this.stopWeMMAndWaitForFree('ERR_UNINSTALL_BUSY')
+    if (stopErr) {
+      return this.failResult(moduleId, stopErr)
     }
 
     let lockHandle: WemmLockHandle | null = null
@@ -893,6 +861,48 @@ export class AvEnhanceSetupService {
       LogCategory.SYSTEM,
       `[AvEnhanceSetup] 模块 ${moduleId} 显卡加速运行环境缺失依赖 (${missingDll})，已记录诊断并将回退通用图形后端`
     )
+  }
+
+  /**
+   * 协作暂停活跃 WeMM 波次 + 释放 GPU 焦点并轮询等待 focusState === 'free'。
+   * 用于运行组件热切换（先下载解压再停服切换）与卸载前清理。
+   */
+  private async stopWeMMAndWaitForFree(
+    busyErrorCode: AvEnhanceSetupErrorCode
+  ): Promise<AvEnhanceSetupErrorCode | null> {
+    if (this.engine.pauseActiveWeMMWave) {
+      await this.engine.pauseActiveWeMMWave().catch(() => {})
+    }
+    if (this.engine.requestStopWeMMFocus) {
+      await this.engine.requestStopWeMMFocus().catch(() => false)
+    }
+
+    const deadline = this.now() + this.uninstallFreeWaitTimeoutMs
+    let retriedAuth = false
+    while (this.now() <= deadline) {
+      const profile = await this.engine.fetchWemmProfile()
+      if (profile.status === 401 && !retriedAuth) {
+        retriedAuth = true
+        const retryHost = await this.engine.ensureManagedTokenHost({
+          explicit: true,
+          forceTakeover: true
+        })
+        if (!retryHost.ok) {
+          return retryHost.code === 'busy_processing'
+            ? 'ERR_ENGINE_BUSY'
+            : 'ERR_ENGINE_START_FAILED'
+        }
+        if (this.engine.requestStopWeMMFocus) {
+          await this.engine.requestStopWeMMFocus().catch(() => false)
+        }
+        continue
+      }
+      if (profile.ok && (!profile.data?.focusState || profile.data.focusState === 'free')) {
+        return null
+      }
+      await new Promise<void>(r => setTimeout(r, this.uninstallFreePollIntervalMs))
+    }
+    return busyErrorCode
   }
 
   private getRuntimeDir(moduleId: AvEnhanceModuleId): string {
@@ -1151,6 +1161,14 @@ export class AvEnhanceSetupService {
         try {
           await this.extractArchive(zipDestPath, tmpRuntimeDir)
           await this.writeRuntimeCheckpoint(tmpRuntimeDir, snapshot)
+          throwIfAborted()
+          // 下载与解压已在本地完成：立即协作暂停活跃增强波次并释放 WeMM 焦点，再原子切换运行组件目录
+          this.emitState(moduleId, { phase: 'committing', speedBytesPerSec: 0 })
+          const stopErr = await this.stopWeMMAndWaitForFree('ERR_ENGINE_BUSY')
+          if (stopErr) {
+            throw new Error(stopErr)
+          }
+          throwIfAborted()
           await this.atomicSwitchFn(tmpRuntimeDir, runtimeDir, runtimeIntentsDir)
         } catch (extractErr) {
           await fs.promises.rm(tmpRuntimeDir, { recursive: true, force: true }).catch(() => {})
@@ -1336,7 +1354,10 @@ export class AvEnhanceSetupService {
         preCommitProfile.data?.focusState &&
         preCommitProfile.data.focusState !== 'free'
       ) {
-        throw new Error('ERR_ENGINE_BUSY')
+        const stopErr = await this.stopWeMMAndWaitForFree('ERR_ENGINE_BUSY')
+        if (stopErr) {
+          throw new Error(stopErr)
+        }
       }
 
       // WAL 整目录提交（内部调用 writeDirSwitchIntent + renameWithRetry + .trash 清理）

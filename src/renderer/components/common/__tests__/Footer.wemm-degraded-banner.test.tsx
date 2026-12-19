@@ -148,7 +148,7 @@ describe('Ticket 03: Footer WeMM Wave-Active Degraded Banner (AC-6)', () => {
 
     // 1. WeMM degraded banner takes priority over EnvRecoveryBanner
     const banner = screen.getByTestId('search-wemm-wave-degraded-banner')
-    expect(banner.textContent).toContain('「影音深度增强」队列正在处理视频')
+    expect(banner.textContent).toContain('后台正在进行长视频深度理解')
     expect(screen.queryByTestId('mock-env-recovery-banner')).toBeNull()
 
     // 2. Clicking 「前往暂停队列」 routes to pending_backfill:av_enhance with waveWorkspaceId

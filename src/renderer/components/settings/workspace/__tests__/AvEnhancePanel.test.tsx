@@ -950,4 +950,64 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     expect(screen.getByTestId('av-enhance-row-fp_done_1-0')).toBeTruthy()
     assertZeroForbiddenJargon(container.textContent || '', 'CLEAR_COMPLETED')
   })
+
+  it('T-13: 增强任务运行中时「立即更新」按钮仍可直接点击（以用户意图优先，先下载后停服切换）', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.getActiveProgress.mockResolvedValue({
+      ok: true,
+      running: true,
+      pendingCount: 3,
+      current: {
+        workspaceId: '1',
+        fileFingerprint: 'fp_running',
+        fileName: 'running.mp4',
+        stage: 'stage2',
+        percent: 25
+      }
+    })
+    ;(mockAvEnhanceBridge as any).getSetupState = vi.fn().mockResolvedValue({
+      ok: true,
+      states: {
+        av_embed: {
+          moduleId: 'av_embed',
+          phase: 'idle',
+          progress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          estimatedTotalBytes: 1_625_513_024,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.1',
+          latestRuntimeVersion: 'v1.0.2',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        }
+      }
+    })
+    const installModule = vi.fn().mockResolvedValue({ ok: true, moduleId: 'av_embed' })
+    ;(mockAvEnhanceBridge as any).installModule = installModule
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    // 确认面板处于运行中（显示暂停增强按钮），且立即更新按钮仍可点击
+    await screen.findByTestId('av-enhance-pause-btn')
+    const updateBtn = (await screen.findByTestId(
+      'av-enhance-runtime-update-btn'
+    )) as HTMLButtonElement
+    expect(updateBtn.disabled).toBe(false)
+
+    fireEvent.click(updateBtn)
+    await waitFor(() => {
+      expect(installModule).toHaveBeenCalledWith('av_embed')
+    })
+  })
 })

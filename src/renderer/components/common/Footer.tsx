@@ -1429,12 +1429,12 @@ export function Footer() {
           tone="amber"
           testId="search-wemm-wave-degraded-banner"
           message={t(
-            '「影音深度增强」队列正在处理视频，音画联合检索暂不可用（当前仅展示基础检索结果）。如需立即使用，可前往暂停该队列。'
+            '后台正在进行长视频深度理解，音画联合检索暂不可用（当前仅展示基础检索结果）。如需立即使用，建议前往手动停止。'
           )}
           actions={[
             {
-              label: t('前往暂停队列'),
-              title: t('打开工作区设置并定位至影音深度增强队列'),
+              label: t('前往停止'),
+              title: t('打开工作区设置并定位至长视频深度理解队列'),
               testId: 'search-wemm-wave-pause-cta',
               disabled: wemmWaveTargetWorkspaceId == null,
               onClick: e => {

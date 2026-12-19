@@ -268,4 +268,108 @@ describe('wemm-search-integration & readStage3SummaryForFile', () => {
     expect(proRes?.segments).toHaveLength(2)
     db.close()
   })
+
+  it('搜索优先抢占 Stage 2（热复用 Route 5），而 Stage 3 不切换并返回 wave_active + waveWorkspaceId', async () => {
+    const db = createWeMMTestDb()
+    const dao = new VideoAvEnhancementDao(db)
+    db.prepare(
+      `INSERT INTO video_av_enhancements
+       (workspace_id, file_fingerprint, seg_index, video_duration_sec, start_sec, end_sec, stage2_status, stage2_committed_chunk_count)
+       VALUES ('10', 'fp_stage2_hit', 0, 120, 0, 120, 'done', 3)`
+    ).run()
+
+    const { HybridSearchArbiter } = await import('../HybridSearchArbiter')
+    const arbiter = new HybridSearchArbiter(db)
+
+    // 1. Stage 2 运行中：调用 preemptStage2ForSearch 并成功召回 Route 5（零降级）
+    const embedQueryText = vi.fn().mockResolvedValue({ embedding: [0.2, 0.4, 0.6] })
+    const preemptStage2ForSearch = vi.fn(async <T>(fn: () => Promise<T>) => ({
+      preempted: true,
+      result: await fn()
+    }))
+    vi.spyOn(omniClient, 'searchVectors').mockResolvedValue({
+      matches: [
+        {
+          fileFingerprint: buildWeMMVectorKey({
+            fileFingerprint: 'fp_stage2_hit',
+            workspaceId: '10',
+            segIndex: 0,
+            modelVer: 'v1',
+            chunkIdx: 1
+          }),
+          score: 0.91
+        }
+      ]
+    } as any)
+
+    setRegisteredAvEnhanceRuntime({
+      db,
+      dao,
+      isWaveActive: () => true,
+      getActiveWaveStage: () => 'stage2',
+      getActiveWaveWorkspaceId: () => '10',
+      preemptStage2ForSearch,
+      isWeMMWarmResident: () => false,
+      embedQueryText
+    })
+
+    const vecRankMapS2 = new Map<string, VecRankEntry>()
+    const statusS2 = await tryAugmentVecRankMapWithWeMMRoute5({
+      db,
+      workspaceId: 10,
+      keyword: '吉他独奏',
+      poolSize: 10,
+      thresholds: { omniVectorPushdown: 0.3 } as any,
+      vectorResult: [],
+      vecRankMap: vecRankMapS2,
+      whereClauses: [],
+      queryParams: [],
+      filterMembersFromBase: fps => new Set(fps),
+      searchWeMMDualRoute: req => arbiter.searchWeMMDualRoute(req)
+    })
+
+    expect(preemptStage2ForSearch).toHaveBeenCalledTimes(1)
+    expect(embedQueryText).toHaveBeenCalledTimes(1)
+    expect(statusS2?.activeRoutes).toEqual([4, 5])
+    expect(statusS2?.degradationReason).toBeUndefined()
+    expect(vecRankMapS2.has('fp_stage2_hit')).toBe(true)
+
+    // 2. Stage 3 运行中：不抢占、不调用 embedQueryText，0ms 返回 wave_active + waveWorkspaceId 供通栏跳转
+    embedQueryText.mockClear()
+    preemptStage2ForSearch.mockClear()
+    setRegisteredAvEnhanceRuntime({
+      db,
+      dao,
+      isWaveActive: () => true,
+      getActiveWaveStage: () => 'stage3',
+      getActiveWaveWorkspaceId: () => '10',
+      preemptStage2ForSearch,
+      isWeMMWarmResident: () => true,
+      embedQueryText
+    })
+
+    const vecRankMapS3 = new Map<string, VecRankEntry>()
+    const statusS3 = await tryAugmentVecRankMapWithWeMMRoute5({
+      db,
+      workspaceId: 10,
+      keyword: '吉他独奏',
+      poolSize: 10,
+      thresholds: { omniVectorPushdown: 0.3 } as any,
+      vectorResult: [],
+      vecRankMap: vecRankMapS3,
+      whereClauses: [],
+      queryParams: [],
+      filterMembersFromBase: fps => new Set(fps),
+      searchWeMMDualRoute: req => arbiter.searchWeMMDualRoute(req)
+    })
+
+    expect(preemptStage2ForSearch).not.toHaveBeenCalled()
+    expect(embedQueryText).not.toHaveBeenCalled()
+    expect(statusS3).toEqual({
+      activeRoutes: [4],
+      degradationReason: 'wave_active',
+      waveWorkspaceId: 10
+    })
+    db.close()
+  })
 })

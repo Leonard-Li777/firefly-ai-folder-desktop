@@ -622,6 +622,19 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     return ''
   }, [updatableModules, setupStates])
 
+  const runtimeUpdateButtonLabel = useMemo(() => {
+    if (!updatingRuntime) return t('立即更新')
+    for (const id of updatableModules) {
+      const st = setupStates[id]
+      if (!st) continue
+      if (st.phase === 'committing') return t('正在切换版本…')
+      if (st.phase === 'downloading_runtime' && st.progress > 0 && st.progress < 100) {
+        return t('下载中 {percent}%', { percent: Math.round(st.progress) })
+      }
+    }
+    return t('正在更新…')
+  }, [updatingRuntime, updatableModules, setupStates])
+
   const handleUpdateRuntimeComponents = useCallback(async () => {
     if (updatingRuntimeRef.current || updatableModules.length === 0) return
     updatingRuntimeRef.current = true
@@ -643,6 +656,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       }
       if (mountedRef.current) {
         await loadModules().catch(() => {})
+        await loadConfigAndItems().catch(() => {})
         toast.success(t('影音增强运行组件已更新完成'))
       }
     } catch {
@@ -658,7 +672,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         setUpdatingRuntime(false)
       }
     }
-  }, [updatableModules, installSetupModule, resolveSetupErrorHint, loadModules])
+  }, [updatableModules, installSetupModule, resolveSetupErrorHint, loadModules, loadConfigAndItems])
 
   if (guideState === 'HARDWARE_BLOCKED') {
     return (
@@ -752,13 +766,12 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             size="sm"
             variant="outline"
             data-testid="av-enhance-runtime-update-btn"
-            disabled={updatingRuntime || isRunning || busyAction}
-            title={isRunning ? t('请先暂停当前增强任务后再更新运行组件') : undefined}
+            disabled={updatingRuntime || busyAction}
             className="h-7 text-xs border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 shrink-0"
             onClick={() => void handleUpdateRuntimeComponents()}
           >
             <RefreshCw className={cn('h-3.5 w-3.5 mr-1', updatingRuntime && 'animate-spin')} />
-            {updatingRuntime ? t('正在更新…') : t('立即更新')}
+            {runtimeUpdateButtonLabel}
           </Button>
         </div>
       )}
