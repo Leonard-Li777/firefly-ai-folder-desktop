@@ -15133,7 +15133,7 @@ export default {
     'Extraction de la dernière version du package de mise à jour différentielle incrémentielle pour vous...',
   '40567': "Le composant en cours d'exécution d'amélioration audio et vidéo a été mis à jour",
   '40568':
-    "Une nouvelle version du composant en cours d'amélioration audio et vidéo ({{version}}) a été détectée et la mise à jour ne nécessite pas de retélécharger le modèle.",
+    "Une nouvelle version du composant en cours d'amélioration audio et vidéo ({version}) a été détectée et la mise à jour ne nécessite pas de retélécharger le modèle.",
   '40569':
     "Il est détecté qu'il existe une nouvelle version du composant en cours d'amélioration audio et vidéo, et la mise à jour ne nécessite pas de retélécharger le modèle.",
   '40570': 'Mise à jour…',

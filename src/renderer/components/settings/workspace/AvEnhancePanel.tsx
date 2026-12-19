@@ -639,7 +639,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             <Info className="h-3.5 w-3.5 shrink-0" />
             <span>
               {latestRuntimeVersionLabel
-                ? t('检测到影音增强运行组件新版本（{{version}}），更新无需重新下载模型。', {
+                ? t('检测到影音增强运行组件新版本（{version}），更新无需重新下载模型。', {
                     version: latestRuntimeVersionLabel
                   })
                 : t('检测到影音增强运行组件有新版本，更新无需重新下载模型。')}
@@ -651,6 +651,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             variant="outline"
             data-testid="av-enhance-runtime-update-btn"
             disabled={updatingRuntime || isRunning || busyAction}
+            title={isRunning ? t('请先暂停当前增强任务后再更新运行组件') : undefined}
             className="h-7 text-xs border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 shrink-0"
             onClick={() => void handleUpdateRuntimeComponents()}
           >

@@ -15093,7 +15093,7 @@ export default {
     'Obteniendo la última versión del paquete de actualización diferencial incremental para usted...',
   '40567': 'Se ha actualizado el componente de ejecución de mejora de audio y vídeo.',
   '40568':
-    'Se ha detectado una nueva versión del componente en ejecución de mejora de audio y video ({{version}}) y la actualización no requiere volver a descargar el modelo.',
+    'Se ha detectado una nueva versión del componente en ejecución de mejora de audio y video ({version}) y la actualización no requiere volver a descargar el modelo.',
   '40569':
     'Se detecta que hay una nueva versión del componente de mejora de audio y video en ejecución y la actualización no requiere volver a descargar el modelo.',
   '40570': 'Actualizando…',
