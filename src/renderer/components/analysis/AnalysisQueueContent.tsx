@@ -419,8 +419,33 @@ export function AnalysisQueueContent({
     [effectiveWsId, reloadSubQueues]
   )
 
-  const showYieldBanner =
-    running && Boolean(snapshot.videoBackfill && snapshot.videoBackfill.pendingVideoCount > 0)
+  const videoBackfillPauseReason = snapshot.videoBackfill?.pauseReason
+  const isVideoBackfillYielding =
+    videoBackfillPauseReason === 'main_queue' ||
+    (running && Boolean(snapshot.videoBackfill && snapshot.videoBackfill.pendingVideoCount > 0))
+  const [isYieldBannerDismissed, setIsYieldBannerDismissed] = useState(false)
+  const prevYieldPauseReasonRef = useRef(videoBackfillPauseReason)
+
+  // 当 pauseReason 离开 main_queue 或不再处于让路状态时重置关闭态，避免后续重新让路时永久不提示
+  useEffect(() => {
+    const leftMainQueue =
+      prevYieldPauseReasonRef.current === 'main_queue' && videoBackfillPauseReason !== 'main_queue'
+    prevYieldPauseReasonRef.current = videoBackfillPauseReason
+    if (!isVideoBackfillYielding || leftMainQueue) {
+      setIsYieldBannerDismissed(false)
+    }
+  }, [isVideoBackfillYielding, videoBackfillPauseReason])
+
+  // 切换工作区时重置让路提示条关闭态
+  useEffect(() => {
+    setIsYieldBannerDismissed(false)
+  }, [effectiveWsId])
+
+  const handleDismissYieldBanner = useCallback(() => {
+    setIsYieldBannerDismissed(true)
+  }, [])
+
+  const showYieldBanner = isVideoBackfillYielding && !isYieldBannerDismissed
 
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
@@ -471,15 +496,25 @@ export function AnalysisQueueContent({
             </HintBanner>
           )}
 
-          {/* 第二层：单行让路提示条（禁纯文本箭头） */}
+          {/* 第二层：单行让路提示条（复用 HintBanner，可关闭） */}
           {showYieldBanner && (
-            <div
-              data-testid="queue-yield-banner"
-              className="shrink-0 px-4 py-1.5 text-xs flex items-center gap-2 bg-sky-500/10 border-b border-sky-500/20 text-sky-700 dark:text-sky-400"
+            <HintBanner
+              testId="queue-yield-banner"
+              role="status"
+              tone="info"
+              icon={<Info className="w-3.5 h-3.5" />}
+              title={t('新文件分析中，长视频补全自动让路')}
+              className="shrink-0 border-b border-sky-500/20"
+              actions={
+                <HintBannerLink tone="info" onClick={handleDismissYieldBanner}>
+                  {t('知道了')}
+                </HintBannerLink>
+              }
+              onClose={handleDismissYieldBanner}
+              closeTitle={t('关闭')}
             >
-              <Info className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{t('新文件分析中，长视频补全自动让路')}</span>
-            </div>
+              {t('新文件分析中，长视频补全自动让路')}
+            </HintBanner>
           )}
 
           {/* 第三层：4 个内聚子页签视图 */}
