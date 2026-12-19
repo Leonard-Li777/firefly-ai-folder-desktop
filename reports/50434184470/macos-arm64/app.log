@@ -1,0 +1,24 @@
+2026-12-19 03:11:06.115 ===== 2026-12-19 03:11:06 引擎进程启动 =====
+{"timestamp":"2026-12-19T03:11:06.145124Z","level":"INFO","fields":{"message":"应用启动语言参数: zh-CN"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-19T03:11:06.159771Z","level":"INFO","fields":{"message":"Firefly AI Engine HTTP 服务已启动: http://127.0.0.1:38400"},"target":"firefly_ai_engine_lib::server"}
+{"timestamp":"2026-12-19T03:11:06.162273Z","level":"WARN","fields":{"message":"fastfetch 执行失败，回退到系统 API 兜底: 执行 fastfetch 失败"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-19T03:11:06.162388Z","level":"WARN","fields":{"message":"使用系统原生 API 兜底（无 GPU 信息）"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-19T03:11:06.162514Z","level":"INFO","fields":{"message":"[启动引擎自检] 硬件最佳引擎 cpu 尚未安装，主动启动后台下载"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:11:06.162618Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: cpu 任务ID: task_1797649866162_1"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:11:06.226228Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:11:06.261035Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:11:07.971365Z","level":"ERROR","fields":{"message":"[引擎下载] 解压主包部署失败: parse ZIP archive failed: invalid Zip archive: Could not find EOCD"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:11:08.994796Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: cpu 任务ID: task_1797649868994_2"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:11:10.228600Z","level":"ERROR","fields":{"message":"[引擎下载] 解压主包部署失败: parse ZIP archive failed: invalid Zip archive: Could not find EOCD"},"target":"firefly_ai_engine_lib::server::api"}
+2026-12-19 03:12:00.271 ===== 2026-12-19 03:12:00 引擎进程启动 =====
+{"timestamp":"2026-12-19T03:12:00.273262Z","level":"INFO","fields":{"message":"应用启动语言参数: zh-CN"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-19T03:12:00.288467Z","level":"INFO","fields":{"message":"Firefly AI Engine HTTP 服务已启动: http://127.0.0.1:38400"},"target":"firefly_ai_engine_lib::server"}
+{"timestamp":"2026-12-19T03:12:00.293035Z","level":"WARN","fields":{"message":"fastfetch 执行失败，回退到系统 API 兜底: 执行 fastfetch 失败"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-19T03:12:00.293070Z","level":"WARN","fields":{"message":"使用系统原生 API 兜底（无 GPU 信息）"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-19T03:12:00.293088Z","level":"INFO","fields":{"message":"[启动引擎自检] 硬件最佳引擎 cpu 尚未安装，主动启动后台下载"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:12:00.293358Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: cpu 任务ID: task_1797649920293_1"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:12:00.310820Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:12:00.315310Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:12:01.809214Z","level":"ERROR","fields":{"message":"[引擎下载] 解压主包部署失败: parse ZIP archive failed: invalid Zip archive: Could not find EOCD"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:12:02.350140Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: cpu 任务ID: task_1797649922350_2"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-19T03:12:03.469264Z","level":"ERROR","fields":{"message":"[引擎下载] 解压主包部署失败: parse ZIP archive failed: invalid Zip archive: Could not find EOCD"},"target":"firefly_ai_engine_lib::server::api"}
