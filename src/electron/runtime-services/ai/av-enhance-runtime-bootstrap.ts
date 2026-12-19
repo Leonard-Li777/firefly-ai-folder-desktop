@@ -611,9 +611,11 @@ function getEngineBridgeLazy() {
         getEngineAuthHeaders: () => Record<string, string>
         getSnapshot: () => { available?: boolean; status?: string }
         ensureManagedTokenHost: (options: {
-          reason: string
-          timeoutMs?: number
-        }) => Promise<{ ok: boolean }>
+          explicit: boolean
+          forceTakeover?: boolean
+          offlinePollTimeoutMs?: number
+          offlinePollIntervalMs?: number
+        }) => Promise<{ ok: boolean; code?: string; error?: string }>
       }
     }
   ).engineBridgeService
@@ -719,8 +721,7 @@ function createDefaultServiceLifecycle(): WeMMServiceLifecycleAdapter {
     },
     startService: async () => {
       await getEngineBridgeLazy().ensureManagedTokenHost({
-        reason: 'wemm-av-enhance',
-        timeoutMs: 30_000
+        explicit: true
       })
     }
   }

@@ -54,6 +54,7 @@ import {
   readVcrtVersionsInDir,
   renameWithAvRetry,
   resolveExecutableInsideSlot,
+  unwrapSingleTopLevelDirIfNeeded,
   verifyBaselineCompanions,
   verifyEngineDownloaderVcrtInSlot
 } from './vcrt-and-companions'
@@ -762,7 +763,10 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     const stagingDir = path.join(engineSlotsDir, `.s-${crypto.randomBytes(3).toString('hex')}`)
 
     try {
-      await this.downloadArchiveFn(asset.name, archivePath, { size: asset.size, sha256: asset.sha256 })
+      await this.downloadArchiveFn(asset.name, archivePath, {
+        size: asset.size,
+        sha256: asset.sha256
+      })
       const actualSha = crypto
         .createHash('sha256')
         .update(await fs.promises.readFile(archivePath))
@@ -779,8 +783,12 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
         `${envelope.payload.version}-${actualSha.slice(0, 8)}`
       )
 
-      // 1. 解压至同卷短名 Staging 目录
+      // 1. 解压至同卷短名 Staging 目录，若归档包了一层单顶层目录（如 firefly-ai-engine-windows-x64/）则原子剥离
       await this.extractArchiveFn(archivePath, stagingDir)
+      await unwrapSingleTopLevelDirIfNeeded(engineId, stagingDir, this.platformOverride, {
+        renameFn: this.renameFn,
+        backoffMs: this.avBackoffMs
+      })
 
       // 2. Phase 2 门控：单次调用 detectEngineLayout(stagingDir, platform) 传入双门禁；
       //    若 payload.closure === 'self-contained'，仅 verify 不 heal

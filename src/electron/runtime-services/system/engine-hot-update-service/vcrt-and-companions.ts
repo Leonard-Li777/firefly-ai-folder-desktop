@@ -11,6 +11,7 @@ import {
   verifyCompanionClosure,
   detectEngineLayout,
   resolveEngineToolDir,
+  readPeMachineFromBuffer,
   readPeFileVersionFromBuffer,
   isVcRuntimeVersionSupported,
   OMNI_VCRT_CORE_DLLS,
@@ -115,6 +116,101 @@ export async function readPeFileInfoSafe(filePath: string): Promise<PeFileInfo |
     return readPeFileVersionFromBuffer(buf)
   } catch {
     return null
+  }
+}
+
+export async function readPeMachineSafe(filePath: string): Promise<number | null> {
+  try {
+    const buf = await fs.promises.readFile(filePath)
+    return readPeMachineFromBuffer(buf)
+  } catch {
+    return null
+  }
+}
+
+function isArchiveTopLevelNoiseName(name: string): boolean {
+  if (name.startsWith('.')) return true
+  const lower = name.toLowerCase()
+  return lower === '__macosx' || lower === 'thumbs.db' || lower === 'desktop.ini'
+}
+
+/**
+ * 若归档解压后将全部内容包裹在单个顶层目录（如 firefly-ai-engine-windows-x64/）中，
+ * 且该单顶层目录内存在预期主可执行文件，则原子剥离该单层包装目录至 stagingDir 根部。
+ */
+export async function unwrapSingleTopLevelDirIfNeeded(
+  engineId: HotEngineId,
+  stagingDir: string,
+  platform: 'win32' | 'darwin' | 'linux' = getPlatformName(),
+  opts?: {
+    renameFn?: (a: string, b: string) => void | Promise<void>
+    backoffMs?: readonly number[]
+  }
+): Promise<boolean> {
+  const directExe = await resolveExecutableInsideSlot(engineId, stagingDir, platform)
+  if (await pathExists(directExe)) {
+    return false
+  }
+
+  let entries: fs.Dirent[]
+  try {
+    entries = await fs.promises.readdir(stagingDir, { withFileTypes: true })
+  } catch {
+    return false
+  }
+  const businessEntries = entries.filter(e => !isArchiveTopLevelNoiseName(e.name))
+  if (businessEntries.length !== 1) {
+    return false
+  }
+
+  const singleChildDir = path.join(stagingDir, businessEntries[0].name)
+  let childStat: fs.Stats
+  try {
+    childStat = await fs.promises.lstat(singleChildDir)
+  } catch {
+    return false
+  }
+  if (childStat.isSymbolicLink() || !childStat.isDirectory()) {
+    return false
+  }
+
+  const nestedExe = await resolveExecutableInsideSlot(engineId, singleChildDir, platform)
+  let exeStat: fs.Stats
+  try {
+    exeStat = await fs.promises.lstat(nestedExe)
+  } catch {
+    return false
+  }
+  if (exeStat.isSymbolicLink() || !exeStat.isFile() || exeStat.size <= 0) {
+    return false
+  }
+
+  const renameFn = opts?.renameFn ?? ((a, b) => fs.promises.rename(a, b))
+  const backoffMs = opts?.backoffMs ?? AV_RENAME_BACKOFF_MS
+  const parentDir = path.dirname(stagingDir)
+  const suffix = crypto.randomBytes(3).toString('hex')
+  // 使用受 cleanupOrphanStagingDirs / collectRelativeFilesInDir 管控的前缀（.s-* / .trash-*），避免进程崩溃残留孤儿目录
+  const tmpUnwrap = path.join(parentDir, `.s-unwrap-${suffix}`)
+  const oldStagingTrash = path.join(parentDir, `.trash-unwrap-${suffix}`)
+  let movedChildOut = false
+  let movedStagingAside = false
+  try {
+    await renameWithAvRetry(singleChildDir, tmpUnwrap, renameFn, backoffMs)
+    movedChildOut = true
+    await renameWithAvRetry(stagingDir, oldStagingTrash, renameFn, backoffMs)
+    movedStagingAside = true
+    await renameWithAvRetry(tmpUnwrap, stagingDir, renameFn, backoffMs)
+    await fs.promises.rm(oldStagingTrash, { recursive: true, force: true }).catch(() => {})
+    return true
+  } catch (err) {
+    // 任一步失败优先回滚恢复原 stagingDir 与 singleChildDir，避免丢失已解压内容
+    if (movedStagingAside) {
+      await renameWithAvRetry(oldStagingTrash, stagingDir, renameFn, backoffMs).catch(() => {})
+    }
+    if (movedChildOut) {
+      await renameWithAvRetry(tmpUnwrap, singleChildDir, renameFn, backoffMs).catch(() => {})
+    }
+    throw err
   }
 }
 
@@ -378,11 +474,11 @@ export async function ensureAppLocalVcrt(
         srcPath,
         dstPath,
         async tmpPath => {
-          const info = await readPeFileInfoSafe(tmpPath)
           if (OMNI_VCRT_CORE_DLLS.includes(dll as any)) {
+            const info = await readPeFileInfoSafe(tmpPath)
             return isVcRuntimeVersionSupported(info, MIN_VCRT_VERSION)
           }
-          return info !== null && info.machine === PE_MACHINE_AMD64
+          return (await readPeMachineSafe(tmpPath)) === PE_MACHINE_AMD64
         },
         renameFn,
         backoffMs
