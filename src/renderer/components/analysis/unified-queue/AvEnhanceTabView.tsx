@@ -51,6 +51,7 @@ export interface AvEnhanceDisplayItem {
 export interface AvEnhanceTabViewProps {
   items: AvEnhanceDisplayItem[]
   running: boolean
+  runningStage?: AvQueueStage | null
   workspaceId?: number
   swapFileNameDisplay: boolean
   locatedTarget: QueueLocateTarget | null
@@ -231,6 +232,7 @@ const AvRowRenderer = React.memo(
 export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
   items,
   running,
+  runningStage = null,
   workspaceId,
   swapFileNameDisplay,
   locatedTarget,
@@ -388,6 +390,15 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
     onClearQueue(stage)
   }
 
+  const isStage1 = stage === 'stage2'
+  const startLabel = isStage1 ? t('开始阶段1') : t('开始阶段2')
+  const pauseLabel = isStage1 ? t('暂停阶段1') : t('暂停阶段2')
+  const isCurrentStageRunning = running && (runningStage === stage || runningStage == null)
+  const isOtherStageRunning = running && runningStage != null && runningStage !== stage
+  const otherStageHint = isStage1
+    ? t('阶段 2 正在运行，请先暂停后再启动阶段 1')
+    : t('阶段 1 正在运行，请先暂停后再启动阶段 2')
+
   const clearLabel = getAvClearLabel(filter)
   const rowData = useMemo<AvRowData>(
     () => ({
@@ -482,23 +493,32 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          {running ? (
+          {isCurrentStageRunning ? (
             <button
               type="button"
+              data-testid="av-stage-pause-btn"
               onClick={onPause}
               className="h-7 px-2.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Pause className="w-3.5 h-3.5" />
-              <span>{t('暂停增强')}</span>
+              <span>{pauseLabel}</span>
             </button>
           ) : (
             <button
               type="button"
+              data-testid="av-stage-start-btn"
+              disabled={isOtherStageRunning}
+              title={isOtherStageRunning ? otherStageHint : undefined}
               onClick={() => onStart(stage)}
-              className="h-7 px-2.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className={cn(
+                'h-7 px-2.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap',
+                isOtherStageRunning
+                  ? 'bg-muted text-muted-foreground/50 cursor-not-allowed'
+                  : 'bg-primary text-primary-foreground hover:opacity-90 cursor-pointer'
+              )}
             >
               <Play className="w-3.5 h-3.5" />
-              <span>{t('开始增强')}</span>
+              <span>{startLabel}</span>
             </button>
           )}
           <div className="inline-flex items-center rounded-md border border-border overflow-hidden divide-x divide-border">

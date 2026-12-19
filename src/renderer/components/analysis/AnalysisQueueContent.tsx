@@ -52,7 +52,9 @@ interface AvEnhanceBridge {
     workspaceId: string,
     filter?: { directoryPrefix?: string; maxDurationSec?: number }
   ) => Promise<{ ok: true; items: AvEnhanceDisplayItem[] } | { ok: false }>
-  getActiveProgress?: () => Promise<{ ok: true; running?: boolean } | { ok: false }>
+  getActiveProgress?: () => Promise<
+    { ok: true; running?: boolean; current?: { stage?: AvQueueStage } | null } | { ok: false }
+  >
   start?: (
     workspaceId: string,
     filter?: {
@@ -176,6 +178,7 @@ export function AnalysisQueueContent({
   const [envItems, setEnvItems] = useState<EnvRecoveryItem[]>([])
   const [avItems, setAvItems] = useState<AvEnhanceDisplayItem[]>([])
   const [avRunning, setAvRunning] = useState(false)
+  const [avRunningStage, setAvRunningStage] = useState<AvQueueStage | null>(null)
 
   const reloadSeqRef = useRef(0)
 
@@ -186,6 +189,7 @@ export function AnalysisQueueContent({
       setEnvItems([])
       setAvItems([])
       setAvRunning(false)
+      setAvRunningStage(null)
       return
     }
     const avBridge = getAvBridge()
@@ -219,8 +223,24 @@ export function AnalysisQueueContent({
       setEnvItems(((envRes.items ?? []) as EnvRecoveryItem[]).filter(it => !it.isPendingVideo))
     }
     if (avRes && avRes.ok) setAvItems(avRes.items ?? [])
-    if (avProg && avProg.ok) setAvRunning(Boolean(avProg.running))
+    if (avProg && avProg.ok) {
+      const isRunning = Boolean(avProg.running)
+      setAvRunning(isRunning)
+      if (!isRunning) {
+        setAvRunningStage(null)
+      } else if (avProg.current?.stage === 'stage2' || avProg.current?.stage === 'stage3') {
+        setAvRunningStage(avProg.current.stage)
+      }
+    }
   }, [effectiveWsId])
+
+  useEffect(() => {
+    if (!avRunning || activeTab !== 'av') return
+    const timer = setInterval(() => {
+      void reloadSubQueues()
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [avRunning, activeTab, reloadSubQueues])
 
   useEffect(() => {
     void reloadSubQueues()
@@ -482,6 +502,7 @@ export function AnalysisQueueContent({
             <AvEnhanceTabView
               items={avItems}
               running={avRunning}
+              runningStage={avRunningStage}
               workspaceId={effectiveWsId}
               swapFileNameDisplay={swapFileNameDisplay}
               locatedTarget={locatedTarget}
@@ -493,14 +514,26 @@ export function AnalysisQueueContent({
                       preferredQueue: stage,
                       preemptRunning: true
                     })
-                    .then(() => reloadSubQueues())
+                    .then(res => {
+                      if (res && res.ok) {
+                        setAvRunning(true)
+                        setAvRunningStage(stage)
+                      }
+                      return reloadSubQueues()
+                    })
                 }
               }}
               onPause={() => {
                 if (effectiveWsId != null) {
                   void getAvBridge()
                     ?.pause?.(String(effectiveWsId))
-                    .then(() => reloadSubQueues())
+                    .then(res => {
+                      if (res && res.ok) {
+                        setAvRunning(false)
+                        setAvRunningStage(null)
+                      }
+                      return reloadSubQueues()
+                    })
                 }
               }}
               onRetryFailed={() => {
