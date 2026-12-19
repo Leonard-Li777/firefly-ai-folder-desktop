@@ -485,88 +485,26 @@ export const FileDisplaySettings: React.FC = () => {
         </div>
       </Card>
 
-      {/* 主要文件名显示设置 */}
+      {/* 网格/瀑布流视图显示完整文件名开关 */}
       <Card className="p-4 bg-card dark:bg-card">
-        <div className="space-y-4">
-          <div>
-            <Label className="text-base font-medium text-card-foreground">
-              {t('主要文件名显示')}
+        <div className="flex items-start justify-between">
+          <div className="space-y-1">
+            <Label
+              htmlFor="grid-show-full-file-name"
+              className="text-sm font-medium cursor-pointer text-card-foreground"
+            >
+              {t('网格/瀑布流视图显示完整文件名')}
             </Label>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t('选择文件列表中以哪个名称作为主要显示字段')}
+            <p className="text-xs text-muted-foreground">
+              {t('关闭后，网格/瀑布流视图中文件名超出显示宽度时将省略（真实与智能文件名一致）')}
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              {
-                value: false,
-                label: t('智能文件名'),
-                desc: t('以AI生成的智能文件名为主，真实文件名为辅')
-              },
-              {
-                value: true,
-                label: t('真实文件名'),
-                desc: t('以真实文件名为准，智能文件名作为辅助显示')
-              }
-            ].map(option => {
-              const isSelected =
-                (getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false) === option.value
-              return (
-                <button
-                  key={String(option.value)}
-                  type="button"
-                  onClick={() => updateConfigValue('SWAP_FILE_NAME_DISPLAY', option.value)}
-                  className={cn(
-                    'relative flex flex-col p-3 rounded-xl border-2 transition-all text-left focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-                    isSelected
-                      ? 'border-primary bg-primary/5 dark:bg-primary/10 shadow-sm ring-1 ring-primary/20'
-                      : 'border-border bg-background hover:border-muted-foreground/40 hover:shadow-sm'
-                  )}
-                >
-                  {isSelected && (
-                    <div className="absolute top-2.5 right-2.5 z-10 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow">
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2 mb-2">
-                    <div
-                      className={cn(
-                        'w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold',
-                        option.value
-                          ? 'bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-400'
-                          : 'bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400'
-                      )}
-                    >
-                      {option.value ? 'N' : 'AI'}
-                    </div>
-                    <span className="font-medium text-sm text-foreground">{option.label}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{option.desc}</p>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* 网格/瀑布流视图显示完整文件名开关 */}
-          <div className="flex items-start justify-between pt-3 mt-1 border-t border-border/50">
-            <div className="space-y-1">
-              <Label
-                htmlFor="grid-show-full-file-name"
-                className="text-sm font-medium cursor-pointer text-card-foreground"
-              >
-                {t('网格/瀑布流视图显示完整文件名')}
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                {t('关闭后，网格/瀑布流视图中文件名超出显示宽度时将省略（真实与智能文件名一致）')}
-              </p>
-            </div>
-            <div className="flex items-center space-x-2 pt-0.5">
-              <Switch
-                id="grid-show-full-file-name"
-                checked={getConfigValue<boolean>('GRID_SHOW_FULL_FILE_NAME') ?? false}
-                onCheckedChange={checked => updateConfigValue('GRID_SHOW_FULL_FILE_NAME', checked)}
-              />
-            </div>
+          <div className="flex items-center space-x-2 pt-0.5">
+            <Switch
+              id="grid-show-full-file-name"
+              checked={getConfigValue<boolean>('GRID_SHOW_FULL_FILE_NAME') ?? false}
+              onCheckedChange={checked => updateConfigValue('GRID_SHOW_FULL_FILE_NAME', checked)}
+            />
           </div>
         </div>
       </Card>

@@ -1,30 +1,34 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { UserTier } from '@firefly/types'
 import { WorkspacePendingBackfillTab } from '../WorkspacePendingBackfillTab'
 import { useTierStore } from '../../../../stores/tier-store'
 
 const mockFetchVideos = vi.fn()
 const mockFetchRecovery = vi.fn()
-const mockStartBackfill = vi.fn()
-const mockPauseBackfill = vi.fn()
-const mockPrioritize = vi.fn()
-const mockRetryFailed = vi.fn()
-const mockEnqueueRecovery = vi.fn()
-const mockClearRecovery = vi.fn()
-const mockRefreshRuntimeContext = vi.fn().mockResolvedValue(undefined)
+const mockSubmitMutation = vi.fn()
+const mockOpenAndLocateQueue = vi.fn()
+const mockCloseWorkspaceSettings = vi.fn().mockResolvedValue(undefined)
+const mockOpenOverlay = vi.fn()
+const mockLoadModules = vi.fn()
 const mockOpenUpgradeDialog = vi.fn()
+const mockGetResolvedConfig = vi.fn()
+const mockListPendingVideos = vi.fn()
+const mockGetActiveProgress = vi.fn()
+const mockClearDegradation = vi.fn().mockResolvedValue({ ok: true })
+const mockEngineShutdown = vi.fn().mockResolvedValue(undefined)
+const mockEngineStart = vi.fn().mockResolvedValue(undefined)
+const mockEngineGetStatus = vi.fn().mockResolvedValue(undefined)
 
 let mockRuntimeContext: {
-  refresh: typeof mockRefreshRuntimeContext
   snapshot: { isProTier: boolean } | null
 } = {
-  refresh: mockRefreshRuntimeContext,
-  snapshot: {
-    isProTier: true
-  }
+  snapshot: { isProTier: true }
 }
+
+let mockPluginModules: any[] = []
+let mockEngineSnapshot: any = { raw: {} }
 
 vi.mock('@app/languages', () => {
   const translate = (str: string, params?: Record<string, any>) => {
@@ -36,15 +40,6 @@ vi.mock('@app/languages', () => {
     t: translate
   }
 })
-
-vi.mock('@voerkai18n/react', () => ({
-  useVoerkaI18n: () => ({
-    t: (str: string, params?: Record<string, any>) => {
-      if (!params) return str
-      return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
-    }
-  })
-}))
 
 vi.mock('../../../../stores/workspace-runtime-context-store', () => ({
   useWorkspaceRuntimeContext: (selector: any) => selector(mockRuntimeContext)
@@ -64,589 +59,355 @@ vi.mock('../../../../stores/tier-store', async () => {
   }
 })
 
-const createDefaultQueueSnapshot = () => ({
-  running: false,
-  items: [] as any[],
-  videoBackfill: {
-    running: true,
-    userPaused: false,
-    pauseReason: undefined as 'user' | 'visual_breaker' | 'main_queue' | undefined,
-    pendingVideoCount: 1,
-    pendingSliceCount: 4,
-    current: {
-      fileFingerprint: 'fp_v1',
-      workspaceId: 7,
-      fileName: 'vlog_30m.mp4',
-      filePath: 'D:\\media\\vlog_30m.mp4',
-      completedSlices: 2,
-      targetSlices: 6,
-      totalSlices: 6,
-      currentSliceIndex: 2,
-      progressPct: 42
-    }
+vi.mock('../../../../stores/analysis-queue-store', () => {
+  const state = {
+    openAndLocateQueue: (...args: any[]) => mockOpenAndLocateQueue(...args)
   }
+  const hook = Object.assign((selector: any) => selector(state), {
+    getState: () => state
+  })
+  return { useAnalysisQueueStore: hook }
 })
 
-let mockQueueSnapshot = createDefaultQueueSnapshot()
+vi.mock('../../../../stores/settings-store', () => {
+  const state = {
+    closeWorkspaceSettings: (...args: any[]) => mockCloseWorkspaceSettings(...args)
+  }
+  const hook = Object.assign((selector: any) => selector(state), {
+    getState: () => state
+  })
+  return { useSettingsStore: hook }
+})
 
-vi.mock('../../../../stores/analysis-queue-store', () => ({
-  useAnalysisQueueStore: (selector: any) =>
-    selector({
-      snapshot: mockQueueSnapshot
-    })
+vi.mock('../../../../stores/plugin-center-store', () => {
+  const getState = () => ({
+    modules: mockPluginModules,
+    loadModules: (...args: any[]) => mockLoadModules(...args),
+    openOverlay: (...args: any[]) => mockOpenOverlay(...args)
+  })
+  const hook = Object.assign((selector: any) => selector(getState()), {
+    getState
+  })
+  return { usePluginCenterStore: hook }
+})
+
+vi.mock('../../../../stores/engine-store', () => ({
+  useEngineStore: (selector: any) => selector({ snapshot: mockEngineSnapshot })
 }))
 
 vi.mock('../../../../lib/workspace-policy/workspace-ai-client', () => ({
   fetchWorkspacePendingBackfillVideos: (...args: any[]) => mockFetchVideos(...args),
   fetchWorkspaceRecoveryQueue: (...args: any[]) => mockFetchRecovery(...args),
-  startVideoBackfill: (...args: any[]) => mockStartBackfill(...args),
-  pauseVideoBackfill: (...args: any[]) => mockPauseBackfill(...args),
-  prioritizeVideoBackfill: (...args: any[]) => mockPrioritize(...args),
-  retryFailedVideoBackfill: (...args: any[]) => mockRetryFailed(...args),
-  enqueueWorkspaceRecoveryItems: (...args: any[]) => mockEnqueueRecovery(...args),
-  clearWorkspaceRecoveryItems: (...args: any[]) => mockClearRecovery(...args)
+  submitWorkspacePolicyMutation: (...args: any[]) => mockSubmitMutation(...args)
 }))
 
-describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro 漏斗)', () => {
-  const workspace = { id: 7, name: '影视素材库', path: 'D:\\media' } as any
+function createResolvedConfig(overrides: Record<string, any> = {}) {
+  return {
+    hardwareTier: 'FULL_AV',
+    executionMode: 'wave_batched_swap',
+    isUnifiedMemory: false,
+    netVramMb: 9600,
+    physicalVramMb: 12288,
+    freeRamMb: 16384,
+    pluginRequirements: {
+      requiredModuleIds: ['wemm-stage2-omni-0.9b', 'wemm-stage3-video-2b'],
+      canInstall: true,
+      canStart: true,
+      estimatedDownloadMb: 6500
+    },
+    ...overrides
+  }
+}
+
+describe('WorkspacePendingBackfillTab (Ticket 04 三卡片纯粹化)', () => {
+  const baseWorkspace = {
+    id: 7,
+    name: '影视素材库',
+    path: 'D:\\media',
+    config: { autoIdleBackfillEnabled: true }
+  } as any
 
   beforeEach(() => {
     vi.clearAllMocks()
     ;(useTierStore as any).setState({ tier: UserTier.PRO })
-    mockRuntimeContext = {
-      refresh: mockRefreshRuntimeContext,
-      snapshot: {
-        isProTier: true
+    mockRuntimeContext = { snapshot: { isProTier: true } }
+    mockEngineSnapshot = { raw: {} }
+    mockPluginModules = [
+      {
+        id: 'wemm-stage2-omni-0.9b',
+        install_state: 'active',
+        total_bytes: 1_625_513_024
+      },
+      {
+        id: 'wemm-stage3-video-2b',
+        install_state: 'active',
+        total_bytes: 5_322_645_088
       }
-    }
+    ]
+
     mockFetchVideos.mockResolvedValue({
       success: true,
-      workspaceId: 7,
-      effectiveLimitSec: 1800,
-      configuredLimitSec: 1800,
-      items: [
-        {
-          workspaceFileId: 102,
-          fileFingerprint: 'fp_v1',
-          path: 'D:\\media\\vlog_30m.mp4',
-          name: 'vlog_30m.mp4',
-          completedSlices: 2,
-          targetSlices: 6,
-          totalSlices: 6,
-          completedDurationSec: 600,
-          targetDurationSec: 1800,
-          totalDurationSec: 1800,
-          failedSlices: 0
-        },
-        {
-          workspaceFileId: 103,
-          fileFingerprint: 'fp_v2',
-          path: 'D:\\media\\talk_20m.mp4',
-          name: 'talk_20m.mp4',
-          completedSlices: 1,
-          targetSlices: 4,
-          totalSlices: 4,
-          completedDurationSec: 300,
-          targetDurationSec: 1200,
-          totalDurationSec: 1200,
-          failedSlices: 1
-        }
-      ],
-      snapshot: { running: true, userPaused: false, pendingVideoCount: 2, pendingSliceCount: 7 }
+      items: [{ fileFingerprint: 'fp_1', name: 'vlog_30m.mp4' }]
     })
     mockFetchRecovery.mockResolvedValue({
       success: true,
       items: [
-        {
-          workspaceFileId: 101,
-          fileFingerprint: 'fp_pdf',
-          path: 'D:\\media\\scan.pdf',
-          name: 'scan.pdf',
-          fileSize: 1024,
-          missingReasons: ['missing_image_ocr'],
-          isPendingVideo: false
-        },
-        {
-          workspaceFileId: 102,
-          fileFingerprint: 'fp_v1',
-          path: 'D:\\media\\vlog_30m.mp4',
-          name: 'vlog_30m.mp4',
-          fileSize: 2048,
-          missingReasons: ['pending_video'],
-          isPendingVideo: true
-        }
+        { workspaceFileId: 101, name: 'doc1.pdf', isPendingVideo: false },
+        { workspaceFileId: 102, name: 'doc2.pdf', isPendingVideo: false },
+        { workspaceFileId: 103, name: 'vlog_30m.mp4', isPendingVideo: true }
       ]
     })
-    mockPauseBackfill.mockResolvedValue({ paused: true })
-    mockPrioritize.mockResolvedValue({ ok: true })
-    mockRetryFailed.mockResolvedValue({ resetCount: 1 })
-    mockEnqueueRecovery.mockResolvedValue({ success: true, queued: 1 })
-  })
-
-  it('V-01: Pro 用户视角：正确渲染方案 A 英雄卡片 Tab 与操作（暂停、优先与重试）', async () => {
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
-      expect(screen.getByTestId('pending-backfill-env-section')).toBeTruthy()
-    })
-
-    // 验证方案 A 三栏英雄卡片 Tab 渲染
-    expect(screen.getByRole('tab', { name: /长视频分段补全/ })).toBeTruthy()
-    expect(screen.getByRole('tab', { name: /其它文件待补全/ })).toBeTruthy()
-    expect(screen.getByRole('tab', { name: /影音深度增强/ })).toBeTruthy()
-    expect(screen.getByText('★ PRO')).toBeTruthy()
-    // Pro 用户不显示免费升级 Pro 横幅 Banner
-    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
-
-    // 验证视频项渲染
-    expect(screen.getByText('vlog_30m.mp4')).toBeTruthy()
-    expect(screen.getByText('talk_20m.mp4')).toBeTruthy()
-    expect(screen.getByText('scan.pdf')).toBeTruthy()
-
-    // 暂停后台补全
-    fireEvent.click(screen.getByText('暂停后台补全'))
-    await waitFor(() => expect(mockPauseBackfill).toHaveBeenCalledTimes(1))
-
-    // Pro 用户单卡优先补全
-    fireEvent.click(screen.getByText('优先补全此文件'))
-    await waitFor(() => expect(mockPrioritize).toHaveBeenCalledWith(7, 'fp_v2'))
-
-    // 重试全部失败片段
-    fireEvent.click(screen.getByText(/重试全部失败片段/))
-    await waitFor(() => expect(mockRetryFailed).toHaveBeenCalledWith(7))
-  })
-
-  it('V-02: 免费用户视角：卡 1「长视频分段补全」已中性化普惠放开，无 Pro 升级横幅与锁态按钮，可直接操作补全与重试', async () => {
-    // 切换为免费用户上下文
-    mockRuntimeContext = {
-      refresh: mockRefreshRuntimeContext,
-      snapshot: {
-        isProTier: false
-      }
-    }
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
-    })
-
-    // 卡 1 不再渲染免费版 60% / 5 分钟升级 Pro 横幅与锁态按钮（Pro 转化漏斗已收口至卡 3「影音深度增强」）
-    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
-    expect(screen.queryByText(/免费版已为您完成每个视频前 60%/)).toBeNull()
-    expect(screen.queryByText('立即升级 Pro 解锁 →')).toBeNull()
-    expect(screen.queryByText('👑 升级 Pro 立即补全')).toBeNull()
-    expect(screen.queryByText('👑 解锁整片分析')).toBeNull()
-    expect(screen.queryByText(/超出部分未建立索引无法检索/)).toBeNull()
-
-    // 免费用户可直接对卡 1 执行暂停、优先补全与重试失败片段
-    fireEvent.click(screen.getByText('暂停后台补全'))
-    await waitFor(() => expect(mockPauseBackfill).toHaveBeenCalledTimes(1))
-
-    fireEvent.click(screen.getByText('优先补全此文件'))
-    await waitFor(() => expect(mockPrioritize).toHaveBeenCalledWith(7, 'fp_v2'))
-
-    fireEvent.click(screen.getByText(/重试全部失败片段/))
-    await waitFor(() => expect(mockRetryFailed).toHaveBeenCalledWith(7))
-  })
-
-  it('V-03: 正确支持方案 A 英雄卡片 Tab 切换与能力恢复全链路操作', async () => {
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByRole('tab', { name: /长视频分段补全/ })).toBeTruthy()
-      expect(screen.getByRole('tab', { name: /其它文件待补全/ })).toBeTruthy()
-      expect(screen.getByRole('tab', { name: /影音深度增强/ })).toBeTruthy()
-    })
-
-    const videoTab = screen.getByTestId('pending-backfill-videos-tab')
-    const envTab = screen.getByTestId('pending-backfill-env-tab')
-    expect(videoTab.classList.contains('hidden')).toBe(false)
-    expect(envTab.classList.contains('hidden')).toBe(true)
-
-    // 点击切换到其它文件 Tab
-    fireEvent.click(screen.getByRole('tab', { name: /其它文件待补全/ }))
-    await waitFor(() => {
-      expect(videoTab.classList.contains('hidden')).toBe(true)
-      expect(envTab.classList.contains('hidden')).toBe(false)
-    })
-
-    // 区块 2 立即补全全部
-    fireEvent.click(screen.getByText('立即补全全部'))
-    await waitFor(() => expect(mockEnqueueRecovery).toHaveBeenCalledWith(7, [101]))
-
-    // 单项文件立即补全
-    const singleRecoverBtn = screen.getByText('立即补全')
-    expect(singleRecoverBtn).toBeTruthy()
-    fireEvent.click(singleRecoverBtn)
-    await waitFor(() => expect(mockEnqueueRecovery).toHaveBeenCalledWith(7, [101]))
-
-    // 清除待补列表
-    mockClearRecovery.mockResolvedValue({ success: true, cleared: 3 })
-    const clearButtons = screen.getAllByText('清除待补列表')
-    expect(clearButtons.length).toBeGreaterThanOrEqual(1)
-    fireEvent.click(clearButtons[0])
-    await waitFor(() => {
-      expect(mockClearRecovery).toHaveBeenCalledWith(7, expect.arrayContaining([101, 102, 103]))
-      expect(mockRefreshRuntimeContext).toHaveBeenCalled()
-    })
-  })
-
-  it('V-04: 单一 Tab 无数据时，展示对应的轻量空态卡片', async () => {
-    mockFetchRecovery.mockResolvedValueOnce({
-      success: true,
-      items: []
-    })
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByRole('tab', { name: /长视频分段补全/ })).toBeTruthy()
-    })
-
-    // 切换到其它文件待补全 Tab
-    fireEvent.click(screen.getByRole('tab', { name: /其它文件待补全/ }))
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-env-empty')).toBeTruthy()
-      expect(
-        screen.getByText('当前目录暂无其它环境恢复或缺失正文/OCR/转录的待补文件。')
-      ).toBeTruthy()
-    })
-  })
-
-  it('V-05: runtimeSnapshot 为 null 时响应式回落 useTierStore(s => s.tier)，卡 1 始终保持中性普惠无升级 Banner', async () => {
-    mockRuntimeContext = {
-      refresh: mockRefreshRuntimeContext,
-      snapshot: null
-    }
-    ;(useTierStore as any).setState({ tier: UserTier.FREE })
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
-    })
-    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
-    expect(screen.getByText('暂停后台补全')).toBeTruthy()
-
-    // 模拟异步刷新为 AGENT / PRO：卡 1 仍保持中性且操作按钮持续可用
-    act(() => {
-      ;(useTierStore as any).setState({ tier: UserTier.AGENT })
-    })
-    await waitFor(() => {
-      expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
-    })
-    expect(screen.getByText('暂停后台补全')).toBeTruthy()
-  })
-
-  it('V-06: remainingMinutes 边界守卫——不足 60 秒精确按秒展示，含 NaN 时安全消毒不溢出', async () => {
-    mockRuntimeContext = {
-      refresh: mockRefreshRuntimeContext,
-      snapshot: { isProTier: false }
-    }
-    mockFetchVideos.mockResolvedValueOnce({
-      success: true,
-      workspaceId: 7,
-      effectiveLimitSec: 300,
-      configuredLimitSec: 1800,
+    mockSubmitMutation.mockResolvedValue({ success: true })
+    mockGetResolvedConfig.mockResolvedValue({ ok: true, config: createResolvedConfig() })
+    mockListPendingVideos.mockResolvedValue({
+      ok: true,
       items: [
-        {
-          workspaceFileId: 201,
-          fileFingerprint: 'fp_short_tail',
-          path: 'D:\\media\\tail.mp4',
-          name: 'tail.mp4',
-          completedSlices: 1,
-          targetSlices: 2,
-          totalSlices: 2,
-          completedDurationSec: 300,
-          targetDurationSec: 320,
-          totalDurationSec: 320,
-          failedSlices: 0
-        },
-        {
-          workspaceFileId: 202,
-          fileFingerprint: 'fp_nan',
-          path: 'D:\\media\\nan.mp4',
-          name: 'nan.mp4',
-          completedSlices: 1,
-          targetSlices: 2,
-          totalSlices: 2,
-          completedDurationSec: Number.NaN,
-          targetDurationSec: Number.NaN,
-          totalDurationSec: 300,
-          failedSlices: 0
-        }
-      ],
-      snapshot: { running: false, userPaused: false, pendingVideoCount: 2, pendingSliceCount: 2 }
-    })
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
-    })
-    // 20s 尾片 + 脏 NaN 项安全消毒：全屏严禁渲染 NaN，英雄卡片精准显示 20 秒待补（严禁退化为 0 分钟）
-    expect(screen.queryByText(/NaN/)).toBeNull()
-    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
-    const videoCard = screen.getByTestId('pending-backfill-card-videos')
-    expect(videoCard.textContent).not.toContain('0 分钟')
-    expect(videoCard.textContent).toContain('20')
-    expect(videoCard.textContent).toContain('秒待补')
-  })
-
-  it('V-07: 真实 workspace-ai-client 对 agent / enterprise / max / pro / free 的 isProTier 归一化判定', async () => {
-    const actualClient = await vi.importActual<
-      typeof import('../../../../lib/workspace-policy/workspace-ai-client')
-    >('../../../../lib/workspace-policy/workspace-ai-client')
-    const prevApi = (window as any).electronAPI
-    try {
-      const invokeCase = async (userTier: unknown) => {
-        ;(window as any).electronAPI = {
-          getWorkspaceRuntimeContextSnapshot: vi.fn().mockResolvedValue({
-            contextEpoch: 1,
-            workspaceId: 7,
-            snapshot: {
-              userTier,
-              isGenerativeAiEnabled: true,
-              globalEmbeddingProfile: 'gemma_unified',
-              globalPluginStates: {},
-              libreOfficeInstalled: true,
-              videoInferenceBackend: 'gpu'
-            }
-          })
-        }
-        return actualClient.fetchWorkspaceRuntimeContext(7)
-      }
-
-      expect((await invokeCase('free'))?.isProTier).toBe(false)
-      expect((await invokeCase('pro'))?.isProTier).toBe(true)
-      expect((await invokeCase('enterprise'))?.isProTier).toBe(true)
-      expect((await invokeCase('agent'))?.isProTier).toBe(true)
-      expect((await invokeCase('  AGENT  '))?.isProTier).toBe(true)
-      expect((await invokeCase('max'))?.isProTier).toBe(true)
-    } finally {
-      ;(window as any).electronAPI = prevApi
-    }
-  })
-
-  it('V-08: 缺口码语义归并——同一文件严禁并列渲染两枚相同「内容补全」徽章', async () => {
-    mockFetchRecovery.mockResolvedValueOnce({
-      success: true,
-      items: [
-        {
-          workspaceFileId: 301,
-          fileFingerprint: 'fp_img_tags',
-          path: 'F:\\Desktop\\DSC01864.jpg',
-          name: 'DSC01864.jpg',
-          fileSize: 4096,
-          missingReasons: ['missing_visual_tags', 'missing_file_vector'],
-          isPendingVideo: false
-        },
-        {
-          workspaceFileId: 302,
-          fileFingerprint: 'fp_img_unknown',
-          path: 'F:\\Desktop\\DSC02307.jpg',
-          name: 'DSC02307.jpg',
-          fileSize: 4096,
-          missingReasons: ['precise_recovery_item', 'no_fingerprint'],
-          isPendingVideo: false
-        }
+        { stage2Status: 'pending', stage3Status: 'pending' },
+        { stage2Status: 'done', stage3Status: 'pending' },
+        { stage2Status: 'done', stage3Status: 'done' }
       ]
     })
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByText('DSC01864.jpg')).toBeTruthy()
-    })
-
-    // 已受控缺口码各自映射为大白话展示名，不再共用兜底文案
-    expect(screen.getAllByText('画面内容识别')).toHaveLength(1)
-    expect(screen.getAllByText('内容索引')).toHaveLength(1)
-    // 未登记缺口码统一合并为一枚「内容补全」，同一行不重复渲染
-    expect(screen.getAllByText('内容补全')).toHaveLength(1)
-  })
-
-  it('V-09: 20 秒 AI 短视频（已分析 12 秒）在免费态下精确显示秒级进度，严禁出现 0 分钟', async () => {
-    mockRuntimeContext = {
-      refresh: mockRefreshRuntimeContext,
-      snapshot: { isProTier: false }
-    }
-    mockFetchVideos.mockResolvedValue({
-      success: true,
-      workspaceId: 7,
-      effectiveLimitSec: 300,
-      configuredLimitSec: 300,
-      items: [
-        {
-          workspaceFileId: 301,
-          fileFingerprint: 'fp_short_20s',
-          path: 'D:\\media\\ai_clip.mp4',
-          name: 'ai_clip.mp4',
-          completedSlices: 1,
-          targetSlices: 2,
-          totalSlices: 2,
-          completedDurationSec: 12,
-          targetDurationSec: 20,
-          totalDurationSec: 20,
-          failedSlices: 0
-        }
-      ],
-      snapshot: { running: false, userPaused: false, pendingVideoCount: 1, pendingSliceCount: 1 }
-    })
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByText('ai_clip.mp4')).toBeTruthy()
-    })
-
-    expect(screen.getByText('已分析 12 / 目标 20 秒（共 20 秒）')).toBeTruthy()
-    expect(screen.getByText('秒待补')).toBeTruthy()
-    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
-    expect(screen.queryByText(/0 分钟/)).toBeNull()
-  })
-
-  it('V-10: 万级待补列表虚拟滚动——视频与其它文件列表均只渲染视口窗口内 DOM，严禁全量挂载', async () => {
-    const manyVideos = Array.from({ length: 2000 }, (_, i) => ({
-      workspaceFileId: 10000 + i,
-      fileFingerprint: `fp_v_${i}`,
-      path: `D:\\media\\video_${i}.mp4`,
-      name: `video_${i}.mp4`,
-      completedSlices: 1,
-      targetSlices: 4,
-      totalSlices: 4,
-      completedDurationSec: 300,
-      targetDurationSec: 1200,
-      totalDurationSec: 1200,
-      failedSlices: 0
-    }))
-    const manyEnvFiles = Array.from({ length: 5000 }, (_, i) => ({
-      workspaceFileId: 20000 + i,
-      fileFingerprint: `fp_e_${i}`,
-      path: `D:\\media\\doc_${i}.pdf`,
-      name: `doc_${i}.pdf`,
-      fileSize: 2048,
-      missingReasons: ['missing_image_ocr'],
-      isPendingVideo: false
-    }))
-
-    mockFetchVideos.mockResolvedValueOnce({
-      success: true,
-      workspaceId: 7,
-      effectiveLimitSec: 1800,
-      configuredLimitSec: 1800,
-      items: manyVideos,
-      snapshot: {
-        running: false,
-        userPaused: false,
-        pendingVideoCount: 2000,
-        pendingSliceCount: 6000
-      }
-    })
-    mockFetchRecovery.mockResolvedValueOnce({
-      success: true,
-      items: manyEnvFiles
-    })
-
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-video-virtual-list')).toBeTruthy()
-      expect(screen.getByTestId('pending-backfill-env-virtual-list')).toBeTruthy()
-    })
-
-    // 顶部大字指标仍显示真实全量总数（5000 个文件 + 5000 项能力缺口）
-    expect(screen.getByText('2000')).toBeTruthy()
-    expect(screen.getAllByText('5000')).toHaveLength(2)
-
-    // 首屏条目已渲染，尾部条目未被挂载到 DOM（证明虚拟滚动生效）
-    expect(screen.getByText('video_0.mp4')).toBeTruthy()
-    expect(screen.queryByText('video_1999.mp4')).toBeNull()
-    expect(screen.getByText('doc_0.pdf')).toBeTruthy()
-    expect(screen.queryByText('doc_4999.pdf')).toBeNull()
-
-    // 实际挂载的按钮数远小于总条数（视口 + overscan 仅几十条以内）
-    expect(screen.getAllByText('优先补全此文件').length).toBeLessThan(30)
-    expect(screen.getAllByText('立即补全').length).toBeLessThan(30)
-  })
-
-  it('V-11: 视觉识别组件未就绪导致暂停时，顶部状态条明确展示暂停原因', async () => {
-    mockQueueSnapshot = {
+    mockGetActiveProgress.mockResolvedValue({
+      ok: true,
       running: false,
-      items: [],
-      videoBackfill: {
-        running: false,
-        userPaused: true,
-        pauseReason: 'visual_breaker',
-        pendingVideoCount: 1,
-        pendingSliceCount: 2,
-        current: undefined as any
-      }
-    }
-    mockFetchVideos.mockResolvedValue({
-      success: true,
-      workspaceId: 1,
-      effectiveLimitSec: 1800,
-      items: [
-        {
-          workspaceFileId: 11,
-          fileFingerprint: 'fp_breaker_pause',
-          path: 'G:\\videos\\movie.avi',
-          name: 'movie.avi',
-          completedSlices: 1,
-          targetSlices: 3,
-          totalSlices: 3,
-          completedDurationSec: 300,
-          targetDurationSec: 900,
-          totalDurationSec: 900,
-          failedSlices: 0
-        }
-      ],
-      snapshot: mockQueueSnapshot.videoBackfill
+      current: null
     })
-
-    try {
-      render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
-
-      await waitFor(() => {
-        expect(screen.getByText('画面识别组件暂未就绪，后台补全已暂停')).toBeTruthy()
-      })
-    } finally {
-      mockQueueSnapshot = createDefaultQueueSnapshot()
+    ;(window as any).electronAPI = {
+      platform: 'win32',
+      avEnhance: {
+        getResolvedConfig: mockGetResolvedConfig,
+        listPendingVideos: mockListPendingVideos,
+        getActiveProgress: mockGetActiveProgress,
+        clearDegradation: mockClearDegradation
+      },
+      engineBridge: {
+        shutdown: mockEngineShutdown,
+        start: mockEngineStart,
+        getStatus: mockEngineGetStatus
+      }
     }
   })
 
-  it('V-12: Tab 6 三栏英雄卡片升级——卡 1 去 PRO 改浅蓝徽标、卡 3 承载 ★ PRO 徽标并可切入影音深度增强面板', async () => {
-    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
+  it('渲染三张同级卡片并展示实时待补数量，点击磁贴关闭设置弹窗并直达统一队列对应页签', async () => {
+    const onClose = vi.fn()
+    render(
+      <WorkspacePendingBackfillTab workspace={baseWorkspace} isActive={true} onClose={onClose} />
+    )
 
     await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-hero-grid')).toBeTruthy()
+      expect(screen.getByTestId('overview-tile-env').textContent).toContain('2')
+      expect(screen.getByTestId('overview-tile-videos').textContent).toContain('1')
+      expect(screen.getByTestId('overview-tile-av').textContent).toContain('2')
     })
 
-    const heroGrid = screen.getByTestId('pending-backfill-hero-grid')
-    expect(heroGrid.className).toContain('md:grid-cols-3')
-    expect(heroGrid.className).toContain('mb-6')
+    expect(screen.getByTestId('pending-settings-overview-card')).toBeTruthy()
+    expect(screen.getByTestId('pending-settings-auto-idle-card')).toBeTruthy()
+    expect(screen.getByTestId('pending-settings-av-card')).toBeTruthy()
 
-    // 卡 1：长视频分段补全（已移除 ★ PRO，改为中性浅蓝徽标）
-    const card1 = screen.getByTestId('pending-backfill-card-videos')
-    expect(card1.textContent).toContain('长视频分段补全')
-    expect(card1.textContent).toContain('分段补全')
-    expect(card1.textContent).not.toContain('★ PRO')
+    fireEvent.click(screen.getByTestId('overview-tile-env'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(mockCloseWorkspaceSettings).toHaveBeenCalledTimes(1)
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'env',
+      workspaceId: 7,
+      highlight: false
+    })
 
-    // 卡 3：★ PRO 影音深度增强
-    const card3 = screen.getByTestId('pending-backfill-card-av-enhance')
-    expect(card3.textContent).toContain('影音深度增强')
-    expect(card3.textContent).toContain('★ PRO')
+    fireEvent.click(screen.getByTestId('overview-tile-videos'))
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'videos',
+      workspaceId: 7,
+      highlight: false
+    })
 
-    const avTab = screen.getByTestId('pending-backfill-av-enhance-tab')
-    expect(avTab.classList.contains('hidden')).toBe(true)
+    fireEvent.click(screen.getByTestId('overview-tile-av'))
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'av',
+      workspaceId: 7,
+      highlight: false
+    })
 
-    // 点击卡 3 切换到影音深度增强面板
-    fireEvent.click(card3)
+    fireEvent.click(screen.getByTestId('open-analysis-queue-btn'))
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'main',
+      workspaceId: 7,
+      highlight: false
+    })
+  })
+
+  it('空闲时自动补全开关正确读取默认值并持久化变更，失败时回滚', async () => {
+    mockSubmitMutation.mockResolvedValueOnce({ success: true })
+    render(<WorkspacePendingBackfillTab workspace={baseWorkspace} isActive={true} />)
+
+    const toggle = screen.getByTestId('auto-idle-backfill-switch')
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+
+    fireEvent.click(toggle)
     await waitFor(() => {
-      expect(avTab.classList.contains('hidden')).toBe(false)
+      expect(mockSubmitMutation).toHaveBeenCalledWith(7, { autoIdleBackfillEnabled: false })
+      expect(toggle.getAttribute('aria-checked')).toBe('false')
     })
+
+    mockSubmitMutation.mockResolvedValueOnce({ success: false })
+    fireEvent.click(toggle)
+    await waitFor(() => {
+      expect(mockSubmitMutation).toHaveBeenCalledWith(7, { autoIdleBackfillEnabled: true })
+      expect(toggle.getAttribute('aria-checked')).toBe('false')
+    })
+  })
+
+  it('支持显式 autoIdleBackfillEnabled=false 初始态', () => {
+    const ws = { ...baseWorkspace, config: { autoIdleBackfillEnabled: false } }
+    render(<WorkspacePendingBackfillTab workspace={ws} isActive={true} />)
+    expect(screen.getByTestId('auto-idle-backfill-switch').getAttribute('aria-checked')).toBe(
+      'false'
+    )
+  })
+
+  it('硬件显存三级自动检测：FULL / PARTIAL / UNSUPPORTED', async () => {
+    const { rerender } = render(
+      <WorkspacePendingBackfillTab workspace={baseWorkspace} isActive={true} />
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('av-hardware-tier-badge').textContent).toContain('完整支持双插件')
+    })
+
+    mockGetResolvedConfig.mockResolvedValue({
+      ok: true,
+      config: createResolvedConfig({
+        hardwareTier: 'STAGE2_ONLY',
+        executionMode: 'stage2_only_gpu',
+        physicalVramMb: 6144,
+        netVramMb: 4400
+      })
+    })
+    rerender(
+      <WorkspacePendingBackfillTab workspace={{ ...baseWorkspace, id: 8 }} isActive={true} />
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('av-hardware-tier-badge').textContent).toContain('部分支持')
+      expect(screen.getByTestId('av-plugin-card-video').textContent).toContain('硬件不支持')
+    })
+
+    mockGetResolvedConfig.mockResolvedValue({
+      ok: true,
+      config: createResolvedConfig({
+        hardwareTier: 'UNSUPPORTED',
+        executionMode: 'unsupported',
+        physicalVramMb: 2048,
+        netVramMb: 1200,
+        pluginRequirements: {
+          requiredModuleIds: [],
+          canInstall: false,
+          canStart: false,
+          estimatedDownloadMb: 0
+        }
+      })
+    })
+    rerender(
+      <WorkspacePendingBackfillTab workspace={{ ...baseWorkspace, id: 9 }} isActive={true} />
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('av-hardware-tier-badge').textContent).toContain('当前设备暂不支持')
+      expect(screen.getByTestId('av-plugin-card-embed').textContent).toContain('硬件不支持')
+      expect(screen.getByTestId('av-plugin-card-video').textContent).toContain('硬件不支持')
+    })
+  })
+
+  it('未安装与有更新均直跳插件中心 av_enhance 槽位并关闭设置弹窗', async () => {
+    const onClose = vi.fn()
+    mockPluginModules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'not_installed' },
+      {
+        id: 'wemm-stage3-video-2b',
+        install_state: 'active',
+        auto_upgrade_state: 'update_available'
+      }
+    ]
+    render(
+      <WorkspacePendingBackfillTab workspace={baseWorkspace} isActive={true} onClose={onClose} />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-update-banner')).toBeTruthy()
+      expect(screen.getByTestId('av-plugin-card-embed').textContent).toContain('去插件中心安装')
+    })
+
+    fireEvent.click(screen.getByTestId('open-plugin-center-btn'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(mockOpenOverlay).toHaveBeenCalledWith({ focusSlot: 'av_enhance' })
+
+    fireEvent.click(screen.getByRole('button', { name: '前往插件中心更新' }))
+    expect(mockOpenOverlay).toHaveBeenCalledWith({ focusSlot: 'av_enhance' })
+
+    fireEvent.click(screen.getByRole('button', { name: '去插件中心安装' }))
+    expect(mockOpenOverlay).toHaveBeenCalledWith({ focusSlot: 'av_enhance' })
+  })
+
+  it('免费版与保护隔离告警条件横幅正常渲染与交互', async () => {
+    ;(useTierStore as any).setState({ tier: UserTier.FREE })
+    mockRuntimeContext = { snapshot: { isProTier: false } }
+    mockEngineSnapshot = { raw: { arbiter: { phase: 'quarantined' } } }
+
+    render(<WorkspacePendingBackfillTab workspace={baseWorkspace} isActive={true} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-free-tier-banner')).toBeTruthy()
+      expect(screen.getByTestId('av-enhance-quarantined-alert')).toBeTruthy()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: '升级 Pro' }))
+    expect(mockOpenUpgradeDialog).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: '重启引擎恢复' }))
+    await waitFor(() => {
+      expect(mockEngineShutdown).toHaveBeenCalledTimes(1)
+      expect(mockEngineStart).toHaveBeenCalledTimes(1)
+      expect(mockClearDegradation).toHaveBeenCalledWith('7')
+    })
+  })
+
+  it('反向断言：零文件列表、零内联下载进度条、零文件名开关、零批量治理、零手动重检显存、零黑话、零纯文本箭头', async () => {
+    const { container } = render(
+      <WorkspacePendingBackfillTab workspace={baseWorkspace} isActive={true} />
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('av-hardware-tier-badge').textContent).toContain('完整支持双插件')
+    })
+
+    const text = container.textContent || ''
+    // 零文件列表
+    expect(text).not.toContain('vlog_30m.mp4')
+    expect(text).not.toContain('doc1.pdf')
+    // 零内联下载进度条 / 速度
+    expect(text).not.toContain('MB/s')
+    expect(text).not.toContain('KB/s')
+    expect(text).not.toContain('下载进度')
+    // 零文件名优先级开关
+    expect(text).not.toContain('原文件名')
+    expect(text).not.toContain('智能文件名')
+    // 零低频批量治理按钮
+    expect(text).not.toContain('清除待补列表')
+    expect(text).not.toContain('不再补全')
+    // 零手动重检显存按钮
+    expect(text).not.toContain('重新检测显存')
+    expect(text).not.toContain('重检显存')
+    // 零工程黑话
+    for (const jargon of [
+      'WeMM',
+      'ONNX',
+      'CUDA',
+      'DirectML',
+      'GGUF',
+      'Q6_K',
+      'mmproj',
+      'IPC',
+      'Stage 2',
+      'Stage 3'
+    ]) {
+      expect(text).not.toContain(jargon)
+    }
+    // 零纯文本箭头
+    expect(text).not.toContain('→')
   })
 })

@@ -8,6 +8,7 @@ import type {
   AnalysisQueueSnapshot,
   AnalysisTaskType,
   IIgnoreRule,
+  QueueActionScope,
   QueueUpdateHint
 } from '@firefly/types'
 import {
@@ -238,6 +239,8 @@ export class QueueManager {
             workspaceId: r.workspace_id,
             path: filePath,
             name: r.file_name || r.dir_name,
+            smartName:
+              typeof r.smartName === 'string' && r.smartName.trim() ? r.smartName.trim() : null,
             size: r.size ?? 0,
             priority: Number(r.priority ?? 0),
             type: fileExtension, // 文件扩展名，目录时为空
@@ -821,12 +824,21 @@ export class QueueManager {
     return this.addItems(flat as EnqueueInput[], forceReanalyze)
   }
 
-  retryFailed(): void {
-    if (!this.isInitialized) return
+  retryFailed(scope?: QueueActionScope): number[] {
+    if (!this.isInitialized) return []
     const now = Date.now()
-    const failedItems = this.queue.filter(item => item.status === 'failed')
-    if (failedItems.length === 0) return
+    const targetWsId =
+      scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
+        ? Number(scope.workspaceId)
+        : undefined
+    const failedItems = this.queue.filter(
+      item =>
+        item.status === 'failed' &&
+        (targetWsId === undefined || Number(item.workspaceId) === targetWsId)
+    )
+    if (failedItems.length === 0) return []
 
+    const retriedIds: number[] = []
     try {
       this.dbTransaction(() => {
         for (const item of failedItems) {
@@ -840,12 +852,14 @@ export class QueueManager {
             progress: 0,
             error: null
           })
+          retriedIds.push(item.id)
         }
       })
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 重试失败:', e)
     }
     this.emitUpdate()
+    return retriedIds
   }
 
   private dbTransaction(fn: () => void): void {
@@ -862,28 +876,55 @@ export class QueueManager {
     }
   }
 
-  clearPending(): void {
+  clearPending(scope?: QueueActionScope): number[] {
     if (!this.isInitialized) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 队列未初始化，无法清空待处理项目')
-      return
+      return []
     }
 
-    const pendingCount = this.queue.filter(i => i.status !== 'completed').length
+    const targetWsId =
+      scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
+        ? Number(scope.workspaceId)
+        : undefined
+    const statusScope = scope?.statusScope
+
+    const matchesItem = (item: AnalysisQueueItem): boolean => {
+      if (targetWsId !== undefined && Number(item.workspaceId) !== targetWsId) return false
+      if (!statusScope || statusScope === 'all') {
+        return item.status !== 'completed'
+      }
+      return item.status === statusScope
+    }
+
+    const toRemove = this.queue.filter(matchesItem)
+    const removedIds = toRemove.map(i => i.id)
     logger.debug(
       LogCategory.ANALYSIS_QUEUE,
-      `[分析队列] 清空待处理项目，当前待处理数量: ${pendingCount}`
+      `[分析队列] 清空待处理项目，命中数量: ${removedIds.length}, scope=${JSON.stringify(scope ?? {})}`
     )
 
+    if (removedIds.length === 0 && (targetWsId !== undefined || statusScope !== undefined)) {
+      return []
+    }
+
+    const removedIdSet = new Set(removedIds)
     // 先清空内存队列，确保 UI 立即更新
-    this.queue = this.queue.filter(i => i.status === 'completed')
+    this.queue = this.queue.filter(i => !removedIdSet.has(i.id))
     this.rebuildItemIndex()
     this.emitUpdate()
 
     // 清理数据库，不阻塞 UI
     try {
-      databaseService.clearNonCompletedAnalysis()
+      if (targetWsId === undefined && (!statusScope || statusScope === 'all')) {
+        databaseService.clearNonCompletedAnalysis()
+      } else if (removedIds.length > 0) {
+        this.dbTransaction(() => {
+          for (const id of removedIds) {
+            databaseService.deleteAnalysis(id)
+          }
+        })
+      }
     } catch (e: any) {
-      // 如果表不存在或其他数据库错误，记录但不影响用户体验
       if (e.message?.includes('no such table')) {
         logger.warn(
           LogCategory.ANALYSIS_QUEUE,
@@ -893,6 +934,7 @@ export class QueueManager {
         logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 数据库清空失败:', e)
       }
     }
+    return removedIds
   }
 
   cancelUnmatchedTasks(
@@ -1028,28 +1070,71 @@ export class QueueManager {
     return { cancelledCount: idsToRemove.length }
   }
 
-  clearAll(): void {
+  clearAll(scope?: QueueActionScope): number[] {
     if (!this.isInitialized) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 队列未初始化，无法清空所有项目')
-      return
+      return []
     }
 
-    const totalCount = this.queue.length
+    const targetWsId =
+      scope?.workspaceId != null && Number.isFinite(Number(scope.workspaceId))
+        ? Number(scope.workspaceId)
+        : undefined
+    const statusScope = scope?.statusScope
+
+    if (targetWsId === undefined && (!statusScope || statusScope === 'all')) {
+      const removedIds = this.queue.map(i => i.id)
+      logger.debug(
+        LogCategory.ANALYSIS_QUEUE,
+        `[分析队列] 清空所有队列项目，当前总数量: ${removedIds.length}`
+      )
+
+      this.queue = []
+      this.itemById.clear()
+      this.emitUpdate()
+
+      try {
+        databaseService.clearNonCompletedAnalysis()
+      } catch (e: any) {
+        if (e.message?.includes('no such table')) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[分析队列] analysis_queue 表不存在，跳过数据库清理'
+          )
+        } else {
+          logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 数据库清空失败:', e)
+        }
+      }
+      return removedIds
+    }
+
+    const matchesItem = (item: AnalysisQueueItem): boolean => {
+      if (targetWsId !== undefined && Number(item.workspaceId) !== targetWsId) return false
+      if (!statusScope || statusScope === 'all') return true
+      return item.status === statusScope
+    }
+
+    const toRemove = this.queue.filter(matchesItem)
+    const removedIds = toRemove.map(i => i.id)
     logger.debug(
       LogCategory.ANALYSIS_QUEUE,
-      `[分析队列] 清空所有队列项目，当前总数量: ${totalCount}`
+      `[分析队列] 按作用域清空队列项目，命中数量: ${removedIds.length}, scope=${JSON.stringify(scope ?? {})}`
     )
 
-    // 清空内存队列，确保 UI 立即更新
-    this.queue = []
-    this.itemById.clear()
+    if (removedIds.length === 0) return []
+
+    const removedIdSet = new Set(removedIds)
+    this.queue = this.queue.filter(i => !removedIdSet.has(i.id))
+    this.rebuildItemIndex()
     this.emitUpdate()
 
-    // 清理数据库，不阻塞 UI
     try {
-      databaseService.clearNonCompletedAnalysis()
+      this.dbTransaction(() => {
+        for (const id of removedIds) {
+          databaseService.deleteAnalysis(id)
+        }
+      })
     } catch (e: any) {
-      // 如果表不存在或其他数据库错误，记录但不影响用户体验
       if (e.message?.includes('no such table')) {
         logger.warn(
           LogCategory.ANALYSIS_QUEUE,
@@ -1059,6 +1144,7 @@ export class QueueManager {
         logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 数据库清空失败:', e)
       }
     }
+    return removedIds
   }
 
   hasItem(id: number): boolean {

@@ -23,6 +23,14 @@ import {
 const CREEP_TIME_CONSTANT_MS = (4 * 60 * 1000) / 3
 const CREEP_INTERVAL_MS = 3000
 const SLICE_YIELD_DELAY_MS = 50
+const MANUAL_BACKFILL_REASONS = new Set([
+  'manual_start',
+  'user_resume',
+  'user_prioritize',
+  'retry_failed',
+  'requeue_api',
+  'manual_recovery'
+])
 
 /**
  * 后台视频补全单调进度公式（对齐 analysis-queue-slice-progress-visualization-spec.md §3.2）：
@@ -54,6 +62,8 @@ export interface VideoBackfillWorkspaceContext {
   /** 用户在工作区配置中设定的目标分析上限（从 workspace.config.videoAnalyzeDurationSec 读取，如 1800 秒） */
   configuredLimitSec: number
   videoVisualAnalysisEnabled: boolean
+  /** 目录级空闲自动后台补全开关：false 时自动空闲触发跳过，手动触发不受限 */
+  autoIdleBackfillEnabled?: boolean
   workspaceName?: string
   paramsHash: string
   perceptionParams: ExecuteSingleVideoSegmentInput['perceptionParams']
@@ -92,6 +102,8 @@ export interface VideoSegmentBackfillWorkerDeps {
     fileFingerprint: string
     path: string
     name: string
+    smartName?: string | null
+    totalElapsedMs?: number | null
     completedSlices: number
     targetSlices: number
     totalSlices: number
@@ -101,6 +113,7 @@ export interface VideoSegmentBackfillWorkerDeps {
     failedSlices: number
   }>
   resetFailedVideoSegmentsForWorkspace: (workspaceId: number, effectiveLimitSec: number) => number
+  clearVideoBackfillClearedMeta?: (workspaceId: number, fileFingerprint?: string) => number
   resetUpgradedVideoSegmentsForWorkspace?: (
     workspaceId: number,
     effectiveLimitSec: number,
@@ -182,7 +195,7 @@ export class VideoSegmentBackfillWorker {
     if (this.deps.isSystemQuotaPaused?.()) {
       return false
     }
-    const isManual = reason === 'user_resume' || reason === 'manual_recovery'
+    const isManual = MANUAL_BACKFILL_REASONS.has(reason)
     if (!isManual && this.deps.isUserPaused?.()) {
       return false
     }
@@ -278,6 +291,7 @@ export class VideoSegmentBackfillWorker {
    * 将指定视频设为最高优先补全目标并尝试立即启动
    */
   public prioritizeFile(workspaceId: number, fileFingerprint: string): boolean {
+    this.deps.clearVideoBackfillClearedMeta?.(workspaceId, fileFingerprint)
     this.priorityTarget = { workspaceId, fileFingerprint }
     this.userPaused = false
     const started = this.scheduleStart('user_prioritize')
@@ -306,6 +320,7 @@ export class VideoSegmentBackfillWorker {
   public async retryFailedForWorkspace(workspaceId: number): Promise<number> {
     const ctx = await this.deps.resolveWorkspaceContext(workspaceId)
     if (!this.isWorkspaceEligibleForExecution(ctx) || !ctx) return 0
+    this.deps.clearVideoBackfillClearedMeta?.(workspaceId)
     const resetCount = this.deps.resetFailedVideoSegmentsForWorkspace(
       workspaceId,
       ctx.effectiveLimitSec
@@ -422,7 +437,7 @@ export class VideoSegmentBackfillWorker {
   /**
    * 挑选下一个满足工作区有效上限的待补单切片（物理免疫死循环与超限尾巴）
    */
-  public async pickNextEligibleSegment(): Promise<{
+  public async pickNextEligibleSegment(options?: { isAutoIdle?: boolean }): Promise<{
     segment: {
       fileFingerprint: string
       segmentIndex: number
@@ -462,6 +477,9 @@ export class VideoSegmentBackfillWorker {
     for (const wsId of orderedWsIds) {
       const ctx = await this.deps.resolveWorkspaceContext(wsId)
       if (!this.isWorkspaceEligibleForExecution(ctx) || !ctx) {
+        continue
+      }
+      if (options?.isAutoIdle && ctx.autoIdleBackfillEnabled === false) {
         continue
       }
       const pendingSegs = this.deps
@@ -515,7 +533,7 @@ export class VideoSegmentBackfillWorker {
     this.deps.onHibernationChange?.(true)
     const yieldDelayMs = this.deps.sliceYieldDelayMs ?? SLICE_YIELD_DELAY_MS
     const creepIntervalMs = this.deps.creepIntervalMs ?? CREEP_INTERVAL_MS
-    const isManualStart = reason === 'user_resume' || reason === 'manual_recovery'
+    const isManualStart = MANUAL_BACKFILL_REASONS.has(reason)
     let workDone = false
     let lastWorkspaceId: number | null = null
 
@@ -534,7 +552,7 @@ export class VideoSegmentBackfillWorker {
         }
 
         // 2. 挑选 1 个满足有效上限的待补切片
-        const next = await this.pickNextEligibleSegment()
+        const next = await this.pickNextEligibleSegment({ isAutoIdle: !isManualStart })
         if (!next) {
           break
         }

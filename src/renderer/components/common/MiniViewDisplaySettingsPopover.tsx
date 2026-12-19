@@ -6,6 +6,9 @@ import { t } from '@app/languages'
 import { createPortal } from 'react-dom'
 import { useSettingsStore, useConfigValue } from '../../stores/settings-store'
 import { useFileExplorerStore } from '../../stores/app-store'
+import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import { submitWorkspacePolicyMutation } from '../../lib/workspace-policy/workspace-ai-client'
 import { Check, Sparkles, FileText } from 'lucide-react'
 import type { FileListViewMode, StickyGroupMode } from '../file-explorer/FileList/types'
 
@@ -44,7 +47,70 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
 
       // R-20/C4：整店订阅改稳定 selector；render 期配置读取改 useConfigValue 细粒度订阅
       const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
-      const swapFileNameDisplay = useConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
+      const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
+      const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
+      const setCurrentWorkspaceDirectory = useVirtualDirectoryStore(
+        s => s.setCurrentWorkspaceDirectory
+      )
+      const setWorkspaceDirectories = useVirtualDirectoryStore(s => s.setWorkspaceDirectories)
+      const activeWorkspace = useMemo(() => {
+        if (!currentWorkspaceDirectory) return null
+        if (currentWorkspaceDirectory.id) {
+          return (
+            workspaceDirectories.find(w => w.id === currentWorkspaceDirectory.id) ??
+            currentWorkspaceDirectory
+          )
+        }
+        return currentWorkspaceDirectory
+      }, [currentWorkspaceDirectory, workspaceDirectories])
+      const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(
+        activeWorkspace?.workspace_config
+      )
+      const handleSwapFileNameDisplayChange = useCallback(
+        async (nextValue: boolean) => {
+          const workspaceId = activeWorkspace?.id
+          if (!workspaceId) return
+          const result = await submitWorkspacePolicyMutation(workspaceId, {
+            swapFileNameDisplay: nextValue
+          })
+          if (!result.success) return
+          const rawConfig = activeWorkspace.workspace_config
+          let baseConfig: Record<string, unknown> = {}
+          if (typeof rawConfig === 'string') {
+            try {
+              const parsed = JSON.parse(rawConfig)
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                baseConfig = parsed as Record<string, unknown>
+              }
+            } catch {
+              baseConfig = {}
+            }
+          } else if (rawConfig && typeof rawConfig === 'object' && !Array.isArray(rawConfig)) {
+            baseConfig = rawConfig as unknown as Record<string, unknown>
+          }
+          const nextConfig = { ...baseConfig, swapFileNameDisplay: nextValue }
+          const updatedWorkspace = {
+            ...activeWorkspace,
+            workspace_config: nextConfig as any
+          }
+          if (currentWorkspaceDirectory?.id === workspaceId) {
+            setCurrentWorkspaceDirectory(updatedWorkspace)
+          }
+          if (workspaceDirectories.some(w => w.id === workspaceId)) {
+            setWorkspaceDirectories(
+              workspaceDirectories.map(w => (w.id === workspaceId ? updatedWorkspace : w))
+            )
+          }
+          window.dispatchEvent(new CustomEvent('workspace-directories-updated'))
+        },
+        [
+          activeWorkspace,
+          currentWorkspaceDirectory,
+          setCurrentWorkspaceDirectory,
+          setWorkspaceDirectories,
+          workspaceDirectories
+        ]
+      )
       const gridShowFullFileName = useConfigValue<boolean>('GRID_SHOW_FULL_FILE_NAME') ?? false
       const showMissingFiles = useConfigValue<boolean>('SHOW_MISSING_FILES') ?? true
       const groupBy = useFileExplorerStore(s => s.groupBy)
@@ -467,7 +533,7 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                         <button
                           key={String(opt.value)}
                           type="button"
-                          onClick={() => updateConfigValue('SWAP_FILE_NAME_DISPLAY', opt.value)}
+                          onClick={() => void handleSwapFileNameDisplayChange(opt.value)}
                           title={`${opt.label}，${opt.hint}`}
                           className={cn(
                             'flex flex-col items-start px-2 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-all relative text-left min-w-0 overflow-hidden',

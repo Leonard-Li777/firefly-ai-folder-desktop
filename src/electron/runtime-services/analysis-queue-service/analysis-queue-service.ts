@@ -294,8 +294,28 @@ export class AnalysisQueueService {
           return dirs
             .map(d => d?.id)
             .filter((id): id is number => typeof id === 'number' && Number.isFinite(id))
-        } catch {
+        } catch (error) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[IdleBackfill] 查询全量工作区 ID 列表失败:',
+            error
+          )
           return []
+        }
+      },
+      isWorkspaceAutoIdleEnabled: async (workspaceId: number) => {
+        try {
+          if (typeof databaseService.getWorkspaceConfig !== 'function') return true
+          const wsConfig = await databaseService.getWorkspaceConfig(workspaceId)
+          const { resolveWorkspaceAutoIdleBackfillEnabled } = await import('@firefly/shared')
+          return resolveWorkspaceAutoIdleBackfillEnabled(wsConfig)
+        } catch (error) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[IdleBackfill] 读取工作区 ${workspaceId} 空闲自动补全开关失败，默认允许:`,
+            error
+          )
+          return true
         }
       }
     })
@@ -1316,8 +1336,8 @@ export class AnalysisQueueService {
     return queueMutations.abortAndDeleteItemsByDirectory(this.mutationHost, directoryPath)
   }
 
-  async clearPending(): Promise<void> {
-    return queueMutations.clearPending(this.mutationHost)
+  async clearPending(scope?: import('@firefly/types').QueueActionScope): Promise<void> {
+    return queueMutations.clearPending(this.mutationHost, scope)
   }
 
   async cancelUnmatchedTasks(
@@ -1333,12 +1353,12 @@ export class AnalysisQueueService {
     )
   }
 
-  async clearAll(): Promise<void> {
-    return queueMutations.clearAll(this.mutationHost)
+  async clearAll(scope?: import('@firefly/types').QueueActionScope): Promise<void> {
+    return queueMutations.clearAll(this.mutationHost, scope)
   }
 
-  async retryFailed(): Promise<void> {
-    return queueMutations.retryFailed(this.mutationHost)
+  async retryFailed(scope?: import('@firefly/types').QueueActionScope): Promise<void> {
+    return queueMutations.retryFailed(this.mutationHost, scope)
   }
 
   /**
@@ -1453,6 +1473,15 @@ export class AnalysisQueueService {
 
   public async retryFailedVideoBackfill(workspaceId: number): Promise<number> {
     return this.videoSegmentBackfillWorker.retryFailedForWorkspace(workspaceId)
+  }
+
+  public async skipWorkspaceVideoBackfill(
+    workspaceId: number,
+    scope: 'all' | 'failed' = 'all'
+  ): Promise<number> {
+    const skipped = databaseService.skipWorkspacePendingVideoBackfill(workspaceId, scope)
+    await this.videoSegmentBackfillWorker.onWorkspaceConfigChanged(workspaceId)
+    return skipped
   }
 
   public async listWorkspacePendingBackfillVideos(workspaceId: number) {

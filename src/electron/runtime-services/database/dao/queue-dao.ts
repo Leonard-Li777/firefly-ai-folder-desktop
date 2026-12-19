@@ -24,6 +24,7 @@ export class QueueDao {
                COALESCE(wf.workspace_id, wd.workspace_id, wd.id) as workspace_id,
                wd.name as dir_name, wd.path as dir_path,
                f.extension as file_type,
+               f.smart_name as smartName,
                f.is_hit, f.last_hit_at,
                fc.analysis_stats
         FROM analysis_queue q

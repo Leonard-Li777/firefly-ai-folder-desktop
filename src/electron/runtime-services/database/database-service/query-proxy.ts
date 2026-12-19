@@ -1380,6 +1380,14 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao?.getWorkspacePendingBackfillVideos(workspaceId, effectiveLimitSec) ?? []
   }
 
+  skipWorkspacePendingVideoBackfill(workspaceId: number, scope?: 'all' | 'failed'): number {
+    return this.fileDao?.skipWorkspacePendingVideoBackfill(workspaceId, scope) ?? 0
+  }
+
+  clearVideoBackfillClearedMeta(workspaceId: number, fileFingerprint?: string): number {
+    return this.fileDao?.clearVideoBackfillClearedMeta(workspaceId, fileFingerprint) ?? 0
+  }
+
   resetFailedVideoSegmentsForWorkspace(workspaceId: number, effectiveLimitSec: number): number {
     return this.fileDao?.resetFailedVideoSegmentsForWorkspace(workspaceId, effectiveLimitSec) ?? 0
   }

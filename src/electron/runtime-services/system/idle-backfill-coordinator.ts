@@ -90,6 +90,8 @@ export interface IdleBackfillCoordinatorDeps {
   tryStartWeMMAutoIdle?: (workspaceId: number) => Promise<boolean>
   /** 返回所有待评估工作区 ID（用于当前激活工作区无待补项时跨工作区顺延兜底） */
   listAllWorkspaceIds?: () => Promise<number[]> | number[]
+  /** 判断目标工作区是否允许空闲自动后台补全（默认 true） */
+  isWorkspaceAutoIdleEnabled?: (workspaceId: number) => Promise<boolean> | boolean
   isDirectMLDisabled?: () => boolean
   enqueueAutoRecovery?: typeof enqueueRecovery
   setRendererThumbPausedByVram?: (paused: boolean) => void
@@ -707,7 +709,14 @@ export class IdleBackfillCoordinator {
 
     try {
       const primaryWsId = this.activeWorkspaceId
-      const candidateWorkspaceIds = await this.resolveCandidateWorkspaceIds(primaryWsId)
+      const rawCandidateWorkspaceIds = await this.resolveCandidateWorkspaceIds(primaryWsId)
+      const candidateWorkspaceIds: number[] = []
+      for (const wsId of rawCandidateWorkspaceIds) {
+        const enabled = this.deps.isWorkspaceAutoIdleEnabled
+          ? await this.deps.isWorkspaceAutoIdleEnabled(wsId)
+          : true
+        if (enabled) candidateWorkspaceIds.push(wsId)
+      }
 
       const batchLimit = Math.max(
         1,

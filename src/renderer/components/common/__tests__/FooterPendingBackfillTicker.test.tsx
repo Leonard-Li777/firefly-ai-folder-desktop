@@ -4,11 +4,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import type { WorkspaceDirectory } from '@firefly/types'
 
-const { mockFetchVideos, mockFetchRecovery, mockPrefetchSettings } = vi.hoisted(() => ({
-  mockFetchVideos: vi.fn(),
-  mockFetchRecovery: vi.fn(),
-  mockPrefetchSettings: vi.fn()
-}))
+const { mockFetchVideos, mockFetchRecovery, mockPrefetchSettings, mockOpenAndLocateQueue } =
+  vi.hoisted(() => ({
+    mockFetchVideos: vi.fn(),
+    mockFetchRecovery: vi.fn(),
+    mockPrefetchSettings: vi.fn(),
+    mockOpenAndLocateQueue: vi.fn()
+  }))
 
 vi.mock('@app/languages', () => ({
   t: (text: string, vars?: Record<string, unknown>) => {
@@ -26,14 +28,20 @@ vi.mock('../../../lib/workspace-settings-prefetch', () => ({
   prefetchWorkspaceSettingsDialog: () => mockPrefetchSettings()
 }))
 
-vi.mock('../../../stores/analysis-queue-store', () => ({
-  useAnalysisQueueStore: (selector: (s: any) => any) =>
+vi.mock('../../../stores/analysis-queue-store', () => {
+  const hook: any = (selector: (s: any) => any) =>
     selector({
       snapshot: {
         videoBackfill: { running: false, pendingSliceCount: 0 }
       }
     })
-}))
+  hook.getState = () => ({
+    openAndLocateQueue: mockOpenAndLocateQueue
+  })
+  return {
+    useAnalysisQueueStore: hook
+  }
+})
 
 vi.mock('../../../stores/settings-store', () => ({
   useSettingsStore: (selector: (s: any) => any) =>
@@ -101,7 +109,7 @@ describe('FooterPendingBackfillTicker', () => {
     delete (window as any).electronAPI
   })
 
-  it('无活动工作区时渲染静态「待补文件」入口，点击打开 pending_backfill', () => {
+  it('无活动工作区时渲染静态「待补文件」入口，点击展开分析队列 videos 页签', () => {
     const onOpen = vi.fn()
     render(
       <FooterPendingBackfillTicker
@@ -115,10 +123,15 @@ describe('FooterPendingBackfillTicker', () => {
     expect(btn.textContent).toContain('待补文件')
 
     fireEvent.click(btn)
-    expect(onOpen).toHaveBeenCalledWith('pending_backfill')
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'videos',
+      workspaceId: undefined,
+      highlight: false
+    })
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
-  it('拉取三组计数并按 4 秒节奏轮播，点击各分组携带对应子 Tab 路由', async () => {
+  it('拉取三组计数并按 4 秒节奏轮播，点击各分组展开分析队列对应 Tab 且不打开设置弹窗', async () => {
     const onOpen = vi.fn<(tab: FooterPendingBackfillTargetTab) => void>()
     render(
       <FooterPendingBackfillTicker
@@ -142,7 +155,12 @@ describe('FooterPendingBackfillTicker', () => {
     expect(btn.title).toContain('影音深度增强：2 部')
 
     fireEvent.click(btn)
-    expect(onOpen).toHaveBeenLastCalledWith('pending_backfill:videos')
+    expect(mockOpenAndLocateQueue).toHaveBeenLastCalledWith({
+      tab: 'videos',
+      workspaceId: 7,
+      highlight: false
+    })
+    expect(onOpen).not.toHaveBeenCalled()
 
     // 4 秒后切到第 2 组：其它待补 · 3 个
     await act(async () => {
@@ -153,7 +171,12 @@ describe('FooterPendingBackfillTicker', () => {
     expect(btn.textContent).toContain('3 个')
 
     fireEvent.click(btn)
-    expect(onOpen).toHaveBeenLastCalledWith('pending_backfill:env')
+    expect(mockOpenAndLocateQueue).toHaveBeenLastCalledWith({
+      tab: 'env',
+      workspaceId: 7,
+      highlight: false
+    })
+    expect(onOpen).not.toHaveBeenCalled()
 
     // 再过 4 秒切到第 3 组：影音增强 · 2 部
     await act(async () => {
@@ -164,7 +187,12 @@ describe('FooterPendingBackfillTicker', () => {
     expect(btn.textContent).toContain('2 部')
 
     fireEvent.click(btn)
-    expect(onOpen).toHaveBeenLastCalledWith('pending_backfill:av_enhance')
+    expect(mockOpenAndLocateQueue).toHaveBeenLastCalledWith({
+      tab: 'av',
+      workspaceId: 7,
+      highlight: false
+    })
+    expect(onOpen).not.toHaveBeenCalled()
 
     // 再过 4 秒循环回第 1 组
     await act(async () => {

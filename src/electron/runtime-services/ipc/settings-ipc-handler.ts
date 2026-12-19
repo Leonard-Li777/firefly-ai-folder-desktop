@@ -464,7 +464,9 @@ export function registerSettingsIPCHandlers(): void {
           intent: config.intent,
           overrides: config.overrides,
           advancedAIPrompts: config.advancedAIPrompts,
-          unitRecognition: config.unitRecognition
+          unitRecognition: config.unitRecognition,
+          swapFileNameDisplay: config.swapFileNameDisplay,
+          autoIdleBackfillEnabled: config.autoIdleBackfillEnabled
         }
 
         const result = await workspaceAdmissionService.applyPolicyMutation(workspaceId, mutation)

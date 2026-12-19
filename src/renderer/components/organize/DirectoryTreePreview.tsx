@@ -3,7 +3,8 @@ import { DirectoryNode, FileInfoForAI } from '@firefly/types/organize-types'
 import { MaterialIcon } from '../../lib/utils'
 import { EmptyState } from '../common/EmptyState'
 import { t } from '@app/languages'
-import { useSettingsStore } from '../../stores/settings-store'
+import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 
 interface DirectoryTreePreviewProps {
   directories: DirectoryNode[]
@@ -105,9 +106,11 @@ const DirectoryNodeItem: React.FC<DirectoryNodeItemProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(true)
   const [isHovered, setIsHovered] = useState(false)
-  // 订阅式读取：改用 getState() 快照会导致「列表设置」改动后本视图不重渲染
-  const swapFileNameDisplay =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  // 订阅式读取当前工作区文件名主次配置
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
   // 支持临时构建的subdirectories字段（从parent链式结构转换而来）
   const nodeWithSubdirs = node as DirectoryNode & { subdirectories?: DirectoryNode[] }
   const hasSubdirectories =

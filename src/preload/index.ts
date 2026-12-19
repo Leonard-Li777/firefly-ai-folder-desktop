@@ -249,6 +249,10 @@ export interface IAvEnhanceBridge {
     moduleId: AvEnhanceModuleId
   ) => Promise<{ ok: true } | { ok: false; errorCode: string }>
   uninstallModule: (moduleId: AvEnhanceModuleId) => Promise<AvEnhanceSetupResult>
+  skipWorkspace: (
+    workspaceId: string,
+    queue: 'stage2' | 'stage3'
+  ) => Promise<{ ok: true; skipped: number } | IAvEnhanceErrorEnvelope>
   onSetupStateChanged: (callback: (state: AvEnhanceModuleSetupState) => void) => () => void
 }
 
@@ -266,6 +270,8 @@ export const avEnhancePreloadBridge: IAvEnhanceBridge = {
     ipcRenderer.invoke('av-enhance:clear-degradation', workspaceId),
   prioritize: (workspaceId: string, fileFingerprint: string, segIndex: number, version: number) =>
     ipcRenderer.invoke('av-enhance:prioritize', workspaceId, fileFingerprint, segIndex, version),
+  skipWorkspace: (workspaceId: string, queue: 'stage2' | 'stage3') =>
+    ipcRenderer.invoke('av-enhance:skip-workspace', workspaceId, queue),
   onConfigChanged: (callback: (payload: IAvEnhanceConfigEvent) => void) => {
     const handler = (_event: unknown, payload: IAvEnhanceConfigEvent) => callback(payload)
     ipcRenderer.on('av-enhance:config-changed', handler as any)

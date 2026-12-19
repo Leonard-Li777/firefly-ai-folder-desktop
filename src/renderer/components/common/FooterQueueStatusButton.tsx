@@ -6,7 +6,7 @@ import { useAnalysisQueueStore } from '@/renderer/stores/analysis-queue-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-store'
 import { getStageLabel } from '@/renderer/components/analysis/AnalysisQueueContent'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 
 /** Footer 分析队列状态按钮 DOM 锚点属性（供分栏开关飞入/飞出动画定位） */
 export const FOOTER_QUEUE_ANCHOR_ATTR = 'footer-queue-status'
@@ -43,6 +43,7 @@ export interface FooterAnalyzingItem {
   id: number
   progress?: number
   name: string
+  smartName?: string
   workspaceId?: number
   stage: number
   videoCompletedSlices?: number
@@ -57,6 +58,7 @@ export interface FooterAvEnhanceProgress {
     workspaceId: string
     fileFingerprint: string
     fileName: string
+    smartName?: string
     stage: 'stage2' | 'stage3'
     completedChunks: number
     totalChunks: number
@@ -77,6 +79,7 @@ export interface FooterQueueStatusButtonProps {
     pauseReason?: 'user' | 'visual_breaker' | 'main_queue'
     pendingVideoCount?: number
     current?: {
+      fileFingerprint?: string
       workspaceId?: number
       workspaceName?: string
       fileName: string
@@ -134,6 +137,16 @@ export function FooterQueueStatusButton({
     workspaceId?: number
     stage?: number
   } | null>(null)
+
+  const [avEnhanceScale, setAvEnhanceScale] = useState(0)
+  const [avEnhanceTransition, setAvEnhanceTransition] = useState(true)
+  const lastAvEnhanceKeyRef = useRef<string | null>(null)
+  const lastAvEnhanceScaleRef = useRef<number>(0)
+
+  const [backfillScale, setBackfillScale] = useState(0)
+  const [backfillTransition, setBackfillTransition] = useState(true)
+  const lastBackfillFpRef = useRef<string | null>(null)
+  const lastBackfillScaleRef = useRef<number>(0)
 
   const lastIdRef = useRef<number | null>(null)
 
@@ -319,11 +332,43 @@ export function FooterQueueStatusButton({
     (backfillCurrent?.workspaceId != null
       ? workspaceDirectories.find(w => String(w.id) === String(backfillCurrent.workspaceId))?.name
       : undefined)
-  const backfillScale = backfillCurrent
+  const backfillTargetScale = backfillCurrent
     ? backfillCurrent.targetSlices > 0
       ? Math.max(0.01, Math.min(0.98, backfillCurrent.progressPct / 100))
       : 0.01
     : 0
+
+  useEffect(() => {
+    if (!backfillCurrent) {
+      if (lastBackfillFpRef.current !== null || lastBackfillScaleRef.current !== 0) {
+        lastBackfillFpRef.current = null
+        lastBackfillScaleRef.current = 0
+        setBackfillTransition(false)
+        setBackfillScale(0)
+      }
+      return
+    }
+    const backfillKey = backfillCurrent.fileFingerprint ?? backfillCurrent.fileName
+    const isSameFile = lastBackfillFpRef.current === backfillKey
+    if (isSameFile) {
+      const next = Math.max(lastBackfillScaleRef.current, backfillTargetScale)
+      lastBackfillScaleRef.current = next
+      setBackfillTransition(true)
+      setBackfillScale(next)
+      return
+    }
+    lastBackfillFpRef.current = backfillKey
+    lastBackfillScaleRef.current = backfillTargetScale
+    setBackfillTransition(false)
+    setBackfillScale(backfillTargetScale)
+    const rAF = requestAnimationFrame(() => setBackfillTransition(true))
+    return () => cancelAnimationFrame(rAF)
+  }, [
+    backfillCurrent?.fileFingerprint,
+    backfillCurrent?.fileName,
+    backfillTargetScale,
+    Boolean(backfillCurrent)
+  ])
 
   const avEnhanceActive =
     !activeDisplayItem &&
@@ -337,42 +382,163 @@ export function FooterQueueStatusButton({
     avEnhanceWorkspaceIdRaw != null
       ? workspaceDirectories.find(w => String(w.id) === String(avEnhanceWorkspaceIdRaw))?.name
       : undefined
-  const avEnhanceScale = avEnhanceCurrent
+  const avEnhanceTargetScale = avEnhanceCurrent
     ? Math.max(0.05, Math.min(0.98, avEnhanceCurrent.progressPct / 100))
     : avEnhanceActive
       ? 0.05
       : 0
 
+  // 音画增强进度条平滑防抖：
+  // 1) 同文件同阶段单调不回退；
+  // 2) 切片切换间隙 current 短暂为 null 时保持当前进度，绝不闪退回 0.05 从头来；
+  // 3) 切换至新文件时先关闭过渡一帧落位再恢复缓动，消除倒退回弹感。
+  useEffect(() => {
+    if (!avEnhanceActive) {
+      if (lastAvEnhanceKeyRef.current !== null || lastAvEnhanceScaleRef.current !== 0) {
+        lastAvEnhanceKeyRef.current = null
+        lastAvEnhanceScaleRef.current = 0
+        setAvEnhanceTransition(false)
+        setAvEnhanceScale(0)
+      }
+      return
+    }
+    if (!avEnhanceCurrent) {
+      // 切片间隙保持既有位置；仅首次尚未收到任何任务时落在 0.05
+      if (lastAvEnhanceScaleRef.current === 0) {
+        lastAvEnhanceScaleRef.current = 0.05
+        setAvEnhanceTransition(true)
+        setAvEnhanceScale(0.05)
+      }
+      return
+    }
+    const nextKey = `${avEnhanceCurrent.fileFingerprint}:${avEnhanceCurrent.stage}`
+    const isSameTask = lastAvEnhanceKeyRef.current === nextKey
+    if (isSameTask) {
+      const next = Math.max(lastAvEnhanceScaleRef.current, avEnhanceTargetScale)
+      lastAvEnhanceScaleRef.current = next
+      setAvEnhanceTransition(true)
+      setAvEnhanceScale(next)
+      return
+    }
+    const prevScale = lastAvEnhanceScaleRef.current
+    lastAvEnhanceKeyRef.current = nextKey
+    lastAvEnhanceScaleRef.current = avEnhanceTargetScale
+    if (prevScale > avEnhanceTargetScale) {
+      setAvEnhanceTransition(false)
+      setAvEnhanceScale(avEnhanceTargetScale)
+      const rAF = requestAnimationFrame(() => setAvEnhanceTransition(true))
+      return () => cancelAnimationFrame(rAF)
+    }
+    setAvEnhanceTransition(true)
+    setAvEnhanceScale(avEnhanceTargetScale)
+  }, [
+    avEnhanceActive,
+    avEnhanceCurrent?.fileFingerprint,
+    avEnhanceCurrent?.stage,
+    avEnhanceTargetScale
+  ])
+
+  const resolveRunningFileName = (
+    ws: WorkspaceDirectory | null | undefined,
+    realName: string,
+    smartName?: string
+  ): string => {
+    const cleanReal = (realName || '').trim()
+    const cleanSmart = (smartName || '').trim()
+    if (!cleanSmart) return cleanReal
+    let swap = false
+    try {
+      swap = resolveWorkspaceSwapFileNameDisplay(ws?.workspace_config)
+    } catch {
+      swap = false
+    }
+    return swap ? cleanReal || cleanSmart : cleanSmart || cleanReal
+  }
+
   const handleQueueButtonClick = async () => {
-    if (avEnhanceActive && onOpenAvEnhance) {
-      const parsedWsId = avEnhanceWorkspaceIdRaw != null ? Number(avEnhanceWorkspaceIdRaw) : NaN
-      onOpenAvEnhance(Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined)
+    if (avEnhanceActive) {
+      const rawId = avEnhanceWorkspaceIdRaw
+      const parsedWsId = rawId != null ? Number(rawId) : NaN
+      const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
+      if (onOpenAvEnhance) {
+        onOpenAvEnhance(validWsId)
+      }
+      const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
+      if (typeof openAndLocate === 'function') {
+        void openAndLocate({
+          tab: 'av',
+          workspaceId: validWsId,
+          fileFingerprint: avEnhanceCurrent?.fileFingerprint,
+          highlight: true
+        })
+      }
       return
     }
     try {
-      const targetWsId = activeDisplayItem?.workspaceId ?? backfillCurrent?.workspaceId
-      const targetWs =
-        (activeDisplayItem ? runningWorkspace : null) ||
-        (targetWsId != null
-          ? workspaceDirectories.find(w => String(w.id) === String(targetWsId))
-          : undefined)
-      if (
-        targetWsId != null &&
-        targetWs &&
-        String(currentWorkspaceDirectory?.id) !== String(targetWsId)
-      ) {
-        if (typeof window.electronAPI?.setCurrentWorkspaceDirectory === 'function') {
-          await window.electronAPI.setCurrentWorkspaceDirectory(targetWs.path)
+      if (activeDisplayItem) {
+        const parsedWsId =
+          activeDisplayItem.workspaceId != null ? Number(activeDisplayItem.workspaceId) : NaN
+        const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
+        const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
+        if (typeof openAndLocate === 'function') {
+          void openAndLocate({
+            tab: 'main',
+            workspaceId: validWsId,
+            itemId: activeDisplayItem.id,
+            highlight: true
+          })
+          return
         }
-        useVirtualDirectoryStore.getState().setCurrentWorkspaceDirectory(targetWs)
-        useAnalyzedDirectoryStore.getState().setCurrentWorkspaceDirectory(targetWs)
-        window.dispatchEvent(new CustomEvent('workspace-directories-updated'))
+      }
+      if (backfillCurrent) {
+        const parsedWsId =
+          backfillCurrent.workspaceId != null ? Number(backfillCurrent.workspaceId) : NaN
+        const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
+        const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
+        if (typeof openAndLocate === 'function') {
+          void openAndLocate({
+            tab: 'videos',
+            workspaceId: validWsId,
+            fileFingerprint: backfillCurrent.fileFingerprint,
+            highlight: true
+          })
+          return
+        }
       }
     } catch (e) {
-      logger.error(LogCategory.RENDERER, '分析队列按钮：切换工作区失败', e)
+      logger.error(LogCategory.RENDERER, '分析队列按钮：定位工作区失败', e)
     }
     onToggleQueue()
   }
+
+  const displayedMainFileName = displayItem
+    ? resolveRunningFileName(
+        runningWorkspace ||
+          (displayItem.workspaceId != null
+            ? workspaceDirectories.find(w => String(w.id) === String(displayItem.workspaceId))
+            : null),
+        displayItem.name,
+        analyzing?.id === displayItem.id ? analyzing?.smartName : undefined
+      )
+    : ''
+  const displayedBackfillFileName = backfillCurrent
+    ? resolveRunningFileName(
+        backfillCurrent.workspaceId != null
+          ? workspaceDirectories.find(w => String(w.id) === String(backfillCurrent.workspaceId))
+          : null,
+        backfillCurrent.fileName,
+        (backfillCurrent as { smartName?: string }).smartName
+      )
+    : ''
+  const displayedAvFileName = avEnhanceCurrent
+    ? resolveRunningFileName(
+        avEnhanceWorkspaceIdRaw != null
+          ? workspaceDirectories.find(w => String(w.id) === String(avEnhanceWorkspaceIdRaw))
+          : null,
+        avEnhanceCurrent.fileName,
+        avEnhanceCurrent.smartName
+      )
+    : ''
 
   return (
     <button
@@ -450,7 +616,9 @@ export function FooterQueueStatusButton({
           style={{
             transform: `scaleX(${backfillScale})`,
             transformOrigin: 'left',
-            transition: 'transform 0.4s ease-out'
+            transition: backfillTransition
+              ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+              : 'none'
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/15 via-sky-500/20 to-cyan-600/20 dark:from-cyan-600/25 dark:via-sky-500/30 dark:to-cyan-400/30" />
@@ -472,7 +640,9 @@ export function FooterQueueStatusButton({
           style={{
             transform: `scaleX(${avEnhanceScale})`,
             transformOrigin: 'left',
-            transition: 'transform 0.4s ease-out'
+            transition: avEnhanceTransition
+              ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+              : 'none'
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/15 via-teal-500/20 to-emerald-600/20 dark:from-emerald-600/25 dark:via-teal-500/30 dark:to-emerald-400/30" />
@@ -511,7 +681,7 @@ export function FooterQueueStatusButton({
             </span>
             <span className="max-w-[220px] truncate text-foreground/90 font-medium">
               {displayItem.workspaceName ? `【${displayItem.workspaceName}】` : ''}
-              {displayItem.name}
+              {displayedMainFileName}
             </span>
             <span className="text-muted-foreground/40">·</span>
             <span className="text-muted-foreground font-normal">
@@ -547,7 +717,7 @@ export function FooterQueueStatusButton({
             </span>
             <span className="max-w-[220px] truncate text-foreground/90 font-medium">
               {backfillWorkspaceName ? `【${backfillWorkspaceName}】` : ''}
-              {backfillCurrent.fileName}
+              {displayedBackfillFileName}
             </span>
             <span className="text-muted-foreground/40">·</span>
             <span className="text-muted-foreground font-normal">
@@ -563,7 +733,7 @@ export function FooterQueueStatusButton({
             </span>
             <span className="max-w-[220px] truncate text-foreground/90 font-medium">
               {avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}
-              {avEnhanceCurrent.fileName}
+              {displayedAvFileName}
             </span>
             <span className="text-muted-foreground/40">·</span>
             <span className="text-muted-foreground font-normal">

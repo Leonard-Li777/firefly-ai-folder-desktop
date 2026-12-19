@@ -2,6 +2,55 @@ import { ipcMain, BrowserWindow } from 'electron'
 import { createQueueWindow, closeQueueWindow, getQueueWindow } from '../window'
 import { logger, LogCategory } from '@firefly/shared'
 
+export interface QueueWindowLocatePayload {
+  tab: 'main' | 'videos' | 'env' | 'av'
+  workspaceId?: number
+  statusFilter?: string
+  filePath?: string
+  fileFingerprint?: string
+  itemId?: number
+  highlight?: boolean
+}
+
+export interface PendingQueueLocatePayload extends QueueWindowLocatePayload {
+  nonce: number
+}
+
+let locateNonceSeq = 0
+let pendingLocateTarget: PendingQueueLocatePayload | null = null
+
+export function resetQueueWindowLocateStateForTest(): void {
+  locateNonceSeq = 0
+  pendingLocateTarget = null
+}
+
+export function locateInQueueWindow(payload: QueueWindowLocatePayload): PendingQueueLocatePayload {
+  const stamped: PendingQueueLocatePayload = {
+    ...payload,
+    nonce: ++locateNonceSeq
+  }
+  pendingLocateTarget = stamped
+  let win = getQueueWindow()
+  if (!win || win.isDestroyed()) {
+    win = createQueueWindow()
+  } else {
+    if (win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
+  }
+  if (win && !win.isDestroyed() && !win.webContents.isLoading()) {
+    win.webContents.send('queue-window:located', stamped)
+    pendingLocateTarget = null
+  }
+  return stamped
+}
+
+export function consumePendingQueueLocate(): PendingQueueLocatePayload | null {
+  const current = pendingLocateTarget
+  pendingLocateTarget = null
+  return current
+}
+
 export function registerQueueWindowIPCHandlers() {
   ipcMain.handle('open-queue-window', async () => {
     logger.info(LogCategory.MAIN, '[IPC] 打开/唤起独立分析队列窗口')
@@ -82,4 +131,13 @@ export function registerQueueWindowIPCHandlers() {
       }
     }
   )
+
+  ipcMain.handle('queue-window:locate', async (_event, payload: QueueWindowLocatePayload) => {
+    logger.info(LogCategory.MAIN, '[IPC] 跨窗口定位分析队列目标:', payload)
+    return locateInQueueWindow(payload)
+  })
+
+  ipcMain.handle('queue-window:consume-pending-locate', async () => {
+    return consumePendingQueueLocate()
+  })
 }

@@ -1,7 +1,6 @@
 import fs from 'fs-extra'
 import path from 'node:path'
-import { ConfigOrchestrator } from '../../config/config-orchestrator'
-import { logger, LogCategory } from '@firefly/shared'
+import { logger, LogCategory, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { generateSemanticVector } from '@firefly/core-engine'
 import type { PhysicalExportResult } from '@firefly/types'
@@ -136,10 +135,44 @@ export async function buildExtensionCounts(
   }
 }
 
+async function resolveSwapForTargetDir(targetDir: string, workspaceId?: number): Promise<boolean> {
+  try {
+    if (typeof workspaceId === 'number' && workspaceId > 0) {
+      const cfg = await databaseService.getWorkspaceConfig(workspaceId)
+      return resolveWorkspaceSwapFileNameDisplay(cfg)
+    }
+    const directWs = await databaseService.getWorkspaceDirectoryByPath(targetDir).catch(() => null)
+    if (directWs?.id) {
+      const cfg = await databaseService.getWorkspaceConfig(directWs.id)
+      return resolveWorkspaceSwapFileNameDisplay(cfg)
+    }
+    // 虚拟目录导出目标形如 <workspace.path>/<VIRTUAL_DIRECTORY_ROOT>/<vd.name>
+    const parentTwo = path.dirname(path.dirname(targetDir))
+    if (parentTwo && parentTwo !== targetDir) {
+      const parentWs = await databaseService
+        .getWorkspaceDirectoryByPath(parentTwo)
+        .catch(() => null)
+      if (parentWs?.id) {
+        const cfg = await databaseService.getWorkspaceConfig(parentWs.id)
+        return resolveWorkspaceSwapFileNameDisplay(cfg)
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.FILE_ORGANIZATION,
+      '[exportHelpers] 解析工作区 swapFileNameDisplay 失败，回退默认 false:',
+      err
+    )
+  }
+  return false
+}
+
 export async function exportTreeToDirectory(
   tree: any[],
-  targetDir: string
+  targetDir: string,
+  workspaceId?: number
 ): Promise<PhysicalExportResult> {
+  const swap = await resolveSwapForTargetDir(targetDir, workspaceId)
   let exportedCount = 0
   let failedCount = 0
   const failedFiles: string[] = []
@@ -170,8 +203,6 @@ export async function exportTreeToDirectory(
           recordFailedFile(sourcePath || 'Unknown')
           continue
         }
-        const swap =
-          ConfigOrchestrator.getInstance().getValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
         // 最高优先级：优先直接获取物理磁盘文件绝对路径的真实文件名
         const realDiskName = sourcePath ? path.basename(sourcePath) : ''
         const rawName = realDiskName || f._rawName || f.name || ''
@@ -223,8 +254,10 @@ export async function exportTreeToDirectory(
  */
 export async function moveTreeToDirectory(
   tree: any[],
-  targetDir: string
+  targetDir: string,
+  workspaceId?: number
 ): Promise<PhysicalExportResult> {
+  const swap = await resolveSwapForTargetDir(targetDir, workspaceId)
   let exportedCount = 0
   let failedCount = 0
   const failedFiles: string[] = []
@@ -265,8 +298,6 @@ export async function moveTreeToDirectory(
           failedFiles.push(sourcePath)
           continue
         }
-        const swap =
-          ConfigOrchestrator.getInstance().getValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
         // 最高优先级：优先直接获取物理磁盘文件绝对路径的真实文件名
         const realDiskName = sourcePath ? path.basename(sourcePath) : ''
         const rawName = realDiskName || f._rawName || f.name || ''

@@ -22,9 +22,11 @@ import {
   buildLightScanOptionsFromEffectiveConfig,
   listRecoverableFilesPrecise,
   clearRecoverableFiles,
+  skipRecoverableFiles,
   dismissRecoveryBanner,
   isRecoveryBannerSilenced,
   enqueueRecovery,
+  type EnvRecoverySkipFilter,
   type LightScanCapabilityOptions,
   type RecoveryQueueResult
 } from './workspace-recovery-queue-service'
@@ -35,6 +37,7 @@ export const WORKSPACE_RUNTIME_CONTEXT_SNAPSHOT_CHANNEL = 'workspace-runtime-con
 export const WORKSPACE_INCREMENTAL_RECOVERY_CHANNEL = 'trigger-workspace-incremental-recovery'
 export const WORKSPACE_RECOVERY_QUEUE_CHANNEL = 'get-workspace-recovery-queue'
 export const WORKSPACE_RECOVERY_CLEAR_CHANNEL = 'clear-workspace-recovery-items'
+export const WORKSPACE_RECOVERY_SKIP_CHANNEL = 'workspace-recovery:skip'
 export const WORKSPACE_RECOVERY_DISMISS_CHANNEL = 'dismiss-workspace-recovery-banner'
 export const WORKSPACE_RECOVERY_ENQUEUE_CHANNEL = 'enqueue-workspace-recovery-items'
 
@@ -287,6 +290,15 @@ export class WorkspaceRuntimeContextService {
     )
 
     ipcMain.handle(
+      WORKSPACE_RECOVERY_SKIP_CHANNEL,
+      async (
+        _event,
+        payload: { workspaceId: number; filter?: EnvRecoverySkipFilter }
+      ): Promise<{ success: boolean; cleared?: number; error?: string }> =>
+        skipRecoverableFiles(payload.workspaceId, payload.filter ?? 'all')
+    )
+
+    ipcMain.handle(
       WORKSPACE_RECOVERY_DISMISS_CHANNEL,
       async (_event, workspaceId: number): Promise<{ success: boolean; error?: string }> =>
         dismissRecoveryBanner(workspaceId)
@@ -409,6 +421,18 @@ export class WorkspaceRuntimeContextService {
         const { analysisQueueService } = await import('../analysis-queue-service')
         const resetCount = await analysisQueueService.retryFailedVideoBackfill(payload.workspaceId)
         return { resetCount }
+      }
+    )
+
+    ipcMain.handle(
+      'video-backfill:skip-workspace',
+      async (_event, payload: { workspaceId: number; scope?: 'all' | 'failed' }) => {
+        const { analysisQueueService } = await import('../analysis-queue-service')
+        const skipped = await analysisQueueService.skipWorkspaceVideoBackfill(
+          payload.workspaceId,
+          payload.scope
+        )
+        return { skipped }
       }
     )
   }

@@ -1,10 +1,9 @@
 import { VirtualDirectory, VirtualDirectoryFileRow, PhysicalExportResult } from '@firefly/types'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { databaseService } from '../../database/database-service'
 import fs from 'fs-extra'
 import path from 'node:path'
 import { VIRTUAL_DIRECTORY_ROOT } from './utils'
-import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
 export interface ExporterProvider {
   get(id: number): Promise<VirtualDirectory | null>
@@ -34,8 +33,8 @@ export class Exporter {
     const failedFiles: string[] = []
     const failedOperations: Array<{ source: string; target: string }> = []
 
-    const swapFileName =
-      ConfigOrchestrator.getInstance().getValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
+    const workspaceConfig = await databaseService.getWorkspaceConfig(vd.workspaceId)
+    const swapFileName = resolveWorkspaceSwapFileNameDisplay(workspaceConfig)
 
     console.log(
       `[A流程-物理导出] 开始物理导出, swapFileName=${swapFileName}, 文件总数=${files.length}`

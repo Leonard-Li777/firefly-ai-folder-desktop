@@ -269,6 +269,16 @@ export const workspaceApi = {
     ipcRenderer.invoke('video-backfill:prioritize', { workspaceId, fileFingerprint }),
   retryFailedVideoBackfill: (workspaceId: number): Promise<{ resetCount: number }> =>
     ipcRenderer.invoke('video-backfill:retry-failed', { workspaceId }),
+  skipWorkspaceVideoBackfill: (
+    workspaceId: number,
+    scope?: 'all' | 'failed'
+  ): Promise<{ skipped: number }> =>
+    ipcRenderer.invoke('video-backfill:skip-workspace', { workspaceId, scope }),
+  skipWorkspaceRecoveryFiles: (
+    workspaceId: number,
+    filter?: 'all' | 'ocr' | 'content' | 'asr' | 'other'
+  ): Promise<{ success: boolean; cleared?: number; error?: string }> =>
+    ipcRenderer.invoke('workspace-recovery:skip', { workspaceId, filter }),
   getVideoChunkTagsByFilePath: (
     filePath: string,
     limit?: number,
@@ -305,6 +315,7 @@ export const workspaceApi = {
       bgmDescription?: string
       moodTags?: string[]
       cameraMovement?: string[]
+      spokenKeywords?: string[]
     }>
   } | null> => ipcRenderer.invoke('video-stage3-summary:get-by-path', { filePath, workspaceId }),
   onWorkspaceRuntimeContextUpdated: (callback: (data: unknown) => void) => {
@@ -361,6 +372,50 @@ export const workspaceApi = {
   },
   queueWindowControl: (action: 'minimize' | 'maximize' | 'unmaximize' | 'close'): Promise<void> =>
     ipcRenderer.invoke('queue-window-control', action),
+  locateQueueWindow: (payload: {
+    tab: 'main' | 'videos' | 'env' | 'av'
+    workspaceId?: number
+    statusFilter?: string
+    filePath?: string
+    fileFingerprint?: string
+    itemId?: number
+    highlight?: boolean
+  }): Promise<{
+    tab: 'main' | 'videos' | 'env' | 'av'
+    workspaceId?: number
+    statusFilter?: string
+    filePath?: string
+    fileFingerprint?: string
+    itemId?: number
+    highlight?: boolean
+    nonce: number
+  }> => ipcRenderer.invoke('queue-window:locate', payload),
+  consumePendingQueueLocate: (): Promise<{
+    tab: 'main' | 'videos' | 'env' | 'av'
+    workspaceId?: number
+    statusFilter?: string
+    filePath?: string
+    fileFingerprint?: string
+    itemId?: number
+    highlight?: boolean
+    nonce: number
+  } | null> => ipcRenderer.invoke('queue-window:consume-pending-locate'),
+  onQueueWindowLocated: (
+    callback: (payload: {
+      tab: 'main' | 'videos' | 'env' | 'av'
+      workspaceId?: number
+      statusFilter?: string
+      filePath?: string
+      fileFingerprint?: string
+      itemId?: number
+      highlight?: boolean
+      nonce: number
+    }) => void
+  ) => {
+    const handler = (_event: unknown, payload: any) => callback(payload)
+    ipcRenderer.on('queue-window:located', handler as any)
+    return () => ipcRenderer.removeListener('queue-window:located', handler as any)
+  },
 
   // 全局公共资源目录（缩略图与语音合成音频共享目录）设置 API
   commonResourceDir: {

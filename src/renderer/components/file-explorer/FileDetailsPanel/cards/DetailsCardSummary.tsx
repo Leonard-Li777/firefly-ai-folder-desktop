@@ -7,7 +7,8 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { openExternalLink } from '../../../../lib/external-link'
 import { useSearchStore } from '../../../../stores/search-store'
-import { useSettingsStore } from '../../../../stores/settings-store'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 
 import type { Stage3Summary } from '@firefly/types'
 
@@ -172,8 +173,10 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
   isDirAnalysis
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
-  const swapFileNameDisplay =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
 
   // 瀑布流自适应高度：不设最小高度，卡片紧贴内容，避免底部留白
   return (

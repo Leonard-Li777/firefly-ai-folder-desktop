@@ -5,7 +5,8 @@ import {
   LogCategory,
   isCategory,
   FileCategory,
-  isPathEqual
+  isPathEqual,
+  resolveWorkspaceSwapFileNameDisplay
 } from '@firefly/shared'
 import { UserTier } from '@firefly/types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
@@ -1325,8 +1326,10 @@ export const SearchListCard = React.memo((props: SearchListCardProps) => {
   const storeAnalyzedKeyword = useSearchStore(s => s.analyzedDirectoryKeyword)
   const storeVirtualKeyword = useSearchStore(s => s.virtualDirectoryKeyword)
   const storeTokens = useSearchStore(s => s.searchTokens)
-  const storeSwap =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const storeSwap = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
 
   const effectiveKeyword =
     props.searchKeyword !== undefined

@@ -19,11 +19,17 @@ import {
   filterEmptyDirectoryNodes,
   flattenDirectoriesToRoot
 } from '../utils/helpers'
-import { useSettingsStore } from '../../../../stores/settings-store'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
 import { useOrganizeStore } from '../../../../stores/organize-store'
+import { useSettingsStore } from '../../../../stores/settings-store'
 import { normalizePathKey, reshapeDirectoryTree } from '../utils/reshape-directory-tree'
 import { extractCleanUnclassifiedFiles } from '../utils/rescue-helpers'
-import { SENTINEL_NAMES, logger, LogCategory } from '@firefly/shared'
+import {
+  SENTINEL_NAMES,
+  logger,
+  LogCategory,
+  resolveWorkspaceSwapFileNameDisplay
+} from '@firefly/shared'
 
 const UNCLASSIFIED_NAME = SENTINEL_NAMES.UNCLASSIFIED
 
@@ -107,9 +113,11 @@ export function DoneView({
     return set
   }, [toOrganizeFiles])
 
-  // 订阅式读取：改用 getState() 快照会导致「列表设置」改动后本视图不重渲染
-  const swapFileNameDisplay =
-    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+  // 订阅式读取当前工作区文件名主次配置
+  const currentWorkspaceConfig = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.workspace_config
+  )
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
   const unclassifiedNode = tree.find(n => isUnclassifiedNodeName(n.name))
 
   const isUnclassifiedName = (name: string) => isUnclassifiedNodeName(name)

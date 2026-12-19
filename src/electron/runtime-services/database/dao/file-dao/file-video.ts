@@ -14,6 +14,7 @@ import {
   coalesceTagIntervals,
   computeMedianChunkSpanSec,
   shouldCurateCoalescedTag,
+  extractAnalysisElapsedMs,
   type TagProvenanceGroup
 } from '@firefly/shared'
 import { t } from '@app/languages'
@@ -919,19 +920,30 @@ export class FileVideoMixin extends FileQueryMixin {
   }
 
   /**
-   * JS 侧安全判定 workspace_files.meta.recovery_cleared === 1/true (#155)
+   * JS 侧安全判定 workspace_files.meta 是否被标记清除（兼容历史 recovery_cleared 与独立 video_backfill_cleared）
    * 避免 SQLite json_extract 遇到脏 JSON 时抛出 malformed JSON 异常。
    */
   private isRecoveryClearedMeta(rawMeta: unknown, fileFingerprint: string): boolean {
     if (rawMeta == null || rawMeta === '') return false
     if (typeof rawMeta === 'object') {
-      const val = (rawMeta as Record<string, unknown>).recovery_cleared
-      return val === 1 || val === true
+      const record = rawMeta as Record<string, unknown>
+      return (
+        record.recovery_cleared === 1 ||
+        record.recovery_cleared === true ||
+        record.video_backfill_cleared === 1 ||
+        record.video_backfill_cleared === true
+      )
     }
     if (typeof rawMeta !== 'string') return false
     try {
       const parsed = JSON.parse(rawMeta) as Record<string, unknown> | null
-      return Boolean(parsed && (parsed.recovery_cleared === 1 || parsed.recovery_cleared === true))
+      return Boolean(
+        parsed &&
+        (parsed.recovery_cleared === 1 ||
+          parsed.recovery_cleared === true ||
+          parsed.video_backfill_cleared === 1 ||
+          parsed.video_backfill_cleared === true)
+      )
     } catch (err) {
       logger.warn(
         LogCategory.DATABASE,
@@ -1028,6 +1040,8 @@ export class FileVideoMixin extends FileQueryMixin {
     fileFingerprint: string
     path: string
     name: string
+    smartName?: string | null
+    totalElapsedMs?: number | null
     completedSlices: number
     targetSlices: number
     totalSlices: number
@@ -1044,6 +1058,8 @@ export class FileVideoMixin extends FileQueryMixin {
            wf.path AS path,
            wf.name AS name,
            wf.meta AS meta,
+           f.smart_name AS smartName,
+           fc.analysis_stats AS analysisStats,
            SUM(CASE WHEN s.start_pts_sec < ? AND s.status = 'completed' THEN 1 ELSE 0 END) AS completedSlices,
            SUM(CASE WHEN s.start_pts_sec < ? THEN 1 ELSE 0 END) AS targetSlices,
            COUNT(*) AS totalSlices,
@@ -1054,12 +1070,14 @@ export class FileVideoMixin extends FileQueryMixin {
            SUM(CASE WHEN s.segment_index >= 1 AND s.start_pts_sec < ? AND s.status IN ('pending', 'processing', 'failed') THEN 1 ELSE 0 END) AS actionableSlices
          FROM file_video_segments s
          JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
+         LEFT JOIN files f ON s.file_fingerprint = f.file_fingerprint
+         LEFT JOIN file_contents fc ON s.file_fingerprint = fc.file_fingerprint
          WHERE wf.workspace_id = ?
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
              WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
-         GROUP BY s.file_fingerprint, wf.id, wf.path, wf.name, wf.meta
+         GROUP BY s.file_fingerprint, wf.id, wf.path, wf.name, wf.meta, f.smart_name, fc.analysis_stats
          HAVING actionableSlices > 0
          ORDER BY wf.name ASC`
       )
@@ -1082,6 +1100,9 @@ export class FileVideoMixin extends FileQueryMixin {
         fileFingerprint: r.fileFingerprint,
         path: r.path,
         name: r.name,
+        smartName:
+          typeof r.smartName === 'string' && r.smartName.trim() ? r.smartName.trim() : null,
+        totalElapsedMs: extractAnalysisElapsedMs(r.analysisStats),
         completedSlices: Number(r.completedSlices || 0),
         targetSlices: Number(r.targetSlices || 0),
         totalSlices: Number(r.totalSlices || 0),
@@ -1090,6 +1111,104 @@ export class FileVideoMixin extends FileQueryMixin {
         totalDurationSec: Math.max(0, Math.round(Number(r.totalDurationSec || 0))),
         failedSlices: Number(r.failedSlices || 0)
       }))
+  }
+
+  /**
+   * 仅跳过指定工作区的长视频后台补全（写独立键 meta.video_backfill_cleared，不影响能力恢复页签）
+   */
+  skipWorkspacePendingVideoBackfill(workspaceId: number, scope: 'all' | 'failed' = 'all'): number {
+    const statusCondition =
+      scope === 'failed'
+        ? "AND s.status = 'failed'"
+        : "AND s.status IN ('pending', 'processing', 'failed')"
+    const rows = this.db
+      .prepare(
+        `SELECT DISTINCT wf.id AS id, wf.meta AS meta, s.file_fingerprint AS fileFingerprint
+         FROM file_video_segments s
+         JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
+         WHERE wf.workspace_id = ?
+           AND s.segment_index >= 1
+           ${statusCondition}
+           AND EXISTS (
+             SELECT 1 FROM file_video_segments s0
+             WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
+           )`
+      )
+      .all(workspaceId) as Array<{ id: number; meta: string | null; fileFingerprint: string }>
+
+    if (rows.length === 0) return 0
+    const updStmt = this.db.prepare(`UPDATE workspace_files SET meta = ? WHERE id = ?`)
+    const nowIso = new Date().toISOString()
+    let skipped = 0
+    const tx = this.db.transaction(() => {
+      for (const row of rows) {
+        if (this.isRecoveryClearedMeta(row.meta, row.fileFingerprint)) continue
+        let meta: Record<string, unknown> = {}
+        try {
+          meta = row.meta ? JSON.parse(row.meta) : {}
+        } catch {
+          meta = {}
+        }
+        meta.video_backfill_cleared = true
+        meta.video_backfill_cleared_at = nowIso
+        updStmt.run(JSON.stringify(meta), row.id)
+        skipped += 1
+      }
+    })
+    tx()
+    return skipped
+  }
+
+  /**
+   * 手动插队或手动重试长视频切片时，双清 recovery_cleared 与 video_backfill_cleared 跳过键
+   */
+  clearVideoBackfillClearedMeta(workspaceId: number, fileFingerprint?: string): number {
+    const rows = (
+      fileFingerprint
+        ? this.db
+            .prepare(
+              `SELECT id, meta FROM workspace_files WHERE workspace_id = ? AND file_fingerprint = ?`
+            )
+            .all(workspaceId, fileFingerprint)
+        : this.db
+            .prepare(`SELECT id, meta FROM workspace_files WHERE workspace_id = ?`)
+            .all(workspaceId)
+    ) as Array<{ id: number; meta: string | null }>
+
+    if (rows.length === 0) return 0
+    const updStmt = this.db.prepare(`UPDATE workspace_files SET meta = ? WHERE id = ?`)
+    let cleared = 0
+    const tx = this.db.transaction(() => {
+      for (const row of rows) {
+        if (
+          !row.meta ||
+          (!row.meta.includes('video_backfill_cleared') && !row.meta.includes('recovery_cleared'))
+        ) {
+          continue
+        }
+        let meta: Record<string, unknown> = {}
+        try {
+          meta = JSON.parse(row.meta)
+        } catch {
+          continue
+        }
+        if (
+          meta.video_backfill_cleared ||
+          meta.recovery_cleared ||
+          meta.video_backfill_cleared_at ||
+          meta.recovery_cleared_at
+        ) {
+          delete meta.video_backfill_cleared
+          delete meta.video_backfill_cleared_at
+          delete meta.recovery_cleared
+          delete meta.recovery_cleared_at
+          updStmt.run(JSON.stringify(meta), row.id)
+          cleared += 1
+        }
+      }
+    })
+    tx()
+    return cleared
   }
 
   /**

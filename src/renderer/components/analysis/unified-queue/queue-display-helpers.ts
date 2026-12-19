@@ -1,0 +1,307 @@
+import type { AnalysisQueueItem } from '@firefly/types/types'
+import { formatDuration, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import { t } from '@app/languages'
+
+/** 四队列 CSS 栅格（与 Demo HTML 像素级对齐） */
+export const GRID_MAIN = '42px minmax(210px, 1.65fr) 176px 82px minmax(140px, 1.1fr) 86px 86px 96px'
+export const GRID_VIDEOS = '42px minmax(230px, 1.85fr) 176px 88px 124px 74px 84px 138px'
+export const GRID_ENV =
+  '42px minmax(230px, 1.75fr) minmax(135px, 0.95fr) minmax(195px, 1.3fr) 84px 104px'
+export const GRID_AV =
+  '42px minmax(230px, 1.75fr) 104px 176px 92px minmax(115px, 0.95fr) 84px 116px'
+
+/** 行高规范：新文件分析单行 38px，其余三页签双行 54px */
+export const ROW_HEIGHT_MAIN = 38
+export const ROW_HEIGHT_DOUBLE = 54
+
+/** 定位脉冲高亮动画时长（ms） */
+export const LOCATE_FLASH_DURATION_MS = 2200
+
+export type MainQueueFilter = 'all' | 'analyzing' | 'pending' | 'failed' | 'completed'
+export type SimpleQueueFilter = 'all' | 'pending' | 'failed' | 'completed'
+export type AvQueueFilter = 'incomplete' | SimpleQueueFilter
+export type EnvRecoveryFilter = 'all' | 'ocr' | 'content' | 'asr' | 'other'
+export type AvQueueStage = 'stage2' | 'stage3'
+
+export interface DualDisplayNameResult {
+  primary: string
+  secondary: string
+  hasSmartName: boolean
+  tooltip: string
+}
+
+/**
+ * 解析文件名的主/副显示行（严格零前置图标、无 ✨、无「原名：」）。
+ * swapFileNameDisplay=false（默认）时主行展示智能名、副行展示真实文件名；
+ * swapFileNameDisplay=true 时主行展示真实文件名、副行展示智能名。
+ */
+export function resolveDualDisplayName(
+  item: { name?: string | null; fileName?: string | null; smartName?: string | null },
+  swapFileNameDisplay: boolean
+): DualDisplayNameResult {
+  const realName = String(item.fileName ?? item.name ?? '').trim()
+  const smartName = String(item.smartName ?? '').trim()
+  const hasSmartName = Boolean(smartName)
+  const hasDistinct = Boolean(smartName && realName && smartName !== realName)
+
+  if (!hasDistinct) {
+    const primary = swapFileNameDisplay ? realName || smartName : smartName || realName
+    return {
+      primary,
+      secondary: hasSmartName && smartName === realName ? smartName : '',
+      hasSmartName,
+      tooltip: realName || smartName
+    }
+  }
+
+  if (swapFileNameDisplay) {
+    return {
+      primary: realName,
+      secondary: smartName,
+      hasSmartName: true,
+      tooltip: `${realName}\n${smartName}`
+    }
+  }
+
+  return {
+    primary: smartName,
+    secondary: realName,
+    hasSmartName: true,
+    tooltip: `${smartName}\n${realName}`
+  }
+}
+
+export function getWorkspaceSwapPref(workspaceConfigRaw: unknown): boolean {
+  try {
+    return resolveWorkspaceSwapFileNameDisplay(workspaceConfigRaw)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 静态字面量 switch 映射：自适应清空按钮文案（严禁动态 t(var)）。
+ */
+export function getMainClearLabel(filter: MainQueueFilter): string {
+  switch (filter) {
+    case 'pending':
+      return t('清空待处理')
+    case 'failed':
+      return t('清空失败项')
+    case 'completed':
+      return t('清空已完成')
+    case 'analyzing':
+      return t('清空进行中')
+    case 'all':
+    default:
+      return t('清空全部')
+  }
+}
+
+export function getVideoClearLabel(filter: SimpleQueueFilter): string {
+  switch (filter) {
+    case 'pending':
+      return t('清空待处理')
+    case 'failed':
+      return t('清空失败项')
+    case 'completed':
+      return t('清空已完成')
+    case 'all':
+    default:
+      return t('清空当前列表')
+  }
+}
+
+export function getEnvClearLabel(filter: EnvRecoveryFilter): string {
+  switch (filter) {
+    case 'ocr':
+      return t('清空文字识别')
+    case 'content':
+      return t('清空正文提取')
+    case 'asr':
+      return t('清空语音转写')
+    case 'other':
+      return t('清空其它待补')
+    case 'all':
+    default:
+      return t('清空全部')
+  }
+}
+
+export function getAvClearLabel(filter: AvQueueFilter): string {
+  switch (filter) {
+    case 'incomplete':
+      return t('清空未完成')
+    case 'pending':
+      return t('清空待处理')
+    case 'failed':
+      return t('清空失败项')
+    case 'completed':
+      return t('清空已完成')
+    case 'all':
+    default:
+      return t('清空当前阶段')
+  }
+}
+
+/**
+ * 主队列阶段短标签（无工程黑话）。
+ */
+export function getMainStageLabel(status: AnalysisQueueItem['status'], stage?: number): string {
+  if (status === 'analyzing') {
+    switch (stage ?? 0) {
+      case 1:
+        return t('特征识别中')
+      case 2:
+        return t('内容提取中')
+      case 3:
+        return t('质量评分中')
+      case 4:
+        return t('维度分析中')
+      default:
+        return t('准备分析中')
+    }
+  }
+  if (status === 'completed') return t('已完成')
+  if (status === 'failed') return t('分析失败')
+  if (stage === undefined || stage === null || stage <= 0) return t('等待中')
+  switch (stage) {
+    case 1:
+      return t('特征识别')
+    case 2:
+      return t('内容提取')
+    case 3:
+      return t('质量评分')
+    case 4:
+      return t('维度分析')
+    default:
+      return t('等待中')
+  }
+}
+
+export function formatElapsedMs(ms?: number | null): string {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '—'
+  return formatDuration(ms)
+}
+
+/** 音画增强「已完成」隐藏水位线 localStorage Key */
+export function getAvEnhanceClearedWatermarkKey(
+  workspaceId: number | string,
+  queue: AvQueueStage
+): string {
+  return `ff:av-enhance-cleared-watermark:v1:${workspaceId}:${queue}`
+}
+
+export function readAvClearedWatermark(
+  workspaceId: number | string | null | undefined,
+  queue: AvQueueStage
+): number {
+  if (workspaceId == null || typeof localStorage === 'undefined') return 0
+  try {
+    const raw = localStorage.getItem(getAvEnhanceClearedWatermarkKey(workspaceId, queue))
+    const parsed = raw ? Number(raw) : 0
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+export function writeAvClearedWatermark(
+  workspaceId: number | string | null | undefined,
+  queue: AvQueueStage,
+  timestamp: number
+): void {
+  if (workspaceId == null || typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(getAvEnhanceClearedWatermarkKey(workspaceId, queue), String(timestamp))
+  } catch {
+    // 忽略存储配额等异常
+  }
+}
+
+/**
+ * 兼容 react-window v2 (`scrollToRow({ index, align: 'center' })`) 与 v1 (`scrollToItem(index, 'center')`)
+ */
+export const UNIFIED_QUEUE_STYLES = `
+@keyframes queueLocateFlash {
+  0% { box-shadow: inset 0 0 0 2px var(--primary, hsl(var(--primary))); background-color: color-mix(in srgb, hsl(var(--primary)) 18%, transparent); }
+  65% { box-shadow: inset 0 0 0 2px var(--primary, hsl(var(--primary))); background-color: color-mix(in srgb, hsl(var(--primary)) 12%, transparent); }
+  100% { box-shadow: inset 0 0 0 0 transparent; background-color: transparent; }
+}
+.row-located { animation: queueLocateFlash 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes queuePulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+.pulse-dot { animation: queuePulseDot 1.6s ease-in-out infinite; }
+@keyframes queueShimmerMove {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.bar-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+  animation: queueShimmerMove 1.75s ease-in-out infinite;
+}
+.deck-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-top-left-radius: 9px;
+  border-top-right-radius: 9px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  margin-bottom: -1px;
+}
+.deck-tab[aria-selected="false"] { color: hsl(var(--muted-foreground)); font-weight: 500; background: transparent; }
+.deck-tab[aria-selected="false"]:hover { color: hsl(var(--foreground)); background: color-mix(in srgb, hsl(var(--card)) 55%, transparent); }
+.deck-tab[aria-selected="true"] { color: hsl(var(--foreground)); font-weight: 700; background: hsl(var(--card)); border-color: hsl(var(--border)); z-index: 2; }
+.deck-tab[aria-selected="true"]::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 10px;
+  right: 10px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+.th-cell { position: relative; padding: 0 10px; display: flex; align-items: center; min-width: 0; height: 100%; }
+.th-cell:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 13px;
+  background: hsl(var(--border));
+  opacity: 0.85;
+}
+@keyframes queuePanelFade {
+  0% { opacity: 0; transform: translateY(2px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.panel-fade { animation: queuePanelFade 0.15s ease-out; }
+`
+
+export function scrollVirtualListToRow(listRef: any, index: number): void {
+  if (!listRef || index < 0) return
+  if (typeof listRef.scrollToRow === 'function') {
+    listRef.scrollToRow({ index, align: 'center' })
+    return
+  }
+  if (typeof listRef.scrollToItem === 'function') {
+    listRef.scrollToItem(index, 'center')
+  }
+}
