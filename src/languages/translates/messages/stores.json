@@ -3478,7 +3478,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(35229-35236)"],
-    "$id": 35592
+    "$id": 35592,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "旧版文件清理等待重启应用，重启后可重新安装": {
     "en-US": "Cleanup of old version files is waiting for an app restart; you can reinstall after restarting.",

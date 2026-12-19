@@ -77,6 +77,33 @@ describe('VideoChunkTagTimeline: findActiveTimelineSliceIndex single-active guar
     expect(findActiveTimelineSliceIndex(overlappingSlices, 10)).toBe(-1)
     expect(findActiveTimelineSliceIndex(overlappingSlices, 100)).toBe(-1)
   })
+
+  it('in nearest mode always highlights one slice across lead-in, inter-slice gaps, and tail while keeping exact mode strict', () => {
+    const gappedSlices = [
+      { startSec: 12, endSec: 18 },
+      { startSec: 30, endSec: 36 },
+      { startSec: 60, endSec: 66 }
+    ]
+    // 片头前（0 <= t < 12）：nearest 高亮首项 0，exact 不高亮
+    expect(findActiveTimelineSliceIndex(gappedSlices, 0, 'nearest')).toBe(0)
+    expect(findActiveTimelineSliceIndex(gappedSlices, 5, 'nearest')).toBe(0)
+    expect(findActiveTimelineSliceIndex(gappedSlices, 5, 'exact')).toBe(-1)
+    // 切片间隙（18 <= t < 30）：nearest 保持高亮最近已过切片 0，exact 不高亮
+    expect(findActiveTimelineSliceIndex(gappedSlices, 24, 'nearest')).toBe(0)
+    expect(findActiveTimelineSliceIndex(gappedSlices, 24, 'exact')).toBe(-1)
+    // 精确命中区间：两者一致
+    expect(findActiveTimelineSliceIndex(gappedSlices, 32, 'nearest')).toBe(1)
+    expect(findActiveTimelineSliceIndex(gappedSlices, 32, 'exact')).toBe(1)
+    // 片尾之后（t >= 66）：nearest 保持高亮末项 2，exact 不高亮
+    expect(findActiveTimelineSliceIndex(gappedSlices, 120, 'nearest')).toBe(2)
+    expect(findActiveTimelineSliceIndex(gappedSlices, 120, 'exact')).toBe(-1)
+    // 重叠切片：nearest 同样仅高亮最后一个 startSec <= t 的切片
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 82, 'nearest')).toBe(6)
+    // 无效时间或空数组：均返回 -1
+    expect(findActiveTimelineSliceIndex(gappedSlices, undefined, 'nearest')).toBe(-1)
+    expect(findActiveTimelineSliceIndex(gappedSlices, -1, 'nearest')).toBe(-1)
+    expect(findActiveTimelineSliceIndex([], 10, 'nearest')).toBe(-1)
+  })
 })
 
 describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => {
@@ -261,6 +288,76 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       expect(tH + mH + 8).toBeLessThanOrEqual(288)
     } finally {
       window.ResizeObserver = originalRO
+      playSpy.mockRestore()
+    }
+  })
+
+  it('always highlights nearest progress tag in 按时间 and 全部标签 views during gaps while keeping 精选 exact-only', async () => {
+    ;(window as any).electronAPI.getVideoChunkTagsByFilePath = vi.fn().mockResolvedValue([
+      {
+        tagCode: 'omw.1001.n',
+        tagName: '钢琴',
+        viaParentCode: null,
+        frequency: 2,
+        episodeCount: 2,
+        maxConfidence: 0.9,
+        firstStartSec: 12,
+        timestamps: [{ chunkIndex: 1, startSec: 12, endSec: 18, confidence: 0.9 }]
+      },
+      {
+        tagCode: 'omw.1002.n',
+        tagName: '舞台',
+        viaParentCode: null,
+        frequency: 2,
+        episodeCount: 2,
+        maxConfidence: 0.88,
+        firstStartSec: 40,
+        timestamps: [{ chunkIndex: 3, startSec: 40, endSec: 46, confidence: 0.88 }]
+      }
+    ])
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      // t=25 位于 12-18 与 40-46 两个切片之间的空档
+      const { container } = render(
+        <FilePreview
+          filePath="D:\\videos\\gap-highlight.mp4"
+          fileName="gap-highlight.mp4"
+          extension=".mp4"
+          currentTime={25}
+          isPrivate={false}
+        />
+      )
+
+      const timelineEl = await screen.findByTestId('video-chunk-tag-timeline')
+
+      // 1. 默认「按时间」视图：空档期仍高亮最近已过的 00:12 钢琴，且仅高亮 1 项
+      const activeTimelineButtons = timelineEl.querySelectorAll('button[data-active="true"]')
+      expect(activeTimelineButtons).toHaveLength(1)
+      expect(activeTimelineButtons[0].textContent).toContain('钢琴')
+
+      // 点击「舞台」标签仍精确跳轴到 40s
+      const stageBtn = screen.getByText('舞台').closest('button') as HTMLButtonElement
+      fireEvent.click(stageBtn)
+      const videoEl = container.querySelector('video') as HTMLVideoElement
+      expect(videoEl.currentTime).toBe(40)
+
+      // 切回空档 t=25 后验证「全部标签」与「精选」
+      videoEl.currentTime = 25
+      fireEvent.timeUpdate(videoEl)
+
+      // 2. 切换「全部标签」：空档期高亮最近已过的切片 1
+      fireEvent.click(screen.getByTestId('video-timeline-tab-chunks'))
+      expect(screen.getByTestId('video-timeline-slice-1').getAttribute('data-active')).toBe('true')
+      expect(screen.getByTestId('video-timeline-slice-3').getAttribute('data-active')).toBeNull()
+
+      // 3. 切换「精选」：空档期未精确命中，不应有任何标签高亮
+      fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
+      expect(timelineEl.querySelectorAll('button[data-active="true"]')).toHaveLength(0)
+    } finally {
       playSpy.mockRestore()
     }
   })

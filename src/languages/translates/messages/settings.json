@@ -4234,6 +4234,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5686,6 +5687,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6474,6 +6476,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -9254,7 +9257,18 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2107-2114)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(941-948)"
     ],
-    "$id": 38632
+    "$id": 38632,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -12810,6 +12824,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13337,6 +13352,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -18688,17 +18704,28 @@
     }
   },
   "影音增强运行组件已更新完成": {
-    "en-US": "The audio and video enhancement running component has been updated",
-    "es-ES": "Se ha actualizado el componente de ejecución de mejora de audio y vídeo.",
+    "en-US": "The A/V Enhancement runtime component has been updated",
+    "es-ES": "El componente de ejecución de mejora de audio y vídeo se ha actualizado",
     "ar-EG": "تم تحديث مكون تشغيل تحسين الصوت والفيديو",
-    "pt-PT": "O componente de execução de aprimoramento de áudio e vídeo foi atualizado",
-    "ru-RU": "Обновлен компонент улучшения звука и видео.",
-    "ja-JP": "オーディオとビデオの拡張実行コンポーネントが更新されました",
-    "de-DE": "Die laufende Komponente für die Audio- und Videoverbesserung wurde aktualisiert",
-    "fr-FR": "Le composant en cours d'exécution d'amélioration audio et vidéo a été mis à jour",
-    "ko-KR": "오디오 및 비디오 향상 실행 구성요소가 업데이트되었습니다.",
+    "pt-PT": "O componente de execução de melhoria de áudio e vídeo foi atualizado",
+    "ru-RU": "Компонент среды выполнения для улучшения аудио и видео обновлен",
+    "ja-JP": "オーディオ・ビデオ拡張ランタイムコンポーネントの更新が完了しました",
+    "de-DE": "Die Laufzeitkomponente für Audio- und Videoverbesserung wurde aktualisiert",
+    "fr-FR": "Le composant d'exécution d'amélioration audio et vidéo a été mis à jour",
+    "ko-KR": "오디오 및 비디오 향상 런타임 구성 요소가 업데이트되었습니다",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18616-18633)"],
-    "$id": 40567
+    "$id": 40567,
+    "$reviewed": {
+      "ar-EG": "79e23dcd",
+      "de-DE": "f1ec2db6",
+      "en-US": "ddbe2019",
+      "es-ES": "f1f5a48c",
+      "fr-FR": "ee761664",
+      "ja-JP": "1dc59a3e",
+      "ko-KR": "f352a1e2",
+      "pt-PT": "cf8a0760",
+      "ru-RU": "ffc58e08"
+    }
   },
   "显卡加速通道当前处于保护隔离状态，影音深度增强已暂停，请重启引擎后恢复。": {
     "en-US": "The graphics card acceleration channel is currently in a protection and isolation state, and the audio and video depth enhancement has been suspended. Please restart the engine to resume.",
@@ -18752,56 +18779,100 @@
     }
   },
   "检测到影音增强运行组件新版本（{{version}}），更新无需重新下载模型。": {
-    "en-US": "A new version of the audio and video enhancement running component ({{version}}) has been detected, and the update does not require re-downloading the model.",
-    "es-ES": "Se ha detectado una nueva versión del componente en ejecución de mejora de audio y video ({{version}}) y la actualización no requiere volver a descargar el modelo.",
-    "ar-EG": "تم اكتشاف إصدار جديد من مكون تشغيل تحسين الصوت والفيديو ({{version}})، ولا يتطلب التحديث إعادة تنزيل النموذج.",
-    "pt-PT": "Uma nova versão do componente de execução de aprimoramento de áudio e vídeo ({{version}}) foi detectada e a atualização não requer novo download do modelo.",
-    "ru-RU": "Обнаружена новая версия работающего компонента улучшения звука и видео ({{version}}), и обновление не требует повторной загрузки модели.",
-    "ja-JP": "オーディオおよびビデオ拡張実行コンポーネント ({{version}}) の新しいバージョンが検出されました。更新にはモデルを再ダウンロードする必要はありません。",
-    "de-DE": "Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({{version}}) erkannt, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.",
-    "fr-FR": "Une nouvelle version du composant en cours d'amélioration audio et vidéo ({{version}}) a été détectée et la mise à jour ne nécessite pas de retélécharger le modèle.",
-    "ko-KR": "오디오 및 비디오 향상 실행 구성 요소({{version}})의 새 버전이 감지되었으며, 업데이트를 위해 모델을 다시 다운로드할 필요가 없습니다.",
+    "en-US": "A new version of the A/V Enhancement runtime component ({{version}}) is available. Updating does not require re-downloading the model.",
+    "es-ES": "Se ha detectado una nueva versión del componente de ejecución de mejora de audio y vídeo ({{version}}). Actualizar no requiere volver a descargar el modelo.",
+    "ar-EG": "يتوفر إصدار جديد من مكون تشغيل تحسين الصوت والفيديو ({{version}}). لا يتطلب التحديث إعادة تنزيل النموذج.",
+    "pt-PT": "Está disponível uma nova versão do componente de execução de melhoria de áudio e vídeo ({{version}}). A atualização não requer transferir novamente o modelo.",
+    "ru-RU": "Обнаружена новая версия компонента среды выполнения улучшения аудио и видео ({{version}}). Обновление не требует повторной загрузки модели.",
+    "ja-JP": "オーディオ・ビデオ拡張ランタイムコンポーネントの新バージョン（{{version}}）が検出されました。更新時にモデルの再ダウンロードは不要です。",
+    "de-DE": "Eine neue Version der Laufzeitkomponente für Audio- und Videoverbesserung ({{version}}) ist verfügbar. Für das Update muss das Modell nicht erneut heruntergeladen werden.",
+    "fr-FR": "Une nouvelle version du composant d'exécution d'amélioration audio et vidéo ({{version}}) est disponible. La mise à jour ne nécessite pas de retélécharger le modèle.",
+    "ko-KR": "오디오 및 비디오 향상 런타임 구성 요소의 새 버전({{version}})이 감지되었습니다. 업데이트 시 모델을 다시 다운로드할 필요가 없습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(21907-21950)"],
-    "$id": 40568
+    "$id": 40568,
+    "$reviewed": {
+      "ar-EG": "b9be4afc",
+      "de-DE": "3a4f540d",
+      "en-US": "00302bcd",
+      "es-ES": "4fec6a8d",
+      "fr-FR": "3ad06936",
+      "ja-JP": "fe322fe0",
+      "ko-KR": "3b627b42",
+      "pt-PT": "40a8207d",
+      "ru-RU": "13100e0d"
+    }
   },
   "检测到影音增强运行组件有新版本，更新无需重新下载模型。": {
-    "en-US": "It is detected that there is a new version of the audio and video enhancement running component, and the update does not require re-downloading the model.",
-    "es-ES": "Se detecta que hay una nueva versión del componente de mejora de audio y video en ejecución y la actualización no requiere volver a descargar el modelo.",
-    "ar-EG": "تم اكتشاف وجود إصدار جديد من مكون تحسين الصوت والفيديو قيد التشغيل، ولا يتطلب التحديث إعادة تنزيل النموذج.",
-    "pt-PT": "Foi detectado que há uma nova versão do componente em execução de aprimoramento de áudio e vídeo, e a atualização não requer o download novamente do modelo.",
-    "ru-RU": "Обнаружено, что существует новая версия работающего компонента улучшения звука и видео, и обновление не требует повторной загрузки модели.",
-    "ja-JP": "オーディオおよびビデオ拡張機能を実行しているコンポーネントの新しいバージョンが検出されており、更新にはモデルを再ダウンロードする必要はありません。",
-    "de-DE": "Es wurde festgestellt, dass eine neue Version der Audio- und Videoverbesserungskomponente ausgeführt wird, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.",
-    "fr-FR": "Il est détecté qu'il existe une nouvelle version du composant en cours d'amélioration audio et vidéo, et la mise à jour ne nécessite pas de retélécharger le modèle.",
-    "ko-KR": "구성 요소를 실행하는 오디오 및 비디오 향상의 새 버전이 감지되었으며 업데이트 시 모델을 다시 다운로드할 필요가 없습니다.",
+    "en-US": "A new version of the A/V Enhancement runtime component is available. Updating does not require re-downloading the model.",
+    "es-ES": "Hay una nueva versión del componente de ejecución de mejora de audio y vídeo. Actualizar no requiere volver a descargar el modelo.",
+    "ar-EG": "يتوفر إصدار جديد من مكون تشغيل تحسين الصوت والفيديو. لا يتطلب التحديث إعادة تنزيل النموذج.",
+    "pt-PT": "Está disponível uma nova versão do componente de execução de melhoria de áudio e vídeo. A atualização não requer transferir novamente o modelo.",
+    "ru-RU": "Доступна новая версия компонента среды выполнения улучшения аудио и видео. Обновление не требует повторной загрузки модели.",
+    "ja-JP": "オーディオ・ビデオ拡張ランタイムコンポーネントに新バージョンがあります。更新時にモデルの再ダウンロードは不要です。",
+    "de-DE": "Eine neue Version der Laufzeitkomponente für Audio- und Videoverbesserung ist verfügbar. Für das Update muss das Modell nicht erneut heruntergeladen werden.",
+    "fr-FR": "Une nouvelle version du composant d'exécution d'amélioration audio et vidéo est disponible. La mise à jour ne nécessite pas de retélécharger le modèle.",
+    "ko-KR": "오디오 및 비디오 향상 런타임 구성 요소의 새 버전이 있습니다. 업데이트 시 모델을 다시 다운로드할 필요가 없습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22048-22079)"],
-    "$id": 40569
+    "$id": 40569,
+    "$reviewed": {
+      "ar-EG": "4e6eca0c",
+      "de-DE": "52dce96c",
+      "en-US": "aac99460",
+      "es-ES": "ea32fd8c",
+      "fr-FR": "4eb7f866",
+      "ja-JP": "76fa6c4f",
+      "ko-KR": "9801fc31",
+      "pt-PT": "aad6dbf4",
+      "ru-RU": "58aa2eb8"
+    }
   },
   "正在更新…": {
     "en-US": "Updating…",
     "es-ES": "Actualizando…",
     "ar-EG": "جارٍ التحديث…",
-    "pt-PT": "Atualizando…",
+    "pt-PT": "A atualizar…",
     "ru-RU": "Обновление…",
     "ja-JP": "更新中…",
     "de-DE": "Aktualisierung…",
     "fr-FR": "Mise à jour…",
     "ko-KR": "업데이트 중…",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22663-22672)"],
-    "$id": 40570
+    "$id": 40570,
+    "$reviewed": {
+      "ar-EG": "7e51caef",
+      "de-DE": "d58c2614",
+      "en-US": "3ab0d731",
+      "es-ES": "4824c6d4",
+      "fr-FR": "e75ccbf3",
+      "ja-JP": "711389be",
+      "ko-KR": "bf9d3321",
+      "pt-PT": "f74a321d",
+      "ru-RU": "5c450e67"
+    }
   },
   "立即更新": {
     "en-US": "Update now",
     "es-ES": "Actualizar ahora",
-    "ar-EG": "قم بالتحديث الآن",
+    "ar-EG": "تحديث الآن",
     "pt-PT": "Atualizar agora",
     "ru-RU": "Обновить сейчас",
-    "ja-JP": "今すぐアップデートしてください",
+    "ja-JP": "今すぐ更新",
     "de-DE": "Jetzt aktualisieren",
     "fr-FR": "Mettre à jour maintenant",
     "ko-KR": "지금 업데이트",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22676-22684)"],
-    "$id": 40571
+    "$id": 40571,
+    "$reviewed": {
+      "ar-EG": "aad6dbc8",
+      "de-DE": "7af3d5e1",
+      "en-US": "c4cbac00",
+      "es-ES": "412040ca",
+      "fr-FR": "701655ed",
+      "ja-JP": "bddb8bf7",
+      "ko-KR": "edf7d943",
+      "pt-PT": "714ed858",
+      "ru-RU": "2b2dff43"
+    }
   },
   "重新检测完整模式": {
     "en-US": "Recheck full mode",
@@ -20367,6 +20438,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -24194,6 +24266,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"

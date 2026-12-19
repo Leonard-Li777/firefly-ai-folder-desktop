@@ -3037,7 +3037,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(501-508)"],
-    "$id": 32275
+    "$id": 32275,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -4393,6 +4404,7 @@
       "en-US": "8088292a",
       "es-ES": "31bc3e42",
       "fr-FR": "5bd2183c",
+      "ja-JP": "9feee177",
       "ko-KR": "ffbb9e67",
       "pt-PT": "db22a015",
       "ru-RU": "08fcd06b"
@@ -4401,9 +4413,9 @@
   "物体": {
     "en-US": "Object",
     "es-ES": "Objeto",
-    "ar-EG": "هدف",
+    "ar-EG": "كائن",
     "pt-PT": "Objeto",
-    "ru-RU": "объект",
+    "ru-RU": "Объект",
     "ja-JP": "物体",
     "de-DE": "Objekt",
     "fr-FR": "Objet",
@@ -4411,7 +4423,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1087-1093)"
     ],
-    "$id": 40594
+    "$id": 40594,
+    "$reviewed": {
+      "ar-EG": "8fa7da30",
+      "de-DE": "41b05720",
+      "en-US": "2883f191",
+      "es-ES": "d42212b6",
+      "fr-FR": "3de621c5",
+      "ja-JP": "a44d3a04",
+      "ko-KR": "c525ecc8",
+      "pt-PT": "d42212b6",
+      "ru-RU": "1f85d203"
+    }
   },
   "网格": {
     "en-US": "Grid",
@@ -4446,7 +4469,7 @@
     "ar-EG": "مادة",
     "pt-PT": "Material",
     "ru-RU": "Материал",
-    "ja-JP": "材料",
+    "ja-JP": "マテリアル",
     "de-DE": "Material",
     "fr-FR": "Matériel",
     "ko-KR": "재료",
@@ -4460,6 +4483,7 @@
       "en-US": "d8169782",
       "es-ES": "d8169782",
       "fr-FR": "c39e887b",
+      "ja-JP": "10069266",
       "ko-KR": "ed17a518",
       "pt-PT": "d8169782",
       "ru-RU": "19114f71"
@@ -4522,7 +4546,7 @@
     "es-ES": "Luz",
     "ar-EG": "ضوء",
     "pt-PT": "Luz",
-    "ru-RU": "свет",
+    "ru-RU": "Свет",
     "ja-JP": "ライト",
     "de-DE": "Licht",
     "fr-FR": "Lumière",
@@ -4530,7 +4554,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1385-1391)"
     ],
-    "$id": 40598
+    "$id": 40598,
+    "$reviewed": {
+      "ar-EG": "cb878e2f",
+      "de-DE": "97999345",
+      "en-US": "a36ef8ab",
+      "es-ES": "64ad4e4e",
+      "fr-FR": "25398145",
+      "ja-JP": "c67fa3bc",
+      "ko-KR": "29990010",
+      "pt-PT": "64ad4e4e",
+      "ru-RU": "726f3e01"
+    }
   },
   "世界": {
     "en-US": "reality",
@@ -4552,6 +4587,7 @@
       "en-US": "1dd4642c",
       "es-ES": "5956a2b2",
       "fr-FR": "e4e00d3d",
+      "ja-JP": "cf165610",
       "ko-KR": "e47e4fd5",
       "pt-PT": "5956a2b2",
       "ru-RU": "88eed5cb"
@@ -4577,6 +4613,7 @@
       "en-US": "50e19fda",
       "es-ES": "100f9979",
       "fr-FR": "50e19fda",
+      "ja-JP": "8ba657d6",
       "ko-KR": "981f89bf",
       "pt-PT": "17bac153",
       "ru-RU": "56a1fd52"
@@ -4602,25 +4639,37 @@
       "en-US": "8f3691f2",
       "es-ES": "3f40363b",
       "fr-FR": "ca522fef",
+      "ja-JP": "e2aa050f",
       "ko-KR": "ec7b5e4b",
       "pt-PT": "3f40363b",
       "ru-RU": "8fa4bd70"
     }
   },
   "集合": {
-    "en-US": "Gather",
-    "es-ES": "Recolectar",
-    "ar-EG": "يجتمع",
-    "pt-PT": "Juntar",
-    "ru-RU": "собирать",
-    "ja-JP": "集める",
-    "de-DE": "Versammeln",
-    "fr-FR": "Rassembler",
-    "ko-KR": "모으다",
+    "en-US": "Collection",
+    "es-ES": "Colección",
+    "ar-EG": "مجموعة",
+    "pt-PT": "Coleção",
+    "ru-RU": "Коллекция",
+    "ja-JP": "コレクション",
+    "de-DE": "Sammlung",
+    "fr-FR": "Collection",
+    "ko-KR": "컬렉션",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(1631-1637)"
     ],
-    "$id": 40602
+    "$id": 40602,
+    "$reviewed": {
+      "ar-EG": "2b9d0957",
+      "de-DE": "10b0c1bb",
+      "en-US": "30c54a96",
+      "es-ES": "dff51e0e",
+      "fr-FR": "30c54a96",
+      "ja-JP": "a669a890",
+      "ko-KR": "b0c43916",
+      "pt-PT": "46fe3188",
+      "ru-RU": "b71a4a6a"
+    }
   },
   "脚本": {
     "en-US": "Script",
