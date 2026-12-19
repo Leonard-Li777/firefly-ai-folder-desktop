@@ -15133,7 +15133,7 @@ export default {
     'Wir laden für Sie die neueste Version des inkrementellen differenziellen Update-Pakets herunter ...',
   '40567': 'Die laufende Komponente für die Audio- und Videoverbesserung wurde aktualisiert',
   '40568':
-    'Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({{version}}) erkannt, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
+    'Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({version}) erkannt, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
   '40569':
     'Es wurde festgestellt, dass eine neue Version der Audio- und Videoverbesserungskomponente ausgeführt wird, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
   '40570': 'Aktualisierung…',

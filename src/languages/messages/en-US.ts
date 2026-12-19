@@ -14805,7 +14805,7 @@ export default {
   '40566': 'Pulling the latest version incremental differential update package for you...',
   '40567': 'The audio and video enhancement running component has been updated',
   '40568':
-    'A new version of the audio and video enhancement running component ({{version}}) has been detected, and the update does not require re-downloading the model.',
+    'A new version of the audio and video enhancement running component ({version}) has been detected, and the update does not require re-downloading the model.',
   '40569':
     'It is detected that there is a new version of the audio and video enhancement running component, and the update does not require re-downloading the model.',
   '40570': 'Updating…',
