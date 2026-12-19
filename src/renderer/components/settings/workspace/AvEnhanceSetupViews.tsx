@@ -16,7 +16,10 @@ import {
   resolveExecutionModeLabel,
   formatBytesToGb,
   formatSpeed,
-  formatSecToTimestamp
+  formatSecToTimestamp,
+  isItemCompletedForQueue,
+  type AvEnhanceQueueKind,
+  type AvEnhanceCompletionFilter
 } from './av-enhance-panel-helpers'
 
 export interface AvEnhanceRequiredModuleStatus {
@@ -272,6 +275,8 @@ export interface AvEnhanceDisplayItem extends AvEnhanceItem {
 
 export function AvEnhanceVideoItemList({
   items,
+  queue = 'stage2',
+  completionFilter = 'incomplete',
   isPro,
   busyAction,
   onJumpToTimestamp,
@@ -279,12 +284,23 @@ export function AvEnhanceVideoItemList({
   onPrioritize
 }: {
   items: AvEnhanceDisplayItem[]
+  queue?: AvEnhanceQueueKind
+  completionFilter?: AvEnhanceCompletionFilter
   isPro: boolean
   busyAction: boolean
   onJumpToTimestamp?: (fileFingerprint: string, timestampSec: number) => void
   onOpenUpgradeDialog?: () => void
   onPrioritize: (item: AvEnhanceDisplayItem) => void
 }) {
+  const emptyTitle =
+    completionFilter === 'completed'
+      ? t('当前队列暂无已完成视频。')
+      : completionFilter === 'incomplete'
+        ? t('当前队列暂无未完成视频。')
+        : t('当前筛选条件下暂无待增强视频。')
+
+  let queueOrder = 0
+
   return (
     <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--surface-band-border)] bg-card">
       {items.length === 0 ? (
@@ -292,24 +308,52 @@ export function AvEnhanceVideoItemList({
           data-testid="av-enhance-empty-list"
           className="p-8 text-center space-y-1 text-xs text-muted-foreground"
         >
-          <div className="font-semibold text-foreground">{t('当前筛选条件下暂无待增强视频。')}</div>
-          <p>{t('可调整时长范围或子目录筛选条件查看更多视频。')}</p>
+          <div className="font-semibold text-foreground">{emptyTitle}</div>
+          <p>{t('可切换完成状态、时长范围或子目录筛选条件查看更多视频。')}</p>
         </div>
       ) : (
         <div className="divide-y divide-[var(--surface-band-border)]/70">
           {items.map(item => {
+            const isStage2Queue = queue === 'stage2'
+            const isCompleted = isItemCompletedForQueue(item, queue)
             const totalChunks = Math.max(1, item.stage2ChunkCount)
-            const pct =
+            const stage2Pct =
               item.stage2Status === 'done'
                 ? 100
                 : Math.min(100, Math.round((item.stage2CommittedChunkCount / totalChunks) * 100))
-            const isLockedPro = !isPro && (item.segIndex > 0 || item.stage2Status === 'locked_pro')
+            const isProcessing = isStage2Queue
+              ? item.stage2Status === 'processing'
+              : item.stage3Status === 'processing'
+            const isDone = isStage2Queue
+              ? item.stage2Status === 'done'
+              : item.stage3Status === 'done'
+            const isSkipped = isStage2Queue
+              ? item.stage2Status === 'skipped'
+              : item.stage3Status === 'skipped'
+            const isFailed = isStage2Queue
+              ? item.stage2Status === 'failed'
+              : item.stage3Status === 'failed'
+            const pct = isStage2Queue
+              ? stage2Pct
+              : isDone || isSkipped
+                ? 100
+                : isProcessing
+                  ? 50
+                  : 0
+            const isLockedPro =
+              !isPro &&
+              (item.segIndex > 0 ||
+                item.stage2Status === 'locked_pro' ||
+                item.stage3Status === 'locked_pro')
             const noEffectiveAudio = !item.hasAudioStream || !item.hasEffectiveAudio
-            const stageErrText =
-              item.stage2Status === 'failed'
+            const stageErrText = isStage2Queue
+              ? item.stage2Status === 'failed'
                 ? resolveAvEnhanceStageErrorLabel(item.stage2ErrorCode)
-                : item.stage3Status === 'failed'
-                  ? resolveAvEnhanceStageErrorLabel(item.stage3ErrorCode)
+                : ''
+              : item.stage3Status === 'failed'
+                ? resolveAvEnhanceStageErrorLabel(item.stage3ErrorCode)
+                : item.stage2Status === 'failed'
+                  ? resolveAvEnhanceStageErrorLabel(item.stage2ErrorCode)
                   : ''
             const latestAnchorSec =
               item.startSec + Math.max(0, item.stage2CommittedChunkCount - 1) * 20
@@ -320,15 +364,36 @@ export function AvEnhanceVideoItemList({
             const fullPathTitle =
               item.filePath?.trim() || fileName || smartName || item.fileFingerprint
 
+            if (!isCompleted && !isLockedPro) {
+              queueOrder += 1
+            }
+            const showOrderBadge = !isCompleted && !isLockedPro
+
             return (
               <div
                 key={`${item.fileFingerprint}-${item.segIndex}`}
                 data-testid={`av-enhance-row-${item.fileFingerprint}-${item.segIndex}`}
-                className="px-4 py-3 space-y-2 hover:bg-muted/30 transition-colors"
+                className={cn(
+                  'px-4 py-3 space-y-2 transition-colors',
+                  isProcessing ? 'bg-cyan-500/8' : 'hover:bg-muted/30'
+                )}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
+                      {showOrderBadge && (
+                        <span
+                          data-testid={`av-enhance-order-${item.fileFingerprint}-${item.segIndex}`}
+                          className={cn(
+                            'text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0',
+                            isProcessing
+                              ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
+                              : 'bg-muted text-muted-foreground'
+                          )}
+                        >
+                          #{queueOrder}
+                        </span>
+                      )}
                       <span
                         data-testid={`av-enhance-title-${item.fileFingerprint}-${item.segIndex}`}
                         className="inline-block min-w-0 max-w-full text-xs font-semibold text-foreground truncate"
@@ -339,14 +404,62 @@ export function AvEnhanceVideoItemList({
                       <span className="text-[11px] font-mono text-muted-foreground">
                         {formatSecToTimestamp(item.startSec)} – {formatSecToTimestamp(item.endSec)}
                       </span>
-                      {item.stage2Status === 'processing' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
-                          {t('增强中')} {pct}%
-                        </span>
+                      {isStage2Queue ? (
+                        <>
+                          {item.stage2Status === 'processing' && (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 animate-pulse">
+                              {t('增强中')} {pct}%
+                            </span>
+                          )}
+                          {item.stage2Status === 'done' && (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                              {t('已完成音画索引')}
+                            </span>
+                          )}
+                          {item.stage2Status === 'skipped' && (
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                              {t('已跳过')}
+                            </span>
+                          )}
+                          {item.stage2Status === 'pending' && !isLockedPro && (
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                              {item.priority > 0 ? t('优先排队中') : t('排队中')}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {item.stage3Status === 'processing' && (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 animate-pulse">
+                              {t('深度理解中')}
+                            </span>
+                          )}
+                          {item.stage3Status === 'done' && (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                              {t('已完成深度理解')}
+                            </span>
+                          )}
+                          {item.stage3Status === 'skipped' && (
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                              {t('已跳过')}
+                            </span>
+                          )}
+                          {item.stage3Status === 'pending' &&
+                            !isLockedPro &&
+                            (item.stage2Status === 'done' ? (
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                                {item.priority > 0 ? t('优先待理解') : t('排队待理解')}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                                {t('等待音画索引完成')}
+                              </span>
+                            ))}
+                        </>
                       )}
-                      {item.stage2Status === 'done' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                          {t('已完成音画索引')}
+                      {isFailed && (
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                          {t('处理失败')}
                         </span>
                       )}
                       {isLockedPro && (
@@ -401,7 +514,7 @@ export function AvEnhanceVideoItemList({
                       >
                         {t('👑 解锁整片增强')}
                       </Button>
-                    ) : item.stage2Status !== 'done' ? (
+                    ) : !isCompleted && !isProcessing ? (
                       <Button
                         type="button"
                         size="sm"
@@ -420,11 +533,13 @@ export function AvEnhanceVideoItemList({
                   <div
                     className={cn(
                       'h-full rounded-full transition-all duration-300',
-                      item.stage2Status === 'processing'
-                        ? 'bg-cyan-500'
+                      isProcessing
+                        ? 'bg-cyan-500 animate-pulse'
                         : isLockedPro
                           ? 'bg-amber-500/50'
-                          : 'bg-emerald-500'
+                          : isFailed
+                            ? 'bg-rose-500/60'
+                            : 'bg-emerald-500'
                     )}
                     style={{ width: `${pct}%` }}
                   />

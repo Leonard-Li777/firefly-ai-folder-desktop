@@ -25,7 +25,11 @@ import {
   getModuleManifestBytes,
   formatBytesToGb,
   detectNonWindowsPlatform,
-  type AvEnhanceGuideState
+  computeAvEnhanceQueueCounts,
+  filterAndSortAvEnhanceItems,
+  type AvEnhanceGuideState,
+  type AvEnhanceQueueKind,
+  type AvEnhanceCompletionFilter
 } from './av-enhance-panel-helpers'
 import {
   AvEnhanceHardwareBlockedView,
@@ -142,6 +146,8 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const [loadingConfig, setLoadingConfig] = useState(false)
   const [directoryPrefix, setDirectoryPrefix] = useState('')
   const [maxDurationSec, setMaxDurationSec] = useState(DEFAULT_MAX_DURATION_SEC)
+  const [activeQueue, setActiveQueue] = useState<AvEnhanceQueueKind>('stage2')
+  const [completionFilter, setCompletionFilter] = useState<AvEnhanceCompletionFilter>('incomplete')
   const [isRunning, setIsRunning] = useState(false)
   const [isPausing, setIsPausing] = useState(false)
   const [busyAction, setBusyAction] = useState(false)
@@ -199,6 +205,15 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   useEffect(() => {
     if (isActive) void loadConfigAndItems()
   }, [isActive, loadConfigAndItems])
+
+  useEffect(() => {
+    if (!isActive || !isRunning) return
+    const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
+      void loadConfigAndItems()
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [isActive, isRunning, loadConfigAndItems])
 
   useEffect(() => {
     const bridge = getAvEnhanceBridge()
@@ -321,6 +336,13 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   }, [isQuarantinedOverride, engineSnapshot, config])
 
   const effectiveSearchDegraded = searchDegraded || isRunning
+
+  const queueCounts = useMemo(() => computeAvEnhanceQueueCounts(items), [items])
+  const activeQueueCounts = activeQueue === 'stage2' ? queueCounts.stage2 : queueCounts.stage3
+  const visibleItems = useMemo(
+    () => filterAndSortAvEnhanceItems(items, activeQueue, completionFilter, isPro),
+    [items, activeQueue, completionFilter, isPro]
+  )
 
   const { pendingVideoCount, remainingSec, hasFailedItems } = useMemo(() => {
     const files = new Set<string>()
@@ -849,8 +871,109 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         </label>
       </div>
 
+      <div
+        data-testid="av-enhance-queue-toolbar"
+        className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border/60 bg-muted/20 text-xs"
+      >
+        <div
+          data-testid="av-enhance-queue-tabs"
+          className="inline-flex items-center rounded-md bg-muted/70 p-0.5 border border-border/50"
+          role="tablist"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeQueue === 'stage2'}
+            data-testid="av-enhance-queue-stage2"
+            onClick={() => setActiveQueue('stage2')}
+            className={cn(
+              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors',
+              activeQueue === 'stage2'
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {queueCounts.stage2.running && (
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
+            )}
+            <span>{t('音画联合检索')}</span>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {queueCounts.stage2.incomplete}/{queueCounts.stage2.total}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeQueue === 'stage3'}
+            data-testid="av-enhance-queue-stage3"
+            onClick={() => setActiveQueue('stage3')}
+            className={cn(
+              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors',
+              activeQueue === 'stage3'
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {queueCounts.stage3.running && (
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0" />
+            )}
+            <span>{t('长视频深度理解与分段摘要')}</span>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {queueCounts.stage3.incomplete}/{queueCounts.stage3.total}
+            </span>
+          </button>
+        </div>
+
+        <div
+          data-testid="av-enhance-completion-filter"
+          className="inline-flex items-center rounded-md bg-muted/70 p-0.5 border border-border/50"
+        >
+          <button
+            type="button"
+            data-testid="av-enhance-filter-incomplete"
+            onClick={() => setCompletionFilter('incomplete')}
+            className={cn(
+              'px-2.5 py-1 rounded text-xs font-medium transition-colors',
+              completionFilter === 'incomplete'
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {t('未完成')} ({activeQueueCounts.incomplete})
+          </button>
+          <button
+            type="button"
+            data-testid="av-enhance-filter-completed"
+            onClick={() => setCompletionFilter('completed')}
+            className={cn(
+              'px-2.5 py-1 rounded text-xs font-medium transition-colors',
+              completionFilter === 'completed'
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {t('已完成')} ({activeQueueCounts.completed})
+          </button>
+          <button
+            type="button"
+            data-testid="av-enhance-filter-all"
+            onClick={() => setCompletionFilter('all')}
+            className={cn(
+              'px-2.5 py-1 rounded text-xs font-medium transition-colors',
+              completionFilter === 'all'
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {t('全部')} ({activeQueueCounts.total})
+          </button>
+        </div>
+      </div>
+
       <AvEnhanceVideoItemList
-        items={items}
+        items={visibleItems}
+        queue={activeQueue}
+        completionFilter={completionFilter}
         isPro={isPro}
         busyAction={busyAction}
         onJumpToTimestamp={onJumpToTimestamp}
