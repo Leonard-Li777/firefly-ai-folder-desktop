@@ -444,8 +444,9 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     fireEvent.click(screen.getByTestId('av-enhance-restart-engine-btn'))
     await waitFor(() => expect(mockEngineStart).toHaveBeenCalledTimes(1))
 
-    // 搜索降级轻提示
-    expect(screen.getByText('深度检索将在本轮增强完成后恢复')).toBeTruthy()
+    // 不再展示冗余的「深度检索将在本轮增强完成后恢复」提示条
+    expect(screen.queryByTestId('av-enhance-search-degraded-notice')).toBeNull()
+    expect(screen.queryByText('深度检索将在本轮增强完成后恢复')).toBeNull()
 
     // 无有效音轨提示
     expect(screen.getByText('未检测到有效音轨，已跳过音频分析')).toBeTruthy()
@@ -1162,5 +1163,52 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     )) as HTMLButtonElement
     expect(idleStage2Btn.disabled).toBe(false)
     expect(idleStage3Btn.disabled).toBe(false)
+  })
+
+  it('T-16: 后台下载校验横幅与运行组件新版本立即更新横幅互斥显示', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      {
+        id: 'wemm-stage3-video-2b',
+        install_state: 'downloading',
+        total_bytes: 5_322_645_088,
+        download_progress: {
+          percentage: 42,
+          speed_bytes_per_sec: 5_000_000,
+          is_resumed: false
+        }
+      }
+    ]
+    ;(mockAvEnhanceBridge as any).getSetupState = vi.fn().mockResolvedValue({
+      ok: true,
+      states: {
+        av_embed: {
+          moduleId: 'av_embed',
+          phase: 'idle',
+          progress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          estimatedTotalBytes: 1_625_513_024,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.1',
+          latestRuntimeVersion: 'v1.0.2',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        }
+      }
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    // 下载态展示后台下载横幅，同时互斥隐藏运行组件更新横幅
+    expect(await screen.findByTestId('av-enhance-downloading')).toBeTruthy()
+    expect(screen.queryByTestId('av-enhance-runtime-update-banner')).toBeNull()
   })
 })
