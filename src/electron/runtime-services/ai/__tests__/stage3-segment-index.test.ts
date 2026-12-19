@@ -300,4 +300,17 @@ describe('Ticket 01: V4 单源分段 FTS Schema 与 Stage 3 1A+2B 闭环', () =>
     expect(classifyStage3ColumnMatch('空镜头', '今天聊 AI', ['AI'])).toBe('speech')
     expect(classifyStage3ColumnMatch('空镜头', '无关内容', ['钢琴'])).toBeNull()
   })
+
+  it('容错修复被 max_new_tokens 截断的原始 JSON 摘要与对白字段', () => {
+    const truncated =
+      '{"summary":"视频画面展示了一位女性演奏小提琴的特写，随后切换至乐队演奏场景。", "camera_movement": ["特写", "切换"], "mood_tags": ["轻松"], "bgm_description": "管弦乐", "speech_text": "潜规则解读，几番的操作蚂蚁'
+    const normalized = normalizeStage3Segments([
+      { startSec: 0, endSec: 413, summary: truncated, speechText: '' }
+    ])
+    expect(normalized).toHaveLength(1)
+    expect(normalized[0].summary).toBe(
+      '视频画面展示了一位女性演奏小提琴的特写，随后切换至乐队演奏场景。'
+    )
+    expect(normalized[0].speechText).toBe('潜规则解读，几番的操作蚂蚁')
+  })
 })

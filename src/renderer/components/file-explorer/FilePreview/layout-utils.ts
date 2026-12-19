@@ -100,6 +100,37 @@ export function computeMediaMultimodalSideBySide({
   return containerWidth >= 600 && remainingWidth >= 220
 }
 
+export interface TabbedTimelinesParams {
+  hasTagTimeline: boolean
+  hasAvTimeline: boolean
+  isSideBySide: boolean | null
+  containerWidth: number
+  containerHeight: number
+}
+
+/**
+ * 判断视频预览中的「标签时间轴」与「影音时间轴」在同时存在时，
+ * 是否应根据可用容器空间收敛为 Tab 切换模式，避免双滚动区互相挤压。
+ *
+ * - 仅单个时间轴存在或容器尚未完成首次测量时：保持常规展示（false）
+ * - 左右分栏（isSideBySide === true）：高度 < 480px 时切为 Tab
+ * - 上下堆叠（isSideBySide === false / null）：高度 < 640px 或宽度 < 420px 时切为 Tab
+ */
+export function shouldUseTabbedVideoTimelines({
+  hasTagTimeline,
+  hasAvTimeline,
+  isSideBySide,
+  containerWidth,
+  containerHeight
+}: TabbedTimelinesParams): boolean {
+  if (!hasTagTimeline || !hasAvTimeline) return false
+  if (containerWidth <= 0 || containerHeight <= 0) return false
+  if (isSideBySide === true) {
+    return containerHeight < 480
+  }
+  return containerHeight < 640 || containerWidth < 420
+}
+
 export const MEDIA_LAYOUT_BY_MODE: Record<MediaFitMode, MediaLayoutClasses> = {
   contain: {
     outer:
@@ -185,4 +216,3 @@ export function formatPreviewFileSize(bytes: number): string {
   const i = Math.floor(Math.log(bytes) / Math.log(k))
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
-

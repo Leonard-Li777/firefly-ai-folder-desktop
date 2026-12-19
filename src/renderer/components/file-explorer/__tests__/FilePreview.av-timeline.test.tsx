@@ -6,8 +6,10 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { FilePreview } from '../FilePreview'
 import {
   findActiveStage3SegmentIndex,
+  sanitizeStage3AudioField,
   type Stage3TimelineSegment
 } from '../FilePreview/MediaPreviewSections'
+import { shouldUseTabbedVideoTimelines } from '../FilePreview/layout-utils'
 import { findActiveCuratedTagCode, findActiveTimelineSliceIndex } from '../VideoChunkTagTimeline'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 
@@ -539,5 +541,202 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
     } finally {
       playSpy.mockRestore()
     }
+  })
+
+  it('renders full structured slice metadata (mood/camera/bgm/keywords), removes outer frame on 影音时间轴, and renames 画面时间轴 to 标签时间轴', async () => {
+    ;(window as any).electronAPI.getVideoStage3SummaryByFilePath = vi.fn().mockResolvedValue({
+      hasEffectiveAudio: true,
+      segments: [
+        {
+          startSec: 0,
+          endSec: 60,
+          summary: '傍晚室内咖啡馆，两人靠窗交谈',
+          speechText: '今天天气真不错',
+          bgmDescription: '轻柔爵士钢琴配乐，伴有咖啡机蒸汽环境音',
+          moodTags: ['温馨', '放松'],
+          cameraMovement: ['中景', '缓慢推进'],
+          spokenKeywords: ['咖啡馆', '天气']
+        }
+      ]
+    })
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      render(
+        <FilePreview
+          filePath="D:\\videos\\cafe.mp4"
+          fileName="cafe.mp4"
+          extension=".mp4"
+          currentTime={10}
+          isPrivate={false}
+        />
+      )
+
+      // 标签时间轴更名生效
+      const tagTimeline = await screen.findByTestId('video-chunk-tag-timeline')
+      expect(tagTimeline.textContent).toContain('标签时间轴')
+      expect(tagTimeline.textContent).not.toContain('画面时间轴')
+
+      // 影音时间轴去掉外框（无 bg-muted/40 / border-border/50 卡片框）
+      const avBox = await screen.findByTestId('preview-multimodal-box')
+      expect(avBox.getAttribute('data-av-timeline')).toBe('true')
+      expect(avBox.className).not.toContain('bg-muted/40')
+      expect(avBox.className).not.toContain('border-border/50')
+
+      // 展示全量结构化字段：音乐/环境、氛围/情绪、运镜、关键词
+      expect(screen.getByTestId('av-timeline-segment-bgm').textContent).toContain(
+        '轻柔爵士钢琴配乐'
+      )
+      const moods = screen.getAllByTestId('av-timeline-segment-mood').map(el => el.textContent)
+      expect(moods.join(' ')).toContain('温馨')
+      expect(moods.join(' ')).toContain('放松')
+      const cameras = screen.getAllByTestId('av-timeline-segment-camera').map(el => el.textContent)
+      expect(cameras.join(' ')).toContain('中景')
+      expect(cameras.join(' ')).toContain('缓慢推进')
+      const keywords = screen
+        .getAllByTestId('av-timeline-segment-keyword')
+        .map(el => el.textContent)
+      expect(keywords).toEqual(['#咖啡馆', '#天气'])
+    } finally {
+      playSpy.mockRestore()
+    }
+  })
+
+  it('switches between tabbed and simultaneous timelines based on container space', async () => {
+    // 纯函数判定覆盖宽/窄/高/矮边界
+    expect(
+      shouldUseTabbedVideoTimelines({
+        hasTagTimeline: true,
+        hasAvTimeline: true,
+        isSideBySide: true,
+        containerWidth: 1000,
+        containerHeight: 720
+      })
+    ).toBe(false)
+    expect(
+      shouldUseTabbedVideoTimelines({
+        hasTagTimeline: true,
+        hasAvTimeline: true,
+        isSideBySide: true,
+        containerWidth: 820,
+        containerHeight: 420
+      })
+    ).toBe(true)
+    expect(
+      shouldUseTabbedVideoTimelines({
+        hasTagTimeline: true,
+        hasAvTimeline: true,
+        isSideBySide: false,
+        containerWidth: 360,
+        containerHeight: 560
+      })
+    ).toBe(true)
+    expect(
+      shouldUseTabbedVideoTimelines({
+        hasTagTimeline: false,
+        hasAvTimeline: true,
+        isSideBySide: false,
+        containerWidth: 360,
+        containerHeight: 400
+      })
+    ).toBe(false)
+
+    const originalRO = window.ResizeObserver
+    let roCallback: ResizeObserverCallback | null = null
+    window.ResizeObserver = class {
+      constructor(cb: ResizeObserverCallback) {
+        roCallback = cb
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as any
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      render(
+        <FilePreview
+          filePath="D:\\videos\\adaptive.mp4"
+          fileName="adaptive.mp4"
+          extension=".mp4"
+          currentTime={45}
+          isPrivate={false}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('video-chunk-tag-timeline')).toBeTruthy()
+        expect(screen.getByTestId('preview-multimodal-box')).toBeTruthy()
+      })
+
+      // 紧凑空间 (360 x 520) -> 切为 Tab 模式，默认展示影音时间轴、隐藏标签时间轴
+      act(() => {
+        roCallback?.(
+          [{ contentRect: { width: 360, height: 520 } as DOMRectReadOnly } as ResizeObserverEntry],
+          {} as ResizeObserver
+        )
+      })
+
+      await waitFor(() => {
+        expect(screen.getByTestId('video-side-panel').getAttribute('data-timeline-layout')).toBe(
+          'tabs'
+        )
+      })
+      expect(screen.getByTestId('video-timelines-tab-bar')).toBeTruthy()
+      expect(screen.getByTestId('video-chunk-tag-timeline').classList.contains('hidden')).toBe(true)
+      expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(false)
+
+      // 点击「标签时间轴」Tab -> 切换展示
+      fireEvent.click(screen.getByTestId('video-timelines-tab-tags'))
+      expect(screen.getByTestId('video-chunk-tag-timeline').classList.contains('hidden')).toBe(
+        false
+      )
+      expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(true)
+
+      // 扩大至宽敞空间 (1100 x 720) -> 恢复双时间轴同显
+      act(() => {
+        roCallback?.(
+          [
+            {
+              contentRect: { width: 1100, height: 720 } as DOMRectReadOnly
+            } as ResizeObserverEntry
+          ],
+          {} as ResizeObserver
+        )
+      })
+
+      await waitFor(() => {
+        expect(screen.getByTestId('video-side-panel').getAttribute('data-timeline-layout')).toBe(
+          'stacked'
+        )
+      })
+      expect(screen.queryByTestId('video-timelines-tab-bar')).toBeNull()
+      expect(screen.getByTestId('video-chunk-tag-timeline').classList.contains('hidden')).toBe(
+        false
+      )
+      expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(false)
+    } finally {
+      window.ResizeObserver = originalRO
+      playSpy.mockRestore()
+    }
+  })
+
+  it('filters negative placeholder filler in speechText and bgmDescription while preserving real audio descriptions', () => {
+    expect(sanitizeStage3AudioField('(无清晰对话,主要为女性喘息和呻吟声)')).toBe('')
+    expect(sanitizeStage3AudioField('无背景音乐,主要是环境音,包括女性急促的呼吸声和呻吟声。')).toBe(
+      ''
+    )
+    expect(sanitizeStage3AudioField('无明显配乐')).toBe('')
+    expect(sanitizeStage3AudioField('暂无')).toBe('')
+    expect(sanitizeStage3AudioField('轻柔爵士钢琴配乐，伴有窗外雨声')).toBe(
+      '轻柔爵士钢琴配乐，伴有窗外雨声'
+    )
+    expect(sanitizeStage3AudioField('今天天气真不错')).toBe('今天天气真不错')
   })
 })

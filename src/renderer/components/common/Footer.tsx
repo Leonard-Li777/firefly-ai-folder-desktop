@@ -1322,16 +1322,22 @@ export function Footer() {
     }
   }, [isLocalEngineAnalyzing])
 
-  // 当左侧展示「音画联合检索引擎运行中 / 原生视频理解引擎运行中」时，同步轮询当前正在增强的具体视频文件，
-  // 供右侧 FooterQueueStatusButton 展示文件名与分片进度，消除「左侧运行中、右侧空闲 · 等待: 0」的视觉矛盾。
-  const isWemmServing =
-    activeFooterSlot.kind === 'wemm_overlay' && activeFooterSlot.state === 'serving'
+  // 当左侧展示影音增强活动覆盖层（serving / starting / swapping）时，同步轮询当前正在增强的具体视频文件，
+  // 供右侧 FooterQueueStatusButton 展示文件名与分片进度，消除「左侧准备/运行中、右侧空闲 · 等待: 0」的视觉矛盾。
+  const isWemmOverlayActive =
+    activeFooterSlot.kind === 'wemm_overlay' &&
+    (activeFooterSlot.state === 'serving' ||
+      activeFooterSlot.state === 'starting' ||
+      activeFooterSlot.state === 'swapping')
   const [avEnhanceProgress, setAvEnhanceProgress] = useState<FooterAvEnhanceProgress | null>(null)
 
   useEffect(() => {
-    if (!isWemmServing) {
-      setAvEnhanceProgress(null)
-      return
+    if (!isWemmOverlayActive) {
+      // 切片切换瞬间 overlay 可能短暂离开 serving/swapping，延迟 1200ms 再清空，避免进度条卸载重挂闪烁回 0
+      const clearTimer = setTimeout(() => {
+        setAvEnhanceProgress(null)
+      }, 1200)
+      return () => clearTimeout(clearTimer)
     }
     let cancelled = false
     const poll = async () => {
@@ -1364,7 +1370,7 @@ export function Footer() {
       cancelled = true
       clearInterval(timer)
     }
-  }, [isWemmServing])
+  }, [isWemmOverlayActive])
 
   // 最终展示状态：
   // 1) 影音增强单行热切换覆盖层生效时优先展示，不被基础AI引擎（Omni）覆盖；

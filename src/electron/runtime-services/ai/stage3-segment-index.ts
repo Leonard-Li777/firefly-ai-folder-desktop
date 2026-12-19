@@ -34,6 +34,217 @@ function roundSec(val: number): number {
   return Math.round(val * 100) / 100
 }
 
+/**
+ * 从被 max_new_tokens 截断的半成品 JSON 字符串中容错提取指定字符串字段（支持转义与末尾未闭合引号）。
+ */
+function extractJsonStringFieldLenient(raw: string, key: string): string | null {
+  const keyPattern = new RegExp(`"${key}"\\s*:\\s*"`)
+  const match = keyPattern.exec(raw)
+  if (!match) return null
+  let idx = match.index + match[0].length
+  let out = ''
+  while (idx < raw.length) {
+    const ch = raw[idx]
+    if (ch === '"') {
+      return out.trim()
+    }
+    if (ch === '\\') {
+      if (idx + 1 >= raw.length) break
+      const next = raw[idx + 1]
+      if (next === '"' || next === '\\' || next === '/') {
+        out += next
+        idx += 2
+        continue
+      }
+      if (next === 'n') {
+        out += '\n'
+        idx += 2
+        continue
+      }
+      if (next === 'r') {
+        out += '\r'
+        idx += 2
+        continue
+      }
+      if (next === 't') {
+        out += '\t'
+        idx += 2
+        continue
+      }
+      if (next === 'u' && idx + 5 < raw.length) {
+        const hex = raw.slice(idx + 2, idx + 6)
+        if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+          out += String.fromCharCode(parseInt(hex, 16))
+          idx += 6
+          continue
+        }
+      }
+      out += next
+      idx += 2
+      continue
+    }
+    out += ch
+    idx += 1
+  }
+  const trimmed = out.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+function extractJsonStringArrayFieldLenient(raw: string, key: string): string[] {
+  const keyPattern = new RegExp(`"${key}"\\s*:\\s*\\[`)
+  const match = keyPattern.exec(raw)
+  if (!match) return []
+  const slice = raw.slice(match.index + match[0].length)
+  const endBracket = slice.indexOf(']')
+  const arrayBody = endBracket >= 0 ? slice.slice(0, endBracket) : slice
+  const items: string[] = []
+  const itemRegex = /"((?:\\.|[^"\\])*)"/g
+  let m: RegExpExecArray | null
+  while ((m = itemRegex.exec(arrayBody)) !== null) {
+    try {
+      const val = JSON.parse(`"${m[1]}"`)
+      if (typeof val === 'string' && val.trim().length > 0) {
+        items.push(val.trim())
+      }
+    } catch {
+      if (m[1].trim().length > 0) items.push(m[1].trim())
+    }
+  }
+  return items
+}
+
+/**
+ * 容错修复被截断或包裹在 Markdown 代码块中的 Stage 3 分段字段：
+ * 当上游模型因 max_new_tokens 截断导致 `summary` 字段落盘为原始 JSON 文本（`{"summary":"...",...`）时，
+ * 拆解还原 `summary`、`speechText`、`bgmDescription`、`cameraMovement`、`moodTags`、`spokenKeywords`。
+ */
+export function repairStage3SegmentFields<
+  T extends {
+    summary?: string
+    speechText?: string
+    bgmDescription?: string
+    cameraMovement?: string[]
+    moodTags?: string[]
+    spokenKeywords?: string[]
+  }
+>(seg: T): T {
+  const rawSummary = typeof seg.summary === 'string' ? seg.summary.trim() : ''
+  if (!rawSummary) return seg
+  if (!rawSummary.startsWith('{') && !rawSummary.startsWith('```')) {
+    return seg
+  }
+
+  let cleaned = rawSummary
+  if (cleaned.startsWith('```')) {
+    cleaned = cleaned
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim()
+  }
+  const braceStart = cleaned.indexOf('{')
+  if (braceStart < 0) return seg
+  const candidate = cleaned.slice(braceStart)
+
+  let parsedObj: Record<string, unknown> | null = null
+  const braceEnd = candidate.lastIndexOf('}')
+  if (braceEnd > 0) {
+    try {
+      const parsed = JSON.parse(candidate.slice(0, braceEnd + 1))
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        parsedObj = parsed as Record<string, unknown>
+      }
+    } catch {
+      parsedObj = null
+    }
+  }
+
+  const pickStr = (camelKey: string, snakeKey: string): string | null => {
+    if (parsedObj) {
+      const v = parsedObj[camelKey] ?? parsedObj[snakeKey]
+      if (typeof v === 'string' && v.trim().length > 0) return v.trim()
+    }
+    return (
+      extractJsonStringFieldLenient(candidate, camelKey) ??
+      extractJsonStringFieldLenient(candidate, snakeKey)
+    )
+  }
+
+  const pickArr = (camelKey: string, snakeKey: string): string[] => {
+    if (parsedObj) {
+      const v = parsedObj[camelKey] ?? parsedObj[snakeKey]
+      if (Array.isArray(v)) {
+        return v
+          .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+          .map(x => x.trim())
+      }
+    }
+    const a = extractJsonStringArrayFieldLenient(candidate, camelKey)
+    return a.length > 0 ? a : extractJsonStringArrayFieldLenient(candidate, snakeKey)
+  }
+
+  const recoveredSummary = pickStr('summary', 'summary')
+  if (!recoveredSummary) return seg
+
+  const next: T = { ...seg, summary: recoveredSummary }
+  if (!next.speechText || next.speechText.trim().length === 0) {
+    const speech = pickStr('speechText', 'speech_text')
+    if (speech) next.speechText = speech
+  }
+  if (!next.bgmDescription || next.bgmDescription.trim().length === 0) {
+    const bgm = pickStr('bgmDescription', 'bgm_description')
+    if (bgm) next.bgmDescription = bgm
+  }
+  if (!Array.isArray(next.cameraMovement) || next.cameraMovement.length === 0) {
+    const cam = pickArr('cameraMovement', 'camera_movement')
+    if (cam.length > 0) next.cameraMovement = cam
+  }
+  if (!Array.isArray(next.moodTags) || next.moodTags.length === 0) {
+    const tags = pickArr('moodTags', 'mood_tags')
+    if (tags.length > 0) next.moodTags = tags
+  }
+  if (!Array.isArray(next.spokenKeywords) || next.spokenKeywords.length === 0) {
+    const kw = pickArr('spokenKeywords', 'spoken_keywords')
+    if (kw.length > 0) next.spokenKeywords = kw
+  }
+  return next
+}
+
+export function repairStage3Summary<
+  S extends {
+    hasEffectiveAudio?: boolean
+    segments?: Array<{
+      summary?: string
+      speechText?: string
+      bgmDescription?: string
+      cameraMovement?: string[]
+      moodTags?: string[]
+      spokenKeywords?: string[]
+    }>
+  }
+>(summary: S): S {
+  if (!summary || !Array.isArray(summary.segments) || summary.segments.length === 0) {
+    return summary
+  }
+  let changed = false
+  let hasSpeech = Boolean(summary.hasEffectiveAudio)
+  const repairedSegments = summary.segments.map(seg => {
+    const repaired = repairStage3SegmentFields(seg)
+    if (repaired !== seg) changed = true
+    if (repaired.speechText && repaired.speechText.trim().length > 0) {
+      hasSpeech = true
+    }
+    return repaired
+  })
+  if (!changed && hasSpeech === Boolean(summary.hasEffectiveAudio)) {
+    return summary
+  }
+  return {
+    ...summary,
+    hasEffectiveAudio: hasSpeech,
+    segments: repairedSegments
+  }
+}
+
 export function normalizeStage3Segments(rawSegments: unknown): NormalizedStage3Segment[] {
   if (!Array.isArray(rawSegments) || rawSegments.length === 0) {
     return []
@@ -62,14 +273,19 @@ export function normalizeStage3Segments(rawSegments: unknown): NormalizedStage3S
     const endSec = roundSec(rawEnd)
     if (startSec < 0 || endSec <= startSec) continue
 
-    const summary = typeof item.summary === 'string' ? item.summary.trim() : ''
+    const rawSummary = typeof item.summary === 'string' ? item.summary.trim() : ''
     const rawSpeech =
       typeof item.speechText === 'string'
         ? item.speechText
         : typeof item.speech_text === 'string'
           ? item.speech_text
           : ''
-    const speechText = rawSpeech.trim()
+    const repaired = repairStage3SegmentFields({
+      summary: rawSummary,
+      speechText: rawSpeech.trim()
+    })
+    const summary = repaired.summary?.trim() ?? ''
+    const speechText = repaired.speechText?.trim() ?? ''
 
     if (!summary && !speechText) continue
 

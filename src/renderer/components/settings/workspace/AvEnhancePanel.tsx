@@ -626,12 +626,25 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     () =>
       runBusy(async () => {
         const eb = (window as any).electronAPI?.engineBridge
+        // 先真正关闭正在运行的引擎进程，清除引擎侧内存中的保护隔离态；
+        // 仅调 eb.start() 在引擎存活时会直接复用旧进程，不会真正重启。
+        if (typeof eb?.shutdown === 'function') {
+          await eb.shutdown().catch(() => {})
+        }
         if (typeof eb?.start === 'function') await eb.start()
         else if (typeof eb?.startService === 'function') await eb.startService()
+        // 同步清除桌面端编排器本地残留的 gpuSlotQuarantined 标志，避免 Banner 卡死
+        const bridge = getAvEnhanceBridge()
+        if (typeof bridge?.clearDegradation === 'function') {
+          await bridge.clearDegradation(workspaceIdStr).catch(() => {})
+        }
+        if (typeof eb?.getStatus === 'function') {
+          await eb.getStatus({ recordFailure: false }).catch(() => {})
+        }
         toast.success(t('正在重启本地计算引擎，请稍候片刻'))
         await loadConfigAndItems()
       }),
-    [runBusy, loadConfigAndItems]
+    [runBusy, workspaceIdStr, loadConfigAndItems]
   )
 
   const stage3Installed =
