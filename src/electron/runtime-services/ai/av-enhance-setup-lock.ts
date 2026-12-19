@@ -281,6 +281,8 @@ export interface AvEnhanceSetupEngineAdapter {
     forceTakeover?: boolean
   }) => Promise<{ ok: boolean; code?: string; error?: string }>
   fetchWemmProfile: () => Promise<{ ok: boolean; status: number; data?: WemmEngineProfileSnapshot }>
+  /** 切换运行组件或卸载前协作暂停活跃的 WeMM 增强波次，避免释放焦点后立刻重占 */
+  pauseActiveWeMMWave?: () => Promise<void>
   requestStopWeMMFocus?: () => Promise<boolean>
   deleteWeMMModels: (targetSubdir: '_wemm/av_embed' | '_wemm/av_video') => Promise<{
     ok: boolean

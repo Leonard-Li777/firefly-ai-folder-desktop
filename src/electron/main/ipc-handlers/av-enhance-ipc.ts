@@ -170,6 +170,13 @@ export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): voi
           db: runtime.db,
           dao: runtime.dao,
           isWaveActive: () => runtime.orchestrator.isWaveActive(),
+          getActiveWaveStage: () => runtime.orchestrator.getActiveWaveStage?.() ?? null,
+          getActiveWaveWorkspaceId: () =>
+            runtime.orchestrator.getActiveJobInfo?.()?.workspaceId ?? null,
+          preemptStage2ForSearch:
+            typeof runtime.orchestrator.preemptStage2ForSearch === 'function'
+              ? fn => runtime.orchestrator.preemptStage2ForSearch(fn)
+              : undefined,
           isWeMMWarmResident: runtime.isWeMMWarmResident,
           embedQueryText: runtime.engineClient
             ? req => runtime.engineClient!.embedQueryText(req)

@@ -158,6 +158,10 @@ export interface WeMMDualRouteSearchResult {
 
 export interface WeMMRoute5Provider {
   isWaveActive(): boolean
+  /** 返回当前活跃波次阶段（'stage2' 可抢占热复用，'stage3' 不自动切换仅降级提示） */
+  getActiveWaveStage?: () => 'stage2' | 'stage3' | null
+  /** 前台搜索抢占 Stage 2 后台任务并热复用已驻留的 wemm-embed-server */
+  preemptStage2ForSearch?: <T>(fn: () => Promise<T>) => Promise<{ preempted: boolean; result?: T }>
   isWeMMWarmResident(): boolean
   hasWorkspaceV5Vectors?(workspaceId: string): boolean
   searchRoute4Vectors(query: string, topK: number): Promise<WeMMRouteSearchCandidate[]>
@@ -1119,18 +1123,40 @@ export class HybridSearchArbiter {
       return fallbackRoute4('no_v5_vectors', false)
     }
 
-    // Wave 占用或未热驻留：0ms 立即回退 [4] 路
-    if (params.provider.isWaveActive()) {
+    // 后台 Wave 活跃时的优先级仲裁：
+    // - Stage 2（音画联合检索模式）：搜索优先，协作暂停当前切片流并热复用 wemm-embed-server（零模型重载）；
+    // - Stage 3（长视频深度理解）：不自动切换，0ms 回退 [4] 路并由通栏提示用户可手动暂停。
+    const waveActive = params.provider.isWaveActive()
+    const activeWaveStage = params.provider.getActiveWaveStage?.() ?? null
+    const canPreemptStage2 =
+      waveActive && activeWaveStage === 'stage2' && Boolean(params.provider.preemptStage2ForSearch)
+
+    if (waveActive && !canPreemptStage2) {
       return fallbackRoute4('wave_active', true)
     }
-    if (!params.provider.isWeMMWarmResident()) {
+    if (!waveActive && !params.provider.isWeMMWarmResident()) {
       return fallbackRoute4('not_warm_resident', true)
     }
 
     const route5TopK = topK * WEMM_ROUTE5_OVERFETCH_MULTIPLIER
+    let stage2PreemptMissed = false
+    const runRoute5 = async (): Promise<WeMMRouteSearchCandidate[] | null> => {
+      if (canPreemptStage2 && params.provider.preemptStage2ForSearch) {
+        const preemptRes = await params.provider.preemptStage2ForSearch(() =>
+          params.provider.searchRoute5Vectors(params.query, route5TopK)
+        )
+        if (!preemptRes.preempted) {
+          stage2PreemptMissed = true
+          return null
+        }
+        return preemptRes.result ?? []
+      }
+      return params.provider.searchRoute5Vectors(params.query, route5TopK)
+    }
+
     const [route4Hits, route5Result] = await Promise.all([
       params.provider.searchRoute4Vectors(params.query, topK),
-      params.provider.searchRoute5Vectors(params.query, route5TopK).catch(err => {
+      runRoute5().catch(err => {
         logger.warn(
           LogCategory.VIRTUAL_DIRECTORY,
           `[HybridSearchArbiter] WeMM [5] 路检索失败，回退 [4] 路 (workspace=${wsId}): ${
@@ -1140,6 +1166,10 @@ export class HybridSearchArbiter {
         return null
       })
     ])
+
+    if (stage2PreemptMissed) {
+      return fallbackRoute4('wave_active', true)
+    }
 
     if (route5Result === null) {
       params.provider.onDegradedSingleRoute?.()

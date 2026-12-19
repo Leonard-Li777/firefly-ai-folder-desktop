@@ -75,6 +75,26 @@ export function createDefaultEngineAdapter(): AvEnhanceSetupEngineAdapter {
             : data
       }
     },
+    pauseActiveWeMMWave: async () => {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { getAvEnhanceIpcRuntime } = require('../../main/ipc-handlers/av-enhance-ipc') as {
+          getAvEnhanceIpcRuntime?: () => {
+            orchestrator?: {
+              getActiveJobInfo?: () => { jobId: string; workspaceId: string } | null
+              cancelActiveJob?: (reason: string) => Promise<void>
+            }
+          } | null
+        }
+        const rt = getAvEnhanceIpcRuntime?.()
+        const activeJob = rt?.orchestrator?.getActiveJobInfo?.()
+        if (activeJob && typeof rt?.orchestrator?.cancelActiveJob === 'function') {
+          await rt.orchestrator.cancelActiveJob('runtime_hot_update')
+        }
+      } catch {
+        // 编排器尚未初始化或无活跃任务时忽略
+      }
+    },
     requestStopWeMMFocus: async () => {
       try {
         const eb = getEngineBridgeServiceLazy()

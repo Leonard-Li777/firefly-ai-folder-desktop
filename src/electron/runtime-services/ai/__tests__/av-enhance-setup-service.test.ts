@@ -1704,4 +1704,119 @@ describe('AvEnhanceSetupService & WemmModelsLockManager (Ticket 05)', () => {
     svcPartialSha.dispose()
     fs.rmSync(tmpDir, { recursive: true, force: true })
   })
+
+  it('运行组件热更新：先本地下载解压（不中断运行中任务），完成后立即停波次/释放焦点并等待 free 再原子切换', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wemm-hot-update-'))
+    const modelsDir = path.join(tmpDir, 'models')
+    fs.mkdirSync(modelsDir, { recursive: true })
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'active')
+
+    const files = {
+      'language-Q6_K.gguf': Buffer.from('lang-q6k'),
+      'mmproj.gguf': Buffer.from('mmproj'),
+      'audio.gguf': Buffer.from('audio')
+    }
+    const { latest, modelsLockRaw, runtimeZipBuf } = makeFixtureRelease(files)
+    const callOrder: string[] = []
+    let currentFocusState: 'held' | 'free' = 'held'
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: tmpDir,
+      dao,
+      uninstallFreePollIntervalMs: 5,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir,
+            engineVersion: '1.2.0',
+            focusState: currentFocusState
+          }
+        }),
+        pauseActiveWeMMWave: async () => {
+          callOrder.push('pauseActiveWeMMWave')
+        },
+        requestStopWeMMFocus: async () => {
+          callOrder.push('requestStopWeMMFocus')
+          currentFocusState = 'free'
+          return true
+        },
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async url => {
+        if (url.includes('latest.json')) {
+          return { ok: true, status: 200, data: latest as any, rawText: JSON.stringify(latest) }
+        }
+        return {
+          ok: true,
+          status: 200,
+          data: JSON.parse(modelsLockRaw),
+          rawText: modelsLockRaw
+        }
+      },
+      downloadChunked: async opts => {
+        if (opts.taskId.startsWith('wemm-runtime-')) {
+          callOrder.push('download_runtime')
+          // 下载期间不应提前停服
+          expect(currentFocusState).toBe('held')
+          await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+          await fs.promises.writeFile(opts.destPath, runtimeZipBuf)
+          return {
+            success: true,
+            localPath: opts.destPath,
+            downloadedBytes: runtimeZipBuf.length,
+            actualSha256: sha256Of(runtimeZipBuf)
+          }
+        }
+        const matchedName = Object.keys(files).find(k => opts.destPath.endsWith(k))
+        const buf = matchedName ? files[matchedName as keyof typeof files] : Buffer.from('')
+        await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+        await fs.promises.writeFile(opts.destPath, buf)
+        return {
+          success: true,
+          localPath: opts.destPath,
+          downloadedBytes: buf.length,
+          actualSha256: sha256Of(buf)
+        }
+      },
+      extractArchive: async (_zip, destDir) => {
+        callOrder.push('extract_runtime')
+        // 解压期间仍不应提前停服
+        expect(currentFocusState).toBe('held')
+        await fs.promises.mkdir(destDir, { recursive: true })
+        await fs.promises.writeFile(path.join(destDir, 'llama-server.exe'), 'v2')
+      },
+      atomicSwitchFn: async (stagingDir, targetDir) => {
+        if (targetDir.includes('wemm-runtimes')) {
+          callOrder.push('atomic_switch_runtime')
+          expect(currentFocusState).toBe('free')
+        }
+        await fs.promises.rm(targetDir, { recursive: true, force: true }).catch(() => {})
+        await fs.promises.mkdir(path.dirname(targetDir), { recursive: true })
+        await fs.promises.rename(stagingDir, targetDir)
+      },
+      checkDiskSpaceFn: () => ({
+        sufficient: true,
+        availableBytes: 50 * 1024 ** 3,
+        requiredBytes: 1024
+      })
+    })
+
+    const res = await svc.install('av_embed')
+    expect(res.errorCode).toBeUndefined()
+    expect(res.ok).toBe(true)
+    expect(callOrder).toEqual([
+      'download_runtime',
+      'extract_runtime',
+      'pauseActiveWeMMWave',
+      'requestStopWeMMFocus',
+      'atomic_switch_runtime'
+    ])
+    svc.dispose()
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  })
 })

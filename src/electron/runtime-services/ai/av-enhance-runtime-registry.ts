@@ -10,6 +10,9 @@ export interface RegisteredAvEnhanceDaoRuntime {
   db?: Database
   dao: VideoAvEnhancementDao
   isWaveActive?: () => boolean
+  getActiveWaveStage?: () => 'stage2' | 'stage3' | null
+  getActiveWaveWorkspaceId?: () => string | null
+  preemptStage2ForSearch?: <T>(fn: () => Promise<T>) => Promise<{ preempted: boolean; result?: T }>
   isWeMMWarmResident?: () => boolean
   embedQueryText?: (req: { text: string; workspaceId?: string }) => Promise<{ embedding: number[] }>
 }
