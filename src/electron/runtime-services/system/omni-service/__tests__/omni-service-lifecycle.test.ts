@@ -1510,4 +1510,47 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
       warnSpy.mockRestore()
     }
   })
+
+  describe('setOmniConfigValueProvider 模块级依赖注入', () => {
+    afterEach(async () => {
+      const { setOmniConfigValueProvider } = await import('../omni-service')
+      setOmniConfigValueProvider(null)
+    })
+
+    it('调用 setOmniConfigValueProvider 不提前触发 OmniService.getInstance() 实例化', async () => {
+      const { OmniService, setOmniConfigValueProvider } = await import('../omni-service')
+      const prevInstance = (OmniService as any).instance
+      ;(OmniService as any).instance = undefined
+      try {
+        setOmniConfigValueProvider(<T>(key: string) => (key === 'TEST_KEY' ? ('ok' as T) : undefined))
+        expect((OmniService as any).instance).toBeUndefined()
+      } finally {
+        ;(OmniService as any).instance = prevInstance
+      }
+    })
+
+    it('未注入返回 undefined，注入后正常返回配置值，provider 抛错记录告警并安全返回 undefined', async () => {
+      const { OmniService, setOmniConfigValueProvider } = await import('../omni-service')
+      const svc = OmniService.getInstance() as any
+
+      setOmniConfigValueProvider(null)
+      expect(svc.getConfigValue('OMNI_PORT')).toBeUndefined()
+
+      setOmniConfigValueProvider(<T>(key: string) =>
+        key === 'OMNI_PORT' ? (18080 as unknown as T) : undefined
+      )
+      expect(svc.getConfigValue('OMNI_PORT')).toBe(18080)
+
+      const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      try {
+        setOmniConfigValueProvider(() => {
+          throw new Error('config store unavailable')
+        })
+        expect(svc.getConfigValue('OMNI_PORT')).toBeUndefined()
+        expect(warnSpy).toHaveBeenCalled()
+      } finally {
+        warnSpy.mockRestore()
+      }
+    })
+  })
 })

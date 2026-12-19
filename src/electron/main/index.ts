@@ -125,7 +125,13 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('no-sandbox')
 }
 import * as path from 'node:path'
-import { logger, LogCategory, ErrorNormalizer, PluginPathResolver } from '@firefly/shared'
+import {
+  logger,
+  LogCategory,
+  ErrorNormalizer,
+  PluginPathResolver,
+  registerSystemLocaleProvider
+} from '@firefly/shared'
 import { loggingService } from '../runtime-services/system/logging-service'
 // 逆地理编码适配器注册：将 omniService 能力注入 core-engine（模块求值即注册，须早于任何维度分析）
 import '../runtime-services/system/geo-adapter'
@@ -532,7 +538,7 @@ import { LicenseService, LicenseStatus } from '../runtime-services/system/licens
 import { postHogMain } from '../services/posthog-service'
 
 // PRD-0044（S4）：llamaModelManager 导入随 MODEL_STORAGE_PATH 订阅点删除后已无使用，清退
-import { omniService } from '../runtime-services/system/omni-service'
+import { omniService, setOmniConfigValueProvider } from '../runtime-services/system/omni-service'
 import { hardwareDetectionService } from '../runtime-services/system/hardware-detection-service'
 import { deploymentIntegrityVerifier } from '../runtime-services/llama/deployment-integrity-verifier'
 
@@ -1008,6 +1014,10 @@ ConfigOrchestrator.getInstance().onValueChange('HARDWARE_GPU_INFO', () => {
 // 引擎切换归萤核AI引擎（engineBridge.switchBackend），桌面不再以该配置驱动服务重启
 
 setStartupTimelineLogger(logger)
+// 模块顶层完成 Omni 配置提供者注入（纯闭包赋值，零提前实例化副作用，彻底消除 ready 前窗口）
+setOmniConfigValueProvider(<T>(key: string) =>
+  ConfigOrchestrator.getInstance().getValue<T>(key)
+)
 mark('mod:eval:end')
 
 // =================================================================
@@ -1016,6 +1026,7 @@ mark('mod:eval:end')
 
 app.on('ready', async () => {
   mark('app:ready')
+  registerSystemLocaleProvider(() => (app.isReady() ? app.getLocale() : undefined))
   initPowerEventHub()
   const perfFlags = getPerfFlagsSnapshot(app.getPath('userData'))
   initStartupGates({ bypassAll: !perfFlags.startup.earlyWindow })

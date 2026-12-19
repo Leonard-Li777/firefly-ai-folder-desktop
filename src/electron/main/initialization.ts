@@ -33,7 +33,7 @@ import { hardwareDetectionService } from '../runtime-services/system/hardware-de
 import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
 import { userTierService } from '../runtime-services/user-tier/user-tier-service'
 import { networkInterceptorService } from '../services/network-interceptor-service'
-import { omniService } from '../runtime-services/system/omni-service'
+import { omniService, setOmniConfigValueProvider } from '../runtime-services/system/omni-service'
 import { invitationService } from '../runtime-services/invitation/invitation-service'
 import { modelMigrationService } from '../runtime-services/llama/model-migration-service'
 import { deploymentIntegrityVerifier } from '../runtime-services/llama/deployment-integrity-verifier'
@@ -459,6 +459,10 @@ export async function initializeMinimalServices(options?: {
   try {
     // 关键：将桌面侧 ConfigOrchestrator 注入 AI 包（包内服务如 unifiedModelManager 通过该静态入口读取配置）
     AIPackageConfigOrchestrator.setInstance(ConfigOrchestrator.getInstance())
+    // 幂等补齐 Omni 配置提供者（确保独立调用 initializeMinimalServices 路径亦完成注入）
+    setOmniConfigValueProvider(<T>(key: string) =>
+      ConfigOrchestrator.getInstance().getValue<T>(key)
+    )
     logger.debug(LogCategory.MAIN, '正在初始化配置阶段所需的最小服务...')
     // 固化热更新启动序（Spec v1.4 §3.4 / Ticket 04）：
     // 早于 engineBridgeService.ensureRunning() 与 omniService.start()，先同步注册双引擎 RuntimeAdapter 并启动异步旧槽复检；

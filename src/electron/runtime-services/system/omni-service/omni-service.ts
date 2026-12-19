@@ -128,6 +128,21 @@ export type {
   VerifyInstanceResult
 } from './omni-service-base'
 
+export type OmniConfigValueProvider = <T>(key: string) => T | undefined
+
+let omniConfigValueProvider: OmniConfigValueProvider | null = null
+let hasWarnedMissingConfigProvider = false
+
+/**
+ * 注册主进程配置读取回调（模块级注入，避免经 `omniService` Proxy 提前触发 `OmniService.getInstance()` 实例化副作用）。
+ */
+export function setOmniConfigValueProvider(provider: OmniConfigValueProvider | null): void {
+  omniConfigValueProvider = provider
+  if (provider === null) {
+    hasWarnedMissingConfigProvider = false
+  }
+}
+
 export class OmniService extends OmniServiceBase {
   private static instance: OmniService
 
@@ -238,12 +253,25 @@ export class OmniService extends OmniServiceBase {
 
   /** 安全惰性获取 ConfigOrchestrator 中的配置值，避免顶层同步导入 electron-conf 破坏单测 */
   private getConfigValue<T>(key: string): T | undefined {
+    if (!omniConfigValueProvider) {
+      if (
+        !hasWarnedMissingConfigProvider &&
+        typeof process !== 'undefined' &&
+        (process as any).type === 'browser' &&
+        !process.env.ELECTRON_RUN_AS_NODE
+      ) {
+        hasWarnedMissingConfigProvider = true
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[OmniService] configValueProvider 尚未注入，跳过读取配置键: ${key}`
+        )
+      }
+      return undefined
+    }
     try {
-      const req = typeof require !== 'undefined' ? require : eval('require')
-      return req('../../../config/config-orchestrator')
-        ?.ConfigOrchestrator?.getInstance?.()
-        ?.getValue?.(key)
-    } catch {
+      return omniConfigValueProvider<T>(key)
+    } catch (error) {
+      logger.warn(LogCategory.SYSTEM, `[OmniService] 读取配置键 ${key} 失败:`, error)
       return undefined
     }
   }
