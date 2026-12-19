@@ -253,6 +253,94 @@ describe('unified-queue helpers & components', () => {
     expect(screen.getByRole('button', { name: /其它/ }).textContent).toContain('0')
   })
 
+  it('EnvRecoveryTabView 将所有环境补齐原因枚举码映射为本地化中文标签，不泄露原始 missing_* 字符串', async () => {
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const origClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      value: 960
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      value: 320
+    })
+
+    try {
+      const { EnvRecoveryTabView, formatEnvReasonText, getEnvReasonLabel } =
+        await import('../unified-queue/EnvRecoveryTabView')
+
+      expect(getEnvReasonLabel('missing_file_vector')).toBe('缺少语义检索索引')
+      expect(getEnvReasonLabel('missing_video_chunks')).toBe('缺少视频切片')
+      expect(getEnvReasonLabel('missing_video_chunk_vectors')).toBe('缺少视频片段检索索引')
+      expect(getEnvReasonLabel('missing_audio_transcript')).toBe('缺少语音转写')
+      expect(getEnvReasonLabel('missing_image_ocr')).toBe('缺少图片文字识别')
+      expect(getEnvReasonLabel('missing_document_content')).toBe('缺少文档正文')
+      expect(getEnvReasonLabel('missing_office_cover')).toBe('缺少文档封面预览')
+      expect(getEnvReasonLabel('missing_thumbnail')).toBe('缺少缩略图')
+      expect(getEnvReasonLabel('missing_visual_analysis')).toBe('缺少画面分析')
+      expect(getEnvReasonLabel('missing_visual_tags')).toBe('缺少画面标签')
+      expect(getEnvReasonLabel('missing_nsfw_perception')).toBe('缺少内容安全识别')
+      expect(getEnvReasonLabel('video_chunk_span_outdated_4_vs_8')).toBe('视频切片规则已更新')
+      expect(getEnvReasonLabel('unknown_future_reason_code')).toBe('等待环境能力就绪后补全')
+
+      expect(
+        formatEnvReasonText({
+          workspaceFileId: 99,
+          missingReasons: [
+            'missing_video_chunks',
+            'missing_audio_transcript',
+            'missing_file_vector'
+          ]
+        })
+      ).toBe('缺少视频切片、缺少语音转写、缺少语义检索索引')
+
+      render(
+        <EnvRecoveryTabView
+          items={[
+            {
+              workspaceFileId: 44,
+              fileFingerprint: 'fp-vid',
+              path: '/ws/Dimensions_9_Francais.mov',
+              name: 'Dimensions_9_Francais.mov',
+              missingReasons: ['missing_video_chunks', 'missing_audio_transcript']
+            },
+            {
+              workspaceFileId: 45,
+              fileFingerprint: 'fp-srt',
+              path: '/ws/Dimensions_9_Francais_ar.srt',
+              name: 'Dimensions_9_Francais_ar.srt',
+              missingReasons: ['missing_file_vector']
+            }
+          ]}
+          workspaceId={7}
+          swapFileNameDisplay={false}
+          locatedTarget={null}
+          onConsumeLocatedTarget={vi.fn()}
+          onStartRecovery={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onEnqueueItem={vi.fn()}
+          onClearFilter={vi.fn()}
+        />
+      )
+
+      const row44 = screen.getByTestId('env-recovery-row-44')
+      const row45 = screen.getByTestId('env-recovery-row-45')
+      expect(row44.textContent).toContain('缺少视频切片、缺少语音转写')
+      expect(row44.textContent).not.toContain('missing_')
+      expect(row45.textContent).toContain('缺少语义检索索引')
+      expect(row45.textContent).not.toContain('missing_')
+      expect(row44.querySelector('[title="缺少视频切片、缺少语音转写"]')).not.toBeNull()
+      expect(row45.querySelector('[title="缺少语义检索索引"]')).not.toBeNull()
+    } finally {
+      if (origClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+      if (origClientHeight) {
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+      }
+    }
+  })
+
   it('VideoBackfillTabView counts failedSlices from real WorkspacePendingBackfillVideoItem and exposes only all/failed filters', async () => {
     const { VideoBackfillTabView } = await import('../unified-queue/VideoBackfillTabView')
     render(
