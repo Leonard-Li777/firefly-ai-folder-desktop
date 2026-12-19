@@ -31,21 +31,21 @@ export interface BlendPreviewSectionProps {
 
 const BLOCK_ITEMS: Array<{
   key: keyof BlendBlockCounts
-  label: string
+  getLabel: () => string
   icon: string
 }> = [
-  { key: 'SC', label: '场景', icon: 'landscape' },
-  { key: 'OB', label: '物体', icon: 'category' },
-  { key: 'ME', label: '网格', icon: 'polyline' },
-  { key: 'MA', label: '材质', icon: 'palette' },
-  { key: 'TE', label: '纹理', icon: 'texture' },
-  { key: 'CA', label: '相机', icon: 'videocam' },
-  { key: 'LA', label: '灯光', icon: 'light_mode' },
-  { key: 'WO', label: '世界', icon: 'public' },
-  { key: 'IM', label: '图像', icon: 'image' },
-  { key: 'AR', label: '骨骼', icon: 'accessibility_new' },
-  { key: 'GR', label: '集合', icon: 'workspaces' },
-  { key: 'TX', label: '脚本', icon: 'description' }
+  { key: 'SC', getLabel: () => t('场景'), icon: 'landscape' },
+  { key: 'OB', getLabel: () => t('物体'), icon: 'category' },
+  { key: 'ME', getLabel: () => t('网格'), icon: 'polyline' },
+  { key: 'MA', getLabel: () => t('材质'), icon: 'palette' },
+  { key: 'TE', getLabel: () => t('纹理'), icon: 'texture' },
+  { key: 'CA', getLabel: () => t('相机'), icon: 'videocam' },
+  { key: 'LA', getLabel: () => t('灯光'), icon: 'light_mode' },
+  { key: 'WO', getLabel: () => t('世界'), icon: 'public' },
+  { key: 'IM', getLabel: () => t('图像'), icon: 'image' },
+  { key: 'AR', getLabel: () => t('骨骼'), icon: 'accessibility_new' },
+  { key: 'GR', getLabel: () => t('集合'), icon: 'workspaces' },
+  { key: 'TX', getLabel: () => t('脚本'), icon: 'description' }
 ]
 
 export const BlendPreviewSection: React.FC<BlendPreviewSectionProps> = ({
@@ -247,7 +247,7 @@ export const BlendPreviewSection: React.FC<BlendPreviewSectionProps> = ({
                     icon={item.icon}
                     className="text-base text-muted-foreground shrink-0"
                   />
-                  <span className="text-xs text-foreground truncate">{t(item.label)}</span>
+                  <span className="text-xs text-foreground truncate">{item.getLabel()}</span>
                 </div>
                 <span className="text-xs font-mono font-semibold text-primary ml-2">
                   {result.blockCounts[item.key]}
