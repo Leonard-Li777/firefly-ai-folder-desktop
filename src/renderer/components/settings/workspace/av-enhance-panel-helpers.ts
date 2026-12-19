@@ -32,6 +32,8 @@ export function resolveAvEnhanceErrorMessage(errorKey: string | null | undefined
       return t('当前为免费版体验范围，升级 Pro 后可解锁整部视频的影音深度增强与优先处理。')
     case 'av_enhance.error.vram_busy':
       return t('当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。')
+    case 'av_enhance.error.stage3_vram_insufficient':
+      return t('当前可用显存不足，暂无法启动长视频深度理解，请关闭占用显存的应用后重试。')
     case 'av_enhance.error.hardware_unsupported':
       return t('当前系统或显卡硬件暂不支持影音深度增强。')
     case 'av_enhance.error.module_missing':

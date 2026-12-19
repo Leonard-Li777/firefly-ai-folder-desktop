@@ -1013,6 +1013,22 @@ function createDefaultVramArbiter(
     },
     stopSlotAndWaitExit: async () => {
       await postFocusRelease(8_000)
+    },
+    releaseGeneralEngineVram: async () => {
+      try {
+        await fetchImpl(`${getBaseUrl()}/api/engine/stop`, {
+          method: 'POST',
+          headers: buildHeaders(`wemm-reclaim-engine-${Date.now()}`),
+          signal: AbortSignal.timeout(10_000)
+        })
+      } catch (err) {
+        logger.warn(
+          LogCategory.AI_SERVICE,
+          `[AvEnhanceRuntime] 释放通用引擎显存 (/api/engine/stop) 失败（已忽略继续重测）: ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+      }
     }
   }
 }
