@@ -1211,4 +1211,68 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     expect(await screen.findByTestId('av-enhance-downloading')).toBeTruthy()
     expect(screen.queryByTestId('av-enhance-runtime-update-banner')).toBeNull()
   })
+
+  it('T-17: 队列中没有待处理文件时，对应队列「开始」与顶部「开始深度增强」按钮自动禁用', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: []
+    })
+
+    const { unmount } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const emptyStartAllBtn = (await screen.findByTestId(
+      'av-enhance-start-btn'
+    )) as HTMLButtonElement
+    const emptyStage2Btn = screen.getByTestId('av-enhance-start-stage2-btn') as HTMLButtonElement
+    const emptyStage3Btn = screen.getByTestId('av-enhance-start-stage3-btn') as HTMLButtonElement
+
+    expect(emptyStartAllBtn.disabled).toBe(true)
+    expect(emptyStage2Btn.disabled).toBe(true)
+    expect(emptyStage3Btn.disabled).toBe(true)
+
+    unmount()
+
+    // 仅 Stage 3 有未完成项（Stage 2 均已完成）：Stage 2 开始禁用，Stage 3 开始与顶部开始深度增强可用
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_s2_done_only',
+          fileName: 'done-s2.mp4',
+          stage2Status: 'done',
+          stage3Status: 'pending'
+        })
+      ]
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const partialStartAllBtn = (await screen.findByTestId(
+      'av-enhance-start-btn'
+    )) as HTMLButtonElement
+    const partialStage2Btn = screen.getByTestId('av-enhance-start-stage2-btn') as HTMLButtonElement
+    const partialStage3Btn = screen.getByTestId('av-enhance-start-stage3-btn') as HTMLButtonElement
+
+    expect(partialStartAllBtn.disabled).toBe(false)
+    expect(partialStage2Btn.disabled).toBe(true)
+    expect(partialStage3Btn.disabled).toBe(false)
+  })
 })
