@@ -251,20 +251,20 @@ export class DirectoryProcessor {
         this.updateItemStatus(item.id, 'completed', 100)
       } else {
         // ADR-0086：普通非最小单元目录严禁在入队展开时触发同步 LLM 目录分析（目录级自动 LLM = 0）。
-        // 仅清理历史关闭最小单元识别后的残留 file_units 记录，并确保 workspace_directories 行存在即直接展开子项入队。
-        if (!enableUnitRecognition) {
-          const prevUnit = databaseService.db
-            ?.prepare('SELECT id FROM file_units WHERE path = ?')
-            .get(item.path) as any
-          if (prevUnit) {
-            this.directoryContextCache.delete(normalizeForCache(item.path))
-            // 删除旧的 file_units 记录，避免 read-directory 再次标记为最小单元
-            databaseService.db?.prepare('DELETE FROM file_units WHERE id = ?').run(prevUnit.id)
-            logger.info(
-              LogCategory.ANALYSIS_QUEUE,
-              `[分析队列] 最小单元已关闭，已清除历史单元记录: ${item.path}`
-            )
-          }
+        // 若该目录存在历史残留的 file_units 记录（例如关闭最小单元识别，或已移除旧规则如 design_project 后重分析），
+        // 统一清理，避免 read-directory 仍将其错误标记为最小单元。
+        const prevUnit = databaseService.db
+          ?.prepare('SELECT id, type FROM file_units WHERE path = ?')
+          .get(item.path) as any
+        if (prevUnit) {
+          this.directoryContextCache.delete(normalizeForCache(item.path))
+          databaseService.db?.prepare('DELETE FROM file_units WHERE id = ?').run(prevUnit.id)
+          logger.info(
+            LogCategory.ANALYSIS_QUEUE,
+            enableUnitRecognition
+              ? `[分析队列] 目录不再满足最小单元条件，已清除历史单元记录 (${prevUnit.type}): ${item.path}`
+              : `[分析队列] 最小单元已关闭，已清除历史单元记录 (${prevUnit.type}): ${item.path}`
+          )
         }
 
         // 确保普通目录自身在 workspace_directories 表中已落行（幂等），随后直接展开子项入队
