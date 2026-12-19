@@ -8,6 +8,20 @@ import {
   type FooterQueueStatusButtonProps
 } from '../FooterQueueStatusButton'
 
+const { mockOpenAndLocateQueue } = vi.hoisted(() => ({
+  mockOpenAndLocateQueue: vi.fn()
+}))
+
+vi.mock('@/renderer/stores/analysis-queue-store', () => {
+  const hook: any = (selector: (s: any) => any) => selector({})
+  hook.getState = () => ({
+    openAndLocateQueue: mockOpenAndLocateQueue
+  })
+  return {
+    useAnalysisQueueStore: hook
+  }
+})
+
 vi.mock('@app/languages', () => ({
   default: {},
   t: (str: string) => str
@@ -50,7 +64,6 @@ function buildBaseProps(
     workspaceDirectories: [workspace],
     resolveEffectiveAnalysisMode: () => 'standard',
     onToggleQueue: vi.fn(),
-    onOpenAvEnhance: vi.fn(),
     ...overrides
   }
 }
@@ -60,14 +73,12 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     vi.clearAllMocks()
   })
 
-  it('Stage 2 增强中时显示当前文件名、分片进度与待增强数量，不显示空闲，点击打开增强页', () => {
-    const onOpenAvEnhance = vi.fn()
+  it('Stage 2 增强中时显示当前文件名、分片进度与待增强数量，不显示空闲，点击直达分析队列音画增强页签而不弹出待补文件设置 Tab', () => {
     const onToggleQueue = vi.fn()
 
     render(
       <FooterQueueStatusButton
         {...buildBaseProps({
-          onOpenAvEnhance,
           onToggleQueue,
           avEnhance: {
             running: true,
@@ -95,7 +106,12 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     expect(screen.getByTestId('footer-av-enhance-bar')).toBeTruthy()
 
     fireEvent.click(button)
-    expect(onOpenAvEnhance).toHaveBeenCalledWith(7)
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'av',
+      workspaceId: 7,
+      fileFingerprint: 'fp-1',
+      highlight: true
+    })
     expect(onToggleQueue).not.toHaveBeenCalled()
   })
 

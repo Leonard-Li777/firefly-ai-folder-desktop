@@ -46,6 +46,7 @@ import { ErrorNormalizer } from '@firefly/shared'
 import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTransparencyBadge'
 import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
 import { FooterPendingBackfillTicker } from '@/renderer/components/common/FooterPendingBackfillTicker'
+import { FooterWemmServiceTicker } from '@/renderer/components/common/FooterWemmServiceTicker'
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
 import { selectNextVersionInfo } from '@/shared/types/update-state'
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
@@ -1556,12 +1557,6 @@ export function Footer() {
             globalAnalysisMode={config?.analysisMode}
             resolveEffectiveAnalysisMode={resolveEffectiveAnalysisMode}
             onToggleQueue={toggleQueue}
-            onOpenAvEnhance={wsId => {
-              void openWorkspaceSettings({
-                workspaceId: wsId ?? currentWorkspaceDirectory?.id,
-                targetTab: 'pending_backfill:av_enhance'
-              })
-            }}
           />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <FooterPendingBackfillTicker
@@ -1572,6 +1567,16 @@ export function Footer() {
               void openWorkspaceSettings({
                 workspaceId: currentWorkspaceDirectory?.id,
                 targetTab
+              })
+            }}
+          />
+          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+          <FooterWemmServiceTicker
+            currentWorkspace={currentWorkspaceDirectory}
+            onOpenPendingBackfill={() => {
+              void openWorkspaceSettings({
+                workspaceId: currentWorkspaceDirectory?.id,
+                targetTab: 'pending_backfill'
               })
             }}
           />
