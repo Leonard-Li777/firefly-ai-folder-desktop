@@ -8,6 +8,7 @@ import {
   findActiveStage3SegmentIndex,
   type Stage3TimelineSegment
 } from '../FilePreview/MediaPreviewSections'
+import { findActiveTimelineSliceIndex } from '../VideoChunkTagTimeline'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 
 vi.mock('@app/languages', () => ({
@@ -54,6 +55,27 @@ describe('Ticket 04: findActiveStage3SegmentIndex binary search & gap guard', ()
     expect(findActiveStage3SegmentIndex(segments, 100)).toBe(-1)
     expect(findActiveStage3SegmentIndex(segments, 120)).toBe(-1)
     expect(findActiveStage3SegmentIndex(segments, -1)).toBe(-1)
+  })
+})
+
+describe('VideoChunkTagTimeline: findActiveTimelineSliceIndex single-active guard for overlapping coalesced spans', () => {
+  const overlappingSlices = [
+    { startSec: 34, endSec: 41 },
+    { startSec: 42, endSec: 95 },
+    { startSec: 49, endSec: 55 },
+    { startSec: 56, endSec: 92 },
+    { startSec: 65, endSec: 90 },
+    { startSec: 73, endSec: 79 },
+    { startSec: 80, endSec: 88 },
+    { startSec: 88, endSec: 96 }
+  ]
+
+  it('highlights only the latest matching slice (01:20) at t=82 even when earlier coalesced spans cover t=82', () => {
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 82)).toBe(6)
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 58)).toBe(3)
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 50)).toBe(2)
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 10)).toBe(-1)
+    expect(findActiveTimelineSliceIndex(overlappingSlices, 100)).toBe(-1)
   })
 })
 

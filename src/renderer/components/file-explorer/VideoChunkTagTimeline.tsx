@@ -177,6 +177,44 @@ export function buildTimelineRepresentativeTags(
   return result
 }
 
+/**
+ * 在按 startSec 升序排列的时间切片数组中定位当前播放进度命中的唯一切片索引。
+ *
+ * 根因防护：聚合标签的 `timestamps` 经跨片段 episode 合并后，`endSec` 可能跨越后续多个切片；
+ * 若逐项独立判断 `startSec <= t < endSec` 会导致多个历史切片同时被高亮。
+ * 此处通过二分定位最后一个 `startSec <= currentTimeSec` 的切片，并校验 `currentTimeSec < rawEnd`，
+ * 保证任意时刻至多高亮 1 个当前时间切片。
+ */
+export function findActiveTimelineSliceIndex(
+  slices: ReadonlyArray<{ startSec: number; endSec: number }>,
+  currentTimeSec?: number
+): number {
+  if (
+    typeof currentTimeSec !== 'number' ||
+    !Number.isFinite(currentTimeSec) ||
+    currentTimeSec < 0 ||
+    slices.length === 0
+  ) {
+    return -1
+  }
+  let lo = 0
+  let hi = slices.length - 1
+  let candidate = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (slices[mid].startSec <= currentTimeSec) {
+      candidate = mid
+      lo = mid + 1
+    } else {
+      hi = mid - 1
+    }
+  }
+  if (candidate < 0) return -1
+  const slice = slices[candidate]
+  const rawEnd = slice.endSec > slice.startSec ? slice.endSec : slice.startSec + 1
+  return currentTimeSec < rawEnd ? candidate : -1
+}
+
 interface VideoChunkTagTimelineProps {
   filePath: string
   formatTimestamp: (sec: number) => string
@@ -227,6 +265,19 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     () => buildTimelineRepresentativeTags(chunkSlices),
     [chunkSlices]
   )
+  const activeChunkSliceIndex = useMemo(
+    () => findActiveTimelineSliceIndex(chunkSlices, currentTimeSec),
+    [chunkSlices, currentTimeSec]
+  )
+  const activeTimelineSliceIndex = useMemo(
+    () => findActiveTimelineSliceIndex(timelineSliceTags, currentTimeSec),
+    [timelineSliceTags, currentTimeSec]
+  )
+  const activeSliceTagCodes = useMemo(() => {
+    if (activeChunkSliceIndex < 0) return null
+    const activeSlice = chunkSlices[activeChunkSliceIndex]
+    return activeSlice ? new Set(activeSlice.tags.map(t => t.tagCode)) : null
+  }, [chunkSlices, activeChunkSliceIndex])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -457,12 +508,8 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           data-testid="video-timeline-chunks-view"
           className="flex flex-col gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
         >
-          {chunkSlices.map(slice => {
-            const isSliceActive =
-              typeof currentTimeSec === 'number' &&
-              Number.isFinite(currentTimeSec) &&
-              currentTimeSec >= slice.startSec &&
-              currentTimeSec < (slice.endSec > slice.startSec ? slice.endSec : slice.startSec + 1)
+          {chunkSlices.map((slice, sliceIdx) => {
+            const isSliceActive = sliceIdx === activeChunkSliceIndex
             return (
               <div
                 key={`${slice.chunkIndex}-${slice.startSec}`}
@@ -508,12 +555,8 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
         </div>
       ) : viewMode === 'timeline' ? (
         <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
-          {timelineSliceTags.map(item => {
-            const isItemActive =
-              typeof currentTimeSec === 'number' &&
-              Number.isFinite(currentTimeSec) &&
-              currentTimeSec >= item.startSec &&
-              currentTimeSec < (item.endSec > item.startSec ? item.endSec : item.startSec + 1)
+          {timelineSliceTags.map((item, itemIdx) => {
+            const isItemActive = itemIdx === activeTimelineSliceIndex
             return (
               <button
                 key={`${item.chunkIndex}-${item.startSec}-${item.tagCode}`}
@@ -544,16 +587,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
       ) : (
         <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
           {curatedTags.map(tag => {
-            const isTagActive =
-              typeof currentTimeSec === 'number' &&
-              Number.isFinite(currentTimeSec) &&
-              (tag.timestamps.length > 0
-                ? tag.timestamps.some(
-                    ts =>
-                      currentTimeSec >= ts.startSec &&
-                      currentTimeSec < (ts.endSec > ts.startSec ? ts.endSec : ts.startSec + 1)
-                  )
-                : currentTimeSec >= tag.firstStartSec && currentTimeSec < tag.firstStartSec + 1)
+            const isTagActive = Boolean(activeSliceTagCodes?.has(tag.tagCode))
             return (
               <button
                 key={tag.tagCode}
