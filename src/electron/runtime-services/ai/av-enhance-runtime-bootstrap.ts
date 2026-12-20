@@ -1191,6 +1191,146 @@ async function defaultSliceAudioWindowToTempWav(params: {
   })
 }
 
+async function repairCorruptVideoWindowWithFfmpeg(params: {
+  mediaPath: string
+  startSec: number
+  endSec: number
+  signal?: AbortSignal
+}): Promise<{
+  repairedPath: string
+  allowedRoot: string
+  cleanup: () => Promise<void>
+} | null> {
+  const { mediaPath, startSec, endSec, signal } = params
+  if (signal?.aborted) return null
+  if (
+    !Number.isFinite(startSec) ||
+    !Number.isFinite(endSec) ||
+    startSec < 0 ||
+    endSec <= startSec
+  ) {
+    return null
+  }
+
+  let ffmpegPath: string | null = null
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { ffmpegService } = require('../system/ffmpeg-service') as {
+      ffmpegService: { getFfmpegPath: () => string | null }
+    }
+    ffmpegPath = ffmpegService.getFfmpegPath()
+  } catch {
+    return null
+  }
+  if (!ffmpegPath) return null
+
+  const durationSec = Math.max(0.1, endSec - startSec)
+  const preSeek = Math.max(0, startSec - 5)
+  const postSeek = startSec - preSeek
+  const tmpMp4 = path.join(
+    os.tmpdir(),
+    `ff_wemm_repair_${process.pid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.mp4`
+  )
+  const args: string[] = [
+    '-y',
+    '-nostdin',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-fflags',
+    '+discardcorrupt',
+    '-err_detect',
+    'ignore_err'
+  ]
+  if (preSeek > 0) {
+    args.push('-ss', preSeek.toFixed(3))
+  }
+  args.push(
+    '-i',
+    mediaPath,
+    '-ss',
+    postSeek.toFixed(3),
+    '-t',
+    durationSec.toFixed(3),
+    '-map',
+    '0:v:0',
+    '-map',
+    '0:a?',
+    '-vf',
+    "scale='if(gte(iw,ih),max(2,trunc(min(960,iw)/2)*2),-2)':'if(gte(iw,ih),-2,max(2,trunc(min(960,iw)/2)*2))'",
+    '-fps_mode',
+    'cfr',
+    '-r',
+    '10',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'ultrafast',
+    '-c:a',
+    'aac',
+    '-movflags',
+    '+faststart',
+    '-avoid_negative_ts',
+    'make_zero',
+    tmpMp4
+  )
+
+  const ok = await new Promise<boolean>(resolve => {
+    try {
+      const cwd = ResourceLocator.resolveSafeMediaCwd(ffmpegPath!, [mediaPath, tmpMp4])
+      const child = execFile(
+        ffmpegPath!,
+        args,
+        { windowsHide: true, cwd, timeout: 120_000 },
+        error => {
+          if (error || signal?.aborted) {
+            resolve(false)
+            return
+          }
+          resolve(true)
+        }
+      )
+      if (signal) {
+        const onAbort = () => {
+          try {
+            child.kill()
+          } catch {}
+        }
+        signal.addEventListener('abort', onAbort, { once: true })
+        child.once('exit', () => signal.removeEventListener('abort', onAbort))
+        if (signal.aborted) onAbort()
+      }
+    } catch {
+      resolve(false)
+    }
+  })
+
+  if (!ok) {
+    await fs.promises.unlink(tmpMp4).catch(() => {})
+    return null
+  }
+  try {
+    const stat = await fs.promises.stat(tmpMp4)
+    if (!stat.isFile() || stat.size <= 0) {
+      await fs.promises.unlink(tmpMp4).catch(() => {})
+      return null
+    }
+  } catch {
+    await fs.promises.unlink(tmpMp4).catch(() => {})
+    return null
+  }
+
+  return {
+    repairedPath: tmpMp4,
+    allowedRoot: tmpMp4,
+    cleanup: async () => {
+      await fs.promises.unlink(tmpMp4).catch(() => {})
+    }
+  }
+}
+
 export function createAvEnhanceIpcRuntime(
   db: Database,
   deps: AvEnhanceRuntimeBootstrapDeps = {}
@@ -1405,6 +1545,7 @@ export function createAvEnhanceIpcRuntime(
     vectorStore,
     resolveMediaFile,
     resolveSpeechTranscript,
+    repairCorruptVideoWindow: repairCorruptVideoWindowWithFfmpeg,
     callbacks: {
       onConfigChanged: (workspaceId, config) => {
         if (deps.onConfigChanged) {

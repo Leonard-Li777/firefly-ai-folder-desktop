@@ -82,6 +82,7 @@ export const Organize: React.FC = () => {
     organizeMode,
     setOrganizeMode,
     incrementalVdId,
+    initialDraftTree,
     handleSelectIncrementalVd,
     isLimitPredict,
     isLoadingFiles,
@@ -263,9 +264,10 @@ export const Organize: React.FC = () => {
       organizeMode !== 'fast-organize' &&
       organizeMode !== 'fine-organize')
 
-  const hasClassifiedInTree = useMemo(() => {
-    const tree = finalTree?.length ? finalTree : draftTree
-    if (!Array.isArray(tree) || tree.length === 0) return false
+  // 仅检查入场基线树（initialDraftTree）中是否存在前次已归类文件，与 use-organize-files.ts 实际过滤逻辑同源；
+  // 严禁读取 finalTree/draftTree，否则全新整理自动保存草稿并完成归类后会误判为「已过滤前次已整理文件」。
+  const hasPreviousClassifiedInInitialTree = useMemo(() => {
+    if (!Array.isArray(initialDraftTree) || initialDraftTree.length === 0) return false
 
     const checkNode = (nodes: any[]): boolean => {
       for (const node of nodes) {
@@ -282,11 +284,11 @@ export const Organize: React.FC = () => {
       }
       return false
     }
-    return checkNode(tree)
-  }, [finalTree, draftTree])
+    return checkNode(initialDraftTree)
+  }, [initialDraftTree])
 
   const showFilteredBadge = Boolean(
-    (incrementalVdId || currentVDir?.id || draft?.source === 'draft') && hasClassifiedInTree
+    (incrementalVdId || (currentVDir && currentVDir.id > 0)) && hasPreviousClassifiedInInitialTree
   )
 
   const handleSaveSmartClusteringVDir = useCallback(

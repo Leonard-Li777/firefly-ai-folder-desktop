@@ -337,4 +337,172 @@ describe('WeMMWaveOrchestrator 尾部截断/越界 codec_error 容错降级', ()
       expect.objectContaining({ terminal: true, incrementRetry: false })
     )
   })
+
+  it('Stage 3: 第 1 窗遇 incomplete RGB frame 自动触发 TS 层容错重编码重试，第 2 窗越界后优雅收尾并清理临时文件', async () => {
+    const row = makeBaseRow({ stage2_status: 'done', stage3_status: 'processing' })
+    const dao = {
+      checkpointStage3Summary: vi.fn().mockReturnValue({ ok: true, version: 2 }),
+      commitStage3Summary: vi.fn().mockReturnValue({ ok: true, version: 3 }),
+      failStage3Segment: vi.fn(),
+      getWorkspaceEffectiveTier: vi.fn().mockReturnValue('pro')
+    } as unknown as VideoAvEnhancementDao
+
+    const cleanup = vi.fn().mockResolvedValue(undefined)
+    const repairCorruptVideoWindow = vi
+      .fn()
+      .mockResolvedValueOnce({
+        repairedPath: 'C:\\Temp\\ff_wemm_repair_test.mp4',
+        allowedRoot: 'C:\\Temp',
+        cleanup
+      })
+      .mockResolvedValueOnce(null)
+
+    const streamVideoAnalyze = vi
+      .fn()
+      // 第 1 窗首次调用：旧二进制因坏尾报错
+      .mockRejectedValueOnce(
+        new WeMMHttpError({
+          message: 'Source-index decoder emitted incomplete RGB frame',
+          httpStatus: 500,
+          stageErrorCode: 'codec_error',
+          isTransient: false,
+          retryExempt: false,
+          detailCode: 'ERR_CODEC'
+        })
+      )
+      // 第 1 窗用修复后的临时切片重试：成功
+      .mockResolvedValueOnce({
+        modelVer: 'wemm-video-2b-v1',
+        summary: {
+          schemaVersion: 1,
+          modelVer: 'wemm-video-2b-v1',
+          qualityPreset: 'standard',
+          hasEffectiveAudio: true,
+          segments: [
+            {
+              startSec: 0,
+              endSec: 16.9,
+              anchorTimeSec: 3,
+              summary: '容错修复后成功解析的前段画面',
+              cameraMovement: [],
+              moodTags: [],
+              bgmDescription: '',
+              speechText: '',
+              spokenKeywords: []
+            }
+          ]
+        }
+      })
+      // 第 2 窗越界 EOF
+      .mockRejectedValueOnce(
+        new WeMMHttpError({
+          message: 'Video has no visual stream',
+          httpStatus: 500,
+          stageErrorCode: 'codec_error',
+          isTransient: false,
+          retryExempt: false,
+          detailCode: 'ERR_CODEC'
+        })
+      )
+
+    const orch = new WeMMWaveOrchestrator({
+      dao,
+      engineClient: { streamVideoAnalyze } as never,
+      vramArbiter: {} as never,
+      mainQueue: {} as never,
+      vectorStore: {} as never,
+      resolveMediaFile: vi.fn().mockResolvedValue({
+        mediaPath: 'G:\\video\\(8).mp4',
+        allowedRoots: ['G:\\video']
+      }),
+      repairCorruptVideoWindow,
+      now: () => 2000
+    })
+
+    await (
+      orch as unknown as {
+        runStage3SegmentWithRetry: (...args: unknown[]) => Promise<unknown>
+      }
+    ).runStage3SegmentWithRetry(
+      makeJobState({ currentWave: 'stage3' }),
+      row,
+      makeConfig(),
+      'standard',
+      'v1'
+    )
+
+    expect(repairCorruptVideoWindow).toHaveBeenCalledTimes(2)
+    expect(streamVideoAnalyze).toHaveBeenCalledTimes(3)
+    const retryReq = streamVideoAnalyze.mock.calls[1][0]
+    expect(retryReq.mediaPath).toBe('C:\\Temp\\ff_wemm_repair_test.mp4')
+    expect(retryReq.allowedRoots).toContain('C:\\Temp')
+    expect(retryReq.startSec).toBe(0)
+    expect(retryReq.endSec).toBe(60)
+    expect(cleanup).toHaveBeenCalledTimes(1)
+    expect(dao.commitStage3Summary).toHaveBeenCalledTimes(1)
+    const committedSummary = (dao.commitStage3Summary as ReturnType<typeof vi.fn>).mock.calls[0][4]
+    expect(committedSummary.segments).toHaveLength(1)
+    expect(committedSummary.segments[0].summary).toContain('容错修复后成功解析的前段画面')
+    expect(dao.failStage3Segment).not.toHaveBeenCalled()
+  })
+
+  it('Stage 3: 容错修复返回 null 时不死循环，按确定性 codec_error 失败标死', async () => {
+    const row = makeBaseRow({ stage2_status: 'done', stage3_status: 'processing' })
+    const dao = {
+      checkpointStage3Summary: vi.fn(),
+      commitStage3Summary: vi.fn(),
+      failStage3Segment: vi.fn(),
+      getWorkspaceEffectiveTier: vi.fn().mockReturnValue('pro')
+    } as unknown as VideoAvEnhancementDao
+
+    const repairCorruptVideoWindow = vi.fn().mockResolvedValue(null)
+    const orch = new WeMMWaveOrchestrator({
+      dao,
+      engineClient: {
+        streamVideoAnalyze: vi.fn().mockRejectedValue(
+          new WeMMHttpError({
+            message: 'Source-index decoder emitted incomplete RGB frame',
+            httpStatus: 500,
+            stageErrorCode: 'codec_error',
+            isTransient: false,
+            retryExempt: false,
+            detailCode: 'ERR_CODEC'
+          })
+        )
+      } as never,
+      vramArbiter: {} as never,
+      mainQueue: {} as never,
+      vectorStore: {} as never,
+      resolveMediaFile: vi.fn().mockResolvedValue({
+        mediaPath: 'G:\\video\\corrupt-header.mp4',
+        allowedRoots: ['G:\\video']
+      }),
+      repairCorruptVideoWindow,
+      now: () => 2000
+    })
+
+    await (
+      orch as unknown as {
+        runStage3SegmentWithRetry: (...args: unknown[]) => Promise<unknown>
+      }
+    ).runStage3SegmentWithRetry(
+      makeJobState({ currentWave: 'stage3' }),
+      row,
+      makeConfig(),
+      'standard',
+      'v1'
+    )
+
+    expect(repairCorruptVideoWindow).toHaveBeenCalledTimes(1)
+    expect(dao.commitStage3Summary).not.toHaveBeenCalled()
+    expect(dao.failStage3Segment).toHaveBeenCalledTimes(1)
+    expect(dao.failStage3Segment).toHaveBeenCalledWith(
+      'ws-1',
+      'fp-truncated-001',
+      'job-1',
+      1,
+      'codec_error',
+      expect.objectContaining({ terminal: true, incrementRetry: false })
+    )
+  })
 })

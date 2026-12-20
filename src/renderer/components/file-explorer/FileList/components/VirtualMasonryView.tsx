@@ -91,11 +91,13 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
       [containerSize.width, gridCardWidth]
     )
 
+    const effectiveColumnWidth = Math.max(60, Math.round(wfMetrics.calcColumnWidth))
+
     // 按影响卡片真实高度的全部显示维度作用域隔离实测缓存（纯 useMemo 派生，避免 render 阶段改写共享 ref）
     const measuredHeightsMap = useMemo(
       () => new Map<string, number>(),
       [
-        wfMetrics.calcColumnWidth,
+        effectiveColumnWidth,
         gridShowFullFileName,
         refreshKey,
         swapFileNameDisplay,
@@ -151,7 +153,10 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     const flushRafRef = useRef<number | null>(null)
     const observedNodesRef = useRef<Map<number, HTMLDivElement>>(new Map())
 
-    // baseLayout 切换时于提交阶段同步取消挂起 rAF 并清空旧测量队列，杜绝跨目录/跨列宽高度污染
+    // baseLayout 切换时于提交阶段同步取消挂起 rAF 并清空旧测量队列，杜绝跨目录/跨列宽高度污染；
+    // 同时对当前仍挂载的卡片节点重新触发 ResizeObserver 观测（unobserve -> observe），
+    // 确保即便卡片 DOM 宽度未变（如 grid 切回 waterfall 后容器/列宽同步、窗口微调、翻页追加或缩放边界夹紧），
+    // 浏览器也能在下一布局阶段以零 Reflow 重新上报真实高度，彻底杜绝卡片卡死在 1:1 估算高度而纵向重叠。
     useLayoutEffect(() => {
       if (flushRafRef.current !== null) {
         cancelAnimationFrame(flushRafRef.current)
@@ -159,6 +164,14 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
       }
       pendingMeasurementsRef.current.clear()
       pendingBaseRef.current = null
+
+      const ro = resizeObserverRef.current
+      if (ro && observedNodesRef.current.size > 0) {
+        observedNodesRef.current.forEach(node => {
+          ro.unobserve(node)
+          ro.observe(node)
+        })
+      }
     }, [baseLayout])
 
     const flushPendingMeasurements = useCallback(() => {
