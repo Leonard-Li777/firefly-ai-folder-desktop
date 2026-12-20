@@ -1340,11 +1340,9 @@ export const GENESIS_V1_SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_workspace_files_workspace_id ON workspace_files(workspace_id);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_ws_fp ON workspace_files(workspace_id, file_fingerprint);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fp_ws ON workspace_files(file_fingerprint, workspace_id);
-  CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_id ON workspace_files(directory_id);
-  -- ADR-0086 目录画像子树聚合与受控标签筛选覆盖索引（覆盖 is_ignored/is_analyzed/mtime_ms/id）
+  -- ADR-0086 目录画像子树聚合与受控标签筛选覆盖索引（覆盖 is_ignored/is_analyzed/mtime_ms/id；左前缀覆盖原 idx_workspace_files_dir_id）
   CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_state_mtime
     ON workspace_files(directory_id, is_ignored, is_analyzed, mtime_ms DESC, id ASC);
-  CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint ON workspace_files(file_fingerprint);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint_analyzed ON workspace_files(file_fingerprint, is_analyzed);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_path ON workspace_files(path);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_path_nocase ON workspace_files(path COLLATE NOCASE);
@@ -1356,8 +1354,7 @@ export const GENESIS_V1_SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_wf_diff_cover    ON workspace_files(workspace_id, directory_id, status, is_ignored, path, file_size, mtime_ms);
   -- 活跃目录快速过滤（部分索引，排除 is_ignored=1）
   CREATE INDEX IF NOT EXISTS idx_wf_ws_active_dir ON workspace_files(workspace_id, directory_id) WHERE is_ignored = 0;
-  -- 指纹反查（部分索引，覆盖 fk 路径）
-  CREATE INDEX IF NOT EXISTS idx_wf_fp            ON workspace_files(file_fingerprint) WHERE file_fingerprint IS NOT NULL;
+  -- 注：原 idx_workspace_files_dir_id / idx_workspace_files_fingerprint / idx_wf_fp 已于 v6 迁移移除（严格被复合索引左前缀覆盖）；idx_workspace_files_workspace_id 显式保留支撑 (workspace_id, id) 游标分页。
   CREATE INDEX IF NOT EXISTS idx_workspace_directories_workspace_id ON workspace_directories(workspace_id);
   CREATE INDEX IF NOT EXISTS idx_workspace_directories_path ON workspace_directories(path COLLATE NOCASE);
   CREATE INDEX IF NOT EXISTS idx_workspaces_bound_wf ON workspaces(bound_workflow_id);
@@ -1419,7 +1416,7 @@ export const GENESIS_V1_SCHEMA = `
   END;
 
   -- ===== Issue 04 Step 1：SQLite ↔ FTS5 ↔ zvec 两阶段自愈 GC 触发器（Spec §3.1.C.2） =====
-  -- 正向入队：workspace_files 某指纹全库零引用时入队 orphan_gc_queue（依赖 idx_wf_fp O(log N) 探测）。
+  -- 正向入队：workspace_files 某指纹全库零引用时入队 orphan_gc_queue（依赖 idx_workspace_files_fp_ws O(log N) 探测）。
   DROP TRIGGER IF EXISTS trg_wf_enqueue_orphan_gc;
   CREATE TRIGGER trg_wf_enqueue_orphan_gc AFTER DELETE ON workspace_files
   WHEN old.file_fingerprint IS NOT NULL
@@ -1660,6 +1657,7 @@ export function runV4WemmAvEnhancementMigration(
 }
 
 export const V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION = 5
+export const V6_WORKSPACE_FILES_REDUNDANT_INDEX_CLEANUP_VERSION = 6
 
 const V5_PURE_SEMANTIC_ASSERTION_CODES: readonly string[] = [
   DIMENSION_CODES.CONTENT_TAGS,
@@ -2307,6 +2305,22 @@ export const migrations: IMigrationConfig[] = [
     run: (db: Database) => {
       runV5FileTypeExtensionCleanupMigration(db)
     }
+  },
+  {
+    version: V6_WORKSPACE_FILES_REDUNDANT_INDEX_CLEANUP_VERSION,
+    name: 'v6_workspace_files_redundant_index_cleanup',
+    description:
+      'V6 平滑索引瘦身迁移（ADR-0090）：幂等删除 workspace_files 上 3 个严格被现有复合索引左前缀覆盖的冗余单列索引，明确保留 idx_workspace_files_workspace_id 支撑游标分页',
+    up: `
+      DROP INDEX IF EXISTS idx_workspace_files_dir_id;
+      DROP INDEX IF EXISTS idx_workspace_files_fingerprint;
+      DROP INDEX IF EXISTS idx_wf_fp;
+    `,
+    down: `
+      CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_id ON workspace_files(directory_id);
+      CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint ON workspace_files(file_fingerprint);
+      CREATE INDEX IF NOT EXISTS idx_wf_fp ON workspace_files(file_fingerprint) WHERE file_fingerprint IS NOT NULL;
+    `
   }
 ]
 

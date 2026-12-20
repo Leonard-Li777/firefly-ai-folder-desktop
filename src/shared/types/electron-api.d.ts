@@ -455,7 +455,8 @@ declare global {
       onFsAccessDenied?: (callback: (payload: FsAccessDeniedPayload) => void) => () => void
 
       // 文件操作
-      getAllFiles: () => Promise<FileInfo[]>
+      /** @deprecated 请改用分页文件查询管线；保持 Promise<FileInfo[]> 返回签名向后兼容 */
+      getAllFiles: (options?: { limit?: number; offset?: number }) => Promise<FileInfo[]>
       addFile: (file: FileInfo) => Promise<void>
       searchWorkspaceFiles: (
         keyword: string,

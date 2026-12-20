@@ -140,13 +140,27 @@ export async function deleteTagGlobally(
         }
 
         // 2.1 查询私有标签表（先按维度收敛，无命中再按名称兜底）
+        // Ticket 03：将 OR json_extract 拆分为 UNION，左支以主键范围扫描 (code >= 'dim.' AND code < 'dim/') 命中 PRIMARY KEY 索引；
+        // file_tags_private.code 有 CHECK 强制小写约束，此处显式小写归一化 dimCode 以与 BINARY 范围扫描保持严格一致；
+        // 保留 LOWER(TRIM(name)) = LOWER(TRIM(?)) 确保 Unicode / 空白裁剪等价语义不受损。
+        const normalizedDimCode = dimCode.toLowerCase()
         const privateScoped = db
           .prepare(
             `SELECT code FROM file_tags_private
-               WHERE (code LIKE ? || '.%' OR json_extract(parent_codes, '$[0]') = ?)
+               WHERE code >= ? AND code < ?
+                 AND LOWER(TRIM(name)) = LOWER(TRIM(?))
+             UNION
+             SELECT code FROM file_tags_private
+               WHERE json_extract(parent_codes, '$[0]') = ?
                  AND LOWER(TRIM(name)) = LOWER(TRIM(?))`
           )
-          .all(dimCode, dimCode, tagName) as Array<{ code: string }>
+          .all(
+            `${normalizedDimCode}.`,
+            `${normalizedDimCode}/`,
+            tagName,
+            dimCode,
+            tagName
+          ) as Array<{ code: string }>
         for (const row of privateScoped) targetCodes.add(row.code)
 
         if (targetCodes.size === 0 && tagName?.trim()) {
@@ -1024,24 +1038,29 @@ export async function batchApplyTags(
 
       // 同步清理 file_tags_private 中针对已移除维度的 parent_codes 关联
       // 铁律：仅当全库中已无任何文件在此维度下引用该标签时，才从全局词库解绑该维度的 parent_codes，绝不误杀多文件共享词库！
+      // Ticket 03：存在性探测改用 SELECT 1 ... LIMIT 1 短路并将语句预编译外提至循环外
+      const checkTagRefStmt = db.prepare(
+        'SELECT 1 FROM file_tag_relations WHERE tag_code = ? AND via_parent_code = ? LIMIT 1'
+      )
+      const selectPrivateParentsStmt = db.prepare(
+        'SELECT parent_codes FROM file_tags_private WHERE code = ?'
+      )
+      const updatePrivateParentsStmt = db.prepare(
+        'UPDATE file_tags_private SET parent_codes = ? WHERE code = ?'
+      )
       for (const plan of removeItemPlans) {
         if (plan.dimCode && plan.tagCodes.length > 0) {
           for (const code of plan.tagCodes) {
             try {
-              const refRow = db
-                .prepare(
-                  'SELECT COUNT(*) as c FROM file_tag_relations WHERE tag_code = ? AND via_parent_code = ?'
-                )
-                .get(code, plan.dimCode) as { c: number } | undefined
-              const remainingCount = refRow?.c || 0
-              if (remainingCount > 0) {
+              const hasRemainingRef = checkTagRefStmt.get(code, plan.dimCode)
+              if (hasRemainingRef) {
                 // 数据库中仍有其他文件在当前维度下关联此标签，绝不破坏全局词库关系！
                 continue
               }
 
-              const row = db
-                .prepare('SELECT parent_codes FROM file_tags_private WHERE code = ?')
-                .get(code) as { parent_codes?: string } | undefined
+              const row = selectPrivateParentsStmt.get(code) as
+                | { parent_codes?: string }
+                | undefined
               if (row?.parent_codes) {
                 let parents: string[] = []
                 try {
@@ -1051,10 +1070,7 @@ export async function batchApplyTags(
                 }
                 if (parents.includes(plan.dimCode)) {
                   parents = parents.filter(p => p !== plan.dimCode)
-                  db.prepare('UPDATE file_tags_private SET parent_codes = ? WHERE code = ?').run(
-                    JSON.stringify(parents),
-                    code
-                  )
+                  updatePrivateParentsStmt.run(JSON.stringify(parents), code)
                 }
               }
             } catch (cleanErr: any) {

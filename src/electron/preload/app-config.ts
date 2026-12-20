@@ -65,7 +65,9 @@ export const appConfigApi = {
     ipcRenderer.invoke('system:write-diagnostic-log', filename, content),
 
   // 文件操作
-  getAllFiles: (): Promise<FileInfo[]> => ipcRenderer.invoke('get-all-files'),
+  /** @deprecated 请改用分页文件查询管线 */
+  getAllFiles: (options?: { limit?: number; offset?: number }): Promise<FileInfo[]> =>
+    ipcRenderer.invoke('get-all-files', options),
 
   addFile: (file: FileInfo): Promise<void> => ipcRenderer.invoke('add-file', file),
 
