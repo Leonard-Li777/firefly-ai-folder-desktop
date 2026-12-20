@@ -204,6 +204,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     typeof currentTime === 'number' && Number.isFinite(currentTime) ? currentTime : 0
   )
   const lastPlaybackTickMsRef = useRef<number>(0)
+  const lastSyncedPlaybackTimeRef = useRef<number>(
+    typeof currentTime === 'number' && Number.isFinite(currentTime) ? currentTime : 0
+  )
   const stage3RequestSeqRef = useRef<number>(0)
   const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
   const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
@@ -233,7 +236,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const setMediaMuted = usePreviewOverlayStore(s => s.setMediaMuted)
   const mediaVolume = usePreviewOverlayStore(s => s.mediaVolume)
   const setMediaVolume = usePreviewOverlayStore(s => s.setMediaVolume)
+  const mediaPlaybackRate = usePreviewOverlayStore(s => s.mediaPlaybackRate)
+  const setMediaPlaybackRate = usePreviewOverlayStore(s => s.setMediaPlaybackRate)
   const mediaFitMode = usePreviewOverlayStore(s => s.mediaFitMode)
+  const [isNativePlaying, setIsNativePlaying] = useState(false)
 
   // Level 2：本地 HTTP 双路流式播放会话、Watchdog 与全屏控制
   const {
@@ -324,6 +330,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   useEffect(() => {
     resetStreamState()
     appliedExternalSeekKeyRef.current = null
+    setIsNativePlaying(false)
     setVideoDuration(0)
     setHasVideoChunkTags(false)
     setVideoDecodeFailed(false)
@@ -334,18 +341,59 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     userMutedCurrentAudioRef.current = false
   }, [filePath])
 
-  // 保持预览媒体的音量与静音状态与全局音视频偏好一致（文件预览的视频/音频共用，TTS/音乐不受影响）
+  // 保持预览媒体的音量、静音与播放倍速与全局偏好一致（切文件、切换原生/软解流、分栏/全屏无缝延续）
   useEffect(() => {
     if (category === FileCategory.VIDEO && videoRef.current) {
       videoRef.current.volume = mediaVolume
       videoRef.current.muted = isMediaMuted
+      videoRef.current.defaultPlaybackRate = mediaPlaybackRate
+      if (Math.abs(videoRef.current.playbackRate - mediaPlaybackRate) > 0.001) {
+        videoRef.current.playbackRate = mediaPlaybackRate
+      }
       return
     }
     if (category === FileCategory.AUDIO && audioRef.current) {
       audioRef.current.volume = mediaVolume
       audioRef.current.muted = isMediaMuted
     }
-  }, [mediaVolume, isMediaMuted, category, filePath])
+  }, [
+    mediaVolume,
+    isMediaMuted,
+    mediaPlaybackRate,
+    category,
+    filePath,
+    streamSession?.streamId,
+    streamSession?.streamUrl
+  ])
+
+  // 高倍速（>1x）播放时按倍速自适应高频同步播放进度，防止浏览器原生 ~250ms timeupdate 导致时间轴标签与音画同步内容滞后或跳段
+  useEffect(() => {
+    if (category !== FileCategory.VIDEO || mediaPlaybackRate <= 1) return
+    const isPlaying = streamSession ? streamPlaying : isNativePlaying
+    if (!isPlaying) return
+    if (typeof requestAnimationFrame !== 'function') return
+
+    let rafId = 0
+    let disposed = false
+    const tickIntervalMs = Math.max(40, Math.round(150 / Math.max(1, mediaPlaybackRate)))
+
+    const tick = () => {
+      if (disposed) return
+      const v = videoRef.current
+      if (v && !v.paused && !v.ended && Date.now() - lastPlaybackTickMsRef.current >= tickIntervalMs) {
+        syncLivePlaybackTimeImmediate(v)
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => {
+      disposed = true
+      if (rafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId)
+      }
+    }
+  }, [category, mediaPlaybackRate, streamSession, streamPlaying, isNativePlaying])
 
   /** 音频原生控制条的静音/音量改动回写全局偏好，保证切文件与跨会话延续用户选择 */
   const handleAudioVolumeChange = (e: React.SyntheticEvent<HTMLAudioElement>) => {
@@ -424,10 +472,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const duration = videoRef.current.duration
     const safeTime = clampVideoTime(targetTime, duration)
     videoRef.current.currentTime = safeTime
+    lastSyncedPlaybackTimeRef.current = safeTime
     setPlaybackTimeSec(safeTime)
-    // 对齐全局音视频音量与静音偏好（办公防打扰）
+    // 对齐全局音视频音量、静音与播放倍速偏好（办公防打扰）
     videoRef.current.volume = mediaVolume
     videoRef.current.muted = isMediaMuted
+    if (Math.abs(videoRef.current.playbackRate - mediaPlaybackRate) > 0.001) {
+      videoRef.current.playbackRate = mediaPlaybackRate
+    }
     tryPlayNative(videoRef.current)
   }
 
@@ -499,15 +551,56 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         v.currentTime = clampVideoTime(currentTime, duration)
       }
     }
-    // 对齐全局音视频音量与静音偏好
+    // 对齐全局音视频音量、静音与播放倍速偏好
     v.volume = mediaVolume
     v.muted = isMediaMuted
+    v.playbackRate = mediaPlaybackRate
     tryPlayNative(v)
+  }
+
+  /** 将当前视频物理/逻辑播放时间立即刷新到时间轴标签与音画同步区（绕过常规节流，用于倍速切换与跳轴落定） */
+  const syncLivePlaybackTimeImmediate = (v: HTMLVideoElement) => {
+    lastPlaybackTickMsRef.current = Date.now()
+    if (streamSessionRef.current) {
+      if (pendingSeekRef.current) return
+      const logicalTime = actualStartSecRef.current + v.currentTime
+      logicalTimeRef.current = logicalTime
+      lastSyncedPlaybackTimeRef.current = logicalTime
+      setStreamLogicalTime(logicalTime)
+      setCurrentVideoPlaybackTime(logicalTime)
+      setPlaybackTimeSec(logicalTime)
+      return
+    }
+    lastSyncedPlaybackTimeRef.current = v.currentTime
+    setCurrentVideoPlaybackTime(v.currentTime)
+    setPlaybackTimeSec(v.currentTime)
+  }
+
+  /** 监听原生控制条或脚本发起的倍速变更，双向同步至全局 Store 并立即联动时间轴 */
+  const handleRateChange = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    // 软解流切源跳轴期间 <video> 换 src 可能瞬间重置 playbackRate=1，严禁回写污染用户倍速偏好
+    if (streamSessionRef.current && pendingSeekRef.current) return
+    const v = e.currentTarget
+    const nextRate = v.playbackRate
+    if (
+      typeof nextRate === 'number' &&
+      Number.isFinite(nextRate) &&
+      nextRate > 0 &&
+      Math.abs(nextRate - mediaPlaybackRate) > 0.001
+    ) {
+      setMediaPlaybackRate(nextRate)
+    }
+    syncLivePlaybackTimeImmediate(v)
+  }
+
+  const handleSeeked = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    syncLivePlaybackTimeImmediate(e.currentTarget)
   }
 
   const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const v = e.currentTarget
     markStreamActivity()
+    const tickIntervalMs = Math.max(40, Math.round(150 / Math.max(1, mediaPlaybackRate)))
     if (streamSessionRef.current) {
       // 新流 loadeddata 到达前的 timeupdate 属于旧流，必须忽略
       if (pendingSeekRef.current) return
@@ -516,8 +609,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       setStreamLogicalTime(logicalTime)
       setCurrentVideoPlaybackTime(logicalTime)
       const nowMs = Date.now()
-      if (nowMs - lastPlaybackTickMsRef.current >= 150) {
+      if (
+        nowMs - lastPlaybackTickMsRef.current >= tickIntervalMs ||
+        Math.abs(logicalTime - lastSyncedPlaybackTimeRef.current) >= 1
+      ) {
         lastPlaybackTickMsRef.current = nowMs
+        lastSyncedPlaybackTimeRef.current = logicalTime
         setPlaybackTimeSec(logicalTime)
       }
       return
@@ -528,8 +625,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
     setCurrentVideoPlaybackTime(v.currentTime)
     const nowMs = Date.now()
-    if (nowMs - lastPlaybackTickMsRef.current >= 150) {
+    if (
+      nowMs - lastPlaybackTickMsRef.current >= tickIntervalMs ||
+      Math.abs(v.currentTime - lastSyncedPlaybackTimeRef.current) >= 1
+    ) {
       lastPlaybackTickMsRef.current = nowMs
+      lastSyncedPlaybackTimeRef.current = v.currentTime
       setPlaybackTimeSec(v.currentTime)
     }
   }
@@ -547,11 +648,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       }
       v.muted = isMediaMuted
       v.volume = mediaVolume
+      v.playbackRate = mediaPlaybackRate
       return
     }
-    // 对齐全局音视频音量与静音偏好
+    // 对齐全局音视频音量、静音与播放倍速偏好
     v.volume = mediaVolume
     v.muted = isMediaMuted
+    v.playbackRate = mediaPlaybackRate
     const validDuration = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0
     setVideoDuration(validDuration)
     if (v.videoWidth && v.videoHeight) {
@@ -1107,6 +1210,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     onLoadedMetadata={handleVideoLoadedMetadata}
                     onCanPlay={handleCanPlay}
                     onTimeUpdate={handleTimeUpdate}
+                    onSeeked={handleSeeked}
+                    onRateChange={handleRateChange}
                     onVolumeChange={e => {
                       const v = e.currentTarget
                       const safeVol = Math.min(1, Math.max(0, v.volume))
@@ -1124,6 +1229,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       pendingSeekRef.current = false
                       streamLoadedRef.current = true
                       setStreamLoaded(true)
+                      e.currentTarget.defaultPlaybackRate = mediaPlaybackRate
+                      if (Math.abs(e.currentTarget.playbackRate - mediaPlaybackRate) > 0.001) {
+                        e.currentTarget.playbackRate = mediaPlaybackRate
+                      }
                       tryResumeStreamPlay(e.currentTarget)
                     }}
                     onPlay={() => setStreamPlaying(true)}
@@ -1140,12 +1249,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     playing={streamPlaying}
                     muted={isMediaMuted}
                     volume={mediaVolume}
+                    playbackRate={mediaPlaybackRate}
                     highlightRange={highlightRange}
                     fullscreen={isStreamFullscreen}
                     onTogglePlay={toggleStreamPlay}
                     onSeek={handleStreamSeek}
                     onToggleMute={toggleStreamMute}
                     onVolumeChange={handleStreamVolumeChange}
+                    onPlaybackRateChange={setMediaPlaybackRate}
                     onToggleFullscreen={handleToggleStreamFullscreen}
                   />
                 </div>
@@ -1166,6 +1277,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   onLoadedData={handleNativeVideoLoadedData}
                   onCanPlay={handleCanPlay}
                   onTimeUpdate={handleTimeUpdate}
+                  onSeeked={handleSeeked}
+                  onRateChange={handleRateChange}
+                  onPlay={() => setIsNativePlaying(true)}
+                  onPause={() => setIsNativePlaying(false)}
+                  onEnded={() => setIsNativePlaying(false)}
                   onVolumeChange={e => {
                     const v = e.currentTarget
                     const safeVol = Math.min(1, Math.max(0, v.volume))
@@ -1303,6 +1419,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }}
                 isPrivate={isPrivate}
                 currentTimeSec={playbackTimeSec}
+                playbackRate={mediaPlaybackRate}
                 hideTitle={isTabbedTimelines}
                 className={cn(
                   timelineCardClasses,
@@ -1320,6 +1437,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   multimodalContent={multimodalContent}
                   avStage3Summary={avStage3Summary}
                   currentTimeSec={playbackTimeSec}
+                  playbackRate={mediaPlaybackRate}
                   onJumpToTime={sec => {
                     setPlaybackTimeSec(sec)
                     jumpToTime(sec)
