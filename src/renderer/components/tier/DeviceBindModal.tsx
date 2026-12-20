@@ -767,7 +767,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     ? [
         { num: 1, label: t('微信扫码') },
         { num: 2, label: t('关注公众号') },
-        { num: 3, label: t('好友邀请') }
+        { num: 3, label: t('邀请码（选填）') }
       ]
     : [
         { num: 1, label: t('微信扫码') },
@@ -798,7 +798,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       >
         {regionTabHeader}
 
-        {/* 步骤进度条：清晰区分第 1 步小程序扫码、第 2 步公众号关注、第 3 步好友邀请 */}
+        {/* 步骤进度条：清晰区分第 1 步小程序扫码、第 2 步公众号关注、第 3 步邀请码（选填） */}
         {!switchingNotice && step !== 'success' && (
           <div
             data-testid="cn-bind-stepper"
