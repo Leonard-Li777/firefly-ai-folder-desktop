@@ -30,7 +30,7 @@ import {
   type ResolvedSearchThresholds,
   HYBRID_SEARCH_WEIGHTS_WITH_PINYIN
 } from './hybrid-search-constants'
-import { weightedRrfScore, computeNameBoost } from './fusion'
+import { weightedRrfScore, computeNameBoost, computeRealFilenameMatchScore } from './fusion'
 import type {
   HybridRankedCandidate,
   HybridSearchHost,
@@ -60,6 +60,8 @@ export interface BuildRankedCandidatesOptions {
   chunkTagMap?: Map<string, VideoChunkTagMatchHit>
   /** Phase 1 本地 SQLite Stage 3 分段结构化索引命中（`video_av_segment_index`/`video_av_segment_fts`） */
   stage3SegmentMap?: Map<string, Stage3SegmentMatchHit>
+  /** Phase 1 真实文件名直达召回（workspace_files.name 精确/前缀/子串命中） */
+  realNameRankMap?: Map<string, number>
   existingNameMap?: Map<string, NameMapEntry>
   /** 本轮检索解析后的多通道联动门限（省略时回退默认标定常量） */
   thresholds?: ResolvedSearchThresholds
@@ -85,6 +87,7 @@ export function buildRankedCandidates(
     pinyinVerifyMap,
     chunkTagMap,
     stage3SegmentMap,
+    realNameRankMap,
     existingNameMap,
     thresholds
   } = opts
@@ -94,6 +97,8 @@ export function buildRankedCandidates(
   for (const fp of ftsRankMap.keys()) fpSet.add(fp)
   for (const fp of vecRankMap.keys()) fpSet.add(fp)
   for (const fp of exactRankMap.keys()) fpSet.add(fp)
+  // 真实文件名直达召回：确保精确/子串命中物理文件名的文件必入候选池与 nameMap
+  if (realNameRankMap) for (const fp of realNameRankMap.keys()) fpSet.add(fp)
   // 工单 12：CLIP 命中的指纹必须并入 fpSet，否则 nameMap 不会为它们补全名称
   if (clipRankMap) for (const fp of clipRankMap.keys()) fpSet.add(fp)
   // 拼音第 6 路同理：不回填 nameMap 会导致 Phase 1 回调缺名称
@@ -136,15 +141,32 @@ export function buildRankedCandidates(
     // §5.3-4：未通过音节边界校验的候选（跨音节假阳性 / 超出 Top-30 回填限额）不得加权、不计 literal——
     // 假阳性在索引侧必然被 trigram 召回，但校验层按音节边界硬约束判负时其拼音贡献必须剥离
     const pinyinRank = pinyinVerifyMap?.get(fp) ? pinyinRankMap?.get(fp) : undefined
-    const { name, smartName } = nameMap.get(fp) ?? {}
-    const nameBoost = computeNameBoost(name, smartName, keyword, analyzedForNameBoost)
+    const nameEntry = nameMap.get(fp)
+    const { name, smartName } = nameEntry ?? {}
+    const physicalNames =
+      nameEntry?.allNames && nameEntry.allNames.length > 0 ? nameEntry.allNames : name ? [name] : []
+    let realNameBoost = 0
+    let bestPhysicalName = name
+    for (const physName of physicalNames) {
+      const score = computeRealFilenameMatchScore(physName, keyword)
+      if (score > realNameBoost) {
+        realNameBoost = score
+        bestPhysicalName = physName
+      }
+    }
+    const nameBoost = computeNameBoost(bestPhysicalName, smartName, keyword, analyzedForNameBoost)
     // 防倒挂公理 B-H2：拼音回填词（如「科幻小说」经 fzf 拼音首字母匹配「khxs」）会给
     // smart_name 路径产生 ~0.95 的 nameBoost，正好 ≥ 0.85 从而绕过下方 isExpandedNonLiteral
     // 闸口（闸口看的是 nameBoost < 0.85），导致拼音候选拿无阻尼高分反超物理原词。
     // 物理原词命中（如 khxs.txt）是 authoritative 全串包含；拼音回填是派生（derived）。
     // 因此闸口改用只对物理 name 计算的 physicsNameBoost——smart_name 承载的拼音回填不再
     // 把候选抬过闸口，物理原词在任何通道叠加下稳居首位。
-    const physicsNameBoost = computeNameBoost(name, undefined, keyword, analyzedForNameBoost)
+    const physicsNameBoost = computeNameBoost(
+      bestPhysicalName,
+      undefined,
+      keyword,
+      analyzedForNameBoost
+    )
 
     // 防倒挂公理：若由拼音路召回（拼音索引实际命中），但文件物理名称并未匹配原词（nameBoost < 0.85），
     // 1. 对其向量与 FTS 贡献同步施加安全阻尼 alpha_expand = 0.50；
@@ -169,6 +191,7 @@ export function buildRankedCandidates(
       chunkTagHit !== undefined ||
       stage3Hit !== undefined ||
       pinyinRank !== undefined ||
+      realNameBoost > 0 ||
       nameBoost >= 0.85
     // 工单 12：CLIP 命中只有达到准入分才算「有语义依据」，否则等同未命中，
     // 避免引擎端阈值被绕过（desktop 侧不做后过滤，只做准入判定）
@@ -245,11 +268,13 @@ export function buildRankedCandidates(
       // 校验回填命中词：仅音节边界对齐的候选有回填词（假阳性/超限额候选的拼音贡献已在上面剥离）
       matchedPinyinText: pinyinVerifyMap?.get(fp)?.matchedText,
       nameBoost,
+      realNameBoost,
       score: weightedRrfScore(
         {
           ftsRank: effectiveFtsRank,
           vecRank: vec?.rank,
           nameBoost,
+          realNameBoost,
           exactRank,
           vecScore: vec?.score,
           vectorDamping,
@@ -269,6 +294,8 @@ export function buildRankedCandidates(
   candidates.sort((a, b) => {
     const diff = b.score - a.score
     if (diff !== 0) return diff
+    const realNameDiff = (b.realNameBoost ?? 0) - (a.realNameBoost ?? 0)
+    if (realNameDiff !== 0) return realNameDiff
     const exactDiff =
       (a.exactRank ?? Number.MAX_SAFE_INTEGER) - (b.exactRank ?? Number.MAX_SAFE_INTEGER)
     if (exactDiff !== 0) return exactDiff
@@ -410,11 +437,26 @@ export function queryNameMap(
       path: string | null
     }>
     for (const r of rows) {
-      map.set(r.file_fingerprint, {
-        name: r.name ?? undefined,
-        smartName: r.smart_name ?? undefined,
-        path: r.path ?? undefined
-      })
+      const existing = map.get(r.file_fingerprint)
+      if (existing) {
+        if (r.name) {
+          if (!existing.allNames) {
+            existing.allNames = existing.name ? [existing.name] : []
+          }
+          if (!existing.allNames.includes(r.name)) {
+            existing.allNames.push(r.name)
+          }
+        }
+        if (!existing.smartName && r.smart_name) existing.smartName = r.smart_name
+        if (!existing.path && r.path) existing.path = r.path
+      } else {
+        map.set(r.file_fingerprint, {
+          name: r.name ?? undefined,
+          allNames: r.name ? [r.name] : undefined,
+          smartName: r.smart_name ?? undefined,
+          path: r.path ?? undefined
+        })
+      }
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err)

@@ -102,6 +102,69 @@ export function resolveWorkspaceIdFromPath(
   }
 }
 
+/**
+ * Phase 1 真实文件名（workspace_files.name）直达召回通道：
+ * 独立于 FTS5 trigram 分词与标识符正则探针，直接按物理文件名精确/前缀/子串命中召回已分析文件，
+ * 避免含括号/点号/短数字的文件名（如 "(8).mp4"）因分词或标签并集截断而漏进仲裁候选池。
+ */
+export function queryRealFilenameCandidates(
+  db: Database.Database,
+  keyword: string,
+  whereClauses: string[],
+  queryParams: any[],
+  poolSize: number
+): string[] {
+  const trimmed = (keyword || '').trim()
+  if (!trimmed) return []
+  try {
+    const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+    const escaped = escapeLikeLiteral(trimmed)
+    const exactStemPrefix = `${escaped}.%`
+    const prefixPattern = `${escaped}%`
+    const containsPattern = `%${escaped}%`
+
+    const matchCondition =
+      trimmed.length >= 2
+        ? `LOWER(wf.name) LIKE LOWER(?) ESCAPE '\\'`
+        : `(LOWER(wf.name) = LOWER(?) OR LOWER(wf.name) LIKE LOWER(?) ESCAPE '\\')`
+    const matchParams = trimmed.length >= 2 ? [containsPattern] : [trimmed, exactStemPrefix]
+
+    const rows = db
+      .prepare(
+        `
+        SELECT wf.file_fingerprint AS file_fingerprint,
+               MIN(CASE
+                 WHEN LOWER(wf.name) = LOWER(?) THEN 0
+                 WHEN LOWER(wf.name) LIKE LOWER(?) ESCAPE '\\' THEN 1
+                 ELSE 2
+               END) AS match_tier,
+               MIN(LENGTH(wf.name)) AS min_name_len
+        FROM workspace_files wf
+        LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
+        WHERE wf.file_fingerprint IS NOT NULL
+          AND wf.is_analyzed = 1
+          AND ${matchCondition}
+          ${extraWhere}
+        GROUP BY wf.file_fingerprint
+        ORDER BY match_tier ASC, min_name_len ASC, MAX(wf.id) DESC
+        LIMIT ?
+      `
+      )
+      .all(trimmed, prefixPattern, ...matchParams, ...queryParams, poolSize) as Array<{
+      file_fingerprint: string
+    }>
+    return rows.map(r => r.file_fingerprint)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[HybridSearchArbiter] 真实文件名直达召回失败，降级继续: ',
+      msg
+    )
+    return []
+  }
+}
+
 /** 精确标识符候选（按 FTS5 短语 BM25 + 文件名精确匹配），返回匹配指纹列表 */
 export function queryExactPhraseCandidates(
   db: Database.Database,
@@ -594,13 +657,13 @@ export function queryFtsCandidates(
     // 1. 若存在 >=3 字符的有效 token，优先尝试 FTS5 trigram MATCH
     if (hasLongToken) {
       try {
-        const safeTerms = [trimmed]
-          .map(w => {
-            const cleaned = w.replace(/[*^()"\\-]/g, ' ').trim()
-            return cleaned.length >= 3 ? `"${cleaned}"` : ''
-          })
-          .filter(Boolean)
-        const safeQuery = safeTerms.length > 0 ? safeTerms.join(' OR ') : sanitizeFtsQuery(trimmed)
+        // SQLite FTS5 trigram 双引号短语内仅需转义双引号，严禁将 ()/-/* 等文件名常见符号替换为空格，
+        // 否则 "(8).mp4" 会被破坏为 "8 .mp4" 导致 files_meta_fts 零命中。
+        const hasNonQuoteContent = trimmed.replace(/["\s]+/g, '').length > 0
+        const safeQuery =
+          trimmed.length >= 3 && hasNonQuoteContent
+            ? formatExactPhraseQuery(trimmed)
+            : sanitizeFtsQuery(trimmed)
         if (safeQuery) {
           // Issue 03 Step 3：三路分层归一（热元数据 1.0 / 拼音 0.85 / 长正文 0.6），
           // 每路先 1/(1+|bm25|) 归一再乘层权，按 files.id 去重取最高分；禁止跨表裸比 bm25。

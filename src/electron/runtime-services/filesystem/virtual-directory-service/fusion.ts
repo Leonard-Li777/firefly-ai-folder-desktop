@@ -4,7 +4,11 @@
  * 全部为纯函数，便于单测。
  */
 
-import { HYBRID_SEARCH_RRF_K, HYBRID_SEARCH_WEIGHTS } from './hybrid-search-constants'
+import {
+  HYBRID_SEARCH_REAL_NAME_WEIGHT,
+  HYBRID_SEARCH_RRF_K,
+  HYBRID_SEARCH_WEIGHTS
+} from './hybrid-search-constants'
 import {
   analyzeSearchQuery,
   getSearchStopwordsSet,
@@ -40,6 +44,8 @@ export function weightedRrfScore(
     clipRank?: number
     /** 拼音正排索引第 6 路的 rank（缺失即该路不参与，完全退化为五路行为） */
     pinyinRank?: number
+    /** 真实文件名（workspace_files.name）分层匹配分（0~1，缺省 0 完全退化） */
+    realNameBoost?: number
   },
   weights: {
     fts: number
@@ -48,6 +54,7 @@ export function weightedRrfScore(
     exact?: number
     clip?: number
     pinyin?: number
+    realName?: number
   } = HYBRID_SEARCH_WEIGHTS,
   k: number = HYBRID_SEARCH_RRF_K
 ): number {
@@ -72,6 +79,14 @@ export function weightedRrfScore(
   const nameRrf = safeNameBoost / (k + 1)
   const nameContrib = weights.name * nameRrf
 
+  // 真实文件名高权重项：缺省 0 完全退化，保证既有 RRF 契约不受影响；
+  // 命中时按 (k+1) 对齐 RRF 尺度并赋予高权重，确保真实文件名（如 "(8).mp4"）稳居前列
+  const safeRealNameBoost = Number.isFinite(opts.realNameBoost)
+    ? Math.max(0, opts.realNameBoost ?? 0)
+    : 0
+  const wRealName = weights.realName ?? HYBRID_SEARCH_REAL_NAME_WEIGHT
+  const realNameContrib = safeRealNameBoost > 0 ? wRealName * (safeRealNameBoost / (k + 1)) : 0
+
   // CLIP 第 5 路：**不注入 clipScore 作为乘子**——AC 明确 clipScore 只用于准入，
   // 一旦进打分就会与 vecScore 的量纲混算（两者是不同嵌入空间的余弦）。
   const clipContrib = wClip * rrfScore(opts.clipRank, k)
@@ -80,6 +95,7 @@ export function weightedRrfScore(
     ftsContrib +
     vecContrib +
     nameContrib +
+    realNameContrib +
     clipContrib +
     wPinyin * rrfScore(opts.pinyinRank, k) +
     wExact * rrfScore(opts.exactRank, k)
@@ -89,6 +105,35 @@ export function weightedRrfScore(
   }
   return rawScore
 }
+/**
+ * 真实文件名（workspace_files.name）分层精确匹配打分（纯函数）：
+ * - 1.00: 真实文件名完全相等（不区分大小写，如搜索 "(8).mp4" 命中 "(8).mp4"）
+ * - 0.85: 去掉扩展名后的主干完全相等（如搜索 "(8)" 命中 "(8).mp4"）
+ * - 0.60: 真实文件名前缀匹配（查询长度 >= 2，如搜索 "(8)." 命中 "(8).mp4"）
+ * - 0.45: 真实文件名完整子串包含（查询长度 >= 2，如搜索 "(8).mp4" 命中 "video_(8).mp4"）
+ * - 0.00: 未命中
+ */
+export function computeRealFilenameMatchScore(name: string | undefined, query: string): number {
+  const q = (query || '').trim().toLowerCase()
+  const n = (name || '').trim().toLowerCase()
+  if (!q || !n) return 0
+
+  if (n === q) return 1.0
+
+  const lastDot = n.lastIndexOf('.')
+  if (lastDot > 0) {
+    const stem = n.slice(0, lastDot)
+    if (stem === q) return 0.85
+  }
+
+  if (q.length >= 2) {
+    if (n.startsWith(q)) return 0.6
+    if (n.includes(q)) return 0.45
+  }
+
+  return 0
+}
+
 /**
  * 文件名提升分（NameMatch）：
  * - name / smart_name 任意一个含查询全串（不区分大小写）→ 1.0 (强字面置顶)
