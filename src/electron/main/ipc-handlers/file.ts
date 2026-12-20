@@ -155,8 +155,26 @@ export function registerFileIPCHandlers() {
     }
   })
 
-  ipcMain.handle('get-all-files', async () => {
-    return await databaseService.getAllFiles()
+  /**
+   * @deprecated 仅保留向后兼容；新消费方请迁往分页文件列表管线。
+   * 保持 Promise<FileInfo[]> 返回签名且严禁对无参调用做缺省静默截断；单次返回 > 500 行时记录告警日志。
+   */
+  ipcMain.handle('get-all-files', async (_event, options?: { limit?: number; offset?: number }) => {
+    const startTime = performance.now()
+    const files = await databaseService.getAllFiles(options?.limit, options?.offset)
+    if (files.length > 500) {
+      logger.warn(
+        LogCategory.DATABASE_SERVICE,
+        '[IPC get-all-files] 已废弃接口单次返回超过 500 行，建议迁往分页管线',
+        {
+          rowCount: files.length,
+          elapsedMs: Math.round(performance.now() - startTime),
+          limit: options?.limit,
+          offset: options?.offset
+        }
+      )
+    }
+    return files
   })
 
   registerSafeIpcHandler('add-file', async (event, file: FileInfo) => {

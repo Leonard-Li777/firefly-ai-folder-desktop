@@ -26,11 +26,12 @@ import * as path from 'path'
 
 import { FileDao } from '.././dao'
 import type { AnalysisTaskType } from '.././dao'
-import type {
-  BodyFtsDirtyHook,
-  CompressedBodyRow,
-  DecodedBodyFtsEntry,
-  FtsBatchWriteResult
+import {
+  SQLITE_IN_CHUNK_SIZE,
+  type BodyFtsDirtyHook,
+  type CompressedBodyRow,
+  type DecodedBodyFtsEntry,
+  type FtsBatchWriteResult
 } from '../dao/file-dao/shared'
 import { FtsProjectionService } from '../fts-projection'
 import { decompressText } from '../../../utils/text-compressor'
@@ -289,7 +290,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   /**
    * 预查压缩 BLOB 总字节长度（不触发 SQLite 大 BLOB 拷贝），
-   * 供异步 FTS 通道识别 > 2MB 超大单行并拆为单篇独占读。
+   * 内置 450 条 IN 分片保护，供异步 FTS 通道识别 > 2MB 超大单行并拆为单篇独占读。
    */
   getCompressedBodySizes(
     fingerprints: string[],
@@ -297,43 +298,59 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   ): Array<{ fileFingerprint: string; totalBytes: number }> {
     if (!this._db || fingerprints.length === 0) return []
     if (expectedEpoch !== undefined && this.dbEpoch !== expectedEpoch) return []
-    const placeholders = fingerprints.map(() => '?').join(',')
-    const rows = this._db
-      .prepare(
-        `SELECT file_fingerprint AS fileFingerprint,
-                COALESCE(LENGTH(content), 0)
-              + COALESCE(LENGTH(multimodal_content), 0)
-              + COALESCE(LENGTH(ocr), 0)
-              + COALESCE(LENGTH(lrc), 0)
-              + COALESCE(LENGTH(asr), 0) AS totalBytes
-         FROM file_contents
-         WHERE file_fingerprint IN (${placeholders})`
-      )
-      .all(...fingerprints) as Array<{ fileFingerprint: string; totalBytes: number }>
-    return rows
+    const uniqueFps = Array.from(new Set(fingerprints.filter(Boolean)))
+    if (uniqueFps.length === 0) return []
+    const out: Array<{ fileFingerprint: string; totalBytes: number }> = []
+    for (let i = 0; i < uniqueFps.length; i += SQLITE_IN_CHUNK_SIZE) {
+      const chunk = uniqueFps.slice(i, i + SQLITE_IN_CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const rows = this._db
+        .prepare(
+          `SELECT file_fingerprint AS fileFingerprint,
+                  COALESCE(LENGTH(content), 0)
+                + COALESCE(LENGTH(multimodal_content), 0)
+                + COALESCE(LENGTH(ocr), 0)
+                + COALESCE(LENGTH(lrc), 0)
+                + COALESCE(LENGTH(asr), 0) AS totalBytes
+           FROM file_contents
+           WHERE file_fingerprint IN (${placeholders})`
+        )
+        .all(...chunk) as Array<{ fileFingerprint: string; totalBytes: number }>
+      out.push(...rows)
+    }
+    return out
   }
 
   /**
-   * 读取一批文件的压缩正文 BLOB（零主线程同步解压），供异步 FTS 通道在事务外解压采样。
+   * 读取一批文件的压缩正文 BLOB（零主线程同步解压），内置 450 条 IN 分片保护，
+   * 供异步 FTS 通道在事务外解压采样。
    */
   readCompressedBodyRows(fingerprints: string[], expectedEpoch?: number): CompressedBodyRow[] {
     if (!this._db || fingerprints.length === 0) return []
     if (expectedEpoch !== undefined && this.dbEpoch !== expectedEpoch) return []
-    const placeholders = fingerprints.map(() => '?').join(',')
-    return this._db
-      .prepare(
-        `SELECT f.id AS fileId,
-                f.file_fingerprint AS fileFingerprint,
-                fc.content AS content,
-                fc.multimodal_content AS multimodalContent,
-                fc.ocr AS ocr,
-                fc.lrc AS lrc,
-                fc.asr AS asr
-         FROM files f
-         LEFT JOIN file_contents fc ON fc.file_fingerprint = f.file_fingerprint
-         WHERE f.file_fingerprint IN (${placeholders})`
-      )
-      .all(...fingerprints) as CompressedBodyRow[]
+    const uniqueFps = Array.from(new Set(fingerprints.filter(Boolean)))
+    if (uniqueFps.length === 0) return []
+    const out: CompressedBodyRow[] = []
+    for (let i = 0; i < uniqueFps.length; i += SQLITE_IN_CHUNK_SIZE) {
+      const chunk = uniqueFps.slice(i, i + SQLITE_IN_CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const rows = this._db
+        .prepare(
+          `SELECT f.id AS fileId,
+                  f.file_fingerprint AS fileFingerprint,
+                  fc.content AS content,
+                  fc.multimodal_content AS multimodalContent,
+                  fc.ocr AS ocr,
+                  fc.lrc AS lrc,
+                  fc.asr AS asr
+           FROM files f
+           LEFT JOIN file_contents fc ON fc.file_fingerprint = f.file_fingerprint
+           WHERE f.file_fingerprint IN (${placeholders})`
+        )
+        .all(...chunk) as CompressedBodyRow[]
+      out.push(...rows)
+    }
+    return out
   }
 
   /**
@@ -597,10 +614,18 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao.getFileByPath(path)
   }
   /**
-   * 分页获取文件分析数据（供外部 API 与技能调用）
+   * 分页获取文件分析数据（供外部 API 与技能调用）。
+   * - 显式传入 fields 且不含 'content' 时，仅走共享热列投影（0 BLOB 读取）；
+   * - 未传 fields（兼容既有外部 Skill 缺省文本消费，默认 limit=20）或显式含 'content' 时，按需回查 fc.content；
+   * - 严禁在此无声钳制 limit（防调用方误判尾页静默丢数据），超限拦截由 HTTP 路由层 400 fail-fast 承担。
    */
-  async getPagedFileAnalysisData(limit = 20, offset = 0, _fields?: string[]) {
-    return this.fileDao.getAllFiles(limit, offset)
+  async getPagedFileAnalysisData(limit = 20, offset = 0, fields?: string[]) {
+    const normalizedFields = Array.isArray(fields)
+      ? fields.map(f => f.trim()).filter(Boolean)
+      : undefined
+    const includeContent =
+      !normalizedFields || normalizedFields.length === 0 || normalizedFields.includes('content')
+    return this.fileDao.getAllFiles(limit, offset, { includeContent })
   }
   /**
    * 按工作区路径取文件指纹（轻量查询，不加载 contents）。

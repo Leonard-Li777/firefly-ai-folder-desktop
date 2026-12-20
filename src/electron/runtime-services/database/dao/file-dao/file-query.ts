@@ -24,12 +24,22 @@ import {
 import {
   compressText,
   decompressText,
+  decompressTextAsync,
   compressJson,
   decompressJson
 } from '../../../../utils/text-compressor'
+import { resolveTagDisplayNamesSSOT } from '../../database-service/tag-display-ssot'
 
 import { FilePinyinFtsSyncMixin } from './file-pinyin-fts-sync'
-import { dimensionForCode } from './shared'
+import {
+  dimensionForCode,
+  escapeLikePattern,
+  FILE_HOT_COLUMNS,
+  type FileHotRow,
+  mapFtsSearchRow,
+  mapHotFileRow,
+  SQLITE_IN_CHUNK_SIZE
+} from './shared'
 
 /**
  * FileDao 查询/索引 mixin（Ticket 10 · 大文件模块化拆分）。
@@ -43,9 +53,18 @@ import { dimensionForCode } from './shared'
  * 全部代码自 `file-dao.ts` 原样搬移，未改动任何逻辑、命名或注释措辞。
  */
 export class FileQueryMixin extends FilePinyinFtsSyncMixin {
-  async getAllFiles(limit?: number, offset?: number): Promise<any[]> {
+  /**
+   * 获取文件列表（默认仅走共享 FILE_HOT_COLUMNS 热列投影，零 BLOB 读取）。
+   * 仅当显式传入 `{ includeContent: true }` 时按 450 分片回查并异步解压 `fc.content`。
+   * 严禁对无参调用做缺省静默截断（防止调用方误判尾页静默丢数据）。
+   */
+  async getAllFiles(
+    limit?: number,
+    offset?: number,
+    options?: { includeContent?: boolean }
+  ): Promise<any[]> {
     let sql = `
-      SELECT f.*, wf.path, wf.name, wf.modified_at as wf_mod, wf.id, fc.*
+      SELECT ${FILE_HOT_COLUMNS}
       FROM workspace_files wf
       LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
       LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
@@ -60,26 +79,200 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
         params.push(offset)
       }
     }
-    const rows = this.db.prepare(sql).all(...params) as any[]
+    const rows = this.db.prepare(sql).all(...params) as FileHotRow[]
 
-    return rows.map(row => {
-      const normalizedExt = normalizeFileExtension(row.extension || row.path || '')
-      return {
-        id: row.id,
-        name: row.name,
-        path: row.path,
-        smartName: row.smart_name,
-        size: row.size || 0,
-        extension: normalizedExt,
-        fileGroup: row.file_group ?? undefined,
-        createdAt: new Date(row.created_at || Date.now()),
-        modifiedAt: new Date(row.wf_mod),
-        description: row.description,
-        content: row.content,
-        qualityScore: row.quality_score,
-        metadata: row.metadata ? JSON.parse(row.metadata) : undefined
+    let contentMap: Map<string, string> | null = null
+    if (options?.includeContent && rows.length > 0) {
+      contentMap = new Map<string, string>()
+      const uniqueFps = Array.from(
+        new Set(rows.map(r => r.file_fingerprint).filter((fp): fp is string => Boolean(fp)))
+      )
+      for (let i = 0; i < uniqueFps.length; i += SQLITE_IN_CHUNK_SIZE) {
+        const chunk = uniqueFps.slice(i, i + SQLITE_IN_CHUNK_SIZE)
+        const placeholders = chunk.map(() => '?').join(',')
+        const contentRows = this.db
+          .prepare(
+            `SELECT file_fingerprint, content
+             FROM file_contents
+             WHERE file_fingerprint IN (${placeholders}) AND content IS NOT NULL`
+          )
+          .all(...chunk) as Array<{ file_fingerprint: string; content: Buffer | string | null }>
+        for (const cr of contentRows) {
+          const text = await decompressTextAsync(cr.content)
+          contentMap.set(cr.file_fingerprint, text)
+        }
       }
-    })
+    }
+
+    return rows.map(row =>
+      mapHotFileRow(
+        row,
+        contentMap && row.file_fingerprint ? contentMap.get(row.file_fingerprint) : undefined
+      )
+    )
+  }
+
+  /**
+   * 预查命中指定 LIKE 模式的 tag_code（tag_aliases UNION file_tags_private）。
+   * 命中为空时调用方直接省略外层 IN 子查询，避免无意义的关联表扫描。
+   */
+  private preQueryMatchedTagCodes(likePattern: string): string[] {
+    const rows = this.db
+      .prepare(
+        `
+        SELECT tag_code AS code FROM tag_aliases WHERE lemma LIKE ? ESCAPE '|'
+        UNION
+        SELECT code FROM file_tags_private WHERE name LIKE ? ESCAPE '|'
+      `
+      )
+      .all(likePattern, likePattern) as Array<{ code: string }>
+    return rows.map(r => r.code).filter(Boolean)
+  }
+
+  /**
+   * 将命中的 tag_code 列表安全分片反查为命中的 file_fingerprint 集合（450 分片防 SQLite 变量上限）。
+   */
+  private resolveFingerprintsByTagCodes(tagCodes: string[]): string[] {
+    if (tagCodes.length === 0) return []
+    const fpSet = new Set<string>()
+    for (let i = 0; i < tagCodes.length; i += SQLITE_IN_CHUNK_SIZE) {
+      const chunk = tagCodes.slice(i, i + SQLITE_IN_CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const rows = this.db
+        .prepare(
+          `
+          SELECT DISTINCT ftr.file_fingerprint
+          FROM file_tag_relations ftr
+          JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+          WHERE tpa.ancestor_code IN (${placeholders})
+        `
+        )
+        .all(...chunk) as Array<{ file_fingerprint: string }>
+      for (const r of rows) {
+        if (r.file_fingerprint) fpSet.add(r.file_fingerprint)
+      }
+    }
+    return Array.from(fpSet)
+  }
+
+  private runShortTermWorkspaceSearch(
+    likePattern: string,
+    workspaceId: number | undefined,
+    limit: number
+  ): FileHotRow[] {
+    const matchedTagCodes = this.preQueryMatchedTagCodes(likePattern)
+    const params: any[] = [likePattern, likePattern, likePattern]
+    let tagCondition = ''
+
+    if (matchedTagCodes.length > 0 && matchedTagCodes.length <= SQLITE_IN_CHUNK_SIZE) {
+      const placeholders = matchedTagCodes.map(() => '?').join(',')
+      tagCondition = `
+        OR wf.file_fingerprint IN (
+          SELECT ftr.file_fingerprint
+          FROM file_tag_relations ftr
+          JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+          WHERE tpa.ancestor_code IN (${placeholders})
+        )`
+      params.push(...matchedTagCodes)
+    } else if (matchedTagCodes.length > SQLITE_IN_CHUNK_SIZE) {
+      const matchedFps = this.resolveFingerprintsByTagCodes(matchedTagCodes)
+      if (matchedFps.length > 0 && matchedFps.length <= SQLITE_IN_CHUNK_SIZE) {
+        const placeholders = matchedFps.map(() => '?').join(',')
+        tagCondition = ` OR wf.file_fingerprint IN (${placeholders})`
+        params.push(...matchedFps)
+      } else if (matchedFps.length > SQLITE_IN_CHUNK_SIZE) {
+        // 超过单片上限时回落到标准子查询避免变量超限
+        tagCondition = `
+          OR wf.file_fingerprint IN (
+            SELECT ftr.file_fingerprint
+            FROM file_tag_relations ftr
+            JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+            WHERE tpa.ancestor_code IN (
+              SELECT tag_code FROM tag_aliases WHERE lemma LIKE ? ESCAPE '|'
+              UNION
+              SELECT code FROM file_tags_private WHERE name LIKE ? ESCAPE '|'
+            )
+          )`
+        params.push(likePattern, likePattern)
+      }
+    }
+
+    let sql = `
+      SELECT ${FILE_HOT_COLUMNS}
+      FROM workspace_files wf
+      LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+      LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
+      WHERE (wf.name LIKE ? ESCAPE '|' OR f.smart_name LIKE ? ESCAPE '|' OR f.description LIKE ? ESCAPE '|'${tagCondition})
+    `
+    if (workspaceId) {
+      sql += ` AND wf.workspace_id = ?`
+      params.push(workspaceId)
+    }
+    sql += ` ORDER BY wf.modified_at DESC LIMIT ?`
+    params.push(limit)
+
+    return this.db.prepare(sql).all(...params) as FileHotRow[]
+  }
+
+  private runShortTermVirtualSearch(
+    likePattern: string,
+    virtualDirectoryId: number | undefined,
+    limit: number
+  ): Array<FileHotRow & { relative_path: string; virtual_directory_id: number }> {
+    const matchedTagCodes = this.preQueryMatchedTagCodes(likePattern)
+    const params: any[] = [likePattern, likePattern, likePattern]
+    let tagCondition = ''
+
+    if (matchedTagCodes.length > 0 && matchedTagCodes.length <= SQLITE_IN_CHUNK_SIZE) {
+      const placeholders = matchedTagCodes.map(() => '?').join(',')
+      tagCondition = `
+        OR wf.file_fingerprint IN (
+          SELECT ftr.file_fingerprint
+          FROM file_tag_relations ftr
+          JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+          WHERE tpa.ancestor_code IN (${placeholders})
+        )`
+      params.push(...matchedTagCodes)
+    } else if (matchedTagCodes.length > SQLITE_IN_CHUNK_SIZE) {
+      const matchedFps = this.resolveFingerprintsByTagCodes(matchedTagCodes)
+      if (matchedFps.length > 0 && matchedFps.length <= SQLITE_IN_CHUNK_SIZE) {
+        const placeholders = matchedFps.map(() => '?').join(',')
+        tagCondition = ` OR wf.file_fingerprint IN (${placeholders})`
+        params.push(...matchedFps)
+      } else if (matchedFps.length > SQLITE_IN_CHUNK_SIZE) {
+        tagCondition = `
+          OR wf.file_fingerprint IN (
+            SELECT ftr.file_fingerprint
+            FROM file_tag_relations ftr
+            JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+            WHERE tpa.ancestor_code IN (
+              SELECT tag_code FROM tag_aliases WHERE lemma LIKE ? ESCAPE '|'
+              UNION
+              SELECT code FROM file_tags_private WHERE name LIKE ? ESCAPE '|'
+            )
+          )`
+        params.push(likePattern, likePattern)
+      }
+    }
+
+    let sql = `
+      SELECT ${FILE_HOT_COLUMNS}, vdf.relative_path, vdf.virtual_directory_id
+      FROM virtual_directory_files vdf
+      JOIN workspace_files wf ON vdf.file_id = wf.id
+      LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+      LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
+      WHERE (wf.name LIKE ? ESCAPE '|' OR f.smart_name LIKE ? ESCAPE '|' OR f.description LIKE ? ESCAPE '|'${tagCondition})
+    `
+    if (virtualDirectoryId) {
+      sql += ` AND vdf.virtual_directory_id = ?`
+      params.push(virtualDirectoryId)
+    }
+    sql += ` ORDER BY wf.modified_at DESC LIMIT ?`
+    params.push(limit)
+
+    return this.db.prepare(sql).all(...params) as Array<
+      FileHotRow & { relative_path: string; virtual_directory_id: number }
+    >
   }
 
   async searchFilesFTS(query: string, workspaceId?: number): Promise<any[]> {
@@ -88,56 +281,30 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
     const trimmedQuery = query.trim()
 
     if (trimmedQuery.length < 3) {
-      let sql = `
-        SELECT f.*, wf.id, wf.path, wf.name, wf.is_analyzed, wf.modified_at as wf_mod, fc.quality_score
-        FROM workspace_files wf
-        LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-        LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-        WHERE (wf.name LIKE ? OR f.smart_name LIKE ? OR f.description LIKE ?
-          OR wf.file_fingerprint IN (
-            SELECT ftr.file_fingerprint
-            FROM file_tag_relations ftr
-            JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
-            WHERE tpa.ancestor_code IN (
-              SELECT tag_code FROM tag_aliases WHERE lemma LIKE ?
-              UNION
-              SELECT code FROM file_tags_private WHERE name LIKE ?
-            )
-          ))
-      `
-      // Issue 03 Step 3：<3 字符短词跳过全部 BLOB 解压，仅走热字段 + 标签 B-tree 联合路由
-      const likeQuery = `%${trimmedQuery}%`
-      const params: any[] = [likeQuery, likeQuery, likeQuery, likeQuery, likeQuery]
+      // Issue 03 Step 3 + Ticket 03：<3 字符短词跳过全部 BLOB 解压，改选热列；
+      // 前缀匹配优先（命中可走索引且更贴近用户预期），结果不足 100 条再回落包含匹配并按 wf.id 去重拼接。
+      const escaped = escapeLikePattern(trimmedQuery)
+      const prefixRows = this.runShortTermWorkspaceSearch(`${escaped}%`, workspaceId, 100)
+      const mergedRows: FileHotRow[] = [...prefixRows]
 
-      if (workspaceId) {
-        sql += ` AND wf.workspace_id = ?`
-        params.push(workspaceId)
+      if (mergedRows.length < 100) {
+        const seenIds = new Set<number>(mergedRows.map(r => r.id))
+        const containsRows = this.runShortTermWorkspaceSearch(`%${escaped}%`, workspaceId, 100)
+        for (const r of containsRows) {
+          if (seenIds.has(r.id)) continue
+          seenIds.add(r.id)
+          mergedRows.push(r)
+          if (mergedRows.length >= 100) break
+        }
       }
-      sql += ` ORDER BY wf.modified_at DESC LIMIT 100`
 
-      const rows = this.db.prepare(sql).all(...params) as any[]
-      return rows.map(row => ({
-        ...row,
-        id: row.id,
-        modifiedAt: new Date(row.wf_mod),
-        isAnalyzed: row.is_analyzed === 1,
-        isHit: row.is_hit === 1,
-        qualityScore: row.quality_score,
-        rank: 0
-      }))
+      return mergedRows.map(row => mapFtsSearchRow(row, 0))
     }
 
     const sanitizedQuery = `"${trimmedQuery.replace(/["]/g, '""')}"`
     const { stmt, extraParams } = this.getFtsSearchStmt(workspaceId)
     const rows = stmt.all(sanitizedQuery, sanitizedQuery, ...extraParams) as any[]
-    return rows.map(row => ({
-      ...row,
-      id: row.id,
-      modifiedAt: new Date(row.wf_mod),
-      isAnalyzed: row.is_analyzed === 1,
-      isHit: row.is_hit === 1,
-      qualityScore: row.quality_score
-    }))
+    return rows.map(row => mapFtsSearchRow(row))
   }
 
   async searchVirtualDirectoryFTS(query: string, virtualDirectoryId?: number): Promise<any[]> {
@@ -146,46 +313,24 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
     const trimmedQuery = query.trim()
 
     if (trimmedQuery.length < 3) {
-      let sql = `
-        SELECT
-          f.*, wf.id, wf.path, wf.name, wf.is_analyzed, wf.modified_at as wf_mod,
-          fc.quality_score, vdf.relative_path, vdf.virtual_directory_id
-        FROM virtual_directory_files vdf
-        JOIN workspace_files wf ON vdf.file_id = wf.id
-        LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-        LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-        WHERE (wf.name LIKE ? OR f.smart_name LIKE ? OR f.description LIKE ?
-          OR wf.file_fingerprint IN (
-            SELECT ftr.file_fingerprint
-            FROM file_tag_relations ftr
-            JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
-            WHERE tpa.ancestor_code IN (
-              SELECT tag_code FROM tag_aliases WHERE lemma LIKE ?
-              UNION
-              SELECT code FROM file_tags_private WHERE name LIKE ?
-            )
-          ))
-      `
-      // Issue 03 Step 3：<3 字符短词跳过全部 BLOB 解压，仅走热字段 + 标签 B-tree 联合路由
-      const likeQuery = `%${trimmedQuery}%`
-      const params: any[] = [likeQuery, likeQuery, likeQuery, likeQuery, likeQuery]
+      // Issue 03 Step 3 + Ticket 03：<3 字符短词跳过全部 BLOB 解压，改选热列；
+      // 前缀匹配优先，不足 100 条再回落包含匹配并按 wf.id 去重拼接。
+      const escaped = escapeLikePattern(trimmedQuery)
+      const prefixRows = this.runShortTermVirtualSearch(`${escaped}%`, virtualDirectoryId, 100)
+      const mergedRows = [...prefixRows]
 
-      if (virtualDirectoryId) {
-        sql += ` AND vdf.virtual_directory_id = ?`
-        params.push(virtualDirectoryId)
+      if (mergedRows.length < 100) {
+        const seenIds = new Set<number>(mergedRows.map(r => r.id))
+        const containsRows = this.runShortTermVirtualSearch(`%${escaped}%`, virtualDirectoryId, 100)
+        for (const r of containsRows) {
+          if (seenIds.has(r.id)) continue
+          seenIds.add(r.id)
+          mergedRows.push(r)
+          if (mergedRows.length >= 100) break
+        }
       }
-      sql += ` ORDER BY wf.modified_at DESC LIMIT 100`
 
-      const rows = this.db.prepare(sql).all(...params) as any[]
-      return rows.map(row => ({
-        ...row,
-        id: row.id,
-        modifiedAt: new Date(row.wf_mod),
-        isAnalyzed: row.is_analyzed === 1,
-        isHit: row.is_hit === 1,
-        qualityScore: row.quality_score,
-        rank: 0
-      }))
+      return mergedRows.map(row => mapFtsSearchRow(row, 0))
     }
 
     const sanitizedQuery = `"${trimmedQuery.replace(/["]/g, '""')}"`
@@ -196,14 +341,7 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
       virtualDirectoryId ?? null,
       virtualDirectoryId ?? null
     ) as any[]
-    return rows.map(row => ({
-      ...row,
-      id: row.id,
-      modifiedAt: new Date(row.wf_mod),
-      isAnalyzed: row.is_analyzed === 1,
-      isHit: row.is_hit === 1,
-      qualityScore: row.quality_score
-    }))
+    return rows.map(row => mapFtsSearchRow(row))
   }
 
   async getAnalyzedFileByContentHash(contentHash: string): Promise<any> {
@@ -612,7 +750,7 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
       .prepare(
         `
       SELECT
-        wf.id, wf.path, wf.name, f.smart_name, f.extension, f.description, fc.quality_score
+        wf.id, wf.file_fingerprint, wf.path, wf.name, f.smart_name, f.extension, f.description, fc.quality_score
       FROM workspace_files wf
       JOIN files f ON wf.file_fingerprint = f.file_fingerprint
       LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
@@ -622,38 +760,76 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
       )
       .all(workspaceId, limit) as any[]
 
-    return rows.map(row => {
-      // 以 tag_code 自然主键 LEFT JOIN file_tags_private 获取维度标签（创世 Baseline V1）。
-      // 受控标签（builtin.* / omw.* / dim.xxx）不落 file_tags_private 表，其展示名与维度归属
-      // 与属性面板同源：统一走 resolveDisplayName / dimensionForCode（主库语言分表直查）。
-      let tags: any[] = []
+    if (rows.length === 0) return []
+
+    // Ticket 03：彻底消灭 N+1 查询与逐行 db.prepare()
+    // 按 450 分片一次性批量回查 file_tag_relations + file_tags_private，再单次调用 resolveTagDisplayNamesSSOT 组装
+    const uniqueFps = Array.from(
+      new Set(rows.map(r => r.file_fingerprint).filter((fp): fp is string => Boolean(fp)))
+    )
+    const tagsByFp = new Map<
+      string,
+      Array<{ id: string; ft_name: string | null; via_parent_code: string | null }>
+    >()
+    const allTagCodes = new Set<string>()
+
+    if (uniqueFps.length > 0) {
       try {
-        tags = this.db
-          .prepare(
+        for (let i = 0; i < uniqueFps.length; i += SQLITE_IN_CHUNK_SIZE) {
+          const chunk = uniqueFps.slice(i, i + SQLITE_IN_CHUNK_SIZE)
+          const placeholders = chunk.map(() => '?').join(',')
+          const tagRows = this.db
+            .prepare(
+              `
+              SELECT
+                ftr.file_fingerprint,
+                ftr.tag_code AS id,
+                ft.name AS ft_name,
+                ftr.via_parent_code
+              FROM file_tag_relations ftr
+              LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
+              WHERE ftr.file_fingerprint IN (${placeholders})
             `
-          SELECT
-            ftr.tag_code as id,
-            ft.name as ft_name,
-            ftr.via_parent_code
-          FROM file_tag_relations ftr
-          LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
-          WHERE ftr.file_fingerprint = (SELECT file_fingerprint FROM workspace_files WHERE id = ?)
-        `
-          )
-          .all(row.id) as any[]
+            )
+            .all(...chunk) as Array<{
+            file_fingerprint: string
+            id: string
+            ft_name: string | null
+            via_parent_code: string | null
+          }>
+
+          for (const tr of tagRows) {
+            let arr = tagsByFp.get(tr.file_fingerprint)
+            if (!arr) {
+              arr = []
+              tagsByFp.set(tr.file_fingerprint, arr)
+            }
+            arr.push(tr)
+            if (tr.id) allTagCodes.add(tr.id)
+          }
+        }
       } catch (error) {
         logger.warn(
           LogCategory.DATABASE_SERVICE,
-          '[FileQuery] 查询文件标签关系失败，降级为空数组:',
+          '[FileQuery] 批量查询工作区已分析文件标签关系失败，降级为空数组:',
           {
-            fileId: row.id,
+            workspaceId,
+            fileCount: uniqueFps.length,
             error
           }
         )
-        tags = []
       }
+    }
+
+    const displayMap =
+      allTagCodes.size > 0
+        ? resolveTagDisplayNamesSSOT(this.db, Array.from(allTagCodes))
+        : ({} as Record<string, string>)
+
+    return rows.map(row => {
+      const tags = row.file_fingerprint ? (tagsByFp.get(row.file_fingerprint) ?? []) : []
       const dimensionTags = tags.map(t => ({
-        tag: this.resolveDisplayName(t.id, t.ft_name),
+        tag: t.id ? (displayMap[t.id] ?? t.ft_name ?? '') : t.ft_name || '',
         dimension: dimensionForCode(t.id, t.via_parent_code || '')
       }))
 
@@ -687,7 +863,7 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
       return []
     }
 
-    // 2. 直接通过 directory_id 查询，利用 idx_workspace_files_dir_id 索引
+    // 2. 直接通过 directory_id 查询，利用 idx_workspace_files_dir_state_mtime 复合索引左前缀
     const rows = this.db
       .prepare(
         `
@@ -787,44 +963,62 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
 
   async updateAnalysisStage(fileFingerprint: string, stage: number): Promise<void> {
     try {
-      this.db.transaction(() => {
-        const row = this.db
-          .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
-          .get(fileFingerprint) as { analysis_stats?: string } | undefined
+      // Ticket 03：SQLite >= 3.43 原生 JSON UPSERT 快路径（零往返 SELECT），
+      // analysis_stats IS NULL 或合法 JSON 对象直接原子写入；仅当损坏或非对象 JSON 导致 changes === 0 时回落修复路径。
+      const fastRes = this.db
+        .prepare(
+          `
+          INSERT INTO file_contents (file_fingerprint, analysis_stats)
+          VALUES (?, json_object('analysis_stage', ?))
+          ON CONFLICT(file_fingerprint) DO UPDATE SET
+            analysis_stats = json_set(COALESCE(analysis_stats, '{}'), '$.analysis_stage', ?)
+          WHERE analysis_stats IS NULL
+             OR CASE WHEN json_valid(analysis_stats) THEN json_type(analysis_stats) = 'object' ELSE 0 END
+        `
+        )
+        .run(fileFingerprint, stage, stage)
 
-        let stats: any = {}
-        if (row?.analysis_stats) {
-          try {
-            const parsed = JSON.parse(row.analysis_stats)
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-              stats = parsed
-            } else {
+      if (fastRes.changes === 0) {
+        this.db.transaction(() => {
+          const row = this.db
+            .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
+            .get(fileFingerprint) as { analysis_stats?: string } | undefined
+
+          let stats: any = {}
+          if (row?.analysis_stats) {
+            try {
+              const parsed = JSON.parse(row.analysis_stats)
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                stats = parsed
+              } else {
+                logger.warn(
+                  LogCategory.DATABASE_SERVICE,
+                  `[updateAnalysisStage] 检测到非对象 analysis_stats，重置但保留阶段写入: fp=${fileFingerprint}`
+                )
+              }
+            } catch (e) {
               logger.warn(
                 LogCategory.DATABASE_SERVICE,
-                `[updateAnalysisStage] 检测到非对象 analysis_stats，重置但保留阶段写入: fp=${fileFingerprint}`
+                `[updateAnalysisStage] 解析 analysis_stats 失败: fp=${fileFingerprint}`,
+                e
               )
+              stats = {}
             }
-          } catch (e) {
-            logger.warn(
-              LogCategory.DATABASE_SERVICE,
-              `[updateAnalysisStage] 解析 analysis_stats 失败: fp=${fileFingerprint}`,
-              e
-            )
-            stats = {}
           }
-        }
-        stats.analysis_stage = stage
+          stats.analysis_stage = stage
 
-        if (row !== undefined) {
-          this.db
-            .prepare('UPDATE file_contents SET analysis_stats = ? WHERE file_fingerprint = ?')
-            .run(JSON.stringify(stats), fileFingerprint)
-        } else {
-          this.db
-            .prepare('INSERT INTO file_contents (file_fingerprint, analysis_stats) VALUES (?, ?)')
-            .run(fileFingerprint, JSON.stringify(stats))
-        }
-      })()
+          if (row !== undefined) {
+            this.db
+              .prepare('UPDATE file_contents SET analysis_stats = ? WHERE file_fingerprint = ?')
+              .run(JSON.stringify(stats), fileFingerprint)
+          } else {
+            this.db
+              .prepare('INSERT INTO file_contents (file_fingerprint, analysis_stats) VALUES (?, ?)')
+              .run(fileFingerprint, JSON.stringify(stats))
+          }
+        })()
+      }
+
       logger.debug(
         LogCategory.DATABASE_SERVICE,
         `已更新 file_contents.analysis_stats.analysis_stage 为 ${stage}: ${fileFingerprint}`
@@ -849,85 +1043,135 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
     }
   ): Promise<void> {
     try {
-      this.db.transaction(() => {
-        const row = this.db
-          .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
-          .get(fileFingerprint) as { analysis_stats?: string } | undefined
+      const updateClauses: string[] = [
+        `analysis_stats = json_set(COALESCE(analysis_stats, '{}'), '$.analysis_stage', ?)`
+      ]
+      const updateParams: any[] = [stage]
 
-        let stats: any = {}
-        if (row?.analysis_stats) {
-          try {
-            const parsed = JSON.parse(row.analysis_stats)
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-              stats = parsed
-            } else {
+      if (qualityData?.qualityScore !== undefined) {
+        updateClauses.push('quality_score = excluded.quality_score')
+      }
+      if (qualityData?.qualityConfidence !== undefined) {
+        updateClauses.push('quality_confidence = excluded.quality_confidence')
+      }
+      if (qualityData?.qualityReasoning !== undefined) {
+        updateClauses.push('quality_reasoning = excluded.quality_reasoning')
+      }
+      if (qualityData?.qualityCriteria !== undefined) {
+        updateClauses.push('quality_criteria = excluded.quality_criteria')
+      }
+
+      const serializedCriteria =
+        qualityData?.qualityCriteria === undefined || qualityData.qualityCriteria === null
+          ? null
+          : JSON.stringify(qualityData.qualityCriteria)
+
+      const fastRes = this.db
+        .prepare(
+          `
+          INSERT INTO file_contents (
+            file_fingerprint, quality_score, quality_confidence, quality_reasoning, quality_criteria, analysis_stats
+          ) VALUES (?, ?, ?, ?, ?, json_object('analysis_stage', ?))
+          ON CONFLICT(file_fingerprint) DO UPDATE SET
+            ${updateClauses.join(', ')}
+          WHERE analysis_stats IS NULL
+             OR CASE WHEN json_valid(analysis_stats) THEN json_type(analysis_stats) = 'object' ELSE 0 END
+        `
+        )
+        .run(
+          fileFingerprint,
+          qualityData?.qualityScore ?? null,
+          qualityData?.qualityConfidence ?? null,
+          qualityData?.qualityReasoning ?? null,
+          serializedCriteria,
+          stage,
+          ...updateParams
+        )
+
+      if (fastRes.changes === 0) {
+        this.db.transaction(() => {
+          const row = this.db
+            .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
+            .get(fileFingerprint) as { analysis_stats?: string } | undefined
+
+          let stats: any = {}
+          if (row?.analysis_stats) {
+            try {
+              const parsed = JSON.parse(row.analysis_stats)
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                stats = parsed
+              } else {
+                logger.warn(
+                  LogCategory.DATABASE_SERVICE,
+                  `[updateAnalysisStage] 检测到非对象 analysis_stats，重置但保留阶段写入: fp=${fileFingerprint}`
+                )
+              }
+            } catch (e) {
               logger.warn(
                 LogCategory.DATABASE_SERVICE,
-                `[updateAnalysisStage] 检测到非对象 analysis_stats，重置但保留阶段写入: fp=${fileFingerprint}`
+                `[updateAnalysisStage] 解析 analysis_stats 失败: fp=${fileFingerprint}`,
+                e
+              )
+              stats = {}
+            }
+          }
+          stats.analysis_stage = stage
+
+          if (row !== undefined) {
+            const setClauses: string[] = []
+            const bindParams: any[] = []
+
+            if (qualityData?.qualityScore !== undefined) {
+              setClauses.push('quality_score = ?')
+              bindParams.push(qualityData.qualityScore)
+            }
+            if (qualityData?.qualityConfidence !== undefined) {
+              setClauses.push('quality_confidence = ?')
+              bindParams.push(qualityData.qualityConfidence)
+            }
+            if (qualityData?.qualityReasoning !== undefined) {
+              setClauses.push('quality_reasoning = ?')
+              bindParams.push(qualityData.qualityReasoning)
+            }
+            if (qualityData?.qualityCriteria !== undefined) {
+              setClauses.push('quality_criteria = ?')
+              bindParams.push(
+                qualityData.qualityCriteria === null
+                  ? null
+                  : JSON.stringify(qualityData.qualityCriteria)
               )
             }
-          } catch (e) {
-            logger.warn(
-              LogCategory.DATABASE_SERVICE,
-              `[updateAnalysisStage] 解析 analysis_stats 失败: fp=${fileFingerprint}`,
-              e
-            )
-            stats = {}
-          }
-        }
-        stats.analysis_stage = stage
+            setClauses.push('analysis_stats = ?')
+            bindParams.push(JSON.stringify(stats))
 
-        if (row !== undefined) {
-          const setClauses: string[] = []
-          const bindParams: any[] = []
+            bindParams.push(fileFingerprint)
 
-          if (qualityData?.qualityScore !== undefined) {
-            setClauses.push('quality_score = ?')
-            bindParams.push(qualityData.qualityScore)
-          }
-          if (qualityData?.qualityConfidence !== undefined) {
-            setClauses.push('quality_confidence = ?')
-            bindParams.push(qualityData.qualityConfidence)
-          }
-          if (qualityData?.qualityReasoning !== undefined) {
-            setClauses.push('quality_reasoning = ?')
-            bindParams.push(qualityData.qualityReasoning)
-          }
-          if (qualityData?.qualityCriteria !== undefined) {
-            setClauses.push('quality_criteria = ?')
-            bindParams.push(
-              qualityData.qualityCriteria === null
-                ? null
-                : JSON.stringify(qualityData.qualityCriteria)
-            )
-          }
-          setClauses.push('analysis_stats = ?')
-          bindParams.push(JSON.stringify(stats))
-
-          bindParams.push(fileFingerprint)
-
-          this.db
-            .prepare(`UPDATE file_contents SET ${setClauses.join(', ')} WHERE file_fingerprint = ?`)
-            .run(...bindParams)
-        } else {
-          this.db
-            .prepare(
+            this.db
+              .prepare(
+                `UPDATE file_contents SET ${setClauses.join(', ')} WHERE file_fingerprint = ?`
+              )
+              .run(...bindParams)
+          } else {
+            this.db
+              .prepare(
+                `
+                INSERT INTO file_contents (
+                  file_fingerprint, quality_score, quality_confidence, quality_reasoning, quality_criteria, analysis_stats
+                ) VALUES (?, ?, ?, ?, ?, ?)
               `
-              INSERT INTO file_contents (
-                file_fingerprint, quality_score, quality_confidence, quality_reasoning, quality_criteria, analysis_stats
-              ) VALUES (?, ?, ?, ?, ?, ?)
-            `
-            )
-            .run(
-              fileFingerprint,
-              qualityData?.qualityScore ?? null,
-              qualityData?.qualityConfidence ?? null,
-              qualityData?.qualityReasoning ?? null,
-              qualityData?.qualityCriteria ? JSON.stringify(qualityData.qualityCriteria) : null,
-              JSON.stringify(stats)
-            )
-        }
-      })()
+              )
+              .run(
+                fileFingerprint,
+                qualityData?.qualityScore ?? null,
+                qualityData?.qualityConfidence ?? null,
+                qualityData?.qualityReasoning ?? null,
+                serializedCriteria,
+                JSON.stringify(stats)
+              )
+          }
+        })()
+      }
+
       logger.debug(
         LogCategory.DATABASE_SERVICE,
         `已更新 file_contents.analysis_stats.analysis_stage 为 ${stage}: ${fileFingerprint}`

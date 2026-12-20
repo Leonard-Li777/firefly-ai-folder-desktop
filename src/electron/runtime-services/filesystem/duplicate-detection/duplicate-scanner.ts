@@ -8,10 +8,8 @@ import {
 import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
 import { existsAsync } from '../../../infra/fs'
-import {
-  formatStrategyDescription,
-  getProtectedExcludedItems
-} from './duplicate-recommendation'
+import { formatStrategyDescription, getProtectedExcludedItems } from './duplicate-recommendation'
+import { loadDuplicateContentsBatch } from './duplicate-db-repository'
 
 /**
  * Track 1: 调用 firefly-omni Rust HTTP API 执行多模态查重 (支持 SSE 流式进度与结果回传)
@@ -20,12 +18,7 @@ export async function scanViaOmniRust(
   omniApiUrl: string,
   filePaths: string[],
   options: DuplicateDetectionOptions,
-  onProgress?: (data: {
-    scanned: number
-    totalScanned: number
-    stage: string
-    group?: any
-  }) => void
+  onProgress?: (data: { scanned: number; totalScanned: number; stage: string; group?: any }) => void
 ): Promise<DuplicateGroup[]> {
   try {
     const hasWorkspace = options.workspaceDirectoryPath
@@ -304,7 +297,26 @@ export async function scanDocSemanticsAndHeuristics(
 
   // B. 文档语义相似度 (Layer 4: 基于 content_text SimHash / Jaccard)
   if (enabledStrategies.includes('text_simhash')) {
-    const docFiles = dbFiles.filter(f => f.contentText && f.contentText.length > 50)
+    const missingContentFps = dbFiles
+      .filter(f => f.fingerprint && f.contentText === undefined)
+      .map(f => f.fingerprint as string)
+    const loadedContents =
+      missingContentFps.length > 0
+        ? await loadDuplicateContentsBatch(missingContentFps)
+        : new Map<string, string>()
+
+    const docFiles = dbFiles
+      .map(f => {
+        const contentText =
+          f.contentText !== undefined
+            ? f.contentText
+            : f.fingerprint
+              ? loadedContents.get(f.fingerprint)
+              : undefined
+        return contentText && contentText.length > 50 ? { ...f, contentText } : null
+      })
+      .filter((f): f is any => f !== null)
+
     if (docFiles.length >= 2) {
       let docGroupIdx = 1
       const visited = new Set<number>()

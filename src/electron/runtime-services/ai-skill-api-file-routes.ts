@@ -182,9 +182,24 @@ export async function handleFileAndOrganizeRoute(
     recordRequest()
     const fileId = query.fileId ? Number(query.fileId) : undefined
     const filePath = query.filePath ? String(query.filePath) : undefined
-    const fields = query.fields ? (query.fields as string).split(',') : undefined
-    const limit = Number(query.limit) || 20
+    const rawFields = query.fields
+      ? (query.fields as string)
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+      : undefined
+    const fields = rawFields && rawFields.length > 0 ? rawFields : undefined
+    const hasExplicitLimit = query.limit !== undefined && String(query.limit).trim() !== ''
+    const limit = hasExplicitLimit ? Number(query.limit) : 20
     const offset = Number(query.offset) || 0
+
+    if (!Number.isInteger(limit) || limit <= 0) {
+      host.sendStructuredError(res, 400, {
+        error: 'INVALID_ARGUMENT',
+        message: `单页 limit (${query.limit}) 必须为正整数`
+      })
+      return true
+    }
 
     const target = filePath || fileId
     if (target) {
@@ -194,6 +209,16 @@ export async function handleFileAndOrganizeRoute(
         return true
       }
       host.sendSuccess(res, filterInfrastructureFields(file))
+      return true
+    }
+
+    // Ticket 03：需要正文 BLOB 且显式 limit > 50 时在路由层 400 fail-fast（严禁 DAO 无声钳制导致调用方误判尾页）
+    const needsContent = !fields || fields.includes('content')
+    if (needsContent && limit > 50) {
+      host.sendStructuredError(res, 400, {
+        error: 'INVALID_ARGUMENT',
+        message: `请求包含正文 content 字段时，单页 limit (${limit}) 不得超过 50`
+      })
       return true
     }
 

@@ -112,9 +112,13 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
     if (uniqueFingerprints.length === 0) return
 
     try {
+      // Ticket 04：外层一次性预取全部标签文本，再在单层事务内循环复用预编译语句完成
+      // syncMetaFts + projectPinyin，彻底消除嵌套 SAVEPOINT 与循环内重复 prepare。
+      const tagsBatch = this.collectTagsTextBatch(uniqueFingerprints)
       this.db.transaction(() => {
         for (const fp of uniqueFingerprints) {
-          this.syncFTSTags(fp)
+          const tagsText = tagsBatch ? (tagsBatch.get(fp) ?? '') : this.collectTagsText(fp)
+          this.ftsProjection.syncMetaAndPinyinInTx(fp, tagsText)
         }
       })()
       logger.debug(
@@ -200,13 +204,10 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
   }
 
   /**
-   * [J-10 / J-09] 只读探测是否存在需要空闲通道处理的拼音补写工作。
-   *
-   - pending 行（pinyin_state=0）优先；
-   - 历史库缺口：files_pinyin_fts 行数少于 files 行数。
-   *
-   * 纯 ASCII 文件不产生拼音行会造成恒定小缺口，调用方以有界 backfill 片收口，
-   * 禁止据此无限自调度。
+   * [J-10 / J-09 / Ticket 04] O(1) 双探针只读探测是否存在需要空闲通道处理的拼音补写工作：
+   * 1. pending 探针：`SELECT 1 FROM files WHERE pinyin_state = 0 LIMIT 1`（直击部分索引 idx_files_pinyin_pending）；
+   * 2. 灾难空虚表自愈探针：`EXISTS (pinyin_state = 1) AND NOT EXISTS (files_pinyin_fts)`；
+   * 彻底消除全表 COUNT(*) 扫描，同时完整保留空虚表自愈能力。
    */
   hasPinyinBacklog(): boolean {
     if (this.isDbClosed()) return false
@@ -215,11 +216,24 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
       if (columns.some(column => column.name === 'pinyin_state')) {
         const pending = this.db.prepare(`SELECT 1 FROM files WHERE pinyin_state = 0 LIMIT 1`).get()
         if (pending) return true
+        const emptyFtsHeal = this.db
+          .prepare(
+            `SELECT 1
+             WHERE EXISTS (SELECT 1 FROM files WHERE pinyin_state = 1 LIMIT 1)
+               AND NOT EXISTS (SELECT 1 FROM files_pinyin_fts LIMIT 1)`
+          )
+          .get()
+        return Boolean(emptyFtsHeal)
       }
-      const filesCount =
-        (this.db.prepare(`SELECT COUNT(*) AS n FROM files`).get() as { n: number } | undefined)
-          ?.n ?? 0
-      return this.countPinyinIndexRows() < filesCount
+      // 兼容不含 pinyin_state 列的极简旧单测夹具
+      const fallbackHeal = this.db
+        .prepare(
+          `SELECT 1
+           WHERE EXISTS (SELECT 1 FROM files LIMIT 1)
+             AND NOT EXISTS (SELECT 1 FROM files_pinyin_fts LIMIT 1)`
+        )
+        .get()
+      return Boolean(fallbackHeal)
     } catch (error) {
       logger.warn(LogCategory.DATABASE_SERVICE, '[PinyinIndex] 读取拼音待补写状态失败:', error)
       return false
@@ -362,15 +376,17 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
   }
 
   /**
-   * FTS5 optimize：合并段结构。trigram 表 DELETE 后不回收段，长期增删会膨胀，
-   * 启动回填后执行一次（R1 盲审超纲建议，低挂果实：一行 SQL）。
+   * FTS5 增量段合并（Ticket 04）：参照 fts-body-upgrade.ts 改为增量 merge(64)，
+   * 避免 trigram 虚表全量 optimize 长时间阻塞主线程。
    */
   optimizePinyinIndex(): void {
     if (this.isDbClosed()) return
     try {
-      this.db.prepare(`INSERT INTO files_pinyin_fts(files_pinyin_fts) VALUES('optimize')`).run()
+      this.db
+        .prepare(`INSERT INTO files_pinyin_fts(files_pinyin_fts, rank) VALUES('merge', 64)`)
+        .run()
     } catch (error) {
-      logger.warn(LogCategory.DATABASE_SERVICE, '拼音索引 optimize 失败（不影响功能）', { error })
+      logger.warn(LogCategory.DATABASE_SERVICE, '拼音索引增量 merge 失败（不影响功能）', { error })
     }
   }
 }

@@ -14,7 +14,10 @@ import {
   getProtectedExcludedItems,
   parseResolution
 } from './duplicate-detection/duplicate-recommendation'
-import { getTargetFilesFromDb } from './duplicate-detection/duplicate-db-repository'
+import {
+  getTargetFilesFromDb,
+  loadDuplicateExifMetadataBatch
+} from './duplicate-detection/duplicate-db-repository'
 import {
   mergeDuplicateGroups,
   scanDocSemanticsAndHeuristics,
@@ -66,9 +69,7 @@ export class DuplicateDetectionService {
 
     // 1. 获取要扫描的目标文件列表与已有元数据 (从 SQLite 读取已分析记录，用于后续元数据富化)
     const dbFiles = await getTargetFilesFromDb(options)
-    const existsFlags = await mapLimit(dbFiles, DEFAULT_CONCURRENCY, async f =>
-      existsAsync(f.path)
-    )
+    const existsFlags = await mapLimit(dbFiles, DEFAULT_CONCURRENCY, async f => existsAsync(f.path))
     const filePaths = dbFiles.filter((_, idx) => existsFlags[idx]).map(f => f.path)
 
     // 若既没有指定文件且工作区目录无效，则无目标可扫
@@ -88,6 +89,28 @@ export class DuplicateDetectionService {
 
     // 3. 结果合并与数据库元数据富化 (图片分辨率、质量分、缩略图)
     const mergedGroups = mergeDuplicateGroups(omniGroups, docGroups, dbFiles)
+
+    // 3.1 仅对已成组候选文件的指纹按 450 分片回查并异步解压 fc.exif 补齐 resolution
+    const groupFingerprints = Array.from(
+      new Set(
+        mergedGroups
+          .flatMap(group => group.files)
+          .filter(item => item.fingerprint && !item.resolution)
+          .map(item => item.fingerprint)
+      )
+    )
+    if (groupFingerprints.length > 0) {
+      const exifMap = await loadDuplicateExifMetadataBatch(groupFingerprints)
+      for (const group of mergedGroups) {
+        for (const item of group.files) {
+          if (!item.fingerprint || item.resolution) continue
+          const meta = exifMap.get(item.fingerprint)
+          if (meta?.resolution) {
+            item.resolution = meta.resolution
+          }
+        }
+      }
+    }
 
     // 4. 默认智能推荐保留项打标 (最高分辨率 > 最高质量分 > 最新修改时间)
     applySmartRecommendKeep(mergedGroups, 'highest_resolution')

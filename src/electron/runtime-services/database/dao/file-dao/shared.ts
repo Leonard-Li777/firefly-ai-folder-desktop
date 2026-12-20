@@ -29,6 +29,115 @@ import {
 import { buildPinyinIndexRow, computePinyinSrcHash } from '../../../utils/pinyin-text'
 
 /**
+ * 共享 SQLite LIKE 三字符转义函数（Spec §2.2 / §3.2）：
+ * 统一转义 `|`、`%`、`_` 并配合 `ESCAPE '|'` 使用，杜绝路径或搜索词中含通配符/转义符导致的误匹配。
+ */
+export function escapeLikePattern(input: string): string {
+  return input.replace(/[|%_]/g, '|$&')
+}
+
+/** SQLite IN 子句默认安全分片上限（远低于默认 999 变量上限） */
+export const SQLITE_IN_CHUNK_SIZE = 450
+
+/**
+ * 共享文件热列投影契约（SSOT，Ticket 03）：
+ * 严格按 GENESIS_V1_SCHEMA 表限定，默认剥离 file_contents 全部 6 个压缩 BLOB 列
+ * （fc.content / fc.multimodal_content / fc.ocr / fc.lrc / fc.asr / fc.exif）
+ * 以及 files.canonical_text 大语义文本列，消除 getAllFiles / searchFilesFTS 各自手写列清单的漂移。
+ *
+ * 随单探针核实：GENESIS_V1_SCHEMA 中 files / workspace_files / file_contents 均不存在 `metadata` 列，
+ * 仅存在弹性小 JSON 列 `meta TEXT NOT NULL DEFAULT '{}'`。
+ */
+export const FILE_HOT_COLUMNS = `
+  COALESCE(f.file_fingerprint, wf.file_fingerprint) AS file_fingerprint,
+  COALESCE(f.smart_name, wf.name) AS smart_name,
+  f.size,
+  f.extension,
+  f.file_group,
+  f.author,
+  f.language,
+  f.is_hit,
+  f.last_hit_at,
+  f.description,
+  f.created_at,
+  wf.id,
+  wf.path,
+  wf.name,
+  wf.is_analyzed,
+  wf.thumbnail_path,
+  wf.modified_at AS wf_mod,
+  fc.quality_score
+`
+
+export interface FileHotRow {
+  file_fingerprint: string | null
+  smart_name: string | null
+  size: number | null
+  extension: string | null
+  file_group: string | null
+  author: string | null
+  language: string | null
+  is_hit: number | null
+  last_hit_at: string | null
+  description: string | null
+  created_at: string | null
+  id: number
+  path: string
+  name: string
+  is_analyzed: number | null
+  thumbnail_path: string | null
+  wf_mod: string | null
+  quality_score: number | null
+}
+
+/**
+ * 共享热列行映射器（供 getAllFiles / getPagedFileAnalysisData 统一复用）。
+ * 当未按需回查正文时 content 为 undefined（零 BLOB 读取）。
+ */
+export function mapHotFileRow(row: FileHotRow, content?: string): Record<string, any> {
+  const normalizedExt = normalizeFileExtension(row.extension || row.path || '')
+  return {
+    id: row.id,
+    name: row.name,
+    path: row.path,
+    smartName: row.smart_name,
+    size: row.size || 0,
+    extension: normalizedExt,
+    fileGroup: row.file_group ?? undefined,
+    createdAt: new Date(row.created_at || Date.now()),
+    modifiedAt: new Date(row.wf_mod || Date.now()),
+    description: row.description,
+    content,
+    qualityScore: row.quality_score,
+    thumbnailPath: row.thumbnail_path ?? undefined,
+    fileFingerprint: row.file_fingerprint ?? undefined
+  }
+}
+
+/**
+ * 共享 FTS / 短词搜索行映射器，确保 <3 字符短词分支与 >=3 字符 FTS 分支
+ * 向渲染端返回的消费字段（含 thumbnail_path / file_fingerprint）逐字段一致。
+ */
+export function mapFtsSearchRow(
+  row: FileHotRow & {
+    rank?: number
+    relative_path?: string
+    virtual_directory_id?: number
+  },
+  defaultRank?: number
+): Record<string, any> {
+  return {
+    ...row,
+    id: row.id,
+    modifiedAt: new Date(row.wf_mod || Date.now()),
+    isAnalyzed: row.is_analyzed === 1,
+    isHit: row.is_hit === 1,
+    qualityScore: row.quality_score,
+    ...(defaultRank !== undefined ? { rank: row.rank ?? defaultRank } : {})
+  }
+}
+
+/**
  * 从受控标签 code 提取可读 slug 作为展示名兜底（builtin.* / omw.* / dim.xxx）
  * 对齐 databaseService.resolveTagDisplayNames 的 slug 兜底策略，避免在界面暴露技术代码
  */
@@ -183,41 +292,49 @@ export abstract class FileDaoSharedBase {
     if (workspaceId) {
       if (!this.ftsSearchStmtWithWorkspace) {
         this.ftsSearchStmtWithWorkspace = this.db.prepare(`
-          ${FileDaoSharedBase.FTS_HITS_CTE}
-          SELECT
-            COALESCE(f.file_fingerprint, wf.file_fingerprint) as file_fingerprint,
-            COALESCE(f.smart_name, wf.name) as smart_name,
-            f.size, f.extension, f.file_group, f.author, f.language, f.is_hit, f.last_hit_at, f.description,
-            wf.id, wf.path, wf.name, wf.is_analyzed, wf.modified_at as wf_mod,
-            fc.quality_score,
-            MAX(fts_hits.score) as rank
-          FROM fts_hits
-          JOIN files f ON f.id = fts_hits.rid
-          JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
-          LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-          WHERE wf.workspace_id = ?
-          GROUP BY wf.id
-          ORDER BY rank DESC LIMIT 100
+          ${FileDaoSharedBase.FTS_HITS_CTE},
+          top_hits AS (
+            SELECT
+              COALESCE(f.file_fingerprint, wf.file_fingerprint) AS file_fingerprint,
+              COALESCE(f.smart_name, wf.name) AS smart_name,
+              f.size, f.extension, f.file_group, f.author, f.language, f.is_hit, f.last_hit_at, f.description, f.created_at,
+              wf.id, wf.path, wf.name, wf.is_analyzed, wf.thumbnail_path, wf.modified_at AS wf_mod,
+              MAX(fts_hits.score) AS rank
+            FROM fts_hits
+            JOIN files f ON f.id = fts_hits.rid
+            JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+            WHERE wf.workspace_id = ?
+            GROUP BY wf.id
+            ORDER BY rank DESC LIMIT 100
+          )
+          SELECT top_hits.*, fc.quality_score
+          FROM top_hits
+          LEFT JOIN file_contents fc ON fc.file_fingerprint = top_hits.file_fingerprint
+          ORDER BY top_hits.rank DESC
         `)
       }
       return { stmt: this.ftsSearchStmtWithWorkspace, extraParams: [workspaceId] }
     } else {
       if (!this.ftsSearchStmtGlobal) {
         this.ftsSearchStmtGlobal = this.db.prepare(`
-          ${FileDaoSharedBase.FTS_HITS_CTE}
-          SELECT
-            COALESCE(f.file_fingerprint, wf.file_fingerprint) as file_fingerprint,
-            COALESCE(f.smart_name, wf.name) as smart_name,
-            f.size, f.extension, f.file_group, f.author, f.language, f.is_hit, f.last_hit_at, f.description,
-            wf.id, wf.path, wf.name, wf.is_analyzed, wf.modified_at as wf_mod,
-            fc.quality_score,
-            MAX(fts_hits.score) as rank
-          FROM fts_hits
-          JOIN files f ON f.id = fts_hits.rid
-          JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
-          LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-          GROUP BY wf.id
-          ORDER BY rank DESC LIMIT 100
+          ${FileDaoSharedBase.FTS_HITS_CTE},
+          top_hits AS (
+            SELECT
+              COALESCE(f.file_fingerprint, wf.file_fingerprint) AS file_fingerprint,
+              COALESCE(f.smart_name, wf.name) AS smart_name,
+              f.size, f.extension, f.file_group, f.author, f.language, f.is_hit, f.last_hit_at, f.description, f.created_at,
+              wf.id, wf.path, wf.name, wf.is_analyzed, wf.thumbnail_path, wf.modified_at AS wf_mod,
+              MAX(fts_hits.score) AS rank
+            FROM fts_hits
+            JOIN files f ON f.id = fts_hits.rid
+            JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+            GROUP BY wf.id
+            ORDER BY rank DESC LIMIT 100
+          )
+          SELECT top_hits.*, fc.quality_score
+          FROM top_hits
+          LEFT JOIN file_contents fc ON fc.file_fingerprint = top_hits.file_fingerprint
+          ORDER BY top_hits.rank DESC
         `)
       }
       return { stmt: this.ftsSearchStmtGlobal, extraParams: [] }
@@ -227,22 +344,27 @@ export abstract class FileDaoSharedBase {
   protected getFtsVirtualSearchStmt(): Statement {
     if (!this.ftsVirtualSearchStmt) {
       this.ftsVirtualSearchStmt = this.db.prepare(`
-        ${FileDaoSharedBase.FTS_HITS_CTE}
-        SELECT
-          COALESCE(f.file_fingerprint, wf.file_fingerprint) as file_fingerprint,
-          COALESCE(f.smart_name, wf.name) as smart_name,
-          f.size, f.extension, f.file_group, f.author, f.language, f.is_hit, f.last_hit_at, f.description,
-          wf.id, wf.path, wf.name, wf.is_analyzed, wf.modified_at as wf_mod,
-          fc.quality_score, vdf.relative_path, vdf.virtual_directory_id,
-          MAX(fts_hits.score) as rank
-        FROM fts_hits
-        JOIN files f ON f.id = fts_hits.rid
-        JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
-        JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
-        LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-        WHERE (? IS NULL OR vdf.virtual_directory_id = ?)
-        GROUP BY wf.id, vdf.file_id
-        ORDER BY rank DESC LIMIT 100
+        ${FileDaoSharedBase.FTS_HITS_CTE},
+        top_hits AS (
+          SELECT
+            COALESCE(f.file_fingerprint, wf.file_fingerprint) AS file_fingerprint,
+            COALESCE(f.smart_name, wf.name) AS smart_name,
+            f.size, f.extension, f.file_group, f.author, f.language, f.is_hit, f.last_hit_at, f.description, f.created_at,
+            wf.id, wf.path, wf.name, wf.is_analyzed, wf.thumbnail_path, wf.modified_at AS wf_mod,
+            vdf.relative_path, vdf.virtual_directory_id,
+            MAX(fts_hits.score) AS rank
+          FROM fts_hits
+          JOIN files f ON f.id = fts_hits.rid
+          JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+          JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
+          WHERE (? IS NULL OR vdf.virtual_directory_id = ?)
+          GROUP BY wf.id, vdf.file_id
+          ORDER BY rank DESC LIMIT 100
+        )
+        SELECT top_hits.*, fc.quality_score
+        FROM top_hits
+        LEFT JOIN file_contents fc ON fc.file_fingerprint = top_hits.file_fingerprint
+        ORDER BY top_hits.rank DESC
       `)
     }
     return this.ftsVirtualSearchStmt

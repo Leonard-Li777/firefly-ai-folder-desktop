@@ -215,6 +215,25 @@ export function sampleBodyColumnsForFts(body: {
   return result
 }
 
+interface FtsCachedStmts {
+  deleteMetaStmt?: any
+  insertMetaStmt?: any
+  dirtyPinyinStmt?: any
+  deleteBodyStmt?: any
+  insertBodyStmt?: any
+  deletePinyinStmt?: any
+  upsertPinyinStmt?: any
+  selectFileIdByFpStmt?: any
+  selectMetaRowByFpStmt?: any
+  selectTagRelationsByFpStmt?: any
+}
+
+/**
+ * 按 Database 连接实例弱引用缓存高频预编译 Statement（Ticket 04）：
+ * 连接切换或关闭后自动失效回收，避免批处理循环中反复编译相同 SQL。
+ */
+const ftsStmtCacheByDb = new WeakMap<object, FtsCachedStmts>()
+
 /**
  * FTS Projection Service (Ticket 10 · 全文检索与拼音正排联合投影).
  *
@@ -224,6 +243,24 @@ export function sampleBodyColumnsForFts(body: {
  */
 export class FtsProjectionService {
   constructor(private db: any) {}
+
+  private getStmt(key: keyof FtsCachedStmts, sql: string): any {
+    if (!this.db || ('open' in this.db && this.db.open === false)) {
+      if (this.db && typeof this.db === 'object') {
+        ftsStmtCacheByDb.delete(this.db)
+      }
+      throw new Error('[FtsProjectionService] 数据库连接已关闭或不可用')
+    }
+    let cache = ftsStmtCacheByDb.get(this.db)
+    if (!cache) {
+      cache = {}
+      ftsStmtCacheByDb.set(this.db, cache)
+    }
+    if (!cache[key]) {
+      cache[key] = this.db.prepare(sql)
+    }
+    return cache[key]
+  }
 
   /**
    * 构建并写入拼音索引行（原 file-pinyin-fts-sync.ts 逻辑）。
@@ -247,24 +284,15 @@ export class FtsProjectionService {
           })
 
     if (!row) {
-      this.db.prepare(`DELETE FROM files_pinyin_fts WHERE rowid = ?`).run(rid)
+      this.getStmt('deletePinyinStmt', `DELETE FROM files_pinyin_fts WHERE rowid = ?`).run(rid)
       return false
     }
 
-    this.db
-      .prepare(
-        `INSERT OR REPLACE INTO files_pinyin_fts(rowid, file_fingerprint, name_py, smart_name_py, description_py, tags_py, src_hash)
-         VALUES (?,?,?,?,?,?,?)`
-      )
-      .run(
-        rid,
-        fingerprint,
-        row.namePy,
-        row.smartNamePy,
-        row.descriptionPy,
-        row.tagsPy,
-        row.srcHash
-      )
+    this.getStmt(
+      'upsertPinyinStmt',
+      `INSERT OR REPLACE INTO files_pinyin_fts(rowid, file_fingerprint, name_py, smart_name_py, description_py, tags_py, src_hash)
+       VALUES (?,?,?,?,?,?,?)`
+    ).run(rid, fingerprint, row.namePy, row.smartNamePy, row.descriptionPy, row.tagsPy, row.srcHash)
     return true
   }
 
@@ -274,9 +302,10 @@ export class FtsProjectionService {
    */
   collectTagsText(fingerprint: string): string {
     try {
-      const relationRows = this.db
-        .prepare(`SELECT tag_code AS id FROM file_tag_relations WHERE file_fingerprint = ?`)
-        .all(fingerprint) as Array<{ id: string }>
+      const relationRows = this.getStmt(
+        'selectTagRelationsByFpStmt',
+        `SELECT tag_code AS id FROM file_tag_relations WHERE file_fingerprint = ?`
+      ).all(fingerprint) as Array<{ id: string }>
       if (relationRows.length === 0) return ''
       const tagCodes = relationRows.map(r => r.id).filter(Boolean)
       const displayMap = resolveTagDisplayNamesSSOT(this.db, tagCodes)
@@ -365,24 +394,24 @@ export class FtsProjectionService {
     }
   ): void {
     if (!fileId) return
-    this.db.prepare(`DELETE FROM files_meta_fts WHERE rowid = ?`).run(fileId)
-    this.db
-      .prepare(
-        `INSERT INTO files_meta_fts(rowid, file_fingerprint, name, smart_name, description, author)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        fileId,
-        meta.fileFingerprint,
-        meta.name ?? '',
-        meta.smartName ?? '',
-        meta.description ?? '',
-        meta.author ?? ''
-      )
+    this.getStmt('deleteMetaStmt', `DELETE FROM files_meta_fts WHERE rowid = ?`).run(fileId)
+    this.getStmt(
+      'insertMetaStmt',
+      `INSERT INTO files_meta_fts(rowid, file_fingerprint, name, smart_name, description, author)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).run(
+      fileId,
+      meta.fileFingerprint,
+      meta.name ?? '',
+      meta.smartName ?? '',
+      meta.description ?? '',
+      meta.author ?? ''
+    )
     // 元数据文本变化 → 拼音投影陈旧；纯 ASCII（state=2）永久免重扫
-    this.db
-      .prepare(`UPDATE files SET pinyin_state = 0 WHERE id = ? AND pinyin_state <> 2`)
-      .run(fileId)
+    this.getStmt(
+      'dirtyPinyinStmt',
+      `UPDATE files SET pinyin_state = 0 WHERE id = ? AND pinyin_state <> 2`
+    ).run(fileId)
   }
 
   /** Issue 03 Step 2 + Spec §2.2：冷正文同事务直写明文（唯一写入口 SSOT 五列代理对安全采样封顶） */
@@ -399,21 +428,20 @@ export class FtsProjectionService {
   ): void {
     if (!fileId) return
     const sampled = sampleBodyColumnsForFts(body)
-    this.db.prepare(`DELETE FROM files_body_fts WHERE rowid = ?`).run(fileId)
-    this.db
-      .prepare(
-        `INSERT INTO files_body_fts(rowid, file_fingerprint, content, multimodal_content, ocr, lrc, asr)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        fileId,
-        body.fileFingerprint,
-        sampled.content,
-        sampled.multimodal_content,
-        sampled.ocr,
-        sampled.lrc,
-        sampled.asr
-      )
+    this.getStmt('deleteBodyStmt', `DELETE FROM files_body_fts WHERE rowid = ?`).run(fileId)
+    this.getStmt(
+      'insertBodyStmt',
+      `INSERT INTO files_body_fts(rowid, file_fingerprint, content, multimodal_content, ocr, lrc, asr)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      fileId,
+      body.fileFingerprint,
+      sampled.content,
+      sampled.multimodal_content,
+      sampled.ocr,
+      sampled.lrc,
+      sampled.asr
+    )
   }
 
   /**
@@ -431,9 +459,10 @@ export class FtsProjectionService {
     }
   ): void {
     if (!fingerprint) return
-    const row = this.db
-      .prepare('SELECT id FROM files WHERE file_fingerprint = ?')
-      .get(fingerprint) as { id: number } | undefined
+    const row = this.getStmt(
+      'selectFileIdByFpStmt',
+      'SELECT id FROM files WHERE file_fingerprint = ?'
+    ).get(fingerprint) as { id: number } | undefined
     if (!row) {
       logger.warn(LogCategory.DATABASE_SERVICE, '[FtsProjection] 冷正文投影跳过：文件不存在', {
         fingerprint
@@ -444,39 +473,49 @@ export class FtsProjectionService {
   }
 
   /**
+   * 单层事务内执行热元数据 + 拼音行重建（不开启嵌套事务 / SAVEPOINT），
+   * 供 syncFTSTagsBatch 在外层单事务内循环复用全部预编译语句。
+   */
+  syncMetaAndPinyinInTx(fingerprint: string, tagsText: string): boolean {
+    if (!fingerprint) return false
+    const row = this.getStmt(
+      'selectMetaRowByFpStmt',
+      `SELECT f.id AS rid, f.file_fingerprint,
+        COALESCE((SELECT wf.name FROM workspace_files wf WHERE wf.file_fingerprint = f.file_fingerprint LIMIT 1), '') AS name,
+        COALESCE(f.smart_name, '') AS smart_name,
+        COALESCE(f.description, '') AS description,
+        COALESCE(f.author, '') AS author
+      FROM files f WHERE f.file_fingerprint = ?`
+    ).get(fingerprint) as any
+    if (!row) return false
+
+    this.syncMetaFts(row.rid, {
+      fileFingerprint: row.file_fingerprint,
+      // Spec §Step2：热元数据 name 存去后缀基名（扩展名另有独立列，避免双写放大）
+      name: path.basename(row.name, path.extname(row.name)),
+      smartName: row.smart_name,
+      description: row.description,
+      author: row.author
+    })
+    this.projectPinyin(row.rid ? row.file_fingerprint : fingerprint, row.rid, {
+      name: row.name,
+      smartName: row.smart_name,
+      description: row.description,
+      tagsText
+    })
+    return true
+  }
+
+  /**
    * 兼容入口（标签变更 / 手动改标）：仅重建热元数据 + 拼音行。
    * 冷正文由持有明文的写入方调 syncBodyFts，严禁在此解压 BLOB。
    */
   syncFTSTags(fingerprint: string): void {
     if (!fingerprint) return
     try {
-      const row = this.db
-        .prepare(
-          `SELECT f.id AS rid, f.file_fingerprint,
-            COALESCE((SELECT wf.name FROM workspace_files wf WHERE wf.file_fingerprint = f.file_fingerprint LIMIT 1), '') AS name,
-            COALESCE(f.smart_name, '') AS smart_name,
-            COALESCE(f.description, '') AS description,
-            COALESCE(f.author, '') AS author
-          FROM files f WHERE f.file_fingerprint = ?`
-        )
-        .get(fingerprint) as any
-      if (!row) return
       const tagsText = this.collectTagsText(fingerprint)
       this.db.transaction(() => {
-        this.syncMetaFts(row.rid, {
-          fileFingerprint: row.file_fingerprint,
-          // Spec §Step2：热元数据 name 存去后缀基名（扩展名另有独立列，避免双写放大）
-          name: path.basename(row.name, path.extname(row.name)),
-          smartName: row.smart_name,
-          description: row.description,
-          author: row.author
-        })
-        this.projectPinyin(row.rid ? row.file_fingerprint : fingerprint, row.rid, {
-          name: row.name,
-          smartName: row.smart_name,
-          description: row.description,
-          tagsText
-        })
+        this.syncMetaAndPinyinInTx(fingerprint, tagsText)
       })()
     } catch (error) {
       logger.error(LogCategory.DATABASE_SERVICE, '同步冷热 FTS 热路失败', { error, fingerprint })
