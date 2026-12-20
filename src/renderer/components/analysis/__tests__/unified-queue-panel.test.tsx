@@ -331,8 +331,12 @@ describe('unified-queue helpers & components', () => {
       expect(row44.textContent).not.toContain('missing_')
       expect(row45.textContent).toContain('缺少语义检索索引')
       expect(row45.textContent).not.toContain('missing_')
-      expect(row44.querySelector('[title="缺少视频切片、缺少语音转写"]')).not.toBeNull()
-      expect(row45.querySelector('[title="缺少语义检索索引"]')).not.toBeNull()
+      const envReasonCell44 = row44.querySelector('[title="缺少视频切片、缺少语音转写"]')
+      const envReasonCell45 = row45.querySelector('[title="缺少语义检索索引"]')
+      expect(envReasonCell44).not.toBeNull()
+      expect(envReasonCell45).not.toBeNull()
+      expect(envReasonCell44?.className).toContain('select-text')
+      expect(envReasonCell45?.className).toContain('select-text')
     } finally {
       if (origClientWidth) {
         Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
@@ -1070,6 +1074,7 @@ describe('unified-queue helpers & components', () => {
       expect(avRow.textContent).not.toContain('codec_error')
       const avErrCell = within(avRow).getByText('音视频编码不受支持或文件损坏')
       expect(avErrCell.getAttribute('title')).toBe('音视频编码不受支持或文件损坏')
+      expect(avErrCell.className).toContain('select-text')
 
       const { MainQueueTabView } = await import('../unified-queue/MainQueueTabView')
       render(
@@ -1106,6 +1111,8 @@ describe('unified-queue helpers & components', () => {
       expect(mainRow.textContent).toContain('音视频编码不受支持或文件损坏')
       expect(mainRow.textContent).toContain('01:02:14')
       expect(mainRow.textContent).not.toContain('codec_error')
+      const mainErrCell = within(mainRow).getByText('音视频编码不受支持或文件损坏')
+      expect(mainErrCell.className).toContain('select-text')
     } finally {
       if (origClientWidth) {
         Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)

@@ -255,7 +255,16 @@ const AvRowRenderer = React.memo(
                   : t('待处理')}
           </span>
         </div>
-        <div className="px-2 text-muted-foreground truncate" title={errorText || undefined}>
+        <div
+          className="px-2 text-muted-foreground truncate select-text cursor-text"
+          title={errorText || undefined}
+          onClick={e => {
+            if (window.getSelection?.()?.toString()) e.stopPropagation()
+          }}
+          onDoubleClick={e => {
+            if (errorText) e.stopPropagation()
+          }}
+        >
           {errorText || '—'}
         </div>
         <div

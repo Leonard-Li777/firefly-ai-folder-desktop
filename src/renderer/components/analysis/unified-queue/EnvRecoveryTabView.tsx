@@ -273,7 +273,16 @@ const EnvRowRenderer = React.memo(
             {getEnvCategoryLabel(cat)}
           </span>
         </div>
-        <div className="px-2 text-muted-foreground truncate" title={formatEnvReasonText(item)}>
+        <div
+          className="px-2 text-muted-foreground truncate select-text cursor-text"
+          title={formatEnvReasonText(item)}
+          onClick={e => {
+            if (window.getSelection?.()?.toString()) e.stopPropagation()
+          }}
+          onDoubleClick={e => {
+            e.stopPropagation()
+          }}
+        >
           {formatEnvReasonText(item)}
         </div>
         <div className="px-1.5 text-center font-mono text-muted-foreground tabular-nums">
