@@ -293,4 +293,21 @@ describe('Ticket 04 (S5): OmniService gemma_text_state 三态、SSE 同步、抖
     expect(await healthPromise).toBe(true)
     expect(svc.getGemmaTextState()).toBe('idle_evicted')
   })
+
+  it('stop() 重置 gemmaTextState 为 cold_uninitialized 并清除已确认标记，防止跨进程残留', async () => {
+    const svc = resetOmniSingleton()
+    svc.updateGemmaTextState('loaded')
+    expect(svc.getGemmaTextState()).toBe('loaded')
+
+    await svc.stop()
+    expect(svc.getGemmaTextState()).toBe('cold_uninitialized')
+    mockLoggerWarn.mockReset()
+
+    // 重置后在未再次确认前 /health 抖动不触发已确认态 warn
+    const mockFetch = vi.fn().mockRejectedValueOnce(new Error('timeout after stop'))
+    ;(svc as any).omniFetch = mockFetch
+    expect(await svc.checkHealth()).toBe(false)
+    expect(svc.getGemmaTextState()).toBe('cold_uninitialized')
+    expect(mockLoggerWarn).not.toHaveBeenCalled()
+  })
 })
