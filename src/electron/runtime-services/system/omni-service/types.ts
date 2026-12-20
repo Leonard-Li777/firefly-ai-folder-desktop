@@ -1,3 +1,5 @@
+import type { GemmaTextState } from './omni-status-contract'
+
 /**
  * 基础AI引擎（Omni）运行状态快照，主动推送至渲染进程（omni:status-changed）
  */
@@ -529,17 +531,53 @@ export interface OmniClusterTreeResult {
   durationMs: number
 }
 
-export interface OmniClusterResponse {
-  success: boolean
-  result?: OmniClusterTreeResult
-  /** V3 §3.1：会话级 Dendrogram 缓存键 */
-  cacheKey?: string
-  /** V3 §3.1：本次请求是否命中 Omni 内存 Dendrogram 缓存 */
-  cacheHit?: boolean
-  /** V3 §3.1：携带 cacheKey 走快路径但缓存已失效/被驱逐时返回 true，通知 Desktop 透明回退全量请求 */
-  cacheMiss?: boolean
-  error?: string
-}
+/**
+ * `POST /api/search/cluster` 可辨识联合响应契约（Spec v1.5.2 §2 S5）：
+ * - skipped: true 时严禁携带 result/clusters，由类型系统与消费端双保险杜绝覆写快照
+ * - 非跳过 success: true 必带 result，并可选回传 gemma_text_state 供客户端回迁 'loaded'
+ * - success: false 必带 error
+ */
+export type OmniClusterResponse =
+  | {
+      success: true
+      skipped: true
+      reason: 'gemma_text_not_loaded'
+      gemma_text_state: GemmaTextState
+      result?: undefined
+      /** V3 §3.1：会话级 Dendrogram 缓存键 */
+      cacheKey?: string
+      /** V3 §3.1：本次请求是否命中 Omni 内存 Dendrogram 缓存 */
+      cacheHit?: boolean
+      /** V3 §3.1：携带 cacheKey 走快路径但缓存已失效/被驱逐时返回 true，通知 Desktop 透明回退全量请求 */
+      cacheMiss?: boolean
+      error?: undefined
+    }
+  | {
+      success: true
+      skipped?: false
+      gemma_text_state?: GemmaTextState
+      result: OmniClusterTreeResult
+      /** V3 §3.1：会话级 Dendrogram 缓存键 */
+      cacheKey?: string
+      /** V3 §3.1：本次请求是否命中 Omni 内存 Dendrogram 缓存 */
+      cacheHit?: boolean
+      /** V3 §3.1：携带 cacheKey 走快路径但缓存已失效/被驱逐时返回 true，通知 Desktop 透明回退全量请求 */
+      cacheMiss?: boolean
+      error?: undefined
+    }
+  | {
+      success: false
+      skipped?: false
+      gemma_text_state?: GemmaTextState
+      result?: undefined
+      /** V3 §3.1：会话级 Dendrogram 缓存键 */
+      cacheKey?: string
+      /** V3 §3.1：本次请求是否命中 Omni 内存 Dendrogram 缓存 */
+      cacheHit?: boolean
+      /** V3 §3.1：携带 cacheKey 走快路径但缓存已失效/被驱逐时返回 true，通知 Desktop 透明回退全量请求 */
+      cacheMiss?: boolean
+      error: string
+    }
 
 export interface OmniHowNetSlot {
   role: string

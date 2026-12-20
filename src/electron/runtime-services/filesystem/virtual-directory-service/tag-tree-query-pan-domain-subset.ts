@@ -4,7 +4,7 @@
  */
 import type { DimensionGroup, DimensionTag } from '@firefly/types'
 import { LogCategory, logger, type MediaDomain } from '@firefly/shared'
-import type { OmniClusterDocument } from '../../system/omni-service/types'
+import type { GemmaTextState, OmniClusterDocument } from '../../system/omni-service'
 import {
   applyUserClusterOverrides,
   buildStableClusterId,
@@ -145,10 +145,14 @@ export const tagTreeQueryPanDomainSubsetMixin = {
     }
 
     const isOmniReady = typeof omniService?.isReady === 'function' && omniService.isReady()
+    const gemmaTextState: GemmaTextState =
+      typeof (omniService as any)?.getGemmaTextState === 'function'
+        ? (omniService as any).getGemmaTextState()
+        : 'loaded'
 
     // 0 路：内存指纹缓存（剥离 fileCount，仅依赖工作区、维度根代码、媒体领域、激活向量档位/维度与排序后的标签身份集合）
     // 当 Omni 已成功评估（omniAttempted: true）即使返回 0 簇也命中负缓存，不再穿透打 Omni；
-    // 仅当之前处于离线/超时降级（!cached.omniAttempted）且 Omni 就绪且不在失败冷却期时才升级聚类质量
+    // 仅当之前处于离线/超时降级（!cached.omniAttempted）且 Omni 就绪且文本塔非冷未初始化且不在失败冷却期时才升级聚类质量
     const snapshotProfileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
     const cacheKey = `${wsKey ?? 'default'}::${rootGroupCode}::domain_${domain}::${snapshotProfileKey}:${embeddingDim}::${domainTags.length}::${domainTags
       .map(t => `${t.code || t.tagValue || ''}`)
@@ -161,7 +165,11 @@ export const tagTreeQueryPanDomainSubsetMixin = {
       now - cached.omniAttemptFailedAt < OMNI_CLUSTER_FALLBACK_COOLDOWN_MS
     )
     const shouldUpgradeFromFallback = Boolean(
-      cached && !cached.omniAttempted && isOmniReady && !inFailureCooldown
+      cached &&
+        !cached.omniAttempted &&
+        isOmniReady &&
+        gemmaTextState !== 'cold_uninitialized' &&
+        !inFailureCooldown
     )
 
     if (cached && !shouldUpgradeFromFallback && now - cached.timestamp < PAN_CLUSTER_CACHE_TTL_MS) {
@@ -327,9 +335,10 @@ export const tagTreeQueryPanDomainSubsetMixin = {
           timestamp: Date.now()
         })
 
-        // Stale-While-Revalidate：仅当未归类新增达到阈值且 Omni 就绪时异步后台重聚，不阻塞当前读路径
+        // Stale-While-Revalidate：仅当未归类新增达到阈值且 Omni 就绪且文本塔处于 loaded 态时异步后台重聚，不阻塞当前读路径
         if (
           isOmniReady &&
+          gemmaTextState === 'loaded' &&
           typeof omniService?.clusterDocuments === 'function' &&
           shouldTriggerFullRecluster(unmatchedNewKeys.length, activeFingerprints.length) &&
           !inFlightClusterDomainMap.has(cacheKey)
@@ -358,57 +367,60 @@ export const tagTreeQueryPanDomainSubsetMixin = {
                     enableMeanCentering: true,
                     namingStrategy: 'ontology_medoid',
                     enableGuardedAbsorption: true,
-                    guardedAbsorptionMinSimilarity: 0.6
+                    guardedAbsorptionMinSimilarity: 0.6,
+                    skipIfEvicted: true
                   },
                   1200,
                   true
                 )
-                if (bgRes?.success && bgRes.result?.clusters) {
-                  const freshClusters: PanClusterPlanCluster[] = bgRes.result.clusters
-                    .filter(c => (c.fingerprints?.length ?? 0) >= 2)
-                    .map(c => {
-                      const normPath = normalizeClusterPath(c.path, c.folderName)
-                      const name = c.folderName || normPath[normPath.length - 1] || ''
-                      return {
-                        clusterId: buildStableClusterId(
-                          rootGroupCode,
-                          domain,
-                          name,
-                          c.conceptCode,
-                          normPath
-                        ),
-                        folderName: name,
-                        path: normPath,
-                        conceptCode: c.conceptCode,
-                        namingTier: c.namingTier,
-                        isMedoidFallback: c.isMedoidFallback,
-                        centroidEmbedding: c.centroidEmbedding,
-                        fingerprints: c.fingerprints || []
-                      }
-                    })
-                  const mergedWithOverrides = applyUserClusterOverrides(
-                    freshClusters,
-                    loadUserClusterOverrides(this.db, wsKey, rootGroupCode),
-                    rootGroupCode,
-                    domain,
-                    activeFpSet
-                  )
-                  savePanClusterSnapshots(
-                    this.db,
-                    wsKey,
-                    rootGroupCode,
-                    domain,
-                    embeddingProfile,
-                    mergedWithOverrides
-                  )
-                  setPanClusterCacheEntry(cacheKey, {
-                    clusters: mergedWithOverrides,
-                    isFromOmni: true,
-                    omniAttempted: true,
-                    timestamp: Date.now()
-                  })
-                  resolvedPlan = mergedWithOverrides
+                // 显式早退守卫：skipped: true 响应严禁触碰 savePanClusterSnapshots / setPanClusterCacheEntry
+                if (!bgRes?.success || bgRes.skipped || !bgRes.result?.clusters) {
+                  return resolvedPlan
                 }
+                const freshClusters: PanClusterPlanCluster[] = bgRes.result.clusters
+                  .filter(c => (c.fingerprints?.length ?? 0) >= 2)
+                  .map(c => {
+                    const normPath = normalizeClusterPath(c.path, c.folderName)
+                    const name = c.folderName || normPath[normPath.length - 1] || ''
+                    return {
+                      clusterId: buildStableClusterId(
+                        rootGroupCode,
+                        domain,
+                        name,
+                        c.conceptCode,
+                        normPath
+                      ),
+                      folderName: name,
+                      path: normPath,
+                      conceptCode: c.conceptCode,
+                      namingTier: c.namingTier,
+                      isMedoidFallback: c.isMedoidFallback,
+                      centroidEmbedding: c.centroidEmbedding,
+                      fingerprints: c.fingerprints || []
+                    }
+                  })
+                const mergedWithOverrides = applyUserClusterOverrides(
+                  freshClusters,
+                  loadUserClusterOverrides(this.db, wsKey, rootGroupCode),
+                  rootGroupCode,
+                  domain,
+                  activeFpSet
+                )
+                savePanClusterSnapshots(
+                  this.db,
+                  wsKey,
+                  rootGroupCode,
+                  domain,
+                  embeddingProfile,
+                  mergedWithOverrides
+                )
+                setPanClusterCacheEntry(cacheKey, {
+                  clusters: mergedWithOverrides,
+                  isFromOmni: true,
+                  omniAttempted: true,
+                  timestamp: Date.now()
+                })
+                resolvedPlan = mergedWithOverrides
               } finally {
                 releaseOmniClusterSlot()
               }
@@ -444,7 +456,14 @@ export const tagTreeQueryPanDomainSubsetMixin = {
       let omniAttemptFailed = false
 
       // A 路：Omni 端侧 HAC 聚类引擎（受并发信号量 <=2 与单键失败冷却保护，严禁打爆 Omni 线程池）
-      if (isOmniReady && typeof omniService?.clusterDocuments === 'function') {
+      // 仅当文本塔处于 cold_uninitialized 时跳过 HTTP 走 <5ms 本地确定性降级；
+      // loaded / idle_evicted 正常发起请求（不带 skipIfEvicted），idle_evicted 动态放宽超时至 4000ms
+      if (
+        isOmniReady &&
+        gemmaTextState !== 'cold_uninitialized' &&
+        typeof omniService?.clusterDocuments === 'function'
+      ) {
+        const fgTimeoutMs = gemmaTextState === 'idle_evicted' ? 4000 : 600
         const clusterDocs = await buildOmniClusterDocuments()
         await acquireOmniClusterSlot()
         try {
@@ -468,10 +487,10 @@ export const tagTreeQueryPanDomainSubsetMixin = {
               enableGuardedAbsorption: true,
               guardedAbsorptionMinSimilarity: 0.6
             },
-            600,
+            fgTimeoutMs,
             true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
           )
-          if (res && res.success) {
+          if (res && res.success && !res.skipped) {
             // Omni 成功返回结果即标记 omniAttempted = true（含合法 0 簇负缓存，阻断穿透死循环）
             omniAttempted = true
             if (res.result?.clusters && res.result.clusters.length > 0) {
@@ -508,11 +527,17 @@ export const tagTreeQueryPanDomainSubsetMixin = {
               }
             }
           } else {
-            // clusterDocuments 超时 abort 时返回 null（不抛错），记录冷却避免再次穿透打 Omni
+            // clusterDocuments 超时 abort 时返回 null（不抛错），记录冷却并触发 fire-and-forget /health 校正本地三态
             omniAttemptFailed = true
+            if (typeof (omniService as any)?.checkHealth === 'function') {
+              void Promise.resolve((omniService as any).checkHealth()).catch(() => {})
+            }
           }
         } catch (err) {
           omniAttemptFailed = true
+          if (typeof (omniService as any)?.checkHealth === 'function') {
+            void Promise.resolve((omniService as any).checkHealth()).catch(() => {})
+          }
           logger.warn(
             LogCategory.VIRTUAL_DIRECTORY,
             `[TagTreeQuery] omniService.clusterDocuments 异常或超时 (${domain})，将使用确定性本地聚类:`,

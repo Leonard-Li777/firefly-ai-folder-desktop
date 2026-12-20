@@ -99,8 +99,10 @@ import type {
 } from './types'
 import { broadcastOmniStatus } from './helpers'
 import {
+  GemmaTextState,
   OmniStatusEvent,
   FireflyReadyFrame,
+  isValidGemmaTextState,
   parseOmniStatusEvent,
   parseFireflyReadyLine,
   verifyOmniSameOrigin
@@ -397,6 +399,8 @@ export async function omniAiClusterDocuments(
     enableGuardedAbsorption?: boolean
     /** 二轮原型吸收最低原始空间余弦相似度（默认 0.60） */
     guardedAbsorptionMinSimilarity?: number
+    /** 文本塔已被空闲驱逐时跳过本次聚类（透传 X-Omni-Skip-If-Evicted: 1，防止后台 SWR 误唤醒） */
+    skipIfEvicted?: boolean
   },
   timeoutMs: number = 30000,
   skipEnsureRunning: boolean = false,
@@ -415,15 +419,22 @@ export async function omniAiClusterDocuments(
       return null
     }
   }
-  const doFetch = async () => {
+  const { skipIfEvicted, ...requestBody } = options
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (skipIfEvicted) {
+    headers['X-Omni-Skip-If-Evicted'] = '1'
+  }
+  const doFetch = async (): Promise<OmniClusterResponse> => {
+    const epochBefore =
+      typeof host.getGemmaStateEpoch === 'function' ? host.getGemmaStateEpoch() : undefined
     const fetchSignal = signal
       ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal])
       : AbortSignal.timeout(timeoutMs)
     const res = await host.omniFetch(`${host.baseUrl}/api/search/cluster`, {
       kind: 'long',
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(options),
+      headers,
+      body: JSON.stringify(requestBody),
       signal: fetchSignal
     })
     if (!res.ok) {
@@ -434,7 +445,25 @@ export async function omniAiClusterDocuments(
       )
       return { success: false, error: `HTTP ${res.status}: ${errorText}` }
     }
-    return (await res.json()) as OmniClusterResponse
+    const body = (await res.json()) as OmniClusterResponse
+    if (body && typeof body === 'object' && body.success === true) {
+      if (body.skipped === true && body.reason === 'gemma_text_not_loaded') {
+        const nextState: GemmaTextState = isValidGemmaTextState(body.gemma_text_state)
+          ? body.gemma_text_state
+          : 'idle_evicted'
+        if (typeof host.updateGemmaTextState === 'function') {
+          host.updateGemmaTextState(nextState, epochBefore)
+        }
+      } else if (!body.skipped) {
+        const nextState: GemmaTextState = isValidGemmaTextState(body.gemma_text_state)
+          ? body.gemma_text_state
+          : 'loaded'
+        if (typeof host.updateGemmaTextState === 'function') {
+          host.updateGemmaTextState(nextState, epochBefore)
+        }
+      }
+    }
+    return body
   }
   try {
     return await doFetch()

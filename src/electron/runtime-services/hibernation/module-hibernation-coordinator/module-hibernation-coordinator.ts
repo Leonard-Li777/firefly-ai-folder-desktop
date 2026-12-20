@@ -70,6 +70,15 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
       return
     }
 
+    if (!this.hasActiveOrSwappingTargets(clusterId)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[HibernationDiag] 群组无活跃或换型中模块，停止空闲休眠定时: clusterId=${clusterId}`
+      )
+      this.cancelIdleHibernation(clusterId)
+      return
+    }
+
     const idleStart = this.clusterIdleStartTime.get(clusterId) ?? Date.now()
     const idleDurationMs = Date.now() - idleStart
     const totalMem = this.getTotalMemoryProvider ? this.getTotalMemoryProvider() : os.totalmem()
@@ -118,6 +127,23 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
         )
       })
     }
+  }
+
+  /**
+   * 判断指定群组内是否存在处于 resident 或正在换型（swap-in）中的模块。
+   * 覆盖 resident 与 isSwapInProgress 中间态，防止群组全休眠后 60s 无限空转，
+   * 同时避免换型期过早取消空闲定时器。
+   */
+  hasActiveOrSwappingTargets(clusterId: 'analysis_suite' | 'tts_media'): boolean {
+    for (const [id, meta] of Object.entries(HIBERNATABLE_TARGET_CATALOG)) {
+      if (meta.clusterId === clusterId) {
+        const rt = this.runtimeStore.get(id)
+        if (rt?.state === 'resident' || this.isSwapInProgress(id)) {
+          return true
+        }
+      }
+    }
+    return false
   }
 
   /**
@@ -224,6 +250,24 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
     }
   }
 
+  /**
+   * 覆写外部常驻通知：模块从非 resident 跃迁至 resident 且群组无活跃租约时，显式重武装空闲休眠定时器（重置旧倒计时防提前误休眠）
+   */
+  override notifyModuleResident(targetId: string, residentBytes?: number): void {
+    const wasResident = this.runtimeStore.get(targetId)?.state === 'resident'
+    super.notifyModuleResident(targetId, residentBytes)
+    const rt = this.runtimeStore.get(targetId)
+    const clusterId = HIBERNATABLE_TARGET_CATALOG[targetId]?.clusterId
+    if (
+      !wasResident &&
+      rt?.state === 'resident' &&
+      clusterId &&
+      (this.leaseRegistryInstance?.countActive(clusterId) ?? 0) === 0
+    ) {
+      this.scheduleIdleHibernation(clusterId)
+    }
+  }
+
   /** 触发集群活动变化通知 */
   onClusterActivityChanged(clusterId: 'analysis_suite' | 'tts_media'): void {
     try {
@@ -237,7 +281,11 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
         ? this.leaseRegistryInstance.countActive(clusterId)
         : 0
     if (count === 0) {
-      this.scheduleIdleHibernation(clusterId)
+      if (this.hasActiveOrSwappingTargets(clusterId)) {
+        this.scheduleIdleHibernation(clusterId)
+      } else {
+        this.cancelIdleHibernation(clusterId)
+      }
     } else {
       this.cancelIdleHibernation(clusterId)
     }
@@ -564,6 +612,12 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
             : (meta?.estimatedMemoryBytes ?? 315 * 1024 * 1024)
       })
       this.triggerSnapshotBroadcast()
+      if (
+        meta?.clusterId &&
+        (this.leaseRegistryInstance?.countActive(meta.clusterId) ?? 0) === 0
+      ) {
+        this.scheduleIdleHibernation(meta.clusterId)
+      }
     } else if (
       probe === 'hibernated' &&
       rt.state === 'resident' &&
