@@ -110,15 +110,17 @@ export class VoiceArchiveService {
   private tempVoices = new Map<string, TempVoiceData>()
   private presetVoicesCache: VoiceMeta[] | null = null
   private cleanupTimer: ReturnType<typeof setInterval> | null = null
+  private omniReadyRegistered = false
 
   private constructor() {
-    // 监听 Omni 服务启动就绪事件，崩溃重启时自动全量重放注册用户自定义音色
-    omniService.onReady(async () => {
-      logger.info(
-        LogCategory.SYSTEM,
-        '[VoiceArchiveService] Omni 服务已就绪，正在重放注册本地自定义音色...'
-      )
-      await this.replayRegisterCustomVoices()
+    // 延迟到微任务注册 Omni 就绪监听，避免打包后循环依赖模块求值顺序触发 omniService TDZ
+    queueMicrotask(() => {
+      try {
+        this.registerOmniReadyListener()
+      } catch (err) {
+        logger.error(LogCategory.SYSTEM, '[VoiceArchiveService] 延迟注册 Omni 就绪监听失败:', err)
+        throw err
+      }
     })
 
     // 定期 5 分钟扫描清理过期的临时暂存特征码
@@ -129,6 +131,19 @@ export class VoiceArchiveService {
       5 * 60 * 1000
     )
     this.cleanupTimer.unref?.()
+  }
+
+  private registerOmniReadyListener(): void {
+    if (this.omniReadyRegistered) return
+    // 监听 Omni 服务启动就绪事件，崩溃重启时自动全量重放注册用户自定义音色
+    omniService.onReady(async () => {
+      logger.info(
+        LogCategory.SYSTEM,
+        '[VoiceArchiveService] Omni 服务已就绪，正在重放注册本地自定义音色...'
+      )
+      await this.replayRegisterCustomVoices()
+    })
+    this.omniReadyRegistered = true
   }
 
   /**
