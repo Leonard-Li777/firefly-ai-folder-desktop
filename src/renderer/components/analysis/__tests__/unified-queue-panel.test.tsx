@@ -18,6 +18,8 @@ vi.mock('../AnalysisQueueContent', () => ({
 }))
 
 import {
+  formatElapsedMs,
+  formatQueueErrorMessage,
   getAvClearLabel,
   getAvEnhanceClearedWatermarkKey,
   getEnvClearLabel,
@@ -773,9 +775,9 @@ describe('unified-queue helpers & components', () => {
       // 阶段 1 处理中进度条使用 stage1-active 色调
       const stage1Bar = container.querySelector('[data-tone="stage1-active"]')
       expect(stage1Bar).not.toBeNull()
-      // 处理中行即使未完成也会展示累计总耗时（基础 5s + 活跃 3s = 8s -> 0:08）
+      // 处理中行即使未完成也会展示累计总耗时（基础 5s + 活跃 3s = 8s -> 8s）
       const rowStage1 = screen.getByTestId('av-enhance-row-fp-live')
-      expect(rowStage1.textContent).toContain('0:08')
+      expect(rowStage1.textContent).toContain('8s')
 
       // 切换到阶段 2 后，处理中进度条切换为 stage2-active 色调，且按 Stage 3 实时窗口进度展示（不误用 Stage 1 分片数）
       fireEvent.click(screen.getByTestId('av-stage-tab-2'))
@@ -995,5 +997,140 @@ describe('unified-queue helpers & components', () => {
     // 4. 点击右侧 X（aria-label="关闭"）立即关闭
     fireEvent.click(within(reShownBanner).getByRole('button', { name: '关闭' }))
     expect(screen.queryByTestId('queue-yield-banner')).toBeNull()
+  })
+
+  it('formatQueueErrorMessage 将内部错误码映射为友好中文，未知 snake_case 安全降级', () => {
+    expect(formatQueueErrorMessage('none')).toBe('')
+    expect(formatQueueErrorMessage('')).toBe('')
+    expect(formatQueueErrorMessage(null)).toBe('')
+    expect(formatQueueErrorMessage('codec_error')).toBe('音视频编码不受支持或文件损坏')
+    expect(formatQueueErrorMessage('io_error')).toBe('文件读取异常，请检查磁盘连接或权限')
+    expect(formatQueueErrorMessage('disk_full')).toBe('磁盘剩余空间不足，已暂停以保护系统盘')
+    expect(formatQueueErrorMessage('oom_error')).toBe('可用内存不足，已暂停处理')
+    expect(formatQueueErrorMessage('vram_overflow')).toBe('显存占用过高，已自动降级保护')
+    expect(formatQueueErrorMessage('timeout_recoverable')).toBe('当前任务处理超时，可点击重试')
+    expect(formatQueueErrorMessage('process_crash')).toBe('本地处理进程意外中断，可点击重试')
+    expect(formatQueueErrorMessage('module_uninstalled')).toBe('所需增强组件已卸载')
+    expect(formatQueueErrorMessage('entitlement_downgraded')).toBe('超出当前版本体验范围')
+    expect(formatQueueErrorMessage('cancelled')).toBe('已取消处理')
+    expect(formatQueueErrorMessage('analysis_degraded: timeout')).toBe(
+      '视频画面分析未完整完成，可尝试重试'
+    )
+    expect(formatQueueErrorMessage('engine_service_stopped')).toBe('本地计算服务未启动，请稍候重试')
+    expect(formatQueueErrorMessage('unknown_internal_error_code')).toBe('处理异常，可尝试重试')
+    expect(formatQueueErrorMessage('ERR_SOME_CUSTOM_FLAG')).toBe('处理异常，可尝试重试')
+    expect(formatQueueErrorMessage('av_enhance.error.vram_busy')).toBe(
+      '当前显卡显存占用较高，已自动暂停'
+    )
+    expect(formatQueueErrorMessage('自定义人类可读失败提示')).toBe('自定义人类可读失败提示')
+  })
+
+  it('AvEnhanceTabView 与 MainQueueTabView 渲染内部错误码时不在文本或 title 中裸露 codec_error', async () => {
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const origClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      value: 960
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      value: 320
+    })
+
+    try {
+      const { AvEnhanceTabView } = await import('../unified-queue/AvEnhanceTabView')
+      render(
+        <AvEnhanceTabView
+          items={[
+            {
+              fileFingerprint: 'fp-codec',
+              fileName: 'broken.mp4',
+              filePath: 'D:\\Videos\\broken.mp4',
+              stage2Status: 'failed',
+              stage2ErrorCode: 'codec_error',
+              totalElapsedMs: 134000
+            }
+          ]}
+          running={false}
+          workspaceId={7}
+          swapFileNameDisplay={false}
+          locatedTarget={null}
+          onConsumeLocatedTarget={vi.fn()}
+          onStart={vi.fn()}
+          onPause={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onClearQueue={vi.fn()}
+          onOpenPluginSettings={vi.fn()}
+        />
+      )
+
+      const avRow = screen.getByTestId('av-enhance-row-fp-codec')
+      expect(avRow.textContent).toContain('音视频编码不受支持或文件损坏')
+      expect(avRow.textContent).toContain('02:14')
+      expect(avRow.textContent).not.toContain('codec_error')
+      const avErrCell = within(avRow).getByText('音视频编码不受支持或文件损坏')
+      expect(avErrCell.getAttribute('title')).toBe('音视频编码不受支持或文件损坏')
+
+      const { MainQueueTabView } = await import('../unified-queue/MainQueueTabView')
+      render(
+        <MainQueueTabView
+          items={[
+            {
+              id: 42,
+              path: 'D:\\Videos\\main-err.mp4',
+              name: 'main-err.mp4',
+              status: 'failed',
+              progress: 30,
+              error: 'codec_error',
+              workspaceId: 7,
+              analysisStats: { durationMs: 3734000 }
+            } as any
+          ]}
+          running={false}
+          isCurrentWsRunning={false}
+          analysisMode="full"
+          workspaceId={7}
+          swapFileNameDisplay={false}
+          locatedTarget={null}
+          onConsumeLocatedTarget={vi.fn()}
+          onStart={vi.fn()}
+          onPause={vi.fn()}
+          onRetryFailed={vi.fn()}
+          onClearScoped={vi.fn()}
+          onRetryItem={vi.fn()}
+          onDeleteItem={vi.fn()}
+        />
+      )
+
+      const mainRow = screen.getByTestId('main-queue-row-42')
+      expect(mainRow.textContent).toContain('音视频编码不受支持或文件损坏')
+      expect(mainRow.textContent).toContain('01:02:14')
+      expect(mainRow.textContent).not.toContain('codec_error')
+    } finally {
+      if (origClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+      if (origClientHeight) {
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+      }
+    }
+  })
+
+  it('formatElapsedMs 按 HH:MM:SS / MM:SS / Ns 自适应格式化并处理边界值', () => {
+    expect(formatElapsedMs(3734000)).toBe('01:02:14')
+    expect(formatElapsedMs(3600000)).toBe('01:00:00')
+    expect(formatElapsedMs(3599000)).toBe('59:59')
+    expect(formatElapsedMs(134000)).toBe('02:14')
+    expect(formatElapsedMs(60000)).toBe('01:00')
+    expect(formatElapsedMs(59999)).toBe('59s')
+    expect(formatElapsedMs(14000)).toBe('14s')
+    expect(formatElapsedMs(1000)).toBe('1s')
+    expect(formatElapsedMs(500)).toBe('<1s')
+    expect(formatElapsedMs(1)).toBe('<1s')
+    expect(formatElapsedMs(0)).toBe('—')
+    expect(formatElapsedMs(-100)).toBe('—')
+    expect(formatElapsedMs(null)).toBe('—')
+    expect(formatElapsedMs(undefined)).toBe('—')
+    expect(formatElapsedMs(Number.NaN)).toBe('—')
   })
 })
