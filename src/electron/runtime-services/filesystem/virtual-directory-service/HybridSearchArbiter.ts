@@ -75,6 +75,7 @@ import type {
 import {
   queryExactPhraseCandidates as queryExactPhraseCandidatesImpl,
   queryFtsCandidates as queryFtsCandidatesImpl,
+  queryRealFilenameCandidates as queryRealFilenameCandidatesImpl,
   queryShortHanInvertedIndexCandidates as queryShortHanInvertedIndexCandidatesImpl,
   queryStage3SegmentCandidates as queryStage3SegmentCandidatesImpl,
   queryTagBTreeCandidates as queryTagBTreeCandidatesImpl,
@@ -699,7 +700,7 @@ export class HybridSearchArbiter {
     this.reconcilePinyinIndexTick()
     const plan = PinyinQueryPlanner.getInstance().plan(keyword)
 
-    // 1. Phase 1 纯本地 SQLite 三路（零 Omni 网络请求）：Exact + FTS5/Tag/ShortHan + Pinyin
+    // 1. Phase 1 纯本地 SQLite 多路（零 Omni 网络请求）：Exact + RealFilename + FTS5/Tag/ShortHan + Pinyin
     const identifiers = IdentifierProbe.extractIdentifiers(keyword)
     const exactPromise =
       identifiers.length > 0
@@ -707,6 +708,9 @@ export class HybridSearchArbiter {
             this.queryExactPhraseCandidates(identifiers, whereClauses, queryParams, poolSize)
           )
         : Promise.resolve<string[]>([])
+    const realNamePromise = Promise.resolve().then(() =>
+      queryRealFilenameCandidatesImpl(this.db, keyword, whereClauses, queryParams, poolSize)
+    )
     const ftsPromise = Promise.resolve().then(() =>
       this.queryFtsCandidates(keyword, whereClauses, queryParams, poolSize, shortHanWorkspaceId)
     )
@@ -736,14 +740,21 @@ export class HybridSearchArbiter {
         : Promise.resolve(new Map<string, Stage3SegmentMatchHit>())
 
     // Phase 1: 容错屏障（Promise.allSettled），单路异常记 warn 降级为空，绝不阻断首屏
-    const [ftsSettled, exactSettled, pinyinSettled, chunkTagSettled, stage3SegmentSettled] =
-      await Promise.allSettled([
-        ftsPromise,
-        exactPromise,
-        pinyinPromise,
-        chunkTagPromise,
-        stage3SegmentPromise
-      ])
+    const [
+      ftsSettled,
+      exactSettled,
+      realNameSettled,
+      pinyinSettled,
+      chunkTagSettled,
+      stage3SegmentSettled
+    ] = await Promise.allSettled([
+      ftsPromise,
+      exactPromise,
+      realNamePromise,
+      pinyinPromise,
+      chunkTagPromise,
+      stage3SegmentPromise
+    ])
 
     let ftsResult: string[] | null = null
     if (ftsSettled.status === 'fulfilled') {
@@ -764,6 +775,15 @@ export class HybridSearchArbiter {
             exactSettled.reason
           ),
           [])
+    const realNameResult =
+      realNameSettled.status === 'fulfilled'
+        ? realNameSettled.value
+        : (logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 1 真实文件名直达路异常降级:',
+            realNameSettled.reason
+          ),
+          [])
     const pinyinResult =
       pinyinSettled.status === 'fulfilled'
         ? pinyinSettled.value
@@ -780,6 +800,9 @@ export class HybridSearchArbiter {
 
     const exactRankMap = new Map<string, number>()
     for (const [idx, fp] of (exactResult ?? []).entries()) exactRankMap.set(fp, idx + 1)
+
+    const realNameRankMap = new Map<string, number>()
+    for (const [idx, fp] of (realNameResult ?? []).entries()) realNameRankMap.set(fp, idx + 1)
 
     const pinyinRankMap = new Map<string, number>()
     for (const [idx, fp] of (pinyinResult ?? []).entries()) pinyinRankMap.set(fp, idx + 1)
@@ -922,6 +945,7 @@ export class HybridSearchArbiter {
         keyword,
         ftsRankMap,
         exactRankMap,
+        realNameRankMap,
         vecRankMap: new Map(),
         pinyinRankMap,
         pinyinVerifyMap,
@@ -1033,6 +1057,7 @@ export class HybridSearchArbiter {
       keyword,
       ftsRankMap,
       exactRankMap,
+      realNameRankMap,
       vecRankMap,
       clipRankMap,
       pinyinRankMap,

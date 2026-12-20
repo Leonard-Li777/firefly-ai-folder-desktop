@@ -90,6 +90,8 @@ export interface HybridRankedCandidate {
   matchedPinyinText?: string
   /** 文件名提升分（0~1） */
   nameBoost: number
+  /** 真实文件名（workspace_files.name）分层匹配分（0~1：全等 1.0 > 去扩展名主干全等 0.85 > 前缀 0.6 > 子串 0.45） */
+  realNameBoost?: number
   /** 加权 RRF 融合分数 */
   score: number
   /** 是否存在字面命中（FTS 命中或文件名全子串命中） */
@@ -225,6 +227,8 @@ export interface VectorMatch {
 /** 文件名映射条目 */
 export interface NameMapEntry {
   name?: string
+  /** 同指纹跨路径副本的全部物理文件名（避免多副本覆盖导致丢失真实文件名匹配） */
+  allNames?: string[]
   smartName?: string
   path?: string
 }

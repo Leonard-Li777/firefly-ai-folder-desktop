@@ -14,6 +14,14 @@ export const HYBRID_SEARCH_WEIGHTS = {
   exact: 2.8
 } as const
 /**
+ * 真实文件名（workspace_files.name）直达匹配高权重：
+ * 用户输入真实文件名（如 "(8).mp4"）时，精确全名/主干/前缀/子串命中必须显著压过
+ * 普通语义向量、标签或 AI 智能名命中，确保真实文件名文件稳居检索结果前列。
+ * 经 /(K+1) 对齐至 RRF 尺度：全等匹配 1.0 → 12.0/61 ≈ 0.1967，叠加 nameBoost 后 ≈ 0.236，
+ * 稳超单/多路非真实文件名命中上限（FTS+Vec+CLIP+smartName ≈ 0.167）。
+ */
+export const HYBRID_SEARCH_REAL_NAME_WEIGHT = 12.0
+/**
  * 拼音正排索引第 6 路权重（Pinyin Forward Index）。
  *
  * 与 CLIP 第 5 路同模式：缺省 0 完全退化，只有显式配置才生效。

@@ -8,6 +8,7 @@ import {
 } from '@firefly/shared'
 import { omniClient } from '../../../services/omni-client'
 import {
+  computeRealFilenameMatchScore,
   HybridRankedCandidate,
   HybridRankPool,
   HybridSearchArbiter,
@@ -289,13 +290,26 @@ export class HybridSearchSession {
       fullPool.push(ref)
     }
 
-    // 3. FS 实时未分析命中
-    for (const h of pool.unanalyzedHits) {
-      if (h.fileFingerprint && seenFp.has(h.fileFingerprint)) continue
-      const key = normalizeForCache(h.path)
-      if (seenUnanalyzedPath.has(key)) continue
+    // 3. FS 实时未分析命中 & 4. 字段覆盖补充源未分析行
+    // 若未分析文件的真实文件名精确命中（全等/主干全等，分值 >= 0.85），将其前置到非精确已分析候选之前，
+    // 防止用户搜索未分析文件的真实文件名（如 "(8).mp4"）时被大量语义/泛词已分析结果挤到列表尾部。
+    const exactUnanalyzedRefs: Array<Extract<HybridPageRef, { kind: 'unanalyzed' }>> = []
+    const normalUnanalyzedRefs: Array<Extract<HybridPageRef, { kind: 'unanalyzed' }>> = []
+
+    const pushUnanalyzedRef = (ref: Extract<HybridPageRef, { kind: 'unanalyzed' }>) => {
+      if (ref.fileFingerprint && seenFp.has(ref.fileFingerprint)) return
+      const key = normalizeForCache(ref.path)
+      if (seenUnanalyzedPath.has(key)) return
       seenUnanalyzedPath.add(key)
-      fullPool.push({
+      if (computeRealFilenameMatchScore(ref.name, keyword) >= 0.85) {
+        exactUnanalyzedRefs.push(ref)
+      } else {
+        normalUnanalyzedRefs.push(ref)
+      }
+    }
+
+    for (const h of pool.unanalyzedHits) {
+      pushUnanalyzedRef({
         kind: 'unanalyzed',
         path: h.path,
         name: h.name,
@@ -303,13 +317,41 @@ export class HybridSearchSession {
       })
     }
 
-    // 4. 字段覆盖补充源未分析行
     for (const ref of fieldCoverageRefs.unanalyzed) {
-      if (ref.fileFingerprint && seenFp.has(ref.fileFingerprint)) continue
-      const key = normalizeForCache(ref.path)
-      if (seenUnanalyzedPath.has(key)) continue
-      seenUnanalyzedPath.add(key)
-      fullPool.push(ref)
+      pushUnanalyzedRef(ref)
+    }
+
+    if (exactUnanalyzedRefs.length > 0) {
+      // 按真实文件名匹配分降序稳定排序，确保全等 (1.0) 恒排在去扩展名主干全等 (0.85) 之前
+      exactUnanalyzedRefs.sort(
+        (a, b) =>
+          computeRealFilenameMatchScore(b.name, keyword) -
+          computeRealFilenameMatchScore(a.name, keyword)
+      )
+      const analyzedRealNameBoostByFp = new Map<string, number>()
+      for (const c of pool.candidates) {
+        if (c.fileFingerprint && c.realNameBoost) {
+          analyzedRealNameBoostByFp.set(c.fileFingerprint, c.realNameBoost)
+        }
+      }
+      // 插入点：紧随所有「真实文件名精确命中（>= 0.85）」的已分析候选之后，先于其余非精确候选
+      let insertIdx = 0
+      while (insertIdx < fullPool.length) {
+        const cur = fullPool[insertIdx]
+        if (
+          cur.kind === 'analyzed' &&
+          (analyzedRealNameBoostByFp.get(cur.fileFingerprint) ?? 0) >= 0.85
+        ) {
+          insertIdx++
+        } else {
+          break
+        }
+      }
+      fullPool.splice(insertIdx, 0, ...exactUnanalyzedRefs)
+    }
+
+    if (normalUnanalyzedRefs.length > 0) {
+      fullPool.push(...normalUnanalyzedRefs)
     }
 
     const { items: pageRefs, total } = slicePage(fullPool, limit, offset)
