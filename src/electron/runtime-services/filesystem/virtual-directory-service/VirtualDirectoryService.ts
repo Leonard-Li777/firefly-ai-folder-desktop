@@ -631,6 +631,7 @@ export class VirtualDirectoryService {
           f.smart_name as smartName,
           wf.name,
           wf.path as originalPath,
+          wf.thumbnail_path as thumbnailPath,
           f.size,
           f.description,
           f.author,
@@ -710,8 +711,13 @@ export class VirtualDirectoryService {
             // keep original
           }
         }
+        const normalizedThumb =
+          typeof row.thumbnailPath === 'string' && row.thumbnailPath.trim()
+            ? row.thumbnailPath.trim()
+            : undefined
         return {
           ...row,
+          thumbnailPath: normalizedThumb,
           tags: normalizedTags,
           status: currentStatus
         }

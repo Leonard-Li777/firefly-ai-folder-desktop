@@ -10,8 +10,10 @@ import {
   CATEGORY_MIME_MAP,
   EXT_TO_MIME_MAP,
   BROWSER_NATIVE_IMAGE_EXTS,
-  DECODABLE_IMAGE_EXTS
+  DECODABLE_IMAGE_EXTS,
+  invalidateWorkspacePolicyCache
 } from '@firefly/shared'
+import { parseWorkspaceConfig, serializeWorkspaceConfig } from '@firefly/types'
 import type Database from 'better-sqlite3'
 import { databaseService } from '../database/database-service'
 import { normalizeSupportedLocale } from '../database/database'
@@ -47,10 +49,7 @@ export function resolveBuiltinIdentityPath(): string | null {
       'apps/desktop/build/presetResources/taxonomy/builtin-tag-identity.json'
     ),
     path.resolve(process.cwd(), 'build/presetResources/taxonomy/builtin-tag-identity.json'),
-    path.resolve(
-      __dirname,
-      '../../../../build/presetResources/taxonomy/builtin-tag-identity.json'
-    ),
+    path.resolve(__dirname, '../../../../build/presetResources/taxonomy/builtin-tag-identity.json'),
     path.resolve(
       __dirname,
       '../../../../../apps/desktop/build/presetResources/taxonomy/builtin-tag-identity.json'
@@ -65,9 +64,7 @@ export function resolveBuiltinIdentityPath(): string | null {
 /**
  * 定位预置维度策略文件路径 (dimension-policies.json)
  */
-export function resolvePresetPolicyPath(
-  host: ConfigDbDimensionsAndWorkflowsHost
-): string | null {
+export function resolvePresetPolicyPath(host: ConfigDbDimensionsAndWorkflowsHost): string | null {
   const candidates = [
     host.getConfigFilePath('dimension-policies.json'),
     ResourceLocator.resolveResourcePath('configs/dimension-policies.json'),
@@ -158,17 +155,10 @@ export function loadInitialSystemConfigToDb(
         if (content && content.trim() !== '') {
           const config = JSON.parse(content)
           insertStmt.run('LOCAL_MODEL_CONFIGS', JSON.stringify(config), now)
-          logger.debug(
-            LogCategory.CONFIG,
-            `ConfigDbManager: 成功导入初始 LOCAL_MODEL_CONFIGS 数据`
-          )
+          logger.debug(LogCategory.CONFIG, `ConfigDbManager: 成功导入初始 LOCAL_MODEL_CONFIGS 数据`)
         }
       } catch (err) {
-        logger.error(
-          LogCategory.CONFIG,
-          `ConfigDbManager: 导入 model_${language}.json 失败:`,
-          err
-        )
+        logger.error(LogCategory.CONFIG, `ConfigDbManager: 导入 model_${language}.json 失败:`, err)
       }
     } else {
       logger.warn(LogCategory.CONFIG, `ConfigDbManager: 模型配置文件不存在: ${localPresetPath}`)
@@ -188,11 +178,7 @@ export function loadInitialSystemConfigToDb(
           )
         }
       } catch (err) {
-        logger.error(
-          LogCategory.CONFIG,
-          `ConfigDbManager: 导入 ollama_${language}.json 失败:`,
-          err
-        )
+        logger.error(LogCategory.CONFIG, `ConfigDbManager: 导入 ollama_${language}.json 失败:`, err)
       }
     } else {
       logger.warn(
@@ -342,9 +328,7 @@ export function loadInitialLocalWorkflowsToDb(
     const seedPrefix = `${language}|${path.basename(configPath)}|${fileStat.size}|${Math.trunc(fileStat.mtimeMs)}`
     try {
       const storedStampRow = db
-        .prepare(
-          `SELECT value FROM system_config WHERE key = 'LOCAL_WORKFLOWS_SEED_STAMP' LIMIT 1`
-        )
+        .prepare(`SELECT value FROM system_config WHERE key = 'LOCAL_WORKFLOWS_SEED_STAMP' LIMIT 1`)
         .get() as { value: string } | undefined
       const storedStamp = storedStampRow?.value ? JSON.parse(storedStampRow.value) : undefined
       if (typeof storedStamp === 'string' && storedStamp.startsWith(`${seedPrefix}|`)) {
@@ -367,6 +351,8 @@ export function loadInitialLocalWorkflowsToDb(
             LogCategory.CONFIG,
             `ConfigDbManager: local_workflows 种子印记未变化 (${storedStamp})，跳过重复 JSON 解析与事务 upsert`
           )
+          // 即使种子印记未变，仍幂等对账已绑定官方工作区的多语言默认提示词（自愈切语种前的存量中文快照）
+          syncBoundWorkspaceLocalizedPrompts(db)
           return
         }
       }
@@ -446,12 +432,143 @@ export function loadInitialLocalWorkflowsToDb(
     })()
 
     // 紧接着 loadAllConfigsFromDb 会统一反序列化一次 local_workflows，此处不再冗余全表 getAll()
+    syncBoundWorkspaceLocalizedPrompts(db)
     logger.debug(
       LogCategory.CONFIG,
       `ConfigDbManager: 初始 local_workflows 配置写入完成 (${workflows.length} 个官方流, 语言: ${language})`
     )
   } catch (error) {
     logger.error(LogCategory.CONFIG, 'ConfigDbManager: 加载初始 local_workflow 失败:', error)
+  }
+}
+
+const LOCALIZED_WORKFLOW_PROMPT_KEYS = [
+  'qualityScorePrompt',
+  'tagGenerationPrompt',
+  'unitRecognitionPrompt'
+] as const
+
+/**
+ * 同步已绑定官方工作流的工作区基线提示词为当前语言版本：
+ * 切换语言或重启后，local_workflows 已刷新为目标语言，但 workspaces.workspace_config.baseAIConfig
+ * 中持久化的是绑定时的语言快照；本函数仅刷新 baseAIConfig 中的官方默认提示词字段，
+ * 严禁修改用户 overrides（遵循 ADR-0062 用户显式意图优先）。
+ */
+export function syncBoundWorkspaceLocalizedPrompts(db: Database.Database): number {
+  try {
+    const hasWorkspacesTable = db
+      .prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'workspaces' LIMIT 1`)
+      .get()
+    if (!hasWorkspacesTable) return 0
+
+    const rows = db
+      .prepare(
+        `SELECT workspace_id, bound_workflow_id, workspace_config
+         FROM workspaces
+         WHERE workspace_config IS NOT NULL`
+      )
+      .all() as Array<{
+      workspace_id: number
+      bound_workflow_id: string | null
+      workspace_config: string | null
+    }>
+    if (rows.length === 0) return 0
+
+    const selectOfficialWorkflow = db.prepare(
+      `SELECT workspace_config FROM local_workflows WHERE id = ? AND source = 'official' LIMIT 1`
+    )
+    const updateWorkspaceConfig = db.prepare(
+      `UPDATE workspaces SET workspace_config = ? WHERE workspace_id = ?`
+    )
+
+    const templatePromptCache = new Map<
+      string,
+      Partial<Record<(typeof LOCALIZED_WORKFLOW_PROMPT_KEYS)[number], string>> | null
+    >()
+    const updates: Array<{ workspaceId: number; serialized: string }> = []
+
+    for (const row of rows) {
+      const parsed = parseWorkspaceConfig(row.workspace_config)
+      if (parsed.status !== 'ready') continue
+
+      const workflowId = row.bound_workflow_id || parsed.workflowId || null
+      if (!workflowId) continue
+
+      let templatePrompts = templatePromptCache.get(workflowId)
+      if (templatePrompts === undefined) {
+        const wfRow = selectOfficialWorkflow.get(workflowId) as
+          | { workspace_config: string | null }
+          | undefined
+        templatePrompts = null
+        if (wfRow?.workspace_config) {
+          try {
+            const wfParsed = JSON.parse(wfRow.workspace_config)
+            const baseAi = wfParsed?.baseAIConfig
+            if (baseAi && typeof baseAi === 'object') {
+              const extracted: Partial<
+                Record<(typeof LOCALIZED_WORKFLOW_PROMPT_KEYS)[number], string>
+              > = {}
+              for (const key of LOCALIZED_WORKFLOW_PROMPT_KEYS) {
+                if (typeof baseAi[key] === 'string') {
+                  extracted[key] = baseAi[key]
+                }
+              }
+              templatePrompts = extracted
+            }
+          } catch {
+            // 忽略损坏的模板 JSON
+          }
+        }
+        templatePromptCache.set(workflowId, templatePrompts)
+      }
+      if (!templatePrompts) continue
+
+      const nextBaseAIConfig = { ...parsed.baseAIConfig }
+      let changed = false
+      for (const key of LOCALIZED_WORKFLOW_PROMPT_KEYS) {
+        const localizedPrompt = templatePrompts[key]
+        if (typeof localizedPrompt === 'string' && nextBaseAIConfig[key] !== localizedPrompt) {
+          nextBaseAIConfig[key] = localizedPrompt
+          changed = true
+        }
+      }
+      if (!changed) continue
+
+      const updated = {
+        ...parsed,
+        baseAIConfig: nextBaseAIConfig,
+        policyVersion: parsed.policyVersion + 1
+      }
+      updates.push({
+        workspaceId: row.workspace_id,
+        serialized: serializeWorkspaceConfig(updated)
+      })
+    }
+
+    if (updates.length === 0) return 0
+
+    db.transaction(() => {
+      for (const item of updates) {
+        updateWorkspaceConfig.run(item.serialized, item.workspaceId)
+      }
+    })()
+
+    for (const item of updates) {
+      invalidateWorkspacePolicyCache(item.workspaceId)
+    }
+
+    logger.info(
+      LogCategory.CONFIG,
+      `ConfigDbManager: 已同步 ${updates.length} 个已绑定工作区的官方默认提示词为当前语言`
+    )
+    return updates.length
+  } catch (error) {
+    logger.warn(
+      LogCategory.CONFIG,
+      'ConfigDbManager: 同步已绑定工作区多语言提示词失败（不阻断初始化）:',
+      error
+    )
+    return 0
   }
 }
 
@@ -522,11 +639,7 @@ export function createUniversalGeneralWorkflow(): LocalWorkflowRecord {
       },
       {
         name: t('02-分类存放'),
-        children: [
-          { name: t('文档与资料') },
-          { name: t('媒体与图片') },
-          { name: t('应用与软件') }
-        ]
+        children: [{ name: t('文档与资料') }, { name: t('媒体与图片') }, { name: t('应用与软件') }]
       },
       {
         name: t('03-长期归档'),
@@ -657,11 +770,7 @@ export function loadDimensionsFromAuthority(
       try {
         policies = JSON.parse(fs.readFileSync(presetPolicyPath, 'utf-8'))
       } catch (error) {
-        logger.warn(
-          LogCategory.CONFIG,
-          'ConfigDbManager: 解析预置 DIMENSION_POLICIES 失败:',
-          error
-        )
+        logger.warn(LogCategory.CONFIG, 'ConfigDbManager: 解析预置 DIMENSION_POLICIES 失败:', error)
       }
     }
   }
@@ -863,9 +972,7 @@ export function getFileDimensions(host: ConfigDbDimensionsAndWorkflowsHost): Arr
  * 供标签准入闸 isTagAdmissible 的 dimensionNames 入参消费：AI 误将维度名
  * 本身作为内容标签时按名拒绝（如「作者」同时是 OMW 受控根维度 hownet.*[作者]）。
  */
-export function getDimensionNameBlacklist(
-  host: ConfigDbDimensionsAndWorkflowsHost
-): Set<string> {
+export function getDimensionNameBlacklist(host: ConfigDbDimensionsAndWorkflowsHost): Set<string> {
   const set = new Set<string>()
   try {
     for (const dim of host.getFileDimensions()) {

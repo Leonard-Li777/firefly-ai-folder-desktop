@@ -593,4 +593,217 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
       ;(databaseService as any)._db = prevDb
     }
   })
+
+  it('切语种或启动自愈时，同步已绑定官方工作区的默认提示词为当前语言并保留用户 overrides，且不改非官方流', async () => {
+    const fs = await import('node:fs')
+    const os = await import('node:os')
+    const path = await import('node:path')
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-wf-i18n-sync-'))
+    const zhPath = path.join(tmpDir, 'local_workflow_zh-CN.json')
+    const enPath = path.join(tmpDir, 'local_workflow_en-US.json')
+
+    const zhQuality = '侧重画面稳定性、清晰度与叙事完整性，黑屏或严重抖动片段降分'
+    const zhTag = '优先提炼拍摄场景、景别机位、人物动作、画面情绪与素材用途'
+    const enQuality =
+      'Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.'
+    const enTag =
+      'Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.'
+
+    try {
+      fs.writeFileSync(
+        zhPath,
+        JSON.stringify([
+          {
+            id: 'builtin.workflow.video-creator',
+            name: '视频创作库',
+            persona: 'creator',
+            category: 'creative',
+            summary: '视频剪辑工作流',
+            workspace_config: {
+              schemaVersion: 1,
+              status: 'ready',
+              policyVersion: 1,
+              presetVersion: 4,
+              workflowId: 'builtin.workflow.video-creator',
+              customExcludeRules: [],
+              customIncludeRules: [],
+              baseAIConfig: {
+                qualityScorePrompt: zhQuality,
+                tagGenerationPrompt: zhTag,
+                unitRecognitionPrompt: ''
+              }
+            }
+          }
+        ]),
+        'utf-8'
+      )
+      fs.writeFileSync(
+        enPath,
+        JSON.stringify([
+          {
+            id: 'builtin.workflow.video-creator',
+            name: 'Video Creator Library',
+            persona: 'creator',
+            category: 'creative',
+            summary: 'Video editing workflow',
+            workspace_config: {
+              schemaVersion: 1,
+              status: 'ready',
+              policyVersion: 1,
+              presetVersion: 4,
+              workflowId: 'builtin.workflow.video-creator',
+              customExcludeRules: [],
+              customIncludeRules: [],
+              baseAIConfig: {
+                qualityScorePrompt: enQuality,
+                tagGenerationPrompt: enTag,
+                unitRecognitionPrompt: ''
+              }
+            }
+          }
+        ]),
+        'utf-8'
+      )
+
+      // 构造一张导入的非官方工作流，验证不会被覆盖
+      db.prepare(
+        `INSERT INTO local_workflows (id, author, name, version, persona, category, summary, source, status, workspace_config)
+         VALUES (?, 'Community Author', ?, '1.0.0', 'general', 'office', 'custom', 'imported', 'published', ?)`
+      ).run(
+        'wf_usr_custom',
+        'Custom Imported Workflow',
+        JSON.stringify({
+          schemaVersion: 1,
+          status: 'ready',
+          policyVersion: 1,
+          baseAIConfig: {
+            qualityScorePrompt: 'Imported English Prompt',
+            tagGenerationPrompt: 'Imported Tag Prompt'
+          }
+        })
+      )
+
+      const mgr = ConfigDbManager.getInstance()
+      const pathSpy = vi.spyOn(mgr as any, 'getConfigFilePath').mockImplementation(((
+        name: string
+      ) => {
+        if (name === 'local_workflow_zh-CN.json') return zhPath
+        if (name === 'local_workflow_en-US.json') return enPath
+        return path.join(tmpDir, name)
+      }) as any)
+
+      // 1. 中文态先落库官方工作流
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'zh-CN')
+
+      // 2. 插入 2 个已绑定工作区（1 个官方流含中文基线+用户自定义 tag override；1 个非官方导入流）
+      const insertWs = db.prepare(
+        `INSERT INTO workspaces (workspace_id, name, path, bound_workflow_id, workspace_config)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      insertWs.run(
+        101,
+        'VideoDir',
+        'D:\\Videos',
+        'builtin.workflow.video-creator',
+        JSON.stringify({
+          schemaVersion: 1,
+          status: 'ready',
+          policyVersion: 3,
+          presetVersion: 4,
+          workflowId: 'builtin.workflow.video-creator',
+          customExcludeRules: [],
+          customIncludeRules: [],
+          baseAIConfig: {
+            analysisMode: 'full',
+            qualityScorePrompt: zhQuality,
+            tagGenerationPrompt: zhTag,
+            unitRecognitionPrompt: ''
+          },
+          overrides: {
+            tagGenerationPrompt: 'My Custom Tag Prompt'
+          }
+        })
+      )
+      insertWs.run(
+        102,
+        'CustomDir',
+        'D:\\Custom',
+        'wf_usr_custom',
+        JSON.stringify({
+          schemaVersion: 1,
+          status: 'ready',
+          policyVersion: 2,
+          workflowId: 'wf_usr_custom',
+          customExcludeRules: [],
+          customIncludeRules: [],
+          baseAIConfig: {
+            analysisMode: 'full',
+            qualityScorePrompt: 'Old Custom Prompt',
+            tagGenerationPrompt: 'Old Custom Tag'
+          }
+        })
+      )
+
+      // 3. 切换到 en-US：官方工作区 baseAIConfig 应同步为英文，policyVersion 递增，用户 override 原样保留；非官方流不受影响
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'en-US')
+
+      const ws101After = JSON.parse(
+        (
+          db.prepare(`SELECT workspace_config FROM workspaces WHERE workspace_id = 101`).get() as {
+            workspace_config: string
+          }
+        ).workspace_config
+      )
+      expect(ws101After.baseAIConfig.qualityScorePrompt).toBe(enQuality)
+      expect(ws101After.baseAIConfig.tagGenerationPrompt).toBe(enTag)
+      expect(ws101After.overrides.tagGenerationPrompt).toBe('My Custom Tag Prompt')
+      expect(ws101After.policyVersion).toBe(4)
+
+      const ws102After = JSON.parse(
+        (
+          db.prepare(`SELECT workspace_config FROM workspaces WHERE workspace_id = 102`).get() as {
+            workspace_config: string
+          }
+        ).workspace_config
+      )
+      expect(ws102After.baseAIConfig.qualityScorePrompt).toBe('Old Custom Prompt')
+      expect(ws102After.policyVersion).toBe(2)
+
+      // 4. 幂等验证：再次在 en-US 下命中种子印记快路径，已同步工作区不重复递增 policyVersion
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'en-US')
+      const ws101Idempotent = JSON.parse(
+        (
+          db.prepare(`SELECT workspace_config FROM workspaces WHERE workspace_id = 101`).get() as {
+            workspace_config: string
+          }
+        ).workspace_config
+      )
+      expect(ws101Idempotent.policyVersion).toBe(4)
+
+      // 5. 存量自愈验证：即便命中种子印记快路径，若某个工作区仍残留旧中文基线，也应自动自愈为英文
+      db.prepare(`UPDATE workspaces SET workspace_config = ? WHERE workspace_id = 101`).run(
+        JSON.stringify({
+          ...ws101Idempotent,
+          baseAIConfig: {
+            ...ws101Idempotent.baseAIConfig,
+            qualityScorePrompt: zhQuality
+          }
+        })
+      )
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'en-US')
+      const ws101Healed = JSON.parse(
+        (
+          db.prepare(`SELECT workspace_config FROM workspaces WHERE workspace_id = 101`).get() as {
+            workspace_config: string
+          }
+        ).workspace_config
+      )
+      expect(ws101Healed.baseAIConfig.qualityScorePrompt).toBe(enQuality)
+      expect(ws101Healed.policyVersion).toBe(5)
+
+      pathSpy.mockRestore()
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    }
+  })
 })

@@ -13,7 +13,7 @@ const mockPosthogSetPersonProperties = vi.hoisted(() => vi.fn())
 const mockPosthogOptOut = vi.hoisted(() => vi.fn())
 const mockPosthogOptIn = vi.hoisted(() => vi.fn())
 
-vi.mock('posthog-js/dist/module.full.no-external', () => ({
+vi.mock('posthog-js/dist/module.no-external', () => ({
   default: {
     init: mockPosthogInit,
     register: mockPosthogRegister,
@@ -106,7 +106,8 @@ vi.mock('electron', () => ({
     removeListener: vi.fn()
   },
   dialog: {},
-  shell: {}
+  shell: {},
+  clipboard: {}
 }))
 
 const mockTierConstants = vi.hoisted(() => ({ value: undefined as any }))
@@ -115,7 +116,8 @@ vi.mock('../../config/config-orchestrator', () => ({
     getInstance: () => ({
       getTierConstants: () => mockTierConstants.value,
       getValue: vi.fn(() => undefined),
-      updateValue: vi.fn()
+      updateValue: vi.fn(),
+      onValueChange: vi.fn(() => () => {})
     })
   }
 }))
@@ -160,6 +162,7 @@ describe('延迟建库前冷启动门控与 PostHog 严格 CSP 防御回归', ()
       __PosthogExtensions__: phExtensions,
       electronAPI: {
         isPackaged: true,
+        onConfigChange: vi.fn(() => () => {}),
         getMachineId: vi.fn(async () => 'machine-test-1'),
         getHardwareInfo: vi.fn(async () => ({
           isSessionRecordingEligible: true,
@@ -203,9 +206,8 @@ describe('延迟建库前冷启动门控与 PostHog 严格 CSP 防御回归', ()
   })
 
   it('DatabaseQueryProxyMixin 未建库时安全返回 null，已建库但 fileDao 异常缺失时仍显式抛错', async () => {
-    const { DatabaseQueryProxyMixin } = await import(
-      '../../runtime-services/database/database-service/query-proxy'
-    )
+    const { DatabaseQueryProxyMixin } =
+      await import('../../runtime-services/database/database-service/query-proxy')
     const fakeInstance = Object.create(DatabaseQueryProxyMixin.prototype)
     fakeInstance.fileDao = undefined
     fakeInstance.tryEnsureInitialized = vi.fn(() => false)
@@ -219,9 +221,8 @@ describe('延迟建库前冷启动门控与 PostHog 严格 CSP 防御回归', ()
   })
 
   it('DirectoryContextService.getDirectoryContext 在延迟建库前静默返回 null 且不打 error 日志', async () => {
-    const { DirectoryContextService } = await import(
-      '../../runtime-services/filesystem/directory-context-service'
-    )
+    const { DirectoryContextService } =
+      await import('../../runtime-services/filesystem/directory-context-service')
     const fakeInstance = Object.create(DirectoryContextService.prototype)
 
     mockDbState.initialized = false
@@ -231,9 +232,8 @@ describe('延迟建库前冷启动门控与 PostHog 严格 CSP 防御回归', ()
   })
 
   it('InvitationService.getInvitationQuota 延迟建库前缺 TIER_CONSTANTS 仅记 debug，建库后缺仍记 warn', async () => {
-    const { invitationService } = await import(
-      '../../runtime-services/invitation/invitation-service'
-    )
+    const { invitationService } =
+      await import('../../runtime-services/invitation/invitation-service')
 
     mockDbState.initialized = false
     const resBeforeInit = await invitationService.getInvitationQuota()
@@ -249,9 +249,8 @@ describe('延迟建库前冷启动门控与 PostHog 严格 CSP 防御回归', ()
   })
 
   it('analyzed-directory/get-analyzed-files-count 未建库返回 0，建库后正常委托 VirtualDirectoryService', async () => {
-    const { registerVirtualDirectoryOrganizeIpc } = await import(
-      '../ipc-handlers/virtual-directory-organize-ipc'
-    )
+    const { registerVirtualDirectoryOrganizeIpc } =
+      await import('../ipc-handlers/virtual-directory-organize-ipc')
     registerVirtualDirectoryOrganizeIpc()
 
     const countHandler = mockIpcHandlers.get('analyzed-directory/get-analyzed-files-count')
