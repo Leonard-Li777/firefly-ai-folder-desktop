@@ -21,12 +21,15 @@ import {
   syncDevModeFromBridge
 } from './plugin-center-store.support'
 import { resolveSetupErrorPlainHint } from '../components/settings/workspace/av-enhance-panel-helpers'
+import { handleDeferredIpcSetupError } from '../lib/deferred-ipc-error'
 
-// 全局进度订阅引用计数，避免 Footer 与 PluginCenterOverlay 同时挂载时重复注册 IPC 监听
+// 全局进度订阅引用计数，避免 App 顶层与 Footer 等多处同时挂载时重复注册 IPC 监听
 let progressSubRefCount = 0
 let progressUnsubscribe: (() => void) | null = null
 let avEnhanceUnsubscribe: (() => void) | null = null
 let avEnhanceSubGeneration = 0
+let envVisibilitySubRefCount = 0
+let envVisibilityUnsubscribe: (() => void) | null = null
 let loadModulesSeq = 0
 
 export type AvEnhanceSetupId = 'av_embed' | 'av_video'
@@ -250,9 +253,25 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
     if (!bridge || typeof bridge.onEnvironmentVisibilityChanged !== 'function') {
       return () => undefined
     }
-    return bridge.onEnvironmentVisibilityChanged(envelope => {
-      get().applyVisibilityEnvelope(envelope)
-    })
+    if (!envVisibilityUnsubscribe) {
+      const unsub = bridge.onEnvironmentVisibilityChanged(envelope => {
+        get().applyVisibilityEnvelope(envelope)
+      })
+      envVisibilityUnsubscribe = typeof unsub === 'function' ? unsub : () => undefined
+    }
+    envVisibilitySubRefCount += 1
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      envVisibilitySubRefCount = Math.max(0, envVisibilitySubRefCount - 1)
+      if (envVisibilitySubRefCount === 0) {
+        if (typeof envVisibilityUnsubscribe === 'function') {
+          envVisibilityUnsubscribe()
+        }
+        envVisibilityUnsubscribe = null
+      }
+    }
   },
 
   setDeveloperMode: async (enabled: boolean) => {
@@ -661,7 +680,9 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
               applyAvState(state, true)
             }
           })
-          .catch(() => undefined)
+          .catch((err: unknown) => {
+            handleDeferredIpcSetupError(err, 'av-enhance-ipc')
+          })
       }
       if (typeof avBridge.onSetupStateChanged === 'function') {
         const unsub = avBridge.onSetupStateChanged((next: AvEnhanceLiveSnapshot) => {
@@ -896,6 +917,11 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
       avEnhanceUnsubscribe()
     }
     avEnhanceUnsubscribe = null
+    if (typeof envVisibilityUnsubscribe === 'function') {
+      envVisibilityUnsubscribe()
+    }
+    envVisibilityUnsubscribe = null
+    envVisibilitySubRefCount = 0
     avEnhanceLiveStates = {}
     progressSubRefCount = 0
     set({

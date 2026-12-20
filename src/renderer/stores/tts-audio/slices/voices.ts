@@ -4,6 +4,7 @@ import { useConfigStore } from '../../config-store'
 import { useSettingsStore } from '../../settings-store'
 import { triggerHotSwitch } from '../hot-switch'
 import { hasActiveTTSPlugin } from '../plugin'
+import { handleDeferredIpcSetupError } from '../../../lib/deferred-ipc-error'
 import type { TTSAudioState, TTSStoreSet, TTSStoreGet } from '../types'
 import { t } from '@app/languages'
 
@@ -48,7 +49,9 @@ export function createVoiceSlice(set: TTSStoreSet, get: TTSStoreGet): Partial<TT
           }
         }
       } catch (err) {
-        console.warn('[useTTSAudioStore] 加载自定义音色失败，回退预置音色库:', err)
+        if (!handleDeferredIpcSetupError(err, 'tts')) {
+          console.warn('[useTTSAudioStore] 加载自定义音色失败，回退预置音色库:', err)
+        }
       }
       set({ allVoices: PRESET_VOICES })
       return PRESET_VOICES
@@ -110,6 +113,6 @@ export function createVoiceSlice(set: TTSStoreSet, get: TTSStoreGet): Partial<TT
       if (state.status === 'playing' || state.status === 'loading' || state.status === 'paused') {
         triggerHotSwitch({ speed, oldSpeed })
       }
-    },
+    }
   }
 }

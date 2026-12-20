@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import FileViewer, { type FileViewerHandle } from '@file-viewer/react'
 import standardPreset from '@file-viewer/preset-standard'
 import { Loading } from '../Loading'
@@ -6,21 +6,24 @@ import { ErrorBoundary } from '../ErrorBoundary'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { resolvePreviewExtension } from '../../../lib/preview-utils'
-import {
-  hasIgesSurfaceOrSolidEntities,
-  parseIgesCurves,
-  type IgesCurveParseResult
-} from '../../../lib/iges-curve-parser'
-import { IgesWireframeViewport } from './IgesWireframeViewport'
-import { inspectGlbDraco } from '../../../lib/glb-draco-detect'
-import { GlbThreeViewport } from './GlbThreeViewport'
-import { parseIfcModel, type IfcParseResult } from '../../../lib/ifc-parser'
-import { IfcThreeViewport } from './IfcThreeViewport'
+import type { IgesCurveParseResult } from '../../../lib/iges-curve-parser'
+import type { IfcParseResult } from '../../../lib/ifc-parser'
 import { useConfigStore } from '../../../stores/config-store'
 import { logger, LogCategory } from '@firefly/shared'
 import { markThumbnailSnapshotStatus } from '../../../lib/renderer-thumbnail-capture'
 import { captureFontThumbnail, isFontThumbnailExtension } from '../../../lib/font-thumbnail-capture'
 import './styles.css'
+
+// 3 类重型冷门 3D / 线框视口按需懒加载，避免打开普通图片/文档时拖入 Three.js 与解析器模块
+const IgesWireframeViewport = React.lazy(() =>
+  import('./IgesWireframeViewport').then(m => ({ default: m.IgesWireframeViewport }))
+)
+const GlbThreeViewport = React.lazy(() =>
+  import('./GlbThreeViewport').then(m => ({ default: m.GlbThreeViewport }))
+)
+const IfcThreeViewport = React.lazy(() =>
+  import('./IfcThreeViewport').then(m => ({ default: m.IfcThreeViewport }))
+)
 
 // 定义非常见/专业格式的动态按需 import 映射表（Vite 会自动代码分割为独立异步 Chunk）
 const SPECIALIST_RENDERER_LOADERS: Record<string, () => Promise<any>> = {
@@ -262,6 +265,9 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
           // 避免 occt-import-js 无效解析并在控制台抛出 "IGES geometry parsing completed without any renderable meshes."
           if (ext === 'igs' || ext === 'iges') {
             try {
+              const { parseIgesCurves, hasIgesSurfaceOrSolidEntities } =
+                await import('../../../lib/iges-curve-parser')
+              if (!isMounted) return
               const text = new TextDecoder('latin1').decode(cleanBuffer)
               const parsed = parseIgesCurves(text)
               if (
@@ -289,22 +295,34 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
           // 启用了 KHR_draco_mesh_compression 的 GLB/glTF 预判：
           // @file-viewer/renderer-3d 默认 GLTFLoader 未挂载 DRACOLoader，提前改走内置 Three.js + DRACOLoader 视口
           if (ext === 'glb' || ext === 'gltf') {
-            const glbInfo = inspectGlbDraco(cleanBuffer, ext)
-            if (glbInfo.usesDraco) {
-              logger.info(
+            try {
+              const { inspectGlbDraco } = await import('../../../lib/glb-draco-detect')
+              if (!isMounted) return
+              const glbInfo = inspectGlbDraco(cleanBuffer, ext)
+              if (glbInfo.usesDraco) {
+                logger.info(
+                  LogCategory.RENDERER,
+                  `[FlyfishPreview] 检测到 Draco 压缩 ${ext.toUpperCase()} 模型，使用内置 Three.js DRACOLoader 视口渲染`
+                )
+                fileBufferRef.current = cleanBuffer
+                setIsLoading(false)
+                setGlbDracoFallback({ buffer: cleanBuffer, ext })
+                return
+              }
+            } catch (glbErr) {
+              logger.warn(
                 LogCategory.RENDERER,
-                `[FlyfishPreview] 检测到 Draco 压缩 ${ext.toUpperCase()} 模型，使用内置 Three.js DRACOLoader 视口渲染`
+                '[FlyfishPreview] GLB Draco 预判检测失败，回退常规 3D 渲染:',
+                glbErr
               )
-              fileBufferRef.current = cleanBuffer
-              setIsLoading(false)
-              setGlbDracoFallback({ buffer: cleanBuffer, ext })
-              return
             }
           }
 
           // IFC BIM 模型预判：@file-viewer/renderer-3d 基础入口仅输出不支持提示，直接走内置纯前端 IFC STEP 3D 解析与视口
           if (ext === 'ifc') {
             try {
+              const { parseIfcModel } = await import('../../../lib/ifc-parser')
+              if (!isMounted) return
               const text = new TextDecoder('utf-8').decode(cleanBuffer)
               const parsed = parseIfcModel(text)
               if (parsed.opaqueMesh.triangleCount + parsed.glassMesh.triangleCount > 0) {
@@ -420,25 +438,41 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         const ext = currentExtRef.current
         // 纯曲线/线框 IGES 文件无 B-Rep 三角网格，occt-import-js 报错时自动降级到 3D 线框视口
         if ((ext === 'igs' || ext === 'iges') && fileBufferRef.current) {
-          try {
-            const text = new TextDecoder('latin1').decode(fileBufferRef.current)
-            const parsed = parseIgesCurves(text)
-            if (parsed.polylines.length > 0) {
-              logger.info(
+          const targetPath = filePathRef.current
+          const buf = fileBufferRef.current
+          void import('../../../lib/iges-curve-parser')
+            .then(({ parseIgesCurves }) => {
+              if (filePathRef.current !== targetPath) return
+              const text = new TextDecoder('latin1').decode(buf)
+              const parsed = parseIgesCurves(text)
+              if (parsed.polylines.length > 0) {
+                logger.info(
+                  LogCategory.RENDERER,
+                  `[FlyfishPreview] IGES 无实体网格，已切换至内置 3D 线框渲染 (${parsed.polylines.length} 条曲线)`
+                )
+                setIsLoading(false)
+                setIgesFallback(parsed)
+                return
+              }
+              logger.error(LogCategory.RENDERER, 'FileViewer preview failed:', event)
+              setIsLoading(false)
+              const errMsg = payload?.message || t('无法加载预览，请检查文件格式或重试。')
+              setError(errMsg)
+              markThumbnailSnapshotStatus('error', errMsg)
+            })
+            .catch(fallbackErr => {
+              if (filePathRef.current !== targetPath) return
+              logger.warn(
                 LogCategory.RENDERER,
-                `[FlyfishPreview] IGES 无实体网格，已切换至内置 3D 线框渲染 (${parsed.polylines.length} 条曲线)`
+                '[FlyfishPreview] IGES 线框降级解析失败:',
+                fallbackErr
               )
               setIsLoading(false)
-              setIgesFallback(parsed)
-              return
-            }
-          } catch (fallbackErr) {
-            logger.warn(
-              LogCategory.RENDERER,
-              '[FlyfishPreview] IGES 线框降级解析失败:',
-              fallbackErr
-            )
-          }
+              const errMsg = payload?.message || t('无法加载预览，请检查文件格式或重试。')
+              setError(errMsg)
+              markThumbnailSnapshotStatus('error', errMsg)
+            })
+          return
         }
         // GLB/glTF 若 Flyfish 渲染器报错（如 Draco 扩展），降级至内置 Three.js + DRACOLoader 视口
         if ((ext === 'glb' || ext === 'gltf') && fileBufferRef.current) {
@@ -521,15 +555,25 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     }
   }, [theme, viewerLocale, specialistRenderers])
 
+  const viewportFallback = (
+    <div className="flex items-center justify-center w-full h-full">
+      <Loading title={t('加载预览中...')} />
+    </div>
+  )
+
   if (igesFallback) {
     return (
       <div className={cn('relative w-full h-full bg-background', isPrivate && 'ph-no-capture')}>
-        <IgesWireframeViewport
-          data={igesFallback}
-          fileName={fileName}
-          filePath={filePath}
-          theme={theme}
-        />
+        <ErrorBoundary>
+          <Suspense fallback={viewportFallback}>
+            <IgesWireframeViewport
+              data={igesFallback}
+              fileName={fileName}
+              filePath={filePath}
+              theme={theme}
+            />
+          </Suspense>
+        </ErrorBoundary>
       </div>
     )
   }
@@ -537,12 +581,16 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   if (ifcFallback) {
     return (
       <div className={cn('relative w-full h-full bg-background', isPrivate && 'ph-no-capture')}>
-        <IfcThreeViewport
-          data={ifcFallback}
-          filePath={filePath}
-          fileName={fileName}
-          theme={theme}
-        />
+        <ErrorBoundary>
+          <Suspense fallback={viewportFallback}>
+            <IfcThreeViewport
+              data={ifcFallback}
+              filePath={filePath}
+              fileName={fileName}
+              theme={theme}
+            />
+          </Suspense>
+        </ErrorBoundary>
       </div>
     )
   }
@@ -551,14 +599,18 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     const assetBaseUrl = resolveFileViewerAssetBaseUrl()
     return (
       <div className={cn('relative w-full h-full bg-background', isPrivate && 'ph-no-capture')}>
-        <GlbThreeViewport
-          buffer={glbDracoFallback.buffer}
-          filePath={filePath}
-          fileName={fileName}
-          ext={glbDracoFallback.ext}
-          dracoDecoderPath={`${assetBaseUrl}wasm/model/draco/`}
-          theme={theme}
-        />
+        <ErrorBoundary>
+          <Suspense fallback={viewportFallback}>
+            <GlbThreeViewport
+              buffer={glbDracoFallback.buffer}
+              filePath={filePath}
+              fileName={fileName}
+              ext={glbDracoFallback.ext}
+              dracoDecoderPath={`${assetBaseUrl}wasm/model/draco/`}
+              theme={theme}
+            />
+          </Suspense>
+        </ErrorBoundary>
       </div>
     )
   }

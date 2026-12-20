@@ -35,6 +35,7 @@ import {
   type FooterActiveSlotSelection
 } from '@/renderer/lib/footer-engine-state'
 import { formatBackendLabel } from '@/renderer/lib/engine-status-badge'
+import { handleDeferredIpcSetupError } from '@/renderer/lib/deferred-ipc-error'
 import { useSettingsStore } from '@/renderer/stores/settings-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 import { useWorkspaceRuntimeContext } from '@/renderer/stores/workspace-runtime-context-store'
@@ -1341,6 +1342,7 @@ export function Footer() {
       return () => clearTimeout(clearTimer)
     }
     let cancelled = false
+    let timer: ReturnType<typeof setInterval> | null = null
     const poll = async () => {
       if (cancelled || (typeof document !== 'undefined' && document.hidden)) return
       try {
@@ -1360,17 +1362,26 @@ export function Footer() {
               : null
           )
         }
-      } catch {
-        // ignore transient poll errors
+      } catch (err) {
+        if (handleDeferredIpcSetupError(err, 'av-enhance-ipc')) {
+          cancelled = true
+          if (timer !== null) {
+            clearInterval(timer)
+            timer = null
+          }
+        }
       }
     }
     void poll()
-    const timer = setInterval(() => {
+    timer = setInterval(() => {
       void poll()
     }, 2000)
     return () => {
       cancelled = true
-      clearInterval(timer)
+      if (timer !== null) {
+        clearInterval(timer)
+        timer = null
+      }
     }
   }, [isWemmOverlayActive])
 

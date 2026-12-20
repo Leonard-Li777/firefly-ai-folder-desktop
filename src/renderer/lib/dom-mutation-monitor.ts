@@ -6,7 +6,6 @@
  */
 
 interface DomRecord {
-  target: Node
   tag: string
   id: string
   className: string
@@ -20,17 +19,37 @@ interface DomRecord {
 export function setupDomMutationMonitor() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
 
-  const mutationCounts = new Map<Node, DomRecord>()
+  const mutationCounts = new WeakMap<Node, DomRecord>()
+  const trackedNodes = new Set<WeakRef<Node>>()
   const startTime = Date.now()
+  let intervalId: ReturnType<typeof setInterval> | null = null
+  let domReadyHandler: (() => void) | null = null
+
+  const collectLiveRecords = (): DomRecord[] => {
+    const records: DomRecord[] = []
+    for (const ref of trackedNodes) {
+      const node = ref.deref()
+      if (!node) {
+        trackedNodes.delete(ref)
+        continue
+      }
+      const record = mutationCounts.get(node)
+      if (record) {
+        records.push(record)
+      }
+    }
+    return records
+  }
 
   function getElementDescriptor(el: Node | null): string {
     if (!el || el.nodeType !== Node.ELEMENT_NODE) {
       if (el && el.parentNode && el.parentNode.nodeType === Node.ELEMENT_NODE) {
         const parent = el.parentNode as HTMLElement
         const id = parent.id ? '#' + parent.id : ''
-        const cls = parent.className && typeof parent.className === 'string'
-          ? '.' + parent.className.trim().split(/\s+/).slice(0, 2).join('.')
-          : ''
+        const cls =
+          parent.className && typeof parent.className === 'string'
+            ? '.' + parent.className.trim().split(/\s+/).slice(0, 2).join('.')
+            : ''
         return `[TextNode in <${parent.nodeName.toLowerCase()}${id}${cls}>]`
       }
       return '[Non-Element Node]'
@@ -64,7 +83,6 @@ export function setupDomMutationMonitor() {
       if (!record) {
         const elem = target as HTMLElement
         record = {
-          target,
           tag: elem.nodeName ? elem.nodeName.toLowerCase() : '',
           id: elem.id || '',
           className: typeof elem.className === 'string' ? elem.className : '',
@@ -75,6 +93,7 @@ export function setupDomMutationMonitor() {
           outerHTMLSnippet: elem.outerHTML ? elem.outerHTML.slice(0, 200) : ''
         }
         mutationCounts.set(target, record)
+        trackedNodes.add(new WeakRef(target))
       }
 
       record.count++
@@ -94,14 +113,17 @@ export function setupDomMutationMonitor() {
       characterData: true
     })
   } else {
-    document.addEventListener('DOMContentLoaded', () => {
-      observer.observe(document.body, {
-        attributes: true,
-        childList: true,
-        subtree: true,
-        characterData: true
-      })
-    })
+    domReadyHandler = () => {
+      if (document.body) {
+        observer.observe(document.body, {
+          attributes: true,
+          childList: true,
+          subtree: true,
+          characterData: true
+        })
+      }
+    }
+    document.addEventListener('DOMContentLoaded', domReadyHandler)
   }
 
   const generateReportData = () => {
@@ -110,7 +132,7 @@ export function setupDomMutationMonitor() {
       title: 'PostHog DOM 变动与限流诊断报告',
       monitorDuration: `${durationSec.toFixed(1)} 秒`,
       timestamp: new Date().toISOString(),
-      topHighFrequencyElements: Array.from(mutationCounts.values())
+      topHighFrequencyElements: collectLiveRecords()
         .sort((a, b) => b.count - a.count)
         .slice(0, 50)
         .map(item => ({
@@ -164,32 +186,21 @@ export function setupDomMutationMonitor() {
     return data
   }
 
-  // 挂载到全局 window 对象
-  ;(window as any).__DOM_MONITOR__ = {
-    stop: () => observer.disconnect(),
-    getReport,
-    saveToFile
-  }
-
-  console.log(
-    '%c[DOM Monitor] 高频变动监听与自动诊断已启动！检测到高频元素将自动静默落盘到 logs/ 目录，亦可随时执行 window.__DOM_MONITOR__.saveToFile()',
-    'color: #3b82f6; font-weight: bold;'
-  )
-
   // 窗口关闭或刷新时，自动触发一次日志落盘
-  window.addEventListener('beforeunload', () => {
-    if (mutationCounts.size > 0) {
+  const handleBeforeUnload = () => {
+    if (collectLiveRecords().length > 0) {
       try {
         saveToFile(`dom-mutations-report-auto-${Date.now()}.json`)
       } catch {}
     }
-  })
+  }
+  window.addEventListener('beforeunload', handleBeforeUnload)
 
   // 自动监控：一旦检测到有超高频节点（> 50 次变动）且处于高频速率时，自动静默记录落盘一次（避免丢失）
   let hasAutoDumped = false
-  setInterval(() => {
+  intervalId = setInterval(() => {
     const durationSec = Math.max(1, (Date.now() - startTime) / 1000)
-    const hotNodes = Array.from(mutationCounts.values()).filter(
+    const hotNodes = collectLiveRecords().filter(
       item => item.count > 50 && item.count / durationSec > 5
     )
     if (hotNodes.length > 0 && !hasAutoDumped) {
@@ -200,4 +211,30 @@ export function setupDomMutationMonitor() {
       saveToFile(`dom-mutations-report-hot-${Date.now()}.json`)
     }
   }, 10000)
+
+  const stop = () => {
+    observer.disconnect()
+    if (intervalId !== null) {
+      clearInterval(intervalId)
+      intervalId = null
+    }
+    if (domReadyHandler) {
+      document.removeEventListener('DOMContentLoaded', domReadyHandler)
+      domReadyHandler = null
+    }
+    window.removeEventListener('beforeunload', handleBeforeUnload)
+    trackedNodes.clear()
+  }
+
+  // 挂载到全局 window 对象
+  ;(window as any).__DOM_MONITOR__ = {
+    stop,
+    getReport,
+    saveToFile
+  }
+
+  console.log(
+    '%c[DOM Monitor] 高频变动监听与自动诊断已启动！检测到高频元素将自动静默落盘到 logs/ 目录，亦可随时执行 window.__DOM_MONITOR__.saveToFile()',
+    'color: #3b82f6; font-weight: bold;'
+  )
 }

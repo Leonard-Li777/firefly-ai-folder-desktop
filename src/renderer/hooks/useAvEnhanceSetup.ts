@@ -5,6 +5,7 @@ import type {
   AvEnhanceSetupResult
 } from '../../electron/runtime-services/ai/av-enhance-setup-lock'
 import { resolveSetupErrorPlainHint } from '../components/settings/workspace/av-enhance-panel-helpers'
+import { handleDeferredIpcSetupError } from '../lib/deferred-ipc-error'
 
 export { resolveSetupErrorPlainHint }
 
@@ -37,7 +38,9 @@ export function useAvEnhanceSetup(enabled = true) {
           return next
         })
       })
-      .catch(() => {})
+      .catch((err: unknown) => {
+        handleDeferredIpcSetupError(err, 'av-enhance-ipc')
+      })
     const unsub = bridge.onSetupStateChanged?.((next: AvEnhanceModuleSetupState) => {
       if (active && next?.moduleId) setStates(prev => ({ ...prev, [next.moduleId]: next }))
     })
@@ -49,18 +52,50 @@ export function useAvEnhanceSetup(enabled = true) {
 
   const install = useCallback(async (id: AvEnhanceModuleId): Promise<AvEnhanceSetupResult> => {
     const b = getSetupBridge()
-    return b?.installModule
-      ? b.installModule(id)
-      : ({ ok: false, moduleId: id, errorCode: 'ERR_ENGINE_START_FAILED' } as AvEnhanceSetupResult)
+    if (!b?.installModule) {
+      return {
+        ok: false,
+        moduleId: id,
+        errorCode: 'ERR_ENGINE_START_FAILED'
+      } as AvEnhanceSetupResult
+    }
+    try {
+      return await b.installModule(id)
+    } catch (err) {
+      handleDeferredIpcSetupError(err, 'av-enhance-ipc')
+      return {
+        ok: false,
+        moduleId: id,
+        errorCode: 'ERR_ENGINE_START_FAILED'
+      } as AvEnhanceSetupResult
+    }
   }, [])
   const cancel = useCallback(async (id: AvEnhanceModuleId): Promise<void> => {
-    await getSetupBridge()?.cancelSetup?.(id)
+    try {
+      await getSetupBridge()?.cancelSetup?.(id)
+    } catch (err) {
+      handleDeferredIpcSetupError(err, 'av-enhance-ipc')
+    }
   }, [])
   const uninstall = useCallback(async (id: AvEnhanceModuleId): Promise<AvEnhanceSetupResult> => {
     const b = getSetupBridge()
-    return b?.uninstallModule
-      ? b.uninstallModule(id)
-      : ({ ok: false, moduleId: id, errorCode: 'ERR_ENGINE_START_FAILED' } as AvEnhanceSetupResult)
+    if (!b?.uninstallModule) {
+      return {
+        ok: false,
+        moduleId: id,
+        errorCode: 'ERR_ENGINE_START_FAILED'
+      } as AvEnhanceSetupResult
+    }
+    try {
+      return await b.uninstallModule(id)
+    } catch (err) {
+      handleDeferredIpcSetupError(err, 'av-enhance-ipc')
+      return {
+        ok: false,
+        moduleId: id,
+        errorCode: 'ERR_ENGINE_START_FAILED'
+      } as AvEnhanceSetupResult
+    }
   }, [])
 
   return { states, install, cancel, uninstall, resolveErrorHint: resolveSetupErrorPlainHint }

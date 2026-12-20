@@ -42,6 +42,7 @@ import { VoerkaI18nProvider } from '@voerkai18n/react'
 
 import { PostHogProvider } from '@posthog/react'
 import posthog, { initPostHog } from './lib/posthog'
+import { BoundedLogQueue, DailyErrorQuotaTracker } from './lib/renderer-log-queue'
 
 // 初始化 PostHog
 initPostHog()
@@ -103,38 +104,11 @@ const LOG_ORIGIN_ICONS: Record<string, string> = {
   frontend: '🖥️'
 }
 
-// PostHog 结构化日志直采与每日配额熔断管理 (≤50条/天)
-const getDailyCaptureCount = (): { count: number; date: string } => {
-  try {
-    const today = new Date().toISOString().slice(0, 10)
-    const stored = localStorage.getItem('ph_daily_app_log_quota')
-    if (stored) {
-      const parsed = JSON.parse(stored)
-      if (parsed.date === today) return parsed
-    }
-    return { count: 0, date: today }
-  } catch {
-    return { count: 0, date: '' }
-  }
-}
+// PostHog 结构化日志直采与每日配额熔断管理 (≤50条/天，内存缓存 + 异步落盘)
+const dailyErrorQuota = new DailyErrorQuotaTracker()
 
-const incrementDailyCaptureCount = (): boolean => {
-  try {
-    const today = new Date().toISOString().slice(0, 10)
-    const current = getDailyCaptureCount()
-    if (current.count >= 50) return false
-    localStorage.setItem(
-      'ph_daily_app_log_quota',
-      JSON.stringify({ count: current.count + 1, date: today })
-    )
-    return true
-  } catch {
-    return false
-  }
-}
-
-// 调度队列：分帧摊平处理，防后台最小化挂起
-const logQueue: any[] = []
+// 调度队列：分帧摊平处理，硬上限 1,000 条防后台最小化或日志风暴下内存无界增长
+const logQueue = new BoundedLogQueue(1000)
 let isProcessingQueue = false
 
 const processLogItem = (payload: any) => {
@@ -152,7 +126,7 @@ const processLogItem = (payload: any) => {
 
   // 致命 ERROR 结构化直采上报（受单日 50 条硬配额保护）
   if (level === 'error') {
-    if (incrementDailyCaptureCount()) {
+    if (dailyErrorQuota.tryConsume()) {
       import('./lib/posthog')
         .then(({ captureEvent }) => {
           captureEvent('app_log', {
@@ -173,7 +147,7 @@ const scheduleProcessQueue = () => {
   isProcessingQueue = true
 
   // 每次处理最多 15 条，避免长任务阻塞 UI
-  const chunk = logQueue.splice(0, 15)
+  const chunk = logQueue.drain(15)
   for (const item of chunk) {
     processLogItem(item)
   }
@@ -188,14 +162,14 @@ const scheduleProcessQueue = () => {
 // 监听后端转发的日志并显示在控制台
 if (window.electronAPI?.onLogForwarded) {
   window.electronAPI.onLogForwarded(payload => {
-    logQueue.push(payload)
+    logQueue.enqueue(payload)
     scheduleProcessQueue()
   })
 }
 
 if (window.electronAPI?.onLogBatchForwarded) {
   window.electronAPI.onLogBatchForwarded(payloads => {
-    logQueue.push(...payloads)
+    logQueue.enqueueBatch(payloads)
     scheduleProcessQueue()
   })
 }

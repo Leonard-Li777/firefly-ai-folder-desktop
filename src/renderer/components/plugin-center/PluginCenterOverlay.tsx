@@ -207,7 +207,6 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const setSelectedCategory = usePluginCenterStore(s => s.setSelectedCategory)
   const modules = usePluginCenterStore(s => s.modules)
   const loadModules = usePluginCenterStore(s => s.loadModules)
-  const subscribeProgress = usePluginCenterStore(s => s.subscribeProgress)
   const installPlugin = usePluginCenterStore(s => s.installPlugin)
   const uninstallPlugin = usePluginCenterStore(s => s.uninstallPlugin)
   const { isGuestPreviewAllowed, openOptionalAuth } = useAuthGateRuntime()
@@ -223,7 +222,6 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const setDeveloperMode = usePluginCenterStore(s => s.setDeveloperMode)
   const environmentVisibility = usePluginCenterStore(s => s.environmentVisibility)
   const loadEnvironmentVisibility = usePluginCenterStore(s => s.loadEnvironmentVisibility)
-  const subscribeEnvironmentVisibility = usePluginCenterStore(s => s.subscribeEnvironmentVisibility)
   const isExportingBundle = usePluginCenterStore(s => s.isExportingBundle)
   const isImportingBundle = usePluginCenterStore(s => s.isImportingBundle)
   const isTogglingSlot = usePluginCenterStore(s => s.isTogglingSlot)
@@ -232,18 +230,8 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const pickAndImportLocalPlugin = usePluginCenterStore(s => s.pickAndImportLocalPlugin)
   const dirPhase = usePluginCenterStore(s => s.dirPhase)
   const loadDirInfo = usePluginCenterStore(s => s.loadDirInfo)
-  // 实时安装进度已由 plugin-center-store.subscribeProgress() 统一单点订阅并投影，此处仅复用操作方法与错误文案映射，避免重复注册 IPC 监听
+  // 实时安装进度与环境可见性订阅已上提至 App 顶层常驻管理（配合 LazyMount），此处退化为无全局 IPC 订阅副作用的纯视图
   const avEnhanceSetup = useAvEnhanceSetup(false)
-
-  // 订阅后端实时下载进度与环境可见性变更，支持双挂载安全清理
-  useEffect(() => {
-    const unsubProgress = subscribeProgress()
-    const unsubVisibility = subscribeEnvironmentVisibility()
-    return () => {
-      unsubProgress()
-      unsubVisibility()
-    }
-  }, [subscribeProgress, subscribeEnvironmentVisibility])
 
   // 当通过外部接口设置页指定 focusSlot 打开插件中心时，等待目标槽位挂载后平滑滚动并脉冲高亮 2 秒
   useEffect(() => {
