@@ -80,7 +80,6 @@ describe('虚拟目录树文件切换与分栏预览防抖动同步 (v1.3 Spec A
       activePageId: '',
       pageStates: {}
     })
-
     ;(window as any).electronAPI = {
       getFileAnalysisResult,
       getDirectoryAnalysisResult,
@@ -138,6 +137,44 @@ describe('虚拟目录树文件切换与分栏预览防抖动同步 (v1.3 Spec A
         name: 'FluxDown.lnk'
       })
       expect(lnk.extension).toBe('.lnk')
+    })
+
+    it('保留视频文件的 thumbnailPath（兼容 camelCase 与 snake_case），缺失时归一化为 undefined', () => {
+      const videoCamel = normalizeVirtualDirectoryFile({
+        fileId: 10,
+        originalPath: 'D:\\videos\\clip.mp4',
+        name: 'clip.mp4',
+        thumbnailPath: '.VirtualDirectory/.thumbnail/fp-clip.webp'
+      })
+      expect(videoCamel.extension).toBe('.mp4')
+      expect(videoCamel.thumbnailPath).toBe('.VirtualDirectory/.thumbnail/fp-clip.webp')
+
+      const videoSnake = normalizeVirtualDirectoryFile({
+        fileId: 11,
+        originalPath: 'D:\\videos\\clip2.mkv',
+        name: 'clip2.mkv',
+        thumbnail_path: 'D:\\videos\\.VirtualDirectory\\.thumbnail\\fp-clip2.webp'
+      })
+      expect(videoSnake.thumbnailPath).toBe(
+        'D:\\videos\\.VirtualDirectory\\.thumbnail\\fp-clip2.webp'
+      )
+
+      const blankFallback = normalizeVirtualDirectoryFile({
+        fileId: 12,
+        originalPath: 'D:\\videos\\plain.mp4',
+        name: 'plain.mp4',
+        thumbnailPath: '   ',
+        thumbnail_path: '.VirtualDirectory/.thumbnail/fp-fallback.webp'
+      })
+      expect(blankFallback.thumbnailPath).toBe('.VirtualDirectory/.thumbnail/fp-fallback.webp')
+
+      const noThumb = normalizeVirtualDirectoryFile({
+        fileId: 13,
+        originalPath: 'D:\\videos\\plain2.mp4',
+        name: 'plain2.mp4',
+        thumbnailPath: null
+      })
+      expect(noThumb.thumbnailPath).toBeUndefined()
     })
   })
 

@@ -26,6 +26,12 @@ export function normalizeVirtualDirectoryFile(f: any): any {
   const dotIdx = baseName.lastIndexOf('.')
   const extension =
     dotIdx > 0 && dotIdx < baseName.length - 1 ? '.' + baseName.slice(dotIdx + 1).toLowerCase() : ''
+  const rawThumb =
+    typeof f?.thumbnailPath === 'string' && f.thumbnailPath.trim()
+      ? f.thumbnailPath.trim()
+      : typeof f?.thumbnail_path === 'string' && f.thumbnail_path.trim()
+        ? f.thumbnail_path.trim()
+        : undefined
   return {
     id: f?.fileId ?? f?.id,
     path: originalPath,
@@ -45,6 +51,7 @@ export function normalizeVirtualDirectoryFile(f: any): any {
     language: f?.language,
     analyzedAt: f?.analyzedAt,
     lastAnalyzedAt: f?.analyzedAt,
-    modifiedAt: f?.modifiedAt
+    modifiedAt: f?.modifiedAt,
+    thumbnailPath: rawThumb
   } as any
 }
