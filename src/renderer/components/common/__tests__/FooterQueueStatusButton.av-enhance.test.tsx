@@ -8,14 +8,27 @@ import {
   type FooterQueueStatusButtonProps
 } from '../FooterQueueStatusButton'
 
-const { mockOpenAndLocateQueue } = vi.hoisted(() => ({
-  mockOpenAndLocateQueue: vi.fn()
+const {
+  mockOpenAndLocateQueue,
+  mockSetIsSplitOpen,
+  mockSetShowModal,
+  mockSetIsSplitMinimized,
+  mockCloseQueueWindow
+} = vi.hoisted(() => ({
+  mockOpenAndLocateQueue: vi.fn(),
+  mockSetIsSplitOpen: vi.fn(),
+  mockSetShowModal: vi.fn(),
+  mockSetIsSplitMinimized: vi.fn(),
+  mockCloseQueueWindow: vi.fn()
 }))
 
 vi.mock('@/renderer/stores/analysis-queue-store', () => {
   const hook: any = (selector: (s: any) => any) => selector({})
   hook.getState = () => ({
-    openAndLocateQueue: mockOpenAndLocateQueue
+    openAndLocateQueue: mockOpenAndLocateQueue,
+    setIsSplitOpen: mockSetIsSplitOpen,
+    setShowModal: mockSetShowModal,
+    setIsSplitMinimized: mockSetIsSplitMinimized
   })
   return {
     useAnalysisQueueStore: hook
@@ -71,6 +84,11 @@ function buildBaseProps(
 describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockOpenAndLocateQueue.mockResolvedValue(undefined)
+    mockCloseQueueWindow.mockResolvedValue(undefined)
+    ;(window as any).electronAPI = {
+      closeQueueWindow: mockCloseQueueWindow
+    }
   })
 
   it('Stage 2 增强中时显示当前文件名、分片进度与待增强数量，不显示空闲，点击直达分析队列音画增强页签而不弹出待补文件设置 Tab', () => {
@@ -266,5 +284,118 @@ describe('FooterQueueStatusButton WeMM 音画增强实时状态', () => {
     expect(barStage2.getAttribute('data-stage')).toBe('stage3')
     expect(barStage2.innerHTML).toContain('from-violet-500')
     expect(screen.getByRole('button').textContent).toContain('视频理解中')
+  })
+
+  it('单击主队列进度条仍正常打开分析队列并定位到正在分析的文件', () => {
+    const onToggleQueue = vi.fn()
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          onToggleQueue,
+          analyzing: {
+            id: 42,
+            name: 'report.pdf',
+            workspaceId: 7,
+            stage: 2,
+            progress: 50
+          },
+          waiting: 1,
+          runningWorkspace: { id: 7, name: '影视库', path: 'D:\\Videos' } as any
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+    expect(button.title).toContain('双击关闭队列')
+
+    fireEvent.click(button, { detail: 1 })
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledTimes(1)
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledWith({
+      tab: 'main',
+      workspaceId: 7,
+      itemId: 42,
+      highlight: true
+    })
+    expect(mockSetIsSplitOpen).not.toHaveBeenCalled()
+    expect(mockCloseQueueWindow).not.toHaveBeenCalled()
+    expect(onToggleQueue).not.toHaveBeenCalled()
+  })
+
+  it('双击关闭内嵌分析队列（分栏面板/弹窗）与独立窗口', () => {
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          analyzing: {
+            id: 42,
+            name: 'report.pdf',
+            workspaceId: 7,
+            stage: 2,
+            progress: 50
+          },
+          waiting: 1,
+          runningWorkspace: { id: 7, name: '影视库', path: 'D:\\Videos' } as any
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+    fireEvent.doubleClick(button)
+
+    expect(mockSetIsSplitOpen).toHaveBeenCalledWith(false)
+    expect(mockSetShowModal).toHaveBeenCalledWith(false)
+    expect(mockSetIsSplitMinimized).toHaveBeenCalledWith(false)
+    expect(mockCloseQueueWindow).toHaveBeenCalledTimes(1)
+  })
+
+  it('双击序列 click(1) -> click(2) -> dblclick 防竞态：忽略第 2 次 click 且前序异步定位完成后重新执行关闭', async () => {
+    let resolveLocate!: () => void
+    mockOpenAndLocateQueue.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          resolveLocate = resolve
+        })
+    )
+
+    render(
+      <FooterQueueStatusButton
+        {...buildBaseProps({
+          analyzing: {
+            id: 99,
+            name: 'video.mp4',
+            workspaceId: 7,
+            stage: 3,
+            progress: 65
+          },
+          waiting: 2,
+          runningWorkspace: { id: 7, name: '影视库', path: 'D:\\Videos' } as any
+        })}
+      />
+    )
+
+    const button = screen.getByRole('button')
+
+    // 模拟浏览器双击事件流：click(detail=1) -> click(detail=2) -> dblclick
+    fireEvent.click(button, { detail: 1 })
+    fireEvent.click(button, { detail: 2 })
+    fireEvent.doubleClick(button)
+
+    // 第 2 次 click(detail=2) 被忽略，仅触发 1 次定位
+    expect(mockOpenAndLocateQueue).toHaveBeenCalledTimes(1)
+    // 双击立即关闭内嵌态与独立窗口
+    expect(mockSetIsSplitOpen).toHaveBeenCalledTimes(1)
+    expect(mockSetIsSplitOpen).toHaveBeenLastCalledWith(false)
+    expect(mockCloseQueueWindow).toHaveBeenCalledTimes(1)
+
+    // 模拟前序 click(1) 的异步定位 IPC 在双击关闭之后才返回
+    resolveLocate()
+    await Promise.resolve()
+    await Promise.resolve()
+
+    // 检测到 closeSeqRef 前进，重新执行关闭，防止队列被重新拉起
+    expect(mockSetIsSplitOpen).toHaveBeenCalledTimes(2)
+    expect(mockSetIsSplitOpen).toHaveBeenLastCalledWith(false)
+    expect(mockSetShowModal).toHaveBeenCalledTimes(2)
+    expect(mockSetShowModal).toHaveBeenLastCalledWith(false)
+    expect(mockCloseQueueWindow).toHaveBeenCalledTimes(2)
   })
 })

@@ -550,6 +550,7 @@ declare global {
         workspaceId: number,
         filter?: 'all' | 'ocr' | 'content' | 'asr' | 'other'
       ) => Promise<{ success: boolean; cleared?: number; error?: string }>
+      closeQueueWindow?: () => Promise<void>
       locateQueueWindow?: (payload: {
         tab: 'main' | 'videos' | 'env' | 'av'
         avStage?: 'stage2' | 'stage3'
