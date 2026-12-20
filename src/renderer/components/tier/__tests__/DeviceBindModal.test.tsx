@@ -147,7 +147,10 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
     // Phase 1 收敛：隐藏二选一 Tab 栏，独立展示三步引导与大号公众号二维码
     expect(screen.queryByTestId('tab-wechat-oa')).toBeNull()
     expect(screen.queryByTestId('tab-email-otp')).toBeNull()
-    expect(screen.getByTestId('cn-bind-stepper')).toBeDefined()
+    const stepper = screen.getByTestId('cn-bind-stepper')
+    expect(stepper).toBeDefined()
+    expect(stepper.textContent).toContain('邀请码（选填）')
+    expect(stepper.textContent).not.toContain('好友邀请')
     expect(screen.getByTestId('oa-qr-image')).toBeDefined()
     expect(screen.getByAltText('萤核智能文件夹公众号二维码')).toBeDefined()
     expect(screen.getByTestId('oa-passcode-input')).toBeDefined()
