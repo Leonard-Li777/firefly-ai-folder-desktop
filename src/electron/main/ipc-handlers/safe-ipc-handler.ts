@@ -26,14 +26,21 @@ export interface SafeIpcErrorEnvelope {
 
 export const ERR_AUTH_REQUIRED = 'ERR_AUTH_REQUIRED'
 
-const STRUCTURED_ERROR_CODES = new Set<string>([
-  ERR_DATABASE_NOT_READY,
-  ERR_REGION_UNRESOLVED,
-  ERR_DB_PROBE_FAILED,
-  ERR_AUTH_REQUIRED,
-  DB_QUARANTINED_CODE,
-  'ERR_QUITTING'
-])
+let structuredErrorCodesCache: Set<string> | null = null
+
+function getStructuredErrorCodes(): ReadonlySet<string> {
+  if (!structuredErrorCodesCache) {
+    structuredErrorCodesCache = new Set<string>([
+      ERR_DATABASE_NOT_READY,
+      ERR_REGION_UNRESOLVED,
+      ERR_DB_PROBE_FAILED,
+      ERR_AUTH_REQUIRED,
+      DB_QUARANTINED_CODE,
+      'ERR_QUITTING'
+    ])
+  }
+  return structuredErrorCodesCache
+}
 
 /**
  * 统一安全 IPC 注册包装器（Spec §2.3 / Ticket 02）：
@@ -54,7 +61,7 @@ export function registerSafeIpcHandler<TArgs extends any[], TResult>(
           ? ERR_DATABASE_NOT_READY
           : err instanceof DatabaseQuarantinedError
             ? DB_QUARANTINED_CODE
-            : typeof err?.code === 'string' && STRUCTURED_ERROR_CODES.has(err.code)
+            : typeof err?.code === 'string' && getStructuredErrorCodes().has(err.code)
               ? err.code
               : typeof err?.message === 'string' && err.message.includes(ERR_REGION_UNRESOLVED)
                 ? ERR_REGION_UNRESOLVED

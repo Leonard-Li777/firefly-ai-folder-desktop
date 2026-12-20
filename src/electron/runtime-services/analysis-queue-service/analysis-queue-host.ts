@@ -249,9 +249,15 @@ export function createVideoSegmentBackfillWorker(deps: {
       get db() {
         return databaseService.db
       },
-      databaseService,
-      anydocService,
-      omniClient,
+      get databaseService() {
+        return databaseService
+      },
+      get anydocService() {
+        return anydocService
+      },
+      get omniClient() {
+        return omniClient
+      },
       queueFtsSync,
       get language() {
         return ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'

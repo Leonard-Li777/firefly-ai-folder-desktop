@@ -181,7 +181,19 @@ export class AnalysisQueueService {
   }
 
   constructor() {
-    this.installBodyFtsHooks()
+    // 延迟到微任务安装 FTS 钩子，避免打包后循环依赖模块求值顺序触发 databaseService TDZ
+    queueMicrotask(() => {
+      try {
+        this.installBodyFtsHooks()
+      } catch (err) {
+        logger.error(
+          LogCategory.ANALYSIS_QUEUE,
+          '[AnalysisQueueService] 延迟安装 FTS 钩子失败:',
+          err
+        )
+        throw err
+      }
+    })
     // 初始化委托组件
     this.writeDispatcher = new AnalysisWriteDispatcher(
       () => this.queueManager,
