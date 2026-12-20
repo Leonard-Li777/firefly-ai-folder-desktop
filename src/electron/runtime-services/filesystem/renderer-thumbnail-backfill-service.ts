@@ -67,12 +67,34 @@ const SNAPSHOT_PROBE_INTERVAL_MS = 250
 const SNAPSHOT_READY_PAINT_DELAY_MS = 800
 const IDLE_DESTROY_MS = 5_000
 const SNAPSHOT_SIZE = 512
+/** 同目录缩略图回填 `directory-files-updated` 防抖窗口（毫秒） */
+export const DIR_BROADCAST_DEBOUNCE_MS = 250
+/** 持续流式回填时强制发射上限（毫秒），防止大目录回填期间 UI 长期饥饿 */
+export const DIR_BROADCAST_MAX_WAIT_MS = 1_000
+/** 同指纹 `thumbnail-updated` 去重分帧窗口（毫秒） */
+export const THUMBNAIL_UPDATE_DEDUP_WINDOW_MS = 100
+
+interface PendingDirBroadcastState {
+  parentDir: string
+  excludeWin: BrowserWindow | null
+  debounceTimer: NodeJS.Timeout | null
+  maxWaitTimer: NodeJS.Timeout | null
+}
+
+interface PendingThumbnailUpdateEntry {
+  payload: {
+    filePath: string
+    fileFingerprint: string
+    thumbnailPath: string
+  }
+  excludeWin: BrowserWindow | null
+}
 
 function normalizePathKey(filePath: string): string {
   return path.resolve(filePath).toLowerCase()
 }
 
-class RendererThumbnailBackfillService {
+export class RendererThumbnailBackfillService {
   private queue: RendererThumbnailBackfillTask[] = []
   private enqueuedKeys = new Set<string>()
   private failedKeys = new Set<string>()
@@ -83,6 +105,9 @@ class RendererThumbnailBackfillService {
   private activePathKey: string | null = null
   private activeCaptureResolver: ((saved: boolean) => void) | null = null
   private runtimeDeps: RendererThumbnailRuntimeDeps = {}
+  private dirBroadcastStates = new Map<string, PendingDirBroadcastState>()
+  private pendingThumbnailUpdates = new Map<string, PendingThumbnailUpdateEntry>()
+  private thumbnailUpdateTimer: NodeJS.Timeout | null = null
 
   /** 注入运行时门控与协调器回调（便于生产接线与单测隔离） */
   public setRuntimeDeps(deps: Partial<RendererThumbnailRuntimeDeps>): void {
@@ -178,21 +203,53 @@ class RendererThumbnailBackfillService {
     }
   }
 
+  private disposeEpoch = 0
+
   public getStatus(): { running: boolean; queued: number } {
     return { running: this.running, queued: this.queue.length }
   }
 
+  public stop(): void {
+    this.dispose()
+  }
+
   public dispose(): void {
+    this.disposeEpoch += 1
     this.queue = []
     this.enqueuedKeys.clear()
     if (this.idleTimer) {
       clearTimeout(this.idleTimer)
       this.idleTimer = null
     }
+    this.clearPendingBroadcastTimers()
     if (this.hiddenWin && !this.hiddenWin.isDestroyed()) {
       this.hiddenWin.destroy()
     }
     this.hiddenWin = null
+  }
+
+  /** 清空所有挂起的缩略图/目录广播节流定时器 */
+  private clearPendingBroadcastTimers(): void {
+    for (const state of this.dirBroadcastStates.values()) {
+      if (state.debounceTimer) clearTimeout(state.debounceTimer)
+      if (state.maxWaitTimer) clearTimeout(state.maxWaitTimer)
+    }
+    this.dirBroadcastStates.clear()
+    if (this.thumbnailUpdateTimer) {
+      clearTimeout(this.thumbnailUpdateTimer)
+      this.thumbnailUpdateTimer = null
+    }
+    this.pendingThumbnailUpdates.clear()
+  }
+
+  /** 供单测检查当前挂起的广播定时器数量 */
+  public getPendingBroadcastTimerCount(): number {
+    let count = this.thumbnailUpdateTimer ? 1 : 0
+    for (const state of this.dirBroadcastStates.values()) {
+      if (state.debounceTimer) count += 1
+      if (state.maxWaitTimer) count += 1
+    }
+    return count
   }
 
   private scheduleIdleDestroy(): void {
@@ -750,29 +807,107 @@ class RendererThumbnailBackfillService {
     }
   }
 
-  private async broadcastThumbnailReady(
+  public async broadcastThumbnailReady(
     filePath: string,
     fingerprint: string,
     thumbnailPath: string,
     excludeWin: BrowserWindow | null
   ): Promise<void> {
+    // 1. thumbnail-updated：保持单条 Payload 兼容，按 100ms 窗口去重同指纹后分帧发射
+    const dedupKey = fingerprint || normalizePathKey(filePath)
+    this.pendingThumbnailUpdates.set(dedupKey, {
+      payload: {
+        filePath,
+        fileFingerprint: fingerprint,
+        thumbnailPath
+      },
+      excludeWin
+    })
+    if (!this.thumbnailUpdateTimer) {
+      this.thumbnailUpdateTimer = setTimeout(() => {
+        this.flushPendingThumbnailUpdates()
+      }, THUMBNAIL_UPDATE_DEDUP_WINDOW_MS)
+    }
+
+    // 2. directory-files-updated：按 parentDir 维护 250ms 防抖 + maxWait = 1000ms，
+    //    并在窗口尾部合并触发 1 次 workspaceRuntimeContextService.notifyChanged
     const parentDir = path.dirname(filePath)
-    for (const w of BrowserWindow.getAllWindows()) {
-      if (!w.isDestroyed() && w !== excludeWin) {
-        w.webContents.send('directory-files-updated', parentDir)
-        w.webContents.send('thumbnail-updated', {
-          filePath,
-          fileFingerprint: fingerprint,
-          thumbnailPath
-        })
+    const dirKey = normalizePathKey(parentDir)
+    let state = this.dirBroadcastStates.get(dirKey)
+    if (!state) {
+      state = {
+        parentDir,
+        excludeWin,
+        debounceTimer: null,
+        maxWaitTimer: null
+      }
+      this.dirBroadcastStates.set(dirKey, state)
+    } else {
+      state.parentDir = parentDir
+      state.excludeWin = excludeWin
+    }
+
+    if (state.debounceTimer) {
+      clearTimeout(state.debounceTimer)
+    }
+    state.debounceTimer = setTimeout(() => {
+      void this.flushDirectoryBroadcast(dirKey)
+    }, DIR_BROADCAST_DEBOUNCE_MS)
+
+    if (!state.maxWaitTimer) {
+      state.maxWaitTimer = setTimeout(() => {
+        void this.flushDirectoryBroadcast(dirKey)
+      }, DIR_BROADCAST_MAX_WAIT_MS)
+    }
+  }
+
+  private flushPendingThumbnailUpdates(): void {
+    this.thumbnailUpdateTimer = null
+    if (this.pendingThumbnailUpdates.size === 0) return
+    const entries = Array.from(this.pendingThumbnailUpdates.values())
+    this.pendingThumbnailUpdates.clear()
+    const windows = BrowserWindow.getAllWindows()
+    for (const entry of entries) {
+      for (const w of windows) {
+        if (!w.isDestroyed() && w !== entry.excludeWin) {
+          w.webContents.send('thumbnail-updated', entry.payload)
+        }
       }
     }
+  }
+
+  private async flushDirectoryBroadcast(dirKey: string): Promise<void> {
+    const state = this.dirBroadcastStates.get(dirKey)
+    if (!state) return
+    if (state.debounceTimer) {
+      clearTimeout(state.debounceTimer)
+      state.debounceTimer = null
+    }
+    if (state.maxWaitTimer) {
+      clearTimeout(state.maxWaitTimer)
+      state.maxWaitTimer = null
+    }
+    this.dirBroadcastStates.delete(dirKey)
+
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (!w.isDestroyed() && w !== state.excludeWin) {
+        w.webContents.send('directory-files-updated', state.parentDir)
+      }
+    }
+    const epoch = this.disposeEpoch
     try {
       const { workspaceRuntimeContextService } =
         await import('../system/workspace-runtime-context-service')
+      if (this.disposeEpoch !== epoch) {
+        return
+      }
       workspaceRuntimeContextService.notifyChanged('renderer_thumbnail_backfilled')
-    } catch {
-      // ignore if runtime context service is not initialized
+    } catch (err) {
+      logger.debug(
+        LogCategory.FILE_PROCESSOR,
+        '[RendererThumbBackfill] workspaceRuntimeContextService 未就绪，跳过通知:',
+        err
+      )
     }
   }
 }

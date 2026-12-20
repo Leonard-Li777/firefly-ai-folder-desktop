@@ -14,7 +14,7 @@ import { cloudAnalysisService, WORKSPACE_CONSTANTS } from '@firefly/server'
 import { createSupabaseClient } from '../runtime-services/system/supabase-client-factory'
 import { analysisQueueService } from '../runtime-services/analysis-queue-service'
 import { moduleHibernationCoordinator } from '../runtime-services/hibernation/module-hibernation-coordinator'
-import { isTTSActive } from './ipc-handlers/tts'
+import { isDeferredTTSActive } from './ipc-handlers'
 import {
   llamaServerService,
   LlamaIndexAIService,
@@ -493,7 +493,7 @@ export async function initializeMinimalServices(options?: {
     hardwareDetectionService.setDeploymentIntegrityVerifier(deploymentIntegrityVerifier)
 
     moduleHibernationCoordinator.setAnalysisQueueService(analysisQueueService)
-    moduleHibernationCoordinator.setTtsActiveChecker(isTTSActive)
+    moduleHibernationCoordinator.setTtsActiveChecker(isDeferredTTSActive)
     moduleHibernationCoordinator.setOmniLifecycleProvider(omniService)
     const managedOmniModuleIds = [
       'tts-m5-onnx',

@@ -10,7 +10,6 @@ import {
   compileWhitelistExtSet,
   shouldIngressFile
 } from '@firefly/shared'
-import { workspaceAdmissionService } from '../workspace/workspace-admission-service'
 import { databaseService } from '../database/database-service'
 import { analysisQueueService } from '../analysis-queue-service'
 import { loadIgnoreRules, shouldIgnoreFile } from '../analysis/analysis-exclusion-service'
@@ -38,8 +37,28 @@ class FileWatcherService {
   private fileEventLogTimers: Map<string, NodeJS.Timeout> = new Map()
   private fileEventLogCounts: Map<string, number> = new Map()
   private fileEventLogOmitted: Map<string, number> = new Map()
+  private workspaceAdmissionServicePromise: Promise<
+    (typeof import('../workspace/workspace-admission-service'))['workspaceAdmissionService']
+  > | null = null
 
   private static readonly EVENT_TYPE_ADD = '新增'
+
+  /**
+   * 懒加载 WorkspaceAdmissionService，切断主进程冷启动对大词表/准入规则的静态依赖链
+   */
+  private getWorkspaceAdmissionService(): Promise<
+    (typeof import('../workspace/workspace-admission-service'))['workspaceAdmissionService']
+  > {
+    if (!this.workspaceAdmissionServicePromise) {
+      this.workspaceAdmissionServicePromise = import('../workspace/workspace-admission-service')
+        .then(mod => mod.workspaceAdmissionService)
+        .catch(err => {
+          this.workspaceAdmissionServicePromise = null
+          throw err
+        })
+    }
+    return this.workspaceAdmissionServicePromise
+  }
 
   private logFileEvent(eventType: '修改' | '新增' | '删除', filePath: string): void {
     if (!this.fileEventLogTimers.has(eventType)) {
@@ -181,7 +200,8 @@ class FileWatcherService {
 
       logger.debug(LogCategory.FILE_WATCHER, `开始监听目录: ${directoryPath}`)
       try {
-        const policy = workspaceAdmissionService.getEffectivePolicy(workspaceId)
+        const admissionService = await this.getWorkspaceAdmissionService()
+        const policy = admissionService.getEffectivePolicy(workspaceId)
         if (policy?.primaryExtensions) {
           this.workspaceWhitelistCache.set(workspaceId, policy.primaryExtensions)
         }
@@ -576,11 +596,7 @@ class FileWatcherService {
     autoWatchEnabled?: boolean,
     skipNotify?: boolean
   ): Promise<void> {
-    // 【门禁0】四阶单层短路准入检查 (WorkspaceAdmissionService 单一事实源 [M06])
-    if (!workspaceAdmissionService.shouldAdmitFile(workspaceId, filePath, false)) {
-      return
-    }
-
+    // KD-1 并发不变量：acquireFileLock 必须在首个 await 之前原子执行，避免动态 import 窗口竞态
     const lockToken = this.acquireFileLock(filePath)
     if (!lockToken) {
       logger.debug(LogCategory.FILE_WATCHER, `文件正在处理中，跳过添加: ${filePath}`)
@@ -588,6 +604,14 @@ class FileWatcherService {
     }
 
     try {
+      const admissionService = await this.getWorkspaceAdmissionService()
+      if (!this.isInitialized) {
+        return
+      }
+      // 【门禁0】四阶单层短路准入检查 (WorkspaceAdmissionService 单一事实源 [M06])
+      if (!admissionService.shouldAdmitFile(workspaceId, filePath, false)) {
+        return
+      }
       // 【防护2】检查文件是否已经在数据库中，避免重复添加
       let existingFile = null
       try {
@@ -632,7 +656,7 @@ class FileWatcherService {
       // 3. 必须通过当前工作区准入规则判定 (未被排除且符合包含格式)
       const isAutoWatchActive = (autoWatchEnabled ?? true) && !this.isAutoWatchMuted(workspaceId)
       if (isAutoWatchActive) {
-        if (!workspaceAdmissionService.shouldAdmitFile(workspaceId, filePath, false)) {
+        if (!admissionService.shouldAdmitFile(workspaceId, filePath, false)) {
           logger.debug(
             LogCategory.FILE_WATCHER,
             `新增文件未通过准入规则，跳过分析队列: ${filePath}`
@@ -670,7 +694,7 @@ class FileWatcherService {
       // 消除批量导入时 8 次/主文件的同步 existsSync（§7 目标：8000 → 0）。
       // 不使用目录缓存：TTL 缓存会漏掉乱序到达的伴生文件导致永久不入库（§9 ALT-4 同一拒绝理由）。
       try {
-        const policy = workspaceAdmissionService.getEffectivePolicy(workspaceId)
+        const policy = admissionService.getEffectivePolicy(workspaceId)
         const fileExt = path.extname(filePath).toLowerCase()
         if (policy.whitelistRules.length > 0 && !policy.companionExtensions.has(fileExt)) {
           const dir = path.dirname(filePath)
@@ -721,11 +745,7 @@ class FileWatcherService {
     autoWatchEnabled?: boolean,
     skipNotify?: boolean
   ): Promise<void> {
-    // 【门禁0】四阶单层短路准入检查 (WorkspaceAdmissionService 单一事实源 [M06])
-    if (!workspaceAdmissionService.shouldAdmitFile(workspaceId, filePath, false)) {
-      return
-    }
-
+    // KD-1 并发不变量：acquireFileLock 必须在首个 await 之前原子执行
     const lockToken = this.acquireFileLock(filePath)
     if (!lockToken) {
       logger.debug(LogCategory.FILE_WATCHER, `文件正在处理中，跳过修改处理: ${filePath}`)
@@ -733,6 +753,14 @@ class FileWatcherService {
     }
 
     try {
+      const admissionService = await this.getWorkspaceAdmissionService()
+      if (!this.isInitialized) {
+        return
+      }
+      // 【门禁0】四阶单层短路准入检查 (WorkspaceAdmissionService 单一事实源 [M06])
+      if (!admissionService.shouldAdmitFile(workspaceId, filePath, false)) {
+        return
+      }
       this.logFileEvent('修改', filePath)
 
       // P0-2：原 existsSync + statSync 两次磁盘访问合并为单次 statOrNull，消除二者间竞态。
@@ -761,7 +789,7 @@ class FileWatcherService {
       // 3. 必须通过当前工作区准入规则判定 (未被排除且符合包含格式)
       const isAutoWatchActive = (autoWatchEnabled ?? true) && !this.isAutoWatchMuted(workspaceId)
       if (isAutoWatchActive) {
-        if (!workspaceAdmissionService.shouldAdmitFile(workspaceId, filePath, false)) {
+        if (!admissionService.shouldAdmitFile(workspaceId, filePath, false)) {
           logger.debug(LogCategory.FILE_WATCHER, `修改的文件未通过准入规则，跳过分析: ${filePath}`)
         } else {
           const contentHash = await calculateFileFingerprint(filePath)
@@ -829,7 +857,11 @@ class FileWatcherService {
 
       // 伴生文件孤儿解绑重评 (AC-2 / VET-08)
       try {
-        const policy = workspaceAdmissionService.getEffectivePolicy(workspaceId)
+        const admissionService = await this.getWorkspaceAdmissionService()
+        if (!this.isInitialized) {
+          return
+        }
+        const policy = admissionService.getEffectivePolicy(workspaceId)
         const fileExt = path.extname(filePath).toLowerCase()
         if (policy.whitelistRules.length > 0 && !policy.companionExtensions.has(fileExt)) {
           const dir = path.dirname(filePath)
@@ -838,10 +870,7 @@ class FileWatcherService {
           for (const cExt of COMPANION_EXTS) {
             const candidatePath = path.join(dir, `${baseStem}${cExt}`)
             const cFile = await databaseService.getFileByPath(candidatePath)
-            if (
-              cFile &&
-              !workspaceAdmissionService.shouldAdmitFile(workspaceId, candidatePath, false)
-            ) {
+            if (cFile && !admissionService.shouldAdmitFile(workspaceId, candidatePath, false)) {
               await databaseService.updateFileStatus(cFile.fileId || cFile.id, 0)
               logger.debug(
                 LogCategory.FILE_WATCHER,
@@ -889,6 +918,25 @@ class FileWatcherService {
       }
 
       this.watchers.clear()
+
+      for (const timer of this.notificationTimers.values()) {
+        clearTimeout(timer)
+      }
+      this.notificationTimers.clear()
+
+      for (const timer of this.fileEventLogTimers.values()) {
+        clearTimeout(timer)
+      }
+      this.fileEventLogTimers.clear()
+
+      this.workspaceWhitelistCache.clear()
+      this.autoWatchMuteUntil.clear()
+      this.syncingPaths.clear()
+      this.processingFiles.clear()
+      this.lastSyncTime.clear()
+      this.fileEventLogCounts.clear()
+      this.fileEventLogOmitted.clear()
+      this.workspaceAdmissionServicePromise = null
       this.isInitialized = false
 
       logger.debug(LogCategory.FILE_WATCHER, '文件监听服务已清理')

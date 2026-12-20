@@ -18,6 +18,7 @@ import { getCachedPerfFlagsArguments } from './perf-flags'
  * app.setPath('userData') 重定向），兜底 app.getPath('userData')（TM-W2 / B8 / [V-01]）。
  */
 import { buildAppProtocolUrl } from './app-protocol-service'
+import { getDeferredIpcReady } from './ipc-handlers'
 
 const resolvePerfFlagsUserDataDir = (): string =>
   getWorktreeInfo()?.userDataDir || app.getPath('userData')
@@ -72,6 +73,7 @@ const getSplashHtml = (imageDataUrl: string, initialMessage = '') => `
 `
 
 let mainWindowInstance: BrowserWindow | null = null
+let pendingMainWindowPromise: Promise<BrowserWindow> | null = null
 let splashWindowInstance: BrowserWindow | null = null
 
 // ---------------------------------------------------------------------------
@@ -472,10 +474,7 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
           err?.errno === -3 ||
           String(err?.message ?? err).includes('ERR_ABORTED')
         if (!isExpectedAbort) {
-          logger.warn(
-            LogCategory.MAIN,
-            `[createSplash] 加载启动画面失败: ${err?.message ?? err}`
-          )
+          logger.warn(LogCategory.MAIN, `[createSplash] 加载启动画面失败: ${err?.message ?? err}`)
         }
       }
     }
@@ -493,13 +492,45 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
 }
 
 /**
- * 创建主浏览器窗口（ST-P0-2：与早期 Splash 创建解耦，避免重复创建）
+ * 创建主浏览器窗口（ST-P0-2：与早期 Splash 创建解耦，避免重复创建；
+ * Ticket 01：建窗首行幂等等待 deferredIpcReady 门闩并打点记录等待耗时）
  */
-export const createMainWindow = (): BrowserWindow => {
+export const createMainWindow = async (): Promise<BrowserWindow> => {
+  const waitStart = Date.now()
+  mark('ipc:deferred:wait:start')
+  await getDeferredIpcReady()
+  mark('ipc:deferred:wait:end')
+  const deferredWaitMs = Date.now() - waitStart
+  if (deferredWaitMs > 0) {
+    logger.debug(LogCategory.MAIN, `[createMainWindow] 等待延迟 IPC 门闩耗时: ${deferredWaitMs}ms`)
+  }
+
   const existingMain = getMainWindow()
   if (existingMain) {
     return existingMain
   }
+  if (pendingMainWindowPromise) {
+    return pendingMainWindowPromise
+  }
+
+  const createPromise = Promise.resolve().then(() => {
+    const existingAfterYield = getMainWindow()
+    if (existingAfterYield) {
+      return existingAfterYield
+    }
+    return createMainWindowNow()
+  })
+  pendingMainWindowPromise = createPromise
+  try {
+    return await createPromise
+  } finally {
+    if (pendingMainWindowPromise === createPromise) {
+      pendingMainWindowPromise = null
+    }
+  }
+}
+
+const createMainWindowNow = (): BrowserWindow => {
   logger.debug(LogCategory.MAIN, '[createMainWindow] 开始创建主浏览器窗口...')
   const appRegion = resolveAppRegion()
 
@@ -630,17 +661,9 @@ export const createMainWindow = (): BrowserWindow => {
       }
     }
 
-    // ESC 键：即使焦点在 iframe 内也能拦截，通知渲染进程关闭预览
+    // ESC 键：统一走单通道 IPC 通知渲染进程关闭预览，避免无条件 executeJavaScript 双通道触发与未捕获拒绝
     if (input.key === 'Escape' && input.type === 'keyDown') {
-      try {
-        mainWindow.webContents.send('preview:force-close')
-        // 同时用 executeJavaScript 直接调用，确保即使 send 被拦截也能生效
-        mainWindow.webContents.executeJavaScript(
-          `window.dispatchEvent(new CustomEvent('preview:force-close'))`
-        )
-      } catch {
-        // 窗口可能已销毁
-      }
+      dispatchEscapeForceClose(mainWindow)
     }
   })
 
@@ -722,11 +745,29 @@ export const createMainWindow = (): BrowserWindow => {
 }
 
 /**
- * 兼容入口：确保 Splash 存在后创建主窗口
+ * 兼容入口：确保 Splash 存在后异步等待延迟 IPC 门闩并创建主窗口
  */
-export const createWindow = (): BrowserWindow => {
+/**
+ * ESC 键统一单通道通知渲染进程关闭预览（供 before-input-event 与单测复用）
+ */
+export function dispatchEscapeForceClose(
+  targetWindow: Pick<BrowserWindow, 'isDestroyed' | 'webContents'> | null
+): boolean {
+  if (!targetWindow || targetWindow.isDestroyed()) return false
+  const wc = targetWindow.webContents
+  if (!wc || wc.isDestroyed()) return false
+  try {
+    wc.send('preview:force-close')
+    return true
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[window] 发送 preview:force-close 失败:', err)
+    return false
+  }
+}
+
+export const createWindow = async (): Promise<BrowserWindow> => {
   createSplash()
-  return createMainWindow()
+  return await createMainWindow()
 }
 
 export const createPreviewWindow = (params: { filePath: string; extension: string }) => {

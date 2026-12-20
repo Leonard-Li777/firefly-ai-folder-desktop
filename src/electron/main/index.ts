@@ -181,7 +181,12 @@ import {
   shouldSkipConfigBroadcast,
   filterBroadcastConfigPayload
 } from './power-hub'
-import { t } from '@app/languages'
+import { FatalStartupErrorKey, executeFatalStartupError } from '../config/fatal-startup-error'
+import {
+  LEGACY_MIGRATION_SENTINEL_FILE,
+  runLegacyUserDataMigration
+} from '../config/legacy-migration-sentinel'
+import { writeFileAtomicSync } from '../infra/fs/atomic-write'
 
 // 1. Worktree 实例环境与 userData 隔离已在 worktree-bootstrap 模块求值阶段完成
 // （见文件顶部第一条 import 的说明），此处仅输出启动实例信息。
@@ -204,32 +209,36 @@ function flushLogsBeforeExit(): void {
 }
 
 /**
- * 启动致命错误唯一受控退出终态（ST-P0-2 / B6）：
- * 立即销毁 splash（绝不留僵尸启动画面），正常交互态弹原生大白话提示后 exit(1)；
- * test / __FF_E2E__ / --ff-test-staged-startup 自动化模式下跳过模态框，记错后直接 exit(1)。
+ * 启动致命错误唯一受控退出终态（ST-P0-2 / B6 / Ticket 01）：
+ * 正常冷启动零字节求值 `@app/languages`；仅致命错误触发时动态加载静态词典并带 try/catch 兜底，
+ * 立即销毁 splash，正常交互态弹原生大白话提示后 exit(1)；自动化模式下跳过模态框直接 exit(1)。
  */
-function handleFatalStartupError(message: string, error?: unknown): never {
-  logger.error(LogCategory.MAIN, `[FATAL_STARTUP_ERROR] ${message}`, error)
-  console.error('[FATAL_STARTUP_ERROR]', message, error)
-  destroySplash()
-
+async function handleFatalStartupError(key: FatalStartupErrorKey, error?: unknown): Promise<never> {
   const isAutomated =
     process.env.NODE_ENV === 'test' ||
     process.env.IS_E2E_TEST === 'true' ||
     (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__) ||
     process.argv.includes('--ff-test-staged-startup')
 
-  if (!isAutomated) {
-    try {
-      dialog.showErrorBox(t('应用启动失败'), message)
-    } catch (dialogErr) {
-      logger.warn(LogCategory.MAIN, '[FATAL_STARTUP_ERROR] 显示错误弹窗失败:', dialogErr)
-    }
-  }
-
-  flushLogsBeforeExit()
-  app.exit(1)
-  process.exit(1)
+  return executeFatalStartupError(key, error, {
+    isAutomated,
+    resolveLocale: () => {
+      try {
+        const configured = ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE')
+        if (configured) return configured
+      } catch {
+        // 启动极早期 ConfigOrchestrator 可能尚未就绪，回退系统 locale
+      }
+      return app.isReady() ? app.getLocale() : undefined
+    },
+    logError: (msg, err) => logger.error(LogCategory.MAIN, msg, err),
+    logWarn: (msg, err) => logger.warn(LogCategory.MAIN, msg, err),
+    destroySplash,
+    showErrorBox: (title, content) => dialog.showErrorBox(title, content),
+    flushLogsBeforeExit,
+    appExit: code => app.exit(code),
+    processExit: code => process.exit(code)
+  })
 }
 
 // 2. 检查单实例锁，避免重复打开多个应用实例
@@ -300,104 +309,31 @@ function migrateLegacyUserDataSync(): void {
     loggingService.info(LogCategory.DATABASE, '[Migration] 区域尚未确认，跳过旧版用户数据目录迁移')
     return
   }
-  try {
-    const appDataDir = app.getPath('appData')
-    const oldDir = path.join(appDataDir, 'yonuc-ai-folder')
-    // 新目录使用 app.getPath('userData') 获取的实际路径（打包后含 region 后缀）
-    const newDir = app.getPath('userData')
-
-    // 检查旧目录是否存在数据库文件（模糊匹配 *.db）
-    const hasOldDb =
-      fs.existsSync(oldDir) &&
-      fs
-        .readdirSync(oldDir)
-        .some(f => f.endsWith('.db') && !f.includes('-shm') && !f.includes('-wal'))
-
-    // 检查新目录是否存在数据库文件
-    const hasNewDb =
-      fs.existsSync(newDir) &&
-      fs
-        .readdirSync(newDir)
-        .some(f => f.endsWith('.db') && !f.includes('-shm') && !f.includes('-wal'))
-
-    loggingService.info(
-      LogCategory.DATABASE,
-      `[Migration] 旧数据库存在: ${hasOldDb}, 新数据库存在: ${hasNewDb}`
-    )
-
-    // 如果旧数据库存在，新数据库不存在，则执行迁移
-    if (hasOldDb && !hasNewDb) {
-      loggingService.info(LogCategory.DATABASE, '[Migration] 开始执行迁移...')
-
-      // 1. 确保新数据目录存在
-      if (!fs.existsSync(newDir)) {
-        fs.mkdirSync(newDir, { recursive: true })
-      }
-
-      // 2. 复制配置文件与数据库相关文件（秒级完成）
-      const files = fs.readdirSync(oldDir)
-      loggingService.info(LogCategory.DATABASE, `[Migration] 旧目录文件列表: ${files.join(', ')}`)
-      for (const file of files) {
-        // 白名单过滤：只拷贝这两个配置文件以及数据库相关文件 (*.db, *.db-shm, *.db-wal 等)
-        const isConfigFile =
-          file === 'yonuc-ai-folder-config.json' || file === 'yonuc-unified-config.json'
-        const isDatabaseFile = file.includes('.db')
-        if (!isConfigFile && !isDatabaseFile) continue
-
-        const oldFilePath = path.join(oldDir, file)
-
-        // 如果文件名中包含旧的品牌名，将其更名为新品牌名
-        const newFileName = file.replace(/yonuc/g, 'firefly')
-        const newFilePath = path.join(newDir, newFileName)
-
-        try {
-          const stat = fs.statSync(oldFilePath)
-          if (stat.isFile()) {
-            fs.copyFileSync(oldFilePath, newFilePath)
-            loggingService.info(
-              LogCategory.DATABASE,
-              `[Migration] 成功复制并更名: ${file} -> ${newFileName}`
-            )
-
-            // 3. 修改 firefly-unified-config.json 中的版本号 VERSION 为当前软件版本号
-            if (newFileName === 'firefly-unified-config.json') {
-              try {
-                const content = fs.readFileSync(newFilePath, 'utf-8')
-                const configObj = JSON.parse(content)
-                if (configObj && configObj.app) {
-                  const currentVersion = app.getVersion()
-                  configObj.app.VERSION = currentVersion
-                  fs.writeFileSync(newFilePath, JSON.stringify(configObj, null, 2), 'utf-8')
-                  loggingService.info(
-                    LogCategory.DATABASE,
-                    `[Migration] 已成功将 firefly-unified-config.json 中的 VERSION 更新为 ${currentVersion}`
-                  )
-                }
-              } catch (innerErr) {
-                loggingService.error(LogCategory.DATABASE, '[Migration] 修改版本号失败:', innerErr)
-              }
-            }
-          }
-        } catch (e) {
-          loggingService.error(LogCategory.DATABASE, `[Migration] 复制文件 ${file} 失败:`, e)
-        }
-      }
-      loggingService.info(LogCategory.DATABASE, '[Migration] 双应用数据隔离与继承迁移完成')
-      // 验证迁移结果
-      const newFiles = fs.readdirSync(newDir)
-      loggingService.info(
-        LogCategory.DATABASE,
-        `[Migration] 新目录文件列表: ${newFiles.join(', ')}`
-      )
-    } else {
-      loggingService.info(
-        LogCategory.DATABASE,
-        '[Migration] 跳过迁移: 旧数据库不存在或新数据库已存在'
-      )
-    }
-  } catch (err) {
-    loggingService.error(LogCategory.DATABASE, '[Migration] 初始化新版数据目录失败:', err)
+  const newDir = app.getPath('userData')
+  // O(1) 哨兵快速通道：常规启动命中后 0 次 readdirSync 立即返回
+  if (fs.existsSync(path.join(newDir, LEGACY_MIGRATION_SENTINEL_FILE))) {
+    return
   }
+  const oldDir = path.join(app.getPath('appData'), 'yonuc-ai-folder')
+  runLegacyUserDataMigration({
+    oldDir,
+    newDir,
+    currentVersion: app.getVersion(),
+    fsOps: {
+      exists: fs.existsSync,
+      readdir: fs.readdirSync as (p: string) => string[],
+      mkdir: fs.mkdirSync,
+      stat: fs.statSync,
+      copyFile: fs.copyFileSync,
+      readFile: fs.readFileSync as (p: string, encoding: 'utf-8') => string,
+      writeFile: fs.writeFileSync,
+      writeSentinelAtomic: writeFileAtomicSync
+    },
+    log: {
+      info: msg => loggingService.info(LogCategory.DATABASE, msg),
+      error: (msg, err) => loggingService.error(LogCategory.DATABASE, msg, err)
+    }
+  })
 }
 migrateLegacyUserDataSync()
 
@@ -861,7 +797,8 @@ ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', as
       })
       void runDeferredStartupChain()
     } catch (error) {
-      handleFatalStartupError(t('本地数据初始化失败，请检查磁盘空间与文件权限后重试。'), error)
+      await handleFatalStartupError(FatalStartupErrorKey.LOCAL_DATA_INIT_FAILED, error)
+      return
     }
   }
 })
@@ -1169,6 +1106,10 @@ app.on('ready', async () => {
   deepLinkManager.init()
 
   const orchestrator = ConfigOrchestrator.getInstance()
+  // Ticket 02：异步预加载无库态预置 system-config_<lang>.json（具备 in-flight 去重与代际防污染）
+  void orchestrator.preloadPreDbSystemConfigAsync().catch(err => {
+    logger.debug(LogCategory.MAIN, '[App] 预加载无库态本地预置配置失败（已忽略）:', err)
+  })
 
   // Spec v1.9.1：冷启动对侧 V4 数据库只读探测 happens-before 门禁
   // 严格位于 setupIPCHandlers() / ConfigOrchestrator 之后、首个 createMainWindow() 之前：
@@ -1217,7 +1158,7 @@ app.on('ready', async () => {
   // system:setup-overlay-ready 就绪信号（该信号已无发送方），避免首启无谓等待 5s 超时
   if (isInitialSetupNeeded) {
     logger.info(LogCategory.MAIN, '[App] 检测到首次运行或版本升级，提前创建窗口')
-    createMainWindow()
+    await createMainWindow()
   }
 
   // 处理安装程序的语言选择
@@ -1326,7 +1267,8 @@ app.on('ready', async () => {
         })
         logger.debug(LogCategory.MAIN, '[Test] 已成功注入预设工作目录')
       } catch (err) {
-        handleFatalStartupError(t('测试模式初始化失败'), err)
+        await handleFatalStartupError(FatalStartupErrorKey.TEST_MODE_INIT_FAILED, err)
+        return
       }
     }
 
@@ -1336,7 +1278,8 @@ app.on('ready', async () => {
     try {
       settleGateFailed('dbReady', error)
     } catch {}
-    handleFatalStartupError(t('应用核心服务初始化失败，请检查本地数据目录后重启应用。'), error)
+    await handleFatalStartupError(FatalStartupErrorKey.CORE_SERVICES_INIT_FAILED, error)
+    return
   }
 
   const isSplitMode = perfFlags.startup.earlyWindow && process.env.NODE_ENV !== 'test'
@@ -1389,7 +1332,7 @@ app.on('ready', async () => {
 
   if (!isInitialSetupNeeded) {
     logger.debug(LogCategory.MAIN, '[App] 准备创建主窗口...')
-    const mainWin = createMainWindow()
+    const mainWin = await createMainWindow()
     scheduleDeferredOnMainReady(mainWin)
     logger.info(LogCategory.MAIN, '[App] 主窗口创建指令已发送。')
   } else {
@@ -1411,6 +1354,14 @@ app.on('window-all-closed', () => {
 })
 
 // B7 退出清理与跨区重启编排已抽离至独立模块 quit-coordinator.ts（控制入口文件 < 1500 行红线）
+app.once('before-quit', () => {
+  void import('../runtime-services/filesystem/renderer-thumbnail-backfill-service')
+    .then(mod => mod.rendererThumbnailBackfillService.dispose())
+    .catch(err => {
+      logger.warn(LogCategory.MAIN, '[App] 退出清理缩略图回填服务失败:', err)
+    })
+  ConfigOrchestrator.getConfigDbManager()?.clearPendingConfigBroadcast()
+})
 registerQuitCoordinator({
   trayService,
   omniService,
@@ -1427,7 +1378,11 @@ registerQuitCoordinator({
 })
 
 app.on('activate', () => {
-  if (!getMainWindow() && BrowserWindow.getAllWindows().length === 0) createWindow()
+  if (!getMainWindow() && BrowserWindow.getAllWindows().length === 0) {
+    void createWindow().catch(err => {
+      logger.error(LogCategory.MAIN, '[App] activate 创建窗口失败:', err)
+    })
+  }
 })
 
 process.on('uncaughtException', err => {

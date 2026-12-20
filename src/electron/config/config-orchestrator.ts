@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events'
 import * as fs from 'node:fs'
+import { promises as fsp } from 'node:fs'
 import { Conf } from 'electron-conf'
 import { setDisplayLocaleReader } from '../runtime-services/database/database-service/display-locale-seam'
 import { SILENT_INTERNAL_CONFIG_KEYS } from './silent-config-keys'
@@ -109,8 +110,16 @@ export class ConfigOrchestrator extends EventEmitter {
   static registerConfigDbManager(mgr: ConfigDbManager): void {
     ConfigOrchestrator.configDbManager = mgr
     if (ConfigOrchestrator.instance) {
+      ConfigOrchestrator.instance.preDbCacheGeneration += 1
       ConfigOrchestrator.instance.preDbSystemConfigCache = null
+      ConfigOrchestrator.instance.preDbSystemConfigCacheByLang.clear()
+      ConfigOrchestrator.instance.inFlightPreDbLoads.clear()
     }
+  }
+
+  /** 获取已注册的 ConfigDbManager 实例（供关停清理挂起广播定时器） */
+  static getConfigDbManager(): ConfigDbManager | null {
+    return ConfigOrchestrator.configDbManager
   }
 
   private rendererStore: Conf<AppConfig>
@@ -124,6 +133,26 @@ export class ConfigOrchestrator extends EventEmitter {
     latestNews?: unknown
     nextVersion?: unknown
   } | null = null
+  /** 按语种缓存无库态系统配置（含缺失语种的负缓存），避免反复同步读盘回退 */
+  private preDbSystemConfigCacheByLang = new Map<
+    string,
+    {
+      language: string
+      latestNews?: unknown
+      nextVersion?: unknown
+    }
+  >()
+  /** 无库态配置缓存代际号：setConfigDbManager 时递增，防止在途异步读盘晚归回写旧状态 */
+  private preDbCacheGeneration = 0
+  /** 按语种去重无库态异步读盘 Promise，避免同语种并发重复读盘 */
+  private inFlightPreDbLoads = new Map<
+    string,
+    Promise<{
+      language: string
+      latestNews?: unknown
+      nextVersion?: unknown
+    }>
+  >()
   private aiConfigManager: AIServiceConfigManager
   private valueChangeHandlers = new Map<ConfigKey, Set<ConfigChangeHandler<any>>>()
 
@@ -355,7 +384,14 @@ export class ConfigOrchestrator extends EventEmitter {
           `[ConfigOrchestrator] 无库态语种标识非法 (${rawLang})，回退至 zh-CN`
         )
       }
-      this.preDbSystemConfigCache = this.loadPreDbSystemConfigForLanguage(cacheKey)
+      const cached = this.preDbSystemConfigCacheByLang.get(cacheKey)
+      if (cached) {
+        this.preDbSystemConfigCache = cached
+      } else {
+        const loaded = this.loadPreDbSystemConfigForLanguage(cacheKey)
+        this.preDbSystemConfigCacheByLang.set(cacheKey, loaded)
+        this.preDbSystemConfigCache = loaded
+      }
     }
 
     const value =
@@ -470,6 +506,108 @@ export class ConfigOrchestrator extends EventEmitter {
         logger.warn(
           LogCategory.CONFIG,
           `[ConfigOrchestrator] 无库态读取本地预置配置失败 (${filePath}):`,
+          err
+        )
+        continue
+      }
+    }
+
+    if (missingPaths.length > 0) {
+      logger.warn(
+        LogCategory.CONFIG,
+        `[ConfigOrchestrator] 无库态未找到本地预置配置文件 (lang=${language}, lastTried=${missingPaths[missingPaths.length - 1]})`
+      )
+    }
+    return { language }
+  }
+
+  /**
+   * 异步预加载无库态本地预置 system-config_<lang>.json 并写入按语种缓存（含缺失负缓存），
+   * 避免冷启动阶段同步读盘阻塞事件循环。
+   * 具备同语种 in-flight Promise 去重与 generation 代际校验，防止并发重复读盘及跨态晚归污染。
+   */
+  public async preloadPreDbSystemConfigAsync(language?: string): Promise<void> {
+    const rawLang = language ?? this.getValue<string>('DEFAULT_LANGUAGE')
+    const normalizedLang = typeof rawLang === 'string' ? rawLang.trim().replace(/_/g, '-') : ''
+    const isValidLang = /^[A-Za-z0-9-]{2,32}$/.test(normalizedLang)
+    const cacheKey = isValidLang ? normalizedLang : 'zh-CN'
+    if (this.preDbSystemConfigCacheByLang.has(cacheKey)) {
+      this.preDbSystemConfigCache = this.preDbSystemConfigCacheByLang.get(cacheKey) ?? null
+      return
+    }
+    const gen = this.preDbCacheGeneration
+    let pending = this.inFlightPreDbLoads.get(cacheKey)
+    if (!pending) {
+      pending = this.loadPreDbSystemConfigForLanguageAsync(cacheKey).finally(() => {
+        if (this.inFlightPreDbLoads.get(cacheKey) === pending) {
+          this.inFlightPreDbLoads.delete(cacheKey)
+        }
+      })
+      this.inFlightPreDbLoads.set(cacheKey, pending)
+    }
+    const loaded = await pending
+    if (this.preDbCacheGeneration !== gen) {
+      return
+    }
+    this.preDbSystemConfigCacheByLang.set(cacheKey, loaded)
+    const currentRawLang = this.getValue<string>('DEFAULT_LANGUAGE')
+    const currentNormalized =
+      typeof currentRawLang === 'string' ? currentRawLang.trim().replace(/_/g, '-') : ''
+    const currentKey = /^[A-Za-z0-9-]{2,32}$/.test(currentNormalized) ? currentNormalized : 'zh-CN'
+    if (currentKey === cacheKey) {
+      this.preDbSystemConfigCache = loaded
+    }
+  }
+
+  private async loadPreDbSystemConfigForLanguageAsync(language: string): Promise<{
+    language: string
+    latestNews?: unknown
+    nextVersion?: unknown
+  }> {
+    const candidateFiles = this.buildPreDbCandidateFiles(language)
+    const missingPaths: string[] = []
+
+    for (let idx = 0; idx < candidateFiles.length; idx++) {
+      const fileName = candidateFiles[idx]
+      let filePath = fileName
+      try {
+        filePath = ResourceLocator.resolveConfig(fileName)
+        const raw = await fsp.readFile(filePath, 'utf-8')
+        const parsed: unknown = JSON.parse(raw)
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `[ConfigOrchestrator] 无库态本地预置配置结构非法，非 JSON 对象 (${filePath})`
+          )
+          continue
+        }
+
+        const record = parsed as Record<string, unknown>
+        const latestNews = Array.isArray(record.latestNews) ? record.latestNews : undefined
+        const nextVersion =
+          record.nextVersion &&
+          typeof record.nextVersion === 'object' &&
+          !Array.isArray(record.nextVersion)
+            ? record.nextVersion
+            : undefined
+
+        if (idx > 0 && missingPaths.length > 0) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `[ConfigOrchestrator] 无库态目标语种预置配置缺失 (lang=${language})，已回退至 ${fileName}`
+          )
+        }
+
+        return { language, latestNews, nextVersion }
+      } catch (err: unknown) {
+        const errno = err as NodeJS.ErrnoException
+        if (errno?.code === 'ENOENT') {
+          missingPaths.push(filePath)
+          continue
+        }
+        logger.warn(
+          LogCategory.CONFIG,
+          `[ConfigOrchestrator] 异步读取无库态本地预置配置失败 (${filePath}):`,
           err
         )
         continue

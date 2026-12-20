@@ -9,6 +9,9 @@ import { writeFileAtomic, writeFileAtomicSync } from '../infra/fs/atomic-write'
 
 const { spawnSync } = cp
 
+/** process.on('exit') 最终兜底同步 taskkill 超时保护上限（毫秒） */
+export const EXIT_TASKKILL_TIMEOUT_MS = 3_000
+
 export interface TaskkillAsyncResult {
   exitCode: number | null
   timedOut: boolean
@@ -16,12 +19,50 @@ export interface TaskkillAsyncResult {
 }
 
 let taskkillSpawnImpl: typeof cp.spawn = cp.spawn
+let execFileImpl: typeof cp.execFile = cp.execFile
+let spawnSyncImpl: typeof cp.spawnSync = spawnSync
+let processKillProbeImpl: (pid: number, signal?: string | number) => boolean = (pid, signal) =>
+  process.kill(pid, signal)
 
 /**
  * 覆盖或还原 `runTaskkillAsync` 使用的 spawn 实现（仅供单元测试隔离）
  */
 export function setTaskkillSpawnForTest(fn?: typeof cp.spawn | null): void {
   taskkillSpawnImpl = typeof fn === 'function' ? fn : cp.spawn
+}
+
+/**
+ * 覆盖或还原 `execFileAsync` / `spawnSync` / `process.kill` 探测实现（仅供单元测试隔离）
+ */
+export function setReaperHooksForTest(hooks?: {
+  execFile?: typeof cp.execFile | null
+  spawnSync?: typeof cp.spawnSync | null
+  processKillProbe?: ((pid: number, signal?: string | number) => boolean) | null
+}): void {
+  execFileImpl = typeof hooks?.execFile === 'function' ? hooks.execFile : cp.execFile
+  spawnSyncImpl = typeof hooks?.spawnSync === 'function' ? hooks.spawnSync : spawnSync
+  processKillProbeImpl =
+    typeof hooks?.processKillProbe === 'function'
+      ? hooks.processKillProbe
+      : (pid, signal) => process.kill(pid, signal)
+}
+
+/**
+ * 零成本进程存活探测（`process.kill(pid, 0)`）：
+ * - 返回 true：进程存活，或返回 `EPERM`（进程存在但无权发信号，必须视为存活交由身份校验）
+ * - 返回 false：抛出 `ESRCH`（进程已退出，可直接短路跳过子进程查询）
+ */
+export function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  try {
+    processKillProbeImpl(pid, 0)
+    return true
+  } catch (err: unknown) {
+    const code = (err as NodeJS.ErrnoException | null)?.code
+    if (code === 'ESRCH') return false
+    if (code === 'EPERM') return true
+    return true
+  }
 }
 
 /**
@@ -231,12 +272,16 @@ const queryProcessNames = (pids: number[]): Map<number, string> | null => {
         `$ErrorActionPreference='SilentlyContinue';` +
         `Get-Process -Id ${pids.join(',')} | ` +
         `Select-Object Id,ProcessName,Path | ConvertTo-Json -Compress`
-      const res = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
-        encoding: 'utf8',
-        windowsHide: true,
-        stdio: ['ignore', 'pipe', 'ignore'],
-        timeout: QUERY_TIMEOUT_MS
-      })
+      const res = spawnSyncImpl(
+        'powershell',
+        ['-NoProfile', '-NonInteractive', '-Command', script],
+        {
+          encoding: 'utf8',
+          windowsHide: true,
+          stdio: ['ignore', 'pipe', 'ignore'],
+          timeout: QUERY_TIMEOUT_MS
+        }
+      )
       if (res.error) return null
       // 非 0 退出 = 查询失败（执行策略拦截 / PowerShell 不可用），必须拒绝盲杀
       if (res.status !== 0) return null
@@ -372,7 +417,7 @@ const execFileAsync = (
   options: cp.ExecFileOptions
 ): Promise<{ stdout: string; status: number | null; error: Error | null }> =>
   new Promise(resolve => {
-    cp.execFile(file, args, { ...options, encoding: 'utf8' }, (error, stdout) => {
+    execFileImpl(file, args, { ...options, encoding: 'utf8' }, (error, stdout) => {
       if (error) {
         const exitCode = typeof (error as any).code === 'number' ? (error as any).code : null
         resolve({ stdout: typeof stdout === 'string' ? stdout : '', status: exitCode, error })
@@ -642,7 +687,9 @@ export class ProcessReaper {
           LogCategory.SYSTEM,
           `[ProcessReaper] 发现上一次异常退出遗留的 ${records.length} 个子进程，正在异步定向清理...`
         )
-        const identities = await queryProcessIdentitiesAsync(records.map(r => r.pid))
+        // 先经零成本 process.kill(pid, 0) 过滤已退出 PID（ESRCH 短路，EPERM 判存活），
+        // 仅对存活且未被本实例重新登记的孤儿 PID 合并单次批量查询
+        const aliveCandidates: PidRecord[] = []
         for (const record of records) {
           if (this.isQuitting || this.isCleanedUp) return
           if (this.pids.has(record.pid)) {
@@ -652,7 +699,29 @@ export class ProcessReaper {
             )
             continue
           }
-          await this.killVerifiedAsync(record, identities)
+          if (!isPidAlive(record.pid)) {
+            logger.info(
+              LogCategory.SYSTEM,
+              `[ProcessReaper] 子进程已自行退出（ESRCH 短路），无需清理: ${record.name} (PID: ${record.pid})`
+            )
+            continue
+          }
+          aliveCandidates.push(record)
+        }
+
+        if (aliveCandidates.length > 0) {
+          const identities = await queryProcessIdentitiesAsync(aliveCandidates.map(r => r.pid))
+          for (const record of aliveCandidates) {
+            if (this.isQuitting || this.isCleanedUp) return
+            if (this.pids.has(record.pid)) {
+              logger.info(
+                LogCategory.SYSTEM,
+                `[ProcessReaper] PID=${record.pid} (${record.name}) 已被当前实例重新登记，跳过异步清理`
+              )
+              continue
+            }
+            await this.killVerifiedAsync(record, identities)
+          }
         }
       }
 
@@ -855,10 +924,18 @@ export class ProcessReaper {
 
     try {
       if (process.platform === 'win32') {
-        const res = spawnSync('taskkill', ['/F', '/T', '/PID', String(pid)], {
+        const res = spawnSyncImpl('taskkill', ['/F', '/T', '/PID', String(pid)], {
           windowsHide: true,
-          stdio: 'ignore'
+          stdio: 'ignore',
+          timeout: EXIT_TASKKILL_TIMEOUT_MS
         })
+        if (res.error && (res.error as NodeJS.ErrnoException).code === 'ETIMEDOUT') {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[ProcessReaper] 退出兜底 taskkill 超时(${EXIT_TASKKILL_TIMEOUT_MS}ms)，继续退出: ${name} (PID: ${pid})`
+          )
+          return
+        }
         // taskkill 失败不会抛异常，只能看退出码；权限不足等失败必须留痕
         if (res.status !== 0) {
           logger.warn(

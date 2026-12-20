@@ -49,11 +49,18 @@ class IconExtractorClient {
   private readyPromise: Promise<void> | null = null
   /** 握手成功时的 resolve 回调，由 spawnChild 收到的 ready 消息触发 */
   private readyResolve: (() => void) | null = null
+  /** 握手失败或子进程退出时的 reject 回调，由 handleChildGone 触发 */
+  private readyReject: ((reason?: unknown) => void) | null = null
   /** 已发出但未收到响应的请求 */
   private pending = new Map<number, PendingRequest>()
   private nextId = 1
   /** 子进程不可用（如模块加载失败）时置为 true，避免反复 fork */
   private disabled = false
+  private readonly forkImpl: typeof fork
+
+  constructor(forkImpl: typeof fork = fork) {
+    this.forkImpl = forkImpl
+  }
 
   /**
    * 当前平台是否支持高清图标提取子进程。
@@ -127,22 +134,36 @@ class IconExtractorClient {
     if (!this.readyPromise) {
       const child = this.child
       this.readyPromise = new Promise<void>((resolve, reject) => {
-        const failTimer = setTimeout(() => {
-          reject(new Error('icon-extractor 子进程启动握手超时'))
-        }, REQUEST_TIMEOUT_MS)
+        let settled = false
+        const cleanupHandshake = (): void => {
+          clearTimeout(failTimer)
+          child?.removeListener('error', onFail)
+          child?.removeListener('exit', onFail)
+          if (this.readyResolve === onReady) this.readyResolve = null
+          if (this.readyReject === onFail) this.readyReject = null
+        }
 
         const onReady = (): void => {
-          clearTimeout(failTimer)
+          if (settled) return
+          settled = true
+          cleanupHandshake()
           resolve()
         }
 
-        // 子进程启动失败时兜底
-        const onFail = (): void => {
-          clearTimeout(failTimer)
-          reject(new Error('icon-extractor 子进程不可用'))
+        // 子进程启动失败或退出时兜底
+        const onFail = (reason?: unknown): void => {
+          if (settled) return
+          settled = true
+          cleanupHandshake()
+          reject(reason instanceof Error ? reason : new Error('icon-extractor 子进程不可用'))
         }
 
+        const failTimer = setTimeout(() => {
+          onFail(new Error('icon-extractor 子进程启动握手超时'))
+        }, REQUEST_TIMEOUT_MS)
+
         this.readyResolve = onReady
+        this.readyReject = onFail
         child?.once('error', onFail)
         child?.once('exit', onFail)
       }).finally(() => {
@@ -164,7 +185,7 @@ class IconExtractorClient {
 
     logger.info(LogCategory.MAIN, `[icon-client] 拉起图标提取子进程: ${workerPath}`)
 
-    const child = fork(workerPath, [], {
+    const child = this.forkImpl(workerPath, [], {
       // 静默子进程的标准输出/错误，避免污染主进程控制台；
       // 子进程内部的诊断信息通过 IPC error 字段回传
       stdio: ['ignore', 'ignore', 'ignore', 'ipc']
@@ -181,6 +202,7 @@ class IconExtractorClient {
         this.ready = true
         const resolveReady = this.readyResolve
         this.readyResolve = null
+        this.readyReject = null
         resolveReady?.()
         return
       }
@@ -203,7 +225,7 @@ class IconExtractorClient {
       }
     })
 
-    child.on('error', (error) => {
+    child.on('error', error => {
       logger.warn(LogCategory.MAIN, '[icon-client] 子进程发生错误', error)
       this.handleChildGone()
     })
@@ -227,10 +249,11 @@ class IconExtractorClient {
   private handleChildGone(): void {
     this.child = null
     this.ready = false
-    // 唤醒可能仍在等待握手的调用方，避免其一直挂到超时
-    const resolveReady = this.readyResolve
+    // 通过独立 readyReject 唤醒并拒绝仍在等待握手的调用方，避免误判为握手成功
+    const rejectReady = this.readyReject
     this.readyResolve = null
-    resolveReady?.()
+    this.readyReject = null
+    rejectReady?.(new Error('icon-extractor 子进程已退出'))
     this.readyPromise = null
 
     for (const [, entry] of this.pending) {
@@ -271,6 +294,8 @@ class IconExtractorClient {
     }
   }
 }
+
+export { IconExtractorClient }
 
 /** 全局单例：整个主进程生命周期内复用一个图标提取子进程 */
 export const iconExtractorClient = new IconExtractorClient()

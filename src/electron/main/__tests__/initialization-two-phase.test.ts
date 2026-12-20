@@ -303,8 +303,8 @@ vi.mock('../../runtime-services/hibernation/module-hibernation-coordinator', () 
   }
 }))
 
-vi.mock('../ipc-handlers/tts', () => ({
-  isTTSActive: () => false
+vi.mock('../ipc-handlers', () => ({
+  isDeferredTTSActive: () => false
 }))
 
 vi.mock('../../runtime-services/filesystem/directory-context-service', () => ({
