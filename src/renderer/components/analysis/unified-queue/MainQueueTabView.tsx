@@ -183,10 +183,16 @@ const MainRowRenderer = React.memo(
         <div className="px-1.5 text-center truncate">{statusBadge}</div>
         <div
           className={cn(
-            'truncate font-medium px-2',
+            'truncate font-medium px-2 select-text cursor-text',
             item.isUnit ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
           )}
           title={failedReason || undefined}
+          onClick={e => {
+            if (window.getSelection?.()?.toString()) e.stopPropagation()
+          }}
+          onDoubleClick={e => {
+            if (failedReason) e.stopPropagation()
+          }}
         >
           {failedReason || <span className="text-muted-foreground/35">—</span>}
         </div>
