@@ -1,4 +1,9 @@
-import { DatabaseQueryProxyMixin } from './database-service/query-proxy'
+import {
+  DatabaseQueryProxyMixin,
+  clearCorruptInputAttemptedEmptyOnDb,
+  markCorruptInputAttemptedEmptyOnDb
+} from './database-service/query-proxy'
+export { clearCorruptInputAttemptedEmptyOnDb, markCorruptInputAttemptedEmptyOnDb }
 export { DatabaseQuarantinedError, DB_QUARANTINED_CODE } from './database-service/shared'
 
 /**

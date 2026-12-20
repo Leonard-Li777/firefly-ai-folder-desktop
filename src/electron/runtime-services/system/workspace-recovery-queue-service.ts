@@ -21,6 +21,11 @@ import {
   checkBasicDataCompleteness,
   resolveWorkspaceVideoDurationLimits
 } from '../analysis-queue-service/file-processor/db-analysis-state'
+import {
+  CORRUPT_MEDIA_ANALYZER_VERSION,
+  isCorruptMediaBreakerActive
+} from '../analysis-queue-service/file-processor/stage-reuse-planner'
+import { clearCorruptMediaMarkedCache } from '../analysis-queue-service/file-processor/stage-error-handler'
 
 /**
  * 待补全文件恢复服务 (Recovery Queue Service)
@@ -143,6 +148,12 @@ function readAttemptedEmpty(
   ocrModelSize?: 'tiny' | 'small'
   asrDurationSec?: number
   fileFingerprint?: string
+  corruptVideoFp?: string
+  corruptVideoCode?: string
+  corruptVideoVer?: string
+  corruptAudioFp?: string
+  corruptAudioCode?: string
+  corruptAudioVer?: string
 } {
   if (!statsRaw || !statsRaw.includes('attempted_empty')) return {}
   try {
@@ -235,6 +246,8 @@ export interface LightScanCapabilityOptions {
   effectiveVideoLimitSec?: number
   /** 当前工作区视觉能力指纹（用于渲染补图后 visualEmptyFp 失效比对，未传时兼容旧单测） */
   visualCapabilityFingerprint?: string
+  /** 当前损坏媒体 422 熔断逻辑版本（缺省取 CORRUPT_MEDIA_ANALYZER_VERSION，供升级自愈测试注入） */
+  corruptMediaAnalyzerVer?: string
 }
 
 /** 从工作区生效配置抽取轻量扫描门控参数（缺省字段保持 undefined，交由调用侧兜底） */
@@ -341,6 +354,7 @@ export function scanRecoverableFilesLight(
   const enableImageOcr = options?.enableImageOcr ?? true
   const enableOfficeCover = options?.enableOfficeCover ?? true
   const asrEffectivelyEnabled = options?.asrEffectivelyEnabled ?? true
+  const currentAnalyzerVer = options?.corruptMediaAnalyzerVer ?? CORRUPT_MEDIA_ANALYZER_VERSION
 
   const items: RecoverableFileItem[] = []
   for (const row of rows) {
@@ -351,7 +365,20 @@ export function scanRecoverableFilesLight(
 
     const missingReasons: string[] = []
     const category = getFileCategory(row.path)
-    const isPendingVideo = pendingVideoIds.has(fingerprint)
+    const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
+    const videoCorruptBroken = isCorruptMediaBreakerActive(
+      attempted,
+      fingerprint,
+      'video',
+      currentAnalyzerVer
+    )
+    const audioCorruptBroken = isCorruptMediaBreakerActive(
+      attempted,
+      fingerprint,
+      'audio',
+      currentAnalyzerVer
+    )
+    const isPendingVideo = pendingVideoIds.has(fingerprint) && !videoCorruptBroken
     if (isPendingVideo) {
       missingReasons.push('pending_video')
     }
@@ -364,7 +391,6 @@ export function scanRecoverableFilesLight(
     if (category === FileCategory.IMAGE) {
       if (!row.thumbnail_path) missingReasons.push('missing_thumbnail')
       if (enableImageOcr && !hasOcr && !hasContent) {
-        const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
         if (attempted.ocrEmpty !== true) missingReasons.push('missing_image_ocr')
       }
     } else if (category === FileCategory.AUDIO || category === FileCategory.VIDEO) {
@@ -372,8 +398,14 @@ export function scanRecoverableFilesLight(
         category === FileCategory.VIDEO
           ? (options?.videoAsrDurationSec ?? 1)
           : (options?.audioAnalysisDurationSec ?? 1)
-      if (asrEffectivelyEnabled && targetAsrSec > 0 && !hasLrc && !hasAsr && !hasContent) {
-        const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
+      if (
+        asrEffectivelyEnabled &&
+        targetAsrSec > 0 &&
+        !hasLrc &&
+        !hasAsr &&
+        !hasContent &&
+        !audioCorruptBroken
+      ) {
         if (attempted.asrEmpty !== true) missingReasons.push('missing_audio_transcript')
       }
     } else if (
@@ -408,7 +440,6 @@ export function scanRecoverableFilesLight(
       row.thumbnail_path &&
       !hasVisualTagsApplied(row.analysis_stats)
     ) {
-      const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
       const currentVisualFp = options?.visualCapabilityFingerprint
       const isVisualEmptyValid =
         attempted.visualEmpty === true &&
@@ -870,6 +901,19 @@ export async function enqueueRecovery(
     }
     if (options?.source !== 'auto_idle' && workspaceFileIds && workspaceFileIds.length > 0) {
       clearEnvRecoveryClearedMetaForIds(db, workspaceId, workspaceFileIds)
+      // 手动重投时同步幂等清除目标文件的 422 损坏媒体熔断键与进程内去重缓存
+      const placeholders = workspaceFileIds.map(() => '?').join(',')
+      const fpRows = db
+        .prepare(
+          `SELECT DISTINCT file_fingerprint FROM workspace_files
+           WHERE workspace_id = ? AND id IN (${placeholders})
+             AND file_fingerprint IS NOT NULL AND length(file_fingerprint) > 0`
+        )
+        .all(workspaceId, ...workspaceFileIds) as Array<{ file_fingerprint: string }>
+      for (const r of fpRows) {
+        databaseService.clearCorruptInputAttemptedEmpty(r.file_fingerprint)
+        clearCorruptMediaMarkedCache(r.file_fingerprint)
+      }
     }
     let items = scanRecoverableFilesLight(db, workspaceId, scanOptions)
     if (workspaceFileIds && workspaceFileIds.length > 0) {

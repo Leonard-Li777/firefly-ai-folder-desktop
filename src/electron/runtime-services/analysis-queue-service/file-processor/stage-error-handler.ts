@@ -1,5 +1,5 @@
 import type { AnalysisQueueItem } from '@firefly/types'
-import { LogCategory, logger } from '@firefly/shared'
+import { FileCategory, LogCategory, getFileCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { databaseService } from '../../database/database-service'
@@ -14,6 +14,34 @@ import {
 } from './analysis-error-classifier'
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
 import type { CpuPhaseOutcome, FileProcessorHost } from './stage-shared'
+
+/** 进程内 422 损坏媒体熔断写入去重集（key=`${fp}:${modality}:${analyzerVer}`） */
+const corruptMediaMarkedInProcess = new Set<string>()
+const CORRUPT_MEDIA_DEDUP_MAX = 4096
+
+/** 手动重分析或测试清理时移除进程内 per-fp 去重记录 */
+export function clearCorruptMediaMarkedCache(fileFingerprint?: string): void {
+  if (!fileFingerprint) {
+    corruptMediaMarkedInProcess.clear()
+    return
+  }
+  const prefix = `${fileFingerprint}:`
+  for (const key of corruptMediaMarkedInProcess) {
+    if (key.startsWith(prefix)) {
+      corruptMediaMarkedInProcess.delete(key)
+    }
+  }
+}
+
+function resolveCorruptMediaModality(
+  filePath: string | null,
+  fileName: string
+): 'video' | 'audio' | null {
+  const category = getFileCategory(filePath || fileName)
+  if (category === FileCategory.VIDEO) return 'video'
+  if (category === FileCategory.AUDIO) return 'audio'
+  return null
+}
 
 export async function handleProcessFileError(params: {
   error: any
@@ -49,7 +77,9 @@ export async function handleProcessFileError(params: {
     const visualDecision = classifyVisualPerceptionError(error)
     if (visualDecision) {
       const cfg = ConfigOrchestrator.getInstance()
-      const { profile } = (await import('./stage-reuse-planner')).resolveTargetProfileAndDim()
+      const { resolveTargetProfileAndDim, CORRUPT_MEDIA_ANALYZER_VERSION } =
+        await import('./stage-reuse-planner')
+      const { profile } = resolveTargetProfileAndDim()
       const { encoderId, resourceId } = (
         await import('../visual-tagger-coordinator')
       ).resolveActiveVisualEncoderAndResource({
@@ -84,6 +114,35 @@ export async function handleProcessFileError(params: {
             encoderId,
             markStateNonOk: false
           })
+          // S6.1 损坏媒体分模态 422 原子熔断（锚定 file_contents.analysis_stats，进程内 per-fp 去重）
+          const modality = resolveCorruptMediaModality(filePath, item.name)
+          if (modality) {
+            const dedupKey = `${fp}:${modality}:${CORRUPT_MEDIA_ANALYZER_VERSION}`
+            if (!corruptMediaMarkedInProcess.has(dedupKey)) {
+              try {
+                const updated = databaseService.markCorruptInputAttemptedEmpty(
+                  fp,
+                  modality,
+                  CORRUPT_MEDIA_ANALYZER_VERSION
+                )
+                if (updated) {
+                  if (corruptMediaMarkedInProcess.size >= CORRUPT_MEDIA_DEDUP_MAX) {
+                    const oldest = corruptMediaMarkedInProcess.values().next().value
+                    if (oldest !== undefined) {
+                      corruptMediaMarkedInProcess.delete(oldest)
+                    }
+                  }
+                  corruptMediaMarkedInProcess.add(dedupKey)
+                }
+              } catch (markErr) {
+                logger.warn(
+                  LogCategory.ANALYSIS_QUEUE,
+                  `[分析队列] 写入损坏媒体 422 熔断标记失败 (fp=${fp}, modality=${modality}):`,
+                  markErr
+                )
+              }
+            }
+          }
         }
         host.updateItemStatus(item.id, 'failed', 100, plainErrMsg)
         return phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'failed' } : undefined
