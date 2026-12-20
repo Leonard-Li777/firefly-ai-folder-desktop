@@ -333,9 +333,10 @@ describe('Ticket 05 (S6.1): 损坏媒体分模态 422 原子熔断（file_conten
       .mockReturnValue({ failureGeneration: 0 })
     const markSpy = vi.spyOn(databaseService, 'markCorruptInputAttemptedEmpty')
 
-    const err422 = new OmniPerceptionHttpError('corrupt video container', {
+    const err422 = new OmniPerceptionHttpError({
       status: 422,
-      code: 'INPUT_REJECTED'
+      code: 'INPUT_REJECTED',
+      message: 'corrupt video container'
     })
     const host = { updateItemStatus: vi.fn() } as any
     const item = { id: 1, name: 'broken.mp4', path: videoPath } as any
@@ -390,10 +391,11 @@ describe('Ticket 05 (S6.1): 损坏媒体分模态 422 原子熔断（file_conten
       })
     })
     // 插入待补长视频切片（seg_0 completed, seg_1 pending）以验证 scanRecoverableFilesLight 的 pending_video 熔断
+    const nowTs = Date.now()
     db.prepare(
-      `INSERT INTO file_video_segments (file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status)
-       VALUES (?, 0, 0, 60, 'completed'), (?, 1, 60, 120, 'pending')`
-    ).run(fp, fp)
+      `INSERT INTO file_video_segments (file_fingerprint, segment_index, start_pts_sec, end_pts_sec, params_hash, status, created_at, updated_at)
+       VALUES (?, 0, 0, 60, 'hash-v1', 'completed', ?, ?), (?, 1, 60, 120, 'hash-v1', 'pending', ?, ?)`
+    ).run(fp, nowTs, nowTs, fp, nowTs, nowTs)
 
     databaseService.markCorruptInputAttemptedEmpty(fp, 'video', CORRUPT_MEDIA_ANALYZER_VERSION)
 

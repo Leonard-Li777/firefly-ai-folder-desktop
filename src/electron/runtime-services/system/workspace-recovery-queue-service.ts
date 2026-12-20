@@ -9,7 +9,7 @@ import {
   FileCategory,
   extractAnalysisElapsedMs
 } from '@firefly/shared'
-import { databaseService } from '../database/database-service'
+import { clearCorruptInputAttemptedEmptyOnDb, databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
 import {
   computeCapabilityFingerprintFromResolved,
@@ -911,7 +911,7 @@ export async function enqueueRecovery(
         )
         .all(workspaceId, ...workspaceFileIds) as Array<{ file_fingerprint: string }>
       for (const r of fpRows) {
-        databaseService.clearCorruptInputAttemptedEmpty(r.file_fingerprint)
+        clearCorruptInputAttemptedEmptyOnDb(db, r.file_fingerprint)
         clearCorruptMediaMarkedCache(r.file_fingerprint)
       }
     }

@@ -1621,16 +1621,16 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 const MARK_CORRUPT_VIDEO_SQL = `UPDATE file_contents
 SET analysis_stats = json_patch(
   CASE WHEN json_valid(analysis_stats) THEN CASE WHEN json_type(analysis_stats) = 'object' THEN analysis_stats ELSE '{}' END ELSE '{}' END,
-  json_object('attempted_empty', json_object('corruptVideoFp', ?1, 'corruptVideoCode', 'INPUT_REJECTED', 'corruptVideoVer', ?2))
+  json_object('attempted_empty', json_object('corruptVideoFp', @fp, 'corruptVideoCode', 'INPUT_REJECTED', 'corruptVideoVer', @ver))
 )
-WHERE file_fingerprint = ?1 AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
+WHERE file_fingerprint = @fp AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
 
 const MARK_CORRUPT_AUDIO_SQL = `UPDATE file_contents
 SET analysis_stats = json_patch(
   CASE WHEN json_valid(analysis_stats) THEN CASE WHEN json_type(analysis_stats) = 'object' THEN analysis_stats ELSE '{}' END ELSE '{}' END,
-  json_object('attempted_empty', json_object('corruptAudioFp', ?1, 'corruptAudioCode', 'INPUT_REJECTED', 'corruptAudioVer', ?2))
+  json_object('attempted_empty', json_object('corruptAudioFp', @fp, 'corruptAudioCode', 'INPUT_REJECTED', 'corruptAudioVer', @ver))
 )
-WHERE file_fingerprint = ?1 AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
+WHERE file_fingerprint = @fp AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
 
 const CLEAR_CORRUPT_INPUT_SQL = `UPDATE file_contents
 SET analysis_stats = CASE
@@ -1650,7 +1650,7 @@ SET analysis_stats = CASE
     END
   ELSE analysis_stats
 END
-WHERE file_fingerprint = ?1 AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
+WHERE file_fingerprint = @fp AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
 
 export function markCorruptInputAttemptedEmptyOnDb(
   db: any,
@@ -1662,13 +1662,13 @@ export function markCorruptInputAttemptedEmptyOnDb(
   const ver = typeof analyzerVer === 'string' ? analyzerVer.trim() : ''
   if (!db || !fp || !ver) return false
   const sql = modality === 'video' ? MARK_CORRUPT_VIDEO_SQL : MARK_CORRUPT_AUDIO_SQL
-  const info = db.prepare(sql).run(fp, ver)
+  const info = db.prepare(sql).run({ fp, ver })
   return (info?.changes ?? 0) > 0
 }
 
 export function clearCorruptInputAttemptedEmptyOnDb(db: any, fileFingerprint: string): boolean {
   const fp = typeof fileFingerprint === 'string' ? fileFingerprint.trim() : ''
   if (!db || !fp) return false
-  const info = db.prepare(CLEAR_CORRUPT_INPUT_SQL).run(fp)
+  const info = db.prepare(CLEAR_CORRUPT_INPUT_SQL).run({ fp })
   return (info?.changes ?? 0) > 0
 }
