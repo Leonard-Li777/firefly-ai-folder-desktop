@@ -14,11 +14,43 @@
   "locales": {
     "en-US": {
       "displayName": "Firefly AI Folder",
-      "description": "Local AI-powered smart file organizer that automatically understands photos, documents, and videos for instant search and effortless folder organization."
+      "description": "100% offline local AI file manager with Virtual Directories, plain-language photo & video frame search, 300+ format previews, and 90+ workflows."
     },
     "zh-CN": {
       "displayName": "萤核智能文件夹",
-      "description": "基于本地 AI 的智能文件整理工具，自动识别照片、文档与影音内容，一秒检索并分类整理你的文件夹。"
+      "description": "纯离线本地 AI 文件管理工具：独创虚拟目录不移动原文件，大白话秒搜图文与长视频任意帧，300+ 格式免软件预览，90+ 工作流一键归类。"
+    },
+    "es-ES": {
+      "displayName": "Firefly AI Folder",
+      "description": "Gestor de archivos IA 100% sin conexión con Carpetas Virtuales, búsqueda en fotos y fotogramas de vídeo, vista previa de 300+ formatos y 90+ flujos."
+    },
+    "ar-EG": {
+      "displayName": "Firefly AI Folder",
+      "description": "مدير ملفات ذكي محلي 100% دون إنترنت بمجلدات افتراضية وبحث في الصور ولقطات الفيديو ومعاينة أكثر من 300 صيغة وأكثر من 90 سير عمل."
+    },
+    "pt-PT": {
+      "displayName": "Firefly AI Folder",
+      "description": "Gestor de ficheiros IA 100% offline com Pastas Virtuais, pesquisa em fotos e frames de vídeo, pré-visualização de 300+ formatos e 90+ fluxos."
+    },
+    "ru-RU": {
+      "displayName": "Firefly AI Folder",
+      "description": "100% офлайн ИИ-файловый менеджер с виртуальными папками, поиском фото и кадров видео, просмотром 300+ форматов и 90+ сценариями."
+    },
+    "ja-JP": {
+      "displayName": "Firefly AI Folder",
+      "description": "完全オフラインのローカルAIファイル管理：仮想フォルダで元ファイルを動かさず整理、写真・動画フレーム検索、300+形式プレビュー、90+ワークフロー。"
+    },
+    "de-DE": {
+      "displayName": "Firefly AI Folder",
+      "description": "100% lokaler KI-Dateimanager mit Virtuellen Ordnern, Foto- & Video-Framesuche, Sofortvorschau für 300+ Formate und 90+ Workflows."
+    },
+    "fr-FR": {
+      "displayName": "Firefly AI Folder",
+      "description": "Gestionnaire de fichiers IA 100% hors ligne avec dossiers virtuels, recherche photo et vidéo, aperçu de 300+ formats et 90+ workflows."
+    },
+    "ko-KR": {
+      "displayName": "Firefly AI Folder",
+      "description": "100% 오프라인 로컬 AI 파일 관리자: 가상 폴더, 사진·영상 프레임 자연어 검색, 300+ 형식 미리보기, 90+ 워크플로우."
     }
   }
 }
