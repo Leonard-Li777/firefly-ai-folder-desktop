@@ -595,6 +595,8 @@ export interface VideoMultimodalBoxProps {
   multimodalContent?: string | null
   avStage3Summary?: Stage3TimelineSummary | null
   currentTimeSec?: number
+  /** 当前视频播放倍速，高倍速 (>=2x) 下切换即时滚动跟随避免滞后 */
+  playbackRate?: number
   onJumpToTime?: (sec: number) => void
   formatTimestamp?: (sec: number) => string
   multimodalBoxClasses: string
@@ -613,6 +615,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
   multimodalContent,
   avStage3Summary,
   currentTimeSec,
+  playbackRate = 1,
   onJumpToTime,
   formatTimestamp = defaultFormatSec,
   multimodalBoxClasses,
@@ -652,6 +655,9 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
     [hasStage3Segments, sortedSegments, currentTimeSec]
   )
 
+  const playbackRateRef = React.useRef<number>(playbackRate)
+  playbackRateRef.current = playbackRate
+
   // 全文模式自动滚动到当前段，用户手动滚动后暂停自动滚动 4 秒
   React.useEffect(() => {
     if (!hasStage3Segments || viewMode !== 'transcript' || activeSegmentIndex < 0) return
@@ -662,7 +668,10 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
       `[data-segment-index="${activeSegmentIndex}"]`
     ) as HTMLElement | null
     if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      el.scrollIntoView({
+        block: 'nearest',
+        behavior: playbackRateRef.current >= 2 ? 'auto' : 'smooth'
+      })
     }
   }, [hasStage3Segments, viewMode, activeSegmentIndex])
 
