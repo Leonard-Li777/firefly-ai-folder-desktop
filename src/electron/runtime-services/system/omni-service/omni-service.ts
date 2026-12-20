@@ -96,7 +96,6 @@ import {
   omniLifecycleReconnect,
   omniLifecycleUnloadSlot,
   omniLifecycleSyncConfigFromDesktop,
-  omniLifecycleCheckHealth,
   omniLifecycleTriggerStartupVisualReconcile,
   omniLifecycleHandleStartupVisualVocabStatus,
   omniLifecycleReloadAssets,
@@ -118,6 +117,11 @@ import {
   omniRestartWaitForPortReleased
 } from './omni-service-restart'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
+import {
+  isValidGemmaTextState,
+  type GemmaTextState,
+  type OmniStatusEvent
+} from './omni-status-contract'
 import { OmniServiceBase } from './omni-service-base'
 import type { LaunchContext, VerifyInstanceResult } from './omni-service-base'
 
@@ -145,6 +149,12 @@ export function setOmniConfigValueProvider(provider: OmniConfigValueProvider | n
 
 export class OmniService extends OmniServiceBase {
   private static instance: OmniService
+  /** EmbeddingGemma 文本塔三态镜像（初值 cold_uninitialized，由 /health、SSE 与 clusterDocuments 双向同步） */
+  private gemmaTextState: GemmaTextState = 'cold_uninitialized'
+  /** 是否至少确认过一次有效文本塔状态（保护已确认态免受单次 /health 抖动误降级） */
+  private hasConfirmedGemmaState = false
+  /** 文本塔状态单调世代号（防止慢速 /health 或 clusterDocuments 响应覆写更新的 SSE 推送/重启重置） */
+  private gemmaStateEpoch = 0
 
   private constructor() {
     super()
@@ -755,13 +765,113 @@ export class OmniService extends OmniServiceBase {
   }
 
   /**
-   * 服务健康探活
+   * 获取本地缓存的 Omni EmbeddingGemma 文本塔三态
+   */
+  public getGemmaTextState(): GemmaTextState {
+    return this.gemmaTextState
+  }
+
+  /**
+   * 获取当前文本塔状态单调世代号（供异步请求发起前快照，防陈旧响应覆盖新 SSE 状态）
+   */
+  public getGemmaStateEpoch(): number {
+    return this.gemmaStateEpoch
+  }
+
+  /**
+   * 更新本地缓存的 EmbeddingGemma 文本塔三态，并置位已确认标记。
+   * 当提供 expectedEpoch 且期间状态已被更新的 SSE/重置推进时，跳过陈旧写入。
+   */
+  public updateGemmaTextState(nextState: GemmaTextState, expectedEpoch?: number): void {
+    if (expectedEpoch !== undefined && expectedEpoch !== this.gemmaStateEpoch) {
+      return
+    }
+    this.gemmaTextState = nextState
+    this.hasConfirmedGemmaState = true
+    this.gemmaStateEpoch += 1
+  }
+
+  /**
+   * 覆写 SSE 状态事件应用逻辑：保序应用后同步消费合法 gemma_text_state
+   */
+  protected override applyStatusEvent(evt: OmniStatusEvent, targetBaseUrl: string): void {
+    const prevInstanceId = this.lastAppliedInstanceId
+    super.applyStatusEvent(evt, targetBaseUrl)
+    if (this.lastStatusEvent !== evt) {
+      return
+    }
+    if (isValidGemmaTextState(evt.gemma_text_state)) {
+      this.updateGemmaTextState(evt.gemma_text_state)
+    } else if (prevInstanceId && evt.instanceId && prevInstanceId !== evt.instanceId) {
+      this.gemmaTextState = 'cold_uninitialized'
+      this.hasConfirmedGemmaState = false
+      this.gemmaStateEpoch += 1
+    }
+  }
+
+  /**
+   * 服务健康探活（消费 gemma_text_state，向后兼容旧版无字段为 loaded，已确认态免疫单次抖动）
    */
   public async checkHealth(options?: {
     timeoutMs?: number
     signal?: AbortSignal
   }): Promise<boolean> {
-    return omniLifecycleCheckHealth(this, options)
+    const epochBefore = this.gemmaStateEpoch
+    try {
+      const timeoutMs = options?.timeoutMs ?? 1000
+      const res = await this.omniFetch(`${this.baseUrl}/health`, {
+        kind: 'probe',
+        timeoutMs,
+        signal: options?.signal,
+        internal: true
+      })
+      if (res.ok) {
+        let data: Record<string, any> | null = null
+        try {
+          data = (await res.json()) as Record<string, any> | null
+        } catch {
+          data = null
+        }
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          if (typeof data.version === 'string') {
+            this.cachedVersion = data.version
+          }
+          if (isValidGemmaTextState(data.gemma_text_state)) {
+            this.updateGemmaTextState(data.gemma_text_state, epochBefore)
+          } else if (data.gemma_text_state === undefined) {
+            // 旧版 Omni /health 无该字段时向后兼容置 'loaded'
+            this.updateGemmaTextState('loaded', epochBefore)
+          } else {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[OmniService] /health 返回非法 gemma_text_state=${String(data.gemma_text_state)}，保留当前状态: ${this.gemmaTextState}`
+            )
+          }
+        } else {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[OmniService] /health 2xx 响应体非有效 JSON 对象，保留当前文本塔状态: ${this.gemmaTextState}`
+          )
+        }
+        return true
+      }
+      if (this.hasConfirmedGemmaState) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[OmniService] /health 返回非 2xx (HTTP ${res.status})，保留上次已确认文本塔状态: ${this.gemmaTextState}`
+        )
+      }
+      return false
+    } catch (err: any) {
+      if (this.hasConfirmedGemmaState) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[OmniService] /health 探活瞬时异常，保留上次已确认文本塔状态 (${this.gemmaTextState}):`,
+          err?.message || err
+        )
+      }
+      return false
+    }
   }
 
   /**
@@ -1044,6 +1154,8 @@ export class OmniService extends OmniServiceBase {
       enableGuardedAbsorption?: boolean
       /** 二轮原型吸收最低原始空间余弦相似度（默认 0.60） */
       guardedAbsorptionMinSimilarity?: number
+      /** 文本塔已被空闲驱逐时跳过本次聚类（透传 X-Omni-Skip-If-Evicted: 1，防止后台 SWR 误唤醒） */
+      skipIfEvicted?: boolean
     },
     timeoutMs: number = 30000,
     skipEnsureRunning: boolean = false,

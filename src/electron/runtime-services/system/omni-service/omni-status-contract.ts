@@ -2,6 +2,21 @@ import * as path from 'node:path'
 import { isPathEqual } from '@firefly/shared'
 
 /**
+ * Omni EmbeddingGemma 文本塔三态协议（Spec v1.5.2 §2 S4/S5）
+ * - cold_uninitialized: 进程启动后尚未首次完成加载
+ * - loaded: 文本塔会话当前常驻内存
+ * - idle_evicted: 曾成功加载，现已被 Tier 2 看门狗空闲驱逐
+ */
+export type GemmaTextState = 'cold_uninitialized' | 'loaded' | 'idle_evicted'
+
+/**
+ * 校验外部载荷中的 gemma_text_state 是否为合法三态值
+ */
+export function isValidGemmaTextState(value: unknown): value is GemmaTextState {
+  return value === 'cold_uninitialized' || value === 'loaded' || value === 'idle_evicted'
+}
+
+/**
  * Omni Rust 服务端 SSE 推送的状态事件载荷（与 Rust `OmniStatusEvent` camelCase 100% 对齐）
  */
 export interface OmniStatusEvent {
@@ -16,6 +31,8 @@ export interface OmniStatusEvent {
   userDataDir?: string | null
   masterDbPath?: string | null
   targetVectorsDir?: string | null
+  /** EmbeddingGemma 文本塔三态（由 Omni SSE 推送，缺省表示旧版服务端） */
+  gemma_text_state?: GemmaTextState
 }
 
 /**
@@ -84,6 +101,9 @@ export function parseOmniStatusEvent(raw: string): OmniStatusEvent | null {
     return null
   }
 
+  const rawGemmaTextState = parsed.gemma_text_state ?? parsed.gemmaTextState
+  const gemmaTextState = isValidGemmaTextState(rawGemmaTextState) ? rawGemmaTextState : undefined
+
   return {
     status: parsed.status,
     pid: parsed.pid,
@@ -95,7 +115,8 @@ export function parseOmniStatusEvent(raw: string): OmniStatusEvent | null {
     mrlDimension: parsed.mrlDimension,
     userDataDir: typeof parsed.userDataDir === 'string' ? parsed.userDataDir : null,
     masterDbPath: typeof parsed.masterDbPath === 'string' ? parsed.masterDbPath : null,
-    targetVectorsDir: typeof parsed.targetVectorsDir === 'string' ? parsed.targetVectorsDir : null
+    targetVectorsDir: typeof parsed.targetVectorsDir === 'string' ? parsed.targetVectorsDir : null,
+    ...(gemmaTextState ? { gemma_text_state: gemmaTextState } : {})
   }
 }
 
