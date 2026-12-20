@@ -740,7 +740,13 @@ export class OmniService extends OmniServiceBase {
    * 两阶段停机协议：同步段先捕获身份并断开 SSE / watcher -> SIGTERM 优雅落盘（<=1.5s）-> taskkill /T /F + SIGKILL -> 按 pid/instanceId 撤销发现文件
    */
   public async stop(options?: { internal?: boolean }): Promise<void> {
-    return omniLauncherStop(this, options)
+    try {
+      await omniLauncherStop(this, options)
+    } finally {
+      this.gemmaTextState = 'cold_uninitialized'
+      this.hasConfirmedGemmaState = false
+      this.gemmaStateEpoch += 1
+    }
   }
 
   /**
