@@ -25,6 +25,43 @@ import {
   type EffectiveWorkspaceAIConfigResult
 } from '../../system/workspace-analysis-context'
 import { isDegenerateBlankMeta } from './omni-vector-persistence'
+import { clearCorruptInputAttemptedEmptyOnDb } from '../../database/database-service'
+import { clearCorruptMediaMarkedCache } from './stage-error-handler'
+
+/** 损坏媒体 422 熔断逻辑版本常量（绑定解码/分类逻辑版本，非 App 总版本号；升级时变更以触发自动重测自愈） */
+export const CORRUPT_MEDIA_ANALYZER_VERSION = 'corrupt-media-422-v1'
+
+export interface CorruptMediaAttemptedEmptyFields {
+  corruptVideoFp?: string
+  corruptVideoCode?: string
+  corruptVideoVer?: string
+  corruptAudioFp?: string
+  corruptAudioCode?: string
+  corruptAudioVer?: string
+}
+
+/**
+ * 判断某文件在指定模态（video / audio）上是否命中损坏媒体 422 熔断。
+ * `file_fingerprint` 与 `analyzerVer` 必须同时精确匹配；`analyzerVer` 失配视为未熔断以允许版本升级后重入队自愈。
+ */
+export function isCorruptMediaBreakerActive(
+  attemptedEmpty: CorruptMediaAttemptedEmptyFields | undefined,
+  fingerprint: string | null | undefined,
+  modality: 'video' | 'audio',
+  currentAnalyzerVer: string = CORRUPT_MEDIA_ANALYZER_VERSION
+): boolean {
+  if (!attemptedEmpty || !fingerprint || !currentAnalyzerVer) return false
+  if (modality === 'video') {
+    return (
+      attemptedEmpty.corruptVideoFp === fingerprint &&
+      attemptedEmpty.corruptVideoVer === currentAnalyzerVer
+    )
+  }
+  return (
+    attemptedEmpty.corruptAudioFp === fingerprint &&
+    attemptedEmpty.corruptAudioVer === currentAnalyzerVer
+  )
+}
 
 const PLAN_CHUNK_SIZE = 256
 const MAX_GET_VECTORS_BATCH = 512
@@ -314,6 +351,12 @@ function parseAnalysisStatsSafe(raw: string | null | undefined): {
     asrEmpty?: boolean
     visualEmpty?: boolean
     visualEmptyFp?: string
+    corruptVideoFp?: string
+    corruptVideoCode?: string
+    corruptVideoVer?: string
+    corruptAudioFp?: string
+    corruptAudioCode?: string
+    corruptAudioVer?: string
   }
 } {
   if (!raw) return { analysisStage: 0 }
@@ -346,12 +389,15 @@ function hasVisualOrNsfwCapabilitySatisfied(
   applied: Partial<AppliedAnalysisCapabilities> | undefined,
   effectiveConfig: EffectiveWorkspaceAIConfigResult,
   hasVisualOrFusedTagRel: boolean,
-  hasContentRatingInExif: boolean
+  hasContentRatingInExif: boolean,
+  videoCorruptBroken = false
 ): string[] {
   const reasons: string[] = []
   const needsVisualCheck =
     category === FileCategory.IMAGE ||
-    (category === FileCategory.VIDEO && effectiveConfig.capabilities.videoVisualAnalysisEnabled)
+    (category === FileCategory.VIDEO &&
+      effectiveConfig.capabilities.videoVisualAnalysisEnabled &&
+      !videoCorruptBroken)
   if (!needsVisualCheck) return reasons
 
   if (applied?.visualTagsApplied === false) {
@@ -745,6 +791,20 @@ export class StageReusePlanner {
         continue
       }
 
+      // 用户手动重分析时，幂等清除 file_contents.analysis_stats 中的 6 个损坏媒体熔断键与进程内去重缓存
+      if (item.forceReanalyze === true) {
+        try {
+          clearCorruptInputAttemptedEmptyOnDb(db, fp)
+          clearCorruptMediaMarkedCache(fp)
+        } catch (clearErr) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[StageReusePlanner] 手动重分析清除损坏媒体熔断标记失败 (fp=${fp}):`,
+            clearErr
+          )
+        }
+      }
+
       const parsedStats = parseAnalysisStatsSafe(row?.analysis_stats)
       if (parsedStats.analysisStage < 2) {
         out.set(item.id, buildFreshDecision(fp, ['stage_below_2']))
@@ -800,7 +860,8 @@ export class StageReusePlanner {
     workspaceId: number,
     filePath: string,
     effectiveConfig: EffectiveWorkspaceAIConfigResult,
-    fingerprint?: string
+    fingerprint?: string,
+    analyzerVer: string = CORRUPT_MEDIA_ANALYZER_VERSION
   ): Promise<{ isComplete: boolean; missingReasons: string[] }> {
     if (!fingerprint) {
       return { isComplete: false, missingReasons: ['no_fingerprint'] }
@@ -1006,7 +1067,8 @@ export class StageReusePlanner {
       vectorProbeErrored,
       hasVisualOrFusedTagRel,
       currentProfile: profile,
-      effectiveConfig
+      effectiveConfig,
+      analyzerVer
     })
 
     return {
@@ -1029,6 +1091,7 @@ function evaluateRowCompleteness(ctx: {
   hasVisualOrFusedTagRel: boolean
   currentProfile: string
   effectiveConfig: EffectiveWorkspaceAIConfigResult
+  analyzerVer?: string
 }): string[] {
   const {
     filePath,
@@ -1042,12 +1105,26 @@ function evaluateRowCompleteness(ctx: {
     vectorProbeErrored,
     hasVisualOrFusedTagRel,
     currentProfile,
-    effectiveConfig
+    effectiveConfig,
+    analyzerVer = CORRUPT_MEDIA_ANALYZER_VERSION
   } = ctx
 
   const missingReasons: string[] = []
   const category = getFileCategory(filePath)
   const applied = parsedStats.appliedCapabilities
+  const attemptedEmpty = parsedStats.attemptedEmpty
+  const videoCorruptBroken = isCorruptMediaBreakerActive(
+    attemptedEmpty,
+    fingerprint,
+    'video',
+    analyzerVer
+  )
+  const audioCorruptBroken = isCorruptMediaBreakerActive(
+    attemptedEmpty,
+    fingerprint,
+    'audio',
+    analyzerVer
+  )
 
   // 嵌入档位切换立即判失效，禁止永久继承旧 embeddingProfile 能力
   if (applied?.embeddingProfile && applied.embeddingProfile !== currentProfile) {
@@ -1065,72 +1142,77 @@ function evaluateRowCompleteness(ctx: {
   }
 
   if (category === FileCategory.VIDEO) {
-    if (!videoChunks || videoChunks.length === 0) {
-      missingReasons.push('missing_video_chunks')
-    } else {
-      const firstChunk = videoChunks[0]
-      const recordedInterval = firstChunk.sampling_interval_seconds ?? 1.0
-      const isShotBased = recordedInterval <= 0
-      const expectedSpan = Math.min(16, Math.max(4, recordedInterval * 2))
-      const firstSpan = (firstChunk.end_sec ?? 0) - (firstChunk.start_sec ?? 0)
-      const isSpanOutdated =
-        !isShotBased &&
-        videoChunks.length > 1 &&
-        Math.abs(firstSpan - expectedSpan) >= 0.5 &&
-        Math.abs(firstSpan - 4.0) >= 0.5
-      if (isSpanOutdated) {
-        missingReasons.push(`video_chunk_span_outdated_${firstSpan}_vs_${expectedSpan}`)
+    // S6.1 损坏媒体分模态 422 熔断：视频模态命中熔断时仅跳过视频 3 项（chunks / vectors / segments），不误杀完好音轨 ASR
+    if (!videoCorruptBroken) {
+      if (!videoChunks || videoChunks.length === 0) {
+        missingReasons.push('missing_video_chunks')
       } else {
-        // 探测第一条非 degenerate_blank 切片：避免 seg_0 占位片头遮蔽 seg_1 正片向量缺失，同时全黑占位视频不触发无限重跑
-        const firstNonBlank = videoChunks.find(c => !isDegenerateBlankMeta(c.meta))
-        if (firstNonBlank) {
-          const probeFp = `${fingerprint}:c${firstNonBlank.chunk_index ?? 0}`
-          if (vectorProbeErrored && !presentVectorKeys.has(probeFp)) {
-            missingReasons.push('video_vector_probe_error')
-          } else if (!presentVectorKeys.has(probeFp)) {
-            missingReasons.push('missing_video_chunk_vectors')
-          }
-        }
-      }
-    }
-
-    if (effectiveConfig.capabilities.videoVisualAnalysisEnabled) {
-      const expectedParamsHash = computeVideoVisualParamsHash(
-        effectiveConfig.effectiveParams.videoFrameQuotaMax,
-        effectiveConfig.effectiveParams.videoSoftTokenBudget ?? 140,
-        (effectiveConfig.effectiveParams.videoCutSensitivity as any) || 'medium'
-      )
-      const segList = Array.isArray(segments) ? segments : []
-      const seg0 = segList.find(s => s?.segment_index === 0)
-      const seg0Degraded =
-        typeof seg0?.error_message === 'string' && seg0.error_message.includes('analysis_degraded')
-      let videoSegmentsIncomplete = Boolean(
-        seg0 && (seg0Degraded || !isVideoSegmentReusable(seg0, expectedParamsHash))
-      )
-
-      // Wave 3a 单一事实源：校验 effectiveLimitSec = Math.min(entitlementLimit, configuredLimit)
-      // 窗口内 seg_1..N 的 pending / 未完备切片，窗口外超限尾巴直接跳过以防免费版/配置上限死循环
-      if (!videoSegmentsIncomplete && segList.length > 0) {
-        const effectiveLimitSec = resolveEffectiveVideoLimitSec(effectiveConfig)
-        for (const seg of segList) {
-          if (!seg || seg.segment_index === 0) continue
-          const startPts = typeof seg.start_pts_sec === 'number' ? seg.start_pts_sec : 0
-          if (startPts >= effectiveLimitSec) continue
-          const segDegraded =
-            typeof seg.error_message === 'string' && seg.error_message.includes('analysis_degraded')
-          if (
-            seg.status === 'pending' ||
-            segDegraded ||
-            !isVideoSegmentReusable(seg, expectedParamsHash)
-          ) {
-            videoSegmentsIncomplete = true
-            break
+        const firstChunk = videoChunks[0]
+        const recordedInterval = firstChunk.sampling_interval_seconds ?? 1.0
+        const isShotBased = recordedInterval <= 0
+        const expectedSpan = Math.min(16, Math.max(4, recordedInterval * 2))
+        const firstSpan = (firstChunk.end_sec ?? 0) - (firstChunk.start_sec ?? 0)
+        const isSpanOutdated =
+          !isShotBased &&
+          videoChunks.length > 1 &&
+          Math.abs(firstSpan - expectedSpan) >= 0.5 &&
+          Math.abs(firstSpan - 4.0) >= 0.5
+        if (isSpanOutdated) {
+          missingReasons.push(`video_chunk_span_outdated_${firstSpan}_vs_${expectedSpan}`)
+        } else {
+          // 探测第一条非 degenerate_blank 切片：避免 seg_0 占位片头遮蔽 seg_1 正片向量缺失，同时全黑占位视频不触发无限重跑
+          const firstNonBlank = videoChunks.find(c => !isDegenerateBlankMeta(c.meta))
+          if (firstNonBlank) {
+            const probeFp = `${fingerprint}:c${firstNonBlank.chunk_index ?? 0}`
+            if (vectorProbeErrored && !presentVectorKeys.has(probeFp)) {
+              missingReasons.push('video_vector_probe_error')
+            } else if (!presentVectorKeys.has(probeFp)) {
+              missingReasons.push('missing_video_chunk_vectors')
+            }
           }
         }
       }
 
-      if (videoSegmentsIncomplete) {
-        missingReasons.push('incomplete_video_segments')
+      if (effectiveConfig.capabilities.videoVisualAnalysisEnabled) {
+        const expectedParamsHash = computeVideoVisualParamsHash(
+          effectiveConfig.effectiveParams.videoFrameQuotaMax,
+          effectiveConfig.effectiveParams.videoSoftTokenBudget ?? 140,
+          (effectiveConfig.effectiveParams.videoCutSensitivity as any) || 'medium'
+        )
+        const segList = Array.isArray(segments) ? segments : []
+        const seg0 = segList.find(s => s?.segment_index === 0)
+        const seg0Degraded =
+          typeof seg0?.error_message === 'string' &&
+          seg0.error_message.includes('analysis_degraded')
+        let videoSegmentsIncomplete = Boolean(
+          seg0 && (seg0Degraded || !isVideoSegmentReusable(seg0, expectedParamsHash))
+        )
+
+        // Wave 3a 单一事实源：校验 effectiveLimitSec = Math.min(entitlementLimit, configuredLimit)
+        // 窗口内 seg_1..N 的 pending / 未完备切片，窗口外超限尾巴直接跳过以防免费版/配置上限死循环
+        if (!videoSegmentsIncomplete && segList.length > 0) {
+          const effectiveLimitSec = resolveEffectiveVideoLimitSec(effectiveConfig)
+          for (const seg of segList) {
+            if (!seg || seg.segment_index === 0) continue
+            const startPts = typeof seg.start_pts_sec === 'number' ? seg.start_pts_sec : 0
+            if (startPts >= effectiveLimitSec) continue
+            const segDegraded =
+              typeof seg.error_message === 'string' &&
+              seg.error_message.includes('analysis_degraded')
+            if (
+              seg.status === 'pending' ||
+              segDegraded ||
+              !isVideoSegmentReusable(seg, expectedParamsHash)
+            ) {
+              videoSegmentsIncomplete = true
+              break
+            }
+          }
+        }
+
+        if (videoSegmentsIncomplete) {
+          missingReasons.push('incomplete_video_segments')
+        }
       }
     }
   } else if (
@@ -1181,7 +1263,6 @@ function evaluateRowCompleteness(ctx: {
     }
   }
 
-  const attemptedEmpty = parsedStats.attemptedEmpty
   const sameFingerprint = attemptedEmpty?.fileFingerprint === fingerprint
   const effectiveOcrValid =
     sameFingerprint &&
@@ -1228,7 +1309,8 @@ function evaluateRowCompleteness(ctx: {
       !hasLrc &&
       !hasAsr &&
       !hasContent &&
-      !(effectiveAsrValid && attemptedEmpty?.asrEmpty)
+      !(effectiveAsrValid && attemptedEmpty?.asrEmpty) &&
+      !audioCorruptBroken
     ) {
       missingReasons.push('missing_audio_transcript')
     }
@@ -1269,7 +1351,8 @@ function evaluateRowCompleteness(ctx: {
     applied,
     effectiveConfig,
     hasVisualOrFusedTagRel,
-    hasContentRatingInExif
+    hasContentRatingInExif,
+    videoCorruptBroken
   )) {
     if (!missingReasons.includes(r)) missingReasons.push(r)
   }

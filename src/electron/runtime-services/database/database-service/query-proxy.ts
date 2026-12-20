@@ -1591,4 +1591,84 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     this.assertNotQuarantined()
     return upsertPreparedFilesBatchImpl(this.getQueryProxyHost(), inputs, options)
   }
+
+  /* ==================== S6.1 损坏媒体分模态 422 原子熔断 ==================== */
+
+  /**
+   * 损坏媒体分模态 `422 INPUT_REJECTED` 原子熔断（锚定 `file_contents.analysis_stats`，零 Schema 迁移）。
+   * 按模态走两条固定文本 SQL，配合嵌套 `CASE` 守卫与 `json_patch` 原子写入，
+   * 兼容 `NULL` / 空串 / 坏 JSON / 非对象 JSON 及既有 `attempted_empty` 键。
+   */
+  markCorruptInputAttemptedEmpty(
+    fileFingerprint: string,
+    modality: 'video' | 'audio',
+    analyzerVer: string
+  ): boolean {
+    this.assertNotQuarantined()
+    return markCorruptInputAttemptedEmptyOnDb(this._db, fileFingerprint, modality, analyzerVer)
+  }
+
+  /**
+   * 手动重分析时幂等清除 `file_contents.analysis_stats.attempted_empty` 中 6 个损坏媒体熔断键。
+   * 嵌套 `CASE` 守卫确保 `NULL` / 空串 / 坏 JSON / 非对象行安全不报错。
+   */
+  clearCorruptInputAttemptedEmpty(fileFingerprint: string): boolean {
+    this.assertNotQuarantined()
+    return clearCorruptInputAttemptedEmptyOnDb(this._db, fileFingerprint)
+  }
+}
+
+const MARK_CORRUPT_VIDEO_SQL = `UPDATE file_contents
+SET analysis_stats = json_patch(
+  CASE WHEN json_valid(analysis_stats) THEN CASE WHEN json_type(analysis_stats) = 'object' THEN analysis_stats ELSE '{}' END ELSE '{}' END,
+  json_object('attempted_empty', json_object('corruptVideoFp', ?1, 'corruptVideoCode', 'INPUT_REJECTED', 'corruptVideoVer', ?2))
+)
+WHERE file_fingerprint = ?1 AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
+
+const MARK_CORRUPT_AUDIO_SQL = `UPDATE file_contents
+SET analysis_stats = json_patch(
+  CASE WHEN json_valid(analysis_stats) THEN CASE WHEN json_type(analysis_stats) = 'object' THEN analysis_stats ELSE '{}' END ELSE '{}' END,
+  json_object('attempted_empty', json_object('corruptAudioFp', ?1, 'corruptAudioCode', 'INPUT_REJECTED', 'corruptAudioVer', ?2))
+)
+WHERE file_fingerprint = ?1 AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
+
+const CLEAR_CORRUPT_INPUT_SQL = `UPDATE file_contents
+SET analysis_stats = CASE
+  WHEN json_valid(analysis_stats) THEN
+    CASE
+      WHEN json_type(analysis_stats) = 'object' THEN
+        json_remove(
+          analysis_stats,
+          '$.attempted_empty.corruptVideoFp',
+          '$.attempted_empty.corruptVideoCode',
+          '$.attempted_empty.corruptVideoVer',
+          '$.attempted_empty.corruptAudioFp',
+          '$.attempted_empty.corruptAudioCode',
+          '$.attempted_empty.corruptAudioVer'
+        )
+      ELSE analysis_stats
+    END
+  ELSE analysis_stats
+END
+WHERE file_fingerprint = ?1 AND file_fingerprint IS NOT NULL AND file_fingerprint != ''`
+
+export function markCorruptInputAttemptedEmptyOnDb(
+  db: any,
+  fileFingerprint: string,
+  modality: 'video' | 'audio',
+  analyzerVer: string
+): boolean {
+  const fp = typeof fileFingerprint === 'string' ? fileFingerprint.trim() : ''
+  const ver = typeof analyzerVer === 'string' ? analyzerVer.trim() : ''
+  if (!db || !fp || !ver) return false
+  const sql = modality === 'video' ? MARK_CORRUPT_VIDEO_SQL : MARK_CORRUPT_AUDIO_SQL
+  const info = db.prepare(sql).run(fp, ver)
+  return (info?.changes ?? 0) > 0
+}
+
+export function clearCorruptInputAttemptedEmptyOnDb(db: any, fileFingerprint: string): boolean {
+  const fp = typeof fileFingerprint === 'string' ? fileFingerprint.trim() : ''
+  if (!db || !fp) return false
+  const info = db.prepare(CLEAR_CORRUPT_INPUT_SQL).run(fp)
+  return (info?.changes ?? 0) > 0
 }
