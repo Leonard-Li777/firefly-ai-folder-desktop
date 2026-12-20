@@ -261,9 +261,9 @@ export const getUnitBadgeClass = (theme: UnitTypeTheme): string => {
     'inline-flex items-center gap-1 text-[10px] font-semibold',
     theme.color,
     theme.darkColor,
-    'bg-white/90 dark:bg-gray-900/90',
+    'bg-white/95 dark:bg-gray-900/95',
     'px-1.5 py-0.5 rounded-md',
-    'border shadow-sm backdrop-blur-sm',
+    'border shadow-sm',
     theme.border,
     theme.darkBorder
   ].join(' ')
@@ -305,4 +305,3 @@ export function flattenItemsWithVideoChunks<T extends Record<string, any>>(
   }
   return expanded
 }
-

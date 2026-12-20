@@ -217,7 +217,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
 
       {isLost && (
         <div className="absolute top-2 right-2 z-20 pointer-events-none">
-          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400 bg-red-100/90 dark:bg-red-950/90 px-1.5 py-0.5 rounded-md border border-red-300 dark:border-red-800 shadow-sm backdrop-blur-sm">
+          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400 bg-red-100/95 dark:bg-red-950/95 px-1.5 py-0.5 rounded-md border border-red-300 dark:border-red-800 shadow-sm">
             {t('已丢失')}
           </span>
         </div>
@@ -225,7 +225,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
       {!isLost && typeof fileItem?.similarity === 'number' && fileItem.similarity > 0 && (
         <div className="absolute top-2 right-2 z-20 pointer-events-none">
           <span
-            className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300 bg-violet-100/90 dark:bg-violet-950/90 px-1.5 py-0.5 rounded-md border border-violet-300 dark:border-violet-800 shadow-sm backdrop-blur-sm"
+            className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300 bg-violet-100/95 dark:bg-violet-950/95 px-1.5 py-0.5 rounded-md border border-violet-300 dark:border-violet-800 shadow-sm"
             title={t('向量相似度')}
           >
             <span className="material-icons text-[11px]">psychology</span>
@@ -240,9 +240,9 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
               'inline-flex items-center gap-1 text-[10px] font-semibold',
               unitTheme.color,
               unitTheme.darkColor,
-              'bg-white/90 dark:bg-gray-900/90',
+              'bg-white/95 dark:bg-gray-900/95',
               'px-1.5 py-0.5 rounded-md',
-              'border shadow-sm backdrop-blur-sm',
+              'border shadow-sm',
               unitTheme.border,
               unitTheme.darkBorder
             )}
@@ -349,7 +349,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
 
         {/* 瀑布流专有：Hover 动画滑出文件详细信息面板 */}
         {viewMode === 'waterfall' && fileItem && (
-          <div className="absolute inset-x-0 bottom-[-1px] pb-1 pl-2 pr-2 bg-background/95 backdrop-blur-md text-[10px] gap-1 flex flex-col z-20 select-none pointer-events-none rounded-b-lg waterfall-info-overlay">
+          <div className="absolute inset-x-0 bottom-[-1px] pb-1 pl-2 pr-2 bg-background/95 border-t border-border/50 shadow-xs text-[10px] gap-1 flex flex-col z-20 select-none pointer-events-none rounded-b-lg waterfall-info-overlay">
             {/* 标签 */}
             {fileItem.tags && fileItem.tags.length > 0 && (
               <div className="flex flex-wrap gap-0.5 max-h-[20px] overflow-hidden line-clamp-2">

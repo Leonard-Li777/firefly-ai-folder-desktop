@@ -1,8 +1,5 @@
-import posthog from 'posthog-js/dist/module.full.no-external'
-// 关键修复：posthog-js@1.364.7 的 module.full.no-external 未注册 __PosthogExtensions__.initSessionRecording
-// 且禁用了 loadExternalDependency，会导致 Session Recording 静默不启动（0 条 /s/ 上报）。
-// 静态副作用导入 posthog-recorder 可将 initSessionRecording 与 rrweb v2 内联进离线包，免外链加载。
-import 'posthog-js/dist/posthog-recorder'
+import posthog from 'posthog-js/dist/module.no-external'
+import { LogCategory, logger } from '@firefly/shared'
 import { useTierStore } from '../stores/tier-store'
 import { setupDomMutationMonitor } from './dom-mutation-monitor'
 
@@ -131,7 +128,25 @@ export const initPostHog = async () => {
     }
   } catch {}
 
-  const enableRecording = isHardwareEligible && isTelemetryAllowed
+  let enableRecording = isHardwareEligible && isTelemetryAllowed
+
+  // 2.4 仅在打包态且硬件满足录屏门控时按需动态加载 posthog-recorder（rrweb v2），
+  // 避免首屏入口 chunk 静态承载录屏依赖；加载失败记录 warn 并降级关闭录屏。
+  if (IS_PACKAGED && isHardwareEligible && isTelemetryAllowed) {
+    try {
+      // @ts-expect-error posthog-js/dist/posthog-recorder 无独立 TypeScript 声明文件
+      await import('posthog-js/dist/posthog-recorder')
+    } catch (recorderErr) {
+      logger.warn(
+        LogCategory.RENDERER,
+        'PostHog: 动态加载 posthog-recorder 失败，降级禁用 Session Recording:',
+        recorderErr
+      )
+      enableRecording = false
+    }
+  } else if (!IS_PACKAGED) {
+    enableRecording = false
+  }
 
   console.log(
     `PostHog: 初始化启动，Session 录屏状态: ${enableRecording ? '已开启' : '已禁用'} (${reason})`
@@ -140,11 +155,10 @@ export const initPostHog = async () => {
   // 2.5 防御 @posthog/react 间接引入默认 posthog-js 入口（dist/module.js）向全局挂载的
   // loadExternalDependency，避免在严格 CSP（script-src 'self' 'wasm-unsafe-eval'）下动态注入
   // exception-autocapture.js / dead-clicks-autocapture.js / config.js 触发拦截报错；
-  // 移除后 module.full.no-external 内置扩展直接生效，remote-config 自动回退到走 connect-src 的 JSON fetch。
+  // 移除后 module.no-external 内置扩展与按需加载的 posthog-recorder 直接生效，remote-config 自动回退到走 connect-src 的 JSON fetch。
   if (typeof window !== 'undefined') {
-    const phExtensions = (
-      window as Window & { __PosthogExtensions__?: Record<string, unknown> }
-    ).__PosthogExtensions__
+    const phExtensions = (window as Window & { __PosthogExtensions__?: Record<string, unknown> })
+      .__PosthogExtensions__
     const extDesc = phExtensions
       ? Object.getOwnPropertyDescriptor(phExtensions, 'loadExternalDependency')
       : undefined
@@ -160,7 +174,7 @@ export const initPostHog = async () => {
   // 3. 立即带入精准的录屏配置初始化 PostHog
   posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
-    // 禁止外链动态脚本加载，与 module.full.no-external + 静态 posthog-recorder 和严格 CSP 对齐
+    // 禁止外链动态脚本加载，与 module.no-external + 按需动态 posthog-recorder 和严格 CSP 对齐
     disable_external_dependency_loading: true,
     // 开发环境下开启调试模式，可以在浏览器控制台看到事件发送情况
     debug: !__IS_PROD__,

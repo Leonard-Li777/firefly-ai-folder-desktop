@@ -365,9 +365,9 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
                       'inline-flex items-center gap-1 text-[10px] font-semibold',
                       unitTheme.color,
                       unitTheme.darkColor,
-                      'bg-white/90 dark:bg-gray-900/90',
+                      'bg-white/95 dark:bg-gray-900/95',
                       'px-1.5 py-0.5 rounded-md',
-                      'border shadow-sm backdrop-blur-sm shrink-0',
+                      'border shadow-sm shrink-0',
                       unitTheme.border,
                       unitTheme.darkBorder
                     )}

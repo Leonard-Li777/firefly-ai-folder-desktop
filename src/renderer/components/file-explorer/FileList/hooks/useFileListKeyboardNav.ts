@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { pinyin } from 'pinyin-pro'
 import { LogCategory, logger } from '@firefly/shared'
 import { DirectoryItem } from '@firefly/types'
 import {
@@ -23,6 +22,51 @@ import {
 const TYPE_AHEAD_RESET_MS = 500
 /** 拼音首字母缓存上限，防止极端目录内存增长 */
 const PINYIN_CACHE_MAX = 5000
+
+type PinyinFn = (
+  text: string,
+  options?: { pattern?: 'first'; toneType?: 'none'; type?: 'string' }
+) => string
+
+let cachedPinyinFn: PinyinFn | null = null
+let pinyinLoadPromise: Promise<PinyinFn> | null = null
+let pinyinImporter: () => Promise<{ pinyin: PinyinFn }> = () =>
+  import('pinyin-pro') as Promise<{ pinyin: PinyinFn }>
+
+function isAsciiChar(ch: string): boolean {
+  return ch.length > 0 && ch.charCodeAt(0) <= 0x7f
+}
+
+/**
+ * 按需动态加载 pinyin-pro 并做模块级 Promise 缓存：
+ * - 加载成功缓存函数引用，后续同步命中；
+ * - 加载失败清除 Promise 缓存并记录 warn，允许下次按键重试。
+ */
+export function loadPinyinFn(): Promise<PinyinFn> {
+  if (cachedPinyinFn) {
+    return Promise.resolve(cachedPinyinFn)
+  }
+  if (!pinyinLoadPromise) {
+    pinyinLoadPromise = pinyinImporter()
+      .then(mod => {
+        cachedPinyinFn = mod.pinyin
+        return mod.pinyin
+      })
+      .catch(err => {
+        pinyinLoadPromise = null
+        logger.warn(LogCategory.RENDERER, '[useFileListKeyboardNav] 动态加载 pinyin-pro 失败:', err)
+        throw err
+      })
+  }
+  return pinyinLoadPromise
+}
+
+/** 仅供单测注入/重置动态加载器状态 */
+export function __setPinyinLoaderForTest(importer?: () => Promise<{ pinyin: PinyinFn }>): void {
+  cachedPinyinFn = null
+  pinyinLoadPromise = null
+  pinyinImporter = importer ?? (() => import('pinyin-pro') as Promise<{ pinyin: PinyinFn }>)
+}
 
 /** 在分栏模式下，用所选文件触发预览 */
 export function tryTriggerSplitPreview(item: FileType | DirectoryItem, pageId?: string): void {
@@ -90,14 +134,16 @@ export function useFileListKeyboardNav({
   const typeAheadBufferRef = useRef('')
   const typeAheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pinyinCacheRef = useRef<Map<string, string>>(new Map())
+  const pendingNonAsciiCharRef = useRef<string | null>(null)
+  const mountedRef = useRef(true)
 
-  const getPinyinInitials = useCallback((text: string): string => {
-    if (!text) return ''
+  const getPinyinInitials = useCallback((text: string, pinyinFn: PinyinFn | null): string => {
+    if (!text || !pinyinFn) return ''
     const cached = pinyinCacheRef.current.get(text)
     if (cached !== undefined) return cached
     let initials = ''
     try {
-      initials = pinyin(text, { pattern: 'first', toneType: 'none', type: 'string' })
+      initials = pinyinFn(text, { pattern: 'first', toneType: 'none', type: 'string' })
         .replace(/\s+/g, '')
         .toLowerCase()
     } catch (err) {
@@ -112,7 +158,10 @@ export function useFileListKeyboardNav({
   }, [])
 
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
+      pendingNonAsciiCharRef.current = null
       if (typeAheadTimerRef.current) {
         clearTimeout(typeAheadTimerRef.current)
         typeAheadTimerRef.current = null
@@ -416,9 +465,80 @@ export function useFileListKeyboardNav({
         return
       }
 
-      // Type-ahead（500ms 连打缓冲 + pinyin-pro 拼音首字母惰性匹配）
+      // Type-ahead（500ms 连打缓冲 + 首次非 ASCII 按键按需动态加载 pinyin-pro，不阻塞 ASCII 按键）
       if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && e.key !== ' ') {
         const char = e.key.toLowerCase()
+        const runTypeAheadMatch = (
+          query: string,
+          pinyinFn: PinyinFn | null,
+          itemsToSearch: (FileType | DirectoryItem)[]
+        ): boolean => {
+          if (itemsToSearch.length === 0) return false
+          const activeIndex = resolveActiveIndex()
+          const startIdx =
+            query.length === 1 && activeIndex >= 0
+              ? (activeIndex + 1) % itemsToSearch.length
+              : Math.max(0, activeIndex)
+
+          const queryInitials =
+            pinyinFn && !isAsciiChar(query) ? getPinyinInitials(query, pinyinFn) : ''
+          let matchedIndex = -1
+          for (let offset = 0; offset < itemsToSearch.length; offset++) {
+            const idx = (startIdx + offset) % itemsToSearch.length
+            const candidate = itemsToSearch[idx]
+            if (!candidate) continue
+            const rawName = (candidate.name || '').toLowerCase()
+            const smartName = ((candidate as any).smartName || '').toLowerCase()
+            const nameInitials = pinyinFn ? getPinyinInitials(candidate.name || '', pinyinFn) : ''
+            const smartInitials =
+              pinyinFn && (candidate as any).smartName
+                ? getPinyinInitials((candidate as any).smartName, pinyinFn)
+                : ''
+            if (
+              rawName.startsWith(query) ||
+              (smartName && smartName.startsWith(query)) ||
+              (nameInitials && nameInitials.startsWith(query)) ||
+              (smartInitials && smartInitials.startsWith(query)) ||
+              (queryInitials &&
+                ((nameInitials && nameInitials.startsWith(queryInitials)) ||
+                  (smartInitials && smartInitials.startsWith(queryInitials))))
+            ) {
+              matchedIndex = idx
+              break
+            }
+          }
+
+          if (matchedIndex !== -1) {
+            const matchedItem = itemsToSearch[matchedIndex]
+            emitSelection([matchedItem], false)
+            lastSelectedIndexRef.current = matchedIndex
+            scrollToIndex(matchedIndex)
+            tryTriggerSplitPreview(matchedItem, pageId)
+            return true
+          }
+          return false
+        }
+
+        // 非 ASCII 按键且 pinyin-pro 尚未就绪：暂存首个非 ASCII 按键，异步加载后重放，不阻塞后续 ASCII 按键
+        if (!isAsciiChar(char) && !cachedPinyinFn) {
+          if (pendingNonAsciiCharRef.current === null) {
+            pendingNonAsciiCharRef.current = char
+          }
+          void loadPinyinFn()
+            .then(fn => {
+              if (!mountedRef.current) return
+              const pending = pendingNonAsciiCharRef.current
+              pendingNonAsciiCharRef.current = null
+              if (pending) {
+                runTypeAheadMatch(pending, fn, propsRef.current.items)
+              }
+            })
+            .catch(() => {
+              pendingNonAsciiCharRef.current = null
+            })
+          return
+        }
+
         typeAheadBufferRef.current += char
         if (typeAheadTimerRef.current) {
           clearTimeout(typeAheadTimerRef.current)
@@ -428,39 +548,34 @@ export function useFileListKeyboardNav({
           typeAheadTimerRef.current = null
         }, TYPE_AHEAD_RESET_MS)
 
-        const query = typeAheadBufferRef.current
-        const activeIndex = resolveActiveIndex()
-        const startIdx =
-          query.length === 1 && activeIndex >= 0
-            ? (activeIndex + 1) % currentItems.length
-            : Math.max(0, activeIndex)
-
-        let matchedIndex = -1
-        for (let offset = 0; offset < currentItems.length; offset++) {
-          const idx = (startIdx + offset) % currentItems.length
-          const candidate = currentItems[idx]
-          if (!candidate) continue
-          const rawName = (candidate.name || '').toLowerCase()
-          const smartName = ((candidate as any).smartName || '').toLowerCase()
-          if (
-            rawName.startsWith(query) ||
-            (smartName && smartName.startsWith(query)) ||
-            getPinyinInitials(candidate.name || '').startsWith(query) ||
-            ((candidate as any).smartName &&
-              getPinyinInitials((candidate as any).smartName).startsWith(query))
-          ) {
-            matchedIndex = idx
-            break
-          }
-        }
-
-        if (matchedIndex !== -1) {
+        const matched = runTypeAheadMatch(typeAheadBufferRef.current, cachedPinyinFn, currentItems)
+        if (matched) {
           e.preventDefault()
-          const matchedItem = currentItems[matchedIndex]
-          emitSelection([matchedItem], false)
-          lastSelectedIndexRef.current = matchedIndex
-          scrollToIndex(matchedIndex)
-          tryTriggerSplitPreview(matchedItem, pageId)
+        } else if (
+          !cachedPinyinFn &&
+          currentItems.some(
+            item =>
+              /[^\x00-\x7f]/.test(item?.name || '') ||
+              /[^\x00-\x7f]/.test((item as any)?.smartName || '')
+          )
+        ) {
+          // ASCII 字母未命中英文前缀且列表存在非 ASCII 项（如中文文件名）时，按需加载 pinyin-pro 并在就绪后重放
+          const replayQuery = typeAheadBufferRef.current
+          if (pendingNonAsciiCharRef.current === null) {
+            pendingNonAsciiCharRef.current = replayQuery
+          }
+          void loadPinyinFn()
+            .then(fn => {
+              if (!mountedRef.current) return
+              const pending = pendingNonAsciiCharRef.current
+              pendingNonAsciiCharRef.current = null
+              if (pending) {
+                runTypeAheadMatch(pending, fn, propsRef.current.items)
+              }
+            })
+            .catch(() => {
+              pendingNonAsciiCharRef.current = null
+            })
         }
       }
     },

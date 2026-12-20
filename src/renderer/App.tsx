@@ -19,7 +19,6 @@ import { PreviewOverlay } from './components/file-explorer/PreviewOverlay'
 import { SplitPreviewPanel } from './components/file-explorer/SplitPreviewPanel'
 import { Organize } from './components/file-explorer/Organize/index'
 import { GlobalSearchOverlay } from './components/file-explorer/GlobalSearchOverlay'
-import { PluginCenterOverlay } from './components/plugin-center/PluginCenterOverlay'
 import { usePluginCenterStore } from './stores/plugin-center-store'
 import { useFirstAnalyzedAutoJump } from './hooks/useFirstAnalyzedAutoJump'
 import { WelcomeWizard } from './components/welcome/WelcomeWizard'
@@ -128,6 +127,11 @@ const useConfirmModalOpen = () => useAnalysisQueueStore(s => s.showConfirmModal)
 const loadAIServiceErrorDialog = () =>
   import('./components/ai/AIServiceErrorDialog').then(m => ({ default: m.AIServiceErrorDialog }))
 const useAIErrorDialogOpen = () => useAIServiceStore(s => s.isErrorDialogOpen)
+const loadPluginCenterOverlay = () =>
+  import('./components/plugin-center/PluginCenterOverlay').then(m => ({
+    default: m.PluginCenterOverlay
+  }))
+const usePluginCenterOpen = () => usePluginCenterStore(s => s.isOverlayOpen)
 
 // R-11：/queue-window 独立入口懒加载（独立异步 chunk，主窗口首屏不承载队列窗代码）
 const QueueWindowPageLazy = lazy(() =>
@@ -1200,6 +1204,17 @@ const App: React.FC = () => {
   // AI服务状态管理（错误弹窗开合订阅已下沉 LazyMount 边界；回调经 getState 取稳定 action）
   const { initializeAIService } = useAIServiceInitialization()
 
+  // 插件中心全局安装进度与环境可见性订阅上提至 App 顶层，支持 PluginCenterOverlay 走 LazyMount 懒加载且零事件遗漏
+  useEffect(() => {
+    const store = usePluginCenterStore.getState()
+    const unsubProgress = store.subscribeProgress()
+    const unsubVisibility = store.subscribeEnvironmentVisibility()
+    return () => {
+      unsubProgress()
+      unsubVisibility()
+    }
+  }, [])
+
   // PRD-0044（S5）：模型迁移进度监听与迁移蒙版超时兜底随「内置模型迁移链」整体清退删除。
   // 依据：V4 已取消内置模型，模型下载/迁移完全归萤核AI引擎（engine 项目）自管；
   // 且主进程迁移服务在启动路径恒以 silent=true 运行，`llama/model-migration-progress`
@@ -2216,11 +2231,11 @@ const App: React.FC = () => {
             </KeepAlivePane>
           )}
 
-          {/* 全域搜索浮层 - GlobalSearchOverlay (单例挂载于 App 顶层) */}
+          {/* 全域搜索浮层 - GlobalSearchOverlay (单例挂载于 App 顶层，R-05 既定排除项保持静态引入) */}
           <GlobalSearchOverlay workspaceDirectory={currentWorkspaceDirectory} />
 
-          {/* 插件中心全局覆盖层 - PluginCenterOverlay (单例挂载于 App 顶层主内容区) */}
-          <PluginCenterOverlay />
+          {/* 插件中心全局覆盖层 - PluginCenterOverlay (R-05 LazyMount，全局订阅已上提至 App 顶层) */}
+          <LazyMount useOpen={usePluginCenterOpen} load={loadPluginCenterOverlay} />
 
           {/* 基础路由占位，确保路由系统正常工作 */}
           <Routes>

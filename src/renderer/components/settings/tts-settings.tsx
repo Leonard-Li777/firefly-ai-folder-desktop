@@ -45,6 +45,7 @@ import {
 } from '../../stores/tts-audio-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { cn } from '../../lib/utils'
+import { handleDeferredIpcSetupError } from '../../lib/deferred-ipc-error'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
 import {
@@ -347,8 +348,15 @@ export const TTSSettings: React.FC = () => {
           : t('用户自定义克隆音色')
       )
     } catch (err: any) {
-      console.error('[TTSSettings] 音频分析失败:', err)
-      setAnalysisError(err?.message || t('音频分析失败，请检查音频格式是否有效'))
+      const isDeferredFailed = handleDeferredIpcSetupError(err, 'tts')
+      if (!isDeferredFailed) {
+        console.error('[TTSSettings] 音频分析失败:', err)
+      }
+      setAnalysisError(
+        isDeferredFailed
+          ? t('朗读服务当前不可用，请重启应用后重试')
+          : err?.message || t('音频分析失败，请检查音频格式是否有效')
+      )
     } finally {
       setIsAnalyzing(false)
     }
@@ -394,8 +402,15 @@ export const TTSSettings: React.FC = () => {
 
       setIsCloneDialogOpen(false)
     } catch (err: any) {
-      console.error('[TTSSettings] 保存音色失败:', err)
-      setAnalysisError(err?.message || t('保存音色失败，请重试'))
+      const isDeferredFailed = handleDeferredIpcSetupError(err, 'tts')
+      if (!isDeferredFailed) {
+        console.error('[TTSSettings] 保存音色失败:', err)
+      }
+      setAnalysisError(
+        isDeferredFailed
+          ? t('朗读服务当前不可用，请重启应用后重试')
+          : err?.message || t('保存音色失败，请重试')
+      )
     } finally {
       setIsSavingClone(false)
     }
@@ -438,7 +453,9 @@ export const TTSSettings: React.FC = () => {
         // 刷新列表
         await refreshVoices()
       } catch (err) {
-        console.error('[TTSSettings] 删除自定义音色失败:', err)
+        if (!handleDeferredIpcSetupError(err, 'tts')) {
+          console.error('[TTSSettings] 删除自定义音色失败:', err)
+        }
       }
     },
     [defaultVoiceId, favoriteVoiceIds, updateConfigValue, ttsAudioStore, refreshVoices]

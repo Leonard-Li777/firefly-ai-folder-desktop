@@ -49,6 +49,7 @@ import {
 import defaultUniversalAgentPromptZh from '@firefly/i18n-content/languages/paragraphs/zh-CN/external-api-universal-agent-prompt'
 import { useI18nParagraph } from '../../hooks/useI18nParagraph'
 import { toast } from '../common/Toast'
+import { handleDeferredIpcSetupError } from '../../lib/deferred-ipc-error'
 import { openExternalLink } from '../../lib/external-link'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -257,7 +258,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
         }
       })
       .catch(err => {
-        console.warn('获取对外接口初始状态失败:', err)
+        if (!handleDeferredIpcSetupError(err, 'external-api')) {
+          console.warn('获取对外接口初始状态失败:', err)
+        }
       })
 
     return () => {
@@ -294,7 +297,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
         console.error('切换对外接口失败:', res.error)
       }
     } catch (err) {
-      console.error('切换对外接口失败:', err)
+      if (!handleDeferredIpcSetupError(err, 'external-api')) {
+        console.error('切换对外接口失败:', err)
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -319,7 +324,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
         console.error('重试启动对外接口失败:', res.error)
       }
     } catch (err) {
-      console.error('重试启动对外接口失败:', err)
+      if (!handleDeferredIpcSetupError(err, 'external-api')) {
+        console.error('重试启动对外接口失败:', err)
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -333,6 +340,7 @@ export const ExternalApiSettingsTab: React.FC = () => {
       const result = await window.electronAPI.externalApi.testConnection()
       setTestResult(result)
     } catch (err: any) {
+      handleDeferredIpcSetupError(err, 'external-api')
       setTestResult({
         success: false,
         latencyMs: null,

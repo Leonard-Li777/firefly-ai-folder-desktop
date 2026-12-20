@@ -1,5 +1,11 @@
-import { FileCategory, getFileCategory, logger, LogCategory } from '@firefly/shared'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  FileCategory,
+  getFileCategory,
+  logger,
+  LogCategory,
+  normalizeForCache
+} from '@firefly/shared'
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 
 import { StreamVideoControls } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
@@ -52,13 +58,110 @@ import {
   normalizeSortedStage3Segments,
   type Stage3TimelineSummary
 } from './FilePreview/MediaPreviewSections'
-import { BlendPreviewSection } from './FilePreview/BlendPreviewSection'
 import { DesignCoverPreviewSection } from './FilePreview/DesignCoverPreviewSection'
-import { IdmlPreviewSection } from './FilePreview/IdmlPreviewSection'
-import { EpsPreviewSection } from './FilePreview/EpsPreviewSection'
-import { Moc3PreviewSection } from './FilePreview/Moc3PreviewSection'
-import { AtlasPreviewSection } from './FilePreview/AtlasPreviewSection'
-import { LottiePreviewSection } from './FilePreview/LottiePreviewSection'
+import { ErrorBoundary } from '../common/ErrorBoundary'
+
+// 6 类冷门专业格式预览组件按需懒加载，避免打开普通图片/PDF 时加载对应解析器
+const BlendPreviewSection = React.lazy(() =>
+  import('./FilePreview/BlendPreviewSection').then(m => ({ default: m.BlendPreviewSection }))
+)
+const IdmlPreviewSection = React.lazy(() =>
+  import('./FilePreview/IdmlPreviewSection').then(m => ({ default: m.IdmlPreviewSection }))
+)
+const EpsPreviewSection = React.lazy(() =>
+  import('./FilePreview/EpsPreviewSection').then(m => ({ default: m.EpsPreviewSection }))
+)
+const Moc3PreviewSection = React.lazy(() =>
+  import('./FilePreview/Moc3PreviewSection').then(m => ({ default: m.Moc3PreviewSection }))
+)
+const AtlasPreviewSection = React.lazy(() =>
+  import('./FilePreview/AtlasPreviewSection').then(m => ({ default: m.AtlasPreviewSection }))
+)
+const LottiePreviewSection = React.lazy(() =>
+  import('./FilePreview/LottiePreviewSection').then(m => ({ default: m.LottiePreviewSection }))
+)
+
+const LAZY_PREVIEW_FALLBACK = (
+  <div className="flex items-center justify-center h-full" data-testid="lazy-preview-fallback">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+  </div>
+)
+
+const LazyPreviewSectionBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <ErrorBoundary>
+    <Suspense fallback={LAZY_PREVIEW_FALLBACK}>{children}</Suspense>
+  </ErrorBoundary>
+)
+
+export interface PrecomputedWorkspacePrefix {
+  id: number
+  key: string
+  isRootLike: boolean
+}
+
+/** 显式剥离非根目录路径末尾斜杠（保留 `/` 与 Windows 盘符根 `C:\` / `C:/`），不隐式依赖 normalizer 去尾行为 */
+function stripNonRootTrailingSeparators(value: string): string {
+  if (!value) return value
+  // 保留纯根 `/` 或 Windows 盘符根 `C:\` / `C:/`
+  if (value === '/' || /^[a-zA-Z]:[\\/]$/.test(value)) {
+    return value
+  }
+  let end = value.length
+  while (end > 1 && (value[end - 1] === '\\' || value[end - 1] === '/')) {
+    // 退到 Windows 盘符根（如 `C:\`）时停止剥离
+    if (end === 3 && value[1] === ':') break
+    end -= 1
+  }
+  return value.slice(0, end)
+}
+
+/**
+ * 仅在 workspaceDirectories 变更时预计算原生路径缓存键（遵守 path-normalization-guideline.md，
+ * 使用 normalizeForCache 保持原生分隔符，不做 `/` 与 `\` 互换）。
+ */
+export function precomputeWorkspacePrefixes(
+  workspaceDirectories: Array<{ id?: number | null; path?: string | null }> | null | undefined,
+  normalizer: (p: string) => string = normalizeForCache
+): PrecomputedWorkspacePrefix[] {
+  if (!Array.isArray(workspaceDirectories) || workspaceDirectories.length === 0) {
+    return []
+  }
+  const result: PrecomputedWorkspacePrefix[] = []
+  for (const ws of workspaceDirectories) {
+    if (!ws?.path || ws.id == null) continue
+    const key = stripNonRootTrailingSeparators(normalizer(ws.path))
+    if (!key) continue
+    result.push({
+      id: ws.id,
+      key,
+      isRootLike: key.endsWith('\\') || key.endsWith('/')
+    })
+  }
+  // 按归一化路径长度降序排列，确保嵌套工作区场景下最长前缀优先命中
+  result.sort((a, b) => b.key.length - a.key.length)
+  return result
+}
+
+export function matchWorkspaceIdByPrefix(
+  filePath: string | undefined,
+  prefixes: PrecomputedWorkspacePrefix[],
+  normalizer: (p: string) => string = normalizeForCache
+): number | undefined {
+  if (!filePath || prefixes.length === 0) return undefined
+  const fileKey = stripNonRootTrailingSeparators(normalizer(filePath))
+  if (!fileKey) return undefined
+  for (const entry of prefixes) {
+    if (
+      fileKey === entry.key ||
+      (entry.isRootLike
+        ? fileKey.startsWith(entry.key)
+        : fileKey.startsWith(`${entry.key}\\`) || fileKey.startsWith(`${entry.key}/`))
+    ) {
+      return entry.id
+    }
+  }
+  return undefined
+}
 
 export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
 
@@ -104,18 +207,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const stage3RequestSeqRef = useRef<number>(0)
   const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
   const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
+  const precomputedWorkspacePrefixes = useMemo(
+    () => precomputeWorkspacePrefixes(workspaceDirectories),
+    [workspaceDirectories]
+  )
   const effectiveWorkspaceId = useMemo(() => {
-    if (filePath && Array.isArray(workspaceDirectories) && workspaceDirectories.length > 0) {
-      const lowerPath = filePath.toLowerCase().replace(/\//g, '\\')
-      const matched = workspaceDirectories.find(ws => {
-        if (!ws?.path) return false
-        const wsPrefix = ws.path.toLowerCase().replace(/\//g, '\\').replace(/\\+$/, '')
-        return lowerPath === wsPrefix || lowerPath.startsWith(`${wsPrefix}\\`)
-      })
-      if (matched?.id != null) return matched.id
-    }
-    return currentWorkspaceDirectory?.id
-  }, [filePath, workspaceDirectories, currentWorkspaceDirectory?.id])
+    const matchedId = matchWorkspaceIdByPrefix(filePath, precomputedWorkspacePrefixes)
+    return matchedId ?? currentWorkspaceDirectory?.id
+  }, [filePath, precomputedWorkspacePrefixes, currentWorkspaceDirectory?.id])
   /** <video> 无法解码该视频格式（如 AVI/MKV）时置 true，改用静态抽帧缩图预览 */
   const [videoDecodeFailed, setVideoDecodeFailed] = useState(false)
   /** 进入降级瞬间从当前 <video> 快照的播放位置，绑定文件+切点键，避免跨文件串位与切点锁死 */
@@ -721,79 +820,91 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   if (isBlendFile) {
     return (
-      <BlendPreviewSection
-        filePath={filePath}
-        fileName={fileName}
-        isPrivate={isPrivate}
-        multimodalContent={multimodalContent}
-        handleOpenExternal={handleOpenExternal}
-        handleShowInFolder={handleShowInFolder}
-      />
+      <LazyPreviewSectionBoundary>
+        <BlendPreviewSection
+          filePath={filePath}
+          fileName={fileName}
+          isPrivate={isPrivate}
+          multimodalContent={multimodalContent}
+          handleOpenExternal={handleOpenExternal}
+          handleShowInFolder={handleShowInFolder}
+        />
+      </LazyPreviewSectionBoundary>
     )
   }
 
   if (resolvedExt === 'eps') {
     return (
-      <EpsPreviewSection
-        filePath={filePath}
-        fileName={fileName}
-        isPrivate={isPrivate}
-        multimodalContent={multimodalContent}
-        handleOpenExternal={handleOpenExternal}
-        handleShowInFolder={handleShowInFolder}
-      />
+      <LazyPreviewSectionBoundary>
+        <EpsPreviewSection
+          filePath={filePath}
+          fileName={fileName}
+          isPrivate={isPrivate}
+          multimodalContent={multimodalContent}
+          handleOpenExternal={handleOpenExternal}
+          handleShowInFolder={handleShowInFolder}
+        />
+      </LazyPreviewSectionBoundary>
     )
   }
 
   if (resolvedExt === 'moc3') {
     return (
-      <Moc3PreviewSection
-        filePath={filePath}
-        fileName={fileName}
-        isPrivate={isPrivate}
-        multimodalContent={multimodalContent}
-        handleOpenExternal={handleOpenExternal}
-        handleShowInFolder={handleShowInFolder}
-      />
+      <LazyPreviewSectionBoundary>
+        <Moc3PreviewSection
+          filePath={filePath}
+          fileName={fileName}
+          isPrivate={isPrivate}
+          multimodalContent={multimodalContent}
+          handleOpenExternal={handleOpenExternal}
+          handleShowInFolder={handleShowInFolder}
+        />
+      </LazyPreviewSectionBoundary>
     )
   }
 
   if (resolvedExt === 'atlas') {
     return (
-      <AtlasPreviewSection
-        filePath={filePath}
-        fileName={fileName}
-        isPrivate={isPrivate}
-        multimodalContent={multimodalContent}
-        handleOpenExternal={handleOpenExternal}
-        handleShowInFolder={handleShowInFolder}
-      />
+      <LazyPreviewSectionBoundary>
+        <AtlasPreviewSection
+          filePath={filePath}
+          fileName={fileName}
+          isPrivate={isPrivate}
+          multimodalContent={multimodalContent}
+          handleOpenExternal={handleOpenExternal}
+          handleShowInFolder={handleShowInFolder}
+        />
+      </LazyPreviewSectionBoundary>
     )
   }
 
   if (resolvedExt === 'lottie') {
     return (
-      <LottiePreviewSection
-        filePath={filePath}
-        fileName={fileName}
-        isPrivate={isPrivate}
-        multimodalContent={multimodalContent}
-        handleOpenExternal={handleOpenExternal}
-        handleShowInFolder={handleShowInFolder}
-      />
+      <LazyPreviewSectionBoundary>
+        <LottiePreviewSection
+          filePath={filePath}
+          fileName={fileName}
+          isPrivate={isPrivate}
+          multimodalContent={multimodalContent}
+          handleOpenExternal={handleOpenExternal}
+          handleShowInFolder={handleShowInFolder}
+        />
+      </LazyPreviewSectionBoundary>
     )
   }
 
   if (resolvedExt === 'idml') {
     return (
-      <IdmlPreviewSection
-        filePath={filePath}
-        fileName={fileName}
-        isPrivate={isPrivate}
-        multimodalContent={multimodalContent}
-        handleOpenExternal={handleOpenExternal}
-        handleShowInFolder={handleShowInFolder}
-      />
+      <LazyPreviewSectionBoundary>
+        <IdmlPreviewSection
+          filePath={filePath}
+          fileName={fileName}
+          isPrivate={isPrivate}
+          multimodalContent={multimodalContent}
+          handleOpenExternal={handleOpenExternal}
+          handleShowInFolder={handleShowInFolder}
+        />
+      </LazyPreviewSectionBoundary>
     )
   }
 

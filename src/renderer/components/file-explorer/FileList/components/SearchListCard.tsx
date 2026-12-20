@@ -367,7 +367,7 @@ export const VideoChunkFrame: React.FC<{
       </div>
 
       {/* 底部微型起止时间胶囊（平时隐藏，Hover 时浮现，保持预览画面纯净无遮挡） */}
-      <div className="absolute bottom-0.5 right-0.5 rounded bg-black/85 font-mono text-white/90 backdrop-blur-xs flex items-center gap-0.5 px-1 py-0.2 text-[9px] shadow-xs border border-white/10 pointer-events-none opacity-0 group-hover/chunk:opacity-100 transition-opacity">
+      <div className="absolute bottom-0.5 right-0.5 rounded bg-black/95 font-mono text-white/95 flex items-center gap-0.5 px-1 py-0.2 text-[9px] shadow-xs border border-white/15 pointer-events-none opacity-0 group-hover/chunk:opacity-100 transition-opacity">
         <span>{`${formatVideoTimestamp(chunk.startSec)} - ${formatVideoTimestamp(chunk.endSec)}`}</span>
         {chunkPercent !== null && (
           <span className="text-violet-300 font-semibold">{`${chunkPercent}%`}</span>
@@ -1087,7 +1087,7 @@ export const SearchListCardPure = React.memo(
                 <button
                   type="button"
                   data-testid="search-card-toggle-tags"
-                  className="absolute right-0 bottom-0 z-10 h-[18px] inline-flex items-center gap-0.5 px-1.5 rounded border border-primary/25 bg-background/95 dark:bg-card/95 backdrop-blur-sm text-[10px] leading-none font-medium text-primary hover:bg-primary/10 shadow-xs cursor-pointer select-none"
+                  className="absolute right-0 bottom-0 z-10 h-[18px] inline-flex items-center gap-0.5 px-1.5 rounded border border-primary/25 bg-background/95 dark:bg-card/95 text-[10px] leading-none font-medium text-primary hover:bg-primary/10 shadow-xs cursor-pointer select-none"
                   onClick={e => {
                     e.stopPropagation()
                     setIsTagsExpanded(prev => !prev)
@@ -1140,7 +1140,7 @@ export const SearchListCardPure = React.memo(
                   <button
                     type="button"
                     data-testid="search-card-toggle-chunks"
-                    className="absolute right-0 bottom-0.5 z-10 h-[22px] inline-flex items-center gap-0.5 px-2 rounded-full border border-primary/25 bg-background/95 dark:bg-card/95 backdrop-blur-sm text-[11px] leading-none font-medium text-primary hover:bg-primary/10 shadow-sm cursor-pointer select-none"
+                    className="absolute right-0 bottom-0.5 z-10 h-[22px] inline-flex items-center gap-0.5 px-2 rounded-full border border-primary/25 bg-background/95 dark:bg-card/95 text-[11px] leading-none font-medium text-primary hover:bg-primary/10 shadow-sm cursor-pointer select-none"
                     onClick={e => {
                       e.stopPropagation()
                       setIsChunksExpanded(prev => !prev)
@@ -1202,7 +1202,7 @@ export const SearchListCardPure = React.memo(
                   <button
                     type="button"
                     data-testid="search-card-toggle-chunks"
-                    className="absolute right-0 bottom-0.5 z-10 h-[22px] inline-flex items-center gap-0.5 px-2 rounded-full border border-primary/25 bg-background/95 dark:bg-card/95 backdrop-blur-sm text-[11px] leading-none font-medium text-primary hover:bg-primary/10 shadow-sm cursor-pointer select-none"
+                    className="absolute right-0 bottom-0.5 z-10 h-[22px] inline-flex items-center gap-0.5 px-2 rounded-full border border-primary/25 bg-background/95 dark:bg-card/95 text-[11px] leading-none font-medium text-primary hover:bg-primary/10 shadow-sm cursor-pointer select-none"
                     onClick={e => {
                       e.stopPropagation()
                       setIsChunksExpanded(prev => !prev)
