@@ -1,7 +1,12 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { MaterialIcon, cn } from '../../lib/utils'
 import { formatVideoTimestamp, computeHighlightPercent } from '../../lib/video-preview-utils'
+import {
+  VIDEO_PLAYBACK_RATES,
+  formatPlaybackRateLabel,
+  normalizeMediaPlaybackRate
+} from '../../stores/preview-overlay-store'
 import { t } from '@app/languages'
 
 interface StreamVideoControlsProps {
@@ -10,6 +15,8 @@ interface StreamVideoControlsProps {
   playing: boolean
   muted: boolean
   volume: number
+  /** 当前播放倍速（默认 1x） */
+  playbackRate?: number
   highlightRange?: [number, number]
   /** 是否处于全屏播放，决定全屏按钮的图标与提示文案 */
   fullscreen?: boolean
@@ -17,6 +24,7 @@ interface StreamVideoControlsProps {
   onSeek: (targetSec: number) => void
   onToggleMute: () => void
   onVolumeChange: (volume: number) => void
+  onPlaybackRateChange?: (rate: number) => void
   onToggleFullscreen: () => void
 }
 
@@ -27,14 +35,41 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
   playing,
   muted,
   volume,
+  playbackRate = 1,
   highlightRange,
   fullscreen,
   onTogglePlay,
   onSeek,
   onToggleMute,
   onVolumeChange,
+  onPlaybackRateChange,
   onToggleFullscreen
 }) => {
+  const [speedMenuOpen, setSpeedMenuOpen] = useState(false)
+  const speedMenuRef = useRef<HTMLDivElement>(null)
+  const safeRate = normalizeMediaPlaybackRate(playbackRate)
+
+  useEffect(() => {
+    if (!speedMenuOpen) return
+    const handleOutside = (e: MouseEvent) => {
+      if (speedMenuRef.current && !speedMenuRef.current.contains(e.target as Node)) {
+        setSpeedMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setSpeedMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleKeyDown, true)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleKeyDown, true)
+    }
+  }, [speedMenuOpen])
   const canSeek = typeof durationSec === 'number' && durationSec > 0
   const total = canSeek ? (durationSec as number) : 0
   const percent = canSeek ? Math.min(100, Math.max(0, (currentSec / total) * 100)) : 0
@@ -110,6 +145,58 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
             onChange={e => onVolumeChange(Number(e.target.value))}
             className="w-14 sm:w-16 h-1 accent-primary shrink-0"
           />
+          {onPlaybackRateChange && (
+            <div ref={speedMenuRef} className="relative flex items-center shrink-0">
+              <button
+                type="button"
+                data-testid="stream-playback-rate-toggle"
+                data-playback-rate={safeRate}
+                aria-haspopup="menu"
+                aria-expanded={speedMenuOpen}
+                aria-label={t('播放倍速')}
+                title={t('播放倍速')}
+                onClick={() => setSpeedMenuOpen(prev => !prev)}
+                className={cn(
+                  'px-1.5 py-0.5 rounded font-mono text-[11px] tabular-nums transition-colors shrink-0',
+                  safeRate !== 1
+                    ? 'bg-primary/15 text-primary font-medium'
+                    : 'hover:text-primary hover:bg-muted/80'
+                )}
+              >
+                {formatPlaybackRateLabel(safeRate)}
+              </button>
+              {speedMenuOpen && (
+                <div
+                  role="menu"
+                  data-testid="stream-playback-rate-menu"
+                  className="absolute bottom-full right-0 mb-1.5 z-30 min-w-[68px] rounded-md border border-border bg-popover p-1 shadow-md text-xs flex flex-col gap-0.5"
+                >
+                  {VIDEO_PLAYBACK_RATES.map(rate => {
+                    const active = Math.abs(safeRate - rate) < 0.001
+                    return (
+                      <button
+                        key={rate}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        data-testid={`stream-playback-rate-option-${rate}`}
+                        onClick={() => {
+                          onPlaybackRateChange(rate)
+                          setSpeedMenuOpen(false)
+                        }}
+                        className={cn(
+                          'w-full px-2 py-1 text-center font-mono text-[11px] tabular-nums rounded-sm hover:bg-accent transition-colors cursor-pointer',
+                          active && 'bg-primary/15 text-primary font-semibold'
+                        )}
+                      >
+                        {formatPlaybackRateLabel(rate)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           {/* 软解提示默认收成图标，hover 才展开文案，给播放条省出空间 */}
           <span className="group relative flex items-center shrink-0">
             <span

@@ -385,6 +385,7 @@ export function useOrganizeDrafts({
           unclassifiedNode.fileCount = formattedPendingFiles.length
           initialTree = recalculateNodeFileCounts(initialTree)
 
+          setInitialDraftTree(initialTree)
           setDraftTree(initialTree)
           setFinalTree(initialTree)
           // 仅「增量整理」模式（isIncrementalMode）才需要通过 incrementalFiles 标记本批待整理文件，

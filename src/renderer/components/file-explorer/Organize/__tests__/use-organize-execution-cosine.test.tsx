@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { SENTINEL_NAMES } from '@firefly/shared'
 import { useOrganizeStore } from '@/renderer/stores/organize-store'
 import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-store'
+import { toast } from '@/renderer/components/common/Toast'
 import { useOrganizeExecution } from '../hooks/organize-state/use-organize-execution'
 
 const routerWrapper = ({ children }: { children: React.ReactNode }) =>
@@ -32,6 +33,7 @@ vi.mock('@/renderer/components/common/Toast', () => ({
 
 describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / AC-7 / AC-9)', () => {
   const mockCalculateCosine = vi.fn()
+  const mockCreateFromStrategy = vi.fn()
   const mockSyncIncrementalTree = vi.fn()
   const mockUpdateMeta = vi.fn()
   const mockOnProgress = vi.fn()
@@ -67,6 +69,11 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
       maxCandidates: 5,
       durationMs: 5
     })
+    mockCreateFromStrategy.mockResolvedValue({
+      id: 99,
+      name: '新虚拟目录',
+      source: 'ai-reorganized'
+    })
     mockSyncIncrementalTree.mockResolvedValue(undefined)
     mockUpdateMeta.mockResolvedValue(undefined)
     mockOnProgress.mockReturnValue(() => {})
@@ -75,6 +82,7 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
         calculateFilePathsCosine: mockCalculateCosine
       },
       virtualDirectory: {
+        createFromStrategy: mockCreateFromStrategy,
         updateMeta: mockUpdateMeta,
         syncIncrementalDirectoryTree: mockSyncIncrementalTree,
         onReorganizeProgress: mockOnProgress
@@ -243,5 +251,157 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     vi.advanceTimersByTime(500)
     expect(staleSpy).not.toHaveBeenCalled()
     expect(mockSyncIncrementalTree).toHaveBeenCalledTimes(1)
+  })
+
+  it('回归: 首次进入完成阶段且目录树已生成，但 currentVDir 缺失时 handleSave 应兜底建库保存，不再误报「请先完成整理后再保存」', async () => {
+    useOrganizeStore.setState({
+      draft: { name: '视频整理方案', strategy: '按主题分类', source: 'draft' } as any
+    })
+    const setCurrentVDir = vi.fn()
+    const isSavedRef = { current: false }
+    const tree = [
+      {
+        name: '01-选题灵感与策划库',
+        parent: null,
+        files: [{ id: 1, fileId: 1, name: 'clip.mp4' }],
+        subdirectories: [],
+        fileCount: 1,
+        totalSize: 1024
+      }
+    ] as any
+
+    const { result } = renderHook(
+      () =>
+        useOrganizeExecution({
+          allWorkspaceFiles: [],
+          dimensionGroups: [],
+          regenerateFiles: null,
+          toOrganizeFiles: [],
+          organizeMode: 'fine-organize',
+          options: { allowCreateNew: true, skipEmptyDirs: false, flattenToRoot: false },
+          isGeneratingTree: false,
+          organizeCapacityLimit: 3000,
+          displayTree: tree,
+          currentVDir: null,
+          isSavedRef,
+          loadFilesToOrganize: vi.fn().mockResolvedValue(undefined),
+          loadVirtualDirectories: vi.fn().mockResolvedValue(undefined),
+          resetOrganizeState: vi.fn(),
+          isRegenerate: false,
+          isRegenerateFree: true,
+          setShowRegenerateFirecoreConfirm: vi.fn(),
+          setCurrentVDir
+        }),
+      { wrapper: routerWrapper }
+    )
+
+    await act(async () => {
+      await result.current.handleSave()
+    })
+
+    expect(toast.error).not.toHaveBeenCalled()
+    expect(mockCreateFromStrategy).toHaveBeenCalledWith(
+      1,
+      '视频整理方案',
+      '按主题分类',
+      'ai-reorganized',
+      undefined,
+      undefined,
+      undefined
+    )
+    expect(setCurrentVDir).toHaveBeenCalledWith(expect.objectContaining({ id: 99 }))
+    expect(mockSyncIncrementalTree).toHaveBeenCalledWith(99, tree)
+    expect(mockUpdateMeta).toHaveBeenCalledWith(
+      99,
+      expect.objectContaining({ name: '视频整理方案', source: 'ai-reorganized' })
+    )
+    expect(toast.success).toHaveBeenCalledWith('虚拟目录保存成功')
+  })
+
+  it('回归: 闭包 currentVDir 为 null 但 organizeStore 已持有 currentVDir 时，直接复用 store 句柄落盘保存', async () => {
+    useOrganizeStore.setState({
+      currentVDir: { id: 77, name: '已有草稿', source: 'draft' } as any,
+      draft: { name: '已有草稿', strategy: '', source: 'draft' } as any
+    })
+    const isSavedRef = { current: false }
+    const tree = [
+      {
+        name: '素材',
+        parent: null,
+        files: [{ id: 2, fileId: 2, name: 'a.mp4' }],
+        subdirectories: [],
+        fileCount: 1,
+        totalSize: 512
+      }
+    ] as any
+
+    const { result } = renderHook(
+      () =>
+        useOrganizeExecution({
+          allWorkspaceFiles: [],
+          dimensionGroups: [],
+          regenerateFiles: null,
+          toOrganizeFiles: [],
+          organizeMode: 'fine-organize',
+          options: { allowCreateNew: true, skipEmptyDirs: false, flattenToRoot: false },
+          isGeneratingTree: false,
+          organizeCapacityLimit: 3000,
+          displayTree: tree,
+          currentVDir: null,
+          isSavedRef,
+          loadFilesToOrganize: vi.fn().mockResolvedValue(undefined),
+          loadVirtualDirectories: vi.fn().mockResolvedValue(undefined),
+          resetOrganizeState: vi.fn(),
+          isRegenerate: false,
+          isRegenerateFree: true,
+          setShowRegenerateFirecoreConfirm: vi.fn(),
+          setCurrentVDir: vi.fn()
+        }),
+      { wrapper: routerWrapper }
+    )
+
+    await act(async () => {
+      await result.current.handleSave()
+    })
+
+    expect(mockCreateFromStrategy).not.toHaveBeenCalled()
+    expect(mockSyncIncrementalTree).toHaveBeenCalledWith(77, tree)
+    expect(toast.success).toHaveBeenCalledWith('虚拟目录保存成功')
+  })
+
+  it('回归: 目录树真正为空时 handleSave 仍提示「请先完成整理后再保存」', async () => {
+    const isSavedRef = { current: false }
+    const { result } = renderHook(
+      () =>
+        useOrganizeExecution({
+          allWorkspaceFiles: [],
+          dimensionGroups: [],
+          regenerateFiles: null,
+          toOrganizeFiles: [],
+          organizeMode: 'fine-organize',
+          options: { allowCreateNew: true, skipEmptyDirs: false, flattenToRoot: false },
+          isGeneratingTree: false,
+          organizeCapacityLimit: 3000,
+          displayTree: [],
+          currentVDir: null,
+          isSavedRef,
+          loadFilesToOrganize: vi.fn().mockResolvedValue(undefined),
+          loadVirtualDirectories: vi.fn().mockResolvedValue(undefined),
+          resetOrganizeState: vi.fn(),
+          isRegenerate: false,
+          isRegenerateFree: true,
+          setShowRegenerateFirecoreConfirm: vi.fn(),
+          setCurrentVDir: vi.fn()
+        }),
+      { wrapper: routerWrapper }
+    )
+
+    await act(async () => {
+      await result.current.handleSave()
+    })
+
+    expect(toast.error).toHaveBeenCalledWith('请先完成整理后再保存')
+    expect(mockCreateFromStrategy).not.toHaveBeenCalled()
+    expect(mockSyncIncrementalTree).not.toHaveBeenCalled()
   })
 })

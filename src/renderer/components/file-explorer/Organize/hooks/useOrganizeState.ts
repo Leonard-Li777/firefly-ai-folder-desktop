@@ -69,7 +69,8 @@ export function useOrganizeState() {
   const options = useOrganizeStore(s => s.options)
   const setOptions = useOrganizeStore(s => s.setOptions)
 
-  const [currentVDir, setCurrentVDir] = useState<any>(null)
+  const currentVDir = useOrganizeStore(s => s.currentVDir)
+  const setCurrentVDir = useOrganizeStore(s => s.setCurrentVDir)
   const isSavedRef = useRef(false)
   const currentVDirRef = useRef<any>(null)
 
@@ -415,6 +416,7 @@ export function useOrganizeState() {
     handleAttemptEnterModeSelect: capacity.handleAttemptEnterModeSelect,
     bypassCapacityLimit: capacity.bypassCapacityLimit,
     organizeFileLimitOverride: capacity.organizeFileLimitOverride,
-    rawToOrganizeCount: files.rawToOrganizeCount
+    rawToOrganizeCount: files.rawToOrganizeCount,
+    initialDraftTree: files.initialDraftTree
   }
 }

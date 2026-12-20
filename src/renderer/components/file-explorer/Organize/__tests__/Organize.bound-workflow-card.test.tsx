@@ -48,7 +48,12 @@ vi.mock('../components/OrganizeSidebar', () => ({
 }))
 
 vi.mock('../components/OrganizeLeftFilePane', () => ({
-  OrganizeLeftFilePane: () => <div data-testid="organize-left-file-pane" />
+  OrganizeLeftFilePane: (props: any) => (
+    <div
+      data-testid="organize-left-file-pane"
+      data-show-filtered-badge={String(Boolean(props.showFilteredBadge))}
+    />
+  )
 }))
 
 vi.mock('../components/RootModeSelectView', () => ({
@@ -90,6 +95,7 @@ function buildBaseOrganizeState(overrides: Record<string, any> = {}) {
     organizeMode: 'fast-organize',
     setOrganizeMode: vi.fn(),
     incrementalVdId: null,
+    initialDraftTree: [],
     handleSelectIncrementalVd: vi.fn(),
     isLimitPredict: false,
     isLoadingFiles: false,
@@ -294,5 +300,83 @@ describe('Organize 工作流预置目录树模式卡片展示回归测试', () =
       expect(screen.getByText('专业摄影底片管理')).toBeDefined()
     })
     expect(getLocalWorkflows).toHaveBeenCalledTimes(2)
+  })
+
+  it('全新整理完成并自动保存草稿时（initialDraftTree 为空），不应显示「已过滤前次已整理文件」徽标', () => {
+    ;(useOrganizeState as any).mockReturnValue(
+      buildBaseOrganizeState({
+        stage: 'done',
+        organizeMode: 'fast-organize',
+        incrementalVdId: null,
+        currentVDir: { id: 9, name: '未命名草稿', source: 'draft' },
+        draft: { name: '未命名草稿', strategy: '', source: 'draft' },
+        initialDraftTree: [],
+        finalTree: [
+          {
+            name: '01-选题灵感与策划库',
+            files: [{ id: 101, name: 'a.mp4' }],
+            fileCount: 1,
+            subdirectories: []
+          }
+        ]
+      })
+    )
+
+    render(<Organize />)
+
+    expect(
+      screen.getByTestId('organize-left-file-pane').getAttribute('data-show-filtered-badge')
+    ).toBe('false')
+  })
+
+  it('从已有草稿恢复且 initialDraftTree 含有前次已归类文件时，应显示「已过滤前次已整理文件」徽标', () => {
+    ;(useOrganizeState as any).mockReturnValue(
+      buildBaseOrganizeState({
+        stage: 'structure',
+        organizeMode: 'fast-organize',
+        incrementalVdId: null,
+        currentVDir: { id: 9, name: '历史草稿', source: 'draft' },
+        draft: { name: '历史草稿', strategy: '', source: 'draft' },
+        initialDraftTree: [
+          {
+            name: '01-选题灵感与策划库',
+            files: [{ id: 101, name: 'a.mp4' }],
+            fileCount: 1,
+            subdirectories: []
+          }
+        ]
+      })
+    )
+
+    render(<Organize />)
+
+    expect(
+      screen.getByTestId('organize-left-file-pane').getAttribute('data-show-filtered-badge')
+    ).toBe('true')
+  })
+
+  it('增量整理已有虚拟目录且 initialDraftTree 含有前次已归类文件时，应显示「已过滤前次已整理文件」徽标', () => {
+    ;(useOrganizeState as any).mockReturnValue(
+      buildBaseOrganizeState({
+        stage: 'structure',
+        organizeMode: 'incremental-organize',
+        incrementalVdId: 7,
+        currentVDir: { id: 7, name: '我的视频库', source: 'vdir' },
+        initialDraftTree: [
+          {
+            name: '01-选题灵感与策划库',
+            files: [{ id: 101, name: 'a.mp4' }],
+            fileCount: 1,
+            subdirectories: []
+          }
+        ]
+      })
+    )
+
+    render(<Organize />)
+
+    expect(
+      screen.getByTestId('organize-left-file-pane').getAttribute('data-show-filtered-badge')
+    ).toBe('true')
   })
 })

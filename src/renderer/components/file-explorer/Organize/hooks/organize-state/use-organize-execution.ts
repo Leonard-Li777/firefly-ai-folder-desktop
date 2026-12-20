@@ -520,8 +520,83 @@ export function useOrganizeExecution({
   )
 
   // ─── 保存虚拟目录 ─────────────────────────────────────────────────────────
+  const persistVirtualDirectory = useCallback(
+    async (effectiveTree: VirtualDirectoryNode[]) => {
+      const storeState = useOrganizeStore.getState()
+      const activeDraft = draft || storeState.draft
+      const targetSource =
+        activeDraft?.source && activeDraft.source !== 'draft'
+          ? activeDraft.source
+          : 'ai-reorganized'
+
+      let targetVDir = currentVDir?.id ? currentVDir : storeState.currentVDir
+      if (!targetVDir?.id) {
+        if (!currentWorkspaceDirectory?.id) {
+          toast.error(t('请先完成整理后再保存'))
+          return
+        }
+        const created = await window.electronAPI!.virtualDirectory.createFromStrategy(
+          currentWorkspaceDirectory.id,
+          activeDraft?.name || t('新虚拟目录'),
+          activeDraft?.strategy || '',
+          targetSource,
+          undefined,
+          (activeDraft as any)?.perspective || undefined,
+          (activeDraft as any)?.rationale || undefined
+        )
+        if (!created?.id) {
+          toast.error(t('请先完成整理后再保存'))
+          return
+        }
+        targetVDir = created
+        setCurrentVDir(created)
+      }
+
+      // 保存前取消任何挂起的滑块防抖写盘任务，防止卸载或异步回调以旧树覆盖保存终态
+      useOrganizeStore.getState().cancelPendingReshapeSync()
+      // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，杜绝双写竞态冲刷
+      const treeToSave = buildTreeToSave(effectiveTree)
+      await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
+        targetVDir.id,
+        treeToSave
+      )
+      await window.electronAPI!.virtualDirectory.updateMeta(targetVDir.id, {
+        name: activeDraft?.name || targetVDir.name,
+        strategy: activeDraft?.strategy || targetVDir.strategy,
+        source: targetSource,
+        perspective: (activeDraft as any)?.perspective || undefined,
+        rationale: (activeDraft as any)?.rationale || undefined
+      })
+      window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId: targetVDir.id } }))
+      isSavedRef.current = true
+      toast.success(t('虚拟目录保存成功'))
+      await loadVirtualDirectories()
+      resetOrganizeState()
+      navigate(`/virtual-directory?id=${targetVDir.id}`)
+    },
+    [
+      currentVDir,
+      currentWorkspaceDirectory?.id,
+      draft,
+      buildTreeToSave,
+      setCurrentVDir,
+      isSavedRef,
+      t,
+      loadVirtualDirectories,
+      resetOrganizeState,
+      navigate
+    ]
+  )
+
   const handleSave = useCallback(async () => {
-    if (!currentVDir?.id || displayTree.length === 0) {
+    const storeState = useOrganizeStore.getState()
+    const effectiveTree =
+      displayTree.length > 0
+        ? displayTree
+        : storeState.finalTree.length > 0
+          ? storeState.finalTree
+          : storeState.draftTree
+    if (effectiveTree.length === 0) {
       toast.error(t('请先完成整理后再保存'))
       return
     }
@@ -530,87 +605,37 @@ export function useOrganizeExecution({
       return
     }
     try {
-      // 保存前取消任何挂起的滑块防抖写盘任务，防止卸载或异步回调以旧树覆盖保存终态
-      useOrganizeStore.getState().cancelPendingReshapeSync()
-      // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，杜绝双写竞态冲刷
-      const treeToSave = buildTreeToSave(displayTree)
-      await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
-        currentVDir.id,
-        treeToSave
-      )
-      const targetSource =
-        draft?.source && draft.source !== 'draft' ? draft.source : 'ai-reorganized'
-      await window.electronAPI!.virtualDirectory.updateMeta(currentVDir.id, {
-        name: draft?.name || currentVDir.name,
-        strategy: draft?.strategy || currentVDir.strategy,
-        source: targetSource,
-        perspective: (draft as any)?.perspective || undefined,
-        rationale: (draft as any)?.rationale || undefined
-      })
-      window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId: currentVDir.id } }))
-      isSavedRef.current = true
-      toast.success(t('虚拟目录保存成功'))
-      await loadVirtualDirectories()
-      resetOrganizeState()
-      navigate(`/virtual-directory?id=${currentVDir.id}`)
+      await persistVirtualDirectory(effectiveTree)
     } catch (e: any) {
       logger.error(LogCategory.FILE_ORGANIZATION, '保存虚拟目录失败:', e)
       toast.error(t('保存失败：') + (e?.message || ''))
     }
   }, [
-    currentVDir?.id,
     displayTree,
-    buildTreeToSave,
-    toOrganizeFiles,
-    navigate,
-    loadVirtualDirectories,
-    resetOrganizeState,
     isRegenerate,
     isRegenerateFree,
-    draft?.source
+    persistVirtualDirectory,
+    setShowRegenerateFirecoreConfirm,
+    t
   ])
 
   // ─── 重新生成保存萤火确认后实际执行保存 ──────────────────────────────────
   const handleRegenerateSaveAfterFirecoreConfirm = useCallback(async () => {
-    if (!currentVDir?.id || displayTree.length === 0) return
+    const storeState = useOrganizeStore.getState()
+    const effectiveTree =
+      displayTree.length > 0
+        ? displayTree
+        : storeState.finalTree.length > 0
+          ? storeState.finalTree
+          : storeState.draftTree
+    if (effectiveTree.length === 0) return
     try {
-      // 保存前取消任何挂起的滑块防抖写盘任务，防止卸载或异步回调以旧树覆盖保存终态
-      useOrganizeStore.getState().cancelPendingReshapeSync()
-      // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，杜绝双写竞态冲刷
-      const treeToSave = buildTreeToSave(displayTree)
-      await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
-        currentVDir.id,
-        treeToSave
-      )
-      const targetSource =
-        draft?.source && draft.source !== 'draft' ? draft.source : 'ai-reorganized'
-      await window.electronAPI!.virtualDirectory.updateMeta(currentVDir.id, {
-        name: draft?.name || currentVDir.name,
-        strategy: draft?.strategy || currentVDir.strategy,
-        source: targetSource,
-        perspective: (draft as any)?.perspective || undefined,
-        rationale: (draft as any)?.rationale || undefined
-      })
-      window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId: currentVDir.id } }))
-      isSavedRef.current = true
-      toast.success(t('虚拟目录保存成功'))
-      await loadVirtualDirectories()
-      resetOrganizeState()
-      navigate(`/virtual-directory?id=${currentVDir.id}`)
+      await persistVirtualDirectory(effectiveTree)
     } catch (e: any) {
       logger.error(LogCategory.FILE_ORGANIZATION, '保存虚拟目录失败:', e)
       toast.error(t('保存失败：') + (e?.message || ''))
     }
-  }, [
-    currentVDir?.id,
-    displayTree,
-    buildTreeToSave,
-    toOrganizeFiles,
-    navigate,
-    loadVirtualDirectories,
-    resetOrganizeState,
-    draft?.source
-  ])
+  }, [displayTree, persistVirtualDirectory, t])
 
   // ─── 重新整理 ─────────────────────────────────────────────────────────────
   const handleReorganize = useCallback(async () => {

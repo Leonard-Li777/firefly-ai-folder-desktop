@@ -3,7 +3,7 @@ import type { VirtualDirectory, VirtualDirectoryNode } from '@firefly/types'
 
 export interface OrganizeCurrentVDirState {
   currentVDir: VirtualDirectory | null
-  setCurrentVDir: Dispatch<SetStateAction<VirtualDirectory | null>>
+  setCurrentVDir: (v: VirtualDirectory | null) => void
 }
 
 export interface OrganizeSavedRefState {

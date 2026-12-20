@@ -291,4 +291,126 @@ describe('useFirstAnalyzedAutoJump', () => {
       document.body.removeChild(modal)
     }
   })
+
+  it('首个文件在工作目录设置向导打开期间完成时先挂起，向导关闭后自动续跳 /analyzed-directory', () => {
+    const navigate = vi.fn()
+    useSettingsStore.setState({ isWorkspaceSettingsOpen: true })
+    render(<TestHarness currentPath="/real-directory" navigate={navigate} />)
+
+    act(() => {
+      useAnalyzedDirectoryStore
+        .getState()
+        .incrementNewFilesCount([{ id: '1', path: 'D:\\wizard-first.pdf' } as any])
+    })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+    })
+
+    // 弹窗打开期间绝不打断
+    expect(navigate).not.toHaveBeenCalled()
+    expect(localStorage.getItem(FIRST_ANALYZED_AUTO_JUMP_STORAGE_KEY)).toBeNull()
+
+    // 向导弹窗关闭后，无需等待第二个文件完成即可自动续跳
+    act(() => {
+      useSettingsStore.setState({ isWorkspaceSettingsOpen: false })
+    })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+    })
+
+    expect(navigate).toHaveBeenCalledTimes(1)
+    expect(navigate).toHaveBeenCalledWith('/analyzed-directory')
+    expect(localStorage.getItem(FIRST_ANALYZED_AUTO_JUMP_STORAGE_KEY)).toBe('1')
+  })
+
+  it('首个文件在 aria-modal="true" 弹窗关闭动画期间完成，弹窗移除后自动续跳', async () => {
+    const modal = document.createElement('div')
+    modal.setAttribute('role', 'dialog')
+    modal.setAttribute('aria-modal', 'true')
+    document.body.appendChild(modal)
+
+    const navigate = vi.fn()
+    render(<TestHarness currentPath="/real-directory" navigate={navigate} />)
+
+    act(() => {
+      useAnalyzedDirectoryStore
+        .getState()
+        .incrementNewFilesCount([{ id: '1', path: 'D:\\closing-modal.pdf' } as any])
+    })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+    })
+    expect(navigate).not.toHaveBeenCalled()
+
+    // 模拟 Radix Dialog 关闭动画结束从 DOM 移除
+    await act(async () => {
+      document.body.removeChild(modal)
+      await Promise.resolve()
+    })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+    })
+
+    expect(navigate).toHaveBeenCalledTimes(1)
+    expect(navigate).toHaveBeenCalledWith('/analyzed-directory')
+  })
+
+  it('700ms 缓冲期内弹出遮挡浮层时不误跳，浮层关闭后自动续跳且仅执行一次', () => {
+    const navigate = vi.fn()
+    render(<TestHarness currentPath="/real-directory" navigate={navigate} />)
+
+    act(() => {
+      useAnalyzedDirectoryStore
+        .getState()
+        .incrementNewFilesCount([{ id: '1', path: 'D:\\buffer-blocked.pdf' } as any])
+    })
+
+    // 缓冲期内打开全局搜索浮层
+    act(() => {
+      vi.advanceTimersByTime(300)
+      useSearchStore.setState({ isSearchOverlayOpen: true })
+    })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+    })
+    expect(navigate).not.toHaveBeenCalled()
+    expect(localStorage.getItem(FIRST_ANALYZED_AUTO_JUMP_STORAGE_KEY)).toBeNull()
+
+    // 关闭搜索浮层后自动续跳
+    act(() => {
+      useSearchStore.setState({ isSearchOverlayOpen: false })
+    })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+    })
+
+    expect(navigate).toHaveBeenCalledTimes(1)
+    expect(navigate).toHaveBeenCalledWith('/analyzed-directory')
+    expect(localStorage.getItem(FIRST_ANALYZED_AUTO_JUMP_STORAGE_KEY)).toBe('1')
+  })
+
+  it('挂起等待门禁期间若用户主动访问 /analyzed-directory，取消挂起且返回真实目录后不再误跳', () => {
+    const navigate = vi.fn()
+    useSettingsStore.setState({ isWorkspaceSettingsOpen: true })
+    const { rerender } = render(<TestHarness currentPath="/real-directory" navigate={navigate} />)
+
+    act(() => {
+      useAnalyzedDirectoryStore
+        .getState()
+        .incrementNewFilesCount([{ id: '1', path: 'D:\\manual-visit.pdf' } as any])
+    })
+
+    rerender(<TestHarness currentPath="/analyzed-directory" navigate={navigate} />)
+    expect(localStorage.getItem(FIRST_ANALYZED_AUTO_JUMP_STORAGE_KEY)).toBe('1')
+
+    act(() => {
+      useSettingsStore.setState({ isWorkspaceSettingsOpen: false })
+    })
+    rerender(<TestHarness currentPath="/real-directory" navigate={navigate} />)
+    act(() => {
+      vi.advanceTimersByTime(FIRST_ANALYZED_AUTO_JUMP_DELAY_MS * 2)
+    })
+
+    expect(navigate).not.toHaveBeenCalled()
+  })
 })

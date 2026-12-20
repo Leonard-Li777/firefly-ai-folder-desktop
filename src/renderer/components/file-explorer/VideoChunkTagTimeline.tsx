@@ -276,6 +276,8 @@ interface VideoChunkTagTimelineProps {
   isPrivate?: boolean
   /** 节流后的当前播放进度（秒），用于高亮当前命中的时间胶囊 */
   currentTimeSec?: number
+  /** 当前视频播放倍速，用于高倍速下切换即时滚动跟随，避免平滑滚动滞后 */
+  playbackRate?: number
   /** 自适应布局容器附加样式 */
   className?: string
   /** 自适应布局动态内联样式（如竖排 maxHeight） */
@@ -298,6 +300,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   onJumpToTime,
   isPrivate = false,
   currentTimeSec,
+  playbackRate = 1,
   className,
   style,
   onTagsVisibilityChange,
@@ -318,6 +321,10 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   const lastSeenStatusRef = useRef<string | null>(null)
   const seenTerminalDeltaKeysRef = useRef<Set<string>>(new Set())
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  const userScrollPauseUntilRef = useRef<number>(0)
+  const playbackRateRef = useRef<number>(playbackRate)
+  playbackRateRef.current = playbackRate
 
   const curatedTags = useMemo(() => buildCuratedTimelineTags(tags), [tags])
   const chunkSlices = useMemo(() => buildChunkSliceGroups(tags), [tags])
@@ -350,6 +357,34 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
         : null
     return findActiveCuratedTagCode(curatedTags, activeSlice, preferredTagCode)
   }, [curatedTags, chunkSlices, exactActiveChunkSliceIndex, preferredCuratedSelection])
+
+  // 跟随视频播放进度自动滚动至当前高亮的标签/切片（含用户滚轮 4s 暂停保护，高倍速 >=2x 使用即时滚动防滞后）
+  const activeScrollKey =
+    viewMode === 'chunks'
+      ? activeChunkSliceIndex >= 0
+        ? `chunks:${activeChunkSliceIndex}`
+        : null
+      : viewMode === 'timeline'
+        ? activeTimelineSliceIndex >= 0
+          ? `timeline:${activeTimelineSliceIndex}`
+          : null
+        : activeCuratedTagCode
+          ? `curated:${activeCuratedTagCode}`
+          : null
+
+  useEffect(() => {
+    if (!activeScrollKey) return
+    if (Date.now() < userScrollPauseUntilRef.current) return
+    const container = scrollContainerRef.current
+    if (!container) return
+    const activeEl = container.querySelector('[data-active="true"]') as HTMLElement | null
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({
+        block: 'nearest',
+        behavior: playbackRateRef.current >= 2 ? 'auto' : 'smooth'
+      })
+    }
+  }, [activeScrollKey])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -590,7 +625,11 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
 
       {viewMode === 'chunks' ? (
         <div
+          ref={scrollContainerRef}
           data-testid="video-timeline-chunks-view"
+          onWheel={() => {
+            userScrollPauseUntilRef.current = Date.now() + 4000
+          }}
           className="flex flex-col gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
         >
           {chunkSlices.map((slice, sliceIdx) => {
@@ -639,7 +678,13 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           })}
         </div>
       ) : viewMode === 'timeline' ? (
-        <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
+        <div
+          ref={scrollContainerRef}
+          onWheel={() => {
+            userScrollPauseUntilRef.current = Date.now() + 4000
+          }}
+          className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
+        >
           {timelineSliceTags.map((item, itemIdx) => {
             const isItemActive = itemIdx === activeTimelineSliceIndex
             return (
@@ -670,7 +715,13 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           })}
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
+        <div
+          ref={scrollContainerRef}
+          onWheel={() => {
+            userScrollPauseUntilRef.current = Date.now() + 4000
+          }}
+          className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
+        >
           {curatedTags.map(tag => {
             const isTagActive = tag.tagCode === activeCuratedTagCode
             return (
