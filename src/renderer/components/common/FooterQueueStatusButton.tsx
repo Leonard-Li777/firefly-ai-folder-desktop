@@ -148,6 +148,7 @@ export function FooterQueueStatusButton({
   const lastBackfillScaleRef = useRef<number>(0)
 
   const lastIdRef = useRef<number | null>(null)
+  const closeSeqRef = useRef(0)
 
   // 监听队列面板飞入/飞出事件，对 Footer 按钮触发一次引导性高亮脉冲
   useEffect(() => {
@@ -457,24 +458,73 @@ export function FooterQueueStatusButton({
     return swap ? cleanReal || cleanSmart : cleanSmart || cleanReal
   }
 
-  const handleQueueButtonClick = async () => {
+  const closeAnalysisQueue = () => {
+    const state = useAnalysisQueueStore.getState?.()
+    // 关闭内嵌模式（底部分栏面板与弹窗）
+    state?.setIsSplitOpen?.(false)
+    state?.setShowModal?.(false)
+    state?.setIsSplitMinimized?.(false)
+    // 关闭独立窗口模式
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.electronAPI?.closeQueueWindow === 'function'
+    ) {
+      void Promise.resolve(window.electronAPI.closeQueueWindow()).catch(err => {
+        logger.warn(LogCategory.RENDERER, '分析队列按钮：关闭独立分析队列窗口失败', err)
+      })
+    }
+  }
+
+  const runOpenAndLocate = (
+    openAndLocate: (
+      payload: Parameters<
+        ReturnType<typeof useAnalysisQueueStore.getState>['openAndLocateQueue']
+      >[0]
+    ) => Promise<void> | void,
+    payload: Parameters<ReturnType<typeof useAnalysisQueueStore.getState>['openAndLocateQueue']>[0],
+    onError: (err: unknown) => void
+  ) => {
+    const closeSeqAtClick = closeSeqRef.current
+    void Promise.resolve(openAndLocate(payload))
+      .then(() => {
+        // 若单击触发的异步打开/定位 IPC 在双击关闭之后才完成，重新执行关闭以防队列被重新拉起
+        if (closeSeqRef.current > closeSeqAtClick) {
+          closeAnalysisQueue()
+        }
+      })
+      .catch(onError)
+  }
+
+  const handleQueueButtonDoubleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    closeSeqRef.current += 1
+    closeAnalysisQueue()
+  }
+
+  const handleQueueButtonClick = async (event?: React.MouseEvent<HTMLButtonElement>) => {
+    // 浏览器双击会触发 click(detail=1) -> click(detail=2) -> dblclick，忽略第 2 次 click
+    if (event && event.detail > 1) {
+      return
+    }
     if (avEnhanceActive) {
       const rawId = avEnhanceWorkspaceIdRaw
       const parsedWsId = rawId != null ? Number(rawId) : NaN
       const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
       const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
       if (typeof openAndLocate === 'function') {
-        void Promise.resolve(
-          openAndLocate({
+        runOpenAndLocate(
+          openAndLocate,
+          {
             tab: 'av',
             avStage: avEnhanceStage,
             workspaceId: validWsId,
             fileFingerprint: avEnhanceCurrent?.fileFingerprint,
             highlight: true
-          })
-        ).catch(err => {
-          logger.warn(LogCategory.RENDERER, '分析队列按钮：定位影音增强页签失败', err)
-        })
+          },
+          err => {
+            logger.warn(LogCategory.RENDERER, '分析队列按钮：定位影音增强页签失败', err)
+          }
+        )
         return
       }
       onToggleQueue()
@@ -487,12 +537,18 @@ export function FooterQueueStatusButton({
         const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
         const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
         if (typeof openAndLocate === 'function') {
-          void openAndLocate({
-            tab: 'main',
-            workspaceId: validWsId,
-            itemId: activeDisplayItem.id,
-            highlight: true
-          })
+          runOpenAndLocate(
+            openAndLocate,
+            {
+              tab: 'main',
+              workspaceId: validWsId,
+              itemId: activeDisplayItem.id,
+              highlight: true
+            },
+            err => {
+              logger.warn(LogCategory.RENDERER, '分析队列按钮：定位主队列分析项失败', err)
+            }
+          )
           return
         }
       }
@@ -502,12 +558,18 @@ export function FooterQueueStatusButton({
         const validWsId = Number.isFinite(parsedWsId) && parsedWsId > 0 ? parsedWsId : undefined
         const openAndLocate = useAnalysisQueueStore.getState()?.openAndLocateQueue
         if (typeof openAndLocate === 'function') {
-          void openAndLocate({
-            tab: 'videos',
-            workspaceId: validWsId,
-            fileFingerprint: backfillCurrent.fileFingerprint,
-            highlight: true
-          })
+          runOpenAndLocate(
+            openAndLocate,
+            {
+              tab: 'videos',
+              workspaceId: validWsId,
+              fileFingerprint: backfillCurrent.fileFingerprint,
+              highlight: true
+            },
+            err => {
+              logger.warn(LogCategory.RENDERER, '分析队列按钮：定位视频补全页签失败', err)
+            }
+          )
           return
         }
       }
@@ -546,6 +608,25 @@ export function FooterQueueStatusButton({
       )
     : ''
 
+  const queueTooltip =
+    !isPaused && displayItem
+      ? t('查看分析队列 - 当前: {ws}{name}', {
+          ws: displayItem.workspaceName ? `【${displayItem.workspaceName}】` : '',
+          name: displayItem.name
+        })
+      : backfillCurrent
+        ? `${t('视频分析：已完成 {done}/{total} 个片段', {
+            done: backfillCurrent.completedSlices,
+            total: backfillCurrent.targetSlices
+          })} · ${t('导入新文件会自动暂停让路')}`
+        : avEnhanceCurrent
+          ? `${
+              avEnhanceCurrent.stage === 'stage3' ? t('视频理解') : t('音画增强')
+            }: ${avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}${avEnhanceCurrent.fileName} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks})`
+          : avEnhanceActive
+            ? t('音画增强中')
+            : t('查看分析队列 - {count} 个文件等待中', { count: waiting })
+
   return (
     <button
       data-queue-anchor={FOOTER_QUEUE_ANCHOR_ATTR}
@@ -556,25 +637,8 @@ export function FooterQueueStatusButton({
           : 'border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-primary/40 dark:border-border/40 dark:bg-card/40 dark:hover:bg-muted/40'
       }`}
       onClick={handleQueueButtonClick}
-      title={
-        !isPaused && displayItem
-          ? t('查看分析队列 - 当前: {ws}{name}', {
-              ws: displayItem.workspaceName ? `【${displayItem.workspaceName}】` : '',
-              name: displayItem.name
-            })
-          : backfillCurrent
-            ? `${t('视频分析：已完成 {done}/{total} 个片段', {
-                done: backfillCurrent.completedSlices,
-                total: backfillCurrent.targetSlices
-              })} · ${t('导入新文件会自动暂停让路')}`
-            : avEnhanceCurrent
-              ? `${
-                  avEnhanceCurrent.stage === 'stage3' ? t('视频理解') : t('音画增强')
-                }: ${avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}${avEnhanceCurrent.fileName} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks})`
-              : avEnhanceActive
-                ? t('音画增强中')
-                : t('查看分析队列 - {count} 个文件等待中', { count: waiting })
-      }
+      onDoubleClick={handleQueueButtonDoubleClick}
+      title={`${queueTooltip} · ${t('双击关闭队列')}`}
     >
       {/* 背景进度条层：主队列自适应进度条 / 独立视频补全进度条（互不干扰） */}
       {!isPaused && displayItem ? (
