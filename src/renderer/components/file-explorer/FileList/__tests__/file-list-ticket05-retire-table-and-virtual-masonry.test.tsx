@@ -235,6 +235,122 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     }
   })
 
+  it('re-observes mounted cards when baseLayout rebuilds before rAF flushes (e.g. grid->waterfall containerSize sync)', () => {
+    const items = Array.from({ length: 6 }, (_, i) => ({
+      id: `m-${i}`,
+      path: `D:/masonry/photo_${i}.jpg`,
+      name: `photo_${i}.jpg`,
+      extension: 'jpg',
+      size: 1024,
+      isDirectory: false
+    }))
+
+    let roCallback: ResizeObserverCallback | null = null
+    const observedCalls: Element[] = []
+    const unobservedCalls: Element[] = []
+    const OrigRO = globalThis.ResizeObserver
+    const OrigRAF = globalThis.requestAnimationFrame
+    const OrigCancelRAF = globalThis.cancelAnimationFrame
+    const rafQueue = new Map<number, FrameRequestCallback>()
+    let nextRafId = 1
+
+    globalThis.ResizeObserver = class MockRO {
+      constructor(cb: ResizeObserverCallback) {
+        roCallback = cb
+      }
+      observe(el: Element) {
+        observedCalls.push(el)
+      }
+      unobserve(el: Element) {
+        unobservedCalls.push(el)
+      }
+      disconnect() {}
+    } as any
+    globalThis.requestAnimationFrame = vi.fn(cb => {
+      const id = nextRafId++
+      rafQueue.set(id, cb)
+      return id
+    })
+    globalThis.cancelAnimationFrame = vi.fn(id => {
+      rafQueue.delete(id)
+    })
+
+    try {
+      const masonryLayoutRef = { current: null as any }
+      const baseProps = {
+        items: items as any,
+        containerSize: { width: 800, height: 600 },
+        gridCardWidth: 200,
+        gridShowFullFileName: false,
+        selectedPathsSet: new Set<string>(),
+        activeItem: null,
+        showsmartName: false,
+        swapFileNameDisplay: false,
+        refreshKey: 0,
+        workspaceDirectoryPath: 'D:/masonry',
+        isImageFile: () => false,
+        getFileIcon: () => <span />,
+        formatFileSize: () => '1 KB',
+        normalizeForCache,
+        isPathEqual,
+        onItemClick: vi.fn(),
+        onContextMenu: vi.fn(),
+        onDirectoryChange: vi.fn(),
+        onFileSelect: vi.fn(),
+        getAllFilesInDirectory: () => [],
+        selectedFiles: [],
+        selectionEnabled: true,
+        onScroll: vi.fn(),
+        masonryLayoutRef,
+        renderEmptyState: () => null
+      }
+
+      const { container, rerender } = render(<VirtualMasonryView {...baseProps} />)
+      const mountedCards = Array.from(container.querySelectorAll('[data-masonry-index]'))
+      expect(mountedCards.length).toBe(6)
+
+      // 模拟首帧 ResizeObserver 上报了竖图真实高度（420px），但尚未 flush rAF
+      act(() => {
+        roCallback?.(
+          [{ target: mountedCards[0], contentRect: { height: 420 } as DOMRectReadOnly } as any],
+          {} as ResizeObserver
+        )
+      })
+      expect(rafQueue.size).toBe(1)
+
+      observedCalls.length = 0
+      unobservedCalls.length = 0
+
+      // 模拟 grid 切回 waterfall 后容器宽度微调（例如滚动条出现导致 800 -> 792，列宽仍为 200 未变）
+      // baseLayout 重建并取消旧 rAF，同时必须对所有已挂载卡片重新 unobserve -> observe
+      rerender(<VirtualMasonryView {...baseProps} containerSize={{ width: 792, height: 600 }} />)
+      expect(rafQueue.size).toBe(0)
+      expect(unobservedCalls.length).toBe(6)
+      expect(observedCalls.length).toBe(6)
+
+      // 重新观测触发后，在下一帧 rAF 成功校准竖图高度，避免与同列下一张卡重叠
+      act(() => {
+        roCallback?.(
+          [{ target: mountedCards[0], contentRect: { height: 420 } as DOMRectReadOnly } as any],
+          {} as ResizeObserver
+        )
+      })
+      expect(rafQueue.size).toBe(1)
+      act(() => {
+        const callbacks = Array.from(rafQueue.values())
+        rafQueue.clear()
+        callbacks.forEach(cb => cb(16))
+      })
+      expect(masonryLayoutRef.current.itemsByIndex[0].height).toBe(420)
+      const col0 = masonryLayoutRef.current.columns[0]
+      expect(col0[1].top).toBe(420 + masonryLayoutRef.current.gap)
+    } finally {
+      globalThis.ResizeObserver = OrigRO
+      globalThis.requestAnimationFrame = OrigRAF
+      globalThis.cancelAnimationFrame = OrigCancelRAF
+    }
+  })
+
   it('mounts < 80 card DOM nodes for 5,000 items in VirtualMasonryView and updates window on scroll', () => {
     const items = Array.from({ length: 5000 }, (_, i) => ({
       id: `id-${i}`,

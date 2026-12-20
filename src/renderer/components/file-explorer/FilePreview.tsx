@@ -346,7 +346,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     if (category === FileCategory.VIDEO && videoRef.current) {
       videoRef.current.volume = mediaVolume
       videoRef.current.muted = isMediaMuted
-      videoRef.current.defaultPlaybackRate = mediaPlaybackRate
       if (Math.abs(videoRef.current.playbackRate - mediaPlaybackRate) > 0.001) {
         videoRef.current.playbackRate = mediaPlaybackRate
       }
@@ -380,7 +379,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const tick = () => {
       if (disposed) return
       const v = videoRef.current
-      if (v && !v.paused && !v.ended && Date.now() - lastPlaybackTickMsRef.current >= tickIntervalMs) {
+      if (
+        v &&
+        !v.paused &&
+        !v.ended &&
+        Date.now() - lastPlaybackTickMsRef.current >= tickIntervalMs
+      ) {
         syncLivePlaybackTimeImmediate(v)
       }
       rafId = requestAnimationFrame(tick)
@@ -530,6 +534,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const v = e.currentTarget
     markStreamActivity()
     if (streamSessionRef.current) {
+      if (Math.abs(v.playbackRate - mediaPlaybackRate) > 0.001) v.playbackRate = mediaPlaybackRate
       pendingSeekRef.current = false
       tryResumeStreamPlay(v)
       return
@@ -639,7 +644,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const v = e.currentTarget
     markStreamActivity()
     if (streamSessionRef.current) {
-      pendingSeekRef.current = false
       if (!resumePlayAfterSeekRef.current) {
         setStreamPlaying(!v.paused)
       }
@@ -648,7 +652,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       }
       v.muted = isMediaMuted
       v.volume = mediaVolume
-      v.playbackRate = mediaPlaybackRate
+      if (Math.abs(v.playbackRate - mediaPlaybackRate) > 0.001) v.playbackRate = mediaPlaybackRate
+      pendingSeekRef.current = false
       return
     }
     // 对齐全局音视频音量、静音与播放倍速偏好
@@ -1226,13 +1231,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     onProgress={markStreamActivity}
                     onLoadedData={e => {
                       markStreamActivity()
-                      pendingSeekRef.current = false
-                      streamLoadedRef.current = true
-                      setStreamLoaded(true)
-                      e.currentTarget.defaultPlaybackRate = mediaPlaybackRate
                       if (Math.abs(e.currentTarget.playbackRate - mediaPlaybackRate) > 0.001) {
                         e.currentTarget.playbackRate = mediaPlaybackRate
                       }
+                      pendingSeekRef.current = false
+                      streamLoadedRef.current = true
+                      setStreamLoaded(true)
                       tryResumeStreamPlay(e.currentTarget)
                     }}
                     onPlay={() => setStreamPlaying(true)}

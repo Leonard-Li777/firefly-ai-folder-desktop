@@ -133,114 +133,115 @@ export function useFirstAnalyzedAutoJump({
 
   const prevSeqRef = useRef(completedNotificationSeq)
   const hasSeenCompletionRef = useRef(false)
+  const pendingJumpRef = useRef(false)
   const inFlightRef = useRef(false)
   const hasProbedHistoricalRef = useRef(false)
   const jumpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const gateCleanupRef = useRef<(() => void) | null>(null)
+  const tryScheduleAutoJumpRef = useRef<() => void>(() => {})
 
-  // 1. 用户主动访问「已分析」页面（含子路径）即视为已知晓入口，永久标记完成
-  useEffect(() => {
-    const normalizedPath = normalizeRoutePath(currentPath)
+  const detachGateWatchers = () => {
+    if (gateCleanupRef.current) {
+      gateCleanupRef.current()
+      gateCleanupRef.current = null
+    }
+  }
+
+  const cancelPendingJump = () => {
+    pendingJumpRef.current = false
+    detachGateWatchers()
+    if (jumpTimerRef.current !== null) {
+      clearTimeout(jumpTimerRef.current)
+      jumpTimerRef.current = null
+    }
+    inFlightRef.current = false
+  }
+
+  const readCurrentGateContext = (): FirstAnalyzedAutoJumpGateContext => {
+    const settingsState = useSettingsStore.getState()
+    const pluginState = usePluginCenterStore.getState()
+    const searchState = useSearchStore.getState()
+    const queueState = useAnalysisQueueStore.getState()
+    const hasOpenModalDialog = hasVisibleModalDialog()
+    return {
+      currentPath: latestContextRef.current.currentPath,
+      startupPhase: latestContextRef.current.startupPhase,
+      isBlockingGateActive: latestContextRef.current.isBlockingGateActive,
+      isSystemSettingsOpen: settingsState.isSystemSettingsOpen,
+      isWorkspaceSettingsOpen: settingsState.isWorkspaceSettingsOpen,
+      isPluginCenterOverlayOpen: pluginState.isOverlayOpen,
+      isSearchOverlayOpen: searchState.isSearchOverlayOpen,
+      showConfirmModal: queueState.showConfirmModal,
+      showReconciliationDialog: queueState.showReconciliationDialog,
+      hasOpenModalDialog
+    }
+  }
+
+  const attachGateWatchers = () => {
+    if (gateCleanupRef.current) return
+    const onGateMayHaveCleared = () => {
+      tryScheduleAutoJumpRef.current()
+    }
+    const unsubSettings = useSettingsStore.subscribe(onGateMayHaveCleared)
+    const unsubPlugin = usePluginCenterStore.subscribe(onGateMayHaveCleared)
+    const unsubSearch = useSearchStore.subscribe(onGateMayHaveCleared)
+    const unsubQueue = useAnalysisQueueStore.subscribe(onGateMayHaveCleared)
+    let observer: MutationObserver | null = null
     if (
-      normalizedPath === '/analyzed-directory' ||
-      normalizedPath.startsWith('/analyzed-directory/')
+      typeof MutationObserver !== 'undefined' &&
+      typeof document !== 'undefined' &&
+      document.body
     ) {
-      markFirstAnalyzedAutoJumpDone()
-    }
-  }, [currentPath])
-
-  // 2. 老用户存量豁免：冷启动进入 ready 后单次探测本地是否已有历史已分析文件
-  useEffect(() => {
-    if (startupPhase !== 'ready') return
-    if (hasProbedHistoricalRef.current) return
-    hasProbedHistoricalRef.current = true
-
-    if (isFirstAnalyzedAutoJumpDone()) return
-    const getCount = window.electronAPI?.analyzedDirectory?.getAnalyzedFilesCount
-    if (typeof getCount !== 'function') return
-
-    let cancelled = false
-    void Promise.resolve(getCount())
-      .then(count => {
-        if (cancelled) return
-        if (typeof count !== 'number' || count <= 0) return
-        // 若尚无本会话新完成文件，或总数大于本会话新完成文件数，均说明存在历史已分析文件（老用户）
-        const sessionNewCount = useAnalyzedDirectoryStore.getState().newFilesCount
-        const hasHistoricalFiles = !hasSeenCompletionRef.current || count > sessionNewCount
-        if (hasHistoricalFiles) {
-          markFirstAnalyzedAutoJumpDone()
-          if (jumpTimerRef.current !== null) {
-            clearTimeout(jumpTimerRef.current)
-            jumpTimerRef.current = null
-            inFlightRef.current = false
-          }
-        }
+      observer = new MutationObserver(onGateMayHaveCleared)
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-modal', 'open', 'hidden', 'data-state', 'style', 'class']
       })
-      .catch(() => {
-        // 探测失败不阻断正常流程
-      })
-
-    return () => {
-      cancelled = true
     }
-  }, [startupPhase])
-
-  // 3. 卸载时清理定时器并复位高亮态
-  useEffect(() => {
-    return () => {
-      if (jumpTimerRef.current !== null) {
-        clearTimeout(jumpTimerRef.current)
-        jumpTimerRef.current = null
-      }
-      if (highlightTimerRef.current !== null) {
-        clearTimeout(highlightTimerRef.current)
-        highlightTimerRef.current = null
-        useAnalyzedDirectoryStore.getState().setHighlightAnalyzedStep(false)
-      }
-      inFlightRef.current = false
+    gateCleanupRef.current = () => {
+      unsubSettings()
+      unsubPlugin()
+      unsubSearch()
+      unsubQueue()
+      observer?.disconnect()
     }
-  }, [])
+  }
 
-  // 4. 监听首个文件分析完成增量信号，经安全门禁与短缓冲后执行一次性跳转
-  useEffect(() => {
-    if (completedNotificationSeq <= prevSeqRef.current) return
-    prevSeqRef.current = completedNotificationSeq
-    hasSeenCompletionRef.current = true
-
-    if (isFirstAnalyzedAutoJumpDone() || inFlightRef.current) return
-
-    const readCurrentGateContext = (): FirstAnalyzedAutoJumpGateContext => {
-      const settingsState = useSettingsStore.getState()
-      const pluginState = usePluginCenterStore.getState()
-      const searchState = useSearchStore.getState()
-      const queueState = useAnalysisQueueStore.getState()
-      const hasOpenModalDialog = hasVisibleModalDialog()
-      return {
-        currentPath: latestContextRef.current.currentPath,
-        startupPhase: latestContextRef.current.startupPhase,
-        isBlockingGateActive: latestContextRef.current.isBlockingGateActive,
-        isSystemSettingsOpen: settingsState.isSystemSettingsOpen,
-        isWorkspaceSettingsOpen: settingsState.isWorkspaceSettingsOpen,
-        isPluginCenterOverlayOpen: pluginState.isOverlayOpen,
-        isSearchOverlayOpen: searchState.isSearchOverlayOpen,
-        showConfirmModal: queueState.showConfirmModal,
-        showReconciliationDialog: queueState.showReconciliationDialog,
-        hasOpenModalDialog
-      }
-    }
-
-    if (!canTriggerFirstAnalyzedAutoJump(readCurrentGateContext())) {
+  tryScheduleAutoJumpRef.current = () => {
+    if (!pendingJumpRef.current || inFlightRef.current) return
+    if (isFirstAnalyzedAutoJumpDone()) {
+      cancelPendingJump()
       return
     }
 
+    if (!canTriggerFirstAnalyzedAutoJump(readCurrentGateContext())) {
+      // 安全门禁暂未放行（例如工作目录配置向导/确认弹窗尚未关闭或处于关闭动画中）：
+      // 保留一次性待跳意图并监听门禁解除，避免首个文件完成信号被永久丢弃
+      attachGateWatchers()
+      return
+    }
+
+    detachGateWatchers()
     inFlightRef.current = true
     jumpTimerRef.current = setTimeout(() => {
       jumpTimerRef.current = null
       inFlightRef.current = false
 
-      if (isFirstAnalyzedAutoJumpDone()) return
-      if (!canTriggerFirstAnalyzedAutoJump(readCurrentGateContext())) return
+      if (isFirstAnalyzedAutoJumpDone()) {
+        cancelPendingJump()
+        return
+      }
+      if (!canTriggerFirstAnalyzedAutoJump(readCurrentGateContext())) {
+        if (pendingJumpRef.current) {
+          attachGateWatchers()
+        }
+        return
+      }
 
+      pendingJumpRef.current = false
       // 跳转前同步落盘，并通过 PersistentTooltip 统一契约关闭旧气泡，彻底杜绝并发或二次触发
       markFirstAnalyzedAutoJumpDone()
       dismissTooltipPermanently(ANALYZED_BADGE_TOOLTIP_ID)
@@ -272,5 +273,77 @@ export function useFirstAnalyzedAutoJump({
         }
       )
     }, FIRST_ANALYZED_AUTO_JUMP_DELAY_MS)
+  }
+
+  // 1. 用户主动访问「已分析」页面（含子路径）即视为已知晓入口，永久标记完成
+  useEffect(() => {
+    const normalizedPath = normalizeRoutePath(currentPath)
+    if (
+      normalizedPath === '/analyzed-directory' ||
+      normalizedPath.startsWith('/analyzed-directory/')
+    ) {
+      markFirstAnalyzedAutoJumpDone()
+      cancelPendingJump()
+      return
+    }
+    if (pendingJumpRef.current) {
+      tryScheduleAutoJumpRef.current()
+    }
+  }, [currentPath, startupPhase, isBlockingGateActive])
+
+  // 2. 老用户存量豁免：冷启动进入 ready 后单次探测本地是否已有历史已分析文件
+  useEffect(() => {
+    if (startupPhase !== 'ready') return
+    if (hasProbedHistoricalRef.current) return
+    hasProbedHistoricalRef.current = true
+
+    if (isFirstAnalyzedAutoJumpDone()) return
+    const getCount = window.electronAPI?.analyzedDirectory?.getAnalyzedFilesCount
+    if (typeof getCount !== 'function') return
+
+    let cancelled = false
+    void Promise.resolve(getCount())
+      .then(count => {
+        if (cancelled) return
+        if (typeof count !== 'number' || count <= 0) return
+        // 若尚无本会话新完成文件，或总数大于本会话新完成文件数，均说明存在历史已分析文件（老用户）
+        const sessionNewCount = useAnalyzedDirectoryStore.getState().newFilesCount
+        const hasHistoricalFiles = !hasSeenCompletionRef.current || count > sessionNewCount
+        if (hasHistoricalFiles) {
+          markFirstAnalyzedAutoJumpDone()
+          cancelPendingJump()
+        }
+      })
+      .catch(() => {
+        // 探测失败不阻断正常流程
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [startupPhase])
+
+  // 3. 卸载时清理定时器、门禁监听并复位高亮态
+  useEffect(() => {
+    return () => {
+      cancelPendingJump()
+      if (highlightTimerRef.current !== null) {
+        clearTimeout(highlightTimerRef.current)
+        highlightTimerRef.current = null
+        useAnalyzedDirectoryStore.getState().setHighlightAnalyzedStep(false)
+      }
+    }
+  }, [])
+
+  // 4. 监听首个文件分析完成增量信号，经安全门禁与短缓冲后执行一次性跳转
+  useEffect(() => {
+    if (completedNotificationSeq <= prevSeqRef.current) return
+    prevSeqRef.current = completedNotificationSeq
+    hasSeenCompletionRef.current = true
+
+    if (isFirstAnalyzedAutoJumpDone() || inFlightRef.current) return
+
+    pendingJumpRef.current = true
+    tryScheduleAutoJumpRef.current()
   }, [completedNotificationSeq])
 }

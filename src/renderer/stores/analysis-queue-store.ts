@@ -1318,6 +1318,9 @@ export function enqueueAnalysisQueueUpdate(rawPayload: unknown): void {
   }
 
   if (normalized.terminalDeltas.length > 0) {
+    if (normalized.isDualTrack) {
+      bucket.pendingIsDualTrack = true
+    }
     for (const delta of normalized.terminalDeltas) {
       bucket.pendingDeltas.push(delta)
     }

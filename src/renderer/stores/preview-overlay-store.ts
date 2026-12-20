@@ -5,6 +5,24 @@ export type PagePreviewMode = 'split' | 'fullscreen' | 'closed'
 
 export type MediaFitMode = 'contain' | 'original' | 'fit-width'
 
+export const VIDEO_PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3] as const
+
+export const MIN_MEDIA_PLAYBACK_RATE = 0.25
+export const MAX_MEDIA_PLAYBACK_RATE = 4.0
+
+export function normalizeMediaPlaybackRate(rate: number): number {
+  if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+    return 1
+  }
+  const clamped = Math.min(MAX_MEDIA_PLAYBACK_RATE, Math.max(MIN_MEDIA_PLAYBACK_RATE, rate))
+  return Math.round(clamped * 100) / 100
+}
+
+export function formatPlaybackRateLabel(rate: number): string {
+  const safe = normalizeMediaPlaybackRate(rate)
+  return `${Number(safe.toFixed(2))}x`
+}
+
 interface PagePreviewState {
   mode: PagePreviewMode
   /** 该页面当前正在预览的文件路径（独立于全局 filePath，避免页面切换时互相覆盖） */
@@ -32,6 +50,9 @@ interface PreviewOverlayState {
   /** 全局预览音视频音量大小 0.0~1.0（持久化于 localStorage，文件预览的视频与音频共用，TTS/音乐不受影响） */
   mediaVolume: number
   setMediaVolume: (volume: number) => void
+  /** 全局预览视频播放倍速 0.25~4.0（持久化于 localStorage，跨文件/分栏/全屏/原生与软解流共用） */
+  mediaPlaybackRate: number
+  setMediaPlaybackRate: (rate: number) => void
   /** 媒体预览缩放三态：contain(等比全显) | original(原始尺寸) | fit-width(适应宽度) */
   mediaFitMode: MediaFitMode
   setMediaFitMode: (mode: MediaFitMode) => void
@@ -163,6 +184,44 @@ export function setMediaVolume(volume: number): void {
   usePreviewOverlayStore.getState().setMediaVolume(volume)
 }
 
+export const MEDIA_PLAYBACK_RATE_STORAGE_KEY = 'firefly_media_playback_rate_state'
+
+export function loadMediaPlaybackRateState(): number {
+  try {
+    const val = localStorage.getItem(MEDIA_PLAYBACK_RATE_STORAGE_KEY)
+    if (val !== null) {
+      const num = Number(val)
+      if (
+        Number.isFinite(num) &&
+        num >= MIN_MEDIA_PLAYBACK_RATE &&
+        num <= MAX_MEDIA_PLAYBACK_RATE
+      ) {
+        return normalizeMediaPlaybackRate(num)
+      }
+    }
+  } catch (err) {
+    console.error('加载视频播放倍速状态失败:', err)
+  }
+  return 1
+}
+
+export function saveMediaPlaybackRateState(rate: number): void {
+  try {
+    const safe = normalizeMediaPlaybackRate(rate)
+    localStorage.setItem(MEDIA_PLAYBACK_RATE_STORAGE_KEY, String(safe))
+  } catch (err) {
+    console.error('保存视频播放倍速状态失败:', err)
+  }
+}
+
+export function getMediaPlaybackRate(): number {
+  return usePreviewOverlayStore.getState().mediaPlaybackRate
+}
+
+export function setMediaPlaybackRate(rate: number): void {
+  usePreviewOverlayStore.getState().setMediaPlaybackRate(rate)
+}
+
 function getStorageKey(pageId: string): string {
   return `preview-mode-${pageId}`
 }
@@ -218,6 +277,12 @@ export const usePreviewOverlayStore = create<PreviewOverlayState>((set, get) => 
     const safe = Math.min(1, Math.max(0, volume))
     saveMediaVolumeState(safe)
     set({ mediaVolume: safe })
+  },
+  mediaPlaybackRate: loadMediaPlaybackRateState(),
+  setMediaPlaybackRate: (rate: number) => {
+    const safe = normalizeMediaPlaybackRate(rate)
+    saveMediaPlaybackRateState(safe)
+    set({ mediaPlaybackRate: safe })
   },
   mediaFitMode: 'contain',
   setMediaFitMode: (mode: MediaFitMode) => set({ mediaFitMode: mode }),

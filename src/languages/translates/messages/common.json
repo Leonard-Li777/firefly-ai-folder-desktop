@@ -8243,8 +8243,8 @@
       "ru-RU": "793e8a0b"
     }
   },
-  "支持 240+ 种预览格式": {
-    "en-US": "Support 240+ preview formats",
+  "支持 300+ 种预览格式": {
+    "en-US": "Support 300+ preview formats",
     "es-ES": "Admite más de 240 formatos de vista previa",
     "ar-EG": "دعم 240 + تنسيقات المعاينة",
     "pt-PT": "Suporte 240 + formatos de visualização",
@@ -8252,7 +8252,7 @@
     "ja-JP": "サポート240+プレビューフォーマット",
     "de-DE": "Unterstützt mehr als 240 Vorschauformate",
     "fr-FR": "Prise en charge de plus de 240 formats de prévisualisation",
-    "ko-KR": "지원 240+미리보기 형식",
+    "ko-KR": "지원 300+미리보기 형식",
     "$files": ["src/renderer/components/common/SupportedFormats.tsx(7313-7330)"],
     "$id": 11419,
     "$reviewed": {

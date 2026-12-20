@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { Button } from '../ui/button'
@@ -7,6 +8,9 @@ import { Label } from '../ui/label'
 import {
   usePreviewOverlayStore,
   getCurrentVideoPlaybackTime,
+  VIDEO_PLAYBACK_RATES,
+  formatPlaybackRateLabel,
+  normalizeMediaPlaybackRate,
   type MediaFitMode
 } from '../../stores/preview-overlay-store'
 import { TTSActionGroup } from '../common/TTSActionGroup'
@@ -61,9 +65,16 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   const pageStates = usePreviewOverlayStore(s => s.pageStates)
   const mediaFitMode = usePreviewOverlayStore(s => s.mediaFitMode)
   const cycleMediaFitMode = usePreviewOverlayStore(s => s.cycleMediaFitMode)
+  const mediaPlaybackRate = usePreviewOverlayStore(s => s.mediaPlaybackRate)
+  const setMediaPlaybackRate = usePreviewOverlayStore(s => s.setMediaPlaybackRate)
   const togglePreviewMode = usePreviewOverlayStore(s => s.togglePreviewMode)
   const closePreview = usePreviewOverlayStore(s => s.closePreview)
   const pageMode = pageStates[pageId]?.mode || 'split'
+
+  const [rateMenuOpen, setRateMenuOpen] = useState(false)
+  const [rateMenuPos, setRateMenuPos] = useState<{ top: number; left: number } | null>(null)
+  const rateButtonRef = useRef<HTMLButtonElement>(null)
+  const rateMenuRef = useRef<HTMLDivElement>(null)
 
   // 优先使用当前预览文件路径，避免 store 中残留其他页面的文件路径导致打开错误文件
   const targetFilePath = currentFilePath || storeFilePath
@@ -72,10 +83,53 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
     () => Boolean(textContent && /\S/.test(textContent)),
     [textContent]
   )
+  const isVideoFile =
+    Boolean(targetFilePath || fileName) &&
+    isCategory(targetFilePath || fileName, FileCategory.VIDEO)
   const isMediaFile =
     Boolean(targetFilePath || fileName) &&
-    (isCategory(targetFilePath || fileName, FileCategory.IMAGE) ||
-      isCategory(targetFilePath || fileName, FileCategory.VIDEO))
+    (isCategory(targetFilePath || fileName, FileCategory.IMAGE) || isVideoFile)
+  const safePlaybackRate = normalizeMediaPlaybackRate(mediaPlaybackRate)
+
+  useEffect(() => {
+    if (!isVideoFile) {
+      setRateMenuOpen(false)
+    }
+  }, [isVideoFile, targetFilePath])
+
+  useEffect(() => {
+    if (!rateMenuOpen) return
+    const updatePosition = () => {
+      const rect = rateButtonRef.current?.getBoundingClientRect()
+      if (!rect) return
+      const menuWidth = rateMenuRef.current?.offsetWidth || 72
+      const clampedLeft = Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8))
+      setRateMenuPos({ top: rect.bottom + 4, left: clampedLeft })
+    }
+    updatePosition()
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (rateButtonRef.current?.contains(target) || rateMenuRef.current?.contains(target)) {
+        return
+      }
+      setRateMenuOpen(false)
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setRateMenuOpen(false)
+      }
+    }
+    window.addEventListener('resize', updatePosition)
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleKeyDown, true)
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleKeyDown, true)
+    }
+  }, [rateMenuOpen])
 
   const handleOpenNewWindow = useCallback(() => {
     if (targetFilePath) {
@@ -192,6 +246,66 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
 
         {/* 次要操作按钮组：文件名归零后优先收缩此区域，不反向裁切左侧开关与 TTS */}
         <div className="flex items-center gap-1 shrink min-w-0 overflow-hidden">
+          {/* 视频播放倍速切换（原生播放器与软解流式播放统一生效，联动时间轴标签与音画同步） */}
+          {isVideoFile && (
+            <>
+              <Button
+                ref={rateButtonRef}
+                variant="ghost"
+                onClick={() => setRateMenuOpen(prev => !prev)}
+                size="sm"
+                data-testid="preview-video-playback-rate-toggle"
+                data-playback-rate={safePlaybackRate}
+                aria-haspopup="menu"
+                aria-expanded={rateMenuOpen}
+                aria-label={t('播放倍速')}
+                title={t('播放倍速')}
+                className={cn(
+                  'h-7 px-2 text-xs font-mono tabular-nums shrink-0 transition-colors gap-1',
+                  safePlaybackRate !== 1 ? 'bg-primary/15 text-primary font-medium' : 'font-normal'
+                )}
+              >
+                <MaterialIcon icon="speed" className="text-sm shrink-0" />
+                <span>{formatPlaybackRateLabel(safePlaybackRate)}</span>
+              </Button>
+              {rateMenuOpen &&
+                rateMenuPos &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                  <div
+                    ref={rateMenuRef}
+                    role="menu"
+                    data-testid="preview-video-playback-rate-menu"
+                    style={{ top: rateMenuPos.top, left: rateMenuPos.left }}
+                    className="fixed z-[9999] min-w-[72px] rounded-md border border-border bg-popover p-1 shadow-lg text-xs flex flex-col gap-0.5"
+                  >
+                    {VIDEO_PLAYBACK_RATES.map(rate => {
+                      const active = Math.abs(safePlaybackRate - rate) < 0.001
+                      return (
+                        <button
+                          key={rate}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          data-testid={`preview-video-playback-rate-option-${rate}`}
+                          onClick={() => {
+                            setMediaPlaybackRate(rate)
+                            setRateMenuOpen(false)
+                          }}
+                          className={cn(
+                            'w-full px-2 py-1 text-center font-mono text-[11px] tabular-nums rounded-sm hover:bg-accent transition-colors cursor-pointer',
+                            active && 'bg-primary/15 text-primary font-semibold'
+                          )}
+                        >
+                          {formatPlaybackRateLabel(rate)}
+                        </button>
+                      )
+                    })}
+                  </div>,
+                  document.body
+                )}
+            </>
+          )}
           {/* 固定宽高媒体文件（图片/视频）三态缩放切换：等比全显 -> 原始尺寸 -> 适应宽度 */}
           {isMediaFile &&
             (() => {

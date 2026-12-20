@@ -46,6 +46,13 @@ export const PreviewOverlay: React.FC = () => {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (
+          document.querySelector(
+            '[data-testid="preview-video-playback-rate-menu"],[data-testid="stream-playback-rate-menu"]'
+          )
+        ) {
+          return
+        }
         e.preventDefault()
         e.stopPropagation()
         closePreview(activePageId)
