@@ -9,6 +9,7 @@ import {
   LOCATE_FLASH_DURATION_MS,
   ROW_HEIGHT_DOUBLE,
   formatElapsedMs,
+  formatQueueErrorMessage,
   getAvClearLabel,
   getAvEnhanceClearedWatermarkKey,
   isSameQueueFilePath,
@@ -110,8 +111,9 @@ const AvRowRenderer = React.memo(
       : Number(item.stage3TotalWindows ?? item.totalChunks ?? 0)
     const doneChunks = status === 'completed' && totalChunks > 0 ? totalChunks : rawDoneChunks
     const stageErrorCode = isStage1Row ? item.stage2ErrorCode : item.stage3ErrorCode
-    const errorText =
+    const rawErrorText =
       item.error || (stageErrorCode && stageErrorCode !== 'none' ? stageErrorCode : '')
+    const errorText = formatQueueErrorMessage(rawErrorText)
     const isLockedPro = item.pendingReason === 'locked_pro'
     const pct =
       status === 'completed'
@@ -253,7 +255,7 @@ const AvRowRenderer = React.memo(
                   : t('待处理')}
           </span>
         </div>
-        <div className="px-2 text-muted-foreground truncate" title={errorText}>
+        <div className="px-2 text-muted-foreground truncate" title={errorText || undefined}>
           {errorText || '—'}
         </div>
         <div

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AnalysisQueueItem } from '@firefly/types/types'
-import { formatDuration, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { t } from '@app/languages'
 
 /** 四队列 CSS 栅格（与 Demo HTML 像素级对齐） */
@@ -203,9 +203,149 @@ export function getMainStageLabel(status: AnalysisQueueItem['status'], stage?: n
   }
 }
 
+const RAW_SNAKE_CODE_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/
+const RAW_UPPER_SNAKE_CODE_PATTERN = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/
+const RAW_DOTTED_ERROR_KEY_PATTERN = /^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+){2,}$/
+
+/**
+ * 静态字面量 switch 映射：将内部错误码 / 状态码转换为用户易懂的中文提示
+ * （严禁动态 t(var)，严禁暴露 WeMM / ONNX / CUDA / GGUF / FFmpeg / Stage 2/3 等工程黑话）。
+ * 任意未知纯 snake_case / UPPER_SNAKE_CASE / 点分内部错误码均安全降级为通用文案。
+ */
+export function formatQueueErrorMessage(raw?: string | null): string {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  if (!text) return ''
+  const lower = text.toLowerCase()
+
+  if (lower.startsWith('analysis_degraded')) {
+    return t('视频画面分析未完整完成，可尝试重试')
+  }
+  if (lower.startsWith('video_chunk_span_outdated')) {
+    return t('视频切片规则已更新')
+  }
+
+  switch (lower) {
+    case 'none':
+      return ''
+    case 'codec_error':
+      return t('音视频编码不受支持或文件损坏')
+    case 'io_error':
+      return t('文件读取异常，请检查磁盘连接或权限')
+    case 'disk_full':
+    case 'enospc':
+      return t('磁盘剩余空间不足，已暂停以保护系统盘')
+    case 'oom_error':
+      return t('可用内存不足，已暂停处理')
+    case 'vram_overflow':
+      return t('显存占用过高，已自动降级保护')
+    case 'vram_busy':
+      return t('显存紧张等待恢复')
+    case 'timeout_recoverable':
+    case 'request_timeout':
+    case 'timeout':
+    case 'etimedout':
+      return t('当前任务处理超时，可点击重试')
+    case 'process_crash':
+      return t('本地处理进程意外中断，可点击重试')
+    case 'module_uninstalled':
+      return t('所需增强组件已卸载')
+    case 'entitlement_downgraded':
+    case 'locked_pro':
+    case 'wemm_pro_cap':
+    case 'free_cap':
+    case 'pro_cap':
+    case 'free_tier_cap':
+      return t('超出当前版本体验范围')
+    case 'cancelled':
+      return t('已取消处理')
+    case 'visual_skipped_budget':
+      return t('分析耗时超出预算，已跳过部分画面')
+    case 'budget_structural':
+      return t('视频时长或复杂度超出当前分析预算')
+    case 'pre_elapsed':
+      return t('预处理耗时较长，可点击重试')
+    case 'engine_service_stopped':
+      return t('本地计算服务未启动，请稍候重试')
+    case 'engine_starting':
+      return t('本地计算服务正在启动，请稍候')
+    case 'engine_swapping':
+      return t('正在切换本地模型，请稍候')
+    case 'engine_failed':
+      return t('本地计算服务启动失败，请检查设置')
+    case 'econnrefused':
+    case 'econnreset':
+    case 'ebusy':
+    case 'err_connection_refused':
+    case 'err_connection_reset':
+    case 'err_connection_closed':
+    case 'err_connection_aborted':
+    case 'err_connection_failed':
+      return t('本地服务连接中断，可点击重试')
+    case 'enoent':
+    case 'file_not_found':
+      return t('文件不存在或已被移动')
+    case 'eacces':
+    case 'eperm':
+    case 'permission_denied':
+      return t('没有文件访问权限')
+    case 'av_enhance.error.pro_required':
+      return t('升级 Pro 后可解锁整部视频的影音深度增强')
+    case 'av_enhance.error.vram_busy':
+      return t('当前显卡显存占用较高，已自动暂停')
+    case 'av_enhance.error.stage3_vram_insufficient':
+      return t('当前可用显存不足，请关闭占用显存的应用后重试')
+    case 'av_enhance.error.hardware_unsupported':
+      return t('当前设备暂不支持影音深度增强')
+    case 'av_enhance.error.module_missing':
+      return t('尚未配置影音深度增强组件')
+    case 'av_enhance.error.engine_busy':
+      return t('本地计算引擎正在处理其他任务，请稍候')
+    case 'av_enhance.error.job_already_running':
+      return t('当前目录正在执行影音深度增强')
+    case 'av_enhance.error.stale_version':
+      return t('任务状态已更新，请重新操作')
+    case 'av_enhance.error.not_found':
+      return t('未找到对应的视频增强任务')
+    case 'av_enhance.error.chunk_out_of_order':
+      return t('视频片段进度出现偏差，请稍后重试')
+    case 'av_enhance.error.not_initialized':
+      return t('影音深度增强服务正在准备中')
+    case 'av_enhance.error.internal':
+      return t('处理异常，可尝试重试')
+    default:
+      if (
+        RAW_SNAKE_CODE_PATTERN.test(text) ||
+        RAW_UPPER_SNAKE_CODE_PATTERN.test(text) ||
+        RAW_DOTTED_ERROR_KEY_PATTERN.test(lower)
+      ) {
+        return t('处理异常，可尝试重试')
+      }
+      return text
+  }
+}
+
+/**
+ * 统一总耗时自适应格式化：
+ * - 空值 / <= 0 / 非有限数：`—`
+ * - 0 < ms < 1000：`<1s`
+ * - < 60s：`${s}s`（如 `14s`）
+ * - 60s <= s < 3600s：`MM:SS`（两位补零，如 `02:14`）
+ * - >= 3600s：`HH:MM:SS`（两位补零，如 `01:02:14`）
+ */
 export function formatElapsedMs(ms?: number | null): string {
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '—'
-  return formatDuration(ms)
+  if (ms < 1000) return '<1s'
+  const totalSeconds = Math.floor(ms / 1000)
+  if (totalSeconds < 60) return `${totalSeconds}s`
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  const mm = String(minutes).padStart(2, '0')
+  const ss = String(seconds).padStart(2, '0')
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${mm}:${ss}`
+  }
+  return `${mm}:${ss}`
 }
 
 export interface LiveElapsedActiveEntry {

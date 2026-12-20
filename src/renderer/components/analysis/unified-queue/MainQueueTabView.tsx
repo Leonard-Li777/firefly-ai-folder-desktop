@@ -13,6 +13,7 @@ import {
   LOCATE_FLASH_DURATION_MS,
   ROW_HEIGHT_MAIN,
   formatElapsedMs,
+  formatQueueErrorMessage,
   getMainClearLabel,
   getMainStageLabel,
   isSameQueueFilePath,
@@ -105,7 +106,7 @@ const MainRowRenderer = React.memo(
     const failedReason = item.isUnit
       ? t('已经有序，跳过分析，如需强制分析：请创建独立的工作目录')
       : item.status === 'failed'
-        ? item.error || t('未知失败原因')
+        ? formatQueueErrorMessage(item.error) || t('未知失败原因')
         : ''
 
     const baseElapsedMs =
