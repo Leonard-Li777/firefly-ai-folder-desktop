@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import { registerConfigIPCHandlers } from './config'
 import { registerFileIPCHandlers } from './file'
 import { registerAIServiceIPCHandlers } from './ai-service'
@@ -9,19 +10,212 @@ import { registerQueueWindowIPCHandlers } from './queue-window-ipc'
 import { registerMiscIPCHandlers } from './misc'
 import { registerEngineBridgeIPCHandlers } from './engine-bridge'
 import { registerUpdateIPCHandlers } from './update'
-import { registerTTSIPCHandlers } from './tts'
 import { registerDeviceBindIPCHandlers } from './device-bind'
 import { registerRegionIPCHandlers } from './region'
 import { registerPreviewIPCHandlers } from './preview'
 import { registerVoiceIPCHandlers } from './voice'
-import { registerExternalApiIPCHandlers } from './external-api'
-import { registerAvEnhanceIPCHandlers } from './av-enhance-ipc'
 import { registerModularResourceIpcHandlers } from '../../runtime-services/ipc/modular-resource-ipc-handler'
 import { registerHibernationIPCHandlers } from '../../runtime-services/ipc/hibernation-ipc-handler'
 import { workspaceRuntimeContextService } from '../../runtime-services/system/workspace-runtime-context-service'
 import { logger, LogCategory } from '@firefly/shared'
 
+/**
+ * 延迟注册 IPC 模块静态通道清单（Ticket 01 / Spec §2.1 & §3.2）
+ *
+ * 严禁从 `./tts`、`./av-enhance-ipc`、`./external-api` 顶层静态导入常量，
+ * 以免破坏冷启动延迟加载边界；本清单与对应模块真实注册通道由单测硬断言 100% 一致（零漂移）。
+ */
+export const DEFERRED_IPC_CHANNEL_MANIFEST = {
+  tts: [
+    'tts:synthesize-chunk',
+    'tts:abort-session',
+    'tts:save-wav-file',
+    'tts:get-cache-path',
+    'tts:read-wav-metadata',
+    'tts:read-wav-file',
+    'tts:append-wav-chunk',
+    'tts:locate-wav-file',
+    'tts:list-voices',
+    'tts:analyze-voice-file',
+    'tts:save-custom-voice',
+    'tts:remove-custom-voice',
+    'tts:scale-wav',
+    'tts:derive-scaled-wav',
+    'tts:split-chunks',
+    'tts:save-chunk',
+    'tts:read-chunk',
+    'tts:stream-start'
+  ],
+  'av-enhance-ipc': [
+    'av-enhance:get-resolved-config',
+    'av-enhance:list-pending-videos',
+    'av-enhance:get-active-progress',
+    'av-enhance:start',
+    'av-enhance:pause',
+    'av-enhance:retry',
+    'av-enhance:clear-degradation',
+    'av-enhance:prioritize',
+    'av-enhance:skip-workspace',
+    'av-enhance:setup-get-state',
+    'av-enhance:setup-install',
+    'av-enhance:setup-cancel',
+    'av-enhance:setup-uninstall'
+  ],
+  'external-api': [
+    'external-api:get-status',
+    'external-api:set-desired',
+    'external-api:test-connection'
+  ]
+} as const
+
+export type DeferredIpcModuleName = keyof typeof DEFERRED_IPC_CHANNEL_MANIFEST
+
+export interface DeferredIpcMainLike {
+  handle: (channel: string, listener: (...args: any[]) => any) => void
+  removeHandler: (channel: string) => void
+}
+
+export interface DeferredIpcLoaders {
+  tts?: () => Promise<{
+    registerTTSIPCHandlers: () => void
+    isTTSActive?: () => boolean
+  }>
+  'av-enhance-ipc'?: () => Promise<{
+    registerAvEnhanceIPCHandlers: (targetIpcMain?: any) => void
+  }>
+  'external-api'?: () => Promise<{
+    registerExternalApiIPCHandlers: () => void
+  }>
+}
+
+export interface SetupDeferredIpcOptions {
+  ipc?: DeferredIpcMainLike
+  loaders?: DeferredIpcLoaders
+  onWarn?: (message: string, err?: unknown) => void
+}
+
+/** 延迟加载的 TTS 活跃检测器：模块尚未加载前无活跃会话，恒返回 false */
+let loadedTtsActiveChecker: (() => boolean) | null = null
+
+export function isDeferredTTSActive(): boolean {
+  return loadedTtsActiveChecker ? loadedTtsActiveChecker() : false
+}
+
+/** 延迟 IPC 注册完成门闩（不设人为超时，供 createMainWindow/createWindow 内部首行幂等 await） */
+export let deferredIpcReady: Promise<void> = Promise.resolve()
+let deferredIpcSetupStarted = false
+
+export function getDeferredIpcReady(): Promise<void> {
+  return deferredIpcReady
+}
+
+function registerFailedModuleStubs(
+  moduleName: DeferredIpcModuleName,
+  reason: string,
+  ipc: DeferredIpcMainLike,
+  onWarn?: (message: string, err?: unknown) => void
+): void {
+  const channels = DEFERRED_IPC_CHANNEL_MANIFEST[moduleName]
+  for (const channel of channels) {
+    try {
+      ipc.removeHandler(channel)
+    } catch {
+      // 通道尚未注册时忽略
+    }
+    try {
+      ipc.handle(channel, async () => {
+        throw new Error(`[IPC_SETUP_FAILED:${moduleName}] ${reason}`)
+      })
+    } catch (stubErr) {
+      if (onWarn) {
+        onWarn(`[IPC] deferred stub registration failed for ${channel}`, stubErr)
+      } else {
+        logger.warn(
+          LogCategory.MAIN,
+          `[IPC] 延迟模块 ${moduleName} 注册降级 Stub 通道 ${channel} 失败:`,
+          stubErr
+        )
+      }
+    }
+  }
+}
+
+/**
+ * 异步动态导入并注册延迟 IPC 模块（tts / av-enhance-ipc / external-api）。
+ * 任意模块导入或注册中途抛错时，先按静态 manifest 清理半途残留 handler，
+ * 再注册显式拒绝型 stub handler（抛 `[IPC_SETUP_FAILED:<module>]` Error）并记录 warn 日志。
+ */
+export function setupDeferredIPCHandlers(options?: SetupDeferredIpcOptions): Promise<void> {
+  if (!options && deferredIpcSetupStarted) {
+    return deferredIpcReady
+  }
+  if (!options) {
+    deferredIpcSetupStarted = true
+  }
+  const ipc: DeferredIpcMainLike = options?.ipc ?? ipcMain
+
+  const registerOne = async (
+    moduleName: DeferredIpcModuleName,
+    run: () => Promise<void>
+  ): Promise<void> => {
+    try {
+      await run()
+    } catch (err) {
+      if (moduleName === 'tts') {
+        loadedTtsActiveChecker = null
+      }
+      const reason = err instanceof Error ? err.message : String(err)
+      if (options?.onWarn) {
+        options.onWarn(`[IPC] deferred module ${moduleName} failed: ${reason}`, err)
+      } else {
+        logger.warn(
+          LogCategory.MAIN,
+          `[IPC] 延迟模块 ${moduleName} 加载或注册失败，回退为显式拒绝 Stub: ${reason}`,
+          err
+        )
+      }
+      registerFailedModuleStubs(moduleName, reason, ipc, options?.onWarn)
+    }
+  }
+
+  const tasks: Array<Promise<void>> = [
+    registerOne('tts', async () => {
+      const mod = await (options?.loaders?.tts ? options.loaders.tts() : import('./tts'))
+      mod.registerTTSIPCHandlers()
+      if (typeof mod.isTTSActive === 'function') {
+        loadedTtsActiveChecker = mod.isTTSActive
+      }
+    }),
+    registerOne('av-enhance-ipc', async () => {
+      const mod = await (options?.loaders?.['av-enhance-ipc']
+        ? options.loaders['av-enhance-ipc']()
+        : import('./av-enhance-ipc'))
+      mod.registerAvEnhanceIPCHandlers(options?.ipc)
+    }),
+    registerOne('external-api', async () => {
+      const mod = await (options?.loaders?.['external-api']
+        ? options.loaders['external-api']()
+        : import('./external-api'))
+      mod.registerExternalApiIPCHandlers()
+    })
+  ]
+
+  deferredIpcReady = Promise.all(tasks).then(() => {
+    logger.info(LogCategory.MAIN, '[IPC] 延迟组 IPC 处理程序注册完成')
+  })
+
+  return deferredIpcReady
+}
+
+/** 仅限单元测试重置延迟 IPC 门闩与状态 */
+export function resetDeferredIpcStateForTest(): void {
+  deferredIpcReady = Promise.resolve()
+  deferredIpcSetupStarted = false
+  loadedTtsActiveChecker = null
+}
+
 export async function setupIPCHandlers(): Promise<void> {
+  // 1. 首屏必需 IPC 组：同步立即注册
   registerConfigIPCHandlers()
   registerFileIPCHandlers()
   registerAIServiceIPCHandlers()
@@ -33,17 +227,18 @@ export async function setupIPCHandlers(): Promise<void> {
   registerMiscIPCHandlers()
   registerEngineBridgeIPCHandlers()
   registerUpdateIPCHandlers()
-  registerTTSIPCHandlers()
   registerDeviceBindIPCHandlers()
   registerRegionIPCHandlers()
   registerPreviewIPCHandlers()
   registerVoiceIPCHandlers()
-  registerExternalApiIPCHandlers()
-  registerAvEnhanceIPCHandlers()
   registerModularResourceIpcHandlers()
   registerHibernationIPCHandlers()
   // 延迟建库期间渲染层同样会请求 workspace-runtime-context:get-snapshot，必须随主 IPC 一并提前注册
   workspaceRuntimeContextService.initialize()
 
-  logger.info(LogCategory.MAIN, '[IPC] 所有 IPC 处理程序注册完成')
+  // 2. 延迟组（tts / av-enhance-ipc / external-api）：后台并行动态导入，
+  //    由 createMainWindow() / createWindow() 内部首行幂等 await deferredIpcReady 收口
+  void setupDeferredIPCHandlers()
+
+  logger.info(LogCategory.MAIN, '[IPC] 首屏必需 IPC 处理程序注册完成，延迟组异步加载中')
 }

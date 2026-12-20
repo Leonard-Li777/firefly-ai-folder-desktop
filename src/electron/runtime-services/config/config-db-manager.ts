@@ -42,6 +42,10 @@ import {
   getDimensionNameBlacklist as getDimensionNameBlacklistImpl
 } from './config-db-dimensions-and-workflows'
 import { syncFromCloud as syncFromCloudImpl } from './config-db-cloud-sync'
+import { shouldSkipConfigBroadcast, filterBroadcastConfigPayload } from '../../main/power-hub'
+
+export const CONFIG_BROADCAST_DEBOUNCE_MS = 50
+export const CONFIG_BROADCAST_MAX_WAIT_MS = 250
 
 export type { HydrationDeltaResult, TaxonomyAliasHydrateOptions }
 
@@ -64,6 +68,9 @@ export class ConfigDbManager {
   private inFlightSeedPromises = new Map<string, Promise<TaxonomySeedAttemptOutcome>>()
   private unresolvableCodeCache = new Map<string, Set<string>>()
   private taxonomyRetryTimer: NodeJS.Timeout | null = null
+  private configBroadcastDebounceTimer: NodeJS.Timeout | null = null
+  private configBroadcastMaxWaitTimer: NodeJS.Timeout | null = null
+  private lastBroadcastFullConfig: Record<string, unknown> | undefined = undefined
   /** 受控码补译闸门：仅在 Omni 就绪事件之后放行，启动瞬间不再打必然失败的批次请求 */
   private aliasHydrationGateOpen = false
   /** 闸门未开/补译失败时挂起的语种，待下一次 Omni 就绪事件一次性冲刷 */
@@ -605,9 +612,51 @@ export class ConfigDbManager {
     return this.getAppValue('PAYMENT_INFO')
   }
 
+  /** 清理配置广播节流定时器与快照（供关停与单元测试重置） */
+  clearPendingConfigBroadcast(): void {
+    if (this.configBroadcastDebounceTimer) {
+      clearTimeout(this.configBroadcastDebounceTimer)
+      this.configBroadcastDebounceTimer = null
+    }
+    if (this.configBroadcastMaxWaitTimer) {
+      clearTimeout(this.configBroadcastMaxWaitTimer)
+      this.configBroadcastMaxWaitTimer = null
+    }
+  }
+
+  /**
+   * 节流广播配置更新：50ms 防抖 + maxWait = 250ms，
+   * 复用 shouldSkipConfigBroadcast 过滤心跳与无实质变更，始终发射最新完整配置。
+   */
   private broadcastConfigUpdate(): void {
-    const allWindows = BrowserWindow.getAllWindows()
+    if (this.configBroadcastDebounceTimer) {
+      clearTimeout(this.configBroadcastDebounceTimer)
+    }
+    this.configBroadcastDebounceTimer = setTimeout(() => {
+      this.flushConfigBroadcast()
+    }, CONFIG_BROADCAST_DEBOUNCE_MS)
+
+    if (!this.configBroadcastMaxWaitTimer) {
+      this.configBroadcastMaxWaitTimer = setTimeout(() => {
+        this.flushConfigBroadcast()
+      }, CONFIG_BROADCAST_MAX_WAIT_MS)
+    }
+  }
+
+  private flushConfigBroadcast(): void {
+    this.clearPendingConfigBroadcast()
+
     const fullConfig = this.getAllConfigsCombined()
+    if (shouldSkipConfigBroadcast(fullConfig, this.lastBroadcastFullConfig)) {
+      return
+    }
+    try {
+      this.lastBroadcastFullConfig = structuredClone(fullConfig)
+    } catch {
+      this.lastBroadcastFullConfig = { ...fullConfig }
+    }
+
+    const allWindows = BrowserWindow.getAllWindows()
     allWindows.forEach(win => {
       if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
         win.webContents.send('configDb:change', fullConfig)
@@ -617,7 +666,6 @@ export class ConfigDbManager {
     // 同时通过常规 config:change 通道广播，确保 useConfigStore 缓存刷新
     try {
       const { ConfigOrchestrator } = require('../../config/config-orchestrator')
-      const { filterBroadcastConfigPayload } = require('../../main/power-hub')
       const flattened = filterBroadcastConfigPayload(
         ConfigOrchestrator.getInstance().getFlattenedConfig()
       )
