@@ -35,7 +35,15 @@ const {
   mockSetPanClusterCacheEntry: vi.fn()
 }))
 
-vi.mock('../../system/omni-service', () => ({
+vi.mock('../../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({
+      getValue: () => undefined
+    })
+  }
+}))
+
+vi.mock('../../../system/omni-service', () => ({
   omniService: mockOmniService
 }))
 
@@ -154,7 +162,13 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
   it('前台同步聚类：cold_uninitialized 跳过 HTTP 直接走本地降级', async () => {
     mockOmniService.getGemmaTextState.mockReturnValue('cold_uninitialized')
 
-    const res = await host.clusterDomainTagSubset(dummyGroup, 'image', makeTags(4), undefined, 'ws-3')
+    const res = await host.clusterDomainTagSubset(
+      dummyGroup,
+      'image',
+      makeTags(4),
+      undefined,
+      'ws-3'
+    )
     expect(mockOmniService.clusterDocuments).not.toHaveBeenCalled()
     expect(res).toBeDefined()
   })
@@ -180,7 +194,13 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
       }
     })
 
-    const res = await host.clusterDomainTagSubset(dummyGroup, 'image', makeTags(3), undefined, 'ws-4')
+    const res = await host.clusterDomainTagSubset(
+      dummyGroup,
+      'image',
+      makeTags(3),
+      undefined,
+      'ws-4'
+    )
     expect(mockOmniService.clusterDocuments).toHaveBeenCalledTimes(1)
     const [reqOpts, timeoutMs, skipEnsure] = mockOmniService.clusterDocuments.mock.calls[0]
     expect(reqOpts.skipIfEvicted).toBeUndefined()
