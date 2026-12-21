@@ -47,7 +47,8 @@ import {
   requireConfirmedRegion,
   resolveDefaultLanguageForRegion,
   setDeferredStartupPhase,
-  isQuittingForRegionSwitch
+  isQuittingForRegionSwitch,
+  shouldBypassDevHotEngine
 } from './worktree-env'
 import { isDatabaseGateReady, bootRegion } from './region-lifecycle'
 import {
@@ -471,6 +472,11 @@ export async function initializeMinimalServices(options?: {
       logger.info(
         LogCategory.MAIN,
         `[EngineHotUpdate] 商店托管分发 (${updatePolicy.channel})，跳过冷启动热更新适配器注册与旧槽复检`
+      )
+    } else if (shouldBypassDevHotEngine()) {
+      logger.info(
+        LogCategory.MAIN,
+        '[EngineHotUpdate] 本地开发态默认跳过远程热更新槽位复检，始终运行本地编译/部署产物'
       )
     } else {
       try {

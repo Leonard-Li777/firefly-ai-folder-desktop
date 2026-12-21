@@ -45,6 +45,7 @@ import {
   type SlotMetaRecord
 } from './types'
 import { getDistributionUpdatePolicy, type DistributionUpdatePolicy } from '../distribution-channel'
+import { shouldBypassDevHotEngine } from '../../../main/worktree-env'
 import {
   collectRelativeFilesInDir,
   getCurrentPlatformKey,
@@ -64,12 +65,30 @@ import { EngineHotUpdateReconcile, SLOT_META_FILENAME } from './engine-hot-updat
 export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   private static instance: EngineHotUpdateService | null = null
   private readonly updatePolicy: Readonly<DistributionUpdatePolicy>
+  private readonly bypassInLocalDevOverride?: boolean
 
   public constructor(
-    opts?: EngineHotUpdateServiceOptions & { updatePolicy?: DistributionUpdatePolicy }
+    opts?: EngineHotUpdateServiceOptions & {
+      updatePolicy?: DistributionUpdatePolicy
+      /** 单测专用：覆写本地开发态远程热更新短路判定 */
+      bypassInLocalDev?: boolean
+    }
   ) {
     super(opts)
     this.updatePolicy = opts?.updatePolicy ?? getDistributionUpdatePolicy()
+    this.bypassInLocalDevOverride = opts?.bypassInLocalDev
+  }
+
+  /**
+   * 判定当前是否应短路远程引擎热更新（商店托管分发 或 本地开发态）。
+   * 开发态永远优先运行本地编译/热部署的最新二进制，避免被历史远端热更新槽位遮蔽；
+   * 仅当显式设置 FIREFLY_ALLOW_DEV_HOT_ENGINE=1 时才在开发态放行远端热更新。
+   */
+  private getBlockReason(): 'managed_by_store' | 'local_dev_runtime' | null {
+    if (this.updatePolicy.managedByStore) return 'managed_by_store'
+    const bypassInLocalDev = this.bypassInLocalDevOverride ?? shouldBypassDevHotEngine()
+    if (bypassInLocalDev) return 'local_dev_runtime'
+    return null
   }
 
   public static getInstance(): EngineHotUpdateService {
@@ -87,25 +106,32 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     engineId: HotEngineId,
     adapter: EngineRuntimeAdapter
   ): void {
-    if (this.updatePolicy.managedByStore) return
+    if (this.getBlockReason()) return
     super.registerRuntimeAdapter(engineId, adapter)
   }
 
   public override getActiveExecutableOverride(engineId: HotEngineId): string | null {
-    // 商店托管形态强制回落随包基线，即使同机曾安装 standalone 留下历史 userData/hot-engines 也绝不挂载
-    if (this.updatePolicy.managedByStore) return null
+    // 商店托管形态与本地开发态均强制回落随包/本地部署基线，即使 userData/hot-engines 存在历史槽位也绝不挂载
+    if (this.getBlockReason()) return null
     return super.getActiveExecutableOverride(engineId)
   }
 
   public override isBaselineDegraded(engineId: HotEngineId): boolean {
-    if (this.updatePolicy.managedByStore) return false
+    if (this.getBlockReason()) return false
     return super.isBaselineDegraded(engineId)
+  }
+
+  public override getShellUpgradeFlags(): { needsShellUpgrade: boolean; hasBrokenEngine: boolean } {
+    if (this.getBlockReason()) {
+      return { needsShellUpgrade: false, hasBrokenEngine: false }
+    }
+    return super.getShellUpgradeFlags()
   }
 
   public override async reconcileActiveSlotsOnStartup(opts?: {
     timeoutPerSlotMs?: number
   }): Promise<void> {
-    if (this.updatePolicy.managedByStore) return
+    if (this.getBlockReason()) return
     return super.reconcileActiveSlotsOnStartup(opts)
   }
 
@@ -114,7 +140,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     bundledVersions: Partial<Record<HotEngineId, string | null>>
     isContractCompatible?: Partial<Record<HotEngineId, boolean>>
   }): Promise<void> {
-    if (this.updatePolicy.managedByStore) return
+    if (this.getBlockReason()) return
     return super.reconcileAfterDesktopUpgrade(params)
   }
 
@@ -123,8 +149,9 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     repairFn: () => Promise<SlotRecord>,
     targetVersion?: string
   ): Promise<BackgroundRepairOutcome> {
-    if (this.updatePolicy.managedByStore) {
-      return Promise.resolve({ engineId, status: 'failed', reason: 'managed_by_store' })
+    const blockReason = this.getBlockReason()
+    if (blockReason) {
+      return Promise.resolve({ engineId, status: 'failed', reason: blockReason })
     }
     return super.enqueueBackgroundRepair(engineId, repairFn, targetVersion)
   }
@@ -154,7 +181,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
       vcrtVersions?: Record<string, PeFileInfo | null>
     }
   ): Promise<HotSwapResult> {
-    if (this.updatePolicy.managedByStore) {
+    if (this.getBlockReason()) {
       return { swapped: false, terminalState: 'idle' }
     }
     await this.waitForStartupReconcile()
@@ -406,8 +433,9 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
       prepareSlot?: (envelope: HotEngineEnvelope) => Promise<SlotRecord>
     }
   ): Promise<HotUpdateCheckOutcome> {
-    if (this.updatePolicy.managedByStore) {
-      return { engineId, action: 'skipped_or_rejected', reason: 'managed_by_store' }
+    const blockReason = this.getBlockReason()
+    if (blockReason) {
+      return { engineId, action: 'skipped_or_rejected', reason: blockReason }
     }
     if (this.serviceDisabled) {
       return { engineId, action: 'skipped_or_rejected', reason: 'service_disabled' }
@@ -733,8 +761,13 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     engineId: HotEngineId,
     envelope: HotEngineEnvelope
   ): Promise<SlotRecord> {
-    if (this.updatePolicy.managedByStore) {
-      throw new Error('ERR_HOT_UPDATE_MANAGED_BY_STORE')
+    const blockReason = this.getBlockReason()
+    if (blockReason) {
+      throw new Error(
+        blockReason === 'managed_by_store'
+          ? 'ERR_HOT_UPDATE_MANAGED_BY_STORE'
+          : 'ERR_HOT_UPDATE_LOCAL_DEV_BYPASS'
+      )
     }
     await this.ensureStateLoaded()
     const platformKey = getCurrentPlatformKey(this.platformOverride)
@@ -927,7 +960,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   }
 
   public startBackgroundPolling(): void {
-    if (this.updatePolicy.managedByStore || isTestEnvironment() || this.serviceDisabled) return
+    if (this.getBlockReason() || isTestEnvironment() || this.serviceDisabled) return
     if (this.startupTimer || this.periodicTimer) return
     this.startupTimer = setTimeout(() => {
       this.startupTimer = null
@@ -957,11 +990,12 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     dryCheckOnly?: boolean
     manual?: boolean
   }): Promise<HotUpdateCheckOutcome[]> {
-    if (this.updatePolicy.managedByStore) {
+    const blockReason = this.getBlockReason()
+    if (blockReason) {
       return (['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]).map(engineId => ({
         engineId,
         action: 'skipped_or_rejected',
-        reason: 'managed_by_store'
+        reason: blockReason
       }))
     }
     if (this.serviceDisabled) return []
