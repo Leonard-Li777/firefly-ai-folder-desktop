@@ -681,6 +681,22 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
     return runtimeCtx
   }
 
+  /**
+   * 把输出上限同步夹到引擎运行时上下文窗口的 25%（下限 128 tokens），
+   * 避免 `recommendedConfig.numPredict`（如 2048）在 `runtimeCtx=2048` 窄窗下占满整个窗口。
+   */
+  private clampOutputToEngineRuntimeContext(outputLimit: number): number {
+    const runtimeCtx = engineBridgeService.getRuntimeContextSize?.() ?? null
+    if (!runtimeCtx || runtimeCtx <= 0) return outputLimit
+    const maxSafeByRuntime = Math.max(128, Math.floor(runtimeCtx * 0.25))
+    if (outputLimit <= maxSafeByRuntime) return outputLimit
+    logger.info(
+      LogCategory.MODEL_CAPABILITY_ADAPTER,
+      `引擎实际上下文窗口小于输出推荐值，输出预算已下调: ${maxSafeByRuntime} (原限制: ${outputLimit}, 运行时上下文: ${runtimeCtx})`
+    )
+    return maxSafeByRuntime
+  }
+
   async getContextLength(): Promise<number> {
     try {
       const aiServiceMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
@@ -769,10 +785,10 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
 
       // 本地模式（PRD-0044：模型身份读引擎桥接快照）
       const modelId = engineBridgeService.getSnapshot().model || ''
-      if (!modelId) return 2048
+      if (!modelId) return this.clampOutputToEngineRuntimeContext(2048)
 
       const modelConfig = this.resolveLocalModelConfig()
-      if (!modelConfig) return 2048
+      if (!modelConfig) return this.clampOutputToEngineRuntimeContext(2048)
 
       // 解析模型参数大小
       const paramSizeB = parseParameterSize(modelConfig.parameterSize)
@@ -786,7 +802,7 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
           LogCategory.MODEL_CAPABILITY_ADAPTER,
           `使用推荐输出限制: ${safeLimit} (推荐: ${recommendedPredict}, 模型限制: ${sizeLimits.maxPredict})`
         )
-        return safeLimit
+        return this.clampOutputToEngineRuntimeContext(safeLimit)
       }
 
       // 否则根据上下文限制计算（输出不超过上下文的 25%）
@@ -798,7 +814,7 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
         `计算输出限制: ${calculatedLimit} (上下文: ${actualContextLimit})`
       )
 
-      return calculatedLimit
+      return this.clampOutputToEngineRuntimeContext(calculatedLimit)
     } catch (error) {
       logger.error(LogCategory.MODEL_CAPABILITY_ADAPTER, '获取安全输出限制失败:', error)
       return 2048
