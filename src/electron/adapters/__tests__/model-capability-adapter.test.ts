@@ -17,7 +17,8 @@ const mockState = vi.hoisted(() => ({
   },
   downloadedCaps: null as { isMultiModal: boolean; mmprojLocalPath?: string } | null,
   engineMeta: null as Record<string, any> | null,
-  unifiedModels: [] as any[]
+  unifiedModels: [] as any[],
+  runtimeContextSize: null as number | null
 }))
 
 vi.mock('@firefly/shared', async importOriginal => {
@@ -81,7 +82,7 @@ vi.mock('../../runtime-services/engine-bridge', () => ({
     getSnapshot: () => mockState.snapshot,
     getDownloadedModelCapabilities: () => mockState.downloadedCaps,
     getCachedEngineModelMeta: () => mockState.engineMeta,
-    getRuntimeContextSize: () => null
+    getRuntimeContextSize: () => mockState.runtimeContextSize
   }
 }))
 
@@ -108,6 +109,7 @@ describe('ModelCapabilityAdapter 本地多模态能力判定（以引擎物理�
     }
     mockState.downloadedCaps = null
     mockState.engineMeta = null
+    mockState.runtimeContextSize = null
     // 复现生产事故：SQLite LOCAL_MODEL_CONFIGS 中 Qwen3.5-0.8B 被陈旧云端配置标为 isMultiModal=false 且仅 TEXT
     mockState.unifiedModels = [
       {
@@ -211,5 +213,67 @@ describe('ModelCapabilityAdapter 本地多模态能力判定（以引擎物理�
 
     const caps = await adapter.getCapabilities()
     expect(caps.supportsImage).toBe(false)
+  })
+})
+
+describe('ModelCapabilityAdapter 运行时上下文与输出预算夹紧', () => {
+  let adapter: ModelCapabilityAdapter
+
+  beforeEach(() => {
+    adapter = new ModelCapabilityAdapter()
+    mockState.aiServiceMode = 'local'
+    mockState.runtimeContextSize = null
+    mockState.snapshot = {
+      connected: true,
+      model:
+        'C:\\Users\\86567\\AppData\\Roaming\\com.firefly.ai-engine\\models\\hub\\models\\OpenBMB\\MiniCPM5-2B-gguf\\MiniCPM5-2B-Q4_K_M.gguf',
+      modelName: 'MiniCPM5 2B（高质量•小体积）',
+      activeMmproj: null,
+      raw: {
+        status: 'ready',
+        current_model:
+          'C:\\Users\\86567\\AppData\\Roaming\\com.firefly.ai-engine\\models\\hub\\models\\OpenBMB\\MiniCPM5-2B-gguf\\MiniCPM5-2B-Q4_K_M.gguf',
+        active_language_model: 'OpenBMB/MiniCPM5-2B-gguf:Q4_K_M@modelscope'
+      }
+    }
+    mockState.downloadedCaps = { isMultiModal: false }
+    mockState.engineMeta = null
+    mockState.unifiedModels = [
+      {
+        id: 'OpenBMB/MiniCPM5-2B-gguf:Q4_K_M',
+        name: 'MiniCPM5 2B（高质量•小体积）',
+        source: 'modelscope',
+        isMultiModal: false,
+        capabilities: ['TEXT'],
+        contextLength: 32768,
+        parameterSize: '2B',
+        recommendedConfig: {
+          numCtx: 8192,
+          numPredict: 2048
+        }
+      }
+    ]
+  })
+
+  it('当引擎运行时上下文被压到 2048 时，getActualContextLimit 与 getSafeOutputLimit 均应同步夹紧（2048 / 512）', async () => {
+    mockState.runtimeContextSize = 2048
+
+    expect(await adapter.getActualContextLimit()).toBe(2048)
+    expect(await adapter.getSafeOutputLimit()).toBe(512)
+  })
+
+  it('当引擎运行时上下文为 8192 或未上报时，getSafeOutputLimit 保持推荐值 2048 不误伤', async () => {
+    mockState.runtimeContextSize = 8192
+    expect(await adapter.getSafeOutputLimit()).toBe(2048)
+
+    mockState.runtimeContextSize = null
+    expect(await adapter.getSafeOutputLimit()).toBe(2048)
+  })
+
+  it('当模型目录未命中配置走默认 2048 回退时，仍受运行时上下文 25% 夹紧保护', async () => {
+    mockState.unifiedModels = []
+    mockState.runtimeContextSize = 2048
+
+    expect(await adapter.getSafeOutputLimit()).toBe(512)
   })
 })
