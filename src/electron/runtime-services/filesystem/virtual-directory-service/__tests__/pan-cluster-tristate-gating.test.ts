@@ -132,11 +132,11 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
     await Promise.all(Array.from(inFlightClusterDomainMap.values()))
     await new Promise(r => setTimeout(r, 10))
 
-    // 验证后台 SWR 携带 skipIfEvicted: true 与 1200ms 超时
+    // 验证后台 SWR 携带 skipIfEvicted: true 与 5000ms 超时
     expect(mockOmniService.clusterDocuments).toHaveBeenCalledTimes(1)
     const [reqOpts, timeoutMs, skipEnsure] = mockOmniService.clusterDocuments.mock.calls[0]
     expect(reqOpts.skipIfEvicted).toBe(true)
-    expect(timeoutMs).toBe(1200)
+    expect(timeoutMs).toBe(5000)
     expect(skipEnsure).toBe(true)
 
     // 核心红线：skipped: true 严禁覆写快照或二次写缓存
@@ -173,7 +173,7 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
     expect(res).toBeDefined()
   })
 
-  it('前台同步聚类：idle_evicted 使用 4000ms 超时且不带 skipIfEvicted，成功后回迁 loaded', async () => {
+  it('前台同步聚类：idle_evicted 使用 6000ms 超时且不带 skipIfEvicted，成功后回迁 loaded', async () => {
     let localState: 'cold_uninitialized' | 'loaded' | 'idle_evicted' = 'idle_evicted'
     mockOmniService.getGemmaTextState.mockImplementation(() => localState)
     mockOmniService.clusterDocuments.mockImplementationOnce(async () => {
@@ -204,7 +204,7 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
     expect(mockOmniService.clusterDocuments).toHaveBeenCalledTimes(1)
     const [reqOpts, timeoutMs, skipEnsure] = mockOmniService.clusterDocuments.mock.calls[0]
     expect(reqOpts.skipIfEvicted).toBeUndefined()
-    expect(timeoutMs).toBe(4000)
+    expect(timeoutMs).toBe(6000)
     expect(skipEnsure).toBe(true)
     expect(localState).toBe('loaded')
     expect(res.clusters[0]?.folderName).toBe('重载成功簇')
@@ -219,7 +219,7 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
 
     expect(mockOmniService.clusterDocuments).toHaveBeenCalledTimes(1)
     const [, timeoutMs] = mockOmniService.clusterDocuments.mock.calls[0]
-    expect(timeoutMs).toBe(600)
+    expect(timeoutMs).toBe(3000)
     expect(mockOmniService.checkHealth).toHaveBeenCalledTimes(1)
   })
 })
