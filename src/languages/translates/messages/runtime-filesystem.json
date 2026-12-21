@@ -1572,7 +1572,7 @@
     "fr-FR": "La numérisation est terminée",
     "ko-KR": "스캔 완료",
     "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3715-3723)"
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3767-3775)"
     ],
     "$id": 19961,
     "$reviewed": {
@@ -1598,7 +1598,7 @@
     "fr-FR": "Détection des groupes en double",
     "ko-KR": "중복 그룹 발견",
     "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4934-4943)"
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4986-4995)"
     ],
     "$id": 19962,
     "$reviewed": {

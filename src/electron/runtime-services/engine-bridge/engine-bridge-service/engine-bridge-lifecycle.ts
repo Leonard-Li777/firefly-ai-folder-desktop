@@ -194,11 +194,32 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       // 同时清零隐式启动节流窗口：否则隐式启动失败后 30s 内用户点「启动」会被节流挡住，
       // 且因返回 true 而表现为「点了没反应」
       this.lastImplicitStartAt = 0
-      // 若此前因 stop() 中止了 stopController，显式启动时重建以便后续复用分支可唤醒 SSE 流
-      if (this.stopController.signal.aborted) {
+      if (this.startPromise) {
+        if (!this.stopPromise && !this.stopController.signal.aborted) {
+          return this.startPromise
+        }
+        // stop() 正在中止旧的在途启动：不提前替换 stopController 以免剥夺旧 doStart() 的中止信号，
+        // 等待旧启动自然收尾后再走下方重新拉起
+        await this.startPromise.catch(() => false)
+      }
+      // 若此前因已完成的 stop() 中止了 stopController，显式启动时重建以便后续复用分支可唤醒 SSE 流
+      if (!this.stopPromise && this.stopController.signal.aborted) {
         this.stopController = new AbortController()
       }
     } else {
+      // 若当前已有健康的在途引擎拉起流程，优先合流等待，避免在冷启动窗口内被熔断器误拦截（host_start_failed）
+      const inFlight =
+        !this.stopPromise && !this.stopController.signal.aborted ? this.startPromise : null
+      if (inFlight) {
+        if (!(await this.shouldEngineRun())) {
+          logger.debug(
+            LogCategory.SYSTEM,
+            '[EngineBridge] 当前高级AI引擎已禁用或处于云端模式，跳过拉起'
+          )
+          return false
+        }
+        return inFlight
+      }
       if (this.circuitBreaker.getState() === 'open') {
         logger.warn(
           LogCategory.SYSTEM,
@@ -215,9 +236,9 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       }
     }
 
-    // 先探活复用（熔断器允许时）
+    // 先探活复用（熔断器允许时）：冷启动前的复用探活走裸探活，避免把「尚未启动」计入熔断失败
     if (this.circuitBreaker.canExecute()) {
-      const status = await this.healthCheck()
+      const status = await this.healthCheck({ recordFailure: false })
       if (status) {
         if (this.isDevMode()) {
           this.startDevBinaryWatch()
@@ -280,8 +301,12 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    * 启动并守护 firefly-ai-engine 子进程（支持并发 Promise 合并）
    */
   public async start(): Promise<boolean> {
+    if (this.startPromise) {
+      return this.startPromise
+    }
+
     if (this.process && !this.process.killed) {
-      const status = await this.healthCheck()
+      const status = await this.healthCheck({ recordFailure: false })
       if (status) {
         this.ensureEventStream()
         // 宿主在线 ≠ 推理服务可用：此处不得直接 return true，否则「有进程但模型没起」
@@ -293,9 +318,6 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       }
     }
 
-    if (this.startPromise) {
-      return this.startPromise
-    }
     this.startPromise = this.doStart()
     try {
       return await this.startPromise
@@ -330,8 +352,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     }
 
     try {
-      // 拉起前再探活一次，仍存在则直接复用
-      const alive = await this.healthCheck()
+      // 拉起前再探活一次，仍存在则直接复用（裸探活，避免冷启动前未监听计入熔断）
+      const alive = await this.healthCheck({ recordFailure: false })
       if (alive) {
         // 复用已运行宿主时若语言不一致则同步当前 Desktop 语言，避免引擎停留在旧语种
         const desiredLang = (this.getActiveLanguage() || '').trim()
@@ -531,10 +553,15 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       // 等待引擎就绪（支持 stdout FIREFLY_READY 即时唤醒 + /api/engine/status 兜底）
       const ready = await this.waitForReady(READY_WAIT_LIMIT_MS)
       this.isStarting = false
+      // 主动停机中止启动时直接退出，避免向熔断器误记失败或回写「启动超时」
+      if (this.stopController.signal.aborted) {
+        this.broadcastStatus()
+        return false
+      }
+      // 并发探活可能已把 lastRawStatus 置好：此时不得再回写「启动超时」或触发多余探活记账
       // 就绪窗口结束后再做一次终确认：引擎可能在临界点刚起来，
       // 否则会出现「界面已显示状态良好 / 已连接，日志却打启动超时」
-      const finalAlive = ready ? true : !!(await this.healthCheck())
-      // 并发探活可能已把 lastRawStatus 置好：此时不得再回写「启动超时」污染状态
+      const finalAlive = ready || !!this.lastRawStatus ? true : !!(await this.healthCheck())
       const alreadyUp = !!this.lastRawStatus
       if (!finalAlive && !alreadyUp) {
         const msg = '萤核AI引擎启动超时，未能在规定时间内完成就绪'
@@ -556,6 +583,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       return finalAlive || alreadyUp
     } catch (err) {
       this.isStarting = false
+      this.circuitBreaker.recordFailure()
       const msg = err instanceof Error ? err.message : String(err)
       this.setLastError(msg)
       logger.error(LogCategory.SYSTEM, '[EngineBridge] 引擎启动失败:', err)

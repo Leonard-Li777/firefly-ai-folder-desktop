@@ -9,7 +9,7 @@
     "de-DE": "Fehlende Arbeitsbereichsinformationen, können nicht gespeichert werden",
     "fr-FR": "Informations manquantes sur l'espace de travail, impossible d'enregistrer",
     "ko-KR": "작업 공간 정보 누락,저장할 수 없음",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10037-10053)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10197-10213)"],
     "$id": 21481,
     "$reviewed": {
       "ar-EG": "555db754",
@@ -33,7 +33,7 @@
     "de-DE": "Durch intelligentes Clustering erstellt",
     "fr-FR": "Généré par regroupement intelligent",
     "ko-KR": "스마트 클러스터링으로 생성",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10199-10209)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10359-10369)"],
     "$id": 33545,
     "$reviewed": {
       "ar-EG": "f7fd577d",
@@ -57,7 +57,7 @@
     "de-DE": "Gespeichertes virtuelles Verzeichnis: {name}",
     "fr-FR": "Répertoire virtuel enregistré: {name}",
     "ko-KR": "저장된 가상 디렉터리:{name}",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10493-10511)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10653-10671)"],
     "$id": 21483,
     "$reviewed": {
       "ar-EG": "4a7baa32",
@@ -81,7 +81,7 @@
     "de-DE": "Fehler beim Speichern des virtuellen Verzeichnisses：",
     "fr-FR": "Échec de l'enregistrement du répertoire virtuel：",
     "ko-KR": "가상 디렉터리 저장 실패：",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10742-10755)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(10902-10915)"],
     "$id": 21484,
     "$reviewed": {
       "ar-EG": "4179f73a",
@@ -108,7 +108,7 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(4643-4653)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(5157-5167)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(14393-14403)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(14553-14563)"
     ],
     "$id": 31563,
     "$reviewed": {
@@ -135,8 +135,8 @@
     "ko-KR": "{name} 정돈하다",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(2870-2883)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(14426-14439)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(15513-15526)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(14586-14599)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(15673-15686)"
     ],
     "$id": 22019,
     "$reviewed": {
@@ -161,7 +161,7 @@
     "de-DE": "Exklusive voreingestellte Workflow-Verzeichnisgliederung basierend auf der aktuellen Arbeitsverzeichnisbindung",
     "fr-FR": "Aperçu exclusif du répertoire prédéfini du flux de travail basé sur la liaison actuelle du répertoire de travail",
     "ko-KR": "현재 작업 디렉토리 바인딩을 기반으로 한 독점 워크플로우 사전 설정 디렉토리 개요",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(14631-14657)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(14791-14817)"],
     "$id": 31564,
     "$reviewed": {
       "ar-EG": "538f755b",
@@ -185,7 +185,7 @@
     "de-DE": "{names} ordentlich",
     "fr-FR": "{names} rangé",
     "ko-KR": "{names} 정돈하다",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(15440-15454)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(15600-15614)"],
     "$id": 32194,
     "$reviewed": {
       "ar-EG": "762c4090",
@@ -210,8 +210,8 @@
     "fr-FR": "Échec de la définition du répertoire de travail actuel",
     "ko-KR": "현재 작업 디렉터리를 설정하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(16743-16757)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(17111-17125)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(16903-16917)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(17271-17285)"
     ],
     "$id": 37501,
     "$reviewed": {
@@ -239,8 +239,8 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(3198-3204)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(3430-3436)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(18108-18114)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(18257-18263)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(18268-18274)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(18417-18423)"
     ],
     "$id": 8551,
     "$reviewed": {
@@ -266,8 +266,8 @@
     "fr-FR": "Poursuivre",
     "ko-KR": "어서",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(18604-18610)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(18673-18679)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(18764-18770)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(18833-18839)"
     ],
     "$id": 8552,
     "$reviewed": {
@@ -292,7 +292,7 @@
     "de-DE": "Namen ändern...",
     "fr-FR": "Changer de nom...",
     "ko-KR": "이름 변경 중...",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(20088-20099)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(20248-20259)"],
     "$id": 9908,
     "$reviewed": {
       "ar-EG": "86aa3fc1",
@@ -316,7 +316,7 @@
     "de-DE": "Führen Sie Batch-Änderungen an intelligenten Dateinamen durch",
     "fr-FR": "Effectuer des modifications par lots des noms de fichiers intelligents",
     "ko-KR": "스마트 파일 이름에 대한 일괄 변경 수행",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(20103-20118)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(20263-20278)"],
     "$id": 10774,
     "$reviewed": {
       "ar-EG": "dd7a9380",
@@ -341,8 +341,8 @@
     "fr-FR": "Économie...",
     "ko-KR": "절약...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(20881-20892)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(23952-23963)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(21041-21052)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(24112-24123)"
     ],
     "$id": 9910,
     "$reviewed": {
@@ -367,7 +367,7 @@
     "de-DE": "Markierung speichern",
     "fr-FR": "Enregistrer le marquage",
     "ko-KR": "표시 저장",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(20896-20904)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(21056-21064)"],
     "$id": 9911,
     "$reviewed": {
       "ar-EG": "11e318cb",
@@ -391,7 +391,7 @@
     "de-DE": "Das Löschen von Dateien verschiebt diese sicher in den System- Papierkorb; Sie können sie jederzeit wiederherstellen.",
     "fr-FR": "Supprimer un fichier le déplace en toute sécurité dans la Corbeille du système ; il peut être restauré à tout moment",
     "ko-KR": "파일을 삭제하면 시스템 휴지통으로 안전하게 이동되며, 언제든지 복원할 수 있습니다",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(21277-21301)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(21437-21461)"],
     "$id": 11457,
     "$reviewed": {
       "ar-EG": "15088d7d",
@@ -415,7 +415,7 @@
     "de-DE": "Sicherheitschutz des Papierkorbs, Wiederherstellung jederzeit möglich.",
     "fr-FR": "Protection de la Corbeille ; restauration possible à tout moment",
     "ko-KR": "휴지통 안전 보호, 언제든지 복원 지원",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(21417-21435)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(21577-21595)"],
     "$id": 11458,
     "$reviewed": {
       "ar-EG": "9f04d525",
@@ -439,7 +439,7 @@
     "de-DE": "Verarbeitung in Chargen...",
     "fr-FR": "Traitement par lots...",
     "ko-KR": "일괄 처리 중...",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(22512-22525)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(22672-22685)"],
     "$id": 11316,
     "$reviewed": {
       "ar-EG": "acf496fd",
@@ -463,7 +463,7 @@
     "de-DE": "Stapelverarbeitung alle überprüft ({count})",
     "fr-FR": "Processus par lots tous vérifiés ({count})",
     "ko-KR": "일괄 처리가 모두 선택됨({count})",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(22604-22626)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(22764-22786)"],
     "$id": 11317,
     "$reviewed": {
       "ar-EG": "0ce3b196",
@@ -487,7 +487,7 @@
     "de-DE": "Stapelverarbeitung, alles überprüft",
     "fr-FR": "Traitement par lots tous vérifiés",
     "ko-KR": "일괄 처리 모두 확인됨",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(22689-22701)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(22849-22861)"],
     "$id": 11318,
     "$reviewed": {
       "ar-EG": "ed6b7646",
@@ -513,8 +513,8 @@
     "ko-KR": "결과가 마음에 들면 가상 디렉터리로 저장하고 언제든지 내보낼 수 있습니다.",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(13046-13068)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(22947-22969)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(31001-31023)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(23107-23129)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(31161-31183)"
     ],
     "$id": 39123,
     "$reviewed": {
@@ -540,8 +540,8 @@
     "fr-FR": "Enregistrer en tant que répertoire virtuel",
     "ko-KR": "가상 디렉터리로 저장",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(23512-23523)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(23967-23978)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(23672-23683)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(24127-24138)"
     ],
     "$id": 21539,
     "$reviewed": {
@@ -566,7 +566,7 @@
     "de-DE": "Wenn Sie nicht zufrieden sind, können Sie den Endbearbeitungsplan neu erstellen.",
     "fr-FR": "Si vous n'êtes pas satisfait, vous pouvez régénérer le plan de finition.",
     "ko-KR": "만족스럽지 않으면 마무리 계획을 다시 생성할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(24288-24305)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(24448-24465)"],
     "$id": 8553,
     "$reviewed": {
       "ar-EG": "7d490037",
@@ -591,8 +591,8 @@
     "fr-FR": "Générateur...",
     "ko-KR": "생성 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(24701-24712)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(25036-25047)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(24861-24872)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(25196-25207)"
     ],
     "$id": 8554,
     "$reviewed": {
@@ -618,8 +618,8 @@
     "fr-FR": "Régénérer",
     "ko-KR": "재생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(24716-24724)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(25051-25059)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(24876-24884)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(25211-25219)"
     ],
     "$id": 8555,
     "$reviewed": {
@@ -645,9 +645,9 @@
     "fr-FR": "Génération de plan de guidage",
     "ko-KR": "지도계획 생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(25439-25449)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(25604-25614)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(50089-50099)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(25599-25609)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(25764-25774)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(50563-50573)"
     ],
     "$id": 8557,
     "$reviewed": {
@@ -675,8 +675,8 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(13717-13738)",
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(14081-14102)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(25979-26000)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(26146-26167)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(26139-26160)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(26306-26327)"
     ],
     "$id": 39925,
     "$reviewed": {
@@ -702,8 +702,8 @@
     "fr-FR": "Étape suivante : affiner la structure des répertoires",
     "ko-KR": "다음 단계: 디렉터리 구조 미세 조정",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(26573-26587)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(26733-26747)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(26733-26747)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(26893-26907)"
     ],
     "$id": 21830,
     "$reviewed": {
@@ -729,8 +729,8 @@
     "fr-FR": "Cette page est automatiquement enregistrée",
     "ko-KR": "이 페이지는 자동으로 저장됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(27116-27127)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(27206-27217)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(27276-27287)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(27366-27377)"
     ],
     "$id": 8559,
     "$reviewed": {
@@ -756,10 +756,10 @@
     "fr-FR": "Cette page enregistre automatiquement un brouillon",
     "ko-KR": "이 페이지는 초안을 자동으로 저장합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(27131-27144)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(27221-27234)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(30680-30693)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(30737-30750)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(27291-27304)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(27381-27394)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(30840-30853)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(30897-30910)"
     ],
     "$id": 22256,
     "$reviewed": {
@@ -787,8 +787,8 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(12577-12585)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(12835-12843)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(27584-27592)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(27742-27750)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(27744-27752)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(27902-27910)"
     ],
     "$id": 8560,
     "$reviewed": {
@@ -817,8 +817,8 @@
       "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(6113-6119)",
       "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(12580-12586)",
       "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(6091-6097)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(28404-28410)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(28661-28667)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(28564-28570)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(28821-28827)"
     ],
     "$id": 8562,
     "$reviewed": {
@@ -844,8 +844,8 @@
     "fr-FR": "Pause",
     "ko-KR": "정지시키다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(28414-28420)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(28671-28677)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(28574-28580)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(28831-28837)"
     ],
     "$id": 8563,
     "$reviewed": {
@@ -871,11 +871,11 @@
     "fr-FR": "Réarranger",
     "ko-KR": "재배열하다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(21750-21758)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(24887-24895)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(12076-12084)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(12370-12378)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(28949-28957)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(29103-29111)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(29109-29117)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(29263-29271)"
     ],
     "$id": 8564,
     "$reviewed": {
@@ -901,8 +901,8 @@
     "fr-FR": "Finition",
     "ko-KR": "마치다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(29424-29430)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(29573-29579)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(29584-29590)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(29733-29739)"
     ],
     "$id": 8565,
     "$reviewed": {
@@ -928,8 +928,8 @@
     "fr-FR": "Cette page est automatiquement enregistrée et vous pouvez basculer vers la page du répertoire virtuel pour afficher les résultats à tout moment.",
     "ko-KR": "이 페이지는 자동으로 저장되며 언제든지 가상 디렉터리 페이지로 전환하여 결과를 볼 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(30261-30289)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(30383-30411)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(30421-30449)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(30543-30571)"
     ],
     "$id": 8566,
     "$reviewed": {
@@ -954,7 +954,7 @@
     "de-DE": "Speichern Sie das virtuelle Verzeichnis, um die nachfolgende fortlaufende und inkrementelle Sortierung zu unterstützen",
     "fr-FR": "Enregistrez le répertoire virtuel pour prendre en charge le tri continu et incrémentiel ultérieur",
     "ko-KR": "후속 연속 및 증분 정렬을 지원하도록 가상 디렉터리를 저장합니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(31574-31598)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(31734-31758)"],
     "$id": 8567,
     "$reviewed": {
       "ar-EG": "c3be9372",
@@ -981,7 +981,7 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(13292-13302)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(13855-13865)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(31861-31871)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(32021-32031)"
     ],
     "$id": 8669,
     "$reviewed": {
@@ -1007,8 +1007,8 @@
     "fr-FR": "Un seul calcul à très grande échelle augmentera considérablement l'utilisation de la mémoire et le temps de réponse de l'IA (complexité O(N²)), et la granularité du clustering de répertoires pourrait devenir plus large.",
     "ko-KR": "매우 큰 규모의 단일 계산으로 인해 메모리 사용량과 AI 응답 시간(O(N²) 복잡성)이 크게 증가하고 디렉터리 클러스터링 세분성이 더 넓어질 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(33026-33105)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(57438-57509)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(33186-33265)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(57912-57983)"
     ],
     "$id": 22259,
     "$reviewed": {
@@ -1034,8 +1034,8 @@
     "fr-FR": "Je comprends les risques, mais je souhaite quand même organiser tous les {count} fichiers",
     "ko-KR": "위험을 이해하지만 여전히 모든 {count} 파일을 정리하고 싶습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/index.tsx(33176-33204)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(57556-57584)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(33336-33364)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(58030-58058)"
     ],
     "$id": 22260,
     "$reviewed": {
@@ -1060,7 +1060,7 @@
     "de-DE": "Sortieren Sie nur das erste {limit} (jetzt beginnen)",
     "fr-FR": "Triez uniquement le premier {limit} (commencez maintenant)",
     "ko-KR": "첫 번째 {limit}만 정렬(지금 시작)",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(33801-33826)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(33961-33986)"],
     "$id": 22210,
     "$reviewed": {
       "ar-EG": "00799e21",
@@ -1084,7 +1084,7 @@
     "de-DE": "Gehen Sie zur manuellen Filterung",
     "fr-FR": "Aller au filtrage manuel",
     "ko-KR": "수동 필터링으로 이동",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(34422-34432)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(34582-34592)"],
     "$id": 22211,
     "$reviewed": {
       "ar-EG": "48666f42",
@@ -1108,7 +1108,7 @@
     "de-DE": "Die ersten {limit} Dateien wurden abgefangen (ursprünglich insgesamt {count}, empfohlen werden mehr als {limit} in einem einzigen Stapel). Die restlichen Dateien verbleiben im Originalverzeichnis:",
     "fr-FR": "Les {limit} premiers fichiers ont été interceptés (à l'origine {count} au total, dépassant les {limit} recommandés dans un seul lot). Les fichiers restants restent dans le répertoire d'origine :",
     "ko-KR": "첫 번째 {limit} 파일이 차단되었습니다(원래 총합은 {count}, 단일 배치에서 권장되는 {limit}를 초과함). 나머지 파일은 원래 디렉터리에 남아 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(34584-34670)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(34744-34830)"],
     "$id": 22257,
     "$reviewed": {
       "ar-EG": "424503a4",
@@ -1132,7 +1132,7 @@
     "de-DE": "Derzeit im vollständigen Sortiermodus (insgesamt {count} Artikel, mehr als {limit} für einen einzelnen Stapel empfohlene Artikel). Eine einzige groß angelegte Berechnung wird den Zeitverbrauch und den Speicher der KI erheblich erhöhen:",
     "fr-FR": "Actuellement en mode de tri complet ({count} articles au total, dépassant les {limit} articles recommandés pour un seul lot). Un seul calcul à grande échelle augmentera considérablement la consommation de temps et de mémoire de l’IA :",
     "ko-KR": "현재 전체 정렬 모드입니다(총 {count}개 항목, 단일 배치에 권장되는 {limit}개 항목 초과). 단일 대규모 계산으로 AI 시간 소비와 메모리가 크게 늘어납니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(34932-35021)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(35092-35181)"],
     "$id": 22258,
     "$reviewed": {
       "ar-EG": "35554703",
@@ -1156,7 +1156,7 @@
     "de-DE": "Es müssen viele Dateien sortiert werden (insgesamt {count}, mehr als {limit} für einen einzelnen Stapel empfohlen). Sie können nur die obersten {limit} sortieren oder zur manuellen Filterung wechseln:",
     "fr-FR": "Il existe de nombreux fichiers à trier ({count} au total, dépassant les {limit} recommandés pour un seul lot). Vous pouvez trier uniquement les premiers {limit} ou accéder au filtrage manuel :",
     "ko-KR": "정렬할 파일이 많습니다(총 {count}개, 단일 배치에 권장되는 {limit}개 초과). 상위 {limit}만 정렬하거나 수동 필터링으로 이동할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(35251-35341)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(35411-35501)"],
     "$id": 22209,
     "$reviewed": {
       "ar-EG": "81c03b1c",
@@ -1180,7 +1180,7 @@
     "de-DE": "Es sind noch keine Dateien zum Organisieren vorhanden",
     "fr-FR": "Il n'y a pas encore de fichiers à organiser",
     "ko-KR": "아직 정리할 파일이 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(38273-38284)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(38433-38444)"],
     "$id": 8571,
     "$reviewed": {
       "ar-EG": "f3bebd6c",
@@ -1204,7 +1204,7 @@
     "de-DE": "Bitte gehen Sie zunächst in das eigentliche Verzeichnis, um Dateien für die Analyse auszuwählen.",
     "fr-FR": "Veuillez d'abord accéder au répertoire réel pour sélectionner les fichiers à analyser.",
     "ko-KR": "먼저 분석할 파일을 선택하려면 실제 디렉터리로 이동하세요.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(38324-38344)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(38484-38504)"],
     "$id": 8572,
     "$reviewed": {
       "ar-EG": "b9060399",
@@ -1228,7 +1228,7 @@
     "de-DE": "Zurück zum echten Verzeichnis",
     "fr-FR": "Retour au répertoire réel",
     "ko-KR": "실제 디렉터리로 돌아가기",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(38731-38741)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(38891-38901)"],
     "$id": 8573,
     "$reviewed": {
       "ar-EG": "d157d400",
@@ -1252,7 +1252,7 @@
     "de-DE": "Mit dem Sortieren aufhören und zurückgehen?",
     "fr-FR": "Arrêter de trier et revenir en arrière ?",
     "ko-KR": "정렬을 중단하고 돌아가시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(48359-48371)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(48833-48845)"],
     "$id": 8574,
     "$reviewed": {
       "ar-EG": "1d25c0ea",
@@ -1276,7 +1276,7 @@
     "de-DE": "Die AI-Dateiklassifizierung ist in Bearbeitung. Durch die Rückkehr zur vorherigen Ebene wird der aktuelle Klassifizierungsprozess gestoppt. Möchten Sie fortfahren?",
     "fr-FR": "La classification des fichiers AI est en cours. Le retour au niveau précédent arrêtera le processus de classification en cours. Voulez-vous continuer ?",
     "ko-KR": "AI 파일 분류가 진행 중입니다. 이전 수준으로 돌아가면 현재 분류 프로세스가 중지됩니다. 계속하시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(48510-48548)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(48984-49022)"],
     "$id": 8575,
     "$reviewed": {
       "ar-EG": "490ff146",
@@ -1302,7 +1302,7 @@
     "ko-KR": "계속해서 정리하세요",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/StageBreadcrumb.tsx(2420-2428)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(48729-48737)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(49203-49211)"
     ],
     "$id": 8576,
     "$reviewed": {
@@ -1327,7 +1327,7 @@
     "de-DE": "Anhalten und zurückkehren",
     "fr-FR": "S'arrêter et revenir",
     "ko-KR": "멈추고 돌아오다",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(48854-48863)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(49328-49337)"],
     "$id": 8577,
     "$reviewed": {
       "ar-EG": "ca8754d3",
@@ -1351,7 +1351,7 @@
     "de-DE": "Sind Sie sicher, dass Sie dieses Verzeichnis löschen möchten?",
     "fr-FR": "Êtes-vous sûr de vouloir supprimer ce répertoire ?",
     "ko-KR": "정말로 이 디렉터리를 삭제하시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(49197-49211)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(49671-49685)"],
     "$id": 8578,
     "$reviewed": {
       "ar-EG": "ea94ce56",
@@ -1375,7 +1375,7 @@
     "de-DE": "Sind Sie sicher, dass Sie das Verzeichnis „{name}“ löschen möchten? Alle Dateien in diesem Verzeichnis werden in die nicht kategorisierte Liste verschoben.",
     "fr-FR": "Êtes-vous sûr de vouloir supprimer le répertoire « {name} » ? Tous les fichiers de ce répertoire seront déplacés vers la liste non classée.",
     "ko-KR": "정말로 \"{name}\" 디렉터리를 삭제하시겠습니까? 이 디렉터리의 모든 파일은 분류되지 않은 목록으로 이동됩니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(49366-49407)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(49840-49881)"],
     "$id": 8579,
     "$reviewed": {
       "ar-EG": "4e973742",
@@ -1402,11 +1402,11 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/EditStrategyDialog.tsx(1823-1829)",
       "src/renderer/components/file-explorer/Organize/components/StructureView.tsx(6514-6520)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(12941-12947)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(14496-14502)",
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(14281-14287)",
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(15836-15842)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(5677-5683)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(49670-49676)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(50900-50906)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(50144-50150)",
+      "src/renderer/components/file-explorer/Organize/index.tsx(51374-51380)"
     ],
     "$id": 8580,
     "$reviewed": {
@@ -1433,7 +1433,7 @@
     "ko-KR": "삭제 확인",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/StructureView.tsx(6779-6787)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(49797-49805)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(50271-50279)"
     ],
     "$id": 8581,
     "$reviewed": {
@@ -1458,7 +1458,7 @@
     "de-DE": "Bitte geben Sie das Eingabeaufforderungswort ein, um die KI bei der Erstellung des Plans anzuleiten. Die KI wird auf dieser Grundlage drei Organisationspläne neu erfinden und erstellen.",
     "fr-FR": "Veuillez saisir le mot d'invite pour guider l'IA afin de générer le plan. L'IA réinventera et générera 3 plans d'organisation sur cette base.",
     "ko-KR": "AI가 계획을 생성하도록 안내하는 프롬프트 단어를 입력하세요. AI는 이를 기반으로 3가지 정리 계획을 재구성하고 생성합니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(50238-50284)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(50712-50758)"],
     "$id": 8582,
     "$reviewed": {
       "ar-EG": "d6b3f02f",
@@ -1482,7 +1482,7 @@
     "de-DE": "Bitte beschreiben Sie Ihre Aufräumungsbedürfnisse, zum Beispiel: Organisation von Materialdateien aus der Perspektive eines Designers.",
     "fr-FR": "Veuillez décrire vos besoins en matière d'organisation, par exemple : organiser les fichiers de ressources sous un angle de designer.",
     "ko-KR": "정리 요구사항을 설명해 주세요. 예를 들어 디자이너 관점에서 자료 파일 정리",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(50574-50603)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(51048-51077)"],
     "$id": 8583,
     "$reviewed": {
       "ar-EG": "845a6350",
@@ -1508,7 +1508,7 @@
     "ko-KR": "복원 예제",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(15351-15359)",
-      "src/renderer/components/file-explorer/Organize/index.tsx(51021-51029)"
+      "src/renderer/components/file-explorer/Organize/index.tsx(51495-51503)"
     ],
     "$id": 8584,
     "$reviewed": {
@@ -1533,7 +1533,7 @@
     "de-DE": "Lösung generieren",
     "fr-FR": "Générer une solution",
     "ko-KR": "솔루션 생성",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(51111-51119)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(51585-51593)"],
     "$id": 8585,
     "$reviewed": {
       "ar-EG": "3d113e49",
@@ -1557,7 +1557,7 @@
     "de-DE": "Virtuelles Verzeichnis neu generieren",
     "fr-FR": "Régénérer le répertoire virtuel",
     "ko-KR": "가상 디렉터리 재생성",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(51436-51448)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(51910-51922)"],
     "$id": 8586,
     "$reviewed": {
       "ar-EG": "c5d4f33a",
@@ -1581,7 +1581,7 @@
     "de-DE": "Die zu organisierenden Dateien sind groß",
     "fr-FR": "Les fichiers à organiser sont de grande taille",
     "ko-KR": "정리할 파일의 크기가 큽니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(52487-52500)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(52961-52974)"],
     "$id": 22212,
     "$reviewed": {
       "ar-EG": "6943b78f",
@@ -1605,7 +1605,7 @@
     "de-DE": "Insgesamt {count} Dateien",
     "fr-FR": "{count} fichiers au total",
     "ko-KR": "총 {count}개의 파일",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(52684-52701)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(53158-53175)"],
     "$id": 22213,
     "$reviewed": {
       "ar-EG": "cafb2b6b",
@@ -1629,7 +1629,7 @@
     "de-DE": "Um die Qualität des AI-Deep-Clusterings und der Second-Level-Response sicherzustellen, wird empfohlen, eine einzelne Sortierung auf {limit}-Dateien zu beschränken. Bitte wählen Sie den für diese Vereinbarung passenden Umsetzungsplan aus:",
     "fr-FR": "Pour garantir la qualité du clustering approfondi de l'IA et de la réponse de deuxième niveau, il est recommandé de limiter un seul tri à {limit} fichiers. Veuillez choisir le plan de mise en œuvre adapté à cet arrangement :",
     "ko-KR": "AI 심층 클러스터링 및 두 번째 수준 응답의 품질을 보장하려면 단일 정렬을 {limit} 파일로 제한하는 것이 좋습니다. 이 배열에 적합한 구현 계획을 선택하십시오.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(52913-52996)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(53387-53470)"],
     "$id": 22214,
     "$reviewed": {
       "ar-EG": "6eec16e6",
@@ -1653,7 +1653,7 @@
     "de-DE": "Empfohlen · Jetzt starten",
     "fr-FR": "Recommandé · Commencez maintenant",
     "ko-KR": "추천 · 지금 시작하세요",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(53877-53890)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(54351-54364)"],
     "$id": 22215,
     "$reviewed": {
       "ar-EG": "d9c8c1b6",
@@ -1677,7 +1677,7 @@
     "de-DE": "Organisieren Sie nur die ersten {limit} Dateien",
     "fr-FR": "Organiser uniquement les {limit} premiers fichiers",
     "ko-KR": "처음 {limit}개의 파일만 구성",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(54378-54398)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(54852-54872)"],
     "$id": 22216,
     "$reviewed": {
       "ar-EG": "ed689f3b",
@@ -1701,7 +1701,7 @@
     "de-DE": "Blockiert den Prozess nicht",
     "fr-FR": "Ne bloque pas le processus",
     "ko-KR": "프로세스를 차단하지 않습니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(54594-54603)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(55068-55077)"],
     "$id": 22217,
     "$reviewed": {
       "ar-EG": "a0ccfafb",
@@ -1725,7 +1725,7 @@
     "de-DE": "Die ersten {limit}-Dateien werden zuerst für das AI-Clustering und die Klassifizierungsableitung geladen. Die verbleibenden {rest}-Dateien bleiben sicher unverändert und können später stapelweise sortiert werden.",
     "fr-FR": "Les premiers fichiers {limit} sont chargés en premier pour le clustering IA et la dérivation de classification. Les fichiers {rest} restants sont laissés tels quels en toute sécurité et peuvent être triés par lots ultérieurement.",
     "ko-KR": "AI 클러스터링 및 분류 파생을 위해 첫 번째 {limit} 파일이 먼저 로드됩니다. 나머지 {rest} 파일은 그대로 안전하게 남겨두고 나중에 일괄적으로 정렬할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(54781-54869)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(55255-55343)"],
     "$id": 22218,
     "$reviewed": {
       "ar-EG": "4895a05f",
@@ -1749,7 +1749,7 @@
     "de-DE": "Starten Sie den Sortiervorgang sofort, ohne dass Sie die einzelnen Elemente manuell auswählen müssen",
     "fr-FR": "Entrez immédiatement dans le processus de tri, pas besoin de sélectionner manuellement un par un",
     "ko-KR": "일일이 수동으로 선택할 필요 없이 바로 정렬 프로세스에 들어갑니다.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(55424-55445)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(55898-55919)"],
     "$id": 22219,
     "$reviewed": {
       "ar-EG": "559255d1",
@@ -1773,7 +1773,7 @@
     "de-DE": "Gehen Sie zur Seite „Analysiert“, um manuell zu filtern",
     "fr-FR": "Accédez à la page \"Analysé\" pour filtrer manuellement",
     "ko-KR": "수동으로 필터링하려면 \"분석됨\" 페이지로 이동하세요.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(56310-56327)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(56784-56801)"],
     "$id": 22220,
     "$reviewed": {
       "ar-EG": "af2a9e1c",
@@ -1797,7 +1797,7 @@
     "de-DE": "Wählen Sie die Zieldateisammlung aus, die Sie nach freier Kombination von Dimensionsbezeichnungen, Dateikategorien (z. B. nur Bilder/Dokumente) oder bestimmten Unterverzeichnissen organisieren möchten.",
     "fr-FR": "Sélectionnez la collection de fichiers cible que vous souhaitez organiser en combinant librement des étiquettes de dimension, des catégories de fichiers (telles que uniquement des images/documents) ou des sous-répertoires spécifiés.",
     "ko-KR": "크기 레이블, 파일 범주(예: 사진/문서만) 또는 지정된 하위 디렉터리를 자유롭게 조합하여 구성하려는 대상 파일 컬렉션을 선택하세요.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(56476-56546)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(56950-57020)"],
     "$id": 22221,
     "$reviewed": {
       "ar-EG": "79554a30",
@@ -1821,7 +1821,7 @@
     "de-DE": "Geeignet für Szenarien, die eine verfeinerte Archivierung für bestimmte Kategorien erfordern",
     "fr-FR": "Convient aux scénarios nécessitant un archivage raffiné pour des catégories spécifiques",
     "ko-KR": "특정 범주에 대해 세분화된 보관이 필요한 시나리오에 적합",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(56786-56810)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(57260-57284)"],
     "$id": 22222,
     "$reviewed": {
       "ar-EG": "ccc99412",
@@ -1845,7 +1845,7 @@
     "de-DE": "Noch nicht organisiert, bleiben Sie auf der aktuellen Seite",
     "fr-FR": "Pas encore organisé, restez sur la page actuelle",
     "ko-KR": "아직 정리되지 않았습니다. 현재 페이지에 머무르세요.",
-    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(57951-57965)"],
+    "$files": ["src/renderer/components/file-explorer/Organize/index.tsx(58425-58439)"],
     "$id": 22224,
     "$reviewed": {
       "ar-EG": "09a8b3dc",
@@ -5691,8 +5691,8 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(48416-48424)",
       "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(21240-21248)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9515-9523)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9599-9607)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(10908-10916)",
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(10992-11000)"
     ],
     "$id": 22104,
     "$reviewed": {
@@ -5746,8 +5746,8 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(49111-49119)",
       "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(21228-21236)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9503-9511)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9587-9595)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(10896-10904)",
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(10980-10988)"
     ],
     "$id": 22106,
     "$reviewed": {
@@ -5906,7 +5906,7 @@
     "ko-KR": "디렉토리",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/CandidatesView.tsx(5285-5292)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16815-16822)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(17753-17760)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(29490-29497)"
     ],
     "$id": 8645,
@@ -7124,8 +7124,8 @@
     "fr-FR": "Seuil de la ligne de passage",
     "ko-KR": "통과선 임계값",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(15006-15015)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(15164-15173)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(15944-15953)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16102-16111)"
     ],
     "$id": 21777,
     "$reviewed": {
@@ -7151,8 +7151,8 @@
     "fr-FR": "Les fichiers inférieurs au seuil d'admission du répertoire seront déplacés vers [Non classé] en temps réel",
     "ko-KR": "디렉토리 허용 기준 이하의 파일은 실시간으로 [미분류]로 이동됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(15988-16014)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16046-16072)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16926-16952)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16984-17010)"
     ],
     "$id": 31565,
     "$reviewed": {
@@ -7178,8 +7178,8 @@
     "fr-FR": "Limite de propriété de plusieurs répertoires",
     "ko-KR": "다중 디렉터리 소유권 제한",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16383-16394)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(16547-16558)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(17321-17332)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(17485-17496)"
     ],
     "$id": 21778,
     "$reviewed": {
@@ -7205,8 +7205,8 @@
     "fr-FR": "Le nombre maximum de répertoires autorisés à être affichés lorsque la même sémantique de fichier correspond à plusieurs répertoires en même temps",
     "ko-KR": "동일한 파일 의미 체계가 여러 디렉터리와 동시에 일치할 때 표시할 수 있는 최대 디렉터리 수",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(17382-17411)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(17443-17472)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(18320-18349)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(18381-18410)"
     ],
     "$id": 31566,
     "$reviewed": {
@@ -7232,7 +7232,7 @@
     "fr-FR": "Mosaïque vers le répertoire racine",
     "ko-KR": "루트 디렉토리에 타일",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(17998-18008)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(18936-18946)"
     ],
     "$id": 8606,
     "$reviewed": {
@@ -7258,7 +7258,7 @@
     "fr-FR": "Ne créez pas de répertoires vides",
     "ko-KR": "빈 디렉터리를 만들지 마세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(19269-19279)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(20207-20217)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(10191-10201)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(10681-10691)"
     ],
@@ -7286,7 +7286,7 @@
     "fr-FR": "Tri terminé, un total de {count} fichiers ont été classés",
     "ko-KR": "정렬이 완료되어 총 {count}개의 파일이 분류되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(19430-19457)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(20368-20395)"
     ],
     "$id": 8609,
     "$reviewed": {
@@ -7312,7 +7312,7 @@
     "fr-FR": "Organisation terminée, {current} nouveaux fichiers ajoutés, un total de {total} fichiers ont été classés",
     "ko-KR": "정리가 완료되고, {current}개의 새 파일이 추가되었으며, 총 {total}개의 파일이 분류되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(19518-19559)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(20456-20497)"
     ],
     "$id": 8610,
     "$reviewed": {
@@ -7338,7 +7338,7 @@
     "fr-FR": "Organisation terminée, un total de {count} fichiers ont été classés",
     "ko-KR": "정리가 완료되어 총 {count}개의 파일이 분류되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(19666-19691)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(20604-20629)"
     ],
     "$id": 8611,
     "$reviewed": {
@@ -7364,7 +7364,7 @@
     "fr-FR": "{unmatched} de ces fichiers ne sont pas classés",
     "ko-KR": "이 파일 중 {unmatched}개는 분류되지 않았습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(19778-19803)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(20716-20741)"
     ],
     "$id": 8612,
     "$reviewed": {
@@ -7379,32 +7379,6 @@
       "ru-RU": "8e056f04"
     }
   },
-  "撤销本次找补": {
-    "en-US": "Undo This Rescue",
-    "es-ES": "Deshacer esta reclasificación",
-    "ar-EG": "التراجع عن إعادة التصنيف هذه",
-    "pt-PT": "Desfazer esta reclassificação",
-    "ru-RU": "Отменить эту досортировку",
-    "ja-JP": "今回の補完分類を取り消す",
-    "de-DE": "Diese Nachsortierung rückgängig machen",
-    "fr-FR": "Annuler ce reclassement",
-    "ko-KR": "이번 재분류 실행 취소",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(21403-21413)"
-    ],
-    "$id": 33546,
-    "$reviewed": {
-      "ar-EG": "e6de0d65",
-      "de-DE": "266e7bd2",
-      "en-US": "dbcac7a1",
-      "es-ES": "6c2c7376",
-      "fr-FR": "94956606",
-      "ja-JP": "c3317385",
-      "ko-KR": "8ce10cb9",
-      "pt-PT": "490639fd",
-      "ru-RU": "120d5f30"
-    }
-  },
   "显示前次已归类文件": {
     "en-US": "Show files that were previously classified",
     "es-ES": "Mostrar archivos que fueron clasificados previamente",
@@ -7416,8 +7390,7 @@
     "fr-FR": "Afficher les fichiers précédemment classés",
     "ko-KR": "이전에 분류된 파일 표시",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(23514-23527)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(39568-39581)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(22381-22394)",
       "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(6838-6851)"
     ],
     "$id": 8613,
@@ -7433,6 +7406,32 @@
       "ru-RU": "6f0777de"
     }
   },
+  "撤销本次找补": {
+    "en-US": "Undo This Rescue",
+    "es-ES": "Deshacer esta reclasificación",
+    "ar-EG": "التراجع عن إعادة التصنيف هذه",
+    "pt-PT": "Desfazer esta reclassificação",
+    "ru-RU": "Отменить эту досортировку",
+    "ja-JP": "今回の補完分類を取り消す",
+    "de-DE": "Diese Nachsortierung rückgängig machen",
+    "fr-FR": "Annuler ce reclassement",
+    "ko-KR": "이번 재분류 실행 취소",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(24540-24550)"
+    ],
+    "$id": 33546,
+    "$reviewed": {
+      "ar-EG": "e6de0d65",
+      "de-DE": "266e7bd2",
+      "en-US": "dbcac7a1",
+      "es-ES": "6c2c7376",
+      "fr-FR": "94956606",
+      "ja-JP": "c3317385",
+      "ko-KR": "8ce10cb9",
+      "pt-PT": "490639fd",
+      "ru-RU": "120d5f30"
+    }
+  },
   "未归类文件 ({count})": {
     "en-US": "Uncategorized files ({count})",
     "es-ES": "Archivos sin categoría ({count})",
@@ -7444,7 +7443,7 @@
     "fr-FR": "Fichiers non classés ({count})",
     "ko-KR": "분류되지 않은 파일({count})",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(24581-24600)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(26252-26271)"
     ],
     "$id": 8614,
     "$reviewed": {
@@ -7470,7 +7469,7 @@
     "fr-FR": "J'ai essayé de trouver un remplaçant",
     "ko-KR": "대체품을 찾으려고 노력함",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(25060-25069)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(26731-26740)"
     ],
     "$id": 8615,
     "$reviewed": {
@@ -7496,7 +7495,7 @@
     "fr-FR": "Lorsque le répertoire prédéfini est inapproprié, AI crée automatiquement un nouveau répertoire de catégorie pour stocker les fichiers.",
     "ko-KR": "사전 설정된 디렉토리가 부적절할 경우 AI는 파일을 저장할 새 카테고리 디렉토리를 자동으로 생성합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(25443-25474)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(27114-27145)"
     ],
     "$id": 22261,
     "$reviewed": {
@@ -7522,7 +7521,7 @@
     "fr-FR": "Autoriser l'IA à ajouter de nouveaux répertoires",
     "ko-KR": "AI가 새 디렉터리를 추가하도록 허용",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(25997-26011)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(27668-27682)"
     ],
     "$id": 22262,
     "$reviewed": {
@@ -7548,7 +7547,7 @@
     "fr-FR": "Créez automatiquement un nouveau répertoire prédéfini lorsqu'il est inapproprié",
     "ko-KR": "부적절할 경우 자동으로 새 사전 설정 디렉토리 생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(26147-26163)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(27818-27834)"
     ],
     "$id": 22263,
     "$reviewed": {
@@ -7574,7 +7573,7 @@
     "fr-FR": "Mode rapide léger actif ; le reclassement approfondi n'est pas disponible. Passez en mode intelligent standard ou cloud pour l'utiliser.",
     "ko-KR": "현재 경량 고속 모드에서는 심층 재분류를 지원하지 않습니다. 표준 스마트 모드 또는 클라우드 스마트 모드로 전환하면 사용할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(26742-26817)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(28413-28488)"
     ],
     "$id": 33547,
     "$reviewed": {
@@ -7600,7 +7599,7 @@
     "fr-FR": "Après avoir activé le moteur d'IA générative, les fichiers non classifiés peuvent être automatiquement classés dans les répertoires appropriés.",
     "ko-KR": "생성 AI 엔진을 켜면 분류되지 않은 파일이 자동으로 적절한 디렉터리로 분류됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(26884-26914)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(28555-28585)"
     ],
     "$id": 39926,
     "$reviewed": {
@@ -7626,7 +7625,7 @@
     "fr-FR": "Activer",
     "ko-KR": "활성화",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(27622-27629)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(29293-29300)"
     ],
     "$id": 33549,
     "$reviewed": {
@@ -7652,8 +7651,8 @@
     "fr-FR": "Vous cherchez un supplément...",
     "ko-KR": "보충제를 찾는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(28187-28197)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(29239-29249)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(29858-29868)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(30910-30920)"
     ],
     "$id": 8616,
     "$reviewed": {
@@ -7679,8 +7678,8 @@
     "fr-FR": "L'IA reclasse en priorité les 1000 premiers (total {count})",
     "ko-KR": "AI가 상위 1000개 우선 재분류 (총 {count}개)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(28301-28334)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(29353-29386)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(29972-30005)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(31024-31057)"
     ],
     "$id": 33550,
     "$reviewed": {
@@ -7706,8 +7705,8 @@
     "fr-FR": "Reclassement approfondi par IA avancée ({count})",
     "ko-KR": "고급 AI 심층 재분류 ({count}개)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(28483-28509)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(29535-29561)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(30154-30180)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(31206-31232)"
     ],
     "$id": 33551,
     "$reviewed": {
@@ -7733,8 +7732,8 @@
     "fr-FR": "Trouver automatiquement le remplisseur...",
     "ko-KR": "필러를 자동으로 찾아줍니다...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(30036-30048)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(30609-30621)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(31707-31719)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(32280-32292)"
     ],
     "$id": 8618,
     "$reviewed": {
@@ -7760,8 +7759,8 @@
     "fr-FR": "Remplacement automatique",
     "ko-KR": "자동 교체",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(30052-30060)",
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(30625-30633)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(31723-31731)",
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(32296-32304)"
     ],
     "$id": 8619,
     "$reviewed": {
@@ -7787,7 +7786,7 @@
     "fr-FR": "Exécution de la recherche et de la classification IA...",
     "ko-KR": "AI 검색 및 분류 실행 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(31561-31580)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(33232-33251)"
     ],
     "$id": 8620,
     "$reviewed": {
@@ -7813,7 +7812,7 @@
     "fr-FR": "Lot {current}/{total}",
     "ko-KR": "일괄 {current}/{total}",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(31852-31880)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(33523-33551)"
     ],
     "$id": 8621,
     "$reviewed": {
@@ -7839,7 +7838,7 @@
     "fr-FR": "Arrêter le reclassement",
     "ko-KR": "재분류 중지",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(32512-32520)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(34183-34191)"
     ],
     "$id": 33552,
     "$reviewed": {
@@ -7865,7 +7864,7 @@
     "fr-FR": "{count} des fichiers ne disposent pas de résumés de contenu et seront classés avec plus de précision après une analyse plus approfondie.",
     "ko-KR": "파일 중 {count}개에는 콘텐츠 요약이 부족하며 추가적인 심층 분석을 거쳐 더 정확하게 분류됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(33914-33950)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(35585-35621)"
     ],
     "$id": 33553,
     "$reviewed": {
@@ -7891,7 +7890,7 @@
     "fr-FR": "L'IA suggère d'ajouter les répertoires suivants pour les fichiers difficiles à classer (cliquez pour créer) :",
     "ko-KR": "AI가 분류하기 어려운 파일을 담을 다음 디렉터리 추가를 제안합니다(클릭하여 바로 생성):",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(34586-34616)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(36257-36287)"
     ],
     "$id": 33554,
     "$reviewed": {
@@ -7906,31 +7905,20 @@
       "ru-RU": "b0b75351"
     }
   },
-  "可拖动到左侧目录或同级文件旁边完成归类": {
-    "en-US": "Can be dragged to the left directory or next to files of the same level to complete the classification",
-    "es-ES": "Se puede arrastrar al directorio izquierdo o al lado de archivos del mismo nivel para completar la clasificación.",
-    "ar-EG": "يمكن سحبها إلى الدليل الأيسر أو بجوار الملفات من نفس المستوى لاستكمال التصنيف",
-    "pt-PT": "Pode ser arrastado para o diretório esquerdo ou próximo a arquivos do mesmo nível para completar a classificação",
-    "ru-RU": "Можно перетащить в левый каталог или рядом с файлами того же уровня, чтобы завершить классификацию.",
-    "ja-JP": "左側のディレクトリまたは同じレベルのファイルの隣にドラッグして分類を完了できます",
-    "de-DE": "Kann in das linke Verzeichnis oder neben Dateien derselben Ebene gezogen werden, um die Klassifizierung abzuschließen",
-    "fr-FR": "Peut être glissé vers le répertoire de gauche ou à côté de fichiers du même niveau pour compléter le classement",
-    "ko-KR": "분류를 완료하려면 왼쪽 디렉터리나 같은 수준의 파일 옆으로 드래그할 수 있습니다.",
+  "点击预览，或拖动到左侧目录完成归类": {
+    "en-US": "Click to preview, or drag to the directory on the left to complete the classification",
+    "es-ES": "Haga clic para obtener una vista previa o arrastre al directorio de la izquierda para completar la clasificación.",
+    "ar-EG": "انقر للمعاينة، أو اسحب إلى الدليل الموجود على اليسار لإكمال التصنيف",
+    "pt-PT": "Clique para visualizar ou arraste para o diretório à esquerda para completar a classificação",
+    "ru-RU": "Нажмите, чтобы просмотреть, или перетащите в каталог слева, чтобы завершить классификацию.",
+    "ja-JP": "クリックしてプレビューするか、左側のディレクトリにドラッグして分類を完了します",
+    "de-DE": "Klicken Sie, um eine Vorschau anzuzeigen, oder ziehen Sie es in das Verzeichnis auf der linken Seite, um die Klassifizierung abzuschließen",
+    "fr-FR": "Cliquez pour prévisualiser ou faites glisser vers le répertoire de gauche pour terminer la classification",
+    "ko-KR": "클릭하여 미리보거나 왼쪽 디렉토리로 드래그하여 분류를 완료하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(37339-37362)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(39430-39451)"
     ],
-    "$id": 22265,
-    "$reviewed": {
-      "ar-EG": "365637cf",
-      "de-DE": "092367c3",
-      "en-US": "ea80f0e3",
-      "es-ES": "0cdb77ec",
-      "fr-FR": "10a64cca",
-      "ja-JP": "420ee57a",
-      "ko-KR": "3d757b0a",
-      "pt-PT": "9329bfc1",
-      "ru-RU": "df53d6fe"
-    }
+    "$id": 41393
   },
   "提示：可直接拖动文件到左侧目录或同级文件旁边完成归类": {
     "en-US": "Tip: You can drag files directly to the directory on the left or next to files of the same level to complete the classification.",
@@ -7943,7 +7931,7 @@
     "fr-FR": "Astuce : Vous pouvez faire glisser les fichiers directement dans le répertoire de gauche ou à côté des fichiers de même niveau pour compléter le classement.",
     "ko-KR": "팁: 파일을 왼쪽 디렉터리나 동일한 수준의 파일 옆으로 직접 끌어서 분류를 완료할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(38303-38333)"
+      "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(40432-40462)"
     ],
     "$id": 22266,
     "$reviewed": {
@@ -10283,7 +10271,7 @@
     "ko-KR": "파일",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(30341-30348)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(19346-19353)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(20887-20894)"
     ],
     "$id": 8648,
     "$reviewed": {
@@ -10376,6 +10364,103 @@
       "ru-RU": "95462df6"
     }
   },
+  "文件预览": {
+    "en-US": "File preview",
+    "es-ES": "Vista previa del archivo",
+    "ar-EG": "معاينة الملف",
+    "pt-PT": "Pré-visualização de ficheiro",
+    "ru-RU": "Предварительный просмотр файла",
+    "ja-JP": "ファイルのプレビュー",
+    "de-DE": "Dateivorschau",
+    "fr-FR": "Aperçu du fichier",
+    "ko-KR": "파일 미리보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(6534-6542)"
+    ],
+    "$id": 41394,
+    "$reviewed": {
+      "ar-EG": "14a4d25a",
+      "de-DE": "6040de30",
+      "en-US": "f2808459",
+      "es-ES": "972517f4",
+      "fr-FR": "449f690a",
+      "ja-JP": "4eca72a5",
+      "ko-KR": "ff4e5366",
+      "pt-PT": "5b541bdb",
+      "ru-RU": "25a3ad5d"
+    }
+  },
+  "点击目录树、未归类列表或待整理列表中的文件即可在此预览": {
+    "en-US": "Click on a file in the directory tree, uncategorized list or to-be-sorted list to preview it here",
+    "es-ES": "Haga clic en un archivo en el árbol de directorios, en la lista sin categoría o en la lista por ordenar para obtener una vista previa aquí",
+    "ar-EG": "انقر فوق الملف الموجود في شجرة الدليل أو القائمة غير المصنفة أو القائمة التي سيتم فرزها لمعاينته هنا",
+    "pt-PT": "Clique em um arquivo na árvore de diretórios, na lista não categorizada ou na lista a ser classificada para visualizá-lo aqui",
+    "ru-RU": "Нажмите на файл в дереве каталогов, списке без категорий или списке для сортировки, чтобы просмотреть его здесь.",
+    "ja-JP": "ディレクトリ ツリー、未分類リスト、または並べ替えリスト内のファイルをクリックして、ここでプレビューします。",
+    "de-DE": "Klicken Sie auf eine Datei im Verzeichnisbaum, in der nicht kategorisierten Liste oder in der zu sortierenden Liste, um hier eine Vorschau anzuzeigen",
+    "fr-FR": "Cliquez sur un fichier dans l'arborescence des répertoires, dans la liste non classée ou dans la liste à trier pour le prévisualiser ici",
+    "ko-KR": "여기에서 미리 보려면 디렉토리 트리, 분류되지 않은 목록 또는 정렬할 목록에서 파일을 클릭하세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(6659-6690)"
+    ],
+    "$id": 41395
+  },
+  "关闭预览": {
+    "en-US": "Close preview",
+    "es-ES": "Cerrar vista previa",
+    "ar-EG": "إغلاق المعاينة",
+    "pt-PT": "Fechar visualização",
+    "ru-RU": "Закрыть предварительный просмотр",
+    "ja-JP": "プレビューを閉じる",
+    "de-DE": "Vorschau schließen",
+    "fr-FR": "Fermer l'aperçu",
+    "ko-KR": "미리보기 닫기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(7205-7213)",
+      "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(7235-7243)"
+    ],
+    "$id": 41396,
+    "$reviewed": {
+      "ar-EG": "03f6589b",
+      "de-DE": "65ce465b",
+      "en-US": "baa55035",
+      "es-ES": "268407cc",
+      "fr-FR": "2d9a88de",
+      "ko-KR": "ab5bb67f",
+      "pt-PT": "fd384ad2",
+      "ru-RU": "0814857e"
+    }
+  },
+  "未命名文件": {
+    "en-US": "Unnamed file",
+    "es-ES": "Archivo sin nombre",
+    "ar-EG": "ملف غير مسمى",
+    "pt-PT": "Arquivo sem nome",
+    "ru-RU": "безымянный файл",
+    "ja-JP": "名前のないファイル",
+    "de-DE": "Unbenannte Datei",
+    "fr-FR": "Fichier sans nom",
+    "ko-KR": "이름 없는 파일",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(7737-7746)"
+    ],
+    "$id": 41397
+  },
+  "暂无法获取该文件的本地路径": {
+    "en-US": "The local path of the file cannot be obtained at the moment",
+    "es-ES": "La ruta local del archivo no se puede obtener en este momento.",
+    "ar-EG": "لا يمكن الحصول على المسار المحلي للملف في الوقت الحالي",
+    "pt-PT": "O caminho local do arquivo não pode ser obtido no momento",
+    "ru-RU": "Локальный путь к файлу в данный момент не может быть получен",
+    "ja-JP": "現時点ではファイルのローカル パスを取得できません",
+    "de-DE": "Der lokale Pfad der Datei kann derzeit nicht ermittelt werden",
+    "fr-FR": "Le chemin local du fichier ne peut pas être obtenu pour le moment",
+    "ko-KR": "지금은 파일의 로컬 경로를 얻을 수 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(7841-7858)"
+    ],
+    "$id": 41398
+  },
   "待整理文件": {
     "en-US": "Files to be organized",
     "es-ES": "Archivos a organizar",
@@ -10387,10 +10472,10 @@
     "fr-FR": "Fichiers à organiser",
     "ko-KR": "정리할 파일",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3522-3531)",
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3567-3576)",
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(4877-4886)",
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(4914-4923)"
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3664-3673)",
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3709-3718)",
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(5019-5028)",
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(5056-5065)"
     ],
     "$id": 8568,
     "$reviewed": {
@@ -10416,8 +10501,8 @@
     "fr-FR": "Fichiers préalablement organisés filtrés",
     "ko-KR": "이전에 정리된 파일을 필터링했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3819-3833)",
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3982-3996)"
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(3961-3975)",
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(4124-4138)"
     ],
     "$id": 8569,
     "$reviewed": {
@@ -10443,7 +10528,7 @@
     "fr-FR": "{count} fichiers",
     "ko-KR": "{count}개 파일",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(5028-5043)",
+      "src/renderer/components/file-explorer/Organize/components/OrganizeLeftFilePane.tsx(5170-5185)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(2058-2073)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(2717-2732)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(3358-3373)",
@@ -11816,7 +11901,7 @@
     "fr-FR": "L'exécution du clustering intelligent a échoué ou le nombre de fichiers vectoriels valides est insuffisant",
     "ko-KR": "지능형 클러스터링 실행 실패 또는 유효한 벡터 파일 수가 부족합니다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(8227-8249)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(9138-9160)"
     ],
     "$id": 21526,
     "$reviewed": {
@@ -11842,7 +11927,7 @@
     "fr-FR": "Exception d'appel de clustering intelligent",
     "ko-KR": "지능형 클러스터링 호출 예외",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(10708-10720)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(11619-11631)"
     ],
     "$id": 21527,
     "$reviewed": {
@@ -11868,7 +11953,7 @@
     "fr-FR": "Le réglage manuel a été effacé",
     "ko-KR": "수동 미세 조정이 지워졌습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(14833-14844)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(15744-15755)"
     ],
     "$id": 22267,
     "$reviewed": {
@@ -11894,8 +11979,8 @@
     "fr-FR": "L'optimisation du nom de répertoire a échoué, le nom de répertoire d'origine a été conservé",
     "ko-KR": "디렉터리 이름 최적화에 실패했습니다. 원래 디렉터리 이름이 유지되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(15592-15611)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(16093-16112)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(16503-16522)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(17004-17023)"
     ],
     "$id": 33555,
     "$reviewed": {
@@ -11921,7 +12006,7 @@
     "fr-FR": "Le nom du répertoire actuel est suffisamment clair et aucun ajustement n'est nécessaire",
     "ko-KR": "현재 디렉토리 이름은 충분히 명확하며 조정이 필요하지 않습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(15805-15825)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(16716-16736)"
     ],
     "$id": 33556,
     "$reviewed": {
@@ -11947,7 +12032,7 @@
     "fr-FR": "{count} noms de répertoires optimisés",
     "ko-KR": "{count}개의 디렉터리 이름을 최적화했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(15986-16007)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(16897-16918)"
     ],
     "$id": 33557,
     "$reviewed": {
@@ -11973,7 +12058,7 @@
     "fr-FR": "Le nom du répertoire avant l'optimisation a été restauré",
     "ko-KR": "최적화 전 디렉터리 이름이 복원되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(16443-16458)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(17354-17369)"
     ],
     "$id": 33558,
     "$reviewed": {
@@ -13791,7 +13876,7 @@
     "ko-KR": "{count} 파일이 시스템 휴지통으로 안전하게 이동되었습니다.",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/useDuplicateActions.ts(24354-24380)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(30563-30589)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(31044-31070)"
     ],
     "$id": 10050,
     "$reviewed": {
@@ -14625,7 +14710,9 @@
     "de-DE": "Erstellen Sie ein neues Stammverzeichnis",
     "fr-FR": "Créer un nouveau répertoire racine",
     "ko-KR": "새 루트 디렉터리 생성",
-    "$files": ["src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(8823-8832)"],
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(10216-10225)"
+    ],
     "$id": 8687,
     "$reviewed": {
       "ar-EG": "eabb2bb3",
@@ -14650,7 +14737,7 @@
     "fr-FR": "Appuyez sur Entrée pour confirmer la création",
     "ko-KR": "Enter를 눌러 생성을 확인하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(12253-12269)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(13593-13609)"
     ],
     "$id": 8688,
     "$reviewed": {
@@ -14676,7 +14763,7 @@
     "fr-FR": "Confirmer",
     "ko-KR": "확인하다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(12635-12641)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(13975-13981)"
     ],
     "$id": 8689,
     "$reviewed": {
@@ -14702,7 +14789,7 @@
     "fr-FR": "Sauvegarder",
     "ko-KR": "저장",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(14191-14197)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(15531-15537)"
     ],
     "$id": 8690,
     "$reviewed": {
@@ -14727,7 +14814,7 @@
     "fr-FR": "Prend en charge le glisser-déposer d'autres fichiers à côté de ce fichier pour appartenir conjointement à ce répertoire",
     "ko-KR": "이 파일 옆에 다른 파일을 드래그 앤 드롭하여 이 디렉토리에 공동으로 속하도록 지원",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(15518-15545)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(16858-16885)"
     ],
     "$id": 22275,
     "$reviewed": {
@@ -14753,8 +14840,8 @@
     "fr-FR": "Reclassement IA",
     "ko-KR": "AI 재분류",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(15893-15902)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(15950-15959)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(17233-17242)",
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(17290-17299)"
     ],
     "$id": 33569,
     "$reviewed": {
@@ -14780,7 +14867,7 @@
     "fr-FR": "L'utilisateur verrouille manuellement la classification et clique pour la déverrouiller et la renvoyer au tri automatique AI.",
     "ko-KR": "사용자는 분류를 수동으로 잠그고 클릭하여 잠금을 해제하고 AI 자동 정렬로 되돌립니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(16237-16265)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(17577-17605)"
     ],
     "$id": 22276,
     "$reviewed": {
@@ -14806,7 +14893,7 @@
     "fr-FR": "Répertoire récapitulatif des fichiers à classer",
     "ko-KR": "분류할 파일의 요약 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(16826-16839)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(18166-18179)"
     ],
     "$id": 8691,
     "$reviewed": {
@@ -14832,7 +14919,7 @@
     "fr-FR": "Étiquette haute fréquence",
     "ko-KR": "고주파 태그",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(16856-16864)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(18196-18204)"
     ],
     "$id": 8692,
     "$reviewed": {
@@ -14858,7 +14945,7 @@
     "fr-FR": "Autre",
     "ko-KR": "기타",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(17333-17339)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(18673-18679)"
     ],
     "$id": 33661,
     "$reviewed": {
@@ -14884,7 +14971,7 @@
     "fr-FR": "Être classé",
     "ko-KR": "분류됨",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(17592-17599)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(18932-18939)"
     ],
     "$id": 8693,
     "$reviewed": {
@@ -14910,8 +14997,8 @@
     "fr-FR": "Caractéristiques communes : {tags}",
     "ko-KR": "공통 특징: {tags}",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(19673-19688)",
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(19775-19790)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(21214-21229)",
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(21316-21331)"
     ],
     "$id": 33570,
     "$reviewed": {
@@ -14937,7 +15024,7 @@
     "fr-FR": "Insérer un sous-répertoire",
     "ko-KR": "하위 디렉터리 삽입",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(20867-20876)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(22408-22417)"
     ],
     "$id": 8694,
     "$reviewed": {
@@ -14963,7 +15050,7 @@
     "fr-FR": "Renommer le répertoire",
     "ko-KR": "디렉터리 이름 바꾸기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(21512-21521)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(23053-23062)"
     ],
     "$id": 8695,
     "$reviewed": {
@@ -14989,7 +15076,7 @@
     "fr-FR": "Supprimer le répertoire",
     "ko-KR": "디렉토리 삭제",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(22112-22120)"
+      "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(23653-23661)"
     ],
     "$id": 8696,
     "$reviewed": {
@@ -19699,7 +19786,7 @@
     "fr-FR": "Générer l'arborescence des répertoires de résultats",
     "ko-KR": "결과 디렉토리 트리 생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(1858-1869)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(2297-2308)"
     ],
     "$id": 21538,
     "$reviewed": {
@@ -19725,7 +19812,7 @@
     "fr-FR": "Réorganiser par préférence",
     "ko-KR": "선호도에 따라 재배열",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(2636-2645)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3075-3084)"
     ],
     "$id": 33562,
     "$reviewed": {
@@ -19751,7 +19838,7 @@
     "fr-FR": "Annuler l'optimisation",
     "ko-KR": "최적화 취소",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3019-3027)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3458-3466)"
     ],
     "$id": 33563,
     "$reviewed": {
@@ -19777,7 +19864,7 @@
     "fr-FR": "Veuillez activer le modèle de texte AI dans les paramètres avant d'optimiser le nom du répertoire.",
     "ko-KR": "디렉터리 이름을 최적화하기 전에 설정에서 AI 텍스트 모델을 활성화하십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3374-3401)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3813-3840)"
     ],
     "$id": 33564,
     "$reviewed": {
@@ -19803,7 +19890,7 @@
     "fr-FR": "Utiliser l'IA pour optimiser les noms des répertoires sans modifier le classement des fichiers",
     "ko-KR": "AI로 디렉터리 이름 최적화(파일 분류 위치는 변경하지 않음)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3421-3445)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3860-3884)"
     ],
     "$id": 33565,
     "$reviewed": {
@@ -19829,7 +19916,7 @@
     "fr-FR": "Optimisation...",
     "ko-KR": "최적화 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3679-3690)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4118-4129)"
     ],
     "$id": 33566,
     "$reviewed": {
@@ -19855,7 +19942,7 @@
     "fr-FR": "Optimiser les noms de répertoires",
     "ko-KR": "디렉터리 이름 최적화",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3694-3703)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4133-4142)"
     ],
     "$id": 33567,
     "$reviewed": {
@@ -19881,7 +19968,7 @@
     "fr-FR": "Organisation intelligente du répertoire en cours...",
     "ko-KR": "디렉토리를 지능적으로 정리합니다...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4125-4140)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4979-4994)"
     ],
     "$id": 33568,
     "$reviewed": {
@@ -19907,7 +19994,7 @@
     "fr-FR": "Aucun cluster valide n'a été généré",
     "ko-KR": "유효한 클러스터가 생성되지 않았습니다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4590-4601)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(5500-5511)"
     ],
     "$id": 21541,
     "$reviewed": {
@@ -19933,7 +20020,7 @@
     "fr-FR": "Réessayer le clustering",
     "ko-KR": "클러스터링 재시도",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4882-4890)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(5856-5864)"
     ],
     "$id": 21542,
     "$reviewed": {
@@ -19959,7 +20046,7 @@
     "fr-FR": "Il n'y a pas de données de catalogue, veuillez cliquer sur la gauche pour régénérer le cluster",
     "ko-KR": "카탈로그 데이터가 없으므로 클러스터를 다시 생성하려면 왼쪽을 클릭하십시오",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(5963-5985)"
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(7300-7322)"
     ],
     "$id": 21543,
     "$reviewed": {
@@ -19973,6 +20060,21 @@
       "pt-PT": "90a4b015",
       "ru-RU": "c401b2c2"
     }
+  },
+  "点击聚类目录树或待整理列表中的文件即可在此预览": {
+    "en-US": "Click on a file in the cluster directory tree or to-be-organized list to preview it here",
+    "es-ES": "Haga clic en un archivo en el árbol de directorios del clúster o en la lista por organizar para obtener una vista previa aquí",
+    "ar-EG": "انقر فوق الملف الموجود في شجرة دليل المجموعة أو القائمة التي سيتم تنظيمها لمعاينته هنا",
+    "pt-PT": "Clique em um arquivo na árvore de diretórios do cluster ou na lista a ser organizada para visualizá-lo aqui",
+    "ru-RU": "Нажмите на файл в дереве каталогов кластера или в списке подлежащих организации, чтобы просмотреть его здесь.",
+    "ja-JP": "クラスター ディレクトリ ツリーまたは整理対象リスト内のファイルをクリックして、ここでプレビューします。",
+    "de-DE": "Klicken Sie auf eine Datei im Cluster-Verzeichnisbaum oder in der zu organisierenden Liste, um hier eine Vorschau anzuzeigen",
+    "fr-FR": "Cliquez sur un fichier dans l'arborescence du répertoire du cluster ou dans la liste à organiser pour le prévisualiser ici",
+    "ko-KR": "여기에서 미리 보려면 클러스터 디렉터리 트리 또는 구성할 목록에서 파일을 클릭하세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(7782-7809)"
+    ],
+    "$id": 41399
   },
   "目录名称不能包含斜杠字符": {
     "en-US": "Directory names cannot contain slash characters",
@@ -20199,7 +20301,8 @@
     "fr-FR": "Nouveau répertoire virtuel",
     "ko-KR": "새 가상 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(7156-7165)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(7156-7165)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(19157-19166)"
     ],
     "$id": 8710,
     "$reviewed": {
@@ -20407,7 +20510,7 @@
     "fr-FR": "Échec du chargement du brouillon, veuillez réessayer",
     "ko-KR": "초안을 로드하지 못했습니다. 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19354-19368)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19397-19411)"
     ],
     "$id": 8704,
     "$reviewed": {
@@ -20433,7 +20536,7 @@
     "fr-FR": "Brouillon non enregistré supprimé",
     "ko-KR": "저장되지 않은 초안이 삭제되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19705-19718)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19748-19761)"
     ],
     "$id": 8705,
     "$reviewed": {
@@ -20459,7 +20562,7 @@
     "fr-FR": "Échec de la suppression du brouillon",
     "ko-KR": "초안 삭제 실패",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19871-19881)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19914-19924)"
     ],
     "$id": 8706,
     "$reviewed": {
@@ -20668,7 +20771,9 @@
     "fr-FR": "Veuillez terminer l'organisation avant d'enregistrer",
     "ko-KR": "저장하기 전에 정리를 완료하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(18544-18558)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(18955-18969)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(19426-19440)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(21141-21155)"
     ],
     "$id": 8717,
     "$reviewed": {
@@ -20694,8 +20799,7 @@
     "fr-FR": "Répertoire virtuel enregistré avec succès",
     "ko-KR": "가상 디렉터리가 성공적으로 저장되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(19679-19691)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(21369-21381)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(20430-20442)"
     ],
     "$id": 8718,
     "$reviewed": {
@@ -20721,8 +20825,8 @@
     "fr-FR": "Échec de l'enregistrement :",
     "ko-KR": "저장 실패:",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(19923-19932)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(21613-21622)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(21454-21463)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(22222-22231)"
     ],
     "$id": 8719,
     "$reviewed": {
@@ -20748,7 +20852,7 @@
     "fr-FR": "Il n'y a pas encore de fichiers à renommer",
     "ko-KR": "아직 이름을 바꿀 파일이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(22705-22717)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23186-23198)"
     ],
     "$id": 9991,
     "$reviewed": {
@@ -20774,7 +20878,7 @@
     "fr-FR": "La mise à jour réussie de {count} noms intelligents de fichiers",
     "ko-KR": "{count} 파일 스마트 이름을 성공적으로 업데이트했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23061-23085)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23542-23566)"
     ],
     "$id": 11117,
     "$reviewed": {
@@ -20800,7 +20904,7 @@
     "fr-FR": "{count} fichiers n'ont pas pu être mis à jour",
     "ko-KR": "{count} 파일을 업데이트하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23184-23203)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23665-23684)"
     ],
     "$id": 11118,
     "$reviewed": {
@@ -20826,7 +20930,7 @@
     "fr-FR": "Échec du changement de nom",
     "ko-KR": "이름 바꾸기 실패",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23672-23681)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(24153-24162)"
     ],
     "$id": 10043,
     "$reviewed": {
@@ -20852,7 +20956,7 @@
     "fr-FR": "Exécuter l'exception de renommage",
     "ko-KR": "이름 바꾸기 예외 실행",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23769-23780)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(24250-24261)"
     ],
     "$id": 10044,
     "$reviewed": {
@@ -20878,7 +20982,7 @@
     "fr-FR": "Pas encore de fichier cible",
     "ko-KR": "아직 대상 파일이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(24405-24415)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(24886-24896)"
     ],
     "$id": 10045,
     "$reviewed": {
@@ -20904,7 +21008,7 @@
     "fr-FR": "Balises mises à jour avec succès pour {count} fichiers",
     "ko-KR": "{count} 파일의 태그를 성공적으로 업데이트했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(26399-26422)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(26880-26903)"
     ],
     "$id": 10046,
     "$reviewed": {
@@ -20930,7 +21034,7 @@
     "fr-FR": "Échec du marquage du lot",
     "ko-KR": "일괄 표시 실패",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(27729-27739)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(28210-28220)"
     ],
     "$id": 10047,
     "$reviewed": {
@@ -20956,7 +21060,7 @@
     "fr-FR": "Échec de la suppression de la balise",
     "ko-KR": "태그를 삭제하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(29597-29607)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(30078-30088)"
     ],
     "$id": 10048,
     "$reviewed": {
@@ -20982,7 +21086,7 @@
     "fr-FR": "Aucun fichier redondant sélectionné pour le nettoyage",
     "ko-KR": "정리할 중복 파일이 선택되지 않았습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(30175-30190)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(30656-30671)"
     ],
     "$id": 10049,
     "$reviewed": {
@@ -21008,7 +21112,7 @@
     "fr-FR": "Échec du nettoyage des fichiers redondants",
     "ko-KR": "중복 파일을 정리하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(30898-30910)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(31379-31391)"
     ],
     "$id": 10051,
     "$reviewed": {

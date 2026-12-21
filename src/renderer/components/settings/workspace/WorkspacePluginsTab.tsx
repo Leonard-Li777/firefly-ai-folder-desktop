@@ -25,6 +25,7 @@ import {
   ShieldAlert,
   Sparkles,
   Stamp,
+  Subtitles,
   Wand2
 } from 'lucide-react'
 
@@ -113,6 +114,8 @@ function PluginIcon({ pluginId }: { pluginId: string }): React.ReactNode {
       return <Eraser className="h-5 w-5 text-cyan-500" aria-hidden="true" />
     case 'image_video_dewatermark':
       return <Stamp className="h-5 w-5 text-teal-500" aria-hidden="true" />
+    case 'video_ai_bilingual_subtitle':
+      return <Subtitles className="h-5 w-5 text-sky-500" aria-hidden="true" />
     case 'file_ai_cover':
       return <FileImage className="h-5 w-5 text-fuchsia-500" aria-hidden="true" />
     default:
@@ -372,6 +375,8 @@ function renderPluginName(pluginId: string): string {
       return t('图片视频去打码')
     case 'image_video_dewatermark':
       return t('图片视频去水印')
+    case 'video_ai_bilingual_subtitle':
+      return t('视频播放 AI 双语字幕')
     case 'file_ai_cover':
       return t('文件AI封面图')
     default:
@@ -402,6 +407,8 @@ function renderPluginBenefit(pluginId: string): string {
       return t('自动找出图片视频中被局部打码的区域，用智能修复尝试还原')
     case 'image_video_dewatermark':
       return t('自动找出图片视频中的水印位置并干净抹除，画面自然不留痕')
+    case 'video_ai_bilingual_subtitle':
+      return t('播放外语视频时自动识别语音并生成双语字幕，看课追剧无障碍')
     case 'file_ai_cover':
       return t('为没有封面的文本类文件自动生成好看的AI封面图，一眼认出文件内容')
     default:
@@ -432,6 +439,8 @@ function renderPluginResourceImpact(pluginId: string): string {
       return t('处理图片和视频时会占用较多后台资源，建议有独立显卡的电脑开启')
     case 'image_video_dewatermark':
       return t('处理图片和视频时会占用少量后台资源，普通电脑可流畅运行')
+    case 'video_ai_bilingual_subtitle':
+      return t('仅在播放视频开启字幕时按需运行，普通电脑可流畅使用')
     case 'file_ai_cover':
       return t('生成封面图时会占用一定后台资源，建议有独立显卡的电脑开启')
     default:

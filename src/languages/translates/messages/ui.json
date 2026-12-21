@@ -58,8 +58,8 @@
     "fr-FR": "Fermer l'avis",
     "ko-KR": "알림 닫기",
     "$files": [
-      "src/renderer/components/ui/hint-banner.tsx(2360-2368)",
-      "src/renderer/components/ui/hint-banner.tsx(2408-2416)"
+      "src/renderer/components/ui/hint-banner.tsx(2273-2281)",
+      "src/renderer/components/ui/hint-banner.tsx(2320-2328)"
     ],
     "$id": 22315,
     "$reviewed": {

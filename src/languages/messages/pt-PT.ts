@@ -4128,8 +4128,6 @@ export default {
     'Quando o diretório predefinido for inadequado, o AI criará automaticamente um novo diretório de categoria para armazenar os arquivos.',
   '22262': 'Permitir que a IA adicione novos diretórios',
   '22263': 'Crie automaticamente um novo diretório predefinido quando for inadequado',
-  '22265':
-    'Pode ser arrastado para o diretório esquerdo ou próximo a arquivos do mesmo nível para completar a classificação',
   '22266':
     'Dica: Você pode arrastar os arquivos diretamente para o diretório à esquerda ou próximo aos arquivos do mesmo nível para completar a classificação.',
   '22267': 'Ajuste fino manual apagado',
@@ -10783,12 +10781,6 @@ export default {
   '32706':
     'Carregando o modelo de reconhecimento, a primeira preparação é ligeiramente mais lenta…',
   '32707': 'Preparando o mecanismo de análise, ele iniciará automaticamente após a conclusão',
-  '32783': 'Falha na inicialização do aplicativo',
-  '32784':
-    'Falha na inicialização de dados locais, verifique as permissões de espaço em disco e arquivo e tente novamente.',
-  '32785': 'Falha na inicialização do modo de teste',
-  '32786':
-    'A inicialização do serviço principal do aplicativo falhou, verifique o diretório de dados local e reinicie o aplicativo.',
   '32787': 'Sair do ecrã completo',
   '32788': 'Reprodução em ecrã inteiro',
   '32789': 'Não foi possível abrir o link',
@@ -11081,9 +11073,6 @@ export default {
   '33652': 'Editar a descrição da estratégia de organização do diretório virtual atual',
   '33660':
     'O fluxo de trabalho atual não contém ficheiros de áudio ou vídeo, pelo que as seguintes definições de ditado de voz não terão efeito.',
-  '34076': '[Título da obra]_[Capítulo do Volume]_[pontos da trama]',
-  '34590': '[Fornecedor ou projecto]_[tipo de Documento]_[lote ou mês]',
-  '34912': '[Nome do documento]_[proprietário]_[Data ou número da chave]',
   '34934':
     'O arquivo de plug-in pode ser adulterado ou a versão da chave não corresponde, faça o download da fonte oficial',
   '34935': 'Reconhecimento facial e agrupamento de caracteres de álbuns de fotografias',
@@ -13926,7 +13915,6 @@ export default {
     'O formato do código de convite está incorreto. Insira um código de convite válido de 8 ou 16 dígitos ou um link de convite.',
   '39088': 'Código de verificação do WeChat',
   '39089': 'Siga a conta pública',
-  '39090': 'Convite de amigo',
   '39091': 'Verificar e-mail',
   '39092': 'Preencha o código de convite de amigo · Receba recompensas Firefly',
   '39093':
@@ -15052,7 +15040,6 @@ export default {
   '40907': 'Fechar o painel Propriedades',
   '40908': 'Status do serviço de aprimoramento de áudio e vídeo',
   '40909': 'Mudança na linha do tempo do vídeo',
-  '40910': 'Linha do tempo do vídeo',
   '40911': 'Linha do tempo do rótulo',
   '40912': 'Modo de exibição da linha do tempo do rótulo',
   '40913': 'Mude o número de linhas para seguir a expansão da legenda',
@@ -15068,7 +15055,6 @@ export default {
   '40924': 'Atmosfera/humor',
   '40925': 'Atmosfera',
   '40926': 'Movimento do espelho',
-  '40927': 'Palavras-chave',
   '40928': 'Não há resumo do segmento no momento atual.',
   '40929':
     'A memória de vídeo disponível atualmente é insuficiente e a compreensão aprofundada de vídeos longos não pode ser iniciada no momento. Feche os aplicativos que ocupam a memória de vídeo e tente novamente.',
@@ -15315,6 +15301,85 @@ export default {
   '41201': 'Informação do ficheiro a iniciar',
   '41202': 'A análise de base não está concluída',
   '41203': 'A reanalisar',
+  '41324': 'Falha na inicialização do aplicativo',
+  '41325':
+    'Falha na inicialização de dados locais, verifique as permissões de espaço em disco e arquivo e tente novamente.',
+  '41326': 'Falha na inicialização do modo de teste',
+  '41327':
+    'A inicialização do serviço principal do aplicativo falhou, verifique o diretório de dados local e reinicie o aplicativo.',
+  '41328':
+    'A inicialização de algumas funções estendidas não foi concluída e foi automaticamente ignorada. Ele pode ser restaurado após reiniciar o aplicativo.',
+  '41329': 'Legendas bilíngues de IA de reprodução de vídeo',
+  '41330':
+    '[Assista legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros] Reconheça automaticamente a fala e gere legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros. Processamento offline local puro, facilitando a visualização de aulas e dramas. Um computador comum pode executá-lo.',
+  '41331': 'A análise da tela de vídeo não foi totalmente concluída, você pode tentar novamente',
+  '41332': 'A codificação de áudio e vídeo não é suportada ou o arquivo está danificado',
+  '41333': 'Exceção de leitura de arquivo, verifique a conexão ou as permissões do disco',
+  '41338':
+    'O tempo limite de processamento da tarefa atual expirou. Você pode clicar para tentar novamente.',
+  '41339':
+    'O processo de processamento local foi interrompido inesperadamente. Você pode clicar para tentar novamente.',
+  '41343': 'A análise demorou mais que o orçamento e algumas telas foram ignoradas',
+  '41344': 'A duração ou a complexidade do vídeo excede o orçamento atual de análise',
+  '41345': 'O pré-processamento leva muito tempo. Clique para tentar novamente.',
+  '41346': 'O serviço de computação local não foi iniciado. Tente novamente mais tarde.',
+  '41347': 'O serviço de computação local está sendo iniciado. Aguarde.',
+  '41348': 'Mudando de modelo local, aguarde.',
+  '41349': 'O serviço de computação local falhou ao iniciar, verifique as configurações',
+  '41350': 'A conexão de serviço local é interrompida. Você pode clicar para tentar novamente.',
+  '41351': 'O arquivo não existe ou foi movido',
+  '41352': 'Sem acesso a arquivos',
+  '41353':
+    'A atualização para o Pro desbloqueia melhorias de profundidade de áudio e vídeo para todo o vídeo',
+  '41354': 'O uso atual de memória da placa gráfica é alto e foi pausado automaticamente.',
+  '41355':
+    'A memória de vídeo disponível atualmente é insuficiente. Feche o aplicativo que está ocupando memória de vídeo e tente novamente.',
+  '41356': 'O dispositivo atual não suporta aprimoramento de profundidade de áudio e vídeo.',
+  '41357':
+    'O componente de aprimoramento de profundidade de áudio e vídeo ainda não foi configurado',
+  '41358': 'O mecanismo de computação local está processando outras tarefas. Aguarde.',
+  '41359': 'O diretório atual está realizando aprimoramento de profundidade de áudio e vídeo',
+  '41360': 'O status da tarefa foi atualizado. Tente novamente',
+  '41361': 'Nenhuma tarefa de aprimoramento de vídeo correspondente encontrada',
+  '41362': 'Há um desvio no andamento do videoclipe. Tente novamente mais tarde.',
+  '41363': 'Serviço de aprimoramento de profundidade de áudio e vídeo está sendo preparado',
+  '41364': 'Trate a exceção e tente novamente',
+  '41365': 'Feche o software que ocupa memória de vídeo',
+  '41366': 'Clique duas vezes para fechar a fila',
+  '41367': 'Jogue em velocidade dupla',
+  '41368': 'Retroceder 10 segundos',
+  '41369': 'Avançar 10 segundos',
+  '41370': 'Clique para mostrar apenas legendas traduzidas',
+  '41371': 'Clique para exibir legendas bilíngues',
+  '41372': 'Bilíngue',
+  '41373': 'Fatiar',
+  '41374': 'Oculto, clique para expandir',
+  '41375': 'Linha do tempo do conteúdo',
+  '41376': 'Modo de exibição',
+  '41377': 'Filtragem de conteúdo',
+  '41379':
+    'O serviço de leitura não está disponível no momento, reinicie o aplicativo e tente novamente',
+  '41381':
+    'Reconheça automaticamente a fala e gere legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros, facilitando a visualização de aulas e dramas',
+  '41382':
+    'Ele só funciona sob demanda ao reproduzir vídeos e ativar legendas e pode ser usado sem problemas em computadores comuns.',
+  '41383': 'Código de convite (opcional)',
+  '41384': 'Áudio e vídeo WeMM',
+  '41385': 'Semântica de gema',
+  '41386': 'Imagem + linhas',
+  '41387': 'Linhas segmentadas',
+  '41388': 'Tela segmentada',
+  '41390': 'Recordação semântica vetorial',
+  '41391': 'Recuperação de áudio e vídeo',
+  '41392': 'Recordação semântica',
+  '41393':
+    'Clique para visualizar ou arraste para o diretório à esquerda para completar a classificação',
+  '41395':
+    'Clique em um arquivo na árvore de diretórios, na lista não categorizada ou na lista a ser classificada para visualizá-lo aqui',
+  '41397': 'Arquivo sem nome',
+  '41398': 'O caminho local do arquivo não pode ser obtido no momento',
+  '41399':
+    'Clique em um arquivo na árvore de diretórios do cluster ou na lista a ser organizada para visualizá-lo aqui',
   '54185': 'A preparação da aplicação está a demorar mais tempo do que o habitual',
   '54186': 'Falha ao inicializar a aplicação',
   '54187':

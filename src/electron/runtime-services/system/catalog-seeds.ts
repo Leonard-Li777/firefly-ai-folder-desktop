@@ -390,6 +390,26 @@ export const DEFAULT_CATALOG_SEEDS: CatalogModuleEntry[] = [
     install_state: 'not_installed'
   },
   {
+    id: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.id,
+    name: 'Video AI Bilingual Subtitles',
+    description: '',
+    icon: 'Subtitles',
+    kind: 'builtin-module',
+    version: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.version,
+    catalog_version: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.catalogVersion,
+    category: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.category,
+    capability_slot: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.capabilitySlot,
+    slot_policy: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.slotPolicy,
+    backend_type: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.backendType,
+    author_code: 'official',
+    author_name: null,
+    availability: 'coming_soon',
+    delist_reason: null,
+    firecore_cost: 0,
+    total_bytes: BUILTIN_MODULE_CATALOG_META.video_ai_bilingual_subtitle.totalBytes,
+    install_state: 'not_installed'
+  },
+  {
     id: BUILTIN_MODULE_CATALOG_META.file_ai_cover.id,
     name: 'AI Document Cover Generator',
     description: '',

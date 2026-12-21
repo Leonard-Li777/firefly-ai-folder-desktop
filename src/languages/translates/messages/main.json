@@ -1,100 +1,4 @@
 {
-  "应用启动失败": {
-    "en-US": "Application startup failed",
-    "es-ES": "Error en el inicio de la aplicación",
-    "ar-EG": "فشل بدء تشغيل التطبيق",
-    "pt-PT": "Falha na inicialização do aplicativo",
-    "ru-RU": "Не удалось запустить приложение",
-    "ja-JP": "アプリケーションの起動に失敗しました",
-    "de-DE": "Anwendungsstart fehlgeschlagen",
-    "fr-FR": "Le démarrage de l'application a échoué",
-    "ko-KR": "응용 프로그램 시작 실패",
-    "$files": ["src/electron/main/index.ts(6751-6761)"],
-    "$id": 32783,
-    "$reviewed": {
-      "ar-EG": "1f68956b",
-      "de-DE": "7a72a310",
-      "en-US": "4f49cab7",
-      "es-ES": "ec512004",
-      "fr-FR": "0d1410ce",
-      "ja-JP": "98620f13",
-      "ko-KR": "4a8f54d5",
-      "pt-PT": "8d84d408",
-      "ru-RU": "4bfa4c3d"
-    }
-  },
-  "本地数据初始化失败，请检查磁盘空间与文件权限后重试。": {
-    "en-US": "Local data initialization failed, please check the disk space and file permissions and try again.",
-    "es-ES": "Falló la inicialización de datos local, verifique el espacio en disco y los permisos de los archivos e intente nuevamente.",
-    "ar-EG": "فشلت تهيئة البيانات المحلية ، يرجى التحقق من مساحة القرص وأذونات الملف والمحاولة مرة أخرى.",
-    "pt-PT": "Falha na inicialização de dados locais, verifique as permissões de espaço em disco e arquivo e tente novamente.",
-    "ru-RU": "Не удалось выполнить инициализацию локальных данных, пожалуйста, проверьте место на диске и права доступа к файлам и повторите попытку.",
-    "ja-JP": "ローカルデータの初期化に失敗した場合は、ディスク領域とファイルのアクセス許可を確認してから再試行してください。",
-    "de-DE": "Die Initialisierung der lokalen Daten ist fehlgeschlagen.Überprüfen Sie den Speicherplatz und die Dateiberechtigungen und versuchen Sie es erneut.",
-    "fr-FR": "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
-    "ko-KR": "로컬 데이터 초기화 실패,디스크 공간 및 파일 권한을 확인하고 다시 시도하십시오.",
-    "$files": ["src/electron/main/index.ts(27843-27873)"],
-    "$id": 32784,
-    "$reviewed": {
-      "ar-EG": "c970f5c5",
-      "de-DE": "38063712",
-      "en-US": "429206e3",
-      "es-ES": "b0dc5076",
-      "fr-FR": "f51f3a8d",
-      "ja-JP": "a97122ac",
-      "ko-KR": "10173f9b",
-      "pt-PT": "0568d8c3",
-      "ru-RU": "81a2e1b0"
-    }
-  },
-  "测试模式初始化失败": {
-    "en-US": "Test mode initialization failed",
-    "es-ES": "Error en la inicialización del modo de prueba",
-    "ar-EG": "فشل تهيئة وضع الاختبار",
-    "pt-PT": "Falha na inicialização do modo de teste",
-    "ru-RU": "Не удалось выполнить инициализацию тестового режима",
-    "ja-JP": "テストモードの初期化に失敗しました",
-    "de-DE": "Initialisierung des Testmodus fehlgeschlagen",
-    "fr-FR": "Échec de l'initialisation du mode test",
-    "ko-KR": "테스트 모드 초기화 실패",
-    "$files": ["src/electron/main/index.ts(44928-44941)"],
-    "$id": 32785,
-    "$reviewed": {
-      "ar-EG": "f8c5e9e3",
-      "de-DE": "87b1bb87",
-      "en-US": "fa5d1f2a",
-      "es-ES": "ed831c94",
-      "fr-FR": "f16fe363",
-      "ja-JP": "b3e76d09",
-      "ko-KR": "39e7ec7b",
-      "pt-PT": "5e6a9957",
-      "ru-RU": "677e0f58"
-    }
-  },
-  "应用核心服务初始化失败，请检查本地数据目录后重启应用。": {
-    "en-US": "The initialization of the application core service failed, please check the local data directory and restart the application.",
-    "es-ES": "Falló la inicialización del servicio application core, verifique el directorio de datos local y reinicie la aplicación.",
-    "ar-EG": "فشلت تهيئة الخدمة الأساسية للتطبيق ، يرجى التحقق من دليل البيانات المحلي وإعادة تشغيل التطبيق.",
-    "pt-PT": "A inicialização do serviço principal do aplicativo falhou, verifique o diretório de dados local e reinicie o aplicativo.",
-    "ru-RU": "Не удалось инициализировать службу ядра приложения, пожалуйста, проверьте локальный каталог данных и перезапустите приложение.",
-    "ja-JP": "アプリケーションコアサービスの初期化に失敗した場合は、ローカルデータディレクトリを確認してアプリケーションを再起動してください。",
-    "de-DE": "Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.",
-    "fr-FR": "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
-    "ko-KR": "응용 프로그램 코어 서비스의 초기화가 실패,로컬 데이터 디렉토리를 확인하고 응용 프로그램을 다시 시작하십시오.",
-    "$files": ["src/electron/main/index.ts(45178-45209)"],
-    "$id": 32786,
-    "$reviewed": {
-      "ar-EG": "ce3fab83",
-      "de-DE": "998734e0",
-      "en-US": "85e7baf5",
-      "es-ES": "10e10b01",
-      "fr-FR": "0119746f",
-      "ja-JP": "4878dce7",
-      "ko-KR": "03ff6d97",
-      "pt-PT": "58108ee5",
-      "ru-RU": "f2ba6621"
-    }
-  },
   "界面出现异常": {
     "en-US": "An exception occurs in the interface",
     "es-ES": "Se produce una excepción en la interfaz.",
@@ -105,7 +9,7 @@
     "de-DE": "In der Schnittstelle tritt eine Ausnahme auf",
     "fr-FR": "Une exception se produit dans l'interface",
     "ko-KR": "인터페이스에서 예외가 발생했습니다.",
-    "$files": ["src/electron/main/window.ts(4659-4669)"],
+    "$files": ["src/electron/main/window.ts(4779-4789)"],
     "$id": 22350,
     "$reviewed": {
       "ar-EG": "c1a9cbb5",
@@ -129,7 +33,7 @@
     "de-DE": "Der Schnittstellen-Rendering-Prozess wurde beendet und die Anwendung konnte nicht automatisch fortgesetzt werden. Bitte starten Sie die App neu und versuchen Sie es erneut.",
     "fr-FR": "Le processus de rendu de l'interface s'est terminé et l'application n'a pas pu reprendre automatiquement. Veuillez redémarrer l'application et réessayer.",
     "ko-KR": "인터페이스 렌더링 프로세스가 종료되었으며 애플리케이션이 자동으로 재개되지 못했습니다. 앱을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": ["src/electron/main/window.ts(4686-4718)"],
+    "$files": ["src/electron/main/window.ts(4806-4838)"],
     "$id": 22351,
     "$reviewed": {
       "ar-EG": "1788d89a",
@@ -153,7 +57,7 @@
     "de-DE": "Abnormale Ursache",
     "fr-FR": "Cause anormale",
     "ko-KR": "비정상적인 원인",
-    "$files": ["src/electron/main/window.ts(4742-4750)"],
+    "$files": ["src/electron/main/window.ts(4862-4870)"],
     "$id": 22352,
     "$reviewed": {
       "ar-EG": "177bb1c1",
@@ -177,7 +81,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/electron/main/window.ts(4915-4923)"],
+    "$files": ["src/electron/main/window.ts(5035-5043)"],
     "$id": 22353,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -201,7 +105,7 @@
     "de-DE": "Die Ressourcen der Anwendungsschnittstelle fehlen (index.html wurde nicht gefunden) und die Schnittstelle kann nicht geladen werden. Bitte installieren Sie diese Anwendung neu oder reparieren Sie sie.",
     "fr-FR": "Les ressources de l'interface de l'application sont manquantes (index.html n'a pas été trouvé) et l'interface ne peut pas être chargée. Veuillez réinstaller ou réparer l'installation de cette application.",
     "ko-KR": "애플리케이션 인터페이스 리소스가 누락되어(index.html을 찾을 수 없음) 인터페이스를 로드할 수 없습니다. 이 애플리케이션을 다시 설치하거나 복구하여 설치하세요.",
-    "$files": ["src/electron/main/window.ts(21903-21953)"],
+    "$files": ["src/electron/main/window.ts(22657-22707)"],
     "$id": 22354,
     "$reviewed": {
       "ar-EG": "e7a9ae89",
@@ -225,7 +129,7 @@
     "de-DE": "Beenden und Migration abbrechen",
     "fr-FR": "Quitter et annuler la migration",
     "ko-KR": "종료하고 마이그레이션 취소",
-    "$files": ["src/electron/main/window.ts(22510-22523)"],
+    "$files": ["src/electron/main/window.ts(23264-23277)"],
     "$id": 35586,
     "$reviewed": {
       "ar-EG": "ebc3d402",
@@ -249,7 +153,7 @@
     "de-DE": "Weiter ausführen",
     "fr-FR": "Maintenir en cours d'exécution",
     "ko-KR": "계속 실행",
-    "$files": ["src/electron/main/window.ts(22526-22534)"],
+    "$files": ["src/electron/main/window.ts(23280-23288)"],
     "$id": 35587,
     "$reviewed": {
       "ar-EG": "f7e55294",
@@ -273,7 +177,7 @@
     "de-DE": "Plugin-Verzeichnis wird migriert",
     "fr-FR": "Migration du répertoire de plugins en cours",
     "ko-KR": "플러그인 디렉터리 마이그레이션 중",
-    "$files": ["src/electron/main/window.ts(22596-22608)"],
+    "$files": ["src/electron/main/window.ts(23350-23362)"],
     "$id": 35588,
     "$reviewed": {
       "ar-EG": "5a2ccdd0",
@@ -297,7 +201,7 @@
     "de-DE": "Die Verzeichnismigration läuft gerade. Wenn Sie die App schließen, wird die Migration abgebrochen und kopierte Daten werden automatisch zurückgesetzt. Möchten Sie wirklich beenden?",
     "fr-FR": "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
     "ko-KR": "디렉터리 마이그레이션이 진행 중입니다. 앱을 닫으면 마이그레이션이 중단되고 복사된 데이터가 자동으로 롤백됩니다. 계속 종료하시겠습니까?",
-    "$files": ["src/electron/main/window.ts(22628-22670)"],
+    "$files": ["src/electron/main/window.ts(23382-23424)"],
     "$id": 35589,
     "$reviewed": {
       "ar-EG": "8c6f5908",

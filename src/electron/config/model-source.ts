@@ -298,6 +298,34 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
+      // 镜像源: ModelScope seaeye/LFM3-VL-2B-GGUF（脱敏镜像，文件清单与大小同 HuggingFace 源）
+      id: 'seaeye/LFM3-VL-2B-GGUF:Q4_K_M',
+      name: `LFM3-VL 2B Heretic（${t('越狱识图')}）`,
+      company: 'saidutta69',
+      parameterSize: '2B',
+      intelligenceLevel: 3,
+      modelSize: '1.02GB',
+      mmproj: 'F16',
+      mmprojSize: '361MB',
+      totalSize: '1.38GB',
+      recommended: true,
+      description: t('LFM3-VL 2B 越狱微调多模态模型，体积轻量，支持视觉与文本深度理解。'),
+      source: 'modelscope',
+      quantization: 'Q4_K_M',
+      isMultiModal: true,
+      contextLength: 131072,
+      capabilities: ['TEXT', 'IMAGE'],
+      performance: {
+        speed: 'very_fast',
+        quality: 'high'
+      },
+      tags: [t('轻量'), t('多模态'), t('越狱'), t('高性价比')],
+      recommendedConfig: {
+        numCtx: 8192,
+        numPredict: 2048
+      }
+    },
+    {
       id: 'OpenBMB/MiniCPM5-2B-gguf:Q4_K_M',
       // dspark: 'OpenBMB/MiniCPM5-2B-DSpark-GGUF',
       name: `MiniCPM5 2B（${t('高质量')}•${t('小体积')}）`,

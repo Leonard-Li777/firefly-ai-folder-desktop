@@ -374,6 +374,41 @@
       }
     },
     {
+      "id": "seaeye/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL 2B Heretic（脱獄画像認識）",
+      "company": "saidutta69",
+      "parameterSize": "2B",
+      "intelligenceLevel": 3,
+      "modelSize": "1.02GB",
+      "mmproj": "F16",
+      "mmprojSize": "361MB",
+      "totalSize": "1.38GB",
+      "recommended": true,
+      "description": "LFM3-VL 2B は、軽量で視覚とテキストの深い理解をサポートする、ジェイルブレイクされた微調整されたマルチモーダル モデルです。",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "軽量",
+        "マルチモーダル",
+        "制限解除",
+        "高いコストパフォーマンス"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "OpenBMB/MiniCPM5-2B-gguf:Q4_K_M",
       "name": "MiniCPM5 2B（高品質•小型）",
       "company": "OpenBMB",

@@ -47,6 +47,19 @@
       "ru-RU": "b4efe76b"
     }
   },
+  "部分扩展功能初始化未完成，已自动跳过，重启应用后可恢复": {
+    "en-US": "The initialization of some extended functions has not been completed and has been automatically skipped. It can be restored after restarting the application.",
+    "es-ES": "La inicialización de algunas funciones extendidas no se ha completado y se ha omitido automáticamente. Se puede restaurar después de reiniciar la aplicación.",
+    "ar-EG": "لم تكتمل عملية تهيئة بعض الوظائف الموسعة وتم تخطيها تلقائيًا. ويمكن استعادته بعد إعادة تشغيل التطبيق.",
+    "pt-PT": "A inicialização de algumas funções estendidas não foi concluída e foi automaticamente ignorada. Ele pode ser restaurado após reiniciar o aplicativo.",
+    "ru-RU": "Инициализация некоторых расширенных функций не завершена и автоматически пропущена. Его можно восстановить после перезапуска приложения.",
+    "ja-JP": "一部の拡張機能の初期化が完了していないため、自動的にスキップされます。アプリケーションを再起動すると復元できます。",
+    "de-DE": "Die Initialisierung einiger erweiterter Funktionen wurde nicht abgeschlossen und wurde automatisch übersprungen. Es kann nach einem Neustart der Anwendung wiederhergestellt werden.",
+    "fr-FR": "L'initialisation de certaines fonctions étendues n'est pas terminée et a été automatiquement ignorée. Il peut être restauré après redémarrage de l'application.",
+    "ko-KR": "일부 확장 기능의 초기화가 완료되지 않아 자동으로 건너뛰었습니다. 애플리케이션을 다시 시작한 후 복원할 수 있습니다.",
+    "$files": ["src/renderer/lib/deferred-ipc-error.ts(1967-1998)"],
+    "$id": 41328
+  },
   "豆包": {
     "en-US": "Doubao",
     "es-ES": "Doubao",

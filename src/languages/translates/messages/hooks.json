@@ -180,7 +180,7 @@
     "de-DE": "Die erste Datei wurde analysiert und Sie wurden auf „Analysiert“ umgeschaltet, um die Ergebnisse anzuzeigen.",
     "fr-FR": "Le premier fichier a été analysé et vous êtes passé à « Analysé » pour afficher les résultats.",
     "ko-KR": "첫 번째 파일이 분석되었으며 결과를 보려면 \"분석됨\"으로 전환되었습니다.",
-    "$files": ["src/renderer/hooks/useFirstAnalyzedAutoJump.ts(8923-8952)"],
+    "$files": ["src/renderer/hooks/useFirstAnalyzedAutoJump.ts(8794-8823)"],
     "$id": 39085,
     "$reviewed": {
       "ar-EG": "77a7b54e",
@@ -204,7 +204,7 @@
     "de-DE": "Zurück zum echten Verzeichnis",
     "fr-FR": "Retour au répertoire réel",
     "ko-KR": "실제 디렉터리로 돌아가기",
-    "$files": ["src/renderer/hooks/useFirstAnalyzedAutoJump.ts(9032-9042)"],
+    "$files": ["src/renderer/hooks/useFirstAnalyzedAutoJump.ts(8903-8913)"],
     "$id": 39086,
     "$reviewed": {
       "ar-EG": "d157d400",
