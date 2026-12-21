@@ -16,7 +16,7 @@ vi.mock('@app/languages', () => ({
     if (params && typeof params === 'object') {
       let res = key
       for (const k in params) {
-        res = res.replace(new RegExp('\\{' + k + '\\}', 'g'), params[k])
+        res = res.split(`{${k}}`).join(String(params[k]))
       }
       return res
     }
@@ -34,7 +34,7 @@ vi.mock('@voerkai18n/react', () => ({
       if (params && typeof params === 'object') {
         let res = s
         for (const k in params) {
-          res = res.replace(new RegExp('\\{' + k + '\\}', 'g'), params[k])
+          res = res.split(`{${k}}`).join(String(params[k]))
         }
         return res
       }
@@ -349,8 +349,6 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
       true
     )
     // 比较层严禁做 / 与 \ 分隔符归一化
-    expect(isSameOrganizeFile({ path: 'D:\\a\\b.txt' }, { originalPath: 'D:/a/b.txt' })).toBe(
-      false
-    )
+    expect(isSameOrganizeFile({ path: 'D:\\a\\b.txt' }, { originalPath: 'D:/a/b.txt' })).toBe(false)
   })
 })

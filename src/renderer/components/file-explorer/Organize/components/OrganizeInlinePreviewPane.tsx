@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react'
-import i18nScope from '@app/languages'
-import { useVoerkaI18n } from '@voerkai18n/react'
+import { t } from '@app/languages'
 import { MaterialIcon } from '../../../../lib/utils'
 import { PAGE_IDS } from '../../../../constants/page-ids'
 import { useViewVisible } from '../../../../lib/view-visibility'
@@ -168,7 +167,6 @@ export const OrganizeInlinePreviewPane: React.FC<OrganizeInlinePreviewPaneProps>
   onClose,
   emptyHint
 }) => {
-  const { t } = useVoerkaI18n(i18nScope)
   const isViewVisible = useViewVisible()
   // 响应式订阅工作区文件名主次配置，切换配置时实时刷新预览标题
   const currentWorkspaceConfig = useVirtualDirectoryStore(
