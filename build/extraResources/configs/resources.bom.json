@@ -111,8 +111,8 @@
       "source": "shared",
       "asset": {
         "name": "firefly-offline-bundle-4.2.0.zip",
-        "sha256": "87e198f9972f63864efc98c1375ed612b9cdda90dc1fe92f74ee4a45e7493970",
-        "size": 1268723484,
+        "sha256": "8dd695b13a7b94ecce63afb755a184daaa175fb2727642fe006ce481bf1b9522",
+        "size": 1268719970,
         "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-offline-bundle-4.2.0.zip"
       }
     }
