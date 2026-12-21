@@ -50,6 +50,7 @@ import {
   CONFIG_BROADCAST_DEBOUNCE_MS,
   CONFIG_BROADCAST_MAX_WAIT_MS
 } from '../config-db-manager'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { SILENT_INTERNAL_CONFIG_KEYS } from '../../../main/power-hub'
 
 describe('Ticket 02: ConfigDbManager broadcastConfigUpdate 节流与静默键过滤', () => {
@@ -119,5 +120,58 @@ describe('Ticket 02: ConfigDbManager broadcastConfigUpdate 节流与静默键过
     vi.advanceTimersByTime(CONFIG_BROADCAST_DEBOUNCE_MS)
     const allDbCalls = mockSend.mock.calls.filter(c => c[0] === 'configDb:change')
     expect(allDbCalls[allDbCalls.length - 1][1]).toEqual({ COUNTER: 9 })
+  })
+
+  it('云端下行 DB_MANAGED_KEYS（如 TIER_CONSTANTS）变更时桥接通知 ConfigOrchestrator.onConfigChange，非托管键不误报', () => {
+    const onConfigChangeSpy = vi.fn()
+    const unsubscribe = ConfigOrchestrator.getInstance().onConfigChange(onConfigChangeSpy)
+    try {
+      // 1. 非 DB_MANAGED_KEYS（如 THEME）变更不应触发 config-batch-change
+      ;(mgr as any).appConfigMap.set('THEME', 'dark')
+      ;(mgr as any).broadcastConfigUpdate()
+      vi.advanceTimersByTime(CONFIG_BROADCAST_DEBOUNCE_MS)
+      expect(onConfigChangeSpy).not.toHaveBeenCalled()
+
+      // 2. TIER_CONSTANTS 首次就绪应精准触发 config-batch-change
+      const tierConstants = { tierLimits: { free: { analysis_quota_total: 200 } } }
+      ;(mgr as any).appConfigMap.set('TIER_CONSTANTS', tierConstants)
+      ;(mgr as any).broadcastConfigUpdate()
+      vi.advanceTimersByTime(CONFIG_BROADCAST_DEBOUNCE_MS)
+
+      expect(onConfigChangeSpy).toHaveBeenCalledTimes(1)
+      expect(onConfigChangeSpy).toHaveBeenCalledWith({ TIER_CONSTANTS: tierConstants })
+
+      // 3. 仅其他非托管键变化、TIER_CONSTANTS 未变化时不应重复触发
+      ;(mgr as any).appConfigMap.set('THEME', 'light')
+      ;(mgr as any).broadcastConfigUpdate()
+      vi.advanceTimersByTime(CONFIG_BROADCAST_DEBOUNCE_MS)
+      expect(onConfigChangeSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      unsubscribe()
+    }
+  })
+
+  it('onConfigChange 单个订阅者抛错时隔离异常：不中断后续订阅者，也不阻断渲染进程 config:change 广播', () => {
+    const throwingSpy = vi.fn(() => {
+      throw new Error('subscriber-boom')
+    })
+    const healthySpy = vi.fn()
+    const unsub1 = ConfigOrchestrator.getInstance().onConfigChange(throwingSpy)
+    const unsub2 = ConfigOrchestrator.getInstance().onConfigChange(healthySpy)
+    try {
+      const tierConstants = { tierLimits: { free: { analysis_quota_total: 200 } } }
+      ;(mgr as any).appConfigMap.set('TIER_CONSTANTS', tierConstants)
+      ;(mgr as any).broadcastConfigUpdate()
+      vi.advanceTimersByTime(CONFIG_BROADCAST_DEBOUNCE_MS)
+
+      expect(throwingSpy).toHaveBeenCalledTimes(1)
+      expect(healthySpy).toHaveBeenCalledTimes(1)
+      expect(healthySpy).toHaveBeenCalledWith({ TIER_CONSTANTS: tierConstants })
+      // 渲染进程 config:change 广播不得被主进程订阅者异常阻断
+      expect(mockSend.mock.calls.filter(c => c[0] === 'config:change')).toHaveLength(1)
+    } finally {
+      unsub1()
+      unsub2()
+    }
   })
 })

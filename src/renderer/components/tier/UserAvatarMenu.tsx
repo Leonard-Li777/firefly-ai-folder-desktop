@@ -485,7 +485,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                         })
                       }
                       className="w-full flex items-center justify-between gap-2.5 text-left group cursor-pointer transition-transform duration-200 hover:scale-[1.01] min-w-0"
-                      title={t('点击查看收支流水')}
+                      title={isGuestPreviewAllowed ? t('立即登录') : t('点击查看收支流水')}
                     >
                       <div className="flex items-center gap-2.5 shrink-0">
                         <div className="p-2.5 bg-amber-500/10 rounded-xl ring-1 ring-amber-500/20 shrink-0 transition-all duration-200 group-hover:ring-amber-500/40 group-hover:bg-amber-500/15">
@@ -496,15 +496,17 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                             {t('萤火余额')}
                           </div>
                           <div className="text-2xl font-black tabular-nums leading-tight tracking-tight mt-0.5 text-foreground whitespace-nowrap">
-                            {firecores.toLocaleString()}
+                            {isGuestPreviewAllowed ? '--' : firecores.toLocaleString()}
                           </div>
                         </div>
                       </div>
 
-                      {/* 显式流水明细入口：右侧紧凑胶囊，空间不足时单行省略不掉行 */}
+                      {/* 显式流水明细入口：未登录探索态引导登录，已登录态进入收支流水 */}
                       <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground group-hover:text-foreground bg-background/60 group-hover:bg-accent/80 border border-border/50 group-hover:border-border transition-all select-none shadow-2xs min-w-0 max-w-[52%]">
                         <ReceiptText className="w-3.5 h-3.5 text-amber-500/80 group-hover:text-amber-500 transition-colors shrink-0" />
-                        <span className="text-[11px] font-medium truncate">{t('收支流水')}</span>
+                        <span className="text-[11px] font-medium truncate">
+                          {isGuestPreviewAllowed ? t('立即登录') : t('收支流水')}
+                        </span>
                         <ChevronRight className="w-3 h-3 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                       </div>
                     </button>

@@ -8,6 +8,7 @@ import {
 } from '@firefly/shared'
 import type Database from 'better-sqlite3'
 import { databaseService } from '../database/database-service'
+import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { LocalWorkflowDao, LocalWorkflowRecord } from '../database/dao/modular-resource-dao'
 import type {
   ConfigDbCloudSyncHost,
@@ -650,10 +651,32 @@ export class ConfigDbManager {
     if (shouldSkipConfigBroadcast(fullConfig, this.lastBroadcastFullConfig)) {
       return
     }
+    const previousBroadcast = this.lastBroadcastFullConfig
     try {
       this.lastBroadcastFullConfig = structuredClone(fullConfig)
     } catch {
       this.lastBroadcastFullConfig = { ...fullConfig }
+    }
+
+    const changedDbKeys: Record<string, unknown> = {}
+    const candidateKeys = new Set<string>([
+      ...Object.keys(fullConfig),
+      ...(previousBroadcast ? Object.keys(previousBroadcast) : [])
+    ])
+    for (const key of candidateKeys) {
+      const prevVal = previousBroadcast?.[key]
+      const nextVal = fullConfig[key]
+      let isSame = prevVal === nextVal
+      if (!isSame && prevVal !== undefined && nextVal !== undefined) {
+        try {
+          isSame = JSON.stringify(prevVal) === JSON.stringify(nextVal)
+        } catch {
+          isSame = false
+        }
+      }
+      if (!isSame) {
+        changedDbKeys[key] = nextVal
+      }
     }
 
     const allWindows = BrowserWindow.getAllWindows()
@@ -663,9 +686,22 @@ export class ConfigDbManager {
       }
     })
 
-    // 同时通过常规 config:change 通道广播，确保 useConfigStore 缓存刷新
+    // 1. 桥接通知 ConfigOrchestrator 主进程订阅者（独立 try/catch，严禁订阅者异常阻断渲染进程 config:change 广播）
     try {
-      const { ConfigOrchestrator } = require('../../config/config-orchestrator')
+      const orchestrator = ConfigOrchestrator.getInstance()
+      if (Object.keys(changedDbKeys).length > 0) {
+        orchestrator.notifyDbManagedConfigChanges(changedDbKeys)
+      }
+    } catch (error) {
+      logger.warn(
+        LogCategory.CONFIG,
+        'ConfigDbManager: 桥接通知 ConfigOrchestrator 主进程订阅者失败:',
+        error
+      )
+    }
+
+    // 2. 同时通过常规 config:change 通道广播，确保 useConfigStore 缓存刷新
+    try {
       const flattened = filterBroadcastConfigPayload(
         ConfigOrchestrator.getInstance().getFlattenedConfig()
       )
