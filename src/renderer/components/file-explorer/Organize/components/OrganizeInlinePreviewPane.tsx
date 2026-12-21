@@ -23,7 +23,9 @@ export function isSameOrganizeFile(a: any, b: any): boolean {
   if (!a || !b) return false
   const idA = a.fileId ?? a.id
   const idB = b.fileId ?? b.id
-  if (idA != null && idB != null && String(idA) === String(idB)) {
+  const sIdA = idA != null ? String(idA).trim() : ''
+  const sIdB = idB != null ? String(idB).trim() : ''
+  if (sIdA !== '' && sIdB !== '' && sIdA === sIdB) {
     return true
   }
   const pathA = resolveOrganizeFilePath(a)
@@ -46,11 +48,14 @@ function resolveOrganizePreviewTarget(
   let fallbackMatch: any = null
 
   if (!resolvedPath && Array.isArray(fallbackFiles) && fallbackFiles.length > 0) {
-    const targetId = file.fileId ?? file.id
-    if (targetId != null) {
-      fallbackMatch = fallbackFiles.find(
-        item => item && String(item.fileId ?? item.id ?? '') === String(targetId)
-      )
+    const rawTargetId = file.fileId ?? file.id
+    const targetId = rawTargetId != null ? String(rawTargetId).trim() : ''
+    if (targetId !== '') {
+      fallbackMatch = fallbackFiles.find(item => {
+        if (!item) return false
+        const itemId = item.fileId ?? item.id
+        return itemId != null && String(itemId).trim() === targetId
+      })
     }
     if (!fallbackMatch) {
       const targetName = file._rawName || file.name || file._rawSmartName || file.smartName

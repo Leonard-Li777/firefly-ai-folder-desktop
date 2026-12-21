@@ -242,6 +242,11 @@ export const Organize: React.FC = () => {
     setInspectedFile(null)
   }, [])
 
+  // 切换工作区目录时自动清理预览选中态，避免残留上一工作区的旧文件预览
+  useEffect(() => {
+    setInspectedFile(null)
+  }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path])
+
   const handleExternalAiNextStep = useCallback(() => {
     setDraft({
       name: '',
