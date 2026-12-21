@@ -312,6 +312,13 @@ export const workspaceApi = {
       endSec: number
       summary?: string
       speechText?: string
+      speechCues?: Array<{
+        startSec: number
+        endSec: number
+        text: string
+        originalText?: string
+        sourceLanguage?: string
+      }>
       bgmDescription?: string
       moodTags?: string[]
       cameraMovement?: string[]

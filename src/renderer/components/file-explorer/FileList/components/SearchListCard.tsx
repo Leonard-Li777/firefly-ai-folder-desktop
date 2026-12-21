@@ -103,7 +103,7 @@ export function resolveSearchProvenanceBadges(
         : stage3Match.kind === 'speech'
           ? t('分段台词')
           : t('分段画面')
-    tooltipLines.push(`${t('影音时间轴')}: ${kindText}`)
+    tooltipLines.push(`${t('内容时间轴')}: ${kindText}`)
   }
   const sharedTooltip = tooltipLines.join('\n') || t('向量语义召回')
 

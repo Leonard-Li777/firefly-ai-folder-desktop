@@ -178,43 +178,19 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
     }
   })
 
-  it('视频预览在竖排模式下同样具备多模态动态绝对像素高度与媒体防挤压样式', () => {
-    let resizeCallback: (
-      entries: Array<{ contentRect: { width: number; height: number } }>
-    ) => void = () => {}
-    const originalRO = window.ResizeObserver
-    window.ResizeObserver = class {
-      constructor(cb: any) {
-        resizeCallback = cb
-      }
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    } as any
+  it('视频预览仅有视频多模态描述时不再显示多模态描述区块', () => {
+    render(
+      <FilePreview
+        filePath="D:/videos/presentation.mp4"
+        fileName="presentation.mp4"
+        extension="mp4"
+        multimodalContent="这是一个演示视频，介绍了产品架构与技术细节。"
+      />
+    )
 
-    try {
-      render(
-        <FilePreview
-          filePath="D:/videos/presentation.mp4"
-          fileName="presentation.mp4"
-          extension="mp4"
-          multimodalContent="这是一个演示视频，介绍了产品架构与技术细节。"
-        />
-      )
-
-      const multimodalBox = screen.getByTestId('preview-multimodal-box')
-      expect(multimodalBox.className).not.toContain('max-h-[30%]')
-      expect(multimodalBox.className).not.toContain('max-h-[28%]')
-
-      act(() => {
-        resizeCallback([{ contentRect: { width: 480, height: 600 } }])
-      })
-
-      // verticalMultimodalMaxHeight = Math.min(360, Math.max(160, Math.round(600 * 0.48))) = 288px
-      expect(multimodalBox.style.maxHeight).toBe('288px')
-    } finally {
-      window.ResizeObserver = originalRO
-    }
+    expect(screen.queryByTestId('preview-multimodal-box')).toBeNull()
+    expect(screen.queryByText('这是一个演示视频，介绍了产品架构与技术细节。')).toBeNull()
+    expect(screen.getByTestId('video-side-panel').className).toContain('hidden')
   })
 
   it('PreviewSection 中分析耗时超长模型名具备 w-full min-w-0 防撑破与完整 title', () => {
@@ -514,7 +490,7 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       await screen.findByText('yak')
       expect(screen.getByTestId('video-side-panel').classList.contains('hidden')).toBe(false)
 
-      // 竖排模式双卡片共存（时间轴 + 多模态描述）：共享 verticalMultimodalMaxHeight(288px) 总预算
+      // 视频预览区块已移除纯文本多模态描述：仅传 multimodalContent（无 Stage 3 分段摘要）时不渲染 preview-multimodal-box
       rerender(
         <FilePreview
           filePath="D:/videos/scenic2.mp4"
@@ -524,13 +500,8 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
           isPrivate={true}
         />
       )
-      const timelineBoth = screen.getByTestId('video-chunk-tag-timeline')
-      const multimodalBoth = screen.getByTestId('preview-multimodal-box')
-      const tH = Number.parseInt(timelineBoth.style.maxHeight, 10)
-      const mH = Number.parseInt(multimodalBoth.style.maxHeight, 10)
-      expect(tH).toBeGreaterThanOrEqual(72)
-      expect(mH).toBeGreaterThanOrEqual(88)
-      expect(tH + mH + 8).toBeLessThanOrEqual(288)
+      expect(screen.queryByTestId('preview-multimodal-box')).toBeNull()
+      expect(screen.getByTestId('video-chunk-tag-timeline').style.maxHeight).toBe('288px')
     } finally {
       window.ResizeObserver = originalRO
       api.getVideoChunkTagsByFilePath = prevFetcher
@@ -1004,6 +975,121 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       pauseSpy.mockRestore()
       playSpy.mockRestore()
       utils.prepareVideoStream = prevPrepare
+      utils.releaseVideoStream = prevRelease
+    }
+  })
+
+  it('软解拖动进度条期间锁定视频尺寸与尾帧避免闪动，且软解提示图标位于进度条末尾', async () => {
+    const utils = (window as unknown as { electronAPI: { utils: Record<string, unknown> } })
+      .electronAPI.utils
+    const prevPrepare = utils.prepareVideoStream
+    const prevSeek = utils.seekVideoStream
+    const prevRelease = utils.releaseVideoStream
+
+    utils.prepareVideoStream = vi.fn().mockResolvedValue({
+      success: true,
+      streamId: 'stream-stable-1',
+      streamUrl: 'http://127.0.0.1:45678/stream/stream-stable-1?t=0',
+      durationSec: 120,
+      actualStartSec: 0,
+      mode: 'transcode'
+    })
+    utils.seekVideoStream = vi.fn().mockResolvedValue({
+      success: true,
+      streamUrl: 'http://127.0.0.1:45678/stream/stream-stable-1?t=30',
+      actualStartSec: 30,
+      mode: 'transcode'
+    })
+    utils.releaseVideoStream = vi.fn().mockResolvedValue({ success: true })
+
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+
+    try {
+      const { container } = render(
+        <FilePreview
+          filePath="D:\\videos\\soft-decode-seek.mkv"
+          fileName="soft-decode-seek.mkv"
+          extension="mkv"
+          multimodalContent="视频多模态描述不应在视频预览区块展示"
+        />
+      )
+
+      // 视频预览区块不展示纯文本多模态描述
+      expect(screen.queryByTestId('preview-multimodal-box')).toBeNull()
+
+      // 触发原生解码失败进入软解流式播放
+      const nativeVideo = container.querySelector('video') as HTMLVideoElement
+      fireEvent.error(nativeVideo)
+
+      await waitFor(() => {
+        const streamVideo = container.querySelector('video') as HTMLVideoElement
+        expect(streamVideo?.getAttribute('src')).toBe(
+          'http://127.0.0.1:45678/stream/stream-stable-1?t=0'
+        )
+      })
+
+      const streamVideo = container.querySelector('video') as HTMLVideoElement
+      expect(streamVideo.className).toContain('transition-none')
+      Object.defineProperty(streamVideo, 'videoWidth', { value: 1920, configurable: true })
+      Object.defineProperty(streamVideo, 'videoHeight', { value: 1080, configurable: true })
+      Object.defineProperty(streamVideo, 'readyState', { value: 3, configurable: true })
+      vi.spyOn(streamVideo, 'getBoundingClientRect').mockReturnValue({
+        width: 640,
+        height: 360,
+        top: 0,
+        left: 0,
+        right: 640,
+        bottom: 360,
+        x: 0,
+        y: 0,
+        toJSON: () => ({})
+      })
+
+      fireEvent.loadedMetadata(streamVideo)
+      fireEvent.loadedData(streamVideo)
+      expect(streamVideo.style.aspectRatio).toBe('1920 / 1080')
+
+      // 验证软解提示图标位于进度条同行末尾
+      const progressRow = screen.getByTestId('stream-progress-row')
+      const progressInput = screen.getByLabelText('播放进度')
+      const softDecodeHint = screen.getByTestId('stream-soft-decode-hint')
+      expect(progressRow.contains(progressInput)).toBe(true)
+      expect(progressRow.contains(softDecodeHint)).toBe(true)
+      expect(
+        Boolean(
+          progressInput.compareDocumentPosition(softDecodeHint) & Node.DOCUMENT_POSITION_FOLLOWING
+        )
+      ).toBe(true)
+
+      // 拖动进度条触发软解 Seek：切流期间必须锁定当前渲染宽高（640x360）防塌缩
+      fireEvent.change(progressInput, { target: { value: '30' } })
+      expect(streamVideo.style.width).toBe('640px')
+      expect(streamVideo.style.height).toBe('360px')
+
+      // 等待防抖后切流完成，新流 loadeddata 触发后释放锁定尺寸
+      await waitFor(() => {
+        expect(streamVideo.getAttribute('src')).toBe(
+          'http://127.0.0.1:45678/stream/stream-stable-1?t=30'
+        )
+      })
+      fireEvent.loadedData(streamVideo)
+      expect(streamVideo.style.width).toBe('')
+      expect(streamVideo.style.height).toBe('')
+      expect(streamVideo.style.aspectRatio).toBe('1920 / 1080')
+
+      // 若后端返回与当前完全相同的流地址，不依赖 loadeddata 也必须自动释放锁定宽高
+      fireEvent.change(progressInput, { target: { value: '31' } })
+      expect(streamVideo.style.width).toBe('640px')
+      await waitFor(() => {
+        expect(streamVideo.style.width).toBe('')
+        expect(streamVideo.style.height).toBe('')
+      })
+    } finally {
+      pauseSpy.mockRestore()
+      playSpy.mockRestore()
+      utils.prepareVideoStream = prevPrepare
+      utils.seekVideoStream = prevSeek
       utils.releaseVideoStream = prevRelease
     }
   })

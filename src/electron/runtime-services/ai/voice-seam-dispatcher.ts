@@ -30,6 +30,8 @@ export interface TranscriptionResult {
   truncated: boolean
   /** 底层音频无法解码出任何有效样本（用于与真静音区分，映射到 400 UNSUPPORTED_FILE_TYPE） */
   decodeFailed?: boolean
+  /** segments 是否携带 Silero VAD 真实逐句时间戳（false 表示旧版仅返回整段 [0, durationMs] 兜底） */
+  hasPreciseTimestamps?: boolean
   segments?: Array<{
     startMs: number
     endMs: number
@@ -257,7 +259,10 @@ export function splitTextIntoSentences(
       atomicPieces.push(s)
     } else {
       for (let idx = 0; idx < cps.length; idx += limit) {
-        const piece = cps.slice(idx, idx + limit).join('').trim()
+        const piece = cps
+          .slice(idx, idx + limit)
+          .join('')
+          .trim()
         if (piece) atomicPieces.push(piece)
       }
     }
@@ -391,8 +396,25 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
             '[VoiceSeamDispatcher] 转录文本非空但缺失有效 audio_duration_sec，降级返回空 segments'
           )
         }
-        const segments =
-          text && durationSec > 0
+        const preciseSegments = Array.isArray(res.segments)
+          ? res.segments
+              .map(seg => {
+                const segText = typeof seg?.text === 'string' ? seg.text.trim() : ''
+                const s = Number.isFinite(seg?.start_sec) ? Math.max(0, seg.start_sec) : -1
+                const e = Number.isFinite(seg?.end_sec) ? Math.max(s, seg.end_sec) : -1
+                if (!segText || s < 0 || e < 0) return null
+                const startMs = Math.round(s * 1000)
+                const endMs = Math.max(startMs + 1, Math.round(e * 1000))
+                return { startMs, endMs, text: segText }
+              })
+              .filter(
+                (item): item is { startMs: number; endMs: number; text: string } => item !== null
+              )
+          : []
+        const hasPreciseTimestamps = preciseSegments.length > 0
+        const segments = hasPreciseTimestamps
+          ? preciseSegments
+          : text && durationSec > 0
             ? [{ startMs: 0, endMs: Math.max(1, Math.round(durationSec * 1000)), text }]
             : []
 
@@ -402,6 +424,7 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
           durationSec,
           truncated: Boolean(res.truncated),
           segments,
+          ...(hasPreciseTimestamps ? { hasPreciseTimestamps: true } : {}),
           ...(decodeFailed ? { decodeFailed: true } : {})
         }
       } catch (err) {
@@ -479,11 +502,7 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
     // 优先请求 Omni 智能分句，失败或空时显式 warn 并降级到本地切分（严禁空 catch 静默降级）
     let chunks: string[] = []
     try {
-      const splitRes = await omniClient.splitTTSChunks(
-        text,
-        { maxChunkChars },
-        options?.signal
-      )
+      const splitRes = await omniClient.splitTTSChunks(text, { maxChunkChars }, options?.signal)
       if (splitRes && splitRes.chunks && splitRes.chunks.length > 0) {
         // 对 Omni 返回分片再做一次上限校验，防止无标点长串超限
         chunks = splitRes.chunks.every(c => countCodePoints(c) <= maxChunkChars)
@@ -524,9 +543,15 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
 
         const chunkText = chunks[i]
         let effectiveTimeoutMs: number | undefined =
-          i === 0 ? (options?.firstChunkTimeoutMs ?? options?.chunkTimeoutMs) : options?.chunkTimeoutMs
+          i === 0
+            ? (options?.firstChunkTimeoutMs ?? options?.chunkTimeoutMs)
+            : options?.chunkTimeoutMs
 
-        if (typeof totalBudgetMs === 'number' && Number.isFinite(totalBudgetMs) && totalBudgetMs > 0) {
+        if (
+          typeof totalBudgetMs === 'number' &&
+          Number.isFinite(totalBudgetMs) &&
+          totalBudgetMs > 0
+        ) {
           const remainingMs = totalBudgetMs - (Date.now() - startTimeMs)
           // 进入下一分句前若剩余总预算低于注定超时下界（codePoints * 240ms + 2000ms），立即早停不空烧 CPU
           const minRequiredMs = countCodePoints(chunkText) * 240 + 2000
@@ -539,9 +564,13 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
               : remainingMs
         }
 
-        const synthesizeOneChunk = async (attempt = 0): Promise<Awaited<ReturnType<typeof omniClient.synthesizeTTSChunk>>> => {
+        const synthesizeOneChunk = async (
+          attempt = 0
+        ): Promise<Awaited<ReturnType<typeof omniClient.synthesizeTTSChunk>>> => {
           const entryGen =
-            typeof omniService.getGeneration === 'function' ? omniService.getGeneration() : undefined
+            typeof omniService.getGeneration === 'function'
+              ? omniService.getGeneration()
+              : undefined
           const registry = moduleHibernationCoordinator.getLeaseRegistry?.()
           registry?.livenessSourceRegistry.recordSignal(currentLease.lease.leaseId, Date.now())
           registry?.renew(currentLease.lease.leaseId)
@@ -551,7 +580,7 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
               ? typeof AbortSignal.any === 'function'
                 ? AbortSignal.any([options.signal, currentLease.signal])
                 : options.signal
-              : options?.signal ?? currentLease.signal
+              : (options?.signal ?? currentLease.signal)
 
           try {
             return await omniClient.synthesizeTTSChunk(
@@ -565,7 +594,9 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err)
             const curGen =
-              typeof omniService.getGeneration === 'function' ? omniService.getGeneration() : undefined
+              typeof omniService.getGeneration === 'function'
+                ? omniService.getGeneration()
+                : undefined
             if (
               attempt === 0 &&
               msg === 'ENGINE_UNAVAILABLE' &&
@@ -620,10 +651,7 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
   /**
    * 非流式整段音频合成 (标准 WAV 封装)
    */
-  public async synthesizeToWav(
-    text: string,
-    options?: SynthesizeOptions
-  ): Promise<ArrayBuffer> {
+  public async synthesizeToWav(text: string, options?: SynthesizeOptions): Promise<ArrayBuffer> {
     throwIfSignalAborted(options?.signal)
     const pcmChunks: Uint8Array[] = []
     for await (const chunk of this.synthesizeStream(text, options)) {

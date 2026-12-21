@@ -7,7 +7,7 @@ import {
 } from '@firefly/shared'
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 
-import { StreamVideoControls } from './StreamVideoControls'
+import { StreamVideoControls, useVideoControlsVisibility } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
 import { toast } from '../common/Toast'
 import { MaterialIcon, cn } from '../../lib/utils'
@@ -53,6 +53,7 @@ import {
   TextPreviewSection,
   VideoDecodeFallback,
   VideoMultimodalBox,
+  VideoTimelinePrimaryTabs,
   VideoFollowSubtitleBar,
   findActiveStage3SegmentIndex,
   normalizeSortedStage3Segments,
@@ -240,6 +241,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const setMediaPlaybackRate = usePreviewOverlayStore(s => s.setMediaPlaybackRate)
   const mediaFitMode = usePreviewOverlayStore(s => s.mediaFitMode)
   const [isNativePlaying, setIsNativePlaying] = useState(false)
+  const [videoControlsLocked, setVideoControlsLocked] = useState(false)
 
   // Level 2：本地 HTTP 双路流式播放会话、Watchdog 与全屏控制
   const {
@@ -259,6 +261,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     setStreamLoaded,
     nativeErrorHandledRef,
     resumePlayAfterSeekRef,
+    seekPlaceholder,
+    clearSeekPlaceholder,
     markStreamActivity,
     resetStreamState,
     fallbackToStatic,
@@ -283,6 +287,63 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     setVideoDecodeFailed,
     setVideoDuration
   })
+
+  const isVideoPlaying = streamSession ? streamPlaying : isNativePlaying
+  const {
+    controlsVisible: isVideoControlsVisible,
+    hideCursor: shouldHideVideoCursor,
+    handleMouseEnter: handleVideoContainerMouseEnter,
+    handleMouseMove: handleVideoContainerMouseMove,
+    handleMouseLeave: handleVideoContainerMouseLeave
+  } = useVideoControlsVisibility({
+    playing: isVideoPlaying,
+    fullscreen: isStreamFullscreen,
+    controlsLocked: videoControlsLocked
+  })
+
+  const handleNativeTogglePlay = () => {
+    const v = videoRef.current
+    if (!v) return
+    if (v.paused || v.ended) {
+      if (v.ended) {
+        v.currentTime = 0
+        lastSyncedPlaybackTimeRef.current = 0
+        setCurrentVideoPlaybackTime(0)
+        setPlaybackTimeSec(0)
+      }
+      tryPlayNative(v)
+    } else {
+      v.pause()
+    }
+  }
+
+  const handleNativeSeek = (targetSec: number) => {
+    const v = videoRef.current
+    if (!v) return
+    const duration = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : videoDuration
+    const safeSec = clampVideoTime(targetSec, duration)
+    v.currentTime = safeSec
+    lastPlaybackTickMsRef.current = Date.now()
+    lastSyncedPlaybackTimeRef.current = safeSec
+    setCurrentVideoPlaybackTime(safeSec)
+    setPlaybackTimeSec(safeSec)
+  }
+
+  const handleUnifiedTogglePlay = () => {
+    if (streamSessionRef.current) {
+      toggleStreamPlay()
+    } else {
+      handleNativeTogglePlay()
+    }
+  }
+
+  const handleUnifiedSeek = (targetSec: number) => {
+    if (streamSessionRef.current) {
+      handleStreamSeek(targetSec)
+    } else {
+      handleNativeSeek(targetSec)
+    }
+  }
 
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null)
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
@@ -331,6 +392,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     resetStreamState()
     appliedExternalSeekKeyRef.current = null
     setIsNativePlaying(false)
+    setVideoControlsLocked(false)
     setVideoDuration(0)
     setHasVideoChunkTags(false)
     setVideoDecodeFailed(false)
@@ -634,6 +696,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }
 
+  // 切换视频缩放模式时清理过期的像素尺寸锁，避免旧模式尺寸覆盖新布局
+  useEffect(() => {
+    clearSeekPlaceholder()
+  }, [mediaFitMode])
+
   const handleVideoLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const v = e.currentTarget
     markStreamActivity()
@@ -906,9 +973,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       hasStage3Segments ? findActiveStage3SegmentIndex(sortedStage3Segments, playbackTimeSec) : -1,
     [hasStage3Segments, sortedStage3Segments, playbackTimeSec]
   )
-  const hasLowerCardContent = Boolean(multimodalContent || hasStage3Segments)
+  // 视频预览区块仅展示 Stage 3 影音时间轴，不再展示纯文本多模态描述
+  const hasLowerCardContent = hasStage3Segments
 
-  // 视频预览辅助面板：画面时间轴标签与下卡（多模态描述或 Stage 3 影音时间轴）任一存在即参与自适应左右/上下分栏
+  // 视频预览辅助面板：画面时间轴标签与 Stage 3 影音时间轴任一存在即参与自适应左右/上下分栏
   const hasVideoSidePanel = Boolean(hasLowerCardContent || hasVideoChunkTags)
   const hasSidePanelForMedia =
     category === FileCategory.VIDEO ? hasVideoSidePanel : Boolean(multimodalContent)
@@ -1103,7 +1171,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
             ? 'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink'
             : mediaLayout.body
 
-      // 视频右侧/底部自适应辅助区容器（承载画面时间轴标签与多模态描述，跟随 isSideBySide 切换左右/上下）
+      // 视频右侧/底部自适应辅助区容器（承载画面时间轴标签与影音时间轴，跟随 isSideBySide 切换左右/上下）
       const videoSidePanelClasses = !hasVideoSidePanel
         ? 'hidden'
         : isSideBySide === true
@@ -1111,13 +1179,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
           : isSideBySide === false
             ? 'w-full max-w-2xl shrink-0 flex flex-col gap-2 overflow-hidden'
             : 'w-full max-w-2xl shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full @[600px]/preview:justify-center flex flex-col gap-2.5 overflow-hidden'
-
-      const multimodalBoxClasses =
-        isSideBySide === true
-          ? 'w-full flex-1 min-h-0 flex flex-col overflow-hidden px-4 py-3 bg-muted/40 rounded-lg border border-border/50'
-          : isSideBySide === false
-            ? 'w-full px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 flex flex-col overflow-hidden'
-            : 'w-full px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0 flex flex-col overflow-hidden'
 
       const isTabbedTimelines = shouldUseTabbedVideoTimelines({
         hasTagTimeline: hasVideoChunkTags,
@@ -1183,121 +1244,176 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   maxVerticalMediaHeight={maxVerticalMediaHeight}
                   handleExternalSeek={handleExternalSeek}
                 />
-              ) : streamSession ? (
-                /* 浏览器无法解码原生文件：本地 HTTP 双路流式播放 + 受控播放条 */
+              ) : (
+                /* 统一视频播放器容器：原生播放与软解流式播放共用一套隐藏原生控件 + hover fade 自定义播放条 + 全屏容器 */
                 <div
                   ref={streamWrapperRef}
+                  data-testid="video-player-container"
+                  onMouseEnter={handleVideoContainerMouseEnter}
+                  onMouseMove={handleVideoContainerMouseMove}
+                  onMouseLeave={handleVideoContainerMouseLeave}
                   className={cn(
-                    mediaLayout.streamWrapper,
-                    isStreamFullscreen && 'gap-3 bg-black justify-center'
+                    'relative flex items-center justify-center overflow-hidden rounded bg-black/95',
+                    isStreamFullscreen
+                      ? 'w-full h-full max-w-none max-h-none rounded-none bg-black'
+                      : mediaFitMode === 'fit-width'
+                        ? 'w-full max-w-full min-w-0'
+                        : mediaFitMode === 'original'
+                          ? 'min-w-[340px] shrink-0'
+                          : 'min-h-0 max-h-full max-w-full min-w-[min(100%,340px)] shrink',
+                    shouldHideVideoCursor && 'cursor-none'
                   )}
                 >
-                  <video
-                    key={`stream-video-${streamSession.streamId}`}
-                    ref={videoRef}
-                    src={streamSession.streamUrl}
-                    controls={false}
-                    autoPlay
-                    muted={isMediaMuted}
-                    style={
-                      isStreamFullscreen
-                        ? { maxHeight: '100%', maxWidth: '100%' }
-                        : !isSideBySide && maxVerticalMediaHeight
-                          ? { maxHeight: `${maxVerticalMediaHeight}px` }
-                          : undefined
-                    }
-                    onLoadedMetadata={handleVideoLoadedMetadata}
-                    onCanPlay={handleCanPlay}
-                    onTimeUpdate={handleTimeUpdate}
-                    onSeeked={handleSeeked}
-                    onRateChange={handleRateChange}
-                    onVolumeChange={e => {
-                      const v = e.currentTarget
-                      const safeVol = Math.min(1, Math.max(0, v.volume))
-                      const muted = v.muted || safeVol === 0
-                      if (Math.abs(safeVol - mediaVolume) > 0.01) {
-                        setMediaVolume(safeVol)
+                  {streamSession ? (
+                    <video
+                      key={`stream-video-${streamSession.streamId}`}
+                      ref={videoRef}
+                      src={streamSession.streamUrl}
+                      poster={seekPlaceholder?.poster}
+                      controls={false}
+                      autoPlay
+                      muted={isMediaMuted}
+                      style={(() => {
+                        const style: React.CSSProperties = isStreamFullscreen
+                          ? { maxHeight: '100%', maxWidth: '100%' }
+                          : !isSideBySide && maxVerticalMediaHeight
+                            ? { maxHeight: `${maxVerticalMediaHeight}px` }
+                            : {}
+                        if (
+                          videoNaturalSize &&
+                          Number.isFinite(videoNaturalSize.width) &&
+                          Number.isFinite(videoNaturalSize.height) &&
+                          videoNaturalSize.width > 0 &&
+                          videoNaturalSize.height > 0
+                        ) {
+                          style.aspectRatio = `${videoNaturalSize.width} / ${videoNaturalSize.height}`
+                        }
+                        if (
+                          !isStreamFullscreen &&
+                          seekPlaceholder?.width &&
+                          seekPlaceholder?.height
+                        ) {
+                          style.width = `${seekPlaceholder.width}px`
+                          style.height = `${seekPlaceholder.height}px`
+                        }
+                        return Object.keys(style).length > 0 ? style : undefined
+                      })()}
+                      onClick={handleUnifiedTogglePlay}
+                      onDoubleClick={handleToggleStreamFullscreen}
+                      onLoadedMetadata={handleVideoLoadedMetadata}
+                      onCanPlay={handleCanPlay}
+                      onTimeUpdate={handleTimeUpdate}
+                      onSeeked={handleSeeked}
+                      onRateChange={handleRateChange}
+                      onVolumeChange={e => {
+                        const v = e.currentTarget
+                        const safeVol = Math.min(1, Math.max(0, v.volume))
+                        const muted = v.muted || safeVol === 0
+                        if (Math.abs(safeVol - mediaVolume) > 0.01) {
+                          setMediaVolume(safeVol)
+                        }
+                        if (muted !== isMediaMuted) {
+                          setMediaMuted(muted)
+                        }
+                      }}
+                      onProgress={markStreamActivity}
+                      onLoadedData={e => {
+                        markStreamActivity()
+                        if (Math.abs(e.currentTarget.playbackRate - mediaPlaybackRate) > 0.001) {
+                          e.currentTarget.playbackRate = mediaPlaybackRate
+                        }
+                        pendingSeekRef.current = false
+                        streamLoadedRef.current = true
+                        setStreamLoaded(true)
+                        clearSeekPlaceholder()
+                        tryResumeStreamPlay(e.currentTarget)
+                      }}
+                      onPlay={() => setStreamPlaying(true)}
+                      onPause={() => setStreamPlaying(false)}
+                      onError={handleStreamError}
+                      onEnded={handleStreamEnded}
+                      className={cn(mediaLayout.mediaElement, 'transition-none cursor-pointer')}
+                    >
+                      {t('您的浏览器不支持视频播放')}
+                    </video>
+                  ) : (
+                    <video
+                      key={`native-video-${filePath}`}
+                      ref={videoRef}
+                      src={fileUrl}
+                      controls={false}
+                      autoPlay
+                      muted={isMediaMuted}
+                      style={
+                        isStreamFullscreen
+                          ? { maxHeight: '100%', maxWidth: '100%' }
+                          : !isSideBySide && maxVerticalMediaHeight
+                            ? { maxHeight: `${maxVerticalMediaHeight}px` }
+                            : undefined
                       }
-                      if (muted !== isMediaMuted) {
-                        setMediaMuted(muted)
-                      }
-                    }}
-                    onProgress={markStreamActivity}
-                    onLoadedData={e => {
-                      markStreamActivity()
-                      if (Math.abs(e.currentTarget.playbackRate - mediaPlaybackRate) > 0.001) {
-                        e.currentTarget.playbackRate = mediaPlaybackRate
-                      }
-                      pendingSeekRef.current = false
-                      streamLoadedRef.current = true
-                      setStreamLoaded(true)
-                      tryResumeStreamPlay(e.currentTarget)
-                    }}
-                    onPlay={() => setStreamPlaying(true)}
-                    onPause={() => setStreamPlaying(false)}
-                    onError={handleStreamError}
-                    onEnded={handleStreamEnded}
-                    className={mediaLayout.mediaElement}
-                  >
-                    {t('您的浏览器不支持视频播放')}
-                  </video>
+                      onClick={handleUnifiedTogglePlay}
+                      onDoubleClick={handleToggleStreamFullscreen}
+                      onLoadedMetadata={handleVideoLoadedMetadata}
+                      onDurationChange={e => {
+                        if (streamSessionRef.current) return
+                        const d = e.currentTarget.duration
+                        if (Number.isFinite(d) && d > 0) setVideoDuration(d)
+                      }}
+                      onLoadedData={handleNativeVideoLoadedData}
+                      onCanPlay={handleCanPlay}
+                      onTimeUpdate={handleTimeUpdate}
+                      onSeeked={handleSeeked}
+                      onRateChange={handleRateChange}
+                      onPlay={() => setIsNativePlaying(true)}
+                      onPause={() => setIsNativePlaying(false)}
+                      onEnded={() => setIsNativePlaying(false)}
+                      onVolumeChange={e => {
+                        const v = e.currentTarget
+                        const safeVol = Math.min(1, Math.max(0, v.volume))
+                        const muted = v.muted || safeVol === 0
+                        if (Math.abs(safeVol - mediaVolume) > 0.01) {
+                          setMediaVolume(safeVol)
+                        }
+                        if (muted !== isMediaMuted) {
+                          setMediaMuted(muted)
+                        }
+                      }}
+                      onError={e => {
+                        degradeNativeVideoToStream(e.currentTarget, 'error')
+                      }}
+                      className={cn(mediaLayout.mediaElement, 'cursor-pointer')}
+                    >
+                      {t('您的浏览器不支持视频播放')}
+                    </video>
+                  )}
                   <StreamVideoControls
-                    currentSec={streamLogicalTime}
-                    durationSec={streamSession.durationSec}
-                    playing={streamPlaying}
+                    currentSec={streamSession ? streamLogicalTime : playbackTimeSec}
+                    durationSec={
+                      streamSession
+                        ? streamSession.durationSec
+                        : videoDuration > 0
+                          ? videoDuration
+                          : null
+                    }
+                    playing={isVideoPlaying}
                     muted={isMediaMuted}
                     volume={mediaVolume}
                     playbackRate={mediaPlaybackRate}
                     highlightRange={highlightRange}
                     fullscreen={isStreamFullscreen}
-                    onTogglePlay={toggleStreamPlay}
-                    onSeek={handleStreamSeek}
+                    isSoftDecode={Boolean(streamSession)}
+                    seekStepSec={10}
+                    overlay
+                    visible={isVideoControlsVisible}
+                    onInteractionChange={setVideoControlsLocked}
+                    onTogglePlay={handleUnifiedTogglePlay}
+                    onSeek={handleUnifiedSeek}
                     onToggleMute={toggleStreamMute}
                     onVolumeChange={handleStreamVolumeChange}
                     onPlaybackRateChange={setMediaPlaybackRate}
                     onToggleFullscreen={handleToggleStreamFullscreen}
                   />
                 </div>
-              ) : (
-                <video
-                  key={`native-video-${filePath}`}
-                  ref={videoRef}
-                  src={fileUrl}
-                  controls
-                  autoPlay
-                  muted={isMediaMuted}
-                  style={
-                    !isSideBySide && maxVerticalMediaHeight
-                      ? { maxHeight: `${maxVerticalMediaHeight}px` }
-                      : undefined
-                  }
-                  onLoadedMetadata={handleVideoLoadedMetadata}
-                  onLoadedData={handleNativeVideoLoadedData}
-                  onCanPlay={handleCanPlay}
-                  onTimeUpdate={handleTimeUpdate}
-                  onSeeked={handleSeeked}
-                  onRateChange={handleRateChange}
-                  onPlay={() => setIsNativePlaying(true)}
-                  onPause={() => setIsNativePlaying(false)}
-                  onEnded={() => setIsNativePlaying(false)}
-                  onVolumeChange={e => {
-                    const v = e.currentTarget
-                    const safeVol = Math.min(1, Math.max(0, v.volume))
-                    const muted = v.muted || safeVol === 0
-                    if (Math.abs(safeVol - mediaVolume) > 0.01) {
-                      setMediaVolume(safeVol)
-                    }
-                    if (muted !== isMediaMuted) {
-                      setMediaMuted(muted)
-                    }
-                  }}
-                  onError={e => {
-                    degradeNativeVideoToStream(e.currentTarget, 'error')
-                  }}
-                  className={mediaLayout.mediaElement}
-                >
-                  {t('您的浏览器不支持视频播放')}
-                </video>
               )}
 
               {/* 进度条正下方跟随字幕条（默认折叠，支持单/双行展开，私有目录施加 ph-mask） */}
@@ -1305,6 +1421,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 <VideoFollowSubtitleBar
                   segments={sortedStage3Segments}
                   activeIndex={activeStage3Index}
+                  currentTimeSec={playbackTimeSec}
                   isPrivate={isPrivate}
                   hasEffectiveAudio={avStage3Summary?.hasEffectiveAudio !== false}
                   formatTimestamp={formatVideoTimestamp}
@@ -1361,103 +1478,76 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
               )}
             </div>
 
-            {/* 视频自适应辅助信息区：标签时间轴 + 影音时间轴/多模态描述（随容器尺寸智能切换左右/上下与同显/Tab） */}
-            <div
-              data-testid="video-side-panel"
-              data-timeline-layout={isTabbedTimelines ? 'tabs' : 'stacked'}
-              className={videoSidePanelClasses}
-            >
-              {isTabbedTimelines && (
-                <div
-                  role="tablist"
-                  aria-label={t('视频时间轴切换')}
-                  data-testid="video-timelines-tab-bar"
-                  className="flex items-center gap-1 border-b border-border/50 pb-1 shrink-0"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTimelineTab === 'av'}
-                    data-testid="video-timelines-tab-av"
-                    onClick={() => setActiveTimelineTab('av')}
-                    className={cn(
-                      'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-colors',
-                      activeTimelineTab === 'av'
-                        ? 'bg-primary/10 text-primary font-medium'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    )}
-                  >
-                    <MaterialIcon icon="movie_filter" className="text-[13px] text-violet-500" />
-                    <span>{t('影音时间轴')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTimelineTab === 'tags'}
-                    data-testid="video-timelines-tab-tags"
-                    onClick={() => setActiveTimelineTab('tags')}
-                    className={cn(
-                      'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-colors',
-                      activeTimelineTab === 'tags'
-                        ? 'bg-primary/10 text-primary font-medium'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    )}
-                  >
-                    <MaterialIcon icon="local_offer" className="text-[13px]" />
-                    <span>{t('标签时间轴')}</span>
-                  </button>
-                </div>
-              )}
-              <VideoChunkTagTimeline
-                filePath={filePath}
-                formatTimestamp={formatVideoTimestamp}
-                onJumpToTime={sec => {
-                  setPlaybackTimeSec(sec)
-                  jumpToTime(sec)
-                }}
-                isPrivate={isPrivate}
-                currentTimeSec={playbackTimeSec}
-                playbackRate={mediaPlaybackRate}
-                hideTitle={isTabbedTimelines}
-                className={cn(
-                  timelineCardClasses,
-                  isTabbedTimelines && activeTimelineTab !== 'tags' && 'hidden'
-                )}
-                style={
-                  timelineVerticalMaxHeight !== undefined
-                    ? { maxHeight: `${timelineVerticalMaxHeight}px` }
-                    : undefined
-                }
-                onTagsVisibilityChange={setHasVideoChunkTags}
-              />
-              {hasLowerCardContent && (
-                <VideoMultimodalBox
-                  multimodalContent={multimodalContent}
-                  avStage3Summary={avStage3Summary}
-                  currentTimeSec={playbackTimeSec}
-                  playbackRate={mediaPlaybackRate}
-                  onJumpToTime={sec => {
-                    setPlaybackTimeSec(sec)
-                    jumpToTime(sec)
-                  }}
-                  formatTimestamp={formatVideoTimestamp}
-                  multimodalBoxClasses={multimodalBoxClasses}
-                  isPrivate={isPrivate}
-                  isSideBySide={isSideBySide}
-                  verticalMultimodalMaxHeight={videoMultimodalVerticalMaxHeight}
-                  filePath={filePath}
-                  fileName={fileName}
-                  hideTitle={isTabbedTimelines}
-                  className={cn(
-                    !isTabbedTimelines &&
-                      hasVideoChunkTags &&
-                      hasStage3Segments &&
-                      'border-t border-border/40 pt-2',
-                    isTabbedTimelines && activeTimelineTab !== 'av' && 'hidden'
-                  )}
+            {/* 视频自适应辅助信息区：标签时间轴 + 内容时间轴（随容器尺寸智能切换左右/上下与同显/Tab） */}
+            {(() => {
+              const primaryTimelineTabs = isTabbedTimelines ? (
+                <VideoTimelinePrimaryTabs
+                  activeTab={activeTimelineTab}
+                  onSelectTab={setActiveTimelineTab}
                 />
-              )}
-            </div>
+              ) : undefined
+
+              return (
+                <div
+                  data-testid="video-side-panel"
+                  data-timeline-layout={isTabbedTimelines ? 'tabs' : 'stacked'}
+                  className={videoSidePanelClasses}
+                >
+                  <VideoChunkTagTimeline
+                    filePath={filePath}
+                    formatTimestamp={formatVideoTimestamp}
+                    onJumpToTime={sec => {
+                      setPlaybackTimeSec(sec)
+                      jumpToTime(sec)
+                    }}
+                    isPrivate={isPrivate}
+                    currentTimeSec={playbackTimeSec}
+                    playbackRate={mediaPlaybackRate}
+                    hideTitle={isTabbedTimelines}
+                    headerLeading={
+                      isTabbedTimelines && activeTimelineTab === 'tags'
+                        ? primaryTimelineTabs
+                        : undefined
+                    }
+                    className={cn(
+                      timelineCardClasses,
+                      isTabbedTimelines && activeTimelineTab !== 'tags' && 'hidden'
+                    )}
+                    style={
+                      timelineVerticalMaxHeight !== undefined
+                        ? { maxHeight: `${timelineVerticalMaxHeight}px` }
+                        : undefined
+                    }
+                    onTagsVisibilityChange={setHasVideoChunkTags}
+                  />
+                  {hasLowerCardContent && (
+                    <VideoMultimodalBox
+                      avStage3Summary={avStage3Summary}
+                      currentTimeSec={playbackTimeSec}
+                      playbackRate={mediaPlaybackRate}
+                      onJumpToTime={sec => {
+                        setPlaybackTimeSec(sec)
+                        jumpToTime(sec)
+                      }}
+                      formatTimestamp={formatVideoTimestamp}
+                      isPrivate={isPrivate}
+                      isSideBySide={isSideBySide}
+                      verticalMultimodalMaxHeight={videoMultimodalVerticalMaxHeight}
+                      hideTitle={isTabbedTimelines}
+                      headerLeading={
+                        isTabbedTimelines && activeTimelineTab === 'av'
+                          ? primaryTimelineTabs
+                          : undefined
+                      }
+                      className={cn(
+                        !isTabbedTimelines && hasVideoChunkTags && hasStage3Segments && 'pt-2',
+                        isTabbedTimelines && activeTimelineTab !== 'av' && 'hidden'
+                      )}
+                    />
+                  )}
+                </div>
+              )
+            })()}
           </div>
         </div>
       )

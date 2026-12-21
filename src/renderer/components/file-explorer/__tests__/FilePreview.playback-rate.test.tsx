@@ -491,6 +491,7 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       fireEvent.error(nativeVideo)
 
       await waitFor(() => {
+        expect(screen.getByTestId('stream-soft-decode-hint')).toBeTruthy()
         expect(screen.getByTestId('stream-playback-rate-toggle')).toBeTruthy()
       })
 
@@ -556,6 +557,98 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       expect(streamVideo.playbackRate).toBe(2)
       expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
     } finally {
+      unmount()
+    }
+  })
+
+  it('unifies native video controls: hides native controls, supports 10s seek & playback rate, hides soft-decode hint, and fades on hover', () => {
+    vi.useFakeTimers()
+    const { container, unmount } = render(
+      <FilePreview
+        filePath="D:\\videos\\unified-native.mp4"
+        fileName="unified-native.mp4"
+        extension=".mp4"
+      />
+    )
+    try {
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      // 隐藏浏览器原生控制条
+      expect(video.hasAttribute('controls')).toBe(false)
+      expect(video.controls).toBe(false)
+      // 原生模式不显示软解提示图标
+      expect(screen.queryByTestId('stream-soft-decode-hint')).toBeNull()
+
+      Object.defineProperty(video, 'duration', { value: 120, configurable: true })
+      Object.defineProperty(video, 'videoWidth', { value: 1280, configurable: true })
+      Object.defineProperty(video, 'videoHeight', { value: 720, configurable: true })
+      fireEvent.loadedMetadata(video)
+
+      // 初始暂停态控件保持可见
+      const playerContainer = screen.getByTestId('video-player-container')
+      const controlsBar = screen.getByTestId('video-controls-bar')
+      expect(controlsBar.getAttribute('data-visible')).toBe('true')
+
+      // 快进 10 秒 / 快退 10 秒（带边界钳制）
+      video.currentTime = 25
+      fireEvent.timeUpdate(video)
+      fireEvent.click(screen.getByTestId('video-seek-forward'))
+      expect(video.currentTime).toBe(35)
+
+      fireEvent.click(screen.getByTestId('video-seek-backward'))
+      expect(video.currentTime).toBe(25)
+
+      // 超过边界自动钳制到 [0, 120]
+      video.currentTime = 4
+      fireEvent.seeked(video)
+      fireEvent.click(screen.getByTestId('video-seek-backward'))
+      expect(video.currentTime).toBe(0)
+
+      video.currentTime = 115
+      fireEvent.seeked(video)
+      fireEvent.click(screen.getByTestId('video-seek-forward'))
+      // clampVideoTime 保留 0.1s 尾帧安全边界，避免直接触发 ended
+      expect(video.currentTime).toBe(119.9)
+
+      // 原生模式下通过统一控件栏切换倍速至 1.5x
+      fireEvent.click(screen.getByTestId('stream-playback-rate-toggle'))
+      fireEvent.click(screen.getByTestId('stream-playback-rate-option-1.5'))
+      expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(1.5)
+      expect(video.playbackRate).toBe(1.5)
+
+      // 进入播放态后：未悬停自动淡出，移入淡入，静止 2.5s 自动淡出
+      fireEvent.play(video)
+      expect(controlsBar.getAttribute('data-visible')).toBe('false')
+
+      fireEvent.mouseEnter(playerContainer)
+      expect(controlsBar.getAttribute('data-visible')).toBe('true')
+
+      act(() => {
+        vi.advanceTimersByTime(2500)
+      })
+      expect(controlsBar.getAttribute('data-visible')).toBe('false')
+
+      // 移动鼠标重新唤出控件
+      fireEvent.mouseMove(playerContainer)
+      expect(controlsBar.getAttribute('data-visible')).toBe('true')
+
+      // 鼠标停留在控制条上时锁定常显，不因超时淡出
+      fireEvent.mouseEnter(controlsBar)
+      act(() => {
+        vi.advanceTimersByTime(5000)
+      })
+      expect(controlsBar.getAttribute('data-visible')).toBe('true')
+
+      // 离开控制条并离开播放器后立即淡出
+      fireEvent.mouseLeave(controlsBar)
+      fireEvent.mouseLeave(playerContainer)
+      expect(controlsBar.getAttribute('data-visible')).toBe('false')
+
+      // 暂停后控件重新常显
+      fireEvent.pause(video)
+      expect(controlsBar.getAttribute('data-visible')).toBe('true')
+    } finally {
+      vi.useRealTimers()
       unmount()
     }
   })

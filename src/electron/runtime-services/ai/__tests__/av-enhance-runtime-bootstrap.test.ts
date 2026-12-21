@@ -1383,4 +1383,552 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(savedRow.stage3_status).toBe('done')
     expect(savedRow.stage2_status).toBe('pending')
   })
+
+  it('T-13: Stage 3 提示词语言始终跟随用户当前语言，而非视频文件原生 language 字段', async () => {
+    const capturedPrompts: string[] = []
+    let stage3Done = false
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 12000,
+              currentUsageMb: 320,
+              physicalVramMb: 12288,
+              physicalRamMb: 32768,
+              freeRamMb: 16384,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-locale-test',
+            lease_seq: { bootId: 'boot-locale', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/swap')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-locale-test',
+            lease_seq: { bootId: 'boot-locale', seq: 2 },
+            wave_idx: 2,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        const body = init?.body ? JSON.parse(String(init.body)) : {}
+        if (typeof body.user_prompt === 'string') {
+          capturedPrompts.push(body.user_prompt)
+        }
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: true,
+              segments: [
+                {
+                  startSec: 0,
+                  endSec: 30,
+                  summary: '两名角色在室内对峙交谈',
+                  cameraMovement: ['固定镜头'],
+                  moodTags: ['紧张'],
+                  bgmDescription: '低沉背景音乐',
+                  speechText: '这里由我制定规则。',
+                  spokenKeywords: ['对峙', '规则'],
+                  anchorTimeSec: 0
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      getUserLocale: () => 'zh-CN',
+      fetchImpl: fetchMock as any,
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      onStage3EgressCompleted: async () => {
+        stage3Done = true
+      }
+    })
+
+    // 模拟视频文件本身标记为英文（files.language = 'en-US'），但用户当前应用语言为 zh-CN
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, smart_name, file_group, language) VALUES ('fp_en_video', 'clip.mp4', 'video', 'en-US')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_en_video', 'clip.mp4', 'D:\\\\videos\\\\clip.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_en_video', 30)
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', {
+      trigger: 'manual',
+      preferredQueue: 'stage3',
+      preemptRunning: true
+    })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 60 && !stage3Done; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(stage3Done).toBe(true)
+    expect(capturedPrompts.length).toBeGreaterThan(0)
+    expect(capturedPrompts[0]).toContain('必须全部使用简体中文输出')
+    expect(capturedPrompts[0]).not.toContain('MUST be written in English')
+  })
+
+  it('T-15: native_av 模式下并行 CPU SenseVoice 逐句时间戳 cues 正确平移并落盘至 Stage 3 speechCues', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 12000,
+              currentUsageMb: 320,
+              physicalVramMb: 12288,
+              physicalRamMb: 32768,
+              freeRamMb: 16384,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-cues',
+            lease_seq: { bootId: 'boot-cues', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/swap')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-cues',
+            lease_seq: { bootId: 'boot-cues', seq: 2 },
+            wave_idx: 2,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        const body = init?.body ? JSON.parse(String(init.body)) : {}
+        const wStart = Number(body.start_sec ?? 0)
+        const wEnd = Number(body.end_sec ?? 60)
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: true,
+              segments: [
+                {
+                  startSec: wStart,
+                  endSec: wEnd,
+                  summary: `窗口 ${wStart}-${wEnd} 画面描述`,
+                  cameraMovement: [],
+                  moodTags: [],
+                  bgmDescription: '',
+                  speechText: '',
+                  spokenKeywords: [],
+                  anchorTimeSec: wStart
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    let stage3Done = false
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      getUserLocale: () => 'zh-CN',
+      fetchImpl: fetchMock as any,
+      sliceAudioWindow: async ({ startSec, endSec }) => `C:\\tmp\\win_${startSec}_${endSec}.wav`,
+      transcribeAudioFile: async audioPath => {
+        if (audioPath.includes('win_0_60')) {
+          return {
+            text: '开场问好 介绍主题',
+            hasPreciseTimestamps: true,
+            segments: [
+              { startMs: 4200, endMs: 6800, text: '开场问好' },
+              { startMs: 18500, endMs: 21300, text: '介绍主题' }
+            ]
+          }
+        }
+        return {
+          text: '第二分钟对话',
+          hasPreciseTimestamps: true,
+          segments: [{ startMs: 5000, endMs: 7400, text: '第二分钟对话' }]
+        }
+      },
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      onStage3EgressCompleted: async () => {
+        stage3Done = true
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_cues_video', 'cues.mp4', 'D:\\\\videos\\\\cues.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_cues_video', 95)
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', {
+      trigger: 'manual',
+      preferredQueue: 'stage3',
+      preemptRunning: true
+    })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 60 && !stage3Done; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(stage3Done).toBe(true)
+    const row = db
+      .prepare(
+        `SELECT stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_cues_video' AND seg_index = 0`
+      )
+      .get() as { stage3_summary_json: string }
+    const summary = JSON.parse(row.stage3_summary_json)
+    expect(summary.segments).toHaveLength(2)
+    expect(summary.segments[0].speechCues).toEqual([
+      { startSec: 4.2, endSec: 6.8, text: '开场问好' },
+      { startSec: 18.5, endSec: 21.3, text: '介绍主题' }
+    ])
+    // 第二窗 [60, 95] 相对时间戳 5.0-7.4s 必须平移到视频绝对时间 65.0-67.4s
+    expect(summary.segments[1].speechCues).toEqual([
+      { startSec: 65, endSec: 67.4, text: '第二分钟对话' }
+    ])
+  })
+
+  it('T-16: translates cross-language VAD speechCues via wemm-video while preserving originalText, and skips translation for same-language audio', async () => {
+    const db = createInMemoryAvDb()
+    const capturedPrompts: string[] = []
+    const capturedMaxTokens: number[] = []
+
+    const fetchMock = vi.fn(async (input: any, init?: any) => {
+      const url = String(input)
+      const body = init?.body ? JSON.parse(String(init.body)) : {}
+
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 12000,
+              currentUsageMb: 1000,
+              physicalVramMb: 12288,
+              physicalRamMb: 32768,
+              freeRamMb: 16384,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/engine/stop')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/focus/acquire') || url.endsWith('/api/wemm/focus/swap')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-bilingual-1',
+            lease_seq: { bootId: 'boot-1', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/release') || url.endsWith('/api/wemm/focus/heartbeat')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        const prompt = String(body.user_prompt ?? '')
+        capturedPrompts.push(prompt)
+        capturedMaxTokens.push(Number(body.max_new_tokens ?? 0))
+        const wStart = Number(body.start_sec ?? 0)
+        const wEnd = Number(body.end_sec ?? 60)
+        const isTranslatedReq = prompt.includes('[1] Hello everyone')
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: true,
+              segments: [
+                {
+                  startSec: wStart,
+                  endSec: wEnd,
+                  summary: isTranslatedReq ? '讲者在舞台上做英文开场' : '室内中文访谈画面',
+                  cameraMovement: [],
+                  moodTags: [],
+                  bgmDescription: '',
+                  speechText: isTranslatedReq ? '[1] 大家好\n[2] 欢迎来到发布会' : '',
+                  spokenKeywords: [],
+                  anchorTimeSec: wStart
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const completedFingerprints: string[] = []
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      getUserLocale: () => 'zh-CN',
+      fetchImpl: fetchMock as any,
+      sliceAudioWindow: async ({ mediaPath, startSec, endSec }) =>
+        mediaPath.includes('en_talk')
+          ? `C:\\tmp\\en_${startSec}_${endSec}.wav`
+          : `C:\\tmp\\zh_${startSec}_${endSec}.wav`,
+      transcribeAudioFile: async audioPath => {
+        if (audioPath.includes('en_')) {
+          return {
+            text: 'Hello everyone Welcome to the keynote',
+            language: 'en',
+            hasPreciseTimestamps: true,
+            segments: [
+              { startMs: 3000, endMs: 5200, text: 'Hello everyone' },
+              { startMs: 11000, endMs: 14500, text: 'Welcome to the keynote' }
+            ]
+          }
+        }
+        return {
+          text: '今天我们聊聊新版本',
+          language: 'zh',
+          hasPreciseTimestamps: true,
+          segments: [{ startMs: 2500, endMs: 5600, text: '今天我们聊聊新版本' }]
+        }
+      },
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      onStage3EgressCompleted: async payload => {
+        completedFingerprints.push(payload.fileFingerprint)
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_en_talk', 'en_talk.mp4', 'D:\\\\videos\\\\en_talk.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_zh_talk', 'zh_talk.mp4', 'D:\\\\videos\\\\zh_talk.mp4')`
+    ).run()
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_en_talk', 40)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_zh_talk', 40)
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', {
+      trigger: 'manual',
+      preferredQueue: 'stage3',
+      preemptRunning: true
+    })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 80 && completedFingerprints.length < 2; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+
+    expect(completedFingerprints).toHaveLength(2)
+
+    // 1. 英文视频（跨语言）应注入编号逐句翻译指令，并保留译文 + originalText + sourceLanguage
+    const enPrompt = capturedPrompts.find(p => p.includes('[1] Hello everyone'))
+    expect(enPrompt).toBeDefined()
+    expect(enPrompt).toContain('[2] Welcome to the keynote')
+    // visual_only / av 模板中的 "speech_text":"" 不得残留，翻译指令应位于输出 JSON 模板之前
+    expect(enPrompt).not.toContain('"speech_text":""')
+    const transIdx = enPrompt!.indexOf('双语字幕翻译硬性要求')
+    const jsonIdx = enPrompt!.indexOf('{"summary"')
+    expect(transIdx).toBeGreaterThanOrEqual(0)
+    expect(jsonIdx).toBeGreaterThan(transIdx)
+
+    const enRow = db
+      .prepare(
+        `SELECT stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_en_talk' AND seg_index = 0`
+      )
+      .get() as { stage3_summary_json: string }
+    const enSummary = JSON.parse(enRow.stage3_summary_json)
+    expect(enSummary.segments).toHaveLength(1)
+    expect(enSummary.segments[0].speechCues).toEqual([
+      {
+        startSec: 3,
+        endSec: 5.2,
+        text: '大家好',
+        originalText: 'Hello everyone',
+        sourceLanguage: 'en'
+      },
+      {
+        startSec: 11,
+        endSec: 14.5,
+        text: '欢迎来到发布会',
+        originalText: 'Welcome to the keynote',
+        sourceLanguage: 'en'
+      }
+    ])
+    // speechText 必须去掉 [1]/[2] 编号，供 FTS 与兼容视图使用
+    expect(enSummary.segments[0].speechText).toBe('大家好 欢迎来到发布会')
+
+    // 2. 中文视频（同语言）不注入翻译指令，不产生冗余 originalText
+    const zhPrompt = capturedPrompts.find(p => !p.includes('[1] Hello everyone'))
+    expect(zhPrompt).toBeDefined()
+    expect(zhPrompt).not.toContain('今天我们聊聊新版本')
+
+    const zhRow = db
+      .prepare(
+        `SELECT stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_zh_talk' AND seg_index = 0`
+      )
+      .get() as { stage3_summary_json: string }
+    const zhSummary = JSON.parse(zhRow.stage3_summary_json)
+    expect(zhSummary.segments).toHaveLength(1)
+    expect(zhSummary.segments[0].speechCues).toEqual([
+      {
+        startSec: 2.5,
+        endSec: 5.6,
+        text: '今天我们聊聊新版本',
+        sourceLanguage: 'zh'
+      }
+    ])
+    expect(zhSummary.segments[0].speechCues[0].originalText).toBeUndefined()
+  })
 })

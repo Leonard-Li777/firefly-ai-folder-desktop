@@ -39,6 +39,80 @@ export function isNativeVideoMissingVisualTrack(
   )
 }
 
+export interface StreamSeekPlaceholder {
+  width?: number
+  height?: number
+  poster?: string
+}
+
+/**
+ * 软解 Seek 切流前捕获当前视频渲染盒尺寸与最后有效帧，
+ * 避免 <video> 更换 src 期间固有尺寸清零回退 300×150 空白框导致画面闪动。
+ */
+export function captureStreamSeekPlaceholder(
+  video: HTMLVideoElement | null
+): StreamSeekPlaceholder | null {
+  if (!video) return null
+  const rect =
+    typeof video.getBoundingClientRect === 'function' ? video.getBoundingClientRect() : null
+  const width =
+    rect && Number.isFinite(rect.width) && rect.width > 0
+      ? Math.round(rect.width)
+      : video.clientWidth > 0
+        ? video.clientWidth
+        : undefined
+  const height =
+    rect && Number.isFinite(rect.height) && rect.height > 0
+      ? Math.round(rect.height)
+      : video.clientHeight > 0
+        ? video.clientHeight
+        : undefined
+
+  let poster: string | undefined
+  const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+  if (
+    !isJsdom &&
+    Number.isFinite(video.readyState) &&
+    video.readyState >= 2 &&
+    Number.isFinite(video.videoWidth) &&
+    Number.isFinite(video.videoHeight) &&
+    video.videoWidth > 0 &&
+    video.videoHeight > 0 &&
+    typeof document !== 'undefined'
+  ) {
+    try {
+      const maxEdge = 960
+      const scale = Math.min(1, maxEdge / Math.max(video.videoWidth, video.videoHeight))
+      const cw = Math.max(1, Math.round(video.videoWidth * scale))
+      const ch = Math.max(1, Math.round(video.videoHeight * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = cw
+      canvas.height = ch
+      try {
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, cw, ch)
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+          if (dataUrl && dataUrl.startsWith('data:image/')) {
+            poster = dataUrl
+          }
+        }
+      } finally {
+        // 显式释放离屏 canvas 后备存储，避免 Chromium/Electron 长时间驻留显存
+        canvas.width = 0
+        canvas.height = 0
+      }
+    } catch {
+      // 受限环境或无 canvas 实现时仅保留渲染尺寸锁定，不阻塞 Seek
+    }
+  }
+
+  if ((width && height) || poster) {
+    return { width, height, poster }
+  }
+  return null
+}
+
 export interface UseVideoStreamPlaybackParams {
   filePath: string
   category: FileCategory
@@ -93,11 +167,20 @@ export function useVideoStreamPlayback({
   const nativeErrorHandledRef = useRef(false)
   /** 流式播放中触发 Seek 时记录播放意图，新流就绪后自动恢复播放（换 src 会被 HTML5 <video> 重置为 paused） */
   const resumePlayAfterSeekRef = useRef(false)
+  /** 软解 Seek 切流期间的占位尺寸与尾帧快照，防止 <video> 换 src 瞬态塌缩为 300×150 空白 */
+  const seekPlaceholderRef = useRef<StreamSeekPlaceholder | null>(null)
+  const [seekPlaceholder, setSeekPlaceholder] = useState<StreamSeekPlaceholder | null>(null)
 
-  // 全屏状态以浏览器 fullscreenchange 为唯一事实源：用户按 Esc 或系统退出时按钮图标同步回位
+  const clearSeekPlaceholder = () => {
+    seekPlaceholderRef.current = null
+    setSeekPlaceholder(null)
+  }
+
+  // 全屏状态以浏览器 fullscreenchange 为唯一事实源：用户按 Esc 或系统退出时按钮图标同步回位，同时清理过期的像素尺寸锁
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsStreamFullscreen(document.fullscreenElement === streamWrapperRef.current)
+      clearSeekPlaceholder()
     }
     document.addEventListener('fullscreenchange', handleFullscreenChange)
     return () => {
@@ -145,6 +228,7 @@ export function useVideoStreamPlayback({
     streamLoadedRef.current = false
     setStreamLoaded(false)
     resumePlayAfterSeekRef.current = false
+    clearSeekPlaceholder()
     if (seekDebounceRef.current) clearTimeout(seekDebounceRef.current)
     nativeErrorHandledRef.current = false
   }
@@ -168,6 +252,7 @@ export function useVideoStreamPlayback({
     streamLoadedRef.current = false
     setStreamLoaded(false)
     resumePlayAfterSeekRef.current = false
+    clearSeekPlaceholder()
     // 原生 error 已写入的快照必须保留；只有 Stream 模式才用逻辑时间覆盖
     if (hadStreamSession && logicalTimeRef.current > 0) {
       degradeSeekSnapshotRef.current = {
@@ -205,6 +290,7 @@ export function useVideoStreamPlayback({
       pendingSeekRef.current = true
       streamLoadedRef.current = false
       setStreamLoaded(false)
+      clearSeekPlaceholder()
       // 切换视频/首播启动时自动起播
       resumePlayAfterSeekRef.current = true
       streamSessionRef.current = session
@@ -220,6 +306,21 @@ export function useVideoStreamPlayback({
   /** Seek 唯一入口：200ms 防抖，代际守卫 + 三错误码细分收敛 */
   const handleStreamSeek = (targetSec: number) => {
     if (!streamSessionRef.current) return
+    // 连续快速拖动时仅在首次发起 Seek 捕获有效画面与渲染尺寸，避免后续 src 切换态覆盖掉已有快照；全屏态下不锁像素宽高
+    if (!seekPlaceholderRef.current) {
+      const captured = captureStreamSeekPlaceholder(videoRef.current)
+      if (captured) {
+        const sanitized: StreamSeekPlaceholder = isStreamFullscreen
+          ? captured.poster
+            ? { poster: captured.poster }
+            : {}
+          : captured
+        if ((sanitized.width && sanitized.height) || sanitized.poster) {
+          seekPlaceholderRef.current = sanitized
+          setSeekPlaceholder(sanitized)
+        }
+      }
+    }
     // 记录 Seek 发起前的播放意图：连续快速拖动时沿用已置位的 resumePlayAfterSeekRef，避免被换 src 后的瞬态 paused 冲掉
     const wasPlaying =
       Boolean(videoRef.current && !videoRef.current.paused) ||
@@ -239,7 +340,10 @@ export function useVideoStreamPlayback({
         if (mySeekGen !== seekOpGenRef.current) return
         const current = streamSessionRef.current
         if (!current) {
-          if (mySeekGen === seekOpGenRef.current) pendingSeekRef.current = false
+          if (mySeekGen === seekOpGenRef.current) {
+            pendingSeekRef.current = false
+            clearSeekPlaceholder()
+          }
           return
         }
         try {
@@ -261,10 +365,18 @@ export function useVideoStreamPlayback({
           actualStartSecRef.current = actualStartSec
           logicalTimeRef.current = actualStartSec
           setStreamLogicalTime(actualStartSec)
+          lastStreamActivityRef.current = Date.now()
+          // 若后端返回与当前完全相同的流地址，浏览器不会重触发 loadeddata，需立即释放占位锁防止宽高永久卡死
+          if (result.streamUrl === current.streamUrl) {
+            pendingSeekRef.current = false
+            streamLoadedRef.current = true
+            setStreamLoaded(true)
+            clearSeekPlaceholder()
+            return
+          }
           pendingSeekRef.current = true
           streamLoadedRef.current = false
           setStreamLoaded(false)
-          lastStreamActivityRef.current = Date.now()
           const next: StreamPlaybackSession = {
             ...current,
             streamUrl: result.streamUrl,
@@ -528,6 +640,8 @@ export function useVideoStreamPlayback({
     setStreamLoaded,
     nativeErrorHandledRef,
     resumePlayAfterSeekRef,
+    seekPlaceholder,
+    clearSeekPlaceholder,
     markStreamActivity,
     resetStreamState,
     fallbackToStatic,
