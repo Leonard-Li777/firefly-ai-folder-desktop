@@ -555,7 +555,7 @@ export function DoneView({
           defaultSize: 1.35,
           minSize: 160,
           content: (
-            <div className="h-full flex flex-col overflow-hidden p-4">
+            <div className="h-full w-full flex-1 min-w-0 flex flex-col overflow-hidden p-4">
               <div className="flex-1 min-h-[120px] overflow-auto">
                 <VDirTree
                   nodes={renderedClassifiedTree}

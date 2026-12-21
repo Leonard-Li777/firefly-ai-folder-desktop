@@ -184,7 +184,7 @@ export const OrganizeInlinePreviewPane: React.FC<OrganizeInlinePreviewPaneProps>
     return (
       <div
         data-testid="organize-inline-preview-suspended"
-        className="h-full w-full bg-[var(--surface-preview)] border-t border-border/60"
+        className="h-full w-full flex-1 min-w-0 bg-[var(--surface-preview)] border-t border-border/60"
       />
     )
   }
@@ -193,7 +193,7 @@ export const OrganizeInlinePreviewPane: React.FC<OrganizeInlinePreviewPaneProps>
     return (
       <div
         data-testid="organize-inline-preview-empty"
-        className="h-full w-full flex flex-col items-center justify-center bg-[var(--surface-preview)] border-t border-border/60 text-muted-foreground px-4 py-3 text-center select-none overflow-hidden"
+        className="h-full w-full flex-1 min-w-0 flex flex-col items-center justify-center bg-[var(--surface-preview)] border-t border-border/60 text-muted-foreground px-4 py-3 text-center select-none overflow-hidden"
       >
         <MaterialIcon icon="visibility" className="text-2xl opacity-30 mb-1.5 shrink-0" />
         <p className="text-xs font-medium text-foreground/80 shrink-0">{t('文件预览')}</p>
@@ -208,7 +208,7 @@ export const OrganizeInlinePreviewPane: React.FC<OrganizeInlinePreviewPaneProps>
     return (
       <div
         data-testid="organize-inline-preview-no-path"
-        className="h-full w-full flex flex-col items-center justify-center bg-[var(--surface-preview)] border-t border-border/60 text-muted-foreground px-4 py-3 text-center select-none relative overflow-hidden"
+        className="h-full w-full flex-1 min-w-0 flex flex-col items-center justify-center bg-[var(--surface-preview)] border-t border-border/60 text-muted-foreground px-4 py-3 text-center select-none relative overflow-hidden"
       >
         {onClose && (
           <button
@@ -234,7 +234,7 @@ export const OrganizeInlinePreviewPane: React.FC<OrganizeInlinePreviewPaneProps>
   }
 
   return (
-    <div className="h-full w-full border-t border-border/60 overflow-hidden min-h-0">
+    <div className="h-full w-full flex-1 min-w-0 border-t border-border/60 overflow-hidden min-h-0">
       <ActivePreviewBody
         key={target.filePath}
         filePath={target.filePath}
