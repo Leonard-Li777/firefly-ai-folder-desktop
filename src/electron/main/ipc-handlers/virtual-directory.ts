@@ -5,6 +5,7 @@ import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { logger, LogCategory, sanitizeDirectoryName, HAC_FEATURE_FLAGS } from '@firefly/shared'
 import { userTierService } from '../../runtime-services/user-tier/user-tier-service'
 import { databaseService } from '../../runtime-services/database/database-service'
+import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import { t } from '@app/languages'
 import {
   virtualDirectoryService,
@@ -206,12 +207,16 @@ export function registerVirtualDirectoryIPCHandlers() {
           message: t('模型正在切换中，请等待')
         }
       }
-      return await virtualDirectoryService.generateNameAndStrategyCandidates(
-        workspaceId,
-        count,
-        userHint,
-        organizeMode as any,
-        selectedFileIds
+      return await analysisQueueService.withComputeYieldLease(
+        'generate-name-and-strategy-candidates',
+        () =>
+          virtualDirectoryService.generateNameAndStrategyCandidates(
+            workspaceId,
+            count,
+            userHint,
+            organizeMode as any,
+            selectedFileIds
+          )
       )
     }
   )

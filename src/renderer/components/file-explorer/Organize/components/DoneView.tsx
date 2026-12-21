@@ -11,6 +11,7 @@ import { Button } from '../../../ui/button'
 import { Slider } from '../../../ui/slider'
 import { VDirTree } from './VDirTree'
 import { OrganizeInlinePreviewPane, isSameOrganizeFile } from './OrganizeInlinePreviewPane'
+import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
 import {
   sanitizeDirectoryName,
   countRealFiles,
@@ -834,6 +835,7 @@ export function DoneView({
                             }}
                           />
                         </div>
+                        <OrganizeComputeYieldHint className="justify-start" />
                       </div>
                     )}
 

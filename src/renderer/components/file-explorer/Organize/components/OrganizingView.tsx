@@ -7,6 +7,7 @@ import { MaterialIcon } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { EmptyState } from '../../../common/EmptyState'
 import { VDirTree } from './VDirTree'
+import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
 import { Checkbox } from '../../../../components/ui/checkbox'
 import { recalculateNodeFileCounts, isUnclassifiedNodeName } from '../utils/helpers'
 import { SENTINEL_NAMES } from '@firefly/shared'
@@ -156,6 +157,7 @@ export function OrganizingView({
                     style={{ transform: `scaleX(${percent / 100})` }}
                   />
                 </div>
+                {!isPaused && <OrganizeComputeYieldHint className="mt-2 justify-start" />}
               </div>
 
               <div className="flex-1 overflow-auto p-4">

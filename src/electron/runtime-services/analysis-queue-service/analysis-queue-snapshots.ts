@@ -265,7 +265,8 @@ export function getSnapshot(
     status: queueStatus,
     lifecyclePhase,
     ...(lifecyclePhase === 'warming_up' && warmupHintCode ? { warmupHintCode } : {}),
-    videoBackfill: host.getVideoSegmentBackfillWorker().getSnapshot()
+    videoBackfill: host.getVideoSegmentBackfillWorker().getSnapshot(),
+    autoYieldedForOrganize: Boolean(host.isAutoYieldedForOrganize?.())
   }
 }
 
@@ -301,7 +302,8 @@ export function getMetaSnapshot(host: AnalysisQueueSnapshotHost) {
     globalPendingCount,
     lifecyclePhase,
     warmupHintCode: lifecyclePhase === 'warming_up' && warmupHintCode ? warmupHintCode : null,
-    videoBackfill: host.getVideoSegmentBackfillWorker().getSnapshot()
+    videoBackfill: host.getVideoSegmentBackfillWorker().getSnapshot(),
+    autoYieldedForOrganize: Boolean(host.isAutoYieldedForOrganize?.())
   }
 }
 
