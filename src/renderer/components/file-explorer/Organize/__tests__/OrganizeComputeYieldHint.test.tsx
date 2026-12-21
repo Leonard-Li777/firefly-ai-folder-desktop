@@ -47,7 +47,7 @@ describe('OrganizeComputeYieldHint (归类/聚类加载期算力让路提示)', 
     expect(screen.queryByRole('button', { name: '暂停文件分析' })).toBeNull()
   })
 
-  it('未处于自动让路态但分析队列仍在运行时，展示建议暂停提示并支持一键暂停活跃工作区队列', () => {
+  it('未处于自动让路态但分析队列仍在运行时，展示建议暂停提示并支持一键暂停活跃工作区队列', async () => {
     const pauseSpy = vi.fn().mockResolvedValue(undefined)
     act(() => {
       useAnalysisQueueStore.setState({
@@ -67,7 +67,9 @@ describe('OrganizeComputeYieldHint (归类/聚类加载期算力让路提示)', 
     expect(hint.getAttribute('data-mode')).toBe('suggest-pause')
     expect(hint.textContent).toContain('建议暂停文件分析')
 
-    fireEvent.click(screen.getByRole('button', { name: '暂停文件分析' }))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '暂停文件分析' }))
+    })
     expect(pauseSpy).toHaveBeenCalledTimes(1)
     expect(pauseSpy).toHaveBeenCalledWith(99)
   })
