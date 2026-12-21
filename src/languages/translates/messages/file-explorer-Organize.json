@@ -6662,6 +6662,7 @@
       "en-US": "fcb08da0",
       "es-ES": "22d64fb3",
       "fr-FR": "ca590947",
+      "ja-JP": "291e6123",
       "ko-KR": "42c1a6a4",
       "pt-PT": "0e79e8a7",
       "ru-RU": "74fa4604"
@@ -7918,7 +7919,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(39430-39451)"
     ],
-    "$id": 41393
+    "$id": 41393,
+    "$reviewed": {
+      "ar-EG": "75131e3f",
+      "de-DE": "55232034",
+      "en-US": "adb6c7b0",
+      "es-ES": "eaf22e8b",
+      "fr-FR": "4a0ed93d",
+      "ja-JP": "b7183a96",
+      "ko-KR": "d3ae4d80",
+      "pt-PT": "70a674ae",
+      "ru-RU": "71a9e8c7"
+    }
   },
   "提示：可直接拖动文件到左侧目录或同级文件旁边完成归类": {
     "en-US": "Tip: You can drag files directly to the directory on the left or next to files of the same level to complete the classification.",
@@ -10394,7 +10406,7 @@
     "en-US": "Click on a file in the directory tree, uncategorized list or to-be-sorted list to preview it here",
     "es-ES": "Haga clic en un archivo en el árbol de directorios, en la lista sin categoría o en la lista por ordenar para obtener una vista previa aquí",
     "ar-EG": "انقر فوق الملف الموجود في شجرة الدليل أو القائمة غير المصنفة أو القائمة التي سيتم فرزها لمعاينته هنا",
-    "pt-PT": "Clique em um arquivo na árvore de diretórios, na lista não categorizada ou na lista a ser classificada para visualizá-lo aqui",
+    "pt-PT": "Clique em um ficheiro na árvore de diretórios, na lista não categorizada ou na lista a ser classificada para visualizá-lo aqui",
     "ru-RU": "Нажмите на файл в дереве каталогов, списке без категорий или списке для сортировки, чтобы просмотреть его здесь.",
     "ja-JP": "ディレクトリ ツリー、未分類リスト、または並べ替えリスト内のファイルをクリックして、ここでプレビューします。",
     "de-DE": "Klicken Sie auf eine Datei im Verzeichnisbaum, in der nicht kategorisierten Liste oder in der zu sortierenden Liste, um hier eine Vorschau anzuzeigen",
@@ -10403,7 +10415,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(6659-6690)"
     ],
-    "$id": 41395
+    "$id": 41395,
+    "$reviewed": {
+      "ar-EG": "313f92e8",
+      "de-DE": "0b25cb8a",
+      "en-US": "c0545a19",
+      "es-ES": "a141eff7",
+      "fr-FR": "a1cce136",
+      "ja-JP": "d0b5cc45",
+      "ko-KR": "39a5a866",
+      "pt-PT": "21f45a33",
+      "ru-RU": "3525de3c"
+    }
   },
   "关闭预览": {
     "en-US": "Close preview",
@@ -10426,6 +10449,7 @@
       "en-US": "baa55035",
       "es-ES": "268407cc",
       "fr-FR": "2d9a88de",
+      "ja-JP": "8a211640",
       "ko-KR": "ab5bb67f",
       "pt-PT": "fd384ad2",
       "ru-RU": "0814857e"
@@ -10435,7 +10459,7 @@
     "en-US": "Unnamed file",
     "es-ES": "Archivo sin nombre",
     "ar-EG": "ملف غير مسمى",
-    "pt-PT": "Arquivo sem nome",
+    "pt-PT": "Ficheiro sem nome",
     "ru-RU": "безымянный файл",
     "ja-JP": "名前のないファイル",
     "de-DE": "Unbenannte Datei",
@@ -10444,13 +10468,24 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(7737-7746)"
     ],
-    "$id": 41397
+    "$id": 41397,
+    "$reviewed": {
+      "ar-EG": "f29a5128",
+      "de-DE": "de1fe13e",
+      "en-US": "d2c0109b",
+      "es-ES": "68cdc84f",
+      "fr-FR": "383bf782",
+      "ja-JP": "6a42f609",
+      "ko-KR": "ed979de1",
+      "pt-PT": "93e2b699",
+      "ru-RU": "3937ce32"
+    }
   },
   "暂无法获取该文件的本地路径": {
     "en-US": "The local path of the file cannot be obtained at the moment",
     "es-ES": "La ruta local del archivo no se puede obtener en este momento.",
     "ar-EG": "لا يمكن الحصول على المسار المحلي للملف في الوقت الحالي",
-    "pt-PT": "O caminho local do arquivo não pode ser obtido no momento",
+    "pt-PT": "O caminho local do ficheiro não pode ser obtido no momento",
     "ru-RU": "Локальный путь к файлу в данный момент не может быть получен",
     "ja-JP": "現時点ではファイルのローカル パスを取得できません",
     "de-DE": "Der lokale Pfad der Datei kann derzeit nicht ermittelt werden",
@@ -10459,7 +10494,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeInlinePreviewPane.tsx(7841-7858)"
     ],
-    "$id": 41398
+    "$id": 41398,
+    "$reviewed": {
+      "ar-EG": "36b965fc",
+      "de-DE": "9c451476",
+      "en-US": "8ab1ea17",
+      "es-ES": "9080717f",
+      "fr-FR": "473e42ae",
+      "ja-JP": "d2a4d331",
+      "ko-KR": "d7996ce3",
+      "pt-PT": "24c51fcd",
+      "ru-RU": "733a20ba"
+    }
   },
   "待整理文件": {
     "en-US": "Files to be organized",
@@ -14798,6 +14844,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -16182,6 +16229,7 @@
       "en-US": "a8df2fec",
       "es-ES": "7ceb8869",
       "fr-FR": "a8df2fec",
+      "ja-JP": "ed690ebb",
       "ko-KR": "d45df3e9",
       "pt-PT": "7ceb8869",
       "ru-RU": "dbb2ae9a"
@@ -20065,7 +20113,7 @@
     "en-US": "Click on a file in the cluster directory tree or to-be-organized list to preview it here",
     "es-ES": "Haga clic en un archivo en el árbol de directorios del clúster o en la lista por organizar para obtener una vista previa aquí",
     "ar-EG": "انقر فوق الملف الموجود في شجرة دليل المجموعة أو القائمة التي سيتم تنظيمها لمعاينته هنا",
-    "pt-PT": "Clique em um arquivo na árvore de diretórios do cluster ou na lista a ser organizada para visualizá-lo aqui",
+    "pt-PT": "Clique em um ficheiro na árvore de diretórios do cluster ou na lista a ser organizada para visualizá-lo aqui",
     "ru-RU": "Нажмите на файл в дереве каталогов кластера или в списке подлежащих организации, чтобы просмотреть его здесь.",
     "ja-JP": "クラスター ディレクトリ ツリーまたは整理対象リスト内のファイルをクリックして、ここでプレビューします。",
     "de-DE": "Klicken Sie auf eine Datei im Cluster-Verzeichnisbaum oder in der zu organisierenden Liste, um hier eine Vorschau anzuzeigen",
@@ -20074,7 +20122,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(7782-7809)"
     ],
-    "$id": 41399
+    "$id": 41399,
+    "$reviewed": {
+      "ar-EG": "f50df372",
+      "de-DE": "c6885183",
+      "en-US": "5ab662f7",
+      "es-ES": "b0cbf437",
+      "fr-FR": "3dc40b15",
+      "ja-JP": "9a030d2e",
+      "ko-KR": "3fcfb8a4",
+      "pt-PT": "3a648486",
+      "ru-RU": "1ad0b1c5"
+    }
   },
   "目录名称不能包含斜杠字符": {
     "en-US": "Directory names cannot contain slash characters",

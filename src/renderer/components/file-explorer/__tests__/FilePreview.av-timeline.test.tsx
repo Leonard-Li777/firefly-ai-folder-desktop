@@ -263,20 +263,20 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       expect(screen.getByTestId('preview-multimodal-box').className).toContain('ph-mask')
       const subtitleBar = screen.getByTestId('video-follow-subtitle-bar')
       expect(subtitleBar.className).toContain('ph-mask')
-      // Subtitle bar defaults to 1-line expanded so subtitles are visible immediately
+      // Subtitle bar defaults to 1-line expanded; without timed speechCues it shows the scene summary first
       expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('1')
-      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('这是第二段')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('钢琴独奏特写')
 
       // Cycling subtitle bar toggle: 1 (single) -> 2 (double) -> 0 (hidden) -> 1 (single)
       fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
       expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('2')
-      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('这是第二段')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('钢琴独奏特写')
       fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
       expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('0')
       expect(screen.queryByTestId('video-follow-subtitle-text')).toBeNull()
       fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
       expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('1')
-      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('这是第二段')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('钢琴独奏特写')
 
       // Switching to transcript mode lists all segments; clicking [80, 100] seeks video to 80
       fireEvent.click(screen.getByTestId('av-timeline-mode-transcript'))
@@ -774,89 +774,80 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       cueIndex: -1
     })
 
-    // 字幕提前余量 (5.0 - 0.35 = 4.65)：4.7s 提前切入字幕
-    expect(resolveFollowSubtitleDisplay(seg, 4.7, true)).toEqual({
+    // 严格按字幕自身 [startSec, endSec) 匹配：5.0s 前仍显示切片描述，[5.0, 6.0) 显示字幕
+    expect(resolveFollowSubtitleDisplay(seg, 4.9, true)?.mode).toBe('summary')
+    expect(resolveFollowSubtitleDisplay(seg, 5.0, true)).toEqual({
       mode: 'subtitle',
       text: '你好',
       timestampSec: 5.0,
       cueIndex: 0
     })
 
-    // 字幕结束后延余量 (6.0 + 0.85 = 6.85)：6.7s 仍稳定停留
-    expect(resolveFollowSubtitleDisplay(seg, 6.7, true)).toEqual({
-      mode: 'subtitle',
-      text: '你好',
-      timestampSec: 5.0,
-      cueIndex: 0
-    })
-
-    // 字幕时间与余量过去后：自动回显切片描述
-    expect(resolveFollowSubtitleDisplay(seg, 7.2, true)).toEqual({
+    // 字幕结束边界 (endSec = 6.0) 起立即回显切片描述
+    expect(resolveFollowSubtitleDisplay(seg, 6.0, true)).toEqual({
       mode: 'summary',
       text: '室内人物对话全景镜头',
       timestampSec: 0,
       cueIndex: -1
     })
 
-    // 极短快语 (12.0..12.4，仅 0.4s)：最小驻留 1.6s (11.65..13.25)，避免一闪而过
-    expect(resolveFollowSubtitleDisplay(seg, 13.1, true)).toEqual({
+    // 短字幕 (12.0..12.4)：严格在 [12.0, 12.4) 内显示，结束后回显描述
+    expect(resolveFollowSubtitleDisplay(seg, 12.2, true)).toEqual({
       mode: 'subtitle',
       text: '快走',
       timestampSec: 12.0,
       cueIndex: 1
     })
-    expect(resolveFollowSubtitleDisplay(seg, 13.4, true)?.mode).toBe('summary')
+    expect(resolveFollowSubtitleDisplay(seg, 12.5, true)?.mode).toBe('summary')
 
-    // 紧邻双句 (20.0..21.0 与 21.2..22.0)：在 21.2s 无缝交接，不吞噬下一句
+    // 紧邻双句 (20.0..21.0 与 21.2..22.0，间隔 0.2s < 2.0s)：短间隔保持前一句避免闪烁，21.25s 切入第二句
+    expect(resolveFollowSubtitleDisplay(seg, 20.5, true)?.text).toBe('第一句连说')
     expect(resolveFollowSubtitleDisplay(seg, 21.1, true)?.text).toBe('第一句连说')
     expect(resolveFollowSubtitleDisplay(seg, 21.25, true)?.text).toBe('第二句紧接')
   })
 
-  it('bridges short inter-cue and trailing gaps so slice description never flashes briefly between utterances', () => {
+  it('bridges short subtitle gaps (< 2s) and inserts summary during long gaps and trailing silence', () => {
     const seg: Stage3TimelineSegment = {
       startSec: 0,
       endSec: 60,
       summary: '会议室讨论全景',
       speechCues: [
-        // 首句 5.0..6.0 -> 4.65..6.85；次句 8.5..9.5 -> 8.15..10.35；中间空档仅 1.3s (< 2.5s)，应桥接不闪回描述
         { startSec: 5.0, endSec: 6.0, text: '先看第一页' },
-        { startSec: 8.5, endSec: 9.5, text: '再看第二页' },
-        // 第三句 14.0..15.0 -> 13.65..15.85；与次句空档 3.3s (>= 2.5s)，足够阅读，应切回切片描述
-        { startSec: 14.0, endSec: 15.0, text: '最后总结一下' },
-        // 尾句 57.0..58.0 -> 56.65..58.85；距切片结束仅 1.15s (< 2.5s)，应保持到切片结束不闪回描述
-        { startSec: 57.0, endSec: 58.0, text: '散会' }
+        { startSec: 7.5, endSec: 8.5, text: '再看第二页' },
+        { startSec: 12.0, endSec: 13.0, text: '最后总结一下' },
+        { startSec: 58.0, endSec: 59.0, text: '散会' }
       ]
     }
 
-    // 短间隔 1.3s 内 (t=7.5s)：保持上一句字幕，不闪回切片描述
-    expect(resolveFollowSubtitleDisplay(seg, 7.5, true)).toEqual({
+    // 句间短间隔 (6.0..7.5，仅 1.5s < 2.0s)：保持前一句字幕不闪烁
+    expect(resolveFollowSubtitleDisplay(seg, 6.8, true)).toEqual({
       mode: 'subtitle',
       text: '先看第一页',
       timestampSec: 5.0,
       cueIndex: 0
     })
-    // 到达次句提前切入点 (8.15s) 后：平滑切入次句字幕
-    expect(resolveFollowSubtitleDisplay(seg, 8.2, true)).toEqual({
+    // 到达次句开始时间 (7.5s)：切入次句字幕
+    expect(resolveFollowSubtitleDisplay(seg, 7.5, true)).toEqual({
       mode: 'subtitle',
       text: '再看第二页',
-      timestampSec: 8.5,
+      timestampSec: 7.5,
       cueIndex: 1
     })
 
-    // 足够长间隔 3.3s 内 (t=11.5s)：稳定切回切片描述
-    expect(resolveFollowSubtitleDisplay(seg, 11.5, true)).toEqual({
+    // 句间长间隔 (8.5..12.0，3.5s >= 2.0s)：插入画面描述
+    expect(resolveFollowSubtitleDisplay(seg, 10.0, true)).toEqual({
       mode: 'summary',
       text: '会议室讨论全景',
       timestampSec: 0,
       cueIndex: -1
     })
 
-    // 切片尾部短空档 1.15s 内 (t=59.5s)：保持尾句字幕直至切片结束
-    expect(resolveFollowSubtitleDisplay(seg, 59.5, true)).toEqual({
-      mode: 'subtitle',
-      text: '散会',
-      timestampSec: 57.0,
-      cueIndex: 3
+    // 尾句结束 (59.0s) 后：插入画面描述
+    expect(resolveFollowSubtitleDisplay(seg, 59.6, true)).toEqual({
+      mode: 'summary',
+      text: '会议室讨论全景',
+      timestampSec: 0,
+      cueIndex: -1
     })
   })
 

@@ -4235,6 +4235,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5688,6 +5689,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6477,6 +6479,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -9257,7 +9260,18 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2239-2246)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(964-971)"
     ],
-    "$id": 38632
+    "$id": 38632,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -12425,7 +12439,18 @@
       "src/renderer/components/settings/tts-settings.tsx(11755-11777)",
       "src/renderer/components/settings/tts-settings.tsx(13180-13202)"
     ],
-    "$id": 41379
+    "$id": 41379,
+    "$reviewed": {
+      "ar-EG": "88041829",
+      "de-DE": "9af6f98a",
+      "en-US": "36d2027e",
+      "es-ES": "5dacb57c",
+      "fr-FR": "2524e98b",
+      "ja-JP": "329daf4c",
+      "ko-KR": "72b06a78",
+      "pt-PT": "383c86af",
+      "ru-RU": "8cc5c2f1"
+    }
   },
   "音频分析失败，请检查音频格式是否有效": {
     "en-US": "Audio analysis failed, please check whether the audio format is valid",
@@ -12829,6 +12854,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13356,6 +13382,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -17439,7 +17466,18 @@
     "fr-FR": "La mémoire vidéo actuellement disponible est insuffisante et la compréhension approfondie des vidéos longues ne peut pas être démarrée pour le moment. Veuillez fermer les applications qui occupent la mémoire vidéo et réessayer.",
     "ko-KR": "현재 사용 가능한 비디오 메모리가 부족하여 현재로서는 긴 비디오에 대한 심층적인 이해를 시작할 수 없습니다. 비디오 메모리를 차지하는 응용 프로그램을 닫고 다시 시도하십시오.",
     "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1378-1418)"],
-    "$id": 40929
+    "$id": 40929,
+    "$reviewed": {
+      "ar-EG": "2f59e865",
+      "de-DE": "14c565f8",
+      "en-US": "08f98e94",
+      "es-ES": "d676b4ff",
+      "fr-FR": "81739f36",
+      "ja-JP": "0095a57f",
+      "ko-KR": "88f3a000",
+      "pt-PT": "8df6c227",
+      "ru-RU": "5792023d"
+    }
   },
   "当前系统或显卡硬件暂不支持影音深度增强。": {
     "en-US": "The current system or graphics card hardware does not currently support audio and video depth enhancement.",
@@ -18562,7 +18600,18 @@
     "fr-FR": "La file d'attente actuelle a été vidée des enregistrements terminés (ne sera pas réanalysée)",
     "ko-KR": "현재 대기열에서 완료된 기록이 지워졌습니다(재분석되지 않음).",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(15724-15748)"],
-    "$id": 40930
+    "$id": 40930,
+    "$reviewed": {
+      "ar-EG": "5d8e2474",
+      "de-DE": "682ca243",
+      "en-US": "a00000cd",
+      "es-ES": "5b4c2d82",
+      "fr-FR": "f6b3e63c",
+      "ja-JP": "27838fd0",
+      "ko-KR": "722e1c96",
+      "pt-PT": "61862b87",
+      "ru-RU": "557e2443"
+    }
   },
   "尚未安装长视频深度理解组件，请先前往「插件中心」完成安装。": {
     "en-US": "The long video deep understanding component has not been installed yet. Please go to the \"Plug-in Center\" to complete the installation.",
@@ -18575,7 +18624,18 @@
     "fr-FR": "Le composant de compréhension approfondie de la vidéo longue n'a pas encore été installé. Veuillez vous rendre dans le « Centre de plug-ins » pour terminer l'installation.",
     "ko-KR": "장편영상 심층이해 구성요소는 아직 설치되지 않았습니다. 설치를 완료하려면 \"플러그인 센터\"로 이동하세요.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(17943-17976)"],
-    "$id": 40931
+    "$id": 40931,
+    "$reviewed": {
+      "ar-EG": "7d96af57",
+      "de-DE": "e026bc57",
+      "en-US": "5fa2f188",
+      "es-ES": "4c0a3390",
+      "fr-FR": "2455fbec",
+      "ja-JP": "33cc7573",
+      "ko-KR": "cb67f43f",
+      "pt-PT": "8dc98cfa",
+      "ru-RU": "801956ff"
+    }
   },
   "尚未安装音画联合检索组件，请先前往「插件中心」完成安装。": {
     "en-US": "The audio and video joint search component has not been installed yet. Please go to the \"Plug-in Center\" to complete the installation.",
@@ -18612,7 +18672,18 @@
     "fr-FR": "La priorité a été donnée au démarrage d'une compréhension approfondie et d'une synthèse de segmentation des vidéos longues",
     "ko-KR": "긴 영상에 대한 심층적인 이해와 분할 요약을 우선적으로 시작했습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18888-18909)"],
-    "$id": 40932
+    "$id": 40932,
+    "$reviewed": {
+      "ar-EG": "32006e7d",
+      "de-DE": "d6a1bb7a",
+      "en-US": "6d456e91",
+      "es-ES": "92efedf7",
+      "fr-FR": "7de8600d",
+      "ja-JP": "c71d4e87",
+      "ko-KR": "430a31d7",
+      "pt-PT": "e9aced76",
+      "ru-RU": "288282a5"
+    }
   },
   "已优先开始音画联合检索": {
     "en-US": "Priority has been given to starting joint audio and video search",
@@ -18625,7 +18696,18 @@
     "fr-FR": "La priorité a été donnée au lancement de recherches conjointes audio et vidéo",
     "ko-KR": "공동 오디오 및 비디오 검색을 우선적으로 시작했습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18973-18988)"],
-    "$id": 40933
+    "$id": 40933,
+    "$reviewed": {
+      "ar-EG": "6947c7d2",
+      "de-DE": "32628054",
+      "en-US": "c5b26375",
+      "es-ES": "1b04a387",
+      "fr-FR": "b0ffa98e",
+      "ja-JP": "7fd64ee3",
+      "ko-KR": "ce20ccc8",
+      "pt-PT": "3248cfe0",
+      "ru-RU": "75fd8add"
+    }
   },
   "已开始影音深度增强": {
     "en-US": "Video depth enhancement has started",
@@ -18785,7 +18867,18 @@
     "fr-FR": "Changer de version...",
     "ko-KR": "버전 전환 중...",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24230-24241)"],
-    "$id": 40934
+    "$id": 40934,
+    "$reviewed": {
+      "ar-EG": "4f86c814",
+      "de-DE": "77c33bd5",
+      "en-US": "5956785f",
+      "es-ES": "a358ebbb",
+      "fr-FR": "b8f9f855",
+      "ja-JP": "ba3e67af",
+      "ko-KR": "dc8d7275",
+      "pt-PT": "5390c9e7",
+      "ru-RU": "2e78d714"
+    }
   },
   "下载中 {percent}%": {
     "en-US": "Downloading {percent}%",
@@ -18798,7 +18891,18 @@
     "fr-FR": "Téléchargement de {percent} %",
     "ko-KR": "{percent}% 다운로드 중",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24346-24364)"],
-    "$id": 40935
+    "$id": 40935,
+    "$reviewed": {
+      "ar-EG": "4a832d47",
+      "de-DE": "78b3cd60",
+      "en-US": "e0dd2a3d",
+      "es-ES": "f84b47e2",
+      "fr-FR": "4d87c7cb",
+      "ja-JP": "ec2c5f39",
+      "ko-KR": "3d52c635",
+      "pt-PT": "ac6cbc11",
+      "ru-RU": "3b4ba917"
+    }
   },
   "正在更新…": {
     "en-US": "Updating…",
@@ -18849,17 +18953,28 @@
     }
   },
   "检测到影音增强运行组件新版本（{version}），更新无需重新下载模型。": {
-    "en-US": "A new version of the audio and video enhancement running component ({version}) has been detected. There is no need to re-download the model when updating.",
+    "en-US": "A new version of the A/V Enhancement runtime component ({version}) is available. Updating does not require re-downloading the model.",
     "es-ES": "Se ha detectado una nueva versión del componente en ejecución de mejora de audio y video ({version}). No es necesario volver a descargar el modelo al actualizar.",
     "ar-EG": "تم اكتشاف إصدار جديد من مكون تشغيل تحسين الصوت والفيديو ({version}). ليست هناك حاجة لإعادة تنزيل النموذج عند التحديث.",
-    "pt-PT": "Uma nova versão do componente de execução de aprimoramento de áudio e vídeo ({version}) foi detectada. Não há necessidade de baixar novamente o modelo durante a atualização.",
+    "pt-PT": "Uma nova versão do componente de execução de aprimoramento de áudio e vídeo ({version}) foi detectada. Não há necessidade de transferir novamente o modelo durante a atualização.",
     "ru-RU": "Обнаружена новая версия работающего компонента улучшения звука и видео ({version}). При обновлении нет необходимости повторно загружать модель.",
     "ja-JP": "オーディオおよびビデオ拡張実行コンポーネント ({version}) の新しいバージョンが検出されました。アップデート時にモデルを再ダウンロードする必要はありません。",
     "de-DE": "Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({version}) erkannt. Beim Aktualisieren muss das Modell nicht erneut heruntergeladen werden.",
     "fr-FR": "Une nouvelle version du composant en cours d'exécution d'amélioration audio et vidéo ({version}) a été détectée. Il n'est pas nécessaire de retélécharger le modèle lors de la mise à jour.",
     "ko-KR": "구성 요소({version})를 실행하는 오디오 및 비디오 향상의 새 버전이 감지되었습니다. 업데이트할 때 모델을 다시 다운로드할 필요가 없습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27427-27468)"],
-    "$id": 40936
+    "$id": 40936,
+    "$reviewed": {
+      "ar-EG": "e515cc1b",
+      "de-DE": "39ceac19",
+      "en-US": "307dbf00",
+      "es-ES": "b6ad466a",
+      "fr-FR": "0ad27823",
+      "ja-JP": "510c1f41",
+      "ko-KR": "9d561ccb",
+      "pt-PT": "1c83c824",
+      "ru-RU": "fcc655e9"
+    }
   },
   "检测到影音增强运行组件有新版本，更新无需重新下载模型。": {
     "en-US": "A new version of the A/V Enhancement runtime component is available. Updating does not require re-downloading the model.",
@@ -19136,7 +19251,18 @@
     "fr-FR": "Recherche conjointe d'audio et de vidéo",
     "ko-KR": "오디오와 비디오의 공동 검색",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(35516-35526)"],
-    "$id": 40937
+    "$id": 40937,
+    "$reviewed": {
+      "ar-EG": "89890a7c",
+      "de-DE": "c18fdaed",
+      "en-US": "febb8293",
+      "es-ES": "250c546f",
+      "fr-FR": "6a554082",
+      "ja-JP": "51cbd7f2",
+      "ko-KR": "50975374",
+      "pt-PT": "e7427d0f",
+      "ru-RU": "83766a84"
+    }
   },
   "优先运行音画联合检索队列": {
     "en-US": "Prioritize running audio and video joint retrieval queue",
@@ -19149,7 +19275,18 @@
     "fr-FR": "Donner la priorité à l’exécution de la file d’attente de récupération conjointe audio et vidéo",
     "ko-KR": "실행 중인 오디오 및 비디오 공동 검색 대기열의 우선순위 지정",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36116-36132)"],
-    "$id": 40938
+    "$id": 40938,
+    "$reviewed": {
+      "ar-EG": "6806ea78",
+      "de-DE": "931ce6ec",
+      "en-US": "07615e47",
+      "es-ES": "7fb79f46",
+      "fr-FR": "316faf63",
+      "ja-JP": "1f57863c",
+      "ko-KR": "48369d4e",
+      "pt-PT": "94794400",
+      "ru-RU": "c59a5bc4"
+    }
   },
   "开始": {
     "en-US": "Start",
@@ -19172,6 +19309,7 @@
       "en-US": "952f3754",
       "es-ES": "04525912",
       "fr-FR": "f40d1642",
+      "ja-JP": "66901a63",
       "ko-KR": "e89cc866",
       "pt-PT": "04525912",
       "ru-RU": "c001fc77"
@@ -19217,7 +19355,18 @@
     "fr-FR": "Donner la priorité à l’exécution de longues files d’attente de compréhension approfondie et de résumé de segmentation de vidéos",
     "ko-KR": "긴 비디오의 심층적인 이해 및 분할 요약 대기열 실행에 우선순위를 둡니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38098-38120)"],
-    "$id": 40940
+    "$id": 40940,
+    "$reviewed": {
+      "ar-EG": "f22a6ce7",
+      "de-DE": "7c691bea",
+      "en-US": "7f4d69bb",
+      "es-ES": "6063cd5d",
+      "fr-FR": "5141b461",
+      "ja-JP": "8ec6dbef",
+      "ko-KR": "035f9a32",
+      "pt-PT": "6a345719",
+      "ru-RU": "1e56cd64"
+    }
   },
   "未完成": {
     "en-US": "Not completed",
@@ -19230,7 +19379,18 @@
     "fr-FR": "Non terminé",
     "ko-KR": "완료되지 않음",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(39272-39279)"],
-    "$id": 40941
+    "$id": 40941,
+    "$reviewed": {
+      "ar-EG": "f16a5c0c",
+      "de-DE": "389567c2",
+      "en-US": "2da0e2fd",
+      "es-ES": "494a047d",
+      "fr-FR": "8d3fbcad",
+      "ja-JP": "5ad91406",
+      "ko-KR": "226b110f",
+      "pt-PT": "5267aa88",
+      "ru-RU": "7557e5b4"
+    }
   },
   "已完成": {
     "en-US": "Completed",
@@ -19250,6 +19410,7 @@
       "en-US": "1798b3ba",
       "es-ES": "76a3d55a",
       "fr-FR": "3bc59720",
+      "ja-JP": "54aa5e15",
       "ko-KR": "1f74613e",
       "pt-PT": "dbeb4db1",
       "ru-RU": "016bc923"
@@ -19266,7 +19427,18 @@
     "fr-FR": "Nettoyage terminé",
     "ko-KR": "정리 완료",
     "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40875-40884)"],
-    "$id": 40943
+    "$id": 40943,
+    "$reviewed": {
+      "ar-EG": "492046b4",
+      "de-DE": "4dc22fba",
+      "en-US": "8da6bb04",
+      "es-ES": "1bd7bea4",
+      "fr-FR": "f56498b3",
+      "ja-JP": "258baed5",
+      "ko-KR": "b3897451",
+      "pt-PT": "da23ba4b",
+      "ru-RU": "6af73862"
+    }
   },
   "当前系统暂不支持影音深度增强": {
     "en-US": "The current system does not support audio and video depth enhancement.",
@@ -19450,7 +19622,18 @@
     "fr-FR": "Téléchargement et vérification des composants améliorés en arrière-plan (automatiquement activés une fois terminé)",
     "ko-KR": "백그라운드에서 향상된 구성 요소 다운로드 및 확인(완료 후 자동으로 활성화)",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(7470-7496)"],
-    "$id": 40944
+    "$id": 40944,
+    "$reviewed": {
+      "ar-EG": "4d7d3f2d",
+      "de-DE": "a5234b43",
+      "en-US": "15d305ba",
+      "es-ES": "46aa1c1c",
+      "fr-FR": "d606b29b",
+      "ja-JP": "1daa1748",
+      "ko-KR": "dbde628e",
+      "pt-PT": "41b06571",
+      "ru-RU": "d208e745"
+    }
   },
   "前往插件中心查看": {
     "en-US": "Go to the plug-in center to view",
@@ -19511,7 +19694,18 @@
     "fr-FR": "Il n'y a actuellement aucune vidéo terminée dans la file d'attente.",
     "ko-KR": "현재 대기열에 완료된 동영상이 없습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(10372-10388)"],
-    "$id": 40945
+    "$id": 40945,
+    "$reviewed": {
+      "ar-EG": "6f02d278",
+      "de-DE": "73c86ff0",
+      "en-US": "5f273fd4",
+      "es-ES": "e0e70ed3",
+      "fr-FR": "39b57a83",
+      "ja-JP": "d1502109",
+      "ko-KR": "96563fdb",
+      "pt-PT": "c02b48d6",
+      "ru-RU": "f2c9d96b"
+    }
   },
   "当前队列暂无未完成视频。": {
     "en-US": "There are currently no unfinished videos in the queue.",
@@ -19524,7 +19718,18 @@
     "fr-FR": "Il n'y a actuellement aucune vidéo inachevée dans la file d'attente.",
     "ko-KR": "현재 대기열에 완료되지 않은 동영상이 없습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(10442-10458)"],
-    "$id": 40946
+    "$id": 40946,
+    "$reviewed": {
+      "ar-EG": "a44a1833",
+      "de-DE": "8ed917c9",
+      "en-US": "10cee43c",
+      "es-ES": "852c85b8",
+      "fr-FR": "fe6fbab8",
+      "ja-JP": "7f5d6a30",
+      "ko-KR": "26a402cb",
+      "pt-PT": "0ad78d81",
+      "ru-RU": "bc8705a6"
+    }
   },
   "当前筛选条件下暂无待增强视频。": {
     "en-US": "There are no videos to be enhanced under the current filter conditions.",
@@ -19554,14 +19759,25 @@
     "en-US": "You can switch queues or complete status filters to view more videos.",
     "es-ES": "Puede cambiar de cola o completar filtros de estado para ver más videos.",
     "ar-EG": "يمكنك تبديل قوائم الانتظار أو استكمال مرشحات الحالة لعرض المزيد من مقاطع الفيديو.",
-    "pt-PT": "Você pode trocar de fila ou completar filtros de status para ver mais vídeos.",
+    "pt-PT": "Você pode trocar de fila ou completar filtros de estado para ver mais vídeos.",
     "ru-RU": "Вы можете переключать очереди или использовать фильтры статуса, чтобы просмотреть больше видео.",
     "ja-JP": "キューを切り替えたり、ステータス フィルターを完了して、より多くのビデオを表示できます。",
     "de-DE": "Sie können die Warteschlange wechseln oder Statusfilter abschließen, um mehr Videos anzuzeigen.",
     "fr-FR": "Vous pouvez changer de file d'attente ou compléter des filtres d'état pour afficher plus de vidéos.",
     "ko-KR": "대기열을 전환하거나 상태 필터를 완료하여 더 많은 비디오를 볼 수 있습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(10907-10930)"],
-    "$id": 40947
+    "$id": 40947,
+    "$reviewed": {
+      "ar-EG": "2ce57fdd",
+      "de-DE": "743f1649",
+      "en-US": "8bb60521",
+      "es-ES": "6595b59e",
+      "fr-FR": "0d777b0f",
+      "ja-JP": "1302cf16",
+      "ko-KR": "ba42059d",
+      "pt-PT": "6a120b68",
+      "ru-RU": "d506e753"
+    }
   },
   "增强中": {
     "en-US": "Enhancing",
@@ -19625,7 +19841,18 @@
       "src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(16427-16434)",
       "src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(17790-17797)"
     ],
-    "$id": 40948
+    "$id": 40948,
+    "$reviewed": {
+      "ar-EG": "bf85790d",
+      "de-DE": "f311a807",
+      "en-US": "5a000ad7",
+      "es-ES": "89d0a489",
+      "fr-FR": "2af07447",
+      "ja-JP": "26150e6e",
+      "ko-KR": "2f81e688",
+      "pt-PT": "488f1cb8",
+      "ru-RU": "d18228c3"
+    }
   },
   "优先排队中": {
     "en-US": "Priority queued",
@@ -19638,7 +19865,18 @@
     "fr-FR": "Priorité en file d'attente",
     "ko-KR": "우선순위 대기",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(16748-16757)"],
-    "$id": 40949
+    "$id": 40949,
+    "$reviewed": {
+      "ar-EG": "573a909c",
+      "de-DE": "a804f11f",
+      "en-US": "6418fe4e",
+      "es-ES": "777ede82",
+      "fr-FR": "f0a4226d",
+      "ja-JP": "10e4298e",
+      "ko-KR": "e8e36709",
+      "pt-PT": "0b0ed677",
+      "ru-RU": "c9c1f773"
+    }
   },
   "排队中": {
     "en-US": "Queuing",
@@ -19651,7 +19889,18 @@
     "fr-FR": "File d'attente",
     "ko-KR": "대기열",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(16761-16768)"],
-    "$id": 40950
+    "$id": 40950,
+    "$reviewed": {
+      "ar-EG": "62807abd",
+      "de-DE": "31093fbb",
+      "en-US": "39cdfde5",
+      "es-ES": "4904a808",
+      "fr-FR": "5410294f",
+      "ja-JP": "369b30ce",
+      "ko-KR": "e1cef8bc",
+      "pt-PT": "a3ecf1f4",
+      "ru-RU": "aec93b16"
+    }
   },
   "深度理解中": {
     "en-US": "Deeply understanding",
@@ -19664,7 +19913,18 @@
     "fr-FR": "Compréhension profonde",
     "ko-KR": "깊은 이해",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(17177-17186)"],
-    "$id": 40951
+    "$id": 40951,
+    "$reviewed": {
+      "ar-EG": "a14b0381",
+      "de-DE": "51111462",
+      "en-US": "80b46907",
+      "es-ES": "1be19116",
+      "fr-FR": "9f1a1dab",
+      "ja-JP": "f9cb2d32",
+      "ko-KR": "81849b0c",
+      "pt-PT": "d3848d43",
+      "ru-RU": "d25319c6"
+    }
   },
   "已完成深度理解": {
     "en-US": "Completed in-depth understanding",
@@ -19677,7 +19937,18 @@
     "fr-FR": "Compréhension approfondie complétée",
     "ko-KR": "심층적인 이해가 완료되었습니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(17501-17512)"],
-    "$id": 40952
+    "$id": 40952,
+    "$reviewed": {
+      "ar-EG": "1417dac8",
+      "de-DE": "e4866766",
+      "en-US": "143985f8",
+      "es-ES": "89e2184d",
+      "fr-FR": "bf589675",
+      "ja-JP": "1caf6a0c",
+      "ko-KR": "b2ea7f1a",
+      "pt-PT": "9294e8b4",
+      "ru-RU": "aefba423"
+    }
   },
   "优先待理解": {
     "en-US": "Priority to be understood",
@@ -19690,7 +19961,18 @@
     "fr-FR": "Priorité à comprendre",
     "ko-KR": "이해해야 할 우선순위",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(18217-18226)"],
-    "$id": 40953
+    "$id": 40953,
+    "$reviewed": {
+      "ar-EG": "abbb7ea6",
+      "de-DE": "94e377ad",
+      "en-US": "50c0f843",
+      "es-ES": "ce5ac297",
+      "fr-FR": "e4d34e90",
+      "ja-JP": "6953acb4",
+      "ko-KR": "6c87cbd6",
+      "pt-PT": "edf7ca00",
+      "ru-RU": "d18e92f5"
+    }
   },
   "排队待理解": {
     "en-US": "Queued to be understood",
@@ -19703,7 +19985,18 @@
     "fr-FR": "En file d'attente pour être compris",
     "ko-KR": "이해받기 위해 대기 중",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(18230-18239)"],
-    "$id": 40954
+    "$id": 40954,
+    "$reviewed": {
+      "ar-EG": "820e6977",
+      "de-DE": "11addd11",
+      "en-US": "45ed58fc",
+      "es-ES": "793b7433",
+      "fr-FR": "c49af156",
+      "ja-JP": "6a15adbd",
+      "ko-KR": "67e98175",
+      "pt-PT": "17686e9c",
+      "ru-RU": "4fd8febb"
+    }
   },
   "等待音画索引完成": {
     "en-US": "Wait for audio and video indexing to be completed",
@@ -19716,7 +20009,18 @@
     "fr-FR": "Attendez que l'indexation audio et vidéo soit terminée",
     "ko-KR": "오디오 및 비디오 인덱싱이 완료될 때까지 기다립니다.",
     "$files": ["src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(18464-18476)"],
-    "$id": 40955
+    "$id": 40955,
+    "$reviewed": {
+      "ar-EG": "ba5744fc",
+      "de-DE": "cfd45851",
+      "en-US": "7e99017e",
+      "es-ES": "5eb347f2",
+      "fr-FR": "d40eaa15",
+      "ja-JP": "9f37e196",
+      "ko-KR": "464a33b9",
+      "pt-PT": "35f48883",
+      "ru-RU": "23242b08"
+    }
   },
   "处理失败": {
     "en-US": "Processing failed",
@@ -19736,6 +20040,7 @@
       "en-US": "7cd54dae",
       "es-ES": "8a61f6bc",
       "fr-FR": "1ceecd29",
+      "ja-JP": "73093b3e",
       "ko-KR": "fa4ae245",
       "pt-PT": "b90a1a97",
       "ru-RU": "7f424236"
@@ -20506,6 +20811,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -24333,6 +24639,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -30070,7 +30377,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(5016-5025)"
     ],
-    "$id": 40957
+    "$id": 40957,
+    "$reviewed": {
+      "ar-EG": "39629a88",
+      "de-DE": "14c0900f",
+      "en-US": "1796ce68",
+      "es-ES": "ce2a9918",
+      "fr-FR": "434a48b0",
+      "ja-JP": "0308fc3d",
+      "ko-KR": "946bc46d",
+      "pt-PT": "19860105",
+      "ru-RU": "2d8fa6de"
+    }
   },
   "去插件中心安装": {
     "en-US": "Go to the plug-in center to install",
@@ -30085,13 +30403,24 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(5301-5312)"
     ],
-    "$id": 40958
+    "$id": 40958,
+    "$reviewed": {
+      "ar-EG": "4f1a4579",
+      "de-DE": "d392c5ec",
+      "en-US": "72d499d5",
+      "es-ES": "a93da521",
+      "fr-FR": "2b29afe4",
+      "ja-JP": "a6be8ab4",
+      "ko-KR": "53e7eb38",
+      "pt-PT": "0515c1dc",
+      "ru-RU": "d466de7d"
+    }
   },
   "连接与运行状态": {
     "en-US": "Connection and operating status",
     "es-ES": "Estado de conexión y funcionamiento",
     "ar-EG": "حالة الاتصال والتشغيل",
-    "pt-PT": "Conexão e status operacional",
+    "pt-PT": "Conexão e estado operacional",
     "ru-RU": "Подключение и рабочее состояние",
     "ja-JP": "接続と動作状況",
     "de-DE": "Verbindungs- und Betriebsstatus",
@@ -30100,7 +30429,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(5847-5858)"
     ],
-    "$id": 40959
+    "$id": 40959,
+    "$reviewed": {
+      "ar-EG": "dd8fb225",
+      "de-DE": "cb9978b1",
+      "en-US": "9b4b1600",
+      "es-ES": "d0990bb5",
+      "fr-FR": "edda89ee",
+      "ja-JP": "2b47b36f",
+      "ko-KR": "9e33f423",
+      "pt-PT": "0c971c12",
+      "ru-RU": "4ea692e9"
+    }
   },
   "不可用": {
     "en-US": "Not available",
@@ -30115,7 +30455,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(5988-5995)"
     ],
-    "$id": 40960
+    "$id": 40960,
+    "$reviewed": {
+      "ar-EG": "6c6d82b6",
+      "de-DE": "2a5d2cf0",
+      "en-US": "d1a17af1",
+      "es-ES": "9def5fe2",
+      "fr-FR": "009de4ba",
+      "ja-JP": "52e82ded",
+      "ko-KR": "664963b4",
+      "pt-PT": "92e0e0a6",
+      "ru-RU": "44fb78a7"
+    }
   },
   "连接中断 · 保护暂停": {
     "en-US": "Connection interrupted · Protection suspended",
@@ -30130,7 +30481,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(6235-6250)"
     ],
-    "$id": 40961
+    "$id": 40961,
+    "$reviewed": {
+      "ar-EG": "a3601e04",
+      "de-DE": "6373d8d9",
+      "en-US": "8c678e7d",
+      "es-ES": "6796e405",
+      "fr-FR": "3509d08a",
+      "ja-JP": "48c68c0d",
+      "ko-KR": "9898c455",
+      "pt-PT": "d561678c",
+      "ru-RU": "64551454"
+    }
   },
   "健康状态": {
     "en-US": "Health status",
@@ -30145,7 +30507,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(6532-6540)"
     ],
-    "$id": 40962
+    "$id": 40962,
+    "$reviewed": {
+      "ar-EG": "a81b0b41",
+      "de-DE": "1f499262",
+      "en-US": "ef4d7b9c",
+      "es-ES": "fb5e6eb6",
+      "fr-FR": "ae9581d3",
+      "ja-JP": "c6ed5c09",
+      "ko-KR": "c2412369",
+      "pt-PT": "47d067a0",
+      "ru-RU": "797a7171"
+    }
   },
   "异常（需重启引擎）": {
     "en-US": "Abnormal (need to restart the engine)",
@@ -30160,7 +30533,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(6800-6813)"
     ],
-    "$id": 40963
+    "$id": 40963,
+    "$reviewed": {
+      "ar-EG": "463e322d",
+      "de-DE": "a6db3fb3",
+      "en-US": "328d2112",
+      "es-ES": "95d84a44",
+      "fr-FR": "89505c8a",
+      "ja-JP": "fe3dd8d4",
+      "ko-KR": "7371c9ff",
+      "pt-PT": "51fb60bf",
+      "ru-RU": "bf697fc1"
+    }
   },
   "健康": {
     "en-US": "Healthy",
@@ -30175,7 +30559,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(6959-6965)"
     ],
-    "$id": 40964
+    "$id": 40964,
+    "$reviewed": {
+      "ar-EG": "911d3d3e",
+      "de-DE": "32b12bc5",
+      "en-US": "80ea156e",
+      "es-ES": "bbaee1c0",
+      "fr-FR": "56357abb",
+      "ja-JP": "28ff5ffe",
+      "ko-KR": "15d7052c",
+      "pt-PT": "b511db1a",
+      "ru-RU": "a4dd2d7f"
+    }
   },
   "当前加载模型": {
     "en-US": "Currently loaded model",
@@ -30190,7 +30585,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(7145-7155)"
     ],
-    "$id": 40965
+    "$id": 40965,
+    "$reviewed": {
+      "ar-EG": "07a05e66",
+      "de-DE": "0fae0e15",
+      "en-US": "5162a144",
+      "es-ES": "f12676b1",
+      "fr-FR": "6155a6e4",
+      "ja-JP": "b029443b",
+      "ko-KR": "1b7775a6",
+      "pt-PT": "756cd25c",
+      "ru-RU": "ec4b2163"
+    }
   },
   "未加载": {
     "en-US": "Not loaded",
@@ -30213,6 +30619,7 @@
       "en-US": "45096619",
       "es-ES": "5ca387de",
       "fr-FR": "1ddbaf50",
+      "ja-JP": "37812e74",
       "ko-KR": "4f20b070",
       "pt-PT": "8a6b62dc",
       "ru-RU": "97a764cd"
@@ -30231,7 +30638,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(7671-7679)"
     ],
-    "$id": 40967
+    "$id": 40967,
+    "$reviewed": {
+      "ar-EG": "b3067535",
+      "de-DE": "41ce8c3b",
+      "en-US": "0b50d732",
+      "es-ES": "d804d61c",
+      "fr-FR": "77d6a2d9",
+      "ja-JP": "dffb2867",
+      "ko-KR": "1f3f953f",
+      "pt-PT": "d1804a4d",
+      "ru-RU": "35043927"
+    }
   },
   "0.0 GB（未占用）": {
     "en-US": "0.0 GB (unoccupied)",
@@ -30247,10 +30665,21 @@
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31149-31164)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(7827-7842)"
     ],
-    "$id": 40968
+    "$id": 40968,
+    "$reviewed": {
+      "ar-EG": "1de02c02",
+      "de-DE": "15dc88ac",
+      "en-US": "c14e2d82",
+      "es-ES": "9a1966da",
+      "fr-FR": "491ed90b",
+      "ja-JP": "92acdc94",
+      "ko-KR": "8d0a67a2",
+      "pt-PT": "9a1966da",
+      "ru-RU": "de8033fe"
+    }
   },
   "更新空闲自动补全设置失败，请稍后重试": {
-    "en-US": "Failed to update idle autocomplete settings, please try again later.",
+    "en-US": "Failed to update idle auto-completion settings. Please try again later.",
     "es-ES": "No se pudo actualizar la configuración de autocompletar inactiva. Vuelva a intentarlo más tarde.",
     "ar-EG": "فشل تحديث إعدادات الإكمال التلقائي الخامل، يرجى المحاولة مرة أخرى لاحقًا.",
     "pt-PT": "Falha ao atualizar as configurações de preenchimento automático inativo. Tente novamente mais tarde.",
@@ -30263,7 +30692,18 @@
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(14296-14318)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(15996-16018)"
     ],
-    "$id": 40969
+    "$id": 40969,
+    "$reviewed": {
+      "ar-EG": "516204a8",
+      "de-DE": "73533448",
+      "en-US": "dc96e13e",
+      "es-ES": "313f1e80",
+      "fr-FR": "93997e67",
+      "ja-JP": "38654650",
+      "ko-KR": "4bc8afbd",
+      "pt-PT": "a0f7e5e5",
+      "ru-RU": "f5fc0aa5"
+    }
   },
   "已开启此目录空闲时自动补全": {
     "en-US": "Automatic completion when this directory is idle has been turned on",
@@ -30278,7 +30718,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(15844-15861)"
     ],
-    "$id": 40970
+    "$id": 40970,
+    "$reviewed": {
+      "ar-EG": "861795d2",
+      "de-DE": "3de558df",
+      "en-US": "3bd685cb",
+      "es-ES": "06fbb37b",
+      "fr-FR": "8f3a224d",
+      "ja-JP": "c120ee7b",
+      "ko-KR": "82612521",
+      "pt-PT": "0a585c32",
+      "ru-RU": "62f0a4a0"
+    }
   },
   "已暂停此目录空闲时自动补全": {
     "en-US": "Automatic completion of this directory when idle has been suspended",
@@ -30293,7 +30744,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(15865-15882)"
     ],
-    "$id": 40971
+    "$id": 40971,
+    "$reviewed": {
+      "ar-EG": "718b6712",
+      "de-DE": "b8a6a34c",
+      "en-US": "4adf7e17",
+      "es-ES": "8e4d64d4",
+      "fr-FR": "005b53e5",
+      "ja-JP": "0aa97ba9",
+      "ko-KR": "e44bf6ce",
+      "pt-PT": "4dc1f81a",
+      "ru-RU": "f6f6119b"
+    }
   },
   "当前目录待补全概况": {
     "en-US": "Overview of the current directory to be completed",
@@ -30308,7 +30770,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(20196-20209)"
     ],
-    "$id": 40972
+    "$id": 40972,
+    "$reviewed": {
+      "ar-EG": "10ebdac9",
+      "de-DE": "63ffba55",
+      "en-US": "fab41d47",
+      "es-ES": "0771c476",
+      "fr-FR": "a77bda68",
+      "ja-JP": "9e4bf4e3",
+      "ko-KR": "6e910710",
+      "pt-PT": "c5853312",
+      "ru-RU": "1856f179"
+    }
   },
   "点击任意磁贴打开分析队列并定位至对应页签查看明细或执行快捷操作": {
     "en-US": "Click any tile to open the analysis queue and navigate to the corresponding tab to view details or perform quick operations.",
@@ -30323,13 +30796,24 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(20297-20332)"
     ],
-    "$id": 40973
+    "$id": 40973,
+    "$reviewed": {
+      "ar-EG": "adca30e2",
+      "de-DE": "4a2d23da",
+      "en-US": "60be497b",
+      "es-ES": "baca9e1e",
+      "fr-FR": "af4a28ab",
+      "ja-JP": "f6bee094",
+      "ko-KR": "d3ccc0bf",
+      "pt-PT": "5f650ef7",
+      "ru-RU": "3638ea17"
+    }
   },
   "打开文件分析队列": {
     "en-US": "Open file analysis queue",
     "es-ES": "Abrir cola de análisis de archivos",
     "ar-EG": "فتح قائمة انتظار تحليل الملف",
-    "pt-PT": "Abrir fila de análise de arquivo",
+    "pt-PT": "Abrir fila de análise de ficheiro",
     "ru-RU": "Открыть очередь анализа файлов",
     "ja-JP": "オープンファイル分析キュー",
     "de-DE": "Dateianalysewarteschlange öffnen",
@@ -30338,13 +30822,24 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(20653-20665)"
     ],
-    "$id": 40974
+    "$id": 40974,
+    "$reviewed": {
+      "ar-EG": "5197460c",
+      "de-DE": "6bcc877c",
+      "en-US": "f11d4739",
+      "es-ES": "c4c352c3",
+      "fr-FR": "0e138576",
+      "ja-JP": "207f4fdf",
+      "ko-KR": "a0921bff",
+      "pt-PT": "6e6eed26",
+      "ru-RU": "e451e7a6"
+    }
   },
   "1 · 其它文件能力恢复": {
     "en-US": "1 · Restoration of other file capabilities",
     "es-ES": "1 · Restauración de otras capacidades de archivos",
     "ar-EG": "1 · استعادة قدرات الملف الأخرى",
-    "pt-PT": "1 · Restauração de outros recursos de arquivo",
+    "pt-PT": "1 · Restauração de outros recursos de ficheiro",
     "ru-RU": "1 · Восстановление других возможностей файла",
     "ja-JP": "1 · 他のファイル機能の復元",
     "de-DE": "1 · Wiederherstellung anderer Dateifunktionen",
@@ -30353,10 +30848,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21265-21281)"
     ],
-    "$id": 40975
+    "$id": 40975,
+    "$reviewed": {
+      "ar-EG": "5c109bc0",
+      "de-DE": "e87bb856",
+      "en-US": "8f34e92d",
+      "es-ES": "7284c9a8",
+      "fr-FR": "2f9e941e",
+      "ja-JP": "59191b20",
+      "ko-KR": "6b198be5",
+      "pt-PT": "7b2fb40c",
+      "ru-RU": "4e4eda01"
+    }
   },
   "查看": {
-    "en-US": "Check",
+    "en-US": "View",
     "es-ES": "Controlar",
     "ar-EG": "يفحص",
     "pt-PT": "Verificar",
@@ -30370,7 +30876,18 @@
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22674-22680)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23774-23780)"
     ],
-    "$id": 40976
+    "$id": 40976,
+    "$reviewed": {
+      "ar-EG": "00598c11",
+      "de-DE": "914d1c97",
+      "en-US": "69bd4ef9",
+      "es-ES": "b89c0377",
+      "fr-FR": "b16d6cdc",
+      "ja-JP": "0e9a2e49",
+      "ko-KR": "88aaee9d",
+      "pt-PT": "c23b590f",
+      "ru-RU": "659e74df"
+    }
   },
   "2 · 长视频分段补全": {
     "en-US": "2 · Segment completion of long videos",
@@ -30385,22 +30902,44 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22270-22285)"
     ],
-    "$id": 40977
+    "$id": 40977,
+    "$reviewed": {
+      "ar-EG": "1ff00ae5",
+      "de-DE": "d1331631",
+      "en-US": "7b986fba",
+      "es-ES": "20426ab3",
+      "fr-FR": "49b2d58e",
+      "ja-JP": "c1d2d6ad",
+      "ko-KR": "96d83ca7",
+      "pt-PT": "c82a0d84",
+      "ru-RU": "ba20b19e"
+    }
   },
   "部待补": {
-    "en-US": "To be replenished",
-    "es-ES": "Para ser reabastecido",
-    "ar-EG": "ليتم تجديدها",
-    "pt-PT": "Para ser reabastecido",
-    "ru-RU": "На пополнение",
-    "ja-JP": "補充される",
-    "de-DE": "Aufgefüllt werden",
-    "fr-FR": "A réapprovisionner",
-    "ko-KR": "보충 예정",
+    "en-US": "pending",
+    "es-ES": "pendientes",
+    "ar-EG": "قيد الاستكمال",
+    "pt-PT": "pendentes",
+    "ru-RU": "ожидают",
+    "ja-JP": "件待ち",
+    "de-DE": "ausstehend",
+    "fr-FR": "en attente",
+    "ko-KR": "개 대기",
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22490-22497)"
     ],
-    "$id": 40978
+    "$id": 40978,
+    "$reviewed": {
+      "ar-EG": "d4a462c5",
+      "de-DE": "6b404ff5",
+      "en-US": "e2258693",
+      "es-ES": "54178319",
+      "fr-FR": "5fba9c16",
+      "ja-JP": "84b97487",
+      "ko-KR": "4c970721",
+      "pt-PT": "ac2598f5",
+      "ru-RU": "c4f540f6"
+    }
   },
   "3 · 影音深度增强 · PRO": {
     "en-US": "3 · Audio and video depth enhancement · PRO",
@@ -30415,7 +30954,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23321-23341)"
     ],
-    "$id": 40979
+    "$id": 40979,
+    "$reviewed": {
+      "ar-EG": "82b0fc74",
+      "de-DE": "a6d886b9",
+      "en-US": "a7f2a187",
+      "es-ES": "8608840e",
+      "fr-FR": "f3f25402",
+      "ja-JP": "8d669c60",
+      "ko-KR": "ce853753",
+      "pt-PT": "f08db7b2",
+      "ru-RU": "e9a33f8d"
+    }
   },
   "项未完成": {
     "en-US": "Item not completed",
@@ -30430,10 +30980,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23565-23573)"
     ],
-    "$id": 40980
+    "$id": 40980,
+    "$reviewed": {
+      "ar-EG": "4e55bed9",
+      "de-DE": "8ac16537",
+      "en-US": "dc1b8d0e",
+      "es-ES": "e2723817",
+      "fr-FR": "00027f34",
+      "ja-JP": "76f0a11b",
+      "ko-KR": "60807e07",
+      "pt-PT": "7d908b90",
+      "ru-RU": "001e5cc6"
+    }
   },
   "空闲时自动补全": {
-    "en-US": "Autocomplete when idle",
+    "en-US": "Auto-complete when idle",
     "es-ES": "Autocompletar cuando está inactivo",
     "ar-EG": "الإكمال التلقائي عند الخمول",
     "pt-PT": "Preenchimento automático quando ocioso",
@@ -30446,13 +31007,24 @@
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24299-24310)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24881-24892)"
     ],
-    "$id": 40981
+    "$id": 40981,
+    "$reviewed": {
+      "ar-EG": "8ddf40c9",
+      "de-DE": "0a5485bb",
+      "en-US": "dce83433",
+      "es-ES": "0b18bb5e",
+      "fr-FR": "c58612a1",
+      "ja-JP": "f0fc2df9",
+      "ko-KR": "f1a9d9fc",
+      "pt-PT": "7ad68a13",
+      "ru-RU": "0ad663be"
+    }
   },
   "自动按顺序补文件分析数据（默认优先级：其它文件能力恢复、长视频分段补全、影音深度增强）": {
     "en-US": "Automatically complete file analysis data in order (default priority: other file capability recovery, long video segment completion, audio and video depth enhancement)",
     "es-ES": "Complete automáticamente los datos de análisis de archivos en orden (prioridad predeterminada: recuperación de otras capacidades de archivos, finalización de segmentos de video largos, mejora de la profundidad de audio y video)",
     "ar-EG": "إكمال بيانات تحليل الملف تلقائيًا بالترتيب (الأولوية الافتراضية: استرداد إمكانات الملفات الأخرى، وإكمال مقطع الفيديو الطويل، وتحسين عمق الصوت والفيديو)",
-    "pt-PT": "Completar automaticamente os dados de análise de arquivos em ordem (prioridade padrão: recuperação de outros recursos de arquivo, conclusão de segmento de vídeo longo, aprimoramento de profundidade de áudio e vídeo)",
+    "pt-PT": "Completar automaticamente os dados de análise de ficheiros em ordem (prioridade padrão: recuperação de outros recursos de ficheiro, conclusão de segmento de vídeo longo, aprimoramento de profundidade de áudio e vídeo)",
     "ru-RU": "Автоматически заполнять данные анализа файлов по порядку (приоритет по умолчанию: восстановление других возможностей файла, завершение длинного сегмента видео, повышение глубины звука и видео)",
     "ja-JP": "ファイル分析データを順番に自動的に完了します (デフォルトの優先順位: その他のファイル機能の回復、長いビデオ セグメントの完了、オーディオとビデオの深さの強化)",
     "de-DE": "Vervollständigen Sie die Dateianalysedaten automatisch der Reihe nach (Standardpriorität: Wiederherstellung anderer Dateifunktionen, Vervollständigung langer Videosegmente, Verbesserung der Audio- und Videotiefe).",
@@ -30461,7 +31033,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24408-24470)"
     ],
-    "$id": 40982
+    "$id": 40982,
+    "$reviewed": {
+      "ar-EG": "25063505",
+      "de-DE": "b8aa9c06",
+      "en-US": "d42b6441",
+      "es-ES": "c9bc5c17",
+      "fr-FR": "ab0144e4",
+      "ja-JP": "ff3bb426",
+      "ko-KR": "2f36949f",
+      "pt-PT": "d963d411",
+      "ru-RU": "8c45f32d"
+    }
   },
   "关闭后暂停此目录的空闲自动补全，仍可随时手动触发。": {
     "en-US": "After closing, idle auto-completion for this directory is paused and can still be triggered manually at any time.",
@@ -30476,7 +31059,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24577-24606)"
     ],
-    "$id": 40983
+    "$id": 40983,
+    "$reviewed": {
+      "ar-EG": "fcba6fce",
+      "de-DE": "276e4ebc",
+      "en-US": "eef925fb",
+      "es-ES": "df5a43c6",
+      "fr-FR": "56ebad16",
+      "ja-JP": "dfb53c88",
+      "ko-KR": "eac56ce1",
+      "pt-PT": "910b34a1",
+      "ru-RU": "6efea8c2"
+    }
   },
   "影音深度增强插件与环境管理": {
     "en-US": "Audio and video depth enhancement plug-in and environment management",
@@ -30491,13 +31085,24 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25313-25330)"
     ],
-    "$id": 40984
+    "$id": 40984,
+    "$reviewed": {
+      "ar-EG": "1156ed8b",
+      "de-DE": "dcadd57f",
+      "en-US": "bf586679",
+      "es-ES": "524511f1",
+      "fr-FR": "c36a5d12",
+      "ja-JP": "e0caacc0",
+      "ko-KR": "9508bbff",
+      "pt-PT": "8d839e39",
+      "ru-RU": "19ce6224"
+    }
   },
   "检测当前硬件显存支持范围，查看双插件连接、运行、模型驻留与显存占用状态": {
     "en-US": "Detect the current hardware video memory support range and check the dual plug-in connection, operation, model residency and video memory occupation status",
     "es-ES": "Detecta el rango de soporte de memoria de video de hardware actual y verifica la conexión de doble enchufe, el funcionamiento, la residencia del modelo y el estado de ocupación de la memoria de video.",
     "ar-EG": "اكتشف نطاق دعم ذاكرة الفيديو للأجهزة الحالية وتحقق من اتصال المكون الإضافي المزدوج والتشغيل وإقامة النموذج وحالة احتلال ذاكرة الفيديو",
-    "pt-PT": "Detecte a faixa atual de suporte de memória de vídeo de hardware e verifique a conexão de plug-in duplo, operação, residência do modelo e status de ocupação da memória de vídeo",
+    "pt-PT": "Detecte a faixa atual de suporte de memória de vídeo de hardware e verifique a conexão de plug-in duplo, operação, residência do modelo e estado de ocupação da memória de vídeo",
     "ru-RU": "Определите текущий диапазон поддержки аппаратной видеопамяти и проверьте подключение двойного плагина, работу, резидентность модели и состояние занятости видеопамяти.",
     "ja-JP": "現在のハードウェアのビデオ メモリのサポート範囲を検出し、デュアル プラグインの接続、動作、モデルの常駐性、およびビデオ メモリの占有ステータスを確認します。",
     "de-DE": "Ermitteln Sie den aktuellen Hardware-Videospeicher-Unterstützungsbereich und überprüfen Sie die Dual-Plug-in-Verbindung, den Betrieb, die Modellresidenz und den Videospeicher-Belegungsstatus",
@@ -30506,7 +31111,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25449-25488)"
     ],
-    "$id": 40985
+    "$id": 40985,
+    "$reviewed": {
+      "ar-EG": "770396f7",
+      "de-DE": "2a030fbc",
+      "en-US": "cef5fbe8",
+      "es-ES": "9e3550e6",
+      "fr-FR": "e15f89b8",
+      "ja-JP": "97bec936",
+      "ko-KR": "72d4ac15",
+      "pt-PT": "de8bacf9",
+      "ru-RU": "b607412c"
+    }
   },
   "打开插件中心": {
     "en-US": "Open the plug-in center",
@@ -30521,7 +31137,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25816-25826)"
     ],
-    "$id": 40986
+    "$id": 40986,
+    "$reviewed": {
+      "ar-EG": "14c31acb",
+      "de-DE": "5070866b",
+      "en-US": "baebed96",
+      "es-ES": "f4d3a23c",
+      "fr-FR": "2437f92d",
+      "ja-JP": "30279cb0",
+      "ko-KR": "0d4a2350",
+      "pt-PT": "dc9c090d",
+      "ru-RU": "da7fb169"
+    }
   },
   "硬件与显存支持检测：": {
     "en-US": "Hardware and video memory support detection:",
@@ -30536,7 +31163,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26368-26382)"
     ],
-    "$id": 40987
+    "$id": 40987,
+    "$reviewed": {
+      "ar-EG": "13b41ba3",
+      "de-DE": "fa5d38c9",
+      "en-US": "12a55df6",
+      "es-ES": "5c487064",
+      "fr-FR": "e4e53049",
+      "ja-JP": "4d68d655",
+      "ko-KR": "3ddd3a41",
+      "pt-PT": "5c897db3",
+      "ru-RU": "1a860373"
+    }
   },
   "总显存 {total}（当前可用 {free}）": {
     "en-US": "Total video memory {total} (currently available {free})",
@@ -30551,7 +31189,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26513-26541)"
     ],
-    "$id": 40988
+    "$id": 40988,
+    "$reviewed": {
+      "ar-EG": "f22febc0",
+      "de-DE": "13776cc2",
+      "en-US": "20faa174",
+      "es-ES": "2c09cded",
+      "fr-FR": "cb085019",
+      "ja-JP": "9534ff8f",
+      "ko-KR": "6d9a6f8e",
+      "pt-PT": "5a022cae",
+      "ru-RU": "5d98c1bc"
+    }
   },
   "自动检测中或暂未识别独立显存": {
     "en-US": "Automatic detection or no independent video memory is recognized yet",
@@ -30566,7 +31215,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26699-26717)"
     ],
-    "$id": 40989
+    "$id": 40989,
+    "$reviewed": {
+      "ar-EG": "42643a6a",
+      "de-DE": "b7cfe294",
+      "en-US": "904534bb",
+      "es-ES": "bccce70f",
+      "fr-FR": "40d74caf",
+      "ja-JP": "ab3f279f",
+      "ko-KR": "f59249ee",
+      "pt-PT": "ab9d3f31",
+      "ru-RU": "6d00442d"
+    }
   },
   "完整支持双插件": {
     "en-US": "Full support for dual plug-ins",
@@ -30581,7 +31241,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27445-27456)"
     ],
-    "$id": 40990
+    "$id": 40990,
+    "$reviewed": {
+      "ar-EG": "de7b9015",
+      "de-DE": "0bf2c9cb",
+      "en-US": "69a5b069",
+      "es-ES": "f68da64a",
+      "fr-FR": "be7d373b",
+      "ja-JP": "8e372517",
+      "ko-KR": "2544e1aa",
+      "pt-PT": "1a3db2ec",
+      "ru-RU": "8c260640"
+    }
   },
   "部分支持": {
     "en-US": "Partial support",
@@ -30596,7 +31267,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27523-27531)"
     ],
-    "$id": 40991
+    "$id": 40991,
+    "$reviewed": {
+      "ar-EG": "e6ffdef1",
+      "de-DE": "5546d401",
+      "en-US": "910077dd",
+      "es-ES": "1e21cb15",
+      "fr-FR": "f2b172a8",
+      "ja-JP": "b267d1d5",
+      "ko-KR": "65cd9c62",
+      "pt-PT": "d09b7716",
+      "ru-RU": "616ad941"
+    }
   },
   "≥ 8 GB 显存推荐完整体验：当前显存充足，支持音画联合检索插件与长视频深度理解与分段摘要插件。": {
     "en-US": "≥8 GB of video memory recommended complete experience: the current video memory is sufficient, and it supports the audio-visual joint retrieval plug-in and the long video in-depth understanding and segmented summary plug-in.",
@@ -30611,7 +31293,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27725-27797)"
     ],
-    "$id": 40992
+    "$id": 40992,
+    "$reviewed": {
+      "ar-EG": "ddb15849",
+      "de-DE": "0c362eb9",
+      "en-US": "c7304c4c",
+      "es-ES": "d8edd5e9",
+      "fr-FR": "fbcdc086",
+      "ja-JP": "b090059a",
+      "ko-KR": "310faeb6",
+      "pt-PT": "cb7c6447",
+      "ru-RU": "47da5e77"
+    }
   },
   "6–8 GB 兼容模式：当前显存可运行音画联合检索插件；长视频深度理解与分段摘要插件需 8 GB 以上显存。": {
     "en-US": "6-8 GB compatibility mode: the current video memory can run the audio-visual joint retrieval plug-in; the long video in-depth understanding and segmented summary plug-in requires more than 8 GB of video memory.",
@@ -30626,7 +31319,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27877-27956)"
     ],
-    "$id": 40993
+    "$id": 40993,
+    "$reviewed": {
+      "ar-EG": "8be6454a",
+      "de-DE": "cac16c2d",
+      "en-US": "d11f223e",
+      "es-ES": "ea718f37",
+      "fr-FR": "b2df0e93",
+      "ja-JP": "23fc8b2b",
+      "ko-KR": "4acc4571",
+      "pt-PT": "036d7341",
+      "ru-RU": "6eba853c"
+    }
   },
   "< 6 GB 显存不足提示：当前设备暂不支持运行影音深度增强插件（基础文字识别与长视频切片不受影响）。": {
     "en-US": "<6 GB insufficient video memory reminder: The current device does not support the operation of audio and video depth enhancement plug-ins for the time being (basic text recognition and long video slicing are not affected).",
@@ -30641,10 +31345,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27995-28071)"
     ],
-    "$id": 40994
+    "$id": 40994,
+    "$reviewed": {
+      "ar-EG": "3c61d75e",
+      "de-DE": "8a77ac62",
+      "en-US": "3de5f3d6",
+      "es-ES": "71ccf1aa",
+      "fr-FR": "58a7b903",
+      "ja-JP": "181c4d71",
+      "ko-KR": "aab19369",
+      "pt-PT": "347bdf8a",
+      "ru-RU": "5ca9fbaa"
+    }
   },
   "显存总占用：": {
-    "en-US": "Total video memory usage：",
+    "en-US": "Total VRAM usage:",
     "es-ES": "Uso total de la memoria de video：",
     "ar-EG": "إجمالي استخدام ذاكرة الفيديو：",
     "pt-PT": "Utilização total da memória de vídeo：",
@@ -30656,7 +31371,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28232-28242)"
     ],
-    "$id": 40995
+    "$id": 40995,
+    "$reviewed": {
+      "ar-EG": "b8da6a8c",
+      "de-DE": "3fb5b44b",
+      "en-US": "46d31e88",
+      "es-ES": "dd655250",
+      "fr-FR": "acb32fc9",
+      "ja-JP": "a56b9037",
+      "ko-KR": "816bb0ae",
+      "pt-PT": "76df1558",
+      "ru-RU": "080ec9be"
+    }
   },
   "检测到已安装的影音深度增强插件有新版本可用。": {
     "en-US": "It is detected that a new version of the installed audio and video depth enhancement plug-in is available.",
@@ -30671,7 +31397,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29083-29109)"
     ],
-    "$id": 40996
+    "$id": 40996,
+    "$reviewed": {
+      "ar-EG": "0e599cde",
+      "de-DE": "1f041306",
+      "en-US": "f95493e5",
+      "es-ES": "39cc9cf8",
+      "fr-FR": "2d1017e5",
+      "ja-JP": "5a6ef151",
+      "ko-KR": "f2452171",
+      "pt-PT": "8a357cd8",
+      "ru-RU": "d11770bd"
+    }
   },
   "前往插件中心更新": {
     "en-US": "Go to the plugin center to update",
@@ -30686,7 +31423,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29358-29370)"
     ],
-    "$id": 40997
+    "$id": 40997,
+    "$reviewed": {
+      "ar-EG": "1f5db43f",
+      "de-DE": "ed3ea014",
+      "en-US": "45006825",
+      "es-ES": "6aee6803",
+      "fr-FR": "668dbc15",
+      "ja-JP": "3dcaa507",
+      "ko-KR": "039da0ec",
+      "pt-PT": "50d0ef95",
+      "ru-RU": "8ae9280d"
+    }
   },
   "检测到显卡运行通道异常，插件已进入安全保护暂停状态。": {
     "en-US": "An abnormal operation channel of the graphics card is detected, and the plug-in has entered a suspended state of security protection.",
@@ -30701,7 +31449,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29921-29951)"
     ],
-    "$id": 40998
+    "$id": 40998,
+    "$reviewed": {
+      "ar-EG": "e19c50ed",
+      "de-DE": "0ba516ed",
+      "en-US": "872d8f21",
+      "es-ES": "be963df4",
+      "fr-FR": "7009fb66",
+      "ja-JP": "94429ed5",
+      "ko-KR": "a4a48948",
+      "pt-PT": "dcd6a4a0",
+      "ru-RU": "a05265ec"
+    }
   },
   "重启引擎恢复": {
     "en-US": "Restart the engine to resume",
@@ -30716,7 +31475,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30410-30420)"
     ],
-    "$id": 41066
+    "$id": 41066,
+    "$reviewed": {
+      "ar-EG": "c140de2f",
+      "de-DE": "e80455cf",
+      "en-US": "e2129471",
+      "es-ES": "3c38134f",
+      "fr-FR": "fb44cda9",
+      "ja-JP": "ffec2dbb",
+      "ko-KR": "cdec5c53",
+      "pt-PT": "f7063953",
+      "ru-RU": "31ee5f5a"
+    }
   },
   "音画联合检索插件": {
     "en-US": "Audio and video joint search plug-in",
@@ -30731,13 +31501,24 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30689-30701)"
     ],
-    "$id": 41075
+    "$id": 41075,
+    "$reviewed": {
+      "ar-EG": "228389bc",
+      "de-DE": "10c8593b",
+      "en-US": "a97e1101",
+      "es-ES": "cf347100",
+      "fr-FR": "ca3a2e8b",
+      "ja-JP": "9a5a44b9",
+      "ko-KR": "f55308a0",
+      "pt-PT": "c953d5ff",
+      "ru-RU": "ac16937d"
+    }
   },
   "支持按画面动作与台词语义联合搜索视频片段": {
     "en-US": "Support joint search for video clips by screen actions and line semantics",
     "es-ES": "Admite la búsqueda conjunta de videoclips por acciones de pantalla y semántica de líneas",
     "ar-EG": "دعم البحث المشترك عن مقاطع الفيديو عن طريق إجراءات الشاشة ودلالات الخط",
-    "pt-PT": "Apoiar a busca conjunta de videoclipes por ações de tela e semântica de linha",
+    "pt-PT": "Apoiar a busca conjunta de videoclipes por ações de ecrã e semântica de linha",
     "ru-RU": "Поддерживает совместный поиск видеоклипов по действиям на экране и семантике строк",
     "ja-JP": "スクリーンの行為およびライン意味論によるビデオクリップのためのサポート共同調査",
     "de-DE": "Unterstützung der gemeinsamen Suche nach Videoclips durch Bildschirmaktionen und Zeilensemantik",
@@ -30746,10 +31527,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30726-30750)"
     ],
-    "$id": 41076
+    "$id": 41076,
+    "$reviewed": {
+      "ar-EG": "d0216205",
+      "de-DE": "4aaffcb1",
+      "en-US": "7d769bed",
+      "es-ES": "bfc4c2c1",
+      "fr-FR": "4b6fb768",
+      "ja-JP": "e7fe222a",
+      "ko-KR": "7aeffebc",
+      "pt-PT": "8be39a48",
+      "ru-RU": "2f7a4137"
+    }
   },
   "已连接 · 正在处理片段": {
-    "en-US": "Connected · Working on a fragment",
+    "en-US": "Connected · Processing clip",
     "es-ES": "Conectado * Trabajando en un fragmento",
     "ar-EG": "متصل * العمل على جزء",
     "pt-PT": "Conectado * trabalhando em um fragmento",
@@ -30761,11 +31553,22 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30911-30927)"
     ],
-    "$id": 41078
+    "$id": 41078,
+    "$reviewed": {
+      "ar-EG": "3fab3898",
+      "de-DE": "ad382366",
+      "en-US": "fd06a8be",
+      "es-ES": "1d608ecd",
+      "fr-FR": "3bd51c84",
+      "ja-JP": "437f4209",
+      "ko-KR": "d29e7b71",
+      "pt-PT": "0af02963",
+      "ru-RU": "f6d4ddc6"
+    }
   },
   "已连接 · 常驻待命": {
     "en-US": "Connected · Resident standby",
-    "es-ES": "Modo de espera residente conectado · ",
+    "es-ES": "Conectado · En espera residente",
     "ar-EG": "متصل * الاستعداد المقيم",
     "pt-PT": "Ligado * residente em espera",
     "ru-RU": "Подключен · Постоянный режим ожидания",
@@ -30776,7 +31579,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30931-30945)"
     ],
-    "$id": 41079
+    "$id": 41079,
+    "$reviewed": {
+      "ar-EG": "d381f949",
+      "de-DE": "06cfa2df",
+      "en-US": "5c9ed2f6",
+      "es-ES": "4378955d",
+      "fr-FR": "0ddcd003",
+      "ja-JP": "c66744a7",
+      "ko-KR": "946afe73",
+      "pt-PT": "473e91a2",
+      "ru-RU": "6d8c522e"
+    }
   },
   "音画联合多模态向量模型（已驻留）": {
     "en-US": "Audio-visual joint multi-modal vector model (resident)",
@@ -30791,10 +31605,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30977-30997)"
     ],
-    "$id": 41095
+    "$id": 41095,
+    "$reviewed": {
+      "ar-EG": "82e3bbc7",
+      "de-DE": "2a79d444",
+      "en-US": "dd77cba5",
+      "es-ES": "1b63e611",
+      "fr-FR": "39c1a24c",
+      "ja-JP": "0a5d0e4e",
+      "ko-KR": "6e61bccb",
+      "pt-PT": "187fe425",
+      "ru-RU": "05d3c5e9"
+    }
   },
   "{size}（常驻槽位）": {
-    "en-US": "{size}(resident slot)",
+    "en-US": "{size} (resident slot)",
     "es-ES": "{size} (espacio para residentes)",
     "ar-EG": "{size} (فتحة المقيم)",
     "pt-PT": "{size} (espaço para residentes)",
@@ -30806,7 +31631,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31076-31092)"
     ],
-    "$id": 41100
+    "$id": 41100,
+    "$reviewed": {
+      "ar-EG": "395e8d01",
+      "de-DE": "f69fb44d",
+      "en-US": "b57bc4a7",
+      "es-ES": "afb45ad9",
+      "fr-FR": "5d1c457f",
+      "ja-JP": "4584a43e",
+      "ko-KR": "3d895183",
+      "pt-PT": "6b787d8a",
+      "ru-RU": "b5616ddb"
+    }
   },
   "长视频深度理解与分段摘要插件": {
     "en-US": "Long video in-depth understanding and segmented summary plug-in",
@@ -30821,7 +31657,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31343-31361)"
     ],
-    "$id": 41101
+    "$id": 41101,
+    "$reviewed": {
+      "ar-EG": "1d60b16c",
+      "de-DE": "a160985c",
+      "en-US": "70567b43",
+      "es-ES": "98d15f6a",
+      "fr-FR": "129a2f84",
+      "ja-JP": "e3426bf8",
+      "ko-KR": "b4486a38",
+      "pt-PT": "95cd6f6e",
+      "ru-RU": "0f3241be"
+    }
   },
   "自动提炼长视频时间轴章节与分段看点摘要": {
     "en-US": "Automatically refine the summary of chapters and segments of the long video timeline",
@@ -30836,7 +31683,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31386-31409)"
     ],
-    "$id": 41102
+    "$id": 41102,
+    "$reviewed": {
+      "ar-EG": "55bcccde",
+      "de-DE": "685a0011",
+      "en-US": "7992b1c2",
+      "es-ES": "6f75cca3",
+      "fr-FR": "db5d3dbc",
+      "ja-JP": "af718254",
+      "ko-KR": "9f2fd5fb",
+      "pt-PT": "889bc5cb",
+      "ru-RU": "f56b5f2e"
+    }
   },
   "已连接 · 深度理解中": {
     "en-US": "Connected · In-depth understanding",
@@ -30851,7 +31709,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31631-31646)"
     ],
-    "$id": 41103
+    "$id": 41103,
+    "$reviewed": {
+      "ar-EG": "17d9107b",
+      "de-DE": "8b1b7a5d",
+      "en-US": "d6ff9e07",
+      "es-ES": "f05705b8",
+      "fr-FR": "2143db43",
+      "ja-JP": "dfb3245d",
+      "ko-KR": "dbae15ac",
+      "pt-PT": "6b8183df",
+      "ru-RU": "c80d27af"
+    }
   },
   "已连接 · 按需唤醒": {
     "en-US": "Connected · Wake up on demand",
@@ -30866,7 +31735,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31666-31680)"
     ],
-    "$id": 41104
+    "$id": 41104,
+    "$reviewed": {
+      "ar-EG": "26bd2fc1",
+      "de-DE": "1644092c",
+      "en-US": "d257a296",
+      "es-ES": "67e67bb4",
+      "fr-FR": "601b22f7",
+      "ja-JP": "6d095949",
+      "ko-KR": "3d560a20",
+      "pt-PT": "52d3547c",
+      "ru-RU": "be7a647c"
+    }
   },
   "长视频视觉语言理解模型（已加载）": {
     "en-US": "Long video visual language understanding model (loaded)",
@@ -30881,7 +31761,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31798-31818)"
     ],
-    "$id": 41105
+    "$id": 41105,
+    "$reviewed": {
+      "ar-EG": "930dc843",
+      "de-DE": "698ca0f1",
+      "en-US": "1c508947",
+      "es-ES": "a0fc50f1",
+      "fr-FR": "feb5735a",
+      "ja-JP": "f8fff0fe",
+      "ko-KR": "a1d0dc52",
+      "pt-PT": "94f27e6a",
+      "ru-RU": "3a6e45b7"
+    }
   },
   "长视频视觉语言理解模型（空闲已释放）": {
     "en-US": "Long video visual language understanding model (idle has been released)",
@@ -30896,22 +31787,44 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31838-31860)"
     ],
-    "$id": 41106
+    "$id": 41106,
+    "$reviewed": {
+      "ar-EG": "56e14ebe",
+      "de-DE": "e195c8f8",
+      "en-US": "71b58a69",
+      "es-ES": "e2b19779",
+      "fr-FR": "97ce14ff",
+      "ja-JP": "38ffe2a3",
+      "ko-KR": "688b9d69",
+      "pt-PT": "5cd4ed19",
+      "ru-RU": "15611e07"
+    }
   },
   "{size}（专注槽位）": {
-    "en-US": "{size}(focus on slots)",
-    "es-ES": "{size} (enfoque en las tragamonedas)",
-    "ar-EG": "{size} (التركيز على فتحات)",
-    "pt-PT": "{size} (foco nas faixas horárias)",
-    "ru-RU": "{size}(сосредоточьтесь на слотах)",
-    "ja-JP": "{size}(スロットに焦点を当てます)",
-    "de-DE": "{size}(Fokus auf Slots)",
-    "fr-FR": "{size} (concentrez-vous sur les emplacements)",
-    "ko-KR": "{size}(슬롯에 초점)",
+    "en-US": "{size} (dedicated slot)",
+    "es-ES": "{size} (ranura dedicada)",
+    "ar-EG": "{size} (فتحة مخصصة)",
+    "pt-PT": "{size} (slot dedicado)",
+    "ru-RU": "{size} (выделенный слот)",
+    "ja-JP": "{size}（専用スロット）",
+    "de-DE": "{size} (dedizierter Slot)",
+    "fr-FR": "{size} (emplacement dédié)",
+    "ko-KR": "{size} (전용 슬롯)",
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32012-32028)"
     ],
-    "$id": 41107
+    "$id": 41107,
+    "$reviewed": {
+      "ar-EG": "cf499c6d",
+      "de-DE": "6669bcaa",
+      "en-US": "6793d74c",
+      "es-ES": "e1a6040d",
+      "fr-FR": "c511a13d",
+      "ja-JP": "a7b75d71",
+      "ko-KR": "8014775d",
+      "pt-PT": "efc18a9c",
+      "ru-RU": "c5c5ed3c"
+    }
   },
   "运行中（按需分配）": {
     "en-US": "In operation (allocated on demand)",
@@ -30926,10 +31839,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32087-32100)"
     ],
-    "$id": 41108
+    "$id": 41108,
+    "$reviewed": {
+      "ar-EG": "62d82e92",
+      "de-DE": "ad820127",
+      "en-US": "0bbce314",
+      "es-ES": "0764d9de",
+      "fr-FR": "db0314d5",
+      "ja-JP": "cd9194df",
+      "ko-KR": "553056d1",
+      "pt-PT": "164d3608",
+      "ru-RU": "d17949e9"
+    }
   },
   "0.0 GB（空闲自动释放）": {
-    "en-US": "0.0GB (free automatic release)",
+    "en-US": "0.0 GB (auto-released when idle)",
     "es-ES": "0,0 GB (versión automática gratuita)",
     "ar-EG": "0.0 جيجابايت (الإصدار التلقائي المجاني)",
     "pt-PT": "0,0 GB (liberação automática gratuita)",
@@ -30941,10 +31865,21 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32120-32138)"
     ],
-    "$id": 41109
+    "$id": 41109,
+    "$reviewed": {
+      "ar-EG": "b7012b35",
+      "de-DE": "b163fd97",
+      "en-US": "5883cbf8",
+      "es-ES": "5b5c53c6",
+      "fr-FR": "3bbbab04",
+      "ja-JP": "8bfcebc1",
+      "ko-KR": "e3343f4b",
+      "pt-PT": "adea5a23",
+      "ru-RU": "a1d540ff"
+    }
   },
   "免费体验版默认增强每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片深度增强。": {
-    "en-US": "The free trial version enhances the first 60% of each video by default (up to 5 minutes), and upgrades the Pro to unlock the entire film's depth enhancement.",
+    "en-US": "The free trial enhances the first 60% of each video (up to 5 minutes). Upgrade to Pro to unlock full-video deep enhancement.",
     "es-ES": "La versión de prueba gratuita mejora el primer 60% de cada video de forma predeterminada (hasta 5 minutos) y actualiza el Pro para desbloquear la mejora de profundidad de toda la película.",
     "ar-EG": "النسخة التجريبية المجانية يعزز أول 60 ٪ من كل فيديو افتراضيا (تصل إلى 5 دقائق) ، وترقيات برو لفتح تعزيز عمق الفيلم بأكمله.",
     "pt-PT": "A versão de avaliação gratuita melhora os primeiros 60% de cada vídeo por padrão (até 5 minutos) e atualiza o Pro para desbloquear o aprimoramento de profundidade de todo o filme.",
@@ -30956,7 +31891,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32577-32625)"
     ],
-    "$id": 41110
+    "$id": 41110,
+    "$reviewed": {
+      "ar-EG": "5a73d86d",
+      "de-DE": "ff66be0d",
+      "en-US": "956979ca",
+      "es-ES": "6ec3bfa0",
+      "fr-FR": "8657d1cf",
+      "ja-JP": "43d82ac1",
+      "ko-KR": "f43db4fc",
+      "pt-PT": "369638b9",
+      "ru-RU": "b6a6345a"
+    }
   },
   "升级 Pro": {
     "en-US": "Upgrade Pro",
@@ -30971,7 +31917,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32918-32928)"
     ],
-    "$id": 41111
+    "$id": 41111,
+    "$reviewed": {
+      "ar-EG": "c2955d74",
+      "de-DE": "573f7b1f",
+      "en-US": "71dac101",
+      "es-ES": "2ea3dcbf",
+      "fr-FR": "b3937056",
+      "ja-JP": "11755bbe",
+      "ko-KR": "007fd8bd",
+      "pt-PT": "71dac101",
+      "ru-RU": "66184a86"
+    }
   },
   "本工作流推荐开启": {
     "en-US": "This topic is recommended to open",
@@ -31377,7 +32334,18 @@
     "fr-FR": "Lecture vidéo sous-titres bilingues AI",
     "ko-KR": "비디오 재생 AI 이중 언어 자막",
     "$files": ["src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(14272-14288)"],
-    "$id": 41380
+    "$id": 41380,
+    "$reviewed": {
+      "ar-EG": "a25e7913",
+      "de-DE": "910e354f",
+      "en-US": "3249135e",
+      "es-ES": "67fe0bed",
+      "fr-FR": "10bea769",
+      "ja-JP": "e9cb16b0",
+      "ko-KR": "95fe00c4",
+      "pt-PT": "66ff41f1",
+      "ru-RU": "dbd305f2"
+    }
   },
   "文件AI封面图": {
     "en-US": "File AI cover image",
@@ -31647,14 +32615,25 @@
     "en-US": "Automatically recognize speech and generate bilingual subtitles when playing foreign language videos, making watching classes and dramas hassle-free",
     "es-ES": "Reconoce automáticamente el habla y genera subtítulos bilingües al reproducir videos en idiomas extranjeros, lo que hace que ver clases y dramas sea sin complicaciones.",
     "ar-EG": "يتعرف تلقائيًا على الكلام وينشئ ترجمات ثنائية اللغة عند تشغيل مقاطع فيديو باللغة الأجنبية، مما يجعل مشاهدة الفصول الدراسية والدراما خالية من المتاعب",
-    "pt-PT": "Reconheça automaticamente a fala e gere legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros, facilitando a visualização de aulas e dramas",
+    "pt-PT": "Reconheça automaticamente a fala e gere legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros, facilitando a pré-visualização de aulas e dramas",
     "ru-RU": "Автоматическое распознавание речи и создание двуязычных субтитров при воспроизведении видео на иностранном языке, что упрощает просмотр уроков и драм.",
     "ja-JP": "外国語ビデオの再生時に音声を自動的に認識し、二か国語の字幕を生成するため、授業やドラマの視聴が簡単になります。",
     "de-DE": "Erkennen Sie Sprache automatisch und generieren Sie zweisprachige Untertitel, wenn Sie fremdsprachige Videos abspielen, sodass das Ansehen von Kursen und Dramen problemlos möglich ist",
     "fr-FR": "Reconnaître automatiquement la parole et générer des sous-titres bilingues lors de la lecture de vidéos en langue étrangère, ce qui permet de regarder des cours et des drames sans tracas",
     "ko-KR": "외국어 영상 재생 시 자동으로 음성을 인식하고 이중언어 자막을 생성하여 수업 및 드라마 시청이 번거롭지 않습니다.",
     "$files": ["src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(15361-15393)"],
-    "$id": 41381
+    "$id": 41381,
+    "$reviewed": {
+      "ar-EG": "7e7d22cd",
+      "de-DE": "4f85e04c",
+      "en-US": "3600444d",
+      "es-ES": "ee7338db",
+      "fr-FR": "8c20defd",
+      "ja-JP": "b1fbdf81",
+      "ko-KR": "dfc73fb5",
+      "pt-PT": "d130947e",
+      "ru-RU": "62422391"
+    }
   },
   "为没有封面的文本类文件自动生成好看的AI封面图，一眼认出文件内容": {
     "en-US": "Automatically generate a good-looking AI cover image for text files without a cover, and recognize the contents of the file at a glance",
@@ -31931,7 +32910,18 @@
     "fr-FR": "Il ne fonctionne qu'à la demande lors de la lecture de vidéos et de l'activation des sous-titres, et peut être utilisé sans problème sur des ordinateurs ordinaires.",
     "ko-KR": "동영상 재생, 자막 켜기 시에만 실행되며, 일반 컴퓨터에서도 원활하게 사용 가능합니다.",
     "$files": ["src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(16436-16465)"],
-    "$id": 41382
+    "$id": 41382,
+    "$reviewed": {
+      "ar-EG": "43612168",
+      "de-DE": "d41737b5",
+      "en-US": "e1f08bc5",
+      "es-ES": "30df0017",
+      "fr-FR": "bfc679b1",
+      "ja-JP": "3812bd64",
+      "ko-KR": "d5d8f751",
+      "pt-PT": "f6ff2b99",
+      "ru-RU": "f93f8d2e"
+    }
   },
   "生成封面图时会占用一定后台资源，建议有独立显卡的电脑开启": {
     "en-US": "When generating the cover image, it will take up a certain amount of background resources. It is recommended to turn on a computer with a discrete graphics card.",

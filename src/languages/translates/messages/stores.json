@@ -3431,20 +3431,42 @@
     "fr-FR": "Lecture vidéo sous-titres bilingues AI",
     "ko-KR": "비디오 재생 AI 이중 언어 자막",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(33851-33867)"],
-    "$id": 41329
+    "$id": 41329,
+    "$reviewed": {
+      "ar-EG": "a25e7913",
+      "de-DE": "910e354f",
+      "en-US": "3249135e",
+      "es-ES": "67fe0bed",
+      "fr-FR": "10bea769",
+      "ja-JP": "e9cb16b0",
+      "ko-KR": "95fe00c4",
+      "pt-PT": "66ff41f1",
+      "ru-RU": "dbd305f2"
+    }
   },
   "【外语视频边播边看双语字幕】播放外语视频时自动识别语音并生成双语字幕，纯本地离线处理，看课追剧无障碍。普通电脑即可运行。": {
     "en-US": "[Watch bilingual subtitles while playing foreign language videos] Automatically recognize speech and generate bilingual subtitles when playing foreign language videos. Pure local offline processing, making watching classes and dramas hassle-free. An ordinary computer can run it.",
     "es-ES": "[Ver subtítulos bilingües mientras reproduce videos en idiomas extranjeros] Reconoce automáticamente el habla y genera subtítulos bilingües al reproducir videos en idiomas extranjeros. Procesamiento local puro fuera de línea, lo que hace que ver clases y dramas sea sin complicaciones. Una computadora común y corriente puede ejecutarlo.",
     "ar-EG": "[مشاهدة ترجمات ثنائية اللغة أثناء تشغيل مقاطع فيديو باللغة الأجنبية] التعرف تلقائيًا على الكلام وإنشاء ترجمات ثنائية اللغة عند تشغيل مقاطع فيديو باللغة الأجنبية. معالجة محلية خالصة دون الاتصال بالإنترنت، مما يجعل مشاهدة الدروس والمسلسلات الدرامية خالية من المتاعب. يمكن لجهاز كمبيوتر عادي تشغيله.",
-    "pt-PT": "[Assista legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros] Reconheça automaticamente a fala e gere legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros. Processamento offline local puro, facilitando a visualização de aulas e dramas. Um computador comum pode executá-lo.",
+    "pt-PT": "[Assista legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros] Reconheça automaticamente a fala e gere legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros. Processamento offline local puro, facilitando a pré-visualização de aulas e dramas. Um computador comum pode executá-lo.",
     "ru-RU": "[Просмотр двуязычных субтитров во время воспроизведения видео на иностранном языке] Автоматическое распознавание речи и создание двуязычных субтитров при воспроизведении видео на иностранном языке. Чистая локальная офлайн-обработка, позволяющая без проблем смотреть уроки и дорамы. Обычный компьютер может запустить его.",
     "ja-JP": "【外国語動画再生中に二か国語字幕を視聴】外国語動画再生時に音声を自動的に認識し、二か国語字幕を生成します。純粋なローカルオフライン処理により、授業やドラマを手間なく視聴できます。通常のコンピュータで実行できます。",
     "de-DE": "[Zweisprachige Untertitel ansehen, während Sie fremdsprachige Videos abspielen] Sprache automatisch erkennen und zweisprachige Untertitel generieren, wenn Sie fremdsprachige Videos abspielen. Reine lokale Offline-Verarbeitung, die das Ansehen von Kursen und Dramen problemlos ermöglicht. Ein normaler Computer kann es ausführen.",
     "fr-FR": "[Regardez des sous-titres bilingues lors de la lecture de vidéos en langue étrangère] Reconnaissez automatiquement la parole et générez des sous-titres bilingues lors de la lecture de vidéos en langue étrangère. Traitement hors ligne local pur, permettant de regarder des cours et des drames sans tracas. Un ordinateur ordinaire peut le faire fonctionner.",
     "ko-KR": "[외국어 영상 재생 중 이중언어 자막 시청] 외국어 영상 재생 시 자동으로 음성을 인식하여 이중언어 자막을 생성합니다. 순수 로컬 오프라인 처리로 수업과 드라마 시청이 번거롭지 않습니다. 일반 컴퓨터에서 실행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(34190-34263)"],
-    "$id": 41330
+    "$id": 41330,
+    "$reviewed": {
+      "ar-EG": "4bdb37ff",
+      "de-DE": "ea0dfcc3",
+      "en-US": "6c928ef1",
+      "es-ES": "9e21c6c5",
+      "fr-FR": "e39b3489",
+      "ja-JP": "b213c24d",
+      "ko-KR": "70c32738",
+      "pt-PT": "e67d7634",
+      "ru-RU": "0b5a0464"
+    }
   },
   "文件AI封面图": {
     "en-US": "File AI cover image",
@@ -3505,7 +3527,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(35842-35849)"],
-    "$id": 35592
+    "$id": 35592,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "旧版文件清理等待重启应用，重启后可重新安装": {
     "en-US": "Cleanup of old version files is waiting for an app restart; you can reinstall after restarting.",

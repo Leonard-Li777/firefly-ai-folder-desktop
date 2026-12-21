@@ -3806,7 +3806,18 @@
     "fr-FR": "Code d'invitation (facultatif)",
     "ko-KR": "초대 코드(선택사항)",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24893-24904)"],
-    "$id": 41383
+    "$id": 41383,
+    "$reviewed": {
+      "ar-EG": "1c55b36d",
+      "de-DE": "9acb1290",
+      "en-US": "99b19672",
+      "es-ES": "da0c5ca3",
+      "fr-FR": "b418aeca",
+      "ja-JP": "0f30fdb8",
+      "ko-KR": "e28be42a",
+      "pt-PT": "90d37180",
+      "ru-RU": "1f889e64"
+    }
   },
   "验证邮箱": {
     "en-US": "Verify email",
@@ -8129,7 +8140,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(132-139)"],
-    "$id": 39227
+    "$id": 39227,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到您当前网络与时区更适合使用国际版。若下载错了安装包，可直接在上方切换至国际版账号登录。": {
     "en-US": "It is detected that your current network and time zone are more suitable for using the international version. If you downloaded the wrong installation package, you can directly switch to the international version account to log in above.",

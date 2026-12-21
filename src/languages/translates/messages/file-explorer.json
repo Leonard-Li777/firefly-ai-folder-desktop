@@ -1925,22 +1925,33 @@
     }
   },
   "播放倍速": {
-    "en-US": "Play double speed",
-    "es-ES": "Juega a doble velocidad",
-    "ar-EG": "العب بسرعة مضاعفة",
-    "pt-PT": "Jogue em velocidade dupla",
-    "ru-RU": "Играй на двойной скорости",
-    "ja-JP": "倍速で再生する",
-    "de-DE": "Spielen Sie mit doppelter Geschwindigkeit",
-    "fr-FR": "Jouez à double vitesse",
-    "ko-KR": "2배속 재생",
+    "en-US": "Playback speed",
+    "es-ES": "Velocidad de reproducción",
+    "ar-EG": "سرعة التشغيل",
+    "pt-PT": "Velocidade de reprodução",
+    "ru-RU": "Скорость воспроизведения",
+    "ja-JP": "再生速度",
+    "de-DE": "Wiedergabegeschwindigkeit",
+    "fr-FR": "Vitesse de lecture",
+    "ko-KR": "재생 속도",
     "$files": [
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(9555-9563)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(9589-9597)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(12481-12489)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(12515-12523)"
     ],
-    "$id": 41367
+    "$id": 41367,
+    "$reviewed": {
+      "ar-EG": "6bc0cff3",
+      "de-DE": "8d885f2a",
+      "en-US": "6ff42b75",
+      "es-ES": "965314a7",
+      "fr-FR": "e4de7c08",
+      "ja-JP": "6763248e",
+      "ko-KR": "4dbbec7d",
+      "pt-PT": "c779760b",
+      "ru-RU": "34f436b0"
+    }
   },
   "等比全显": {
     "en-US": "Equal ratio full display",
@@ -3055,7 +3066,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(501-508)"],
-    "$id": 32275
+    "$id": 32275,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -3273,7 +3295,18 @@
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(10310-10321)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(10343-10354)"
     ],
-    "$id": 41368
+    "$id": 41368,
+    "$reviewed": {
+      "ar-EG": "d5e7b4a3",
+      "de-DE": "f2238b34",
+      "en-US": "52a9210d",
+      "es-ES": "6a000131",
+      "fr-FR": "fdf96467",
+      "ja-JP": "62de3ade",
+      "ko-KR": "35fcd35d",
+      "pt-PT": "a7476373",
+      "ru-RU": "436c017a"
+    }
   },
   "快进 10 秒": {
     "en-US": "Fast forward 10 seconds",
@@ -3289,7 +3322,18 @@
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(10691-10702)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(10724-10735)"
     ],
-    "$id": 41369
+    "$id": 41369,
+    "$reviewed": {
+      "ar-EG": "55c87d86",
+      "de-DE": "22037066",
+      "en-US": "8c0f7966",
+      "es-ES": "726c5c16",
+      "fr-FR": "a23791b5",
+      "ja-JP": "85f79364",
+      "ko-KR": "d6caf0e3",
+      "pt-PT": "dafa1e99",
+      "ru-RU": "074f5379"
+    }
   },
   "取消静音": {
     "en-US": "Un-mute",
@@ -3509,7 +3553,18 @@
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(49718-49727)",
       "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(20699-20708)"
     ],
-    "$id": 40911
+    "$id": 40911,
+    "$reviewed": {
+      "ar-EG": "11eb4e04",
+      "de-DE": "ded62647",
+      "en-US": "b1528960",
+      "es-ES": "06617767",
+      "fr-FR": "7c5e5a75",
+      "ja-JP": "cefc2592",
+      "ko-KR": "6da45d22",
+      "pt-PT": "d74a712d",
+      "ru-RU": "9bfdc07a"
+    }
   },
   "标签时间轴展示模式": {
     "en-US": "Label timeline display mode",
@@ -3522,7 +3577,18 @@
     "fr-FR": "Mode d'affichage de la chronologie des étiquettes",
     "ko-KR": "라벨 타임라인 표시 모드",
     "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(20806-20819)"],
-    "$id": 40912
+    "$id": 40912,
+    "$reviewed": {
+      "ar-EG": "e3c8229f",
+      "de-DE": "009ba811",
+      "en-US": "8a2b1ffd",
+      "es-ES": "06434576",
+      "fr-FR": "56988aa6",
+      "ja-JP": "ec1dacb9",
+      "ko-KR": "851717a1",
+      "pt-PT": "5288f4c9",
+      "ru-RU": "67730bb1"
+    }
   },
   "点击跳转到该画面出现的时间点": {
     "en-US": "Click to jump to the time when this screen appears",
@@ -4457,6 +4523,7 @@
       "en-US": "2883f191",
       "es-ES": "d42212b6",
       "fr-FR": "3de621c5",
+      "ja-JP": "a44d3a04",
       "ko-KR": "c525ecc8",
       "pt-PT": "d42212b6",
       "ru-RU": "1f85d203"
@@ -4613,6 +4680,7 @@
       "en-US": "1dd4642c",
       "es-ES": "5956a2b2",
       "fr-FR": "e4e00d3d",
+      "ja-JP": "cf165610",
       "ko-KR": "e47e4fd5",
       "pt-PT": "5956a2b2",
       "ru-RU": "88eed5cb"
@@ -6372,7 +6440,7 @@
     }
   },
   "切换跟随字幕展开行数": {
-    "en-US": "Switch the number of lines to follow the subtitle expansion",
+    "en-US": "Toggle expanded subtitle lines",
     "es-ES": "Cambie el número de líneas para seguir la expansión de los subtítulos.",
     "ar-EG": "قم بتبديل عدد الأسطر لمتابعة توسيع الترجمة",
     "pt-PT": "Mude o número de linhas para seguir a expansão da legenda",
@@ -6384,7 +6452,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24466-24480)"
     ],
-    "$id": 40913
+    "$id": 40913,
+    "$reviewed": {
+      "ar-EG": "42b16367",
+      "de-DE": "7d08446c",
+      "en-US": "9da09b4d",
+      "es-ES": "0e680dff",
+      "fr-FR": "af08f957",
+      "ja-JP": "0d030277",
+      "ko-KR": "3c759c08",
+      "pt-PT": "b41be707",
+      "ru-RU": "e911b038"
+    }
   },
   "字幕": {
     "en-US": "Subtitles",
@@ -6434,13 +6513,14 @@
       "en-US": "5d05a263",
       "es-ES": "0b174260",
       "fr-FR": "827232d1",
+      "ja-JP": "bef77b75",
       "ko-KR": "8b15d78d",
       "pt-PT": "4b0a21dc",
       "ru-RU": "bdc4db8c"
     }
   },
   "双行": {
-    "en-US": "Double row",
+    "en-US": "Two lines",
     "es-ES": "Doble fila",
     "ar-EG": "صف مزدوج",
     "pt-PT": "Fila dupla",
@@ -6452,7 +6532,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24655-24661)"
     ],
-    "$id": 40916
+    "$id": 40916,
+    "$reviewed": {
+      "ar-EG": "fca45924",
+      "de-DE": "b1cb4cd3",
+      "en-US": "6da105e7",
+      "es-ES": "5a880bf0",
+      "fr-FR": "66690cb9",
+      "ja-JP": "84eef7fb",
+      "ko-KR": "c34d8d29",
+      "pt-PT": "2325c184",
+      "ru-RU": "9d2ce1a4"
+    }
   },
   "点击仅显示译文字幕": {
     "en-US": "Click to show only translated subtitles",
@@ -6467,7 +6558,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(25375-25388)"
     ],
-    "$id": 41370
+    "$id": 41370,
+    "$reviewed": {
+      "ar-EG": "e85f2b13",
+      "de-DE": "69dffa27",
+      "en-US": "7ad6b009",
+      "es-ES": "8a152925",
+      "fr-FR": "71f58946",
+      "ja-JP": "672360e9",
+      "ko-KR": "f1ed0e7a",
+      "pt-PT": "ab0fc99a",
+      "ru-RU": "293b4bd4"
+    }
   },
   "点击显示双语对照字幕": {
     "en-US": "Click to display bilingual subtitles",
@@ -6482,7 +6584,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(25392-25406)"
     ],
-    "$id": 41371
+    "$id": 41371,
+    "$reviewed": {
+      "ar-EG": "5001e2fc",
+      "de-DE": "ac405de1",
+      "en-US": "716048f7",
+      "es-ES": "01f697d3",
+      "fr-FR": "32b0a7e8",
+      "ja-JP": "1823ff6e",
+      "ko-KR": "2ff734da",
+      "pt-PT": "b54578c1",
+      "ru-RU": "a5bc9601"
+    }
   },
   "双语": {
     "en-US": "Bilingual",
@@ -6497,10 +6610,21 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(25434-25440)"
     ],
-    "$id": 41372
+    "$id": 41372,
+    "$reviewed": {
+      "ar-EG": "f06b62d9",
+      "de-DE": "7b0ddcf5",
+      "en-US": "7870ebe4",
+      "es-ES": "999d7df2",
+      "fr-FR": "e0ac024b",
+      "ja-JP": "106b9ebc",
+      "ko-KR": "e03d2e2f",
+      "pt-PT": "1b2e2c58",
+      "ru-RU": "117d1e44"
+    }
   },
   "切片": {
-    "en-US": "Slice",
+    "en-US": "Clips",
     "es-ES": "Rebanada",
     "ar-EG": "شريحة",
     "pt-PT": "Fatiar",
@@ -6512,7 +6636,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(27413-27419)"
     ],
-    "$id": 41373
+    "$id": 41373,
+    "$reviewed": {
+      "ar-EG": "0ffc14f8",
+      "de-DE": "47aab2b9",
+      "en-US": "36b412c0",
+      "es-ES": "ffd6b306",
+      "fr-FR": "59be4de0",
+      "ja-JP": "4dc946ad",
+      "ko-KR": "16cf8a52",
+      "pt-PT": "0cd6cabd",
+      "ru-RU": "66996ced"
+    }
   },
   "当前时段无字幕": {
     "en-US": "There are no subtitles in the current time period",
@@ -6527,7 +6662,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28115-28126)"
     ],
-    "$id": 40917
+    "$id": 40917,
+    "$reviewed": {
+      "ar-EG": "31790bb0",
+      "de-DE": "816b684c",
+      "en-US": "09f58eda",
+      "es-ES": "0adac367",
+      "fr-FR": "6b64ff86",
+      "ja-JP": "35b4974b",
+      "ko-KR": "b8e32b0b",
+      "pt-PT": "9de9d8f8",
+      "ru-RU": "3e499e0a"
+    }
   },
   "已隐藏，点击展开": {
     "en-US": "Hidden, click to expand",
@@ -6542,7 +6688,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28270-28282)"
     ],
-    "$id": 41374
+    "$id": 41374,
+    "$reviewed": {
+      "ar-EG": "c21449f0",
+      "de-DE": "9edf8f49",
+      "en-US": "6928ce8a",
+      "es-ES": "ef24ab6e",
+      "fr-FR": "38610e84",
+      "ja-JP": "0af8e254",
+      "ko-KR": "0d11d08d",
+      "pt-PT": "97903622",
+      "ru-RU": "70f5fc06"
+    }
   },
   "内容时间轴": {
     "en-US": "Content timeline",
@@ -6558,7 +6715,18 @@
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32210-32219)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(49003-49012)"
     ],
-    "$id": 41375
+    "$id": 41375,
+    "$reviewed": {
+      "ar-EG": "1d53dbd2",
+      "de-DE": "8dc5c6ab",
+      "en-US": "b954e257",
+      "es-ES": "92a00041",
+      "fr-FR": "698bee19",
+      "ja-JP": "cdda9211",
+      "ko-KR": "513de883",
+      "pt-PT": "9e84cacd",
+      "ru-RU": "13d24fe5"
+    }
   },
   "展示模式": {
     "en-US": "Display mode",
@@ -6573,7 +6741,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32398-32406)"
     ],
-    "$id": 41376
+    "$id": 41376,
+    "$reviewed": {
+      "ar-EG": "fb6a3c1f",
+      "de-DE": "82cbb800",
+      "en-US": "627bc304",
+      "es-ES": "5ebae861",
+      "fr-FR": "8027421a",
+      "ja-JP": "14f7d85c",
+      "ko-KR": "88da4406",
+      "pt-PT": "c08d4a2d",
+      "ru-RU": "068bcdb3"
+    }
   },
   "跟随": {
     "en-US": "Follow",
@@ -6588,7 +6767,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33066-33072)"
     ],
-    "$id": 40918
+    "$id": 40918,
+    "$reviewed": {
+      "ar-EG": "32fc0f53",
+      "de-DE": "f972c737",
+      "en-US": "66587a7a",
+      "es-ES": "71f253d6",
+      "fr-FR": "7cca6c92",
+      "ja-JP": "5c5eed23",
+      "ko-KR": "52bf2d0a",
+      "pt-PT": "71f253d6",
+      "ru-RU": "29456be3"
+    }
   },
   "全文": {
     "en-US": "Full text",
@@ -6603,7 +6793,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33644-33650)"
     ],
-    "$id": 40919
+    "$id": 40919,
+    "$reviewed": {
+      "ar-EG": "799394b3",
+      "de-DE": "e5f74be8",
+      "en-US": "d08e882f",
+      "es-ES": "c9875958",
+      "fr-FR": "df5add30",
+      "ja-JP": "9ef4fb9f",
+      "ko-KR": "874fdb8f",
+      "pt-PT": "c9875958",
+      "ru-RU": "033924e4"
+    }
   },
   "内容筛选": {
     "en-US": "Content filtering",
@@ -6618,7 +6819,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33756-33764)"
     ],
-    "$id": 41377
+    "$id": 41377,
+    "$reviewed": {
+      "ar-EG": "ef5c0154",
+      "de-DE": "2462372d",
+      "en-US": "412fd8be",
+      "es-ES": "93ad6755",
+      "fr-FR": "483a6bd8",
+      "ja-JP": "a49fba89",
+      "ko-KR": "19099033",
+      "pt-PT": "c7747a65",
+      "ru-RU": "a705f19b"
+    }
   },
   "全部": {
     "en-US": "All",
@@ -6659,7 +6871,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(34957-34963)"
     ],
-    "$id": 40921
+    "$id": 40921,
+    "$reviewed": {
+      "ar-EG": "b9419568",
+      "de-DE": "d4248534",
+      "en-US": "61852524",
+      "es-ES": "100f9979",
+      "fr-FR": "50e19fda",
+      "ja-JP": "1f4ae939",
+      "ko-KR": "8a512aa8",
+      "pt-PT": "0f5e4f08",
+      "ru-RU": "4e4cc5c9"
+    }
   },
   "语音": {
     "en-US": "Voice",
@@ -6676,7 +6899,18 @@
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(40310-40316)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43576-43582)"
     ],
-    "$id": 40922
+    "$id": 40922,
+    "$reviewed": {
+      "ar-EG": "06d9927a",
+      "de-DE": "6d9653f5",
+      "en-US": "3091c844",
+      "es-ES": "0d1c9a3f",
+      "fr-FR": "44ca9d35",
+      "ja-JP": "7e4d6c40",
+      "ko-KR": "bde3fe0b",
+      "pt-PT": "0d1c9a3f",
+      "ru-RU": "d87f672b"
+    }
   },
   "音乐/环境": {
     "en-US": "Music/environment",
@@ -6691,7 +6925,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44414-44423)"
     ],
-    "$id": 40923
+    "$id": 40923,
+    "$reviewed": {
+      "ar-EG": "0702376b",
+      "de-DE": "dc4624e3",
+      "en-US": "21991259",
+      "es-ES": "cd39aa79",
+      "fr-FR": "1e03a0ce",
+      "ja-JP": "defccd1b",
+      "ko-KR": "ccb78104",
+      "pt-PT": "cd39aa79",
+      "ru-RU": "efbcde4f"
+    }
   },
   "氛围/情绪": {
     "en-US": "Atmosphere/mood",
@@ -6706,7 +6951,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44986-44995)"
     ],
-    "$id": 40924
+    "$id": 40924,
+    "$reviewed": {
+      "ar-EG": "8b425495",
+      "de-DE": "23fe6c83",
+      "en-US": "eee26aaf",
+      "es-ES": "d1769eeb",
+      "fr-FR": "ddb1e5c6",
+      "ja-JP": "c1e84876",
+      "ko-KR": "ffd36884",
+      "pt-PT": "8a7080c9",
+      "ru-RU": "ad234697"
+    }
   },
   "氛围": {
     "en-US": "Atmosphere",
@@ -6721,23 +6977,45 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45479-45485)"
     ],
-    "$id": 40925
+    "$id": 40925,
+    "$reviewed": {
+      "ar-EG": "52ae7f28",
+      "de-DE": "2eeeb45e",
+      "en-US": "22102637",
+      "es-ES": "32e2c152",
+      "fr-FR": "78c925f8",
+      "ja-JP": "be647e9e",
+      "ko-KR": "df72a875",
+      "pt-PT": "1a6f9f23",
+      "ru-RU": "b3a85c48"
+    }
   },
   "运镜": {
-    "en-US": "Movement of the mirror",
-    "es-ES": "Movimiento del espejo",
-    "ar-EG": "حركة المرآة",
-    "pt-PT": "Movimento do espelho",
-    "ru-RU": "Движение зеркала",
-    "ja-JP": "ミラーの動き",
-    "de-DE": "Bewegung des Spiegels",
-    "fr-FR": "Mouvement du miroir",
-    "ko-KR": "거울의 움직임",
+    "en-US": "Camera movement",
+    "es-ES": "Movimiento de cámara",
+    "ar-EG": "حركة الكاميرا",
+    "pt-PT": "Movimento de câmara",
+    "ru-RU": "Движение камеры",
+    "ja-JP": "カメラワーク",
+    "de-DE": "Kamerabewegung",
+    "fr-FR": "Mouvement de caméra",
+    "ko-KR": "카메라 무빙",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45809-45815)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(46305-46311)"
     ],
-    "$id": 40926
+    "$id": 40926,
+    "$reviewed": {
+      "ar-EG": "b8f5a5b8",
+      "de-DE": "2dc0f7fa",
+      "en-US": "d7179270",
+      "es-ES": "b9978999",
+      "fr-FR": "e0ef6595",
+      "ja-JP": "d7fd15e4",
+      "ko-KR": "57633946",
+      "pt-PT": "1294de47",
+      "ru-RU": "b3735814"
+    }
   },
   "标签": {
     "en-US": "Tags",
@@ -6779,10 +7057,21 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(47669-47684)"
     ],
-    "$id": 40928
+    "$id": 40928,
+    "$reviewed": {
+      "ar-EG": "3da35c64",
+      "de-DE": "fa1ed97c",
+      "en-US": "35d3c50c",
+      "es-ES": "fafdcc8f",
+      "fr-FR": "08c1aad0",
+      "ja-JP": "74ff4980",
+      "ko-KR": "882f37ba",
+      "pt-PT": "597f55bc",
+      "ru-RU": "67ba82e6"
+    }
   },
   "视频时间轴切换": {
-    "en-US": "Video timeline switching",
+    "en-US": "Switch video timeline",
     "es-ES": "Cambio de línea de tiempo de vídeo",
     "ar-EG": "تبديل الجدول الزمني للفيديو",
     "pt-PT": "Mudança na linha do tempo do vídeo",
@@ -6794,7 +7083,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(48195-48206)"
     ],
-    "$id": 40909
+    "$id": 40909,
+    "$reviewed": {
+      "ar-EG": "22398ef0",
+      "de-DE": "f6061581",
+      "en-US": "a8c67854",
+      "es-ES": "1873ab5b",
+      "fr-FR": "3177b15c",
+      "ja-JP": "37bb252f",
+      "ko-KR": "4597e38f",
+      "pt-PT": "cc9431a3",
+      "ru-RU": "8418b63e"
+    }
   },
   "无效或损坏的 Live2D MOC3 文件": {
     "en-US": "Invalid or corrupt Live2D MOC3 file",

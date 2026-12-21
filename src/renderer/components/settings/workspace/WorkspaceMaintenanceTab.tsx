@@ -681,7 +681,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
       </Card>
 
       {/* 5. 两段式安全重置 AI 分析数据（原「工作流绑定与白名单快照保护」已合并至顶部目录概览卡片） */}
-      <Card className="p-4 flex items-center justify-between gap-4 border-destructive/30 bg-destructive/5 dark:bg-destructive/10 hover:border-destructive/40 transition-colors">
+      <Card className="p-4 flex items-center justify-between gap-4 border-border/70 hover:border-destructive/40 transition-colors">
         <div className="flex items-start gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center shrink-0 mt-0.5">
             <RotateCcw className="w-4 h-4" />
@@ -698,10 +698,10 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
 
         <Button
           type="button"
-          variant="destructive"
+          variant="outline"
           size="sm"
           onClick={() => setShowResetDialog(true)}
-          className="text-xs font-semibold shrink-0 h-8 px-3 shadow-xs flex items-center gap-1.5"
+          className="text-xs font-semibold text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0 h-8 px-3 flex items-center gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{t('重置数据...')}</span>
@@ -709,7 +709,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
       </Card>
 
       {/* 6. 条目 5: 从应用中移除工作目录 */}
-      <Card className="p-4 flex items-center justify-between gap-4 border-border/70 hover:border-destructive/40 transition-colors">
+      <Card className="p-4 flex items-center justify-between gap-4 border-destructive/30 bg-destructive/5 dark:bg-destructive/10 hover:border-destructive/40 transition-colors">
         <div className="flex items-start gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center shrink-0 mt-0.5">
             <Trash2 className="w-4 h-4" />
@@ -726,10 +726,10 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
 
         <Button
           type="button"
-          variant="outline"
+          variant="destructive"
           size="sm"
           onClick={() => setShowDeleteDialog(true)}
-          className="text-xs font-semibold text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0 h-8 px-3 flex items-center gap-1.5"
+          className="text-xs font-semibold shrink-0 h-8 px-3 shadow-xs flex items-center gap-1.5"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span>{t('移除目录...')}</span>
