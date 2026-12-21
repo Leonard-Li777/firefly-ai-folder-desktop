@@ -608,6 +608,7 @@ export interface AvEnhanceRuntimeBootstrapDeps {
     text?: string
     language?: string
     hasPreciseTimestamps?: boolean
+    decodeFailed?: boolean
     segments?: Array<{ startMs: number; endMs: number; text: string }>
   } | null>
   resolveBoundAccountId?: AccountBindingResolver
@@ -1474,6 +1475,7 @@ export function createAvEnhanceIpcRuntime(
               text?: string
               language?: string
               hasPreciseTimestamps?: boolean
+              decodeFailed?: boolean
               segments?: Array<{ startMs: number; endMs: number; text: string }>
             } | null>
           }
@@ -1554,6 +1556,9 @@ export function createAvEnhanceIpcRuntime(
         }
 
         const result = await transcribeAudioFile(targetAudioPath, { signal })
+        if (signal?.aborted) {
+          return null
+        }
         const text = typeof result?.text === 'string' ? result.text.trim() : ''
         const detectedLanguage =
           typeof result?.language === 'string' && result.language.trim().length > 0
@@ -1604,8 +1609,16 @@ export function createAvEnhanceIpcRuntime(
         if (text.length > 0) {
           return text
         }
+        // CPU SenseVoice + Silero VAD 正常完成（非 decodeFailed）且确认无对话时，直接返回显式空结构 { text: '', cues: [] }，
+        // 以便编排器与 ASR 失败/跳过/解码失败返回的 null 区分并清空 WeMM-Video 幻觉 speechText，同时避免旧缓存覆盖真静音判定。
+        if (result !== null && result !== undefined && result.decodeFailed !== true) {
+          return { text: '', cues: [] }
+        }
         return fallbackCachedFullAsr()
       } catch (err) {
+        if (signal?.aborted) {
+          return null
+        }
         logger.debug(
           LogCategory.AI_SERVICE,
           `[AvEnhanceRuntime] CPU SenseVoice 窗口转写降级跳过 (${fileFingerprint}, ${startSec}-${endSec}s): ${

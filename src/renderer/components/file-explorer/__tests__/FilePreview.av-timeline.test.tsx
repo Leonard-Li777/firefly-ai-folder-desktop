@@ -752,7 +752,7 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
     expect(sanitizeStage3AudioField('今天天气真不错')).toBe('今天天气真不错')
   })
 
-  it('switches single-line display between slice description and padded timed speechCues without flashing', () => {
+  it('switches single-line display between slice description and timed speechCues by interval without flashing', () => {
     const seg: Stage3TimelineSegment = {
       startSec: 0,
       endSec: 60,

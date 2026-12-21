@@ -14,6 +14,7 @@ import {
   formatPlaybackRateLabel,
   loadMediaPlaybackRateState
 } from '../../../stores/preview-overlay-store'
+import { logger } from '@firefly/shared'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 
 vi.mock('@app/languages', () => ({
@@ -653,6 +654,44 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       expect(controlsBar.getAttribute('data-visible')).toBe('true')
     } finally {
       vi.useRealTimers()
+      unmount()
+    }
+  })
+
+  it('tryPlayNative skips play() when src is empty and silences NotSupportedError without warning', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const notSupportedErr = Object.assign(new Error('The element has no supported sources.'), {
+      name: 'NotSupportedError'
+    })
+    const playMock = vi.fn().mockRejectedValue(notSupportedErr)
+
+    const { container, unmount } = render(
+      <FilePreview
+        filePath="D:\\videos\\unsupported-hevc.mkv"
+        fileName="unsupported-hevc.mkv"
+        extension=".mkv"
+      />
+    )
+    try {
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      Object.defineProperty(video, 'play', { configurable: true, value: playMock })
+
+      // 1) 空 src 时 canPlay 不应触发 play()
+      video.removeAttribute('src')
+      Object.defineProperty(video, 'currentSrc', { configurable: true, value: '' })
+      fireEvent.canPlay(video)
+      expect(playMock).not.toHaveBeenCalled()
+
+      // 2) 有 src 但 play() 抛出 NotSupportedError 时静默忽略，不刷 logger.warn
+      video.setAttribute('src', 'local-file:///D:/videos/unsupported-hevc.mkv')
+      fireEvent.canPlay(video)
+      expect(playMock).toHaveBeenCalledTimes(1)
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      warnSpy.mockRestore()
       unmount()
     }
   })
