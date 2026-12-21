@@ -139,7 +139,7 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
             defaultSize: 1.35,
             minSize: 160,
             content: (
-              <div className="h-full overflow-y-auto p-4 md:p-6 relative">
+              <div className="h-full w-full flex-1 min-w-0 overflow-y-auto p-4 md:p-6 relative">
                 {isGenerating ? (
                   <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground">
                     <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
@@ -162,7 +162,7 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
                     </Button>
                   </div>
                 ) : tree.length > 0 ? (
-                  <div className="space-y-4 max-w-4xl mx-auto">
+                  <div className="w-full space-y-4">
                     {qualityGuidanceHint && (
                       <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                         <MaterialIcon
