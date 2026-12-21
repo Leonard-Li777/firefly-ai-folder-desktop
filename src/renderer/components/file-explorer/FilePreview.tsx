@@ -379,14 +379,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const tick = () => {
       if (disposed) return
       const v = videoRef.current
-      if (
-        v &&
-        !v.paused &&
-        !v.ended &&
-        Date.now() - lastPlaybackTickMsRef.current >= tickIntervalMs
-      ) {
-        syncLivePlaybackTimeImmediate(v)
-      }
+      const elapsed = Date.now() - lastPlaybackTickMsRef.current
+      if (v && !v.paused && !v.ended && elapsed >= tickIntervalMs) syncLivePlaybackTimeImmediate(v)
       rafId = requestAnimationFrame(tick)
     }
 
