@@ -505,4 +505,144 @@ describe('WeMMWaveOrchestrator 尾部截断/越界 codec_error 容错降级', ()
       expect.objectContaining({ terminal: true, incrementRetry: false })
     )
   })
+
+  it('Stage 3: CPU SenseVoice 返回显式空结果 { text: "", cues: [] } 时清空 WeMM-Video 幻觉 speechText', async () => {
+    const row = makeBaseRow({
+      video_duration_sec: 45,
+      end_sec: 45,
+      stage2_status: 'done',
+      stage3_status: 'processing'
+    })
+    const dao = {
+      checkpointStage3Summary: vi.fn().mockReturnValue({ ok: true, version: 2 }),
+      commitStage3Summary: vi.fn().mockReturnValue({ ok: true, version: 3 }),
+      failStage3Segment: vi.fn(),
+      getWorkspaceEffectiveTier: vi.fn().mockReturnValue('pro')
+    } as unknown as VideoAvEnhancementDao
+
+    const orch = new WeMMWaveOrchestrator({
+      dao,
+      engineClient: {
+        streamVideoAnalyze: vi.fn().mockResolvedValue({
+          modelVer: 'wemm-video-2b-v1',
+          summary: {
+            schemaVersion: 1,
+            modelVer: 'wemm-video-2b-v1',
+            qualityPreset: 'standard',
+            hasEffectiveAudio: true,
+            segments: [
+              {
+                startSec: 0,
+                endSec: 45,
+                anchorTimeSec: 5,
+                summary: '无人机航拍山谷日出全景',
+                cameraMovement: [],
+                moodTags: [],
+                bgmDescription: '轻柔钢琴配乐',
+                speechText: '幻觉字幕文本',
+                spokenKeywords: []
+              }
+            ]
+          }
+        })
+      } as never,
+      vramArbiter: {} as never,
+      mainQueue: {} as never,
+      vectorStore: {} as never,
+      resolveMediaFile: vi.fn().mockResolvedValue({
+        mediaPath: 'G:\\video\\bgm-only.mp4',
+        allowedRoots: ['G:\\video']
+      }),
+      resolveSpeechTranscript: vi.fn().mockResolvedValue({ text: '', cues: [] }),
+      now: () => 2000
+    })
+
+    await (
+      orch as unknown as {
+        runStage3SegmentWithRetry: (...args: unknown[]) => Promise<unknown>
+      }
+    ).runStage3SegmentWithRetry(
+      makeJobState({ currentWave: 'stage3' }),
+      row,
+      makeConfig(),
+      'standard',
+      'v1'
+    )
+
+    expect(dao.commitStage3Summary).toHaveBeenCalledTimes(1)
+    const committedSummary = (dao.commitStage3Summary as ReturnType<typeof vi.fn>).mock.calls[0][4]
+    expect(committedSummary.segments).toHaveLength(1)
+    expect(committedSummary.segments[0].summary).toBe('无人机航拍山谷日出全景')
+    expect(committedSummary.segments[0].speechText).toBe('')
+    expect(committedSummary.segments[0].speechCues).toBeUndefined()
+  })
+
+  it('Stage 3: CPU SenseVoice 返回 null（失败/跳过）时保留 WeMM-Video 原 speechText', async () => {
+    const row = makeBaseRow({
+      video_duration_sec: 45,
+      end_sec: 45,
+      stage2_status: 'done',
+      stage3_status: 'processing'
+    })
+    const dao = {
+      checkpointStage3Summary: vi.fn().mockReturnValue({ ok: true, version: 2 }),
+      commitStage3Summary: vi.fn().mockReturnValue({ ok: true, version: 3 }),
+      failStage3Segment: vi.fn(),
+      getWorkspaceEffectiveTier: vi.fn().mockReturnValue('pro')
+    } as unknown as VideoAvEnhancementDao
+
+    const orch = new WeMMWaveOrchestrator({
+      dao,
+      engineClient: {
+        streamVideoAnalyze: vi.fn().mockResolvedValue({
+          modelVer: 'wemm-video-2b-v1',
+          summary: {
+            schemaVersion: 1,
+            modelVer: 'wemm-video-2b-v1',
+            qualityPreset: 'standard',
+            hasEffectiveAudio: true,
+            segments: [
+              {
+                startSec: 0,
+                endSec: 45,
+                anchorTimeSec: 5,
+                summary: '室内访谈镜头',
+                cameraMovement: [],
+                moodTags: [],
+                bgmDescription: '',
+                speechText: '欢迎收看本期节目',
+                spokenKeywords: []
+              }
+            ]
+          }
+        })
+      } as never,
+      vramArbiter: {} as never,
+      mainQueue: {} as never,
+      vectorStore: {} as never,
+      resolveMediaFile: vi.fn().mockResolvedValue({
+        mediaPath: 'G:\\video\\interview.mp4',
+        allowedRoots: ['G:\\video']
+      }),
+      resolveSpeechTranscript: vi.fn().mockResolvedValue(null),
+      now: () => 2000
+    })
+
+    await (
+      orch as unknown as {
+        runStage3SegmentWithRetry: (...args: unknown[]) => Promise<unknown>
+      }
+    ).runStage3SegmentWithRetry(
+      makeJobState({ currentWave: 'stage3' }),
+      row,
+      makeConfig(),
+      'standard',
+      'v1'
+    )
+
+    expect(dao.commitStage3Summary).toHaveBeenCalledTimes(1)
+    const committedSummary = (dao.commitStage3Summary as ReturnType<typeof vi.fn>).mock.calls[0][4]
+    expect(committedSummary.segments).toHaveLength(1)
+    expect(committedSummary.segments[0].speechText).toBe('欢迎收看本期节目')
+  })
 })

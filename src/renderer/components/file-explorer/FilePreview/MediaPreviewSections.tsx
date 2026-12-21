@@ -570,6 +570,7 @@ function buildCueWindows(seg: Stage3TimelineSegment): CueTimeWindow[] {
         cue.text.length > 0 &&
         Number.isFinite(cue.startSec) &&
         Number.isFinite(cue.endSec) &&
+        cue.startSec >= 0 &&
         cue.endSec > cue.startSec
     )
     .sort((a, b) => a.startSec - b.startSec || a.endSec - b.endSec)

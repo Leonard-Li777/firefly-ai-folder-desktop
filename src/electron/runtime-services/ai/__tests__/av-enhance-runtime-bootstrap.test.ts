@@ -1931,4 +1931,170 @@ describe('av-enhance-runtime-bootstrap', () => {
     ])
     expect(zhSummary.segments[0].speechCues[0].originalText).toBeUndefined()
   })
+
+  it('T-19: resolveSpeechTranscript 区分 decodeFailed 与确认无对话（真静音清空幻觉 speechText，decodeFailed 保留原 speechText）', async () => {
+    const db = createInMemoryAvDb()
+    db.exec(`ALTER TABLE file_contents ADD COLUMN asr BLOB`)
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString()
+      const body = init?.body ? JSON.parse(String(init.body)) : {}
+      if (url.endsWith('/api/wemm/profile')) {
+        return new Response(
+          JSON.stringify({
+            profileVersion: 'v1',
+            snapshot: {
+              platform: 'win32',
+              platformProbeRegistered: true,
+              isUnifiedMemory: false,
+              budgetMb: 12000,
+              currentUsageMb: 1000,
+              physicalVramMb: 12288,
+              physicalRamMb: 32768,
+              freeRamMb: 16384,
+              source: 'dxgi',
+              confidence: 'high',
+              sampledAt: Date.now()
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/acquire') || url.endsWith('/api/wemm/focus/swap')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease-silence-1',
+            lease_seq: { bootId: 'boot-1', seq: 1 },
+            wave_idx: 1,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/video-analyze')) {
+        const mediaPath = String(body.media_path ?? '')
+        const isSilence = mediaPath.includes('bgm_silence')
+        const ndjson =
+          JSON.stringify({
+            type: 'result',
+            model_ver: 'wemm-video-2b-v1',
+            summary: {
+              schemaVersion: 1,
+              modelVer: 'wemm-video-2b-v1',
+              qualityPreset: 'standard',
+              hasEffectiveAudio: true,
+              segments: [
+                {
+                  startSec: 0,
+                  endSec: 40,
+                  summary: isSilence ? '纯配乐航拍镜头' : '音频解码异常但有对白镜头',
+                  cameraMovement: [],
+                  moodTags: [],
+                  bgmDescription: '',
+                  speechText: isSilence ? 'WeMM 幻觉字幕' : '保留的真实对白',
+                  spokenKeywords: [],
+                  anchorTimeSec: 0
+                }
+              ]
+            }
+          }) + '\n'
+        return new Response(ndjson, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const completedFingerprints: string[] = []
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      getUserLocale: () => 'zh-CN',
+      fetchImpl: fetchMock as any,
+      sliceAudioWindow: async ({ mediaPath }) =>
+        mediaPath.includes('bgm_silence') ? 'C:\\tmp\\silence.wav' : 'C:\\tmp\\decode_fail.wav',
+      transcribeAudioFile: async audioPath => {
+        if (audioPath.includes('silence')) {
+          return { text: '', segments: [] }
+        }
+        return { text: '', segments: [], decodeFailed: true }
+      },
+      policyProvider: {
+        resolveCurrentAccountId: () => 'acct-pro',
+        resolveEffectiveWeMMTier: () => ({ status: 'PRO', tier: 'pro', authSessionEpoch: 1 }),
+        getAuthSessionEpoch: () => 1,
+        getQuotaPolicy: () => ({ freeCapRatio: 0.6, freeMaxCapSec: 300, shortVideoExemptSec: 3 }),
+        getCanonicalPolicyHash: () => '0.6:300:3'
+      },
+      serviceLifecycle: {
+        getStatus: () => 'ready',
+        isAvailable: () => true,
+        ensureRunning: async () => true
+      },
+      mainQueue: {
+        setEnginePaused: async () => {},
+        isEnginePaused: () => false
+      },
+      vectorStore: {
+        upsertVector: async () => {},
+        deleteVectors: async () => ({ deletedCount: 0 })
+      },
+      onStage3EgressCompleted: async payload => {
+        completedFingerprints.push(payload.fileFingerprint)
+      }
+    })
+
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'WS1', 'D:\\\\videos')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_silence', 'bgm_silence.mp4', 'D:\\\\videos\\\\bgm_silence.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, file_fingerprint, name, path) VALUES (1, 'fp_decode_fail', 'decode_fail.mp4', 'D:\\\\videos\\\\decode_fail.mp4')`
+    ).run()
+    // 预置旧缓存 file_contents.asr，验证真静音不被旧缓存掩盖
+    db.prepare(`INSERT INTO file_contents (file_fingerprint, asr) VALUES ('fp_silence', ?)`).run(
+      '历史过期缓存对白'
+    )
+
+    rt.dao.upsertAccountEntitlement('acct-pro', 'pro', 1)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_silence', 40)
+    rt.dao.enqueueVideoForEnhancement('1', 'fp_decode_fail', 40)
+    db.prepare(
+      `UPDATE video_av_enhancements SET stage2_status = 'done', has_audio_stream = 1 WHERE workspace_id = '1'`
+    ).run()
+
+    const startRes = await rt.orchestrator.startWorkspaceWave('1', {
+      trigger: 'manual',
+      preferredQueue: 'stage3',
+      preemptRunning: true
+    })
+    expect(startRes.ok).toBe(true)
+
+    for (let i = 0; i < 80 && completedFingerprints.length < 2; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    expect(completedFingerprints).toHaveLength(2)
+
+    const silenceRow = db
+      .prepare(
+        `SELECT stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_silence' AND seg_index = 0`
+      )
+      .get() as { stage3_summary_json: string }
+    const silenceSummary = JSON.parse(silenceRow.stage3_summary_json)
+    expect(silenceSummary.segments[0].speechText).toBe('')
+    expect(silenceSummary.segments[0].speechCues).toBeUndefined()
+
+    const decodeFailRow = db
+      .prepare(
+        `SELECT stage3_summary_json FROM video_av_enhancements
+         WHERE workspace_id = '1' AND file_fingerprint = 'fp_decode_fail' AND seg_index = 0`
+      )
+      .get() as { stage3_summary_json: string }
+    const decodeFailSummary = JSON.parse(decodeFailRow.stage3_summary_json)
+    expect(decodeFailSummary.segments[0].speechText).toBe('保留的真实对白')
+  })
 })
