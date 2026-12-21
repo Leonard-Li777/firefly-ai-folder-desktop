@@ -6,6 +6,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { FilePreview } from '../FilePreview'
 import {
   findActiveStage3SegmentIndex,
+  resolveFollowSubtitleDisplay,
   sanitizeStage3AudioField,
   type Stage3TimelineSegment
 } from '../FilePreview/MediaPreviewSections'
@@ -262,9 +263,19 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       expect(screen.getByTestId('preview-multimodal-box').className).toContain('ph-mask')
       const subtitleBar = screen.getByTestId('video-follow-subtitle-bar')
       expect(subtitleBar.className).toContain('ph-mask')
+      // Subtitle bar defaults to 1-line expanded so subtitles are visible immediately
+      expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('1')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('这是第二段')
 
-      // Expanding subtitle bar shows active segment text
+      // Cycling subtitle bar toggle: 1 (single) -> 2 (double) -> 0 (hidden) -> 1 (single)
       fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
+      expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('2')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('这是第二段')
+      fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
+      expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('0')
+      expect(screen.queryByTestId('video-follow-subtitle-text')).toBeNull()
+      fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
+      expect(subtitleBar.getAttribute('data-expanded-lines')).toBe('1')
       expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('这是第二段')
 
       // Switching to transcript mode lists all segments; clicking [80, 100] seeks video to 80
@@ -543,7 +554,7 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
     }
   })
 
-  it('renders full structured slice metadata (mood/camera/bgm/keywords), removes outer frame on 影音时间轴, and renames 画面时间轴 to 标签时间轴', async () => {
+  it('renders grouped structured slice metadata (mood/camera/tags), removes outer frame on 内容时间轴, and renames 影音时间轴 to 内容时间轴', async () => {
     ;(window as any).electronAPI.getVideoStage3SummaryByFilePath = vi.fn().mockResolvedValue({
       hasEffectiveAudio: true,
       segments: [
@@ -580,26 +591,27 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       expect(tagTimeline.textContent).toContain('标签时间轴')
       expect(tagTimeline.textContent).not.toContain('画面时间轴')
 
-      // 影音时间轴去掉外框（无 bg-muted/40 / border-border/50 卡片框）
+      // 内容时间轴更名生效且去掉外框（无 bg-muted/40 / border-border/50 卡片框）
       const avBox = await screen.findByTestId('preview-multimodal-box')
       expect(avBox.getAttribute('data-av-timeline')).toBe('true')
+      expect(avBox.textContent).toContain('内容时间轴')
+      expect(avBox.textContent).not.toContain('影音时间轴')
       expect(avBox.className).not.toContain('bg-muted/40')
       expect(avBox.className).not.toContain('border-border/50')
 
-      // 展示全量结构化字段：音乐/环境、氛围/情绪、运镜、关键词
+      // 展示按类别分色聚合的结构化字段：音乐/环境、氛围、运镜、标签（每类仅显示一次前缀，无冗余重复）
       expect(screen.getByTestId('av-timeline-segment-bgm').textContent).toContain(
         '轻柔爵士钢琴配乐'
       )
-      const moods = screen.getAllByTestId('av-timeline-segment-mood').map(el => el.textContent)
-      expect(moods.join(' ')).toContain('温馨')
-      expect(moods.join(' ')).toContain('放松')
-      const cameras = screen.getAllByTestId('av-timeline-segment-camera').map(el => el.textContent)
-      expect(cameras.join(' ')).toContain('中景')
-      expect(cameras.join(' ')).toContain('缓慢推进')
-      const keywords = screen
-        .getAllByTestId('av-timeline-segment-keyword')
-        .map(el => el.textContent)
-      expect(keywords).toEqual(['#咖啡馆', '#天气'])
+      const moodGroup = screen.getAllByTestId('av-timeline-segment-mood')
+      expect(moodGroup).toHaveLength(1)
+      expect(moodGroup[0].textContent).toBe('氛围：温馨、放松')
+      const cameraGroup = screen.getAllByTestId('av-timeline-segment-camera')
+      expect(cameraGroup).toHaveLength(1)
+      expect(cameraGroup[0].textContent).toBe('运镜：中景、缓慢推进')
+      const keywordGroup = screen.getAllByTestId('av-timeline-segment-keyword')
+      expect(keywordGroup).toHaveLength(1)
+      expect(keywordGroup[0].textContent).toBe('标签：咖啡馆、天气')
     } finally {
       playSpy.mockRestore()
     }
@@ -738,5 +750,284 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       '轻柔爵士钢琴配乐，伴有窗外雨声'
     )
     expect(sanitizeStage3AudioField('今天天气真不错')).toBe('今天天气真不错')
+  })
+
+  it('switches single-line display between slice description and padded timed speechCues without flashing', () => {
+    const seg: Stage3TimelineSegment = {
+      startSec: 0,
+      endSec: 60,
+      summary: '室内人物对话全景镜头',
+      speechText: '你好 快走 马上到',
+      speechCues: [
+        { startSec: 5.0, endSec: 6.0, text: '你好' },
+        { startSec: 12.0, endSec: 12.4, text: '快走' },
+        { startSec: 20.0, endSec: 21.0, text: '第一句连说' },
+        { startSec: 21.2, endSec: 22.0, text: '第二句紧接' }
+      ]
+    }
+
+    // 字幕前：精确显示切片描述
+    expect(resolveFollowSubtitleDisplay(seg, 2.0, true)).toEqual({
+      mode: 'summary',
+      text: '室内人物对话全景镜头',
+      timestampSec: 0,
+      cueIndex: -1
+    })
+
+    // 字幕提前余量 (5.0 - 0.35 = 4.65)：4.7s 提前切入字幕
+    expect(resolveFollowSubtitleDisplay(seg, 4.7, true)).toEqual({
+      mode: 'subtitle',
+      text: '你好',
+      timestampSec: 5.0,
+      cueIndex: 0
+    })
+
+    // 字幕结束后延余量 (6.0 + 0.85 = 6.85)：6.7s 仍稳定停留
+    expect(resolveFollowSubtitleDisplay(seg, 6.7, true)).toEqual({
+      mode: 'subtitle',
+      text: '你好',
+      timestampSec: 5.0,
+      cueIndex: 0
+    })
+
+    // 字幕时间与余量过去后：自动回显切片描述
+    expect(resolveFollowSubtitleDisplay(seg, 7.2, true)).toEqual({
+      mode: 'summary',
+      text: '室内人物对话全景镜头',
+      timestampSec: 0,
+      cueIndex: -1
+    })
+
+    // 极短快语 (12.0..12.4，仅 0.4s)：最小驻留 1.6s (11.65..13.25)，避免一闪而过
+    expect(resolveFollowSubtitleDisplay(seg, 13.1, true)).toEqual({
+      mode: 'subtitle',
+      text: '快走',
+      timestampSec: 12.0,
+      cueIndex: 1
+    })
+    expect(resolveFollowSubtitleDisplay(seg, 13.4, true)?.mode).toBe('summary')
+
+    // 紧邻双句 (20.0..21.0 与 21.2..22.0)：在 21.2s 无缝交接，不吞噬下一句
+    expect(resolveFollowSubtitleDisplay(seg, 21.1, true)?.text).toBe('第一句连说')
+    expect(resolveFollowSubtitleDisplay(seg, 21.25, true)?.text).toBe('第二句紧接')
+  })
+
+  it('bridges short inter-cue and trailing gaps so slice description never flashes briefly between utterances', () => {
+    const seg: Stage3TimelineSegment = {
+      startSec: 0,
+      endSec: 60,
+      summary: '会议室讨论全景',
+      speechCues: [
+        // 首句 5.0..6.0 -> 4.65..6.85；次句 8.5..9.5 -> 8.15..10.35；中间空档仅 1.3s (< 2.5s)，应桥接不闪回描述
+        { startSec: 5.0, endSec: 6.0, text: '先看第一页' },
+        { startSec: 8.5, endSec: 9.5, text: '再看第二页' },
+        // 第三句 14.0..15.0 -> 13.65..15.85；与次句空档 3.3s (>= 2.5s)，足够阅读，应切回切片描述
+        { startSec: 14.0, endSec: 15.0, text: '最后总结一下' },
+        // 尾句 57.0..58.0 -> 56.65..58.85；距切片结束仅 1.15s (< 2.5s)，应保持到切片结束不闪回描述
+        { startSec: 57.0, endSec: 58.0, text: '散会' }
+      ]
+    }
+
+    // 短间隔 1.3s 内 (t=7.5s)：保持上一句字幕，不闪回切片描述
+    expect(resolveFollowSubtitleDisplay(seg, 7.5, true)).toEqual({
+      mode: 'subtitle',
+      text: '先看第一页',
+      timestampSec: 5.0,
+      cueIndex: 0
+    })
+    // 到达次句提前切入点 (8.15s) 后：平滑切入次句字幕
+    expect(resolveFollowSubtitleDisplay(seg, 8.2, true)).toEqual({
+      mode: 'subtitle',
+      text: '再看第二页',
+      timestampSec: 8.5,
+      cueIndex: 1
+    })
+
+    // 足够长间隔 3.3s 内 (t=11.5s)：稳定切回切片描述
+    expect(resolveFollowSubtitleDisplay(seg, 11.5, true)).toEqual({
+      mode: 'summary',
+      text: '会议室讨论全景',
+      timestampSec: 0,
+      cueIndex: -1
+    })
+
+    // 切片尾部短空档 1.15s 内 (t=59.5s)：保持尾句字幕直至切片结束
+    expect(resolveFollowSubtitleDisplay(seg, 59.5, true)).toEqual({
+      mode: 'subtitle',
+      text: '散会',
+      timestampSec: 57.0,
+      cueIndex: 3
+    })
+  })
+
+  it('updates FilePreview follow subtitle bar live between summary and timed speechCues and jumps on cue click', async () => {
+    ;(window as any).electronAPI.getVideoStage3SummaryByFilePath = vi.fn().mockResolvedValue({
+      hasEffectiveAudio: true,
+      segments: [
+        {
+          startSec: 0,
+          endSec: 60,
+          summary: '海边日落航拍镜头',
+          speechText: '欢迎来到这里 晚霞真美',
+          speechCues: [
+            { startSec: 10, endSec: 12, text: '欢迎来到这里' },
+            { startSec: 25, endSec: 27, text: '晚霞真美' }
+          ]
+        }
+      ]
+    })
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      const { container } = render(
+        <FilePreview
+          filePath="D:\\videos\\timed-sub.mp4"
+          fileName="timed-sub.mp4"
+          extension=".mp4"
+          currentTime={2}
+          isPrivate={false}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('video-follow-subtitle-bar')).toBeTruthy()
+      })
+
+      // t=2s（无字幕时段）：显示当前切片描述
+      expect(
+        screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-display-mode')
+      ).toBe('summary')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain(
+        '海边日落航拍镜头'
+      )
+
+      // 播入 t=10.5s：精确切换为第一条对话字幕
+      const videoEl = container.querySelector('video') as HTMLVideoElement
+      expect(videoEl).toBeTruthy()
+      act(() => {
+        videoEl.currentTime = 10.5
+        fireEvent(videoEl, new Event('timeupdate'))
+      })
+      expect(
+        screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-display-mode')
+      ).toBe('subtitle')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('欢迎来到这里')
+
+      // 字幕时间（含后余量）过去后 t=15s：自动回显切片描述
+      act(() => {
+        videoEl.currentTime = 15
+        fireEvent(videoEl, new Event('timeupdate'))
+      })
+      expect(
+        screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-display-mode')
+      ).toBe('summary')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain(
+        '海边日落航拍镜头'
+      )
+
+      // 点击内容时间轴中的第二条语音 cue，精准跳转至 25s 并立即显示该句字幕
+      fireEvent.click(screen.getByTestId('av-timeline-cue-0-1'))
+      expect(videoEl.currentTime).toBe(25)
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('晚霞真美')
+    } finally {
+      playSpy.mockRestore()
+    }
+  })
+
+  it('displays bilingual translated + original subtitles with toggle in follow bar and cue list', async () => {
+    const seg = {
+      startSec: 0,
+      endSec: 60,
+      summary: '讲者在舞台上做产品演讲',
+      speechText: '大家好 欢迎来到发布会',
+      speechCues: [
+        {
+          startSec: 5,
+          endSec: 7.5,
+          text: '大家好',
+          originalText: 'Hello everyone',
+          sourceLanguage: 'en'
+        },
+        {
+          startSec: 20,
+          endSec: 23,
+          text: '欢迎来到发布会',
+          originalText: 'Welcome to the keynote',
+          sourceLanguage: 'en'
+        }
+      ]
+    }
+
+    // resolveFollowSubtitleDisplay 透传 originalText
+    expect(resolveFollowSubtitleDisplay(seg, 6, true)).toEqual({
+      mode: 'subtitle',
+      text: '大家好',
+      originalText: 'Hello everyone',
+      timestampSec: 5,
+      cueIndex: 0
+    })
+    ;(window as any).electronAPI.getVideoStage3SummaryByFilePath = vi.fn().mockResolvedValue({
+      hasEffectiveAudio: true,
+      segments: [seg]
+    })
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      render(
+        <FilePreview
+          filePath="D:\\videos\\bilingual-sub.mp4"
+          fileName="bilingual-sub.mp4"
+          extension=".mp4"
+          currentTime={6}
+          isPrivate={false}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('video-follow-subtitle-bar')).toBeTruthy()
+      })
+
+      // 默认开启双语对照：跟随条显示译文 + 原文，双语按钮激活
+      const bilingualBtn = screen.getByTestId('video-follow-subtitle-bilingual-toggle')
+      expect(bilingualBtn.getAttribute('data-bilingual-active')).toBe('true')
+      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('大家好')
+      expect(screen.getByTestId('video-follow-subtitle-original').textContent).toContain(
+        'Hello everyone'
+      )
+
+      // 切换为双行模式时译文与原文分两行显示
+      fireEvent.click(screen.getByTestId('video-follow-subtitle-toggle'))
+      expect(
+        screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-expanded-lines')
+      ).toBe('2')
+      expect(screen.getByTestId('video-follow-subtitle-original').textContent).toBe(
+        'Hello everyone'
+      )
+
+      // 点击「双语」按钮关闭双语对照后隐藏原文，再次点击恢复
+      fireEvent.click(bilingualBtn)
+      expect(bilingualBtn.getAttribute('data-bilingual-active')).toBe('false')
+      expect(screen.queryByTestId('video-follow-subtitle-original')).toBeNull()
+
+      fireEvent.click(bilingualBtn)
+      expect(bilingualBtn.getAttribute('data-bilingual-active')).toBe('true')
+      expect(screen.getByTestId('video-follow-subtitle-original').textContent).toBe(
+        'Hello everyone'
+      )
+
+      // 内容时间轴内的语音列表同步展示原文字幕对照
+      expect(screen.getByTestId('av-timeline-cue-original-0-0').textContent).toBe('Hello everyone')
+      expect(screen.getByTestId('av-timeline-cue-original-0-1').textContent).toBe(
+        'Welcome to the keynote'
+      )
+    } finally {
+      playSpy.mockRestore()
+    }
   })
 })

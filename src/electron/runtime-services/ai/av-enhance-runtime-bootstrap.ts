@@ -590,6 +590,8 @@ export interface AvEnhanceRuntimeBootstrapDeps {
   vramArbiter?: WeMMVramArbiterAdapter
   mainQueue?: WeMMMainQueueAdapter
   vectorStore?: WeMMVectorStoreAdapter
+  /** 可注入的用户当前界面语言读取器（单测可覆写，默认读取 ConfigOrchestrator DEFAULT_LANGUAGE） */
+  getUserLocale?: () => string | null | undefined
   resolveSpeechTranscript?: WeMMWaveOrchestratorOptions['resolveSpeechTranscript']
   /** 可注入的时间窗音频切片器（单测可覆写，默认使用 FFmpeg 提取 16kHz 单声道 WAV 临时文件） */
   sliceAudioWindow?: (params: {
@@ -602,7 +604,12 @@ export interface AvEnhanceRuntimeBootstrapDeps {
   transcribeAudioFile?: (
     audioPath: string,
     options?: { signal?: AbortSignal }
-  ) => Promise<{ text?: string } | null>
+  ) => Promise<{
+    text?: string
+    language?: string
+    hasPreciseTimestamps?: boolean
+    segments?: Array<{ startMs: number; endMs: number; text: string }>
+  } | null>
   resolveBoundAccountId?: AccountBindingResolver
   policyProvider?: WeMMPolicyProvider
   onConfigChanged?: (
@@ -1373,28 +1380,48 @@ export function createAvEnhanceIpcRuntime(
   const mainQueue = deps.mainQueue ?? createDefaultMainQueueAdapter()
   const vectorStore = deps.vectorStore ?? createDefaultVectorStoreAdapter()
 
+  const resolveUserLocale = (): string => {
+    try {
+      const injected = deps.getUserLocale?.()
+      if (typeof injected === 'string' && injected.trim().length > 0) {
+        return injected.trim()
+      }
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { ConfigOrchestrator } = require('../../config/config-orchestrator') as {
+        ConfigOrchestrator: {
+          getInstance: () => { getValue: <T>(key: string) => T | undefined }
+        }
+      }
+      const configured = ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE')
+      if (typeof configured === 'string' && configured.trim().length > 0) {
+        return configured.trim()
+      }
+    } catch {
+      // 配置服务尚未就绪或测试环境未初始化时回退默认中文
+    }
+    return 'zh-CN'
+  }
+
   const resolveMediaFile = async (workspaceId: string, fileFingerprint: string) => {
     try {
       const wsParam = toWorkspaceNumericOrText(workspaceId)
       const row = db
         .prepare(
-          `SELECT wf.path AS mediaPath, w.path AS rootPath, f.language AS locale
+          `SELECT wf.path AS mediaPath, w.path AS rootPath
            FROM workspace_files wf
            JOIN workspaces w ON w.workspace_id = wf.workspace_id
-           LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
            WHERE wf.workspace_id = ? AND wf.file_fingerprint = ?
            LIMIT 1`
         )
-        .get(wsParam, fileFingerprint) as
-        | { mediaPath: string; rootPath: string; locale: string | null }
-        | undefined
+        .get(wsParam, fileFingerprint) as { mediaPath: string; rootPath: string } | undefined
       if (!row || !row.mediaPath || !row.rootPath) {
         return null
       }
       return {
         mediaPath: row.mediaPath,
         allowedRoots: [row.rootPath],
-        locale: row.locale ?? undefined
+        // 统一采用用户当前应用语言，绝不沿用视频文件原生语言 (files.language)
+        locale: resolveUserLocale()
       }
     } catch (err) {
       logger.warn(
@@ -1443,7 +1470,12 @@ export function createAvEnhanceIpcRuntime(
             transcribe: (
               audio: string,
               opts?: { signal?: AbortSignal }
-            ) => Promise<{ text?: string } | null>
+            ) => Promise<{
+              text?: string
+              language?: string
+              hasPreciseTimestamps?: boolean
+              segments?: Array<{ startMs: number; endMs: number; text: string }>
+            } | null>
           }
         }
       }
@@ -1455,7 +1487,7 @@ export function createAvEnhanceIpcRuntime(
   > =
     deps.resolveSpeechTranscript ??
     (async ({ workspaceId, fileFingerprint, mediaPath, startSec, endSec, signal }) => {
-      // 查询该视频总时长，判断本次是否为整片单窗（仅整片单窗可直接复用 file_contents.asr，
+      // 查询该视频总时长，判断本次是否为整片单窗（仅整片单窗允许在切片转写失败时回退复用 file_contents.asr，
       // 多窗切片场景严禁把整条视频的 ASR 重复贴进每个 1 分钟窗口）
       let videoDurationSec = 0
       try {
@@ -1479,8 +1511,8 @@ export function createAvEnhanceIpcRuntime(
       const isFullVideoWindow =
         startSec <= 0.5 && (videoDurationSec <= 0 || endSec >= videoDurationSec - 1.0)
 
-      // 1. 仅整片单窗时，优先零成本复用主队列已落库的 file_contents.asr 转写文本
-      if (isFullVideoWindow) {
+      const fallbackCachedFullAsr = (): string | null => {
+        if (!isFullVideoWindow) return null
         try {
           const row = db
             .prepare('SELECT asr FROM file_contents WHERE file_fingerprint = ? LIMIT 1')
@@ -1492,15 +1524,17 @@ export function createAvEnhanceIpcRuntime(
             }
           }
         } catch {
-          // file_contents 表不存在或解压异常时降级至 CPU SenseVoice 实时转写
+          // 忽略表不存在或解压异常
         }
+        return null
       }
 
       if (signal?.aborted) {
         return null
       }
 
-      // 2. 按当前时间窗 [startSec, endSec] 切出 16kHz 单声道 WAV，交由 CPU SenseVoice (0 显存占用) 转写
+      // 1. 按当前时间窗 [startSec, endSec] 切出 16kHz 单声道 WAV，交由 CPU SenseVoice (0 显存占用) 转写，
+      //    获取 Silero VAD 逐句精确时间戳 cues 以驱动实时字幕。
       let tempWavPath: string | null = null
       try {
         tempWavPath = await sliceAudioWindow({
@@ -1516,12 +1550,61 @@ export function createAvEnhanceIpcRuntime(
         // 若 FFmpeg 不可用：仅整片单窗允许回退直接转写原文件；切片窗口宁可返回 null 也不贴错段对白
         const targetAudioPath = tempWavPath ?? (isFullVideoWindow ? mediaPath : null)
         if (!targetAudioPath) {
-          return null
+          return fallbackCachedFullAsr()
         }
 
         const result = await transcribeAudioFile(targetAudioPath, { signal })
         const text = typeof result?.text === 'string' ? result.text.trim() : ''
-        return text.length > 0 ? text : null
+        const detectedLanguage =
+          typeof result?.language === 'string' && result.language.trim().length > 0
+            ? result.language.trim().toLowerCase()
+            : undefined
+        const offsetSec = tempWavPath ? startSec : 0
+        const hasPreciseCues =
+          Array.isArray(result?.segments) &&
+          (result.hasPreciseTimestamps === true ||
+            (result.hasPreciseTimestamps !== false && result.segments.length > 1))
+        const cues = hasPreciseCues
+          ? result!
+              .segments!.map(seg => {
+                const cueText = typeof seg?.text === 'string' ? seg.text.trim() : ''
+                if (!cueText || !Number.isFinite(seg?.startMs) || !Number.isFinite(seg?.endMs)) {
+                  return null
+                }
+                const cueStart =
+                  Math.round((offsetSec + Math.max(0, seg.startMs) / 1000) * 100) / 100
+                const cueEnd =
+                  Math.round((offsetSec + Math.max(seg.startMs, seg.endMs) / 1000) * 100) / 100
+                return {
+                  startSec: cueStart,
+                  endSec: Math.max(cueStart, cueEnd),
+                  text: cueText,
+                  ...(detectedLanguage ? { sourceLanguage: detectedLanguage } : {})
+                }
+              })
+              .filter(
+                (
+                  item
+                ): item is {
+                  startSec: number
+                  endSec: number
+                  text: string
+                  sourceLanguage?: string
+                } => item !== null
+              )
+          : []
+
+        if (cues.length > 0) {
+          return {
+            text: text || cues.map(c => c.text).join(' '),
+            ...(detectedLanguage ? { language: detectedLanguage } : {}),
+            cues
+          }
+        }
+        if (text.length > 0) {
+          return text
+        }
+        return fallbackCachedFullAsr()
       } catch (err) {
         logger.debug(
           LogCategory.AI_SERVICE,
@@ -1529,7 +1612,7 @@ export function createAvEnhanceIpcRuntime(
             err instanceof Error ? err.message : String(err)
           }`
         )
-        return null
+        return fallbackCachedFullAsr()
       } finally {
         if (tempWavPath) {
           void fs.promises.unlink(tempWavPath).catch(() => {})

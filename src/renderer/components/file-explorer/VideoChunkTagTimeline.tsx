@@ -286,6 +286,8 @@ interface VideoChunkTagTimelineProps {
   onTagsVisibilityChange?: (hasTags: boolean) => void
   /** Tab 切换模式下隐藏内部标题，避免与外层 Tab 标题重复 */
   hideTitle?: boolean
+  /** Tab 切换模式下由外层注入的一级 Tab 导航，与右侧二级分段器同行合体 */
+  headerLeading?: React.ReactNode
 }
 
 /**
@@ -304,7 +306,8 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   className,
   style,
   onTagsVisibilityChange,
-  hideTitle = false
+  hideTitle = false,
+  headerLeading
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
@@ -584,20 +587,23 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     >
       <div
         className={cn(
-          'flex items-center gap-2 shrink-0',
-          hideTitle ? 'justify-end' : 'justify-between'
+          'flex items-center flex-wrap gap-x-2.5 gap-y-1.5 shrink-0 border-b pb-1.5',
+          headerLeading ? 'border-border/60 justify-between' : 'border-border/40',
+          !headerLeading && (hideTitle ? 'justify-end' : 'justify-between')
         )}
       >
-        {!hideTitle && (
-          <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 shrink-0">
-            <span className="material-icons text-[13px]">local_offer</span>
+        {headerLeading ? (
+          headerLeading
+        ) : !hideTitle ? (
+          <div className="text-xs text-foreground/90 font-semibold flex items-center gap-1.5 shrink-0">
+            <span className="material-icons text-[14px] text-primary">local_offer</span>
             {t('标签时间轴')}
           </div>
-        )}
+        ) : null}
         <div
           role="tablist"
           aria-label={t('标签时间轴展示模式')}
-          className="inline-flex items-center gap-0.5 shrink-0"
+          className="inline-flex items-center p-0.5 rounded-md bg-muted/70 border border-border/50 text-[11px] shrink-0 ml-auto"
         >
           {modeTabs.map(tab => {
             const active = viewMode === tab.id
@@ -610,10 +616,10 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
                 data-testid={`video-timeline-tab-${tab.id}`}
                 onClick={() => setViewMode(tab.id)}
                 className={cn(
-                  'px-1.5 py-0.5 rounded text-[11px] transition-colors',
+                  'px-2 py-0.5 rounded-[4px] transition-all cursor-pointer',
                   active
-                    ? 'bg-primary/10 text-primary font-medium'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    ? 'bg-background text-foreground font-medium shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 {tab.label}

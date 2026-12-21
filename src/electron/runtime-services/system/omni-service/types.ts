@@ -390,6 +390,12 @@ export interface OmniVideoChunkItem {
   asr_text?: string
 }
 
+export interface OmniAudioTranscribeSegment {
+  start_sec: number
+  end_sec: number
+  text: string
+}
+
 export interface OmniAudioTranscribeResponse {
   file_path: string
   transcript?: string
@@ -400,6 +406,8 @@ export interface OmniAudioTranscribeResponse {
   audio_duration_sec?: number
   /** 是否因 duration_seconds 上限触发截断（缺省视为 false） */
   truncated?: boolean
+  /** 基于 Silero VAD 的逐句时间戳 ASR 列表（时间相对输入音频起点，单位秒） */
+  segments?: OmniAudioTranscribeSegment[]
 }
 
 export interface OmniAudioConvertResponse {

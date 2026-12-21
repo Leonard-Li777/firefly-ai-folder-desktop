@@ -340,11 +340,22 @@ export const VideoDecodeFallback: React.FC<VideoDecodeFallbackProps> = ({
   </div>
 )
 
+export interface Stage3SpeechCue {
+  startSec: number
+  endSec: number
+  text: string
+  /** 跨语言翻译时保留的原始未翻译字幕，用于双语对照 */
+  originalText?: string
+  /** ASR 识别出的原始语音语种（如 en / ja / zh） */
+  sourceLanguage?: string
+}
+
 export interface Stage3TimelineSegment {
   startSec: number
   endSec: number
   summary?: string
   speechText?: string
+  speechCues?: Stage3SpeechCue[]
   bgmDescription?: string
   moodTags?: string[]
   cameraMovement?: string[]
@@ -516,9 +527,167 @@ function defaultFormatSec(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+export const SUBTITLE_LEAD_MARGIN_SEC = 0.35
+export const SUBTITLE_TRAIL_MARGIN_SEC = 0.85
+export const SUBTITLE_MIN_DISPLAY_SEC = 1.6
+/** 两段字幕之间允许切回切片描述的最小安全间隔（秒）：小于此间隔时平滑保持上一句字幕，避免描述一闪而过 */
+export const SUMMARY_MIN_DISPLAY_SEC = 2.5
+/** 切片开头到首句字幕的极短碎片吸收阈值（秒）：避免刚进切片闪现 <1s 描述 */
+const LEADING_SUMMARY_MIN_SEC = 1.0
+
+export interface FollowSubtitleDisplay {
+  mode: 'subtitle' | 'summary'
+  text: string
+  /** 跨语言字幕时的原文字幕（双语对照） */
+  originalText?: string
+  timestampSec: number
+  cueIndex: number
+}
+
+interface PaddedCueWindow {
+  cueIndex: number
+  cue: Stage3SpeechCue
+  displayStart: number
+  displayEnd: number
+}
+
+function buildPaddedCueWindows(seg: Stage3TimelineSegment): PaddedCueWindow[] {
+  const rawCues = Array.isArray(seg.speechCues) ? seg.speechCues : []
+  const cleaned = rawCues
+    .map(cue => {
+      const text = sanitizeStage3AudioField(cue?.text)
+      const rawOriginal = sanitizeStage3AudioField(cue?.originalText)
+      const originalText = rawOriginal && rawOriginal !== text ? rawOriginal : undefined
+      const sourceLanguage =
+        typeof cue?.sourceLanguage === 'string' && cue.sourceLanguage.trim()
+          ? cue.sourceLanguage.trim()
+          : undefined
+      return {
+        startSec: Number(cue?.startSec),
+        endSec: Number(cue?.endSec),
+        text,
+        ...(originalText ? { originalText } : {}),
+        ...(sourceLanguage ? { sourceLanguage } : {})
+      }
+    })
+    .filter(
+      cue =>
+        cue.text.length > 0 &&
+        Number.isFinite(cue.startSec) &&
+        Number.isFinite(cue.endSec) &&
+        cue.endSec >= cue.startSec
+    )
+    .sort((a, b) => a.startSec - b.startSec)
+
+  if (cleaned.length === 0) return []
+
+  const segStart = Number.isFinite(seg.startSec) ? seg.startSec : 0
+  const segEnd = Number.isFinite(seg.endSec) ? Math.max(segStart, seg.endSec) : Infinity
+
+  const windows: PaddedCueWindow[] = cleaned.map((cue, idx) => {
+    const displayStart = Math.max(segStart, cue.startSec - SUBTITLE_LEAD_MARGIN_SEC)
+    const idealEnd = Math.max(
+      cue.endSec + SUBTITLE_TRAIL_MARGIN_SEC,
+      displayStart + SUBTITLE_MIN_DISPLAY_SEC
+    )
+    const displayEnd = Math.min(segEnd, idealEnd)
+    return {
+      cueIndex: idx,
+      cue,
+      displayStart,
+      displayEnd: Math.max(displayStart, displayEnd)
+    }
+  })
+
+  // 1. 相邻字幕窗口防重叠裁剪：优先保证下一句真实开口时间不被上一句尾余量吞噬
+  // 2. 智能间隔判定：若两句字幕之间空档 < SUMMARY_MIN_DISPLAY_SEC，不切回切片描述，
+  //    将上一句字幕平滑延展至下一句切入点，避免「字幕 → 瞬间闪现描述 → 瞬间闪回字幕」的抖动体验
+  for (let i = 0; i < windows.length - 1; i += 1) {
+    const curr = windows[i]
+    const next = windows[i + 1]
+    if (curr.displayEnd > next.displayStart) {
+      const cut =
+        curr.cue.endSec <= next.cue.startSec
+          ? Math.max(curr.cue.endSec, Math.min(curr.displayEnd, next.cue.startSec))
+          : next.cue.startSec
+      curr.displayEnd = Math.min(curr.displayEnd, cut)
+      next.displayStart = Math.max(next.displayStart, cut)
+    } else if (next.displayStart - curr.displayEnd < SUMMARY_MIN_DISPLAY_SEC) {
+      curr.displayEnd = next.displayStart
+    }
+  }
+
+  // 切片首尾极短碎片吸收：避免刚进入切片 (<1s) 或临近切片结束 (<2.5s) 时闪现切片描述
+  if (windows[0].displayStart - segStart < LEADING_SUMMARY_MIN_SEC) {
+    windows[0].displayStart = segStart
+  }
+  const last = windows[windows.length - 1]
+  if (Number.isFinite(segEnd) && segEnd - last.displayEnd < SUMMARY_MIN_DISPLAY_SEC) {
+    last.displayEnd = segEnd
+  }
+
+  return windows
+}
+
+/**
+ * 解析当前播放时刻跟随单行条应展示的内容：
+ * - 存在精确时间戳 `speechCues` 且有效音轨时：默认显示当前切片描述，播入对话字幕时间窗（含前后余量与最小时长保护）
+ *   时精确切换为对话字幕，字幕时间结束后自动回显切片描述。
+ * - 旧版无 `speechCues` 的分段：保持 `speechText || summary` 向后兼容回退。
+ */
+export function resolveFollowSubtitleDisplay(
+  seg: Stage3TimelineSegment | null,
+  currentTimeSec: number | undefined,
+  hasEffectiveAudio: boolean
+): FollowSubtitleDisplay | null {
+  if (!seg) return null
+  const summaryText = sanitizeStage3SummaryText(seg.summary)
+  const fallbackSummary: FollowSubtitleDisplay | null = summaryText
+    ? { mode: 'summary', text: summaryText, timestampSec: seg.startSec, cueIndex: -1 }
+    : null
+
+  if (!hasEffectiveAudio) {
+    return fallbackSummary
+  }
+
+  const cueWindows = buildPaddedCueWindows(seg)
+  if (
+    cueWindows.length > 0 &&
+    typeof currentTimeSec === 'number' &&
+    Number.isFinite(currentTimeSec)
+  ) {
+    const matched = cueWindows.find(
+      w => currentTimeSec >= w.displayStart && currentTimeSec < w.displayEnd
+    )
+    if (matched) {
+      return {
+        mode: 'subtitle',
+        text: matched.cue.text,
+        ...(matched.cue.originalText ? { originalText: matched.cue.originalText } : {}),
+        timestampSec: matched.cue.startSec,
+        cueIndex: matched.cueIndex
+      }
+    }
+    return fallbackSummary
+  }
+
+  // 向后兼容：无逐句 speechCues 的历史分段沿用整段 speechText || summary
+  const legacySpeech = sanitizeStage3AudioField(seg.speechText)
+  if (legacySpeech) {
+    return {
+      mode: 'subtitle',
+      text: legacySpeech,
+      timestampSec: seg.startSec,
+      cueIndex: -1
+    }
+  }
+  return fallbackSummary
+}
+
 export interface VideoFollowSubtitleBarProps {
   segments: readonly Stage3TimelineSegment[]
   activeIndex: number
+  currentTimeSec?: number
   isPrivate: boolean
   hasEffectiveAudio: boolean
   formatTimestamp?: (sec: number) => string
@@ -526,105 +695,189 @@ export interface VideoFollowSubtitleBarProps {
 
 /**
  * 进度条正下方跟随字幕条（Spec §2.4.1）：
- * - 默认折叠，支持展开单/双行预览
+ * - 默认展开单行，支持在 单行(1) → 双行(2) → 隐藏(0) 之间循环切换
+ * - 精准展示当前切片描述；播入带时间戳的对话字幕时自动切换为字幕，字幕过期（含前后余量）后自动回显切片描述
  * - activeIndex === -1（空隙/末段后）不显示过期字幕
  * - 私有目录严格施加 ph-mask
  */
 export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   segments,
   activeIndex,
+  currentTimeSec,
   isPrivate,
   hasEffectiveAudio,
   formatTimestamp = defaultFormatSec
 }) => {
-  const [expandedLines, setExpandedLines] = React.useState<0 | 1 | 2>(0)
+  const [expandedLines, setExpandedLines] = React.useState<0 | 1 | 2>(1)
+  const [showBilingual, setShowBilingual] = React.useState<boolean>(true)
+  const hasBilingualCues = React.useMemo(
+    () =>
+      segments.some(
+        seg =>
+          Array.isArray(seg.speechCues) &&
+          seg.speechCues.some(
+            cue =>
+              typeof cue?.originalText === 'string' &&
+              cue.originalText.trim().length > 0 &&
+              cue.originalText.trim() !== String(cue?.text ?? '').trim()
+          )
+      ),
+    [segments]
+  )
   if (segments.length === 0) return null
 
   const activeSeg = activeIndex >= 0 && activeIndex < segments.length ? segments[activeIndex] : null
-  const activeText = activeSeg
-    ? (hasEffectiveAudio ? sanitizeStage3AudioField(activeSeg.speechText) : '') ||
-      sanitizeStage3SummaryText(activeSeg.summary) ||
-      ''
-    : ''
+  const display = resolveFollowSubtitleDisplay(activeSeg, currentTimeSec, hasEffectiveAudio)
+  const showOriginalLine =
+    display?.mode === 'subtitle' && showBilingual && Boolean(display.originalText)
+  const subtitleTooltip =
+    display && showOriginalLine && display.originalText
+      ? `${display.text}\n${display.originalText}`
+      : display?.text
 
   return (
     <div
       data-testid="video-follow-subtitle-bar"
       data-expanded-lines={expandedLines}
+      data-display-mode={display?.mode ?? 'empty'}
       className={cn(
-        'w-full max-w-2xl shrink-0 px-2.5 py-1 bg-muted/50 rounded-md border border-border/50 text-xs flex items-start gap-2',
+        'w-full max-w-2xl shrink-0 px-2.5 py-1.5 bg-muted/45 rounded-md border border-border/50 text-xs flex items-start gap-2',
         isPrivate && 'ph-mask'
       )}
     >
-      <button
-        type="button"
-        data-testid="video-follow-subtitle-toggle"
-        onClick={() => setExpandedLines(prev => (prev === 0 ? 1 : prev === 1 ? 2 : 0))}
-        className="shrink-0 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors pt-0.5"
-        title={t('切换跟随字幕展开行数')}
-      >
-        <MaterialIcon icon="subtitles" className="text-[13px]" />
-        <span>{expandedLines === 0 ? t('字幕') : expandedLines === 1 ? t('单行') : t('双行')}</span>
-      </button>
-      {expandedLines > 0 && (
+      <div className="shrink-0 inline-flex items-center gap-1.5 pt-0.5">
+        <button
+          type="button"
+          data-testid="video-follow-subtitle-toggle"
+          onClick={() => setExpandedLines(prev => (prev === 1 ? 2 : prev === 2 ? 0 : 1))}
+          className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+          title={t('切换跟随字幕展开行数')}
+        >
+          <MaterialIcon icon="subtitles" className="text-[13px]" />
+          <span>
+            {expandedLines === 0 ? t('字幕') : expandedLines === 1 ? t('单行') : t('双行')}
+          </span>
+        </button>
+        {hasBilingualCues && expandedLines > 0 && (
+          <button
+            type="button"
+            data-testid="video-follow-subtitle-bilingual-toggle"
+            data-bilingual-active={showBilingual ? 'true' : 'false'}
+            onClick={() => setShowBilingual(prev => !prev)}
+            className={cn(
+              'px-1 py-0.2 rounded text-[10px] border transition-colors cursor-pointer',
+              showBilingual
+                ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30 font-medium'
+                : 'bg-transparent text-muted-foreground border-border/60 hover:text-foreground'
+            )}
+            title={showBilingual ? t('点击仅显示译文字幕') : t('点击显示双语对照字幕')}
+          >
+            {t('双语')}
+          </button>
+        )}
+      </div>
+      {expandedLines > 0 ? (
         <div
           data-testid="video-follow-subtitle-text"
+          title={subtitleTooltip}
           className={cn(
-            'flex-1 min-w-0 text-foreground/85 leading-snug',
-            expandedLines === 1 ? 'line-clamp-1' : 'line-clamp-2',
+            'flex-1 min-w-0 leading-snug',
+            display?.mode === 'subtitle' ? 'text-foreground font-medium' : 'text-foreground/85',
+            showOriginalLine && expandedLines === 2
+              ? ''
+              : expandedLines === 1
+                ? 'line-clamp-1'
+                : 'line-clamp-2',
             isPrivate && 'ph-mask'
           )}
         >
-          {activeSeg && activeText ? (
-            <>
-              <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
-                [{formatTimestamp(activeSeg.startSec)}]
-              </span>
-              <span>{activeText}</span>
-            </>
+          {display ? (
+            showOriginalLine && expandedLines === 2 ? (
+              <div className="space-y-0.5">
+                <div className="line-clamp-1">
+                  <span className="inline-flex items-center px-1 py-0.2 rounded text-[10px] mr-1.5 align-baseline bg-sky-500/15 text-sky-700 dark:text-sky-300 font-medium">
+                    {t('字幕')}
+                  </span>
+                  <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
+                    [{formatTimestamp(display.timestampSec)}]
+                  </span>
+                  <span>{display.text}</span>
+                </div>
+                <div
+                  data-testid="video-follow-subtitle-original"
+                  className="line-clamp-1 text-[11px] font-normal text-muted-foreground"
+                >
+                  {display.originalText}
+                </div>
+              </div>
+            ) : (
+              <>
+                <span
+                  className={cn(
+                    'inline-flex items-center px-1 py-0.2 rounded text-[10px] mr-1.5 align-baseline',
+                    display.mode === 'subtitle'
+                      ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 font-medium'
+                      : 'bg-muted text-muted-foreground'
+                  )}
+                >
+                  {display.mode === 'subtitle' ? t('字幕') : t('切片')}
+                </span>
+                <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
+                  [{formatTimestamp(display.timestampSec)}]
+                </span>
+                <span>{display.text}</span>
+                {showOriginalLine && display.originalText && (
+                  <span
+                    data-testid="video-follow-subtitle-original"
+                    className="ml-1.5 font-normal text-[11px] text-muted-foreground"
+                  >
+                    · {display.originalText}
+                  </span>
+                )}
+              </>
+            )
           ) : (
             <span className="text-muted-foreground/60">{t('当前时段无字幕')}</span>
           )}
         </div>
+      ) : (
+        <span className="text-[11px] text-muted-foreground/60 pt-0.5 select-none">
+          {t('已隐藏，点击展开')}
+        </span>
       )}
     </div>
   )
 }
 
 export interface VideoMultimodalBoxProps {
-  multimodalContent?: string | null
   avStage3Summary?: Stage3TimelineSummary | null
   currentTimeSec?: number
   /** 当前视频播放倍速，高倍速 (>=2x) 下切换即时滚动跟随避免滞后 */
   playbackRate?: number
   onJumpToTime?: (sec: number) => void
   formatTimestamp?: (sec: number) => string
-  multimodalBoxClasses: string
   isPrivate: boolean
   isSideBySide: boolean | null
   verticalMultimodalMaxHeight: number
-  filePath: string
-  fileName: string
   /** Tab 切换模式下隐藏内部标题，避免与外层 Tab 标题重复 */
   hideTitle?: boolean
+  /** Tab 切换模式下由外层注入的一级 Tab 导航，与右侧二级控件同行合体以提升层次与空间利用率 */
+  headerLeading?: React.ReactNode
   /** 外层附加样式（如 Tab 切换隐藏或顶部分隔线） */
   className?: string
 }
 
 export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
-  multimodalContent,
   avStage3Summary,
   currentTimeSec,
   playbackRate = 1,
   onJumpToTime,
   formatTimestamp = defaultFormatSec,
-  multimodalBoxClasses,
   isPrivate,
   isSideBySide,
   verticalMultimodalMaxHeight,
-  filePath,
-  fileName,
   hideTitle = false,
+  headerLeading,
   className
 }) => {
   const sortedSegments = React.useMemo(
@@ -676,34 +929,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
   }, [hasStage3Segments, viewMode, activeSegmentIndex])
 
   if (!hasStage3Segments) {
-    if (!multimodalContent) return null
-    return (
-      <div
-        data-testid="preview-multimodal-box"
-        className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
-        style={!isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined}
-      >
-        <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
-          <p className="text-[11px] text-muted-foreground font-medium">{t('多模态描述')}</p>
-          <TTSActionGroup
-            text={multimodalContent}
-            textId={`video-multimodal-${filePath}`}
-            filePath={filePath}
-            fieldName="multimodalContent"
-            defaultFileName={`${fileName}-description.wav`}
-            compact
-          />
-        </div>
-        <p
-          className={cn(
-            'text-xs text-foreground/80 whitespace-pre-wrap break-words leading-relaxed flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1',
-            isPrivate && 'ph-mask'
-          )}
-        >
-          {multimodalContent}
-        </p>
-      </div>
-    )
+    return null
   }
 
   return (
@@ -724,28 +950,35 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
     >
       <div
         className={cn(
-          'flex items-center flex-wrap gap-1.5 shrink-0',
-          hideTitle ? 'justify-end' : 'justify-between'
+          'flex items-center flex-wrap gap-x-2.5 gap-y-1.5 shrink-0 border-b pb-1.5',
+          headerLeading ? 'border-border/60 justify-between' : 'border-border/40',
+          !headerLeading && (hideTitle ? 'justify-end' : 'justify-between')
         )}
       >
-        {!hideTitle && (
-          <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium shrink-0">
-            <MaterialIcon icon="movie_filter" className="text-[13px] text-violet-500" />
-            <span>{t('影音时间轴')}</span>
+        {headerLeading ? (
+          headerLeading
+        ) : !hideTitle ? (
+          <div className="flex items-center gap-1.5 text-xs text-foreground/90 font-semibold shrink-0">
+            <MaterialIcon icon="movie_filter" className="text-[14px] text-violet-500" />
+            <span>{t('内容时间轴')}</span>
           </div>
-        )}
-        <div className="flex items-center gap-1 flex-wrap">
-          <div className="inline-flex items-center gap-0.5 text-[11px]">
+        ) : null}
+        <div className="flex items-center gap-1.5 flex-wrap ml-auto">
+          <div
+            role="group"
+            aria-label={t('展示模式')}
+            className="inline-flex items-center p-0.5 rounded-md bg-muted/70 border border-border/50 text-[11px]"
+          >
             <button
               type="button"
               data-testid="av-timeline-mode-follow"
               aria-pressed={viewMode === 'follow'}
               onClick={() => setViewMode('follow')}
               className={cn(
-                'px-1.5 py-0.5 rounded transition-colors',
+                'px-2 py-0.5 rounded-[4px] transition-all cursor-pointer',
                 viewMode === 'follow'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  ? 'bg-background text-foreground font-medium shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {t('跟随')}
@@ -756,26 +989,29 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               aria-pressed={viewMode === 'transcript'}
               onClick={() => setViewMode('transcript')}
               className={cn(
-                'px-1.5 py-0.5 rounded transition-colors',
+                'px-2 py-0.5 rounded-[4px] transition-all cursor-pointer',
                 viewMode === 'transcript'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  ? 'bg-background text-foreground font-medium shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {t('全文')}
             </button>
           </div>
-          <span className="w-px h-3 bg-border/60 shrink-0" aria-hidden="true" />
-          <div className="inline-flex items-center gap-0.5 text-[11px]">
+          <div
+            role="group"
+            aria-label={t('内容筛选')}
+            className="inline-flex items-center gap-0.5 text-[11px]"
+          >
             <button
               type="button"
               data-testid="av-timeline-track-all"
               aria-pressed={trackFilter === 'all'}
               onClick={() => setTrackFilter('all')}
               className={cn(
-                'px-1.5 py-0.5 rounded transition-colors',
+                'px-1.5 py-0.5 rounded transition-colors cursor-pointer',
                 trackFilter === 'all'
-                  ? 'bg-primary/10 text-primary font-medium'
+                  ? 'bg-primary/12 text-primary font-medium'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
@@ -787,9 +1023,9 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               aria-pressed={trackFilter === 'visual'}
               onClick={() => setTrackFilter('visual')}
               className={cn(
-                'px-1.5 py-0.5 rounded transition-colors',
+                'px-1.5 py-0.5 rounded transition-colors cursor-pointer',
                 trackFilter === 'visual'
-                  ? 'bg-primary/10 text-primary font-medium'
+                  ? 'bg-primary/12 text-primary font-medium'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
@@ -802,9 +1038,9 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                 aria-pressed={trackFilter === 'speech'}
                 onClick={() => setTrackFilter('speech')}
                 className={cn(
-                  'px-1.5 py-0.5 rounded transition-colors',
+                  'px-1.5 py-0.5 rounded transition-colors cursor-pointer',
                   trackFilter === 'speech'
-                    ? 'bg-primary/10 text-primary font-medium'
+                    ? 'bg-primary/12 text-primary font-medium'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                 )}
               >
@@ -842,6 +1078,8 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               const summaryText = sanitizeStage3SummaryText(seg.summary)
               const spokenKeywords = normalizeStringTags(seg.spokenKeywords)
               const speechText = sanitizeStage3AudioField(seg.speechText)
+              const cueWindows = hasEffectiveAudio ? buildPaddedCueWindows(seg) : []
+              const hasSpeechCues = cueWindows.length > 0
               const bgmText = sanitizeStage3AudioField(seg.bgmDescription)
 
               const showVisual =
@@ -849,7 +1087,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               const showSpeech =
                 hasEffectiveAudio &&
                 (trackFilter === 'all' || trackFilter === 'speech') &&
-                Boolean(speechText)
+                (hasSpeechCues || Boolean(speechText))
               const showBgm =
                 (trackFilter === 'all' || trackFilter === 'speech') && Boolean(bgmText)
               const showMoods =
@@ -882,14 +1120,19 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                   data-active={isActive ? 'true' : undefined}
                   onClick={() => onJumpToTime?.(seg.startSec)}
                   className={cn(
-                    'w-full text-left rounded px-1.5 py-1.5 transition-colors text-xs space-y-1 cursor-pointer',
-                    isActive ? 'bg-primary/10' : 'hover:bg-muted/50'
+                    'w-full text-left rounded-md border px-2 py-1.5 transition-all text-xs space-y-1.5 cursor-pointer',
+                    isActive
+                      ? 'bg-primary/[0.07] border-primary/30 shadow-2xs'
+                      : 'border-transparent hover:bg-muted/45 hover:border-border/50'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums">
                     <span
                       className={cn(
-                        isActive ? 'text-primary font-semibold' : 'text-muted-foreground'
+                        'inline-flex items-center px-1.5 py-0.5 rounded',
+                        isActive
+                          ? 'bg-primary/15 text-primary font-semibold'
+                          : 'bg-muted/60 text-muted-foreground'
                       )}
                     >
                       {formatTimestamp(seg.startSec)} - {formatTimestamp(seg.endSec)}
@@ -905,19 +1148,77 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                       {summaryText}
                     </p>
                   )}
-                  {showSpeech && (
-                    <p
-                      className={cn(
-                        'text-[11px] text-muted-foreground leading-snug break-words',
-                        isPrivate && 'ph-mask'
-                      )}
-                    >
-                      <span className="font-medium text-sky-700 dark:text-sky-300 mr-1">
-                        {t('语音')}:
-                      </span>
-                      {speechText}
-                    </p>
-                  )}
+                  {showSpeech &&
+                    (hasSpeechCues ? (
+                      <div
+                        data-testid={`av-timeline-segment-cues-${idx}`}
+                        className={cn('space-y-1', isPrivate && 'ph-mask')}
+                      >
+                        <div className="text-[10px] font-medium text-sky-700 dark:text-sky-300">
+                          {t('语音')} ({cueWindows.length})
+                        </div>
+                        <div className="space-y-0.5 pl-1 border-l-2 border-sky-500/25">
+                          {cueWindows.map(w => {
+                            const isCueActive =
+                              isActive &&
+                              typeof currentTimeSec === 'number' &&
+                              currentTimeSec >= w.displayStart &&
+                              currentTimeSec < w.displayEnd
+                            return (
+                              <div
+                                key={`${w.cue.startSec}-${w.cueIndex}`}
+                                role="button"
+                                tabIndex={0}
+                                data-testid={`av-timeline-cue-${idx}-${w.cueIndex}`}
+                                data-cue-active={isCueActive ? 'true' : undefined}
+                                onClick={e => {
+                                  e.stopPropagation()
+                                  onJumpToTime?.(w.cue.startSec)
+                                }}
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    onJumpToTime?.(w.cue.startSec)
+                                  }
+                                }}
+                                className={cn(
+                                  'text-[11px] leading-snug break-words rounded px-1.5 py-0.5 transition-colors cursor-pointer',
+                                  isCueActive
+                                    ? 'bg-sky-500/15 text-foreground font-medium'
+                                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                                )}
+                              >
+                                <span className="font-mono text-[10px] text-sky-700 dark:text-sky-300 mr-1.5 tabular-nums">
+                                  [{formatTimestamp(w.cue.startSec)}]
+                                </span>
+                                <span>{w.cue.text}</span>
+                                {w.cue.originalText && (
+                                  <div
+                                    data-testid={`av-timeline-cue-original-${idx}-${w.cueIndex}`}
+                                    className="text-[10px] font-normal text-muted-foreground/80 pl-1 mt-0.5 leading-snug"
+                                  >
+                                    {w.cue.originalText}
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <p
+                        className={cn(
+                          'text-[11px] text-muted-foreground leading-snug break-words',
+                          isPrivate && 'ph-mask'
+                        )}
+                      >
+                        <span className="font-medium text-sky-700 dark:text-sky-300 mr-1">
+                          {t('语音')}:
+                        </span>
+                        {speechText}
+                      </p>
+                    ))}
                   {showBgm && (
                     <p
                       data-testid="av-timeline-segment-bgm"
@@ -941,52 +1242,53 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
                   {(showMoods || showCamera || showKeywords) && (
                     <div
                       data-testid="av-timeline-segment-meta"
-                      className="flex flex-wrap items-center gap-1 pt-0.5"
+                      className="flex flex-wrap items-center gap-1.5 pt-0.5"
                     >
-                      {showMoods &&
-                        moodTags.map(mood => (
-                          <span
-                            key={`mood-${mood}`}
-                            data-testid="av-timeline-segment-mood"
-                            title={t('氛围/情绪')}
-                            className={cn(
-                              'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] border border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300',
-                              isPrivate && 'ph-mask'
-                            )}
-                          >
-                            <span className="opacity-70">{t('氛围')}</span>
-                            <span>{mood}</span>
+                      {showMoods && (
+                        <span
+                          data-testid="av-timeline-segment-mood"
+                          title={t('氛围/情绪')}
+                          className={cn(
+                            'inline-flex items-baseline gap-0.5 px-2 py-0.5 rounded-md text-[11px] leading-snug border border-violet-500/20 bg-violet-500/[0.08] text-violet-700 dark:text-violet-300',
+                            isPrivate && 'ph-mask'
+                          )}
+                        >
+                          <span className="font-semibold text-violet-600 dark:text-violet-300 shrink-0">
+                            {t('氛围')}：
                           </span>
-                        ))}
-                      {showCamera &&
-                        cameraMovement.map(cam => (
-                          <span
-                            key={`cam-${cam}`}
-                            data-testid="av-timeline-segment-camera"
-                            title={t('运镜')}
-                            className={cn(
-                              'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-                              isPrivate && 'ph-mask'
-                            )}
-                          >
-                            <span className="opacity-70">{t('运镜')}</span>
-                            <span>{cam}</span>
+                          <span>{moodTags.join('、')}</span>
+                        </span>
+                      )}
+                      {showCamera && (
+                        <span
+                          data-testid="av-timeline-segment-camera"
+                          title={t('运镜')}
+                          className={cn(
+                            'inline-flex items-baseline gap-0.5 px-2 py-0.5 rounded-md text-[11px] leading-snug border border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-700 dark:text-emerald-300',
+                            isPrivate && 'ph-mask'
+                          )}
+                        >
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-300 shrink-0">
+                            {t('运镜')}：
                           </span>
-                        ))}
-                      {showKeywords &&
-                        spokenKeywords.map(kw => (
-                          <span
-                            key={`kw-${kw}`}
-                            data-testid="av-timeline-segment-keyword"
-                            title={t('关键词')}
-                            className={cn(
-                              'inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] border border-border/60 bg-background/80 text-muted-foreground',
-                              isPrivate && 'ph-mask'
-                            )}
-                          >
-                            #{kw}
+                          <span>{cameraMovement.join('、')}</span>
+                        </span>
+                      )}
+                      {showKeywords && (
+                        <span
+                          data-testid="av-timeline-segment-keyword"
+                          title={t('标签')}
+                          className={cn(
+                            'inline-flex items-baseline gap-0.5 px-2 py-0.5 rounded-md text-[11px] leading-snug border border-sky-500/20 bg-sky-500/[0.08] text-sky-700 dark:text-sky-300',
+                            isPrivate && 'ph-mask'
+                          )}
+                        >
+                          <span className="font-semibold text-sky-600 dark:text-sky-300 shrink-0">
+                            {t('标签')}：
                           </span>
-                        ))}
+                          <span>{spokenKeywords.join('、')}</span>
+                        </span>
+                      )}
                     </div>
                   )}
                 </button>
@@ -1008,6 +1310,68 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
           return rendered
         })()}
       </div>
+    </div>
+  )
+}
+
+export interface VideoTimelinePrimaryTabsProps {
+  activeTab: 'av' | 'tags'
+  onSelectTab: (tab: 'av' | 'tags') => void
+}
+
+/**
+ * 一级时间轴 Tab 栏（内容时间轴 / 标签时间轴）
+ * 采用清晰的下划线导航样式，嵌入当前激活面板的顶部工具栏左侧，与右侧二级控制区共享同一行空间。
+ */
+export const VideoTimelinePrimaryTabs: React.FC<VideoTimelinePrimaryTabsProps> = ({
+  activeTab,
+  onSelectTab
+}) => {
+  return (
+    <div
+      role="tablist"
+      aria-label={t('视频时间轴切换')}
+      data-testid="video-timelines-tab-bar"
+      className="inline-flex items-center gap-3.5 shrink-0 -mb-[7px]"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'av'}
+        data-testid="video-timelines-tab-av"
+        onClick={() => onSelectTab('av')}
+        className={cn(
+          'inline-flex items-center gap-1.5 pb-1.5 border-b-2 text-xs transition-colors cursor-pointer',
+          activeTab === 'av'
+            ? 'border-primary text-foreground font-semibold'
+            : 'border-transparent text-muted-foreground hover:text-foreground'
+        )}
+      >
+        <MaterialIcon
+          icon="movie_filter"
+          className={cn('text-[14px]', activeTab === 'av' ? 'text-violet-500' : 'opacity-70')}
+        />
+        <span>{t('内容时间轴')}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'tags'}
+        data-testid="video-timelines-tab-tags"
+        onClick={() => onSelectTab('tags')}
+        className={cn(
+          'inline-flex items-center gap-1.5 pb-1.5 border-b-2 text-xs transition-colors cursor-pointer',
+          activeTab === 'tags'
+            ? 'border-primary text-foreground font-semibold'
+            : 'border-transparent text-muted-foreground hover:text-foreground'
+        )}
+      >
+        <MaterialIcon
+          icon="local_offer"
+          className={cn('text-[14px]', activeTab === 'tags' ? 'text-primary' : 'opacity-70')}
+        />
+        <span>{t('标签时间轴')}</span>
+      </button>
     </div>
   )
 }

@@ -148,6 +148,34 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
       )
     })
 
+    it('Omni 返回 Silero VAD 逐句 segments 时原样映射毫秒时间戳并标记 hasPreciseTimestamps=true', async () => {
+      mockActiveModules['voice_asr'] = {
+        id: 'asr_sensevoice_onnx',
+        capability_slot: 'voice_asr',
+        backend_type: 'omni_onnx'
+      }
+
+      mockTranscribeAudio.mockResolvedValueOnce({
+        file_path: 'C:/test/dialogue.wav',
+        transcript: '第一句 第二句',
+        events: [],
+        language: 'zh',
+        duration_ms: 310,
+        audio_duration_sec: 12.0,
+        segments: [
+          { start_sec: 1.25, end_sec: 3.4, text: '第一句' },
+          { start_sec: 7.5, end_sec: 9.1, text: '第二句' }
+        ]
+      })
+
+      const res = await voiceSeamDispatcher.transcribe('C:/test/dialogue.wav')
+      expect(res.hasPreciseTimestamps).toBe(true)
+      expect(res.segments).toEqual([
+        { startMs: 1250, endMs: 3400, text: '第一句' },
+        { startMs: 7500, endMs: 9100, text: '第二句' }
+      ])
+    })
+
     it('传入内存 Buffer 时安全创建临时文件、调用转录并在 finally 中删除临时文件', async () => {
       mockActiveModules['voice_asr'] = {
         id: 'asr_sensevoice_onnx',
