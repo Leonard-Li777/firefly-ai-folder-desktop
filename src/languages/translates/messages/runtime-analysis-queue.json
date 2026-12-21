@@ -167,9 +167,9 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(15381-15393)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3909-3921)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7149-7161)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(15675-15687)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6112-6124)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(9352-9364)"
     ],
     "$id": 32690,
     "$reviewed": {
@@ -328,7 +328,7 @@
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11061-11079)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1964-1982)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2829-2847)"
     ],
     "$id": 2977,
     "$reviewed": {
@@ -593,7 +593,7 @@
     "fr-FR": "Il est recommandé de réduire le nombre de pages d'analyse PDF ou de désactiver la fonction OCR",
     "ko-KR": "PDF 분석 페이지 수를 줄이거나 OCR 기능을 끄는 것이 좋습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2000-2027)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2865-2892)"
     ],
     "$id": 11054,
     "$reviewed": {
@@ -619,7 +619,7 @@
     "fr-FR": "Ce format de fichier n'est actuellement pas pris en charge ; la reconnaissance visuelle ne peut donc pas être effectuée.",
     "ko-KR": "이 파일 형식은 현재 지원되지 않으며 화면 인식을 완료할 수 없습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3072-3094)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(4020-4042)"
     ],
     "$id": 37518,
     "$reviewed": {
@@ -645,7 +645,7 @@
     "fr-FR": "Le format de fichier n'est pas pris en charge ou est endommagé ; la reconnaissance visuelle ne peut donc pas être effectuée.",
     "ko-KR": "지원하지 않는 파일 형식이거나 파일 형식이 손상되어 화면 인식이 완료되지 않습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3110-3135)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(4058-4083)"
     ],
     "$id": 37519,
     "$reviewed": {
@@ -671,7 +671,7 @@
     "fr-FR": "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
     "ko-KR": "당신은 인공 지능 태그를 계속 사용하려면 응용 프로그램을 업데이트해야합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7110-7133)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(9313-9336)"
     ],
     "$id": 32692,
     "$reviewed": {
@@ -697,7 +697,7 @@
     "fr-FR": "Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard",
     "ko-KR": "영상 인식 서비스에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(8351-8371)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(10554-10574)"
     ],
     "$id": 32693,
     "$reviewed": {
@@ -723,7 +723,7 @@
     "fr-FR": "La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard",
     "ko-KR": "영상 인식이 일시적으로 실패했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(9200-9218)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(11403-11421)"
     ],
     "$id": 32694,
     "$reviewed": {

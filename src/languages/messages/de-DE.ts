@@ -4175,8 +4175,6 @@ export default {
   '22262': 'Erlauben Sie der KI, neue Verzeichnisse hinzuzufügen',
   '22263':
     'Erstellen Sie automatisch ein neues voreingestelltes Verzeichnis, wenn es ungeeignet ist',
-  '22265':
-    'Kann in das linke Verzeichnis oder neben Dateien derselben Ebene gezogen werden, um die Klassifizierung abzuschließen',
   '22266':
     'Tipp: Sie können Dateien direkt in das Verzeichnis links oder neben Dateien derselben Ebene ziehen, um die Klassifizierung abzuschließen.',
   '22267': 'Manuelle Feinabstimmung gelöscht',
@@ -10850,12 +10848,6 @@ export default {
     'Die Bilderkennungsdaten im Offline-Paket sind beschädigt oder nicht mit der aktuellen Softwareversion kompatibel. Bitte besorgen Sie sich vor dem Import die neue Version des Offline-Pakets erneut',
   '32706': 'Beim Laden des Erkennungsmodells ist die erste Vorbereitung etwas langsamer…',
   '32707': 'Wenn Sie die Analyse-Engine vorbereiten, wird sie nach Abschluss automatisch gestartet',
-  '32783': 'Anwendungsstart fehlgeschlagen',
-  '32784':
-    'Die Initialisierung der lokalen Daten ist fehlgeschlagen.Überprüfen Sie den Speicherplatz und die Dateiberechtigungen und versuchen Sie es erneut.',
-  '32785': 'Initialisierung des Testmodus fehlgeschlagen',
-  '32786':
-    'Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.',
   '32787': 'Vollbild beenden',
   '32788': 'Wiedergabe im Vollbildmodus',
   '32789': 'Link kann nicht geöffnet werden',
@@ -11156,9 +11148,6 @@ export default {
     'Beschreibung der Organisationsstrategie des aktuellen virtuellen Verzeichnisses bearbeiten',
   '33660':
     'Der aktuelle Workflow enthält derzeit keine Audio- und Videodateien und die folgenden Sprachdiktiereinstellungen werden nicht wirksam.',
-  '34076': '[Werktitel]_[Bandkapitel]_[Handlungspunkte]',
-  '34590': '[Lieferant oder Projekt]_[Dokumenttyp]_[Charge oder Monat]',
-  '34912': '[Dokumentname]_[Eigentümer]_[Stichtag oder Nummer]',
   '34934':
     'Die Plug-In-Datei ist möglicherweise manipuliert oder die Schlüsselversion stimmt nicht überein. Bitte laden Sie sie von der offiziellen Quelle herunter',
   '34935': 'Gesichtserkennung und Clustering von Fotoalbum-Charakteren',
@@ -14055,7 +14044,6 @@ export default {
     'Das Format des Einladungscodes ist falsch. Bitte geben Sie einen gültigen 8- oder 16-stelligen Einladungscode oder Einladungslink ein.',
   '39088': 'WeChat-Scancode',
   '39089': 'Folgen Sie dem öffentlichen Konto',
-  '39090': 'Einladung eines Freundes',
   '39091': 'E-Mail bestätigen',
   '39092': 'Geben Sie den Einladungscode für Freunde ein. · Erhalten Sie Firefly-Prämien',
   '39093':
@@ -15189,7 +15177,6 @@ export default {
   '40907': 'Schließen Sie das Eigenschaftenfenster',
   '40908': 'Status des Audio- und Videoverbesserungsdienstes',
   '40909': 'Video-Timeline-Umschaltung',
-  '40910': 'Video-Timeline',
   '40911': 'Beschriften Sie die Zeitleiste',
   '40912': 'Anzeigemodus für die Beschriftung der Timeline',
   '40913': 'Ändern Sie die Anzahl der Zeilen, um der Untertitelerweiterung zu folgen',
@@ -15205,7 +15192,6 @@ export default {
   '40924': 'Atmosphäre/Stimmung',
   '40925': 'Atmosphäre',
   '40926': 'Bewegung des Spiegels',
-  '40927': 'Schlüsselwörter',
   '40928': 'Zum aktuellen Zeitpunkt gibt es keine Segmentzusammenfassung.',
   '40929':
     'Der derzeit verfügbare Videospeicher reicht nicht aus und das detaillierte Verständnis langer Videos kann derzeit nicht gestartet werden. Bitte schließen Sie die Anwendungen, die den Videospeicher belegen, und versuchen Sie es erneut.',
@@ -15458,6 +15444,92 @@ export default {
   '41201': 'Zu initialisierende Dateiinformationen',
   '41202': 'Grundlegende Analyse ist nicht abgeschlossen',
   '41203': 'Neu analysiert werden',
+  '41324': 'Anwendungsstart fehlgeschlagen',
+  '41325':
+    'Die Initialisierung der lokalen Daten ist fehlgeschlagen.Überprüfen Sie den Speicherplatz und die Dateiberechtigungen und versuchen Sie es erneut.',
+  '41326': 'Initialisierung des Testmodus fehlgeschlagen',
+  '41327':
+    'Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.',
+  '41328':
+    'Die Initialisierung einiger erweiterter Funktionen wurde nicht abgeschlossen und wurde automatisch übersprungen. Es kann nach einem Neustart der Anwendung wiederhergestellt werden.',
+  '41329': 'Videowiedergabe mit zweisprachigen AI-Untertiteln',
+  '41330':
+    '[Zweisprachige Untertitel ansehen, während Sie fremdsprachige Videos abspielen] Sprache automatisch erkennen und zweisprachige Untertitel generieren, wenn Sie fremdsprachige Videos abspielen. Reine lokale Offline-Verarbeitung, die das Ansehen von Kursen und Dramen problemlos ermöglicht. Ein normaler Computer kann es ausführen.',
+  '41331':
+    'Die Videobildschirmanalyse ist noch nicht vollständig abgeschlossen. Sie können es erneut versuchen',
+  '41332': 'Die Audio- und Videokodierung wird nicht unterstützt oder die Datei ist beschädigt',
+  '41333':
+    'Ausnahme beim Lesen der Datei. Bitte überprüfen Sie die Festplattenverbindung oder Berechtigungen',
+  '41338':
+    'Bei der aktuellen Aufgabenverarbeitung ist eine Zeitüberschreitung aufgetreten. Sie können auf klicken, um es erneut zu versuchen.',
+  '41339':
+    'Der lokale Verarbeitungsprozess wurde unerwartet unterbrochen. Sie können auf klicken, um es erneut zu versuchen.',
+  '41343':
+    'Die Analyse nahm mehr Zeit in Anspruch als das Budget vorsah und einige Bildschirme wurden übersprungen',
+  '41344': 'Die Länge oder Komplexität des Videos übersteigt das aktuelle Analysebudget',
+  '41345': 'Die Vorverarbeitung dauert lange. Bitte klicken Sie, um es erneut zu versuchen.',
+  '41346': 'Der lokale Computerdienst wurde nicht gestartet. Bitte versuchen Sie es später erneut.',
+  '41347': 'Der lokale Computerdienst wird gestartet. Bitte warten Sie.',
+  '41348': 'Lokales Modell wird gewechselt, bitte warten.',
+  '41349':
+    'Der lokale Computerdienst konnte nicht gestartet werden. Bitte überprüfen Sie die Einstellungen',
+  '41350':
+    'Die lokale Serviceverbindung ist unterbrochen. Sie können auf klicken, um es erneut zu versuchen.',
+  '41351': 'Die Datei existiert nicht oder wurde verschoben',
+  '41352': 'Kein Dateizugriff',
+  '41353':
+    'Durch das Upgrade auf Pro werden Verbesserungen der Audio- und Videotiefe für das gesamte Video freigeschaltet',
+  '41354':
+    'Die aktuelle Speicherauslastung der Grafikkarte ist hoch und wurde automatisch angehalten.',
+  '41355':
+    'Der aktuell verfügbare Videospeicher reicht nicht aus. Bitte schließen Sie die Anwendung, die den Videospeicher belegt, und versuchen Sie es erneut.',
+  '41356': 'Das aktuelle Gerät unterstützt keine Verbesserung der Audio- und Videotiefe.',
+  '41357':
+    'Die Komponente zur Verbesserung der Audio- und Videotiefe wurde noch nicht konfiguriert',
+  '41358': 'Die lokale Computer-Engine verarbeitet andere Aufgaben. Bitte warten Sie.',
+  '41359': 'Das aktuelle Verzeichnis führt eine Verbesserung der Audio- und Videotiefe durch',
+  '41360': 'Der Aufgabenstatus wurde aktualisiert. Bitte versuchen Sie es erneut',
+  '41361': 'Keine entsprechende Aufgabe zur Videoverbesserung gefunden',
+  '41362':
+    'Es gibt eine Abweichung im Fortschritt des Videoclips. Bitte versuchen Sie es später erneut.',
+  '41363': 'Der Dienst zur Verbesserung der Audio- und Videotiefe ist in Vorbereitung',
+  '41364': 'Behandeln Sie die Ausnahme und versuchen Sie es erneut',
+  '41365': 'Bitte schließen Sie die Software, die Videospeicher belegt',
+  '41366': 'Doppelklicken Sie, um die Warteschlange zu schließen',
+  '41367': 'Spielen Sie mit doppelter Geschwindigkeit',
+  '41368': '10 Sekunden zurückspulen',
+  '41369': '10 Sekunden vorspulen',
+  '41370': 'Klicken Sie, um nur übersetzte Untertitel anzuzeigen',
+  '41371': 'Klicken Sie hier, um zweisprachige Untertitel anzuzeigen',
+  '41372': 'Zweisprachig',
+  '41373': 'Scheibe',
+  '41374': 'Ausgeblendet, zum Erweitern klicken',
+  '41375': 'Zeitleiste des Inhalts',
+  '41376': 'Anzeigemodus',
+  '41377': 'Inhaltsfilterung',
+  '41379':
+    'Der Lesedienst ist derzeit nicht verfügbar. Bitte starten Sie die Anwendung neu und versuchen Sie es erneut',
+  '41381':
+    'Erkennen Sie Sprache automatisch und generieren Sie zweisprachige Untertitel, wenn Sie fremdsprachige Videos abspielen, sodass das Ansehen von Kursen und Dramen problemlos möglich ist',
+  '41382':
+    'Es läuft nur bei Bedarf beim Abspielen von Videos und beim Einschalten von Untertiteln und kann problemlos auf normalen Computern verwendet werden.',
+  '41383': 'Einladungscode (optional)',
+  '41384': 'WeMM Audio und Video',
+  '41385': 'Gemma-Semantik',
+  '41386': 'Bild + Linien',
+  '41387': 'Segmentierte Linien',
+  '41388': 'Segmentierter Bildschirm',
+  '41390': 'Vektorsemantischer Rückruf',
+  '41391': 'Audio- und Videorückruf',
+  '41392': 'Semantischer Rückruf',
+  '41393':
+    'Klicken Sie, um eine Vorschau anzuzeigen, oder ziehen Sie es in das Verzeichnis auf der linken Seite, um die Klassifizierung abzuschließen',
+  '41395':
+    'Klicken Sie auf eine Datei im Verzeichnisbaum, in der nicht kategorisierten Liste oder in der zu sortierenden Liste, um hier eine Vorschau anzuzeigen',
+  '41397': 'Unbenannte Datei',
+  '41398': 'Der lokale Pfad der Datei kann derzeit nicht ermittelt werden',
+  '41399':
+    'Klicken Sie auf eine Datei im Cluster-Verzeichnisbaum oder in der zu organisierenden Liste, um hier eine Vorschau anzuzeigen',
   '54185': 'Die Vorbereitung der Anwendung dauert länger als üblich',
   '54186': 'Anwendungsinitialisierung fehlgeschlagen',
   '54187':

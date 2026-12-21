@@ -374,6 +374,41 @@
       }
     },
     {
+      "id": "seaeye/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL 2B Heretic（Jailbreak image recognition）",
+      "company": "saidutta69",
+      "parameterSize": "2B",
+      "intelligenceLevel": 3,
+      "modelSize": "1.02GB",
+      "mmproj": "F16",
+      "mmprojSize": "361MB",
+      "totalSize": "1.38GB",
+      "recommended": true,
+      "description": "LFM3-VL 2B is a jailbroken fine-tuned multi-modal model that is lightweight and supports deep visual and text understanding.",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "Lightweight",
+        "Multimodal",
+        "Uncensored",
+        "High cost performance"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "OpenBMB/MiniCPM5-2B-gguf:Q4_K_M",
       "name": "MiniCPM5 2B（High quality•Small size）",
       "company": "OpenBMB",

@@ -4182,8 +4182,6 @@ export default {
     'Lorsque le répertoire prédéfini est inapproprié, AI crée automatiquement un nouveau répertoire de catégorie pour stocker les fichiers.',
   '22262': "Autoriser l'IA à ajouter de nouveaux répertoires",
   '22263': "Créez automatiquement un nouveau répertoire prédéfini lorsqu'il est inapproprié",
-  '22265':
-    'Peut être glissé vers le répertoire de gauche ou à côté de fichiers du même niveau pour compléter le classement',
   '22266':
     'Astuce : Vous pouvez faire glisser les fichiers directement dans le répertoire de gauche ou à côté des fichiers de même niveau pour compléter le classement.',
   '22267': 'Le réglage manuel a été effacé',
@@ -10873,12 +10871,6 @@ export default {
   '32706':
     'Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…',
   '32707': "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
-  '32783': "Le démarrage de l'application a échoué",
-  '32784':
-    "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
-  '32785': "Échec de l'initialisation du mode test",
-  '32786':
-    "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
   '32787': 'Quitter le mode plein écran',
   '32788': 'Lecture en plein écran',
   '32789': "Impossible d'ouvrir le lien",
@@ -11182,9 +11174,6 @@ export default {
   '33652': "Modifier la description de la stratégie d'organisation du répertoire virtuel actuel",
   '33660':
     'Le flux de travail actuel ne contient actuellement aucun fichier audio et vidéo, et les paramètres de dictée vocale suivants ne prendront pas effet.',
-  '34076': "[Titre de l'ouvrage]_[Chapitre du volume]_[Points de l'intrigue]",
-  '34590': '[Fournisseur ou projet]_[Type de document]_[Lot ou mois]',
-  '34912': '[Nom du document]_[Propriétaire]_[Date ou numéro clé]',
   '34934':
     'Le fichier du plug-in peut être altéré ou la version de la clé ne correspond pas, veuillez télécharger à partir de la source officielle',
   '34935': "Reconnaissance faciale et regroupement de personnages d'albums photo",
@@ -14062,7 +14051,6 @@ export default {
     "Le format du code d'invitation est incorrect. Veuillez saisir un code d'invitation ou un lien d'invitation valide à 8 ou 16 chiffres.",
   '39088': "Code d'analyse WeChat",
   '39089': 'Suivre le compte public',
-  '39090': "Invitation d'un ami",
   '39091': "Vérifier l'e-mail",
   '39092': "Remplissez le code d'invitation d'un ami · Recevez des récompenses Firefly",
   '39093':
@@ -15189,7 +15177,6 @@ export default {
   '40907': 'Fermez le panneau Propriétés',
   '40908': "État du service d'amélioration audio et vidéo",
   '40909': 'Changement de chronologie vidéo',
-  '40910': 'Chronologie vidéo',
   '40911': "Chronologie de l'étiquette",
   '40912': "Mode d'affichage de la chronologie des étiquettes",
   '40913': "Changez le nombre de lignes pour suivre l'expansion des sous-titres",
@@ -15205,7 +15192,6 @@ export default {
   '40924': 'Ambiance/humeur',
   '40925': 'Atmosphère',
   '40926': 'Mouvement du miroir',
-  '40927': 'Mots-clés',
   '40928': 'Il n’existe aucun résumé de segment à l’heure actuelle.',
   '40929':
     'La mémoire vidéo actuellement disponible est insuffisante et la compréhension approfondie des vidéos longues ne peut pas être démarrée pour le moment. Veuillez fermer les applications qui occupent la mémoire vidéo et réessayer.',
@@ -15457,6 +15443,87 @@ export default {
   '41201': 'Informations sur le fichier à initialiser',
   '41202': "L'analyse de base n'est pas terminée",
   '41203': 'À réanalyser',
+  '41324': "Le démarrage de l'application a échoué",
+  '41325':
+    "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
+  '41326': "Échec de l'initialisation du mode test",
+  '41327':
+    "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
+  '41328':
+    "L'initialisation de certaines fonctions étendues n'est pas terminée et a été automatiquement ignorée. Il peut être restauré après redémarrage de l'application.",
+  '41329': 'Lecture vidéo sous-titres bilingues AI',
+  '41330':
+    '[Regardez des sous-titres bilingues lors de la lecture de vidéos en langue étrangère] Reconnaissez automatiquement la parole et générez des sous-titres bilingues lors de la lecture de vidéos en langue étrangère. Traitement hors ligne local pur, permettant de regarder des cours et des drames sans tracas. Un ordinateur ordinaire peut le faire fonctionner.',
+  '41331': "L'analyse de l'écran vidéo n'est pas complètement terminée, vous pouvez réessayer",
+  '41332': "L'encodage audio et vidéo n'est pas pris en charge ou le fichier est endommagé",
+  '41333':
+    'Exception de lecture de fichier, veuillez vérifier la connexion au disque ou les autorisations',
+  '41338': 'Le traitement de la tâche en cours a expiré, vous pouvez cliquer pour réessayer.',
+  '41339':
+    'Le processus de traitement local a été interrompu de manière inattendue. Vous pouvez cliquer pour réessayer.',
+  '41343': "L'analyse a pris plus de temps que le budget et certains écrans ont été ignorés",
+  '41344': "La longueur ou la complexité de la vidéo dépasse le budget d'analyse actuel",
+  '41345': 'Le prétraitement prend beaucoup de temps, veuillez cliquer pour réessayer.',
+  '41346': "Le service informatique local n'a pas démarré, veuillez réessayer plus tard.",
+  '41347': 'Le service informatique local démarre, veuillez patienter.',
+  '41348': 'Changement de modèle local, veuillez patienter.',
+  '41349': "Le service informatique local n'a pas pu démarrer, veuillez vérifier les paramètres",
+  '41350': 'La connexion au service local est interrompue. Vous pouvez cliquer pour réessayer.',
+  '41351': "Le fichier n'existe pas ou a été déplacé",
+  '41352': 'Aucun accès aux fichiers',
+  '41353':
+    "La mise à niveau vers Pro débloque des améliorations de la profondeur audio et vidéo pour l'ensemble de la vidéo",
+  '41354':
+    "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement mise en pause.",
+  '41355':
+    "La mémoire vidéo actuellement disponible est insuffisante. Veuillez fermer l'application qui occupe la mémoire vidéo et réessayer.",
+  '41356':
+    "L'appareil actuel ne prend pas en charge l'amélioration de la profondeur audio et vidéo.",
+  '41357':
+    "Le composant d'amélioration de la profondeur audio et vidéo n'a pas encore été configuré",
+  '41358': "Le moteur informatique local traite d'autres tâches, veuillez patienter.",
+  '41359': 'Le répertoire actuel effectue une amélioration de la profondeur audio et vidéo',
+  '41360': 'Le statut de la tâche a été mis à jour, veuillez réessayer',
+  '41361': "Aucune tâche d'amélioration vidéo correspondante trouvée",
+  '41362': 'Il y a un écart dans la progression du clip vidéo, veuillez réessayer plus tard.',
+  '41363': "Le service d'amélioration de la profondeur audio et vidéo est en cours de préparation",
+  '41364': "Gérez l'exception et réessayez",
+  '41365': 'Veuillez fermer le logiciel qui occupe de la mémoire vidéo',
+  '41366': "Double-cliquez pour fermer la file d'attente",
+  '41367': 'Jouez à double vitesse',
+  '41368': 'Rembobiner 10 secondes',
+  '41369': 'Avance rapide de 10 secondes',
+  '41370': 'Cliquez pour afficher uniquement les sous-titres traduits',
+  '41371': 'Cliquez pour afficher les sous-titres bilingues',
+  '41372': 'Bilingue',
+  '41373': 'Tranche',
+  '41374': 'Masqué, cliquez pour agrandir',
+  '41375': 'Chronologie du contenu',
+  '41376': "Mode d'affichage",
+  '41377': 'Filtrage de contenu',
+  '41379':
+    "Le service de lecture est actuellement indisponible, veuillez redémarrer l'application et réessayer",
+  '41381':
+    'Reconnaître automatiquement la parole et générer des sous-titres bilingues lors de la lecture de vidéos en langue étrangère, ce qui permet de regarder des cours et des drames sans tracas',
+  '41382':
+    "Il ne fonctionne qu'à la demande lors de la lecture de vidéos et de l'activation des sous-titres, et peut être utilisé sans problème sur des ordinateurs ordinaires.",
+  '41383': "Code d'invitation (facultatif)",
+  '41384': 'WeMM audio et vidéo',
+  '41385': 'Sémantique Gemma',
+  '41386': 'Image + lignes',
+  '41387': 'Lignes segmentées',
+  '41388': 'Écran segmenté',
+  '41390': 'Rappel sémantique vectoriel',
+  '41391': 'Rappel audio et vidéo',
+  '41392': 'Rappel sémantique',
+  '41393':
+    'Cliquez pour prévisualiser ou faites glisser vers le répertoire de gauche pour terminer la classification',
+  '41395':
+    "Cliquez sur un fichier dans l'arborescence des répertoires, dans la liste non classée ou dans la liste à trier pour le prévisualiser ici",
+  '41397': 'Fichier sans nom',
+  '41398': 'Le chemin local du fichier ne peut pas être obtenu pour le moment',
+  '41399':
+    "Cliquez sur un fichier dans l'arborescence du répertoire du cluster ou dans la liste à organiser pour le prévisualiser ici",
   '54185': "La préparation de l'application prend plus de temps que prévu",
   '54186': "Échec de l'initialisation de l'application",
   '54187':

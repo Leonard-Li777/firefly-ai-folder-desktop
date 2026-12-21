@@ -4163,8 +4163,6 @@ export default {
     'Cuando el directorio preestablecido no es apropiado, AI creará automáticamente un nuevo directorio de categorías para almacenar los archivos.',
   '22262': 'Permitir que AI agregue nuevos directorios',
   '22263': 'Crear automáticamente un nuevo directorio preestablecido cuando no sea apropiado',
-  '22265':
-    'Se puede arrastrar al directorio izquierdo o al lado de archivos del mismo nivel para completar la clasificación.',
   '22266':
     'Consejo: Puede arrastrar archivos directamente al directorio de la izquierda o al lado de archivos del mismo nivel para completar la clasificación.',
   '22267': 'Ajuste manual borrado',
@@ -10839,12 +10837,6 @@ export default {
     'Los datos de reconocimiento de imágenes en el paquete sin conexión están dañados o son incompatibles con la versión actual del software; vuelva a obtener la nueva versión del paquete sin conexión antes de importar',
   '32706': 'Cargando el modelo de reconocimiento, la primera preparación es un poco más lenta. …',
   '32707': 'Preparando el motor de análisis, se iniciará automáticamente una vez finalizado',
-  '32783': 'Error en el inicio de la aplicación',
-  '32784':
-    'Falló la inicialización de datos local, verifique el espacio en disco y los permisos de los archivos e intente nuevamente.',
-  '32785': 'Error en la inicialización del modo de prueba',
-  '32786':
-    'Falló la inicialización del servicio application core, verifique el directorio de datos local y reinicie la aplicación.',
   '32787': 'Salir de pantalla completa',
   '32788': 'Reproducción a pantalla completa',
   '32789': 'No se puede abrir el enlace',
@@ -11144,9 +11136,6 @@ export default {
   '33652': 'Editar la descripción de la estrategia de organización del directorio virtual actual',
   '33660':
     'El flujo de trabajo actual no contiene archivos de audio y video, y las siguientes configuraciones de dictado de voz no tendrán efecto.',
-  '34076': '[Título de la obra]_[Capítulo del volumen]_[Puntos de la trama]',
-  '34590': '[Proveedor o proyecto]_[Tipo de documento]_[Lote o mes]',
-  '34912': '[Nombre del documento]_[Propietario]_[Fecha o número clave]',
   '34934':
     'El archivo del complemento puede estar manipulado o la versión clave no coincide, descárguelo de la fuente oficial',
   '34935': 'Agrupación de caracteres de álbumes de fotos y reconocimiento facial',
@@ -14019,7 +14008,6 @@ export default {
     'El formato del código de invitación es incorrecto. Ingrese un código de invitación válido de 8 o 16 dígitos o un enlace de invitación.',
   '39088': 'Código de escaneo de WeChat',
   '39089': 'Sigue la cuenta pública',
-  '39090': 'Invitación de amigo',
   '39091': 'Verificar correo electrónico',
   '39092': 'Complete el código de invitación de amigo · Reciba recompensas Firefly',
   '39093':
@@ -15148,7 +15136,6 @@ export default {
   '40907': 'Cierre el panel de Propiedades',
   '40908': 'Estado del servicio de mejora de audio y vídeo',
   '40909': 'Cambio de línea de tiempo de vídeo',
-  '40910': 'Línea de tiempo del vídeo',
   '40911': 'Línea de tiempo de la etiqueta',
   '40912': 'Modo de visualización de la línea de tiempo de la etiqueta',
   '40913': 'Cambie el número de líneas para seguir la expansión de los subtítulos.',
@@ -15164,7 +15151,6 @@ export default {
   '40924': 'Atmósfera/estado de ánimo',
   '40925': 'Atmósfera',
   '40926': 'Movimiento del espejo',
-  '40927': 'Palabras clave',
   '40928': 'No hay ningún resumen del segmento en el momento actual.',
   '40929':
     'La memoria de vídeo disponible actualmente es insuficiente y no se puede iniciar la comprensión profunda de vídeos largos en este momento. Cierra las aplicaciones que ocupan la memoria de video y vuelve a intentarlo.',
@@ -15413,6 +15399,87 @@ export default {
   '41201': 'Información del archivo a inicializar',
   '41202': 'El análisis básico no se ha completado',
   '41203': 'Para ser re-analizado',
+  '41324': 'Error en el inicio de la aplicación',
+  '41325':
+    'Falló la inicialización de datos local, verifique el espacio en disco y los permisos de los archivos e intente nuevamente.',
+  '41326': 'Error en la inicialización del modo de prueba',
+  '41327':
+    'Falló la inicialización del servicio application core, verifique el directorio de datos local y reinicie la aplicación.',
+  '41328':
+    'La inicialización de algunas funciones extendidas no se ha completado y se ha omitido automáticamente. Se puede restaurar después de reiniciar la aplicación.',
+  '41329': 'Reproducción de vídeo subtítulos bilingües AI',
+  '41330':
+    '[Ver subtítulos bilingües mientras reproduce videos en idiomas extranjeros] Reconoce automáticamente el habla y genera subtítulos bilingües al reproducir videos en idiomas extranjeros. Procesamiento local puro fuera de línea, lo que hace que ver clases y dramas sea sin complicaciones. Una computadora común y corriente puede ejecutarlo.',
+  '41331':
+    'El análisis de la pantalla de vídeo no se ha completado por completo, puedes intentarlo de nuevo',
+  '41332': 'La codificación de audio y video no es compatible o el archivo está dañado',
+  '41333': 'Excepción de lectura de archivos; verifique la conexión o los permisos del disco',
+  '41338':
+    'Se agotó el tiempo de procesamiento de la tarea actual; puede hacer clic para intentarlo nuevamente.',
+  '41339':
+    'El proceso de procesamiento local se interrumpió inesperadamente. Puedes hacer clic para intentarlo de nuevo.',
+  '41343': 'El análisis llevó más tiempo del presupuesto y se saltaron algunas pantallas.',
+  '41344': 'La duración o complejidad del video excede el presupuesto de análisis actual',
+  '41345': 'El preprocesamiento lleva mucho tiempo. Haga clic para intentarlo de nuevo.',
+  '41346': 'El servicio informático local no se ha iniciado. Vuelva a intentarlo más tarde.',
+  '41347': 'El servicio informático local se está iniciando, espere.',
+  '41348': 'Cambiando de modelo local, espere.',
+  '41349': 'El servicio informático local no pudo iniciarse, verifique la configuración',
+  '41350':
+    'La conexión del servicio local está interrumpida. Puedes hacer clic para intentarlo de nuevo.',
+  '41351': 'El archivo no existe o ha sido movido',
+  '41352': 'Sin acceso a archivos',
+  '41353':
+    'La actualización a Pro desbloquea mejoras de profundidad de audio y video para todo el video',
+  '41354':
+    'El uso actual de la memoria de la tarjeta gráfica es alto y se ha pausado automáticamente.',
+  '41355':
+    'La memoria de vídeo disponible actualmente es insuficiente. Cierra la aplicación que está ocupando la memoria de vídeo y vuelve a intentarlo.',
+  '41356': 'El dispositivo actual no admite la mejora de profundidad de audio y video.',
+  '41357': 'El componente de mejora de profundidad de audio y video aún no se ha configurado',
+  '41358': 'El motor informático local está procesando otras tareas, espere.',
+  '41359': 'El directorio actual está realizando una mejora de profundidad de audio y video.',
+  '41360': 'El estado de la tarea se ha actualizado, inténtalo de nuevo.',
+  '41361': 'No se encontró ninguna tarea de mejora de video correspondiente',
+  '41362': 'Hay una desviación en el progreso del videoclip, inténtelo nuevamente más tarde.',
+  '41363': 'Se está preparando el servicio de mejora de profundidad de audio y video.',
+  '41364': 'Maneja la excepción y vuelve a intentarlo.',
+  '41365': 'Cierra el software que ocupa memoria de vídeo.',
+  '41366': 'Haga doble clic para cerrar la cola',
+  '41367': 'Juega a doble velocidad',
+  '41368': 'Rebobinar 10 segundos',
+  '41369': 'Avance rápido 10 segundos',
+  '41370': 'Haga clic para mostrar solo los subtítulos traducidos.',
+  '41371': 'Haga clic para mostrar subtítulos bilingües.',
+  '41372': 'Bilingüe',
+  '41373': 'Rebanada',
+  '41374': 'Oculto, haz clic para expandir',
+  '41375': 'Línea de tiempo del contenido',
+  '41376': 'Modo de visualización',
+  '41377': 'Filtrado de contenidos',
+  '41379':
+    'El servicio de lectura no está disponible actualmente, reinicie la aplicación e inténtelo nuevamente.',
+  '41381':
+    'Reconoce automáticamente el habla y genera subtítulos bilingües al reproducir videos en idiomas extranjeros, lo que hace que ver clases y dramas sea sin complicaciones.',
+  '41382':
+    'Sólo se ejecuta bajo demanda cuando se reproducen vídeos y se activan los subtítulos, y se puede utilizar sin problemas en ordenadores normales.',
+  '41383': 'Código de invitación (opcional)',
+  '41384': 'Audio y vídeo WeMM',
+  '41385': 'Semántica de gema',
+  '41386': 'Imagen + líneas',
+  '41387': 'Líneas segmentadas',
+  '41388': 'Pantalla segmentada',
+  '41390': 'Recuerdo semántico vectorial',
+  '41391': 'Recuperación de audio y vídeo',
+  '41392': 'Recuerdo semántico',
+  '41393':
+    'Haga clic para obtener una vista previa o arrastre al directorio de la izquierda para completar la clasificación.',
+  '41395':
+    'Haga clic en un archivo en el árbol de directorios, en la lista sin categoría o en la lista por ordenar para obtener una vista previa aquí',
+  '41397': 'Archivo sin nombre',
+  '41398': 'La ruta local del archivo no se puede obtener en este momento.',
+  '41399':
+    'Haga clic en un archivo en el árbol de directorios del clúster o en la lista por organizar para obtener una vista previa aquí',
   '54185': 'La preparación de la aplicación está tardando más de lo habitual',
   '54186': 'Error al inicializar la aplicación',
   '54187':

@@ -545,6 +545,7 @@ export const WORKSPACE_COMING_SOON_PLUGIN_IDS = [
   'image_video_enhance',
   'image_video_deobfuscate',
   'image_video_dewatermark',
+  'video_ai_bilingual_subtitle',
   'file_ai_cover',
   'pack-pro-design'
 ] as const

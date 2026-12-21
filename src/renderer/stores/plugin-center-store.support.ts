@@ -1061,6 +1061,28 @@ export function getInitialPlugins(): PluginModuleItem[] {
       icon: 'Stamp'
     },
     {
+      id: 'video_ai_bilingual_subtitle',
+      name: t('视频播放 AI 双语字幕'),
+      version: '0.1.0',
+      category: 'media_enhance',
+      capability_slot: 'tool',
+      slot_policy: 'multi_active',
+      author_code: 'official',
+      author_name: null,
+      availability: 'coming_soon',
+      delist_reason: null,
+      total_bytes: 0,
+      install_state: 'not_installed',
+      description: t(
+        '【外语视频边播边看双语字幕】播放外语视频时自动识别语音并生成双语字幕，纯本地离线处理，看课追剧无障碍。普通电脑即可运行。'
+      ),
+      hardware_requirement: {
+        level: 'minimal',
+        text: t('配置要求低 · 普通电脑流畅运行')
+      },
+      icon: 'Subtitles'
+    },
+    {
       id: 'file_ai_cover',
       name: t('文件AI封面图'),
       version: '0.1.0',

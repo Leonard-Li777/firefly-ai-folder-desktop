@@ -374,6 +374,41 @@
       }
     },
     {
+      "id": "seaeye/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL 2B Heretic（越狱识图）",
+      "company": "saidutta69",
+      "parameterSize": "2B",
+      "intelligenceLevel": 3,
+      "modelSize": "1.02GB",
+      "mmproj": "F16",
+      "mmprojSize": "361MB",
+      "totalSize": "1.38GB",
+      "recommended": true,
+      "description": "LFM3-VL 2B 越狱微调多模态模型，体积轻量，支持视觉与文本深度理解。",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "轻量",
+        "多模态",
+        "越狱",
+        "高性价比"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "OpenBMB/MiniCPM5-2B-gguf:Q4_K_M",
       "name": "MiniCPM5 2B（高质量•小体积）",
       "company": "OpenBMB",
