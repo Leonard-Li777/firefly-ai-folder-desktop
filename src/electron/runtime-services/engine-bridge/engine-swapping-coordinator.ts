@@ -315,6 +315,8 @@ export class EngineSwappingCoordinator {
         this.exitSwapping()
       }, delayMs)
     })
+    // 防漏接：调用方若仅以火种方式（void enterSwapping()）开启门闩，中止时避免触发进程级 unhandledRejection
+    this.waitPromise.catch(() => {})
 
     return this.waitPromise
   }

@@ -471,7 +471,15 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    * ⑦ 中断退避 sleep
    * ⑧ 清空 activeLoopEpoch 与 connectedTarget
    */
-  private beginStopSync(): {
+  private abortSwappingOnIntentionalStop(): void {
+    engineSwappingCoordinator.abortSwapping({
+      kind: 'cancelled',
+      code: 'engine_cancelled',
+      message: 'AI engine intentionally stopped by user'
+    })
+  }
+
+  private beginStopSync(opts?: { preserveSwapping?: boolean }): {
     childPid: number | undefined
     lastInstanceId: string | undefined
     proc: ChildProcess | null
@@ -503,12 +511,10 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     }
     this.readySignalResolvers.clear()
 
-    // 联动模型置换门闩：主动停止时取消所有等待中的置换请求
-    engineSwappingCoordinator.abortSwapping({
-      kind: 'cancelled',
-      code: 'engine_cancelled',
-      message: 'AI engine intentionally stopped by user'
-    })
+    // 联动模型置换门闩：主动停止时取消所有等待中的置换请求；热更新换装停机需保留门闩以挂起在途请求
+    if (!opts?.preserveSwapping) {
+      this.abortSwappingOnIntentionalStop()
+    }
     // 主动停止：撤销待执行的崩溃自愈与配额重置，避免「停用后又被自己拉起来」
     if (this.autoHealTimer) {
       clearTimeout(this.autoHealTimer)
@@ -622,7 +628,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    */
   public registerHotUpdateAdapter(): void {
     engineHotUpdateService.registerRuntimeAdapter('firefly-ai-engine', {
-      stop: () => this.stop(),
+      stop: () => this.stop({ preserveSwapping: true }),
       start: async () => {
         const res = await this.start()
         return Boolean(res)
@@ -659,13 +665,16 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    * 同步段切断所有 SSE / watcher / 定时器并捕获 childPid + lastInstanceId；
    * 异步段等待受管子进程退出（带 bounded 超时强杀）并安全撤销发现文件，随后复位 isStopping。
    */
-  public async stop(): Promise<void> {
+  public async stop(opts?: { preserveSwapping?: boolean }): Promise<void> {
     if (this.stopPromise) {
+      if (!opts?.preserveSwapping) {
+        this.abortSwappingOnIntentionalStop()
+      }
       return this.stopPromise
     }
 
     this.markIntentionalStop(this.spawnEpoch)
-    const { childPid, lastInstanceId, proc } = this.beginStopSync()
+    const { childPid, lastInstanceId, proc } = this.beginStopSync(opts)
     // 显式保留在 stop() 主体内，便于静态契约护栏验证（实际清理由 beginStopSync 已执行）
     if (this.autoHealTimer) {
       clearTimeout(this.autoHealTimer)

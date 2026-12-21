@@ -844,7 +844,9 @@ export class SystemHealthService extends EventEmitter {
 
     this.log(LogLevel.ERROR, 'system-health', '未捕获的异常', appError)
     console.error('[SYSTEM_UNCAUGHT]', error.message, error.stack)
-    this.emit('error', appError)
+    if (this.listenerCount('error') > 0) {
+      this.emit('error', appError)
+    }
 
     // 尝试优雅关闭
     if (this.config.recovery.enabled) {
@@ -872,7 +874,9 @@ export class SystemHealthService extends EventEmitter {
     }
 
     this.log(LogLevel.ERROR, 'system-health', '未处理的Promise拒绝', appError)
-    this.emit('error', appError)
+    if (this.listenerCount('error') > 0) {
+      this.emit('error', appError)
+    }
   }
 
   /**
