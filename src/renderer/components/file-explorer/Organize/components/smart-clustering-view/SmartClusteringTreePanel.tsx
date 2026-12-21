@@ -201,14 +201,16 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
             type: 'flex' as const,
             defaultSize: 1,
             minSize: 140,
-            content: (
+            collapsed: !previewFile,
+            collapsedSize: 0,
+            content: previewFile ? (
               <OrganizeInlinePreviewPane
                 file={previewFile}
                 fallbackFiles={fallbackFiles}
                 onClose={onClearPreviewFile}
                 emptyHint={t('点击聚类目录树或待整理列表中的文件即可在此预览')}
               />
-            )
+            ) : null
           }
         ]}
       />

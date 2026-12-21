@@ -76,8 +76,12 @@ vi.mock('@/renderer/components/common/SplitPane', () => ({
       data-storage-key={storageKey}
     >
       {sections.map((s: any) => (
-        <div key={s.id} data-section-id={s.id}>
-          {s.content}
+        <div
+          key={s.id}
+          data-section-id={s.id}
+          data-collapsed={s.collapsed ? 'true' : 'false'}
+        >
+          {s.collapsed ? null : s.content}
         </div>
       ))}
     </div>
@@ -215,17 +219,24 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
 
     render(<TestHost />)
 
-    // 验证目录树下方存在垂直 SplitPane，且上下分区直接子节点均带 w-full flex-1 min-w-0（适配 SplitPane vertical 内部 flex-row）
+    // 验证目录树下方存在垂直 SplitPane，未选中文件时预览分区默认折叠隐藏，且上方目录树子节点带 w-full flex-1 min-w-0
     const verticalSplit = screen.getByTestId('split-pane-organize-done-tree-preview')
     expect(verticalSplit).toHaveAttribute('data-direction', 'vertical')
     const topSectionChild = verticalSplit.querySelector('[data-section-id="classified-tree-top"]')?.firstElementChild
-    const previewEmpty = screen.getByTestId('organize-inline-preview-empty')
+    const previewSection = verticalSplit.querySelector('[data-section-id="done-file-preview"]')
     expect(topSectionChild).toHaveClass('w-full', 'flex-1', 'min-w-0')
-    expect(previewEmpty).toHaveClass('w-full', 'flex-1', 'min-w-0')
-    expect(previewEmpty).toBeInTheDocument()
+    expect(previewSection).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.queryByTestId('organize-inline-preview-empty')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
 
-    // 1. 点击目录树中的文件 -> 下方预览区块显示该文件
+    // 1. 点击目录树中的文件 -> 预览分区展开并显示该文件
     fireEvent.click(screen.getByText('2026_季度预算.pdf'))
+    expect(previewSection).toHaveAttribute('data-collapsed', 'false')
+    expect(screen.getByTestId('organize-inline-preview-active').parentElement).toHaveClass(
+      'w-full',
+      'flex-1',
+      'min-w-0'
+    )
     expect(screen.getByTestId('mock-preview-content')).toHaveAttribute(
       'data-filepath',
       'D:\\docs\\季度预算.pdf'
@@ -245,9 +256,10 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
       'D:\\images\\左侧待整理图片.png'
     )
 
-    // 4. 点击关闭预览 -> 回到空态
+    // 4. 点击关闭预览 -> 预览分区重新折叠隐藏
     fireEvent.click(screen.getByTestId('mock-preview-close'))
-    expect(screen.getByTestId('organize-inline-preview-empty')).toBeInTheDocument()
+    expect(previewSection).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
   })
 
   it('SmartClusteringView 应在聚类目录树下方渲染垂直可拖拽 SplitPane，并支持聚类树文件与左侧待整理文件预览', async () => {
@@ -297,21 +309,28 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
 
     render(<TestClusterHost />)
 
-    // 验证聚类面板存在垂直 SplitPane，且上下分区直接子节点均带 w-full flex-1 min-w-0 且不限制 max-w-4xl
+    // 验证聚类面板存在垂直 SplitPane，未选中文件时预览分区默认折叠隐藏，且上方目录树带 w-full flex-1 min-w-0 且不限制 max-w-4xl
     const verticalSplit = screen.getByTestId('split-pane-organize-smart-clustering-tree-preview')
     expect(verticalSplit).toHaveAttribute('data-direction', 'vertical')
     const clusterTopSection = verticalSplit.querySelector('[data-section-id="clustering-tree-top"]')
+    const clusterPreviewSection = verticalSplit.querySelector('[data-section-id="clustering-file-preview"]')
     expect(clusterTopSection?.firstElementChild).toHaveClass('w-full', 'flex-1', 'min-w-0')
     expect(clusterTopSection?.querySelector('.max-w-4xl')).toBeNull()
-    const clusterPreviewEmpty = screen.getByTestId('organize-inline-preview-empty')
-    expect(clusterPreviewEmpty).toHaveClass('w-full', 'flex-1', 'min-w-0')
-    expect(clusterPreviewEmpty).toBeInTheDocument()
+    expect(clusterPreviewSection).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.queryByTestId('organize-inline-preview-empty')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
 
-    // 等待聚类目录树渲染后点击树中文件
+    // 等待聚类目录树渲染后点击树中文件 -> 预览分区展开
     await waitFor(() => {
       expect(screen.getByText('2026_季度预算.pdf')).toBeInTheDocument()
     })
     fireEvent.click(screen.getByText('2026_季度预算.pdf'))
+    expect(clusterPreviewSection).toHaveAttribute('data-collapsed', 'false')
+    expect(screen.getByTestId('organize-inline-preview-active').parentElement).toHaveClass(
+      'w-full',
+      'flex-1',
+      'min-w-0'
+    )
     expect(screen.getByTestId('mock-preview-content')).toHaveAttribute(
       'data-filepath',
       'D:\\docs\\季度预算.pdf'
