@@ -2,7 +2,7 @@ import React from 'react'
 import { RescueSuggestedDirectory, SettingsCategory, VirtualDirectoryNode } from '@firefly/types'
 import { OrganizeMode, OrganizeOptions } from '../types'
 import { SplitPane } from '../../../common/SplitPane'
-import { MaterialIcon } from '../../../../lib/utils'
+import { MaterialIcon, cn } from '../../../../lib/utils'
 import { FileTypeIcon, extractFileExtension } from '../../../common/FileTypeIcon'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
@@ -10,6 +10,7 @@ import { Checkbox } from '../../../ui/checkbox'
 import { Button } from '../../../ui/button'
 import { Slider } from '../../../ui/slider'
 import { VDirTree } from './VDirTree'
+import { OrganizeInlinePreviewPane, isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 import {
   sanitizeDirectoryName,
   countRealFiles,
@@ -57,7 +58,9 @@ export function DoneView({
   onMoveNodeOrFile,
   toOrganizeFiles = [],
   currentVDir,
-  highFrequencyTags
+  highFrequencyTags,
+  inspectedFile,
+  onInspectedFileChange
 }: {
   tree: VirtualDirectoryNode[]
   organizeMode: OrganizeMode
@@ -83,9 +86,31 @@ export function DoneView({
   toOrganizeFiles?: any[]
   currentVDir?: any
   highFrequencyTags?: Set<string>
+  /** 当前全局选中的预览文件（与左侧待整理文件列表共享状态） */
+  inspectedFile?: any | null
+  /** 更新当前选中的预览文件 */
+  onInspectedFileChange?: React.Dispatch<React.SetStateAction<any | null>>
 }) {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [showPreviousClassified, setShowPreviousClassified] = React.useState(false)
+  const [localPreviewFile, setLocalPreviewFile] = React.useState<any | null>(null)
+  const isPreviewControlled = onInspectedFileChange !== undefined
+  const activePreviewFile = isPreviewControlled ? (inspectedFile ?? null) : localPreviewFile
+
+  const handleSelectPreviewFile = React.useCallback(
+    (file: any | null) => {
+      if (isPreviewControlled) {
+        onInspectedFileChange?.(file)
+      } else {
+        setLocalPreviewFile(file)
+      }
+    },
+    [isPreviewControlled, onInspectedFileChange]
+  )
+
+  const handleClearPreviewFile = React.useCallback(() => {
+    handleSelectPreviewFile(null)
+  }, [handleSelectPreviewFile])
   const aiServiceMode =
     useSettingsStore(s => s.getConfigValue?.<string>('AI_SERVICE_MODE')) ?? 'local'
   const isGenerativeDisabled = aiServiceMode === 'disabled'
@@ -518,6 +543,66 @@ export function DoneView({
   const unmatchedSummaryText =
     unmatchedCount > 0 ? t('其中 {unmatched} 个文件未归类', { unmatched: unmatchedCount }) : ''
 
+  const renderClassifiedTreeWithPreview = () => (
+    <SplitPane
+      direction="vertical"
+      storageKey="organize-done-tree-preview"
+      className="h-full flex-1 min-h-0"
+      sections={[
+        {
+          id: 'classified-tree-top',
+          type: 'flex' as const,
+          defaultSize: 1.35,
+          minSize: 160,
+          content: (
+            <div className="h-full flex flex-col overflow-hidden p-4">
+              <div className="flex-1 min-h-[120px] overflow-auto">
+                <VDirTree
+                  nodes={renderedClassifiedTree}
+                  onDeleteNode={onDeleteNode}
+                  onRenameNode={onRenameNode}
+                  onAddSubdir={onAddSubdir}
+                  onMoveNodeOrFile={handleMoveNodeOrFile}
+                  selectedFile={activePreviewFile}
+                  onSelectFile={handleSelectPreviewFile}
+                  highFrequencyTags={highFrequencyTags}
+                  currentVDirId={currentVDir?.id}
+                  rescueReasonMap={rescueReasonMap}
+                  rescuePinnedFileMap={rescuePinnedFileMap}
+                  extraHeaderAction={
+                    isIncremental ? (
+                      <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
+                        <Checkbox
+                          checked={showPreviousClassified}
+                          onCheckedChange={checked => setShowPreviousClassified(!!checked)}
+                        />
+                        <span>{t('显示前次已归类文件')}</span>
+                      </label>
+                    ) : undefined
+                  }
+                />
+              </div>
+              {renderRules()}
+            </div>
+          )
+        },
+        {
+          id: 'done-file-preview',
+          type: 'flex' as const,
+          defaultSize: 1,
+          minSize: 140,
+          content: (
+            <OrganizeInlinePreviewPane
+              file={activePreviewFile}
+              fallbackFiles={toOrganizeFiles}
+              onClose={handleClearPreviewFile}
+            />
+          )
+        }
+      ]}
+    />
+  )
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <div className="px-4 py-2 border-b bg-emerald-50/30 dark:bg-emerald-900/5 flex-shrink-0">
@@ -575,35 +660,7 @@ export function DoneView({
                 type: 'flex' as const,
                 defaultSize: 1,
                 minSize: 300,
-                content: (
-                  <div className="h-full flex flex-col overflow-hidden p-4">
-                    <div className="flex-1 min-h-[160px] overflow-auto">
-                      <VDirTree
-                        nodes={renderedClassifiedTree}
-                        onDeleteNode={onDeleteNode}
-                        onRenameNode={onRenameNode}
-                        onAddSubdir={onAddSubdir}
-                        onMoveNodeOrFile={handleMoveNodeOrFile}
-                        highFrequencyTags={highFrequencyTags}
-                        currentVDirId={currentVDir?.id}
-                        rescueReasonMap={rescueReasonMap}
-                        rescuePinnedFileMap={rescuePinnedFileMap}
-                        extraHeaderAction={
-                          isIncremental ? (
-                            <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
-                              <Checkbox
-                                checked={showPreviousClassified}
-                                onCheckedChange={checked => setShowPreviousClassified(!!checked)}
-                              />
-                              <span>{t('显示前次已归类文件')}</span>
-                            </label>
-                          ) : undefined
-                        }
-                      />
-                    </div>
-                    {renderRules()}
-                  </div>
-                )
+                content: renderClassifiedTreeWithPreview()
               },
               {
                 id: 'unclassified-list',
@@ -825,40 +882,47 @@ export function DoneView({
                       )}
 
                     <div className="flex-1 overflow-y-auto space-y-1">
-                      {unclassifiedFiles.map((file, idx) => (
-                        <div
-                          key={`unclassified-${file.fileId || file.id || idx}`}
-                          draggable
-                          onDragStart={e => {
-                            e.stopPropagation()
-                            const data = { type: 'file', file }
-                            e.dataTransfer.setData('application/json', JSON.stringify(data))
-                            e.dataTransfer.effectAllowed = 'move'
-                          }}
-                          className="flex items-center py-1.5 px-2 text-sm text-muted-foreground hover:bg-accent/50 rounded group cursor-grab active:cursor-grabbing select-none"
-                        >
-                          <FileTypeIcon
-                            path={file.originalPath}
-                            extension={extractFileExtension(file.originalPath || file.name)}
-                            className="w-4 h-4 object-contain mr-2 shrink-0"
-                            fallbackClassName="text-sm text-muted-foreground/60"
-                          />
-                          <span
-                            className="truncate flex-1"
-                            title={
-                              (swapFileNameDisplay
-                                ? file.name || file.smartName || ''
-                                : file.smartName || file.name) +
-                              ' · ' +
-                              t('可拖动到左侧目录或同级文件旁边完成归类')
-                            }
+                      {unclassifiedFiles.map((file, idx) => {
+                        const isSelected = isSameOrganizeFile(file, activePreviewFile)
+                        return (
+                          <div
+                            key={`unclassified-${file.fileId || file.id || idx}`}
+                            draggable
+                            onClick={() => handleSelectPreviewFile(file)}
+                            onDragStart={e => {
+                              e.stopPropagation()
+                              const data = { type: 'file', file }
+                              e.dataTransfer.setData('application/json', JSON.stringify(data))
+                              e.dataTransfer.effectAllowed = 'move'
+                            }}
+                            className={cn(
+                              'flex items-center py-1.5 px-2 text-sm text-muted-foreground hover:bg-accent/50 rounded group cursor-grab active:cursor-grabbing select-none transition-colors',
+                              isSelected && 'bg-accent text-accent-foreground font-medium'
+                            )}
                           >
-                            {swapFileNameDisplay
-                              ? file.name || file.smartName || ''
-                              : file.smartName || file.name}
-                          </span>
-                        </div>
-                      ))}
+                            <FileTypeIcon
+                              path={file.originalPath}
+                              extension={extractFileExtension(file.originalPath || file.name)}
+                              className="w-4 h-4 object-contain mr-2 shrink-0"
+                              fallbackClassName="text-sm text-muted-foreground/60"
+                            />
+                            <span
+                              className="truncate flex-1"
+                              title={
+                                (swapFileNameDisplay
+                                  ? file.name || file.smartName || ''
+                                  : file.smartName || file.name) +
+                                ' · ' +
+                                t('点击预览，或拖动到左侧目录完成归类')
+                              }
+                            >
+                              {swapFileNameDisplay
+                                ? file.name || file.smartName || ''
+                                : file.smartName || file.name}
+                            </span>
+                          </div>
+                        )
+                      })}
                     </div>
 
                     {/* 底部拖拽操作提示：告知用户可直接拖动待归类文件到左侧目录或同级文件旁边 */}
@@ -877,33 +941,7 @@ export function DoneView({
             ]}
           />
         ) : (
-          <div className="h-full flex flex-col overflow-hidden p-4">
-            <div className="flex-1 overflow-auto">
-              <VDirTree
-                nodes={renderedClassifiedTree}
-                onDeleteNode={onDeleteNode}
-                onRenameNode={onRenameNode}
-                onAddSubdir={onAddSubdir}
-                onMoveNodeOrFile={handleMoveNodeOrFile}
-                highFrequencyTags={highFrequencyTags}
-                currentVDirId={currentVDir?.id}
-                rescueReasonMap={rescueReasonMap}
-                rescuePinnedFileMap={rescuePinnedFileMap}
-                extraHeaderAction={
-                  isIncremental ? (
-                    <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
-                      <Checkbox
-                        checked={showPreviousClassified}
-                        onCheckedChange={checked => setShowPreviousClassified(!!checked)}
-                      />
-                      <span>{t('显示前次已归类文件')}</span>
-                    </label>
-                  ) : undefined
-                }
-              />
-            </div>
-            {renderRules()}
-          </div>
+          renderClassifiedTreeWithPreview()
         )}
       </div>
     </div>
