@@ -513,18 +513,45 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
       expect(localStorage.getItem(MEDIA_PLAYBACK_RATE_STORAGE_KEY)).toBe('2')
 
-      // 新流 loadedMetadata / canPlay / loadedData 到达后均应先恢复为 2x 且不污染 store
-      streamVideo.playbackRate = 1
+      // 新流 loadedMetadata 到达后应先恢复为 2x 再清 pendingSeekRef，且不污染 store
       fireEvent.loadedMetadata(streamVideo)
       expect(streamVideo.playbackRate).toBe(2)
       expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
 
+      // 二次跳轴：验证 canPlay 路径同样先恢复为 2x 再清 pendingSeekRef
+      seekVideoStream.mockResolvedValueOnce({
+        success: true,
+        streamId: 'stream-test-1',
+        streamUrl: 'http://127.0.0.1:45678/stream/1?start=60',
+        durationSec: 120,
+        actualStartSec: 60
+      })
+      fireEvent.change(slider, { target: { value: '60' } })
+      await waitFor(() => {
+        expect(seekVideoStream).toHaveBeenCalledTimes(2)
+      })
       streamVideo.playbackRate = 1
-      fireEvent(streamVideo, new Event('canplay'))
+      fireEvent(streamVideo, new Event('ratechange'))
+      expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
+      fireEvent.canPlay(streamVideo)
       expect(streamVideo.playbackRate).toBe(2)
       expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
 
+      // 三次跳轴：验证 loadedData 路径同样先恢复为 2x 再清 pendingSeekRef
+      seekVideoStream.mockResolvedValueOnce({
+        success: true,
+        streamId: 'stream-test-1',
+        streamUrl: 'http://127.0.0.1:45678/stream/1?start=75',
+        durationSec: 120,
+        actualStartSec: 75
+      })
+      fireEvent.change(slider, { target: { value: '75' } })
+      await waitFor(() => {
+        expect(seekVideoStream).toHaveBeenCalledTimes(3)
+      })
       streamVideo.playbackRate = 1
+      fireEvent(streamVideo, new Event('ratechange'))
+      expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
       fireEvent.loadedData(streamVideo)
       expect(streamVideo.playbackRate).toBe(2)
       expect(usePreviewOverlayStore.getState().mediaPlaybackRate).toBe(2)
