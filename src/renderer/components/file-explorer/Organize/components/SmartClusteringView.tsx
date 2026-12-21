@@ -41,6 +41,12 @@ export interface SmartClusteringViewProps {
   ) => Promise<void>
   /** 保存按钮可用态/保存中态变更上报，供面包屑栏右侧按钮同步禁用与「正在保存...」文案 */
   onSaveStateChange?: (state: { canSave: boolean; isSaving: boolean }) => void
+  /** 当前全局选中的预览文件（与左侧待整理文件列表共享状态） */
+  inspectedFile?: any | null
+  /** 更新当前选中的预览文件 */
+  onInspectedFileChange?: React.Dispatch<React.SetStateAction<any | null>>
+  /** 兜底文件列表，用于树节点缺失物理路径时按 fileId 补全 */
+  fallbackFiles?: any[]
   onBack?: () => void
 }
 
@@ -50,7 +56,10 @@ const SmartClusteringViewInner = (
     workspaceDirectoryPath,
     fileIds,
     onSaveVirtualDirectory,
-    onSaveStateChange
+    onSaveStateChange,
+    inspectedFile,
+    onInspectedFileChange,
+    fallbackFiles
   }: SmartClusteringViewProps,
   ref: React.Ref<SmartClusteringViewHandle>
 ) => {
@@ -84,6 +93,24 @@ const SmartClusteringViewInner = (
   const [isPolishing, setIsPolishing] = useState<boolean>(false)
   const [prePolishNames, setPrePolishNames] = useState<Map<string, string> | null>(null)
   const [isLlmReady, setIsLlmReady] = useState<boolean>(true)
+  const [localPreviewFile, setLocalPreviewFile] = useState<any | null>(null)
+  const isPreviewControlled = onInspectedFileChange !== undefined
+  const activePreviewFile = isPreviewControlled ? (inspectedFile ?? null) : localPreviewFile
+
+  const handleSelectPreviewFile = useCallback(
+    (file: any | null) => {
+      if (isPreviewControlled) {
+        onInspectedFileChange?.(file)
+      } else {
+        setLocalPreviewFile(file)
+      }
+    },
+    [isPreviewControlled, onInspectedFileChange]
+  )
+
+  const handleClearPreviewFile = useCallback(() => {
+    handleSelectPreviewFile(null)
+  }, [handleSelectPreviewFile])
 
   // V3 §4.2 (T5)：订阅 LLM 网关就绪态，禁用态下置灰「优化目录名」按钮
   useEffect(() => {
@@ -539,6 +566,10 @@ const SmartClusteringViewInner = (
         canUndoPolish={Boolean(prePolishNames)}
         errorMsg={errorMsg}
         qualityGuidanceHint={qualityGuidanceHint}
+        previewFile={activePreviewFile}
+        fallbackFiles={fallbackFiles}
+        onSelectPreviewFile={handleSelectPreviewFile}
+        onClearPreviewFile={handleClearPreviewFile}
         onReclusterWithPreferences={handleReclusterWithPreferences}
         onUndoPolish={handleUndoPolish}
         onPolishDirectoryNames={handlePolishDirectoryNames}

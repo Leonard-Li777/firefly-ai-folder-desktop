@@ -3,7 +3,9 @@ import { VirtualDirectoryNode } from '@firefly/types'
 import { MaterialIcon } from '../../../../../lib/utils'
 import { Button } from '../../../../ui/button'
 import { Badge } from '../../../../ui/badge'
+import { SplitPane } from '../../../../common/SplitPane'
 import { VDirTree } from '../VDirTree'
+import { OrganizeInlinePreviewPane } from '../OrganizeInlinePreviewPane'
 import { t } from '@app/languages'
 
 export interface SmartClusteringTreePanelProps {
@@ -17,6 +19,12 @@ export interface SmartClusteringTreePanelProps {
   canUndoPolish: boolean
   errorMsg: string
   qualityGuidanceHint: string
+  /** 当前选中待预览的文件对象（兼容目录树节点与左侧待整理文件列表项） */
+  previewFile?: any | null
+  /** 兜底文件列表，用于树节点缺失 originalPath 时按 fileId 补全本地路径 */
+  fallbackFiles?: any[]
+  onSelectPreviewFile?: (file: any) => void
+  onClearPreviewFile?: () => void
   onReclusterWithPreferences: () => void
   onUndoPolish: () => void
   onPolishDirectoryNames: () => void
@@ -42,6 +50,10 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
   canUndoPolish,
   errorMsg,
   qualityGuidanceHint,
+  previewFile = null,
+  fallbackFiles,
+  onSelectPreviewFile,
+  onClearPreviewFile,
   onReclusterWithPreferences,
   onUndoPolish,
   onPolishDirectoryNames,
@@ -115,54 +127,88 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
         </div>
       </div>
 
-      {/* 目录树展示与内联微调区 */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 relative">
-        {isGenerating ? (
-          <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground">
-            <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
-            <p className="text-sm font-medium">{t('正在智能整理目录...')}</p>
-          </div>
-        ) : errorMsg ? (
-          <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-center max-w-sm mx-auto">
-            <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
-              <MaterialIcon icon="error_outline" className="text-2xl" />
-            </div>
-            <p className="text-sm font-semibold text-foreground">{t('未生成有效聚类')}</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">{errorMsg}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onRetryClustering}
-              className="mt-2 text-xs"
-            >
-              {t('重试聚类')}
-            </Button>
-          </div>
-        ) : tree.length > 0 ? (
-          <div className="space-y-4 max-w-4xl mx-auto">
-            {qualityGuidanceHint && (
-              <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                <MaterialIcon icon="lightbulb" className="text-sm text-primary shrink-0" />
-                <span>{qualityGuidanceHint}</span>
+      {/* 目录树展示与内联微调区 + 底部可拖拽调整高度的文件预览区块 */}
+      <SplitPane
+        direction="vertical"
+        storageKey="organize-smart-clustering-tree-preview"
+        className="h-full flex-1 min-h-0"
+        sections={[
+          {
+            id: 'clustering-tree-top',
+            type: 'flex' as const,
+            defaultSize: 1.35,
+            minSize: 160,
+            content: (
+              <div className="h-full overflow-y-auto p-4 md:p-6 relative">
+                {isGenerating ? (
+                  <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground">
+                    <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
+                    <p className="text-sm font-medium">{t('正在智能整理目录...')}</p>
+                  </div>
+                ) : errorMsg ? (
+                  <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-center max-w-sm mx-auto">
+                    <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
+                      <MaterialIcon icon="error_outline" className="text-2xl" />
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">{t('未生成有效聚类')}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{errorMsg}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={onRetryClustering}
+                      className="mt-2 text-xs"
+                    >
+                      {t('重试聚类')}
+                    </Button>
+                  </div>
+                ) : tree.length > 0 ? (
+                  <div className="space-y-4 max-w-4xl mx-auto">
+                    {qualityGuidanceHint && (
+                      <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                        <MaterialIcon
+                          icon="lightbulb"
+                          className="text-sm text-primary shrink-0"
+                        />
+                        <span>{qualityGuidanceHint}</span>
+                      </div>
+                    )}
+                    <VDirTree
+                      nodes={tree}
+                      allowEdit={true}
+                      selectedFile={previewFile}
+                      onSelectFile={onSelectPreviewFile}
+                      onRenameNode={onRenameNode}
+                      onDeleteNode={onDeleteNode}
+                      onAddSubdir={onAddSubdir}
+                      onMoveNodeOrFile={onMoveNodeOrFile}
+                      onUnpinFile={onUnpinFile}
+                    />
+                  </div>
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground text-center">
+                    <MaterialIcon icon="folder_open" className="text-4xl opacity-50" />
+                    <p className="text-sm">{t('暂无目录数据，请点击左侧重新生成聚类')}</p>
+                  </div>
+                )}
               </div>
-            )}
-            <VDirTree
-              nodes={tree}
-              allowEdit={true}
-              onRenameNode={onRenameNode}
-              onDeleteNode={onDeleteNode}
-              onAddSubdir={onAddSubdir}
-              onMoveNodeOrFile={onMoveNodeOrFile}
-              onUnpinFile={onUnpinFile}
-            />
-          </div>
-        ) : (
-          <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground text-center">
-            <MaterialIcon icon="folder_open" className="text-4xl opacity-50" />
-            <p className="text-sm">{t('暂无目录数据，请点击左侧重新生成聚类')}</p>
-          </div>
-        )}
-      </div>
+            )
+          },
+          {
+            id: 'clustering-file-preview',
+            type: 'flex' as const,
+            defaultSize: 1,
+            minSize: 140,
+            content: (
+              <OrganizeInlinePreviewPane
+                file={previewFile}
+                fallbackFiles={fallbackFiles}
+                onClose={onClearPreviewFile}
+                emptyHint={t('点击聚类目录树或待整理列表中的文件即可在此预览')}
+              />
+            )
+          }
+        ]}
+      />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { PAGE_IDS } from '../../../../constants/page-ids'
 import { FileExplorerLayout } from '../../FileExplorerLayout'
 import { MiniViewDisplaySettingsPopover } from '../../../common/MiniViewDisplaySettingsPopover'
 import { FileGroupByButton } from '../../../common/FileGroupByButton'
+import { isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 
 export interface OrganizeLeftFilePaneProps {
   files: any[]
@@ -40,10 +41,17 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
       inspectedFileRef.current = inspectedFile
     }, [inspectedFile])
 
-    const selectedFileIds = useMemo(
-      () => (inspectedFile ? [inspectedFile.path || inspectedFile.id] : []),
-      [inspectedFile]
-    )
+    const selectedFileIds = useMemo(() => {
+      if (!inspectedFile) return []
+      // 优先从左侧列表自身条目中按统一身份匹配，确保选中键与 FileExplorerLayout 列表行主键 100% 一致
+      const matched = files.find(f => isSameOrganizeFile(f, inspectedFile))
+      if (matched) {
+        return [matched.path || matched.id]
+      }
+      const fallbackKey =
+        inspectedFile.path || inspectedFile.originalPath || inspectedFile.id || inspectedFile.fileId
+      return fallbackKey != null ? [fallbackKey] : []
+    }, [files, inspectedFile])
 
     const handleFileSelect = useCallback(
       (item: any) => {
@@ -51,9 +59,7 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
         const cur = Array.isArray(inspectedFileRef.current)
           ? inspectedFileRef.current[0]
           : inspectedFileRef.current
-        const prevId = cur?.id ?? cur?.fileId ?? cur?.path
-        const nextId = (single as any)?.id ?? (single as any)?.fileId ?? (single as any)?.path
-        if (prevId && nextId && prevId === nextId) {
+        if (cur && single && isSameOrganizeFile(cur, single)) {
           onInspectedFileChange(null)
         } else {
           onInspectedFileChange(single ?? null)
@@ -66,9 +72,7 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
       (items: any) => {
         const single = Array.isArray(items) && items.length > 0 ? items[0] : null
         onInspectedFileChange((prev: any) => {
-          const prevId = prev?.id || prev?.fileId || prev?.path
-          const nextId = (single as any)?.id || (single as any)?.fileId || (single as any)?.path
-          if (prevId && nextId && prevId === nextId) return prev
+          if (prev && single && isSameOrganizeFile(prev, single)) return prev
           return single ? (single as any) : null
         })
       },

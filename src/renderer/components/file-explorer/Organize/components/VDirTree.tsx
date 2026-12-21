@@ -10,6 +10,7 @@ import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { Button } from '../../../ui/button'
 import { isUnclassifiedNodeName, isNodeRenameable as checkNodeRenameable } from '../utils/helpers'
 import { getDirectoryStructureFingerprint } from '../utils/rescue-helpers'
+import { isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 
 export function VDirTree({
   nodes,
@@ -19,6 +20,8 @@ export function VDirTree({
   onAddSubdir,
   onMoveNodeOrFile,
   onUnpinFile,
+  selectedFile,
+  onSelectFile,
   allowEdit = true,
   extraHeaderAction,
   organizeMode,
@@ -34,6 +37,10 @@ export function VDirTree({
   onAddSubdir?: (parentKey: string, subdirName: string) => void
   onMoveNodeOrFile?: (draggedData: any, targetNodeKey: string) => void
   onUnpinFile?: (file: any) => void
+  /** 当前正在预览/选中的文件对象（用于高亮目录树中对应的文件节点） */
+  selectedFile?: any | null
+  /** 点击目录树中的文件节点回调 */
+  onSelectFile?: (file: any) => void
   allowEdit?: boolean
   extraHeaderAction?: React.ReactNode
   organizeMode?: string
@@ -263,6 +270,40 @@ export function VDirTree({
 
   const displayNodes = injectAddingPlaceholder(nodes)
 
+  /** 统一构造文件节点的 TreeView 唯一 key，确保 getKey 与 selectedKeys 100% 同源 */
+  const buildVDirFileKey = (parentKey: string, file: any): string =>
+    `file-${parentKey}-${file.fileId ?? file.id ?? file.name}`
+
+  // 根据外部当前选中预览文件，收集目录树中所有匹配文件节点的 key 用于选中态高亮
+  const selectedFileKeys = React.useMemo(() => {
+    const keys = new Set<string>()
+    if (!selectedFile || !Array.isArray(nodes) || nodes.length === 0) return keys
+
+    const walk = (list: any[], parentPath = '') => {
+      for (const n of list || []) {
+        if (!n) continue
+        const sanitizedName = n.name ? String(n.name).trim() : ''
+        const curKey = n.id
+          ? String(n.id)
+          : parentPath
+            ? `${parentPath}/${sanitizedName}`
+            : sanitizedName
+        if (Array.isArray(n.files)) {
+          for (const f of n.files) {
+            if (isSameOrganizeFile(f, selectedFile)) {
+              keys.add(buildVDirFileKey(curKey, f))
+            }
+          }
+        }
+        if (Array.isArray(n.subdirectories) && n.subdirectories.length > 0) {
+          walk(n.subdirectories, curKey)
+        }
+      }
+    }
+    walk(nodes)
+    return keys
+  }, [nodes, selectedFile])
+
   return (
     <div className="h-full flex flex-col relative select-none">
       <div className="p-2 border-b border-border/40 flex items-center justify-between gap-2 bg-muted/20 shrink-0">
@@ -346,9 +387,7 @@ export function VDirTree({
           }}
           getKey={(node: any) => {
             if (node.isAddingPlaceholder) return `adding-${node.parentKey}`
-            return node.isFile
-              ? `file-${node.parentKey}-${node.fileId || node.id || node.name}`
-              : dirKey(node)
+            return node.isFile ? buildVDirFileKey(node.parentKey, node) : dirKey(node)
           }}
           getLabel={(node: any) => {
             const key = dirKey(node)
@@ -501,6 +540,12 @@ export function VDirTree({
           expandMode={expandMode}
           expandedKeys={internalExpandedKeys}
           onExpandedChange={(keys: Set<string>) => setInternalExpandedKeys(keys)}
+          selectedKeys={selectedFileKeys}
+          onSelect={(_key: string, node: any) => {
+            if (node?.isFile && onSelectFile) {
+              onSelectFile(node)
+            }
+          }}
           renderNodeIcon={(node: any) =>
             node.isFile ? (
               <FileTypeIcon

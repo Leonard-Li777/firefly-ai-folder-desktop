@@ -1040,6 +1040,9 @@ export const Organize: React.FC = () => {
                             fileIds={toOrganizeFileIds}
                             onSaveVirtualDirectory={handleSaveSmartClusteringVDir}
                             onSaveStateChange={setSmartClusterSaveState}
+                            inspectedFile={inspectedFile}
+                            onInspectedFileChange={setInspectedFile}
+                            fallbackFiles={toOrganizeFiles}
                             onBack={() => setStage('mode-select')}
                           />
                         )}
@@ -1154,6 +1157,8 @@ export const Organize: React.FC = () => {
                             onMoveNodeOrFile={handleMoveNodeOrFile}
                             toOrganizeFiles={toOrganizeFiles}
                             highFrequencyTags={highFrequencyTags}
+                            inspectedFile={inspectedFile}
+                            onInspectedFileChange={setInspectedFile}
                           />
                         )}
                       </>
