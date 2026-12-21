@@ -6,6 +6,7 @@ import { Badge } from '../../../../ui/badge'
 import { SplitPane } from '../../../../common/SplitPane'
 import { VDirTree } from '../VDirTree'
 import { OrganizeInlinePreviewPane } from '../OrganizeInlinePreviewPane'
+import { OrganizeComputeYieldHint } from '../OrganizeComputeYieldHint'
 import { t } from '@app/languages'
 
 export interface SmartClusteringTreePanelProps {
@@ -144,6 +145,7 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
                   <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground">
                     <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
                     <p className="text-sm font-medium">{t('正在智能整理目录...')}</p>
+                    <OrganizeComputeYieldHint className="max-w-lg text-center" />
                   </div>
                 ) : errorMsg ? (
                   <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-center max-w-sm mx-auto">
@@ -163,6 +165,7 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
                   </div>
                 ) : tree.length > 0 ? (
                   <div className="w-full space-y-4">
+                    {isPolishing && <OrganizeComputeYieldHint />}
                     {qualityGuidanceHint && (
                       <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                         <MaterialIcon

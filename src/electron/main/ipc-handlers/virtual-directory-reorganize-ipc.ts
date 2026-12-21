@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
+import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import {
   virtualDirectoryService,
   organizeRealDirectoryService,
@@ -125,26 +126,31 @@ export function registerVirtualDirectoryReorganizeIpc() {
       const abortController = new AbortController()
       reorganizeAbortControllers.set(virtualDirectoryId, abortController)
       try {
-        return await virtualDirectoryService.reorganize(virtualDirectoryId, {
-          ...options,
-          signal: abortController.signal,
-          language: ConfigOrchestrator.getInstance().getValue('DEFAULT_LANGUAGE') as string,
-          onProgress: progress => {
-            event.sender.send('virtual-directory/reorganize-progress', {
-              ...progress,
-              isRescue: Boolean(options?.isRescue)
-            })
-          },
-          checkPaused: async () => {
-            while (reorganizePauseFlags.get(virtualDirectoryId)) {
-              if (reorganizeEndFlags.get(virtualDirectoryId) || abortController.signal.aborted) {
-                return false
+        const yieldReason = options?.isRescue
+          ? 'virtual-directory-rescue'
+          : 'virtual-directory-reorganize'
+        return await analysisQueueService.withComputeYieldLease(yieldReason, () =>
+          virtualDirectoryService.reorganize(virtualDirectoryId, {
+            ...options,
+            signal: abortController.signal,
+            language: ConfigOrchestrator.getInstance().getValue('DEFAULT_LANGUAGE') as string,
+            onProgress: progress => {
+              event.sender.send('virtual-directory/reorganize-progress', {
+                ...progress,
+                isRescue: Boolean(options?.isRescue)
+              })
+            },
+            checkPaused: async () => {
+              while (reorganizePauseFlags.get(virtualDirectoryId)) {
+                if (reorganizeEndFlags.get(virtualDirectoryId) || abortController.signal.aborted) {
+                  return false
+                }
+                await new Promise(resolve => setTimeout(resolve, 200))
               }
-              await new Promise(resolve => setTimeout(resolve, 200))
+              return !reorganizeEndFlags.get(virtualDirectoryId) && !abortController.signal.aborted
             }
-            return !reorganizeEndFlags.get(virtualDirectoryId) && !abortController.signal.aborted
-          }
-        })
+          })
+        )
       } finally {
         if (reorganizeAbortControllers.get(virtualDirectoryId) === abortController) {
           reorganizeAbortControllers.delete(virtualDirectoryId)

@@ -17,6 +17,7 @@ import { SettingsCategory, VirtualDirectoryNode } from '@firefly/types'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { useEngineStore } from '../../../../stores/engine-store'
 import { isLocalGenerativeEngineUnavailable } from '../../../../lib/footer-engine-state'
+import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
 
 function countDirectoryNodes(nodes: VirtualDirectoryNode[]): number {
   if (!nodes) return 0
@@ -278,6 +279,8 @@ export function CandidatesView({
             )}
           </div>
         )}
+
+        {isLoading && <OrganizeComputeYieldHint className="mb-3 max-w-2xl mx-auto" />}
 
         <p className="text-xs md:text-sm text-muted-foreground">
           {t('AI 已深度规划生成 3 套完整层级目录结构树，点击直接采用并进入微调，无需二次等待')}

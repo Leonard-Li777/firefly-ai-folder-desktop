@@ -290,6 +290,9 @@ function applyMetaPatchToSnapshot(
   if (patch.videoBackfill !== undefined) {
     next.videoBackfill = patch.videoBackfill
   }
+  if (patch.autoYieldedForOrganize !== undefined) {
+    next.autoYieldedForOrganize = patch.autoYieldedForOrganize
+  }
   return next as Omit<AnalysisQueueSnapshot, 'items'>
 }
 

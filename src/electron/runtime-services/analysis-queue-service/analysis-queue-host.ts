@@ -108,6 +108,7 @@ export interface AnalysisQueueSnapshotHost {
   getRunningWorkspaceStack: () => number[]
   getLifecyclePhase: () => QueueLifecyclePhase
   getWarmupHintCode: () => WarmupHintCode | undefined
+  isAutoYieldedForOrganize?: () => boolean
   getAiService: () => ILlamaIndexAIService | undefined
   getVideoSegmentBackfillWorker: () => VideoSegmentBackfillWorker
   getWriteDispatcher: () => AnalysisWriteDispatcher

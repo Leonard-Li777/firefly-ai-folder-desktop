@@ -133,7 +133,8 @@ export class AnalysisWriteDispatcher {
         : {}),
       ...(snapshot.lifecyclePhase !== undefined ? { lifecyclePhase: snapshot.lifecyclePhase } : {}),
       warmupHintCode: snapshot.warmupHintCode ?? null,
-      ...(snapshot.videoBackfill !== undefined ? { videoBackfill: snapshot.videoBackfill } : {})
+      ...(snapshot.videoBackfill !== undefined ? { videoBackfill: snapshot.videoBackfill } : {}),
+      autoYieldedForOrganize: Boolean(snapshot.autoYieldedForOrganize)
     }
   }
 

@@ -17,6 +17,7 @@ import {
   type CalculateFilePathsCosineRequest
 } from '@firefly/core-engine'
 import { organizeVectorMatchOrchestrator } from '../../runtime-services/filesystem/organize-vector-match-orchestrator'
+import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import {
   yieldToEventLoop,
   buildAggregateCanonicalVector,
@@ -447,9 +448,8 @@ export function registerVirtualDirectoryOrganizeIpc() {
         )
       }
 
-      return organizeVectorMatchOrchestrator.execute(
-        request,
-        (currentStep, totalSteps, message) => {
+      return analysisQueueService.withComputeYieldLease('calculate-file-paths-cosine', () =>
+        organizeVectorMatchOrchestrator.execute(request, (currentStep, totalSteps, message) => {
           try {
             event.sender.send('virtual-directory/reorganize-progress', {
               currentStep,
@@ -459,7 +459,7 @@ export function registerVirtualDirectoryOrganizeIpc() {
           } catch {
             /* webContents 可能已销毁，安全忽略 */
           }
-        }
+        })
       )
     }
   )
@@ -526,11 +526,8 @@ export function registerVirtualDirectoryOrganizeIpc() {
         )
       }
 
-      const scheme = await virtualDirectoryService.generateHACClusterScheme(
-        wsId,
-        params.fileIds,
-        params.prompt,
-        {
+      const scheme = await analysisQueueService.withComputeYieldLease('smart-cluster-hac', () =>
+        virtualDirectoryService.generateHACClusterScheme(wsId, params.fileIds, params.prompt, {
           distanceThreshold: params.distanceThreshold,
           maxLeafSize: params.maxLeafSize,
           maxDepth: params.maxDepth,
@@ -539,7 +536,7 @@ export function registerVirtualDirectoryOrganizeIpc() {
           similarityThreshold: params.similarityThreshold,
           clusteringMode: params.clusteringMode,
           constraints: params.constraints
-        }
+        })
       )
 
       if (!scheme) {
@@ -579,12 +576,14 @@ export function registerVirtualDirectoryOrganizeIpc() {
         excludedDirIds?: string[]
       }
     ) => {
-      const { polishClusterDirectoryNames } =
-        await import('@pro/smart-clustering/cluster-name-polisher')
-      return polishClusterDirectoryNames({
-        directories: params?.directories || [],
-        prompt: params?.prompt,
-        excludedDirIds: params?.excludedDirIds || []
+      return analysisQueueService.withComputeYieldLease('polish-cluster-names', async () => {
+        const { polishClusterDirectoryNames } =
+          await import('@pro/smart-clustering/cluster-name-polisher')
+        return polishClusterDirectoryNames({
+          directories: params?.directories || [],
+          prompt: params?.prompt,
+          excludedDirIds: params?.excludedDirIds || []
+        })
       })
     }
   )

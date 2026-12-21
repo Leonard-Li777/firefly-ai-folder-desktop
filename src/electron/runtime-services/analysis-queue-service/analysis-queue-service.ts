@@ -162,6 +162,15 @@ export class AnalysisQueueService {
   private userPaused = false
   /** 硬账单/配额门禁：私有目录配额用尽触发，与 userPaused 正交，防止后台补全绕过硬配额 */
   private systemQuotaPaused = false
+  /** 高优归类/聚类算力让路租约表（leaseId -> reason），支持并发/嵌套引用计数 */
+  private computeYieldLeases = new Map<string, string>()
+  /** 首个让路租约暂停运行中队列时保存的工作区运行栈快照；null 表示让路前未在运行或已被用户显式接管 */
+  private computeYieldSavedStack: number[] | null = null
+  /** 让路期间是否收到过非用户发起的全量 start(undefined) 请求 */
+  private computeYieldDeferredStartAll = false
+  /** 正在执行的系统让路暂停 Promise，用于串行化并发租约申请，避免 TOCTOU */
+  private computeYieldPausePromise: Promise<void> | null = null
+  private computeYieldLeaseSeq = 0
   private lifecyclePhase: QueueLifecyclePhase = 'idle'
   private warmupHintCode: WarmupHintCode | undefined = undefined
   private backoffMs = 50
@@ -272,8 +281,7 @@ export class AnalysisQueueService {
 
     this.statsCollector = new AnalysisStatsCollector()
     this.videoSegmentBackfillWorker = createVideoSegmentBackfillWorker({
-      isMainQueueActive: () =>
-        this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
+      isMainQueueActive: () => this.isMainQueueActiveForBackground(),
       isUserPaused: () => this.userPaused,
       isSystemQuotaPaused: () => this.systemQuotaPaused,
       onDrained: (wsId, info) => {
@@ -291,8 +299,7 @@ export class AnalysisQueueService {
       getSelf: () => this.videoSegmentBackfillWorker
     })
     idleBackfillCoordinator.updateDeps({
-      isMainQueueActive: () =>
-        this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
+      isMainQueueActive: () => this.isMainQueueActiveForBackground(),
       isUserPaused: () => this.userPaused,
       isSystemQuotaPaused: () => this.systemQuotaPaused,
       isVideoBackfillRunning: () => this.videoSegmentBackfillWorker.isRunning(),
@@ -333,8 +340,7 @@ export class AnalysisQueueService {
     })
     rendererThumbnailBackfillService.setRuntimeDeps({
       isUserPaused: () => this.userPaused,
-      isMainQueueActive: () =>
-        this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
+      isMainQueueActive: () => this.isMainQueueActiveForBackground(),
       clearRecoveryCooldown: (wsId, ids, options) =>
         idleBackfillCoordinator.clearRecoveryCooldown(wsId, ids, options),
       scheduleOnMainQueueIdle: (wsId, reason) =>
@@ -433,6 +439,7 @@ export class AnalysisQueueService {
     getRunningWorkspaceStack: () => this.runningWorkspaceStack,
     getLifecyclePhase: () => this.lifecyclePhase,
     getWarmupHintCode: () => this.warmupHintCode,
+    isAutoYieldedForOrganize: () => this.isAutoYieldedForOrganize(),
     getAiService: () => this.aiService,
     getVideoSegmentBackfillWorker: () => this.videoSegmentBackfillWorker,
     getWriteDispatcher: () => this.writeDispatcher,
@@ -805,6 +812,33 @@ export class AnalysisQueueService {
         '[分析队列] 处于系统配额硬停状态，拒绝非用户显式发起的 start()'
       )
       return
+    }
+    if (this.computeYieldLeases.size > 0) {
+      if (!options?.byUser) {
+        if (this.userPaused || this.systemQuotaPaused) {
+          return
+        }
+        // 处于高优归类/聚类让路窗口：记录待恢复工作区到延迟栈，待让路租约释放后自动启动
+        if (this.computeYieldSavedStack === null) {
+          this.computeYieldSavedStack = []
+        }
+        if (workspaceId) {
+          if (!this.computeYieldSavedStack.includes(workspaceId)) {
+            this.computeYieldSavedStack.push(workspaceId)
+          }
+        } else {
+          this.computeYieldDeferredStartAll = true
+        }
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 当前正为智能归类/聚类让路，暂缓非用户发起的 start(workspace=${workspaceId ?? 'all'})，待归类完成后自动恢复`
+        )
+        this.writeDispatcher.emitUpdate()
+        return
+      }
+      // 用户显式点击继续分析：用户显式意图优先，取消后续自动恢复接管
+      this.computeYieldSavedStack = null
+      this.computeYieldDeferredStartAll = false
     }
     if (workspaceId) {
       if (!(await this.ensureWorkspaceConfigReadyOrBrake(workspaceId, false))) return
@@ -1259,10 +1293,10 @@ export class AnalysisQueueService {
 
   async pause(
     workspaceId?: number,
-    options?: { byUser?: boolean; byQuota?: boolean }
+    options?: { byUser?: boolean; byQuota?: boolean; bySystemYield?: boolean }
   ): Promise<void> {
     let targetWsId = workspaceId
-    if (!targetWsId) {
+    if (!targetWsId && !options?.bySystemYield) {
       const currentWs = await databaseService.getCurrentWorkspaceDirectory()
       if (currentWs?.id) {
         targetWsId = currentWs.id
@@ -1271,11 +1305,16 @@ export class AnalysisQueueService {
 
     if (options?.byUser) {
       this.userPaused = true
+      // 用户显式暂停优先于系统让路自动恢复，防止归类结束后违背用户意图自动拉起
+      this.computeYieldSavedStack = null
+      this.computeYieldDeferredStartAll = false
     }
     if (options?.byQuota) {
       this.systemQuotaPaused = true
+      this.computeYieldSavedStack = null
+      this.computeYieldDeferredStartAll = false
     }
-    if (options?.byUser || options?.byQuota) {
+    if (options?.byUser || options?.byQuota || options?.bySystemYield) {
       idleBackfillCoordinator.onPauseStateChanged(true, targetWsId ?? this.lastActiveWorkspaceId)
       // D-9 安全边界让出：不硬中断在途长视频切片，仅在安全边界停止继续取新切片
       this.videoSegmentBackfillWorker.requestSafeBoundaryYield()
@@ -1366,6 +1405,17 @@ export class AnalysisQueueService {
   }
 
   async clearAll(scope?: import('@firefly/types').QueueActionScope): Promise<void> {
+    if (scope?.workspaceId && this.computeYieldSavedStack) {
+      this.computeYieldSavedStack = this.computeYieldSavedStack.filter(
+        id => id !== scope.workspaceId
+      )
+      if (this.computeYieldSavedStack.length === 0 && !this.computeYieldDeferredStartAll) {
+        this.computeYieldSavedStack = null
+      }
+    } else {
+      this.computeYieldSavedStack = null
+      this.computeYieldDeferredStartAll = false
+    }
     return queueMutations.clearAll(this.mutationHost, scope)
   }
 
@@ -1385,6 +1435,140 @@ export class AnalysisQueueService {
   /** 恢复双端让路状态（按租约释放；无参释放缺省 'ui'） */
   public resumeFromUi(leaseId?: string): void {
     this.workerBridge.resumeFromUi(leaseId)
+  }
+
+  private isMainQueueActiveForBackground(): boolean {
+    return (
+      this.running ||
+      this.isProcessingLoopActive ||
+      this.runningWorkspaceStack.length > 0 ||
+      this.computeYieldLeases.size > 0
+    )
+  }
+
+  /**
+   * 当前是否因高优智能聚类/自动归类而处于自动让路暂停态（仅在确实暂停了运行中队列且未被用户/配额硬停时为 true）。
+   */
+  public isAutoYieldedForOrganize(): boolean {
+    return (
+      this.computeYieldLeases.size > 0 &&
+      this.computeYieldSavedStack !== null &&
+      !this.userPaused &&
+      !this.systemQuotaPaused
+    )
+  }
+
+  /**
+   * 为智能聚类 / 文件自动归类申请算力让路租约（支持并发/嵌套引用计数）：
+   * - 若分析队列正在运行，则以非用户方式暂停全队列并记录原运行栈，同时阻断后台补全抢占；
+   * - 返回幂等释放函数，当最后一个租约释放且用户未显式暂停/接管时自动恢复原分析队列。
+   */
+  public async acquireComputeYieldLease(reason: string): Promise<() => void> {
+    const leaseId = `yield-${++this.computeYieldLeaseSeq}:${reason}`
+    this.computeYieldLeases.set(leaseId, reason)
+
+    const wasMainQueueActive =
+      this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0
+    try {
+      if (this.computeYieldPausePromise) {
+        await this.computeYieldPausePromise
+      } else if (this.computeYieldSavedStack === null && wasMainQueueActive) {
+        this.computeYieldSavedStack = this.runningWorkspaceStack.slice()
+        this.computeYieldDeferredStartAll = false
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 为高优归类/聚类 (${reason}) 自动暂停后台分析队列，完成后将自动恢复 (savedStack=[${this.computeYieldSavedStack.join(',')}])`
+        )
+        const pausePromise = this.pause(undefined, { bySystemYield: true }).finally(() => {
+          if (this.computeYieldPausePromise === pausePromise) {
+            this.computeYieldPausePromise = null
+          }
+        })
+        this.computeYieldPausePromise = pausePromise
+        await pausePromise
+      } else if (this.videoSegmentBackfillWorker.isRunning()) {
+        idleBackfillCoordinator.onPauseStateChanged(true, this.lastActiveWorkspaceId)
+        this.videoSegmentBackfillWorker.requestSafeBoundaryYield()
+      }
+    } catch (err) {
+      this.computeYieldLeases.delete(leaseId)
+      if (this.computeYieldLeases.size === 0) {
+        this.computeYieldSavedStack = null
+        this.computeYieldDeferredStartAll = false
+        this.writeDispatcher.emitUpdate()
+      }
+      throw err
+    }
+
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      this.releaseComputeYieldLease(leaseId)
+    }
+  }
+
+  private releaseComputeYieldLease(leaseId: string): void {
+    if (!this.computeYieldLeases.delete(leaseId)) return
+    if (this.computeYieldLeases.size > 0) return
+
+    const savedStack = this.computeYieldSavedStack
+    const deferredStartAll = this.computeYieldDeferredStartAll
+    this.computeYieldSavedStack = null
+    this.computeYieldDeferredStartAll = false
+
+    if (savedStack === null || (savedStack.length === 0 && !deferredStartAll)) {
+      if (
+        !this.userPaused &&
+        !this.systemQuotaPaused &&
+        !this.running &&
+        !this.isProcessingLoopActive &&
+        this.runningWorkspaceStack.length === 0
+      ) {
+        idleBackfillCoordinator.onPauseStateChanged(false, this.lastActiveWorkspaceId)
+      }
+      this.writeDispatcher.emitUpdate()
+      return
+    }
+
+    if (this.userPaused || this.systemQuotaPaused || this.running) {
+      this.writeDispatcher.emitUpdate()
+      return
+    }
+
+    if (!this.hasPendingItems()) {
+      idleBackfillCoordinator.onPauseStateChanged(false, this.lastActiveWorkspaceId)
+      this.writeDispatcher.emitUpdate()
+      return
+    }
+
+    logger.info(
+      LogCategory.ANALYSIS_QUEUE,
+      `[分析队列] 高优归类/聚类已完成，自动恢复后台分析队列 (savedStack=[${savedStack.join(',')}])`
+    )
+    if (savedStack.length > 1) {
+      for (const wsId of savedStack.slice(0, -1)) {
+        if (!this.runningWorkspaceStack.includes(wsId)) {
+          this.runningWorkspaceStack.push(wsId)
+        }
+      }
+    }
+    const resumeTargetWsId = savedStack.length > 0 ? savedStack[savedStack.length - 1] : undefined
+    void this.start(resumeTargetWsId).catch(err => {
+      logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 自动恢复后台分析队列失败:', err)
+    })
+  }
+
+  /**
+   * 以算力让路租约包裹高优归类/聚类异步任务（try/finally 保证异常或中断时必定释放并恢复队列）。
+   */
+  public async withComputeYieldLease<T>(reason: string, task: () => Promise<T>): Promise<T> {
+    const release = await this.acquireComputeYieldLease(reason)
+    try {
+      return await task()
+    } finally {
+      release()
+    }
   }
 
   /** Spec §10.2 (N-1) / B6：用户主动取消任务，状态落库 failed + error='canceled_by_user' */
@@ -1425,6 +1609,10 @@ export class AnalysisQueueService {
   public async dispose(): Promise<void> {
     this.running = false
     this.runningWorkspaceStack = []
+    this.computeYieldLeases.clear()
+    this.computeYieldSavedStack = null
+    this.computeYieldDeferredStartAll = false
+    this.computeYieldPausePromise = null
     panClusterPrecomputeScheduler.cancelAll()
     if (this.currentAbortController) {
       this.currentAbortController.abort()
