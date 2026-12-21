@@ -224,7 +224,8 @@ export function getSnapshot(
       currentItemId: undefined,
       activeRunningWorkspaceId: undefined,
       runningWorkspaceStack: [],
-      globalPendingCount: 0
+      globalPendingCount: 0,
+      autoYieldedForOrganize: Boolean(host.isAutoYieldedForOrganize?.())
     }
   }
   const runningWorkspaceStack = host.getRunningWorkspaceStack()
