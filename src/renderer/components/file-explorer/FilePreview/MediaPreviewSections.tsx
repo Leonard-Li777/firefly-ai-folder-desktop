@@ -527,14 +527,6 @@ function defaultFormatSec(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-export const SUBTITLE_LEAD_MARGIN_SEC = 0.35
-export const SUBTITLE_TRAIL_MARGIN_SEC = 0.85
-export const SUBTITLE_MIN_DISPLAY_SEC = 1.6
-/** 两段字幕之间允许切回切片描述的最小安全间隔（秒）：小于此间隔时平滑保持上一句字幕，避免描述一闪而过 */
-export const SUMMARY_MIN_DISPLAY_SEC = 2.5
-/** 切片开头到首句字幕的极短碎片吸收阈值（秒）：避免刚进切片闪现 <1s 描述 */
-const LEADING_SUMMARY_MIN_SEC = 1.0
-
 export interface FollowSubtitleDisplay {
   mode: 'subtitle' | 'summary'
   text: string
@@ -544,16 +536,19 @@ export interface FollowSubtitleDisplay {
   cueIndex: number
 }
 
-interface PaddedCueWindow {
+/** 两条相邻字幕间隔达到该阈值（秒）时插入画面描述；更短的停顿保持前一句字幕避免闪烁 */
+const SUBTITLE_LONG_GAP_SEC = 2.0
+
+interface CueTimeWindow {
   cueIndex: number
   cue: Stage3SpeechCue
   displayStart: number
   displayEnd: number
 }
 
-function buildPaddedCueWindows(seg: Stage3TimelineSegment): PaddedCueWindow[] {
+function buildCueWindows(seg: Stage3TimelineSegment): CueTimeWindow[] {
   const rawCues = Array.isArray(seg.speechCues) ? seg.speechCues : []
-  const cleaned = rawCues
+  const cues = rawCues
     .map(cue => {
       const text = sanitizeStage3AudioField(cue?.text)
       const rawOriginal = sanitizeStage3AudioField(cue?.originalText)
@@ -575,65 +570,29 @@ function buildPaddedCueWindows(seg: Stage3TimelineSegment): PaddedCueWindow[] {
         cue.text.length > 0 &&
         Number.isFinite(cue.startSec) &&
         Number.isFinite(cue.endSec) &&
-        cue.endSec >= cue.startSec
+        cue.endSec > cue.startSec
     )
-    .sort((a, b) => a.startSec - b.startSec)
+    .sort((a, b) => a.startSec - b.startSec || a.endSec - b.endSec)
 
-  if (cleaned.length === 0) return []
-
-  const segStart = Number.isFinite(seg.startSec) ? seg.startSec : 0
-  const segEnd = Number.isFinite(seg.endSec) ? Math.max(segStart, seg.endSec) : Infinity
-
-  const windows: PaddedCueWindow[] = cleaned.map((cue, idx) => {
-    const displayStart = Math.max(segStart, cue.startSec - SUBTITLE_LEAD_MARGIN_SEC)
-    const idealEnd = Math.max(
-      cue.endSec + SUBTITLE_TRAIL_MARGIN_SEC,
-      displayStart + SUBTITLE_MIN_DISPLAY_SEC
-    )
-    const displayEnd = Math.min(segEnd, idealEnd)
+  return cues.map((cue, idx) => {
+    const nextCue = cues[idx + 1]
+    const gapToNext = nextCue ? nextCue.startSec - cue.endSec : Number.POSITIVE_INFINITY
+    const displayEnd =
+      nextCue && gapToNext > 0 && gapToNext < SUBTITLE_LONG_GAP_SEC ? nextCue.startSec : cue.endSec
     return {
       cueIndex: idx,
       cue,
-      displayStart,
-      displayEnd: Math.max(displayStart, displayEnd)
+      displayStart: cue.startSec,
+      displayEnd
     }
   })
-
-  // 1. 相邻字幕窗口防重叠裁剪：优先保证下一句真实开口时间不被上一句尾余量吞噬
-  // 2. 智能间隔判定：若两句字幕之间空档 < SUMMARY_MIN_DISPLAY_SEC，不切回切片描述，
-  //    将上一句字幕平滑延展至下一句切入点，避免「字幕 → 瞬间闪现描述 → 瞬间闪回字幕」的抖动体验
-  for (let i = 0; i < windows.length - 1; i += 1) {
-    const curr = windows[i]
-    const next = windows[i + 1]
-    if (curr.displayEnd > next.displayStart) {
-      const cut =
-        curr.cue.endSec <= next.cue.startSec
-          ? Math.max(curr.cue.endSec, Math.min(curr.displayEnd, next.cue.startSec))
-          : next.cue.startSec
-      curr.displayEnd = Math.min(curr.displayEnd, cut)
-      next.displayStart = Math.max(next.displayStart, cut)
-    } else if (next.displayStart - curr.displayEnd < SUMMARY_MIN_DISPLAY_SEC) {
-      curr.displayEnd = next.displayStart
-    }
-  }
-
-  // 切片首尾极短碎片吸收：避免刚进入切片 (<1s) 或临近切片结束 (<2.5s) 时闪现切片描述
-  if (windows[0].displayStart - segStart < LEADING_SUMMARY_MIN_SEC) {
-    windows[0].displayStart = segStart
-  }
-  const last = windows[windows.length - 1]
-  if (Number.isFinite(segEnd) && segEnd - last.displayEnd < SUMMARY_MIN_DISPLAY_SEC) {
-    last.displayEnd = segEnd
-  }
-
-  return windows
 }
 
 /**
- * 解析当前播放时刻跟随单行条应展示的内容：
- * - 存在精确时间戳 `speechCues` 且有效音轨时：默认显示当前切片描述，播入对话字幕时间窗（含前后余量与最小时长保护）
- *   时精确切换为对话字幕，字幕时间结束后自动回显切片描述。
- * - 旧版无 `speechCues` 的分段：保持 `speechText || summary` 向后兼容回退。
+ * 解析当前播放时刻跟随单行条应展示的内容（纯字幕时间区间与句间间隔计算）：
+ * - 存在精确时间戳 `speechCues` 且有效音轨时：按每句字幕的 `[startSec, endSec)` 与相邻句间隔计算，
+ *   短间隔（`< SUBTITLE_LONG_GAP_SEC`）保持前句避免闪烁；长间隔、首句前、末句后均插入画面描述。
+ * - 无逐句时间戳 `speechCues` 时：优先展示当前切片画面描述，仅当画面描述为空时回退至历史 `speechText`。
  */
 export function resolveFollowSubtitleDisplay(
   seg: Stage3TimelineSegment | null,
@@ -650,15 +609,19 @@ export function resolveFollowSubtitleDisplay(
     return fallbackSummary
   }
 
-  const cueWindows = buildPaddedCueWindows(seg)
+  const cueWindows = buildCueWindows(seg)
   if (
     cueWindows.length > 0 &&
     typeof currentTimeSec === 'number' &&
     Number.isFinite(currentTimeSec)
   ) {
-    const matched = cueWindows.find(
-      w => currentTimeSec >= w.displayStart && currentTimeSec < w.displayEnd
-    )
+    // 纯字幕时间窗口匹配：命中则显示字幕；长间隔、首句前、末句后自动插入画面描述
+    let matched: CueTimeWindow | undefined
+    for (const w of cueWindows) {
+      if (currentTimeSec >= w.displayStart && currentTimeSec < w.displayEnd) {
+        matched = w
+      }
+    }
     if (matched) {
       return {
         mode: 'subtitle',
@@ -671,7 +634,11 @@ export function resolveFollowSubtitleDisplay(
     return fallbackSummary
   }
 
-  // 向后兼容：无逐句 speechCues 的历史分段沿用整段 speechText || summary
+  // 无逐句时间戳 speechCues 时优先展示画面描述，避免纯背景音乐/无对话时段被未对齐的整段 speechText 霸占整段；
+  // 仅当画面描述为空时才回退至历史 speechText。
+  if (fallbackSummary) {
+    return fallbackSummary
+  }
   const legacySpeech = sanitizeStage3AudioField(seg.speechText)
   if (legacySpeech) {
     return {
@@ -681,7 +648,7 @@ export function resolveFollowSubtitleDisplay(
       cueIndex: -1
     }
   }
-  return fallbackSummary
+  return null
 }
 
 export interface VideoFollowSubtitleBarProps {
@@ -750,13 +717,11 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           type="button"
           data-testid="video-follow-subtitle-toggle"
           onClick={() => setExpandedLines(prev => (prev === 1 ? 2 : prev === 2 ? 0 : 1))}
-          className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+          className="inline-flex items-center text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer"
           title={t('切换跟随字幕展开行数')}
+          aria-label={t('切换跟随字幕展开行数')}
         >
           <MaterialIcon icon="subtitles" className="text-[13px]" />
-          <span>
-            {expandedLines === 0 ? t('字幕') : expandedLines === 1 ? t('单行') : t('双行')}
-          </span>
         </button>
         {hasBilingualCues && expandedLines > 0 && (
           <button
@@ -795,9 +760,6 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
             showOriginalLine && expandedLines === 2 ? (
               <div className="space-y-0.5">
                 <div className="line-clamp-1">
-                  <span className="inline-flex items-center px-1 py-0.2 rounded text-[10px] mr-1.5 align-baseline bg-sky-500/15 text-sky-700 dark:text-sky-300 font-medium">
-                    {t('字幕')}
-                  </span>
                   <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
                     [{formatTimestamp(display.timestampSec)}]
                   </span>
@@ -812,16 +774,6 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
               </div>
             ) : (
               <>
-                <span
-                  className={cn(
-                    'inline-flex items-center px-1 py-0.2 rounded text-[10px] mr-1.5 align-baseline',
-                    display.mode === 'subtitle'
-                      ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 font-medium'
-                      : 'bg-muted text-muted-foreground'
-                  )}
-                >
-                  {display.mode === 'subtitle' ? t('字幕') : t('切片')}
-                </span>
                 <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
                   [{formatTimestamp(display.timestampSec)}]
                 </span>
@@ -1078,7 +1030,7 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
               const summaryText = sanitizeStage3SummaryText(seg.summary)
               const spokenKeywords = normalizeStringTags(seg.spokenKeywords)
               const speechText = sanitizeStage3AudioField(seg.speechText)
-              const cueWindows = hasEffectiveAudio ? buildPaddedCueWindows(seg) : []
+              const cueWindows = hasEffectiveAudio ? buildCueWindows(seg) : []
               const hasSpeechCues = cueWindows.length > 0
               const bgmText = sanitizeStage3AudioField(seg.bgmDescription)
 

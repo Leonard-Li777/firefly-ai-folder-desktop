@@ -15,7 +15,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6371-6378)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)"
     ],
-    "$id": 32264
+    "$id": 32264,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -626,7 +637,18 @@
     "fr-FR": "Échec de la compensation",
     "ko-KR": "삭제 실패",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(15419-15427)"],
-    "$id": 40783
+    "$id": 40783,
+    "$reviewed": {
+      "ar-EG": "bf8924fc",
+      "de-DE": "fa16e6f0",
+      "en-US": "c16f38ea",
+      "es-ES": "d5388890",
+      "fr-FR": "9478c245",
+      "ja-JP": "157a2170",
+      "ko-KR": "3f74e19a",
+      "pt-PT": "41fcc721",
+      "ru-RU": "00f517bb"
+    }
   },
   "文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作": {
     "en-US": "The CPU will continue to be occupied during file analysis. If there are lags in search, speech synthesis, file sorting, and file cleaning, you can pause the analysis queue and give up computing power to the current operation.",
@@ -686,7 +708,7 @@
     "en-US": "During new file analysis, long video completion automatically gives way.",
     "es-ES": "Durante el análisis de nuevos archivos, la finalización de vídeos largos cede automáticamente.",
     "ar-EG": "أثناء تحليل الملف الجديد، يتم حل مشكلة إكمال الفيديو الطويل تلقائيًا.",
-    "pt-PT": "Durante a análise de um novo arquivo, a conclusão de vídeos longos cede automaticamente.",
+    "pt-PT": "Durante a análise de um novo ficheiro, a conclusão de vídeos longos cede automaticamente.",
     "ru-RU": "При анализе нового файла автоматическое завершение длинного видео автоматически уступает место.",
     "ja-JP": "新しいファイルの分析中、長いビデオの補完は自動的に行われません。",
     "de-DE": "Bei der Analyse neuer Dateien gibt die Vervollständigung langer Videos automatisch nach.",
@@ -696,7 +718,18 @@
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(18803-18823)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(19184-19204)"
     ],
-    "$id": 40784
+    "$id": 40784,
+    "$reviewed": {
+      "ar-EG": "9f48bdcf",
+      "de-DE": "79a9f61d",
+      "en-US": "27f73648",
+      "es-ES": "604901dc",
+      "fr-FR": "a1f01819",
+      "ja-JP": "e4093eb3",
+      "ko-KR": "d3dddd0c",
+      "pt-PT": "671b9ea9",
+      "ru-RU": "9c385eb6"
+    }
   },
   "关闭": {
     "en-US": "Close",
@@ -726,7 +759,7 @@
     }
   },
   "当前显存不足，无法启动阶段 2 长视频深度理解": {
-    "en-US": "The current video memory is insufficient, and the stage 2 long video cannot be started. In-depth understanding",
+    "en-US": "Insufficient GPU memory to start Stage 2 long-video deep understanding",
     "es-ES": "La memoria de video actual es insuficiente y no se puede iniciar el video largo de la etapa 2. Comprensión profunda",
     "ar-EG": "ذاكرة الفيديو الحالية غير كافية ، ولا يمكن بدء تشغيل الفيديو الطويل في المرحلة 2. فهم متعمق",
     "pt-PT": "A memória de vídeo atual é insuficiente e o vídeo longo do Estágio 2 não pode ser iniciado. Compreensão aprofundada",
@@ -736,10 +769,21 @@
     "fr-FR": "La mémoire vidéo actuelle est insuffisante et la vidéo longue de l'étape 2 ne peut pas être démarrée. Compréhension approfondie",
     "ko-KR": "현재 비디오 메모리가 부족하여 2 단계 긴 비디오를 시작할 수 없습니다. 심층 이해",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24386-24413)"],
-    "$id": 41128
+    "$id": 41128,
+    "$reviewed": {
+      "ar-EG": "28b756dc",
+      "de-DE": "040bd483",
+      "en-US": "5af8649e",
+      "es-ES": "6d2ccd2a",
+      "fr-FR": "06858066",
+      "ja-JP": "93852755",
+      "ko-KR": "b58cbffe",
+      "pt-PT": "91140477",
+      "ru-RU": "a6f8072c"
+    }
   },
   "当前显存紧张，暂无法启动影音增强": {
-    "en-US": "The current video memory is tight, and the audio and video enhancement cannot be activated for the time being.",
+    "en-US": "GPU memory is low; cannot start A/V Enhancement right now",
     "es-ES": "La memoria de video actual es escasa y la mejora de audio y video no se puede activar por el momento.",
     "ar-EG": "ذاكرة الفيديو الحالية ضيقة ، ولا يمكن تنشيط تحسين الصوت والفيديو في الوقت الحالي.",
     "pt-PT": "A memória de vídeo actual está apertada e a melhoria de áudio e vídeo não pode ser activada por enquanto.",
@@ -749,7 +793,18 @@
     "fr-FR": "La mémoire vidéo actuelle est restreinte et l'amélioration audio et vidéo ne peut pas être activée pour le moment.",
     "ko-KR": "현재 비디오 메모리가 빡빡하고 오디오 및 비디오 향상 기능을 당분간 활성화 할 수 없습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24445-24465)"],
-    "$id": 41129
+    "$id": 41129,
+    "$reviewed": {
+      "ar-EG": "522173c8",
+      "de-DE": "4aad411c",
+      "en-US": "cebe32de",
+      "es-ES": "fe2e0fa9",
+      "fr-FR": "425c8410",
+      "ja-JP": "338991ed",
+      "ko-KR": "3a8295fa",
+      "pt-PT": "ff86b18b",
+      "ru-RU": "7bc461ba"
+    }
   },
   "当前有其他工作区正在执行影音增强，请稍后再试": {
     "en-US": "There are currently other workspaces performing audio and video enhancements, please try again later",
@@ -762,10 +817,21 @@
     "fr-FR": "Il existe actuellement d'autres espaces de travail effectuant des améliorations audio et vidéo, veuillez réessayer plus tard",
     "ko-KR": "현재 오디오 및 비디오 향상을 수행하는 다른 작업 영역이 있으므로 나중에 다시 시도하십시오",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24598-24624)"],
-    "$id": 41130
+    "$id": 41130,
+    "$reviewed": {
+      "ar-EG": "f371bdad",
+      "de-DE": "5d7a04ff",
+      "en-US": "92ac6ea3",
+      "es-ES": "fc543342",
+      "fr-FR": "2815fcd3",
+      "ja-JP": "1d54019c",
+      "ko-KR": "ed87da64",
+      "pt-PT": "b54fcd1c",
+      "ru-RU": "4e31189f"
+    }
   },
   "当前工作区影音增强已在运行中": {
-    "en-US": "The current workspace audio and video enhancement is already in operation",
+    "en-US": "A/V Enhancement is already running in this workspace",
     "es-ES": "La mejora de audio y video del espacio de trabajo actual ya está en funcionamiento",
     "ar-EG": "مساحة العمل الحالية تحسين الصوت والفيديو قيد التشغيل بالفعل",
     "pt-PT": "O atual aprimoramento de áudio e vídeo do espaço de trabalho já está em operação",
@@ -775,7 +841,18 @@
     "fr-FR": "L'amélioration audio et vidéo de l'espace de travail actuel est déjà opérationnelle",
     "ko-KR": "현재 작업 영역 오디오 및 비디오 향상 기능이 이미 작동 중입니다",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24737-24755)"],
-    "$id": 41131
+    "$id": 41131,
+    "$reviewed": {
+      "ar-EG": "85b1b687",
+      "de-DE": "a08a6e3f",
+      "en-US": "0997b5fe",
+      "es-ES": "b074b35d",
+      "fr-FR": "896a3bcc",
+      "ja-JP": "234adda3",
+      "ko-KR": "11496fe8",
+      "pt-PT": "b29e4f58",
+      "ru-RU": "d709b905"
+    }
   },
   "启动阶段 2 失败，请稍后重试": {
     "en-US": "Startup phase 2 failed, please try again later",
@@ -788,7 +865,18 @@
     "fr-FR": "La phase de démarrage 2 a échoué, veuillez réessayer plus tard",
     "ko-KR": "시작 단계 2 실패,나중에 다시 시도하십시오",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24901-24920)"],
-    "$id": 41132
+    "$id": 41132,
+    "$reviewed": {
+      "ar-EG": "9d50b5e8",
+      "de-DE": "7701f6c1",
+      "en-US": "10bf9a9b",
+      "es-ES": "3d3cbd1e",
+      "fr-FR": "9ff6d3ef",
+      "ja-JP": "c83b7812",
+      "ko-KR": "8e3c0966",
+      "pt-PT": "8b391745",
+      "ru-RU": "e6c9ffef"
+    }
   },
   "启动阶段 1 失败，请稍后重试": {
     "en-US": "Startup phase 1 failed, please try again later",
@@ -801,7 +889,18 @@
     "fr-FR": "La phase de démarrage 1 a échoué, veuillez réessayer plus tard",
     "ko-KR": "시작 단계 1 실패,나중에 다시 시도하십시오",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24952-24971)"],
-    "$id": 41133
+    "$id": 41133,
+    "$reviewed": {
+      "ar-EG": "2bc59509",
+      "de-DE": "c44d52cb",
+      "en-US": "b3aec94e",
+      "es-ES": "e13c006e",
+      "fr-FR": "7f0ae724",
+      "ja-JP": "a72a8188",
+      "ko-KR": "ae657179",
+      "pt-PT": "e50f447e",
+      "ru-RU": "8d461a3e"
+    }
   },
   "智能文件名扩展名确认": {
     "en-US": "Smart filename extension confirmation",
@@ -1033,7 +1132,18 @@
       "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(4941-4961)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4135-4155)"
     ],
-    "$id": 40785
+    "$id": 40785,
+    "$reviewed": {
+      "ar-EG": "d3863d55",
+      "de-DE": "c53b0377",
+      "en-US": "3e94dd8c",
+      "es-ES": "b4007b7b",
+      "fr-FR": "c4498b10",
+      "ja-JP": "15e8dce7",
+      "ko-KR": "0cdad821",
+      "pt-PT": "31a3f08e",
+      "ru-RU": "3cd3c7d6"
+    }
   },
   "已完成": {
     "en-US": "Completed",
@@ -1079,7 +1189,18 @@
     "fr-FR": "L'amélioration a échoué",
     "ko-KR": "개선 실패",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(5105-5113)"],
-    "$id": 40786
+    "$id": 40786,
+    "$reviewed": {
+      "ar-EG": "78a951b0",
+      "de-DE": "870cf488",
+      "en-US": "e73a50e9",
+      "es-ES": "4bb7a534",
+      "fr-FR": "72dae717",
+      "ja-JP": "6377f2ab",
+      "ko-KR": "4d2137d5",
+      "pt-PT": "d42e94aa",
+      "ru-RU": "8887781e"
+    }
   },
   "等待中": {
     "en-US": "Waiting",
@@ -1104,6 +1225,7 @@
       "en-US": "33d30632",
       "es-ES": "e591873b",
       "fr-FR": "5231158f",
+      "ja-JP": "e62db0e6",
       "ko-KR": "ec425b26",
       "pt-PT": "3aa040dc",
       "ru-RU": "5813a9dd"
@@ -1113,7 +1235,7 @@
     "en-US": "No smart file names yet",
     "es-ES": "Aún no hay nombres de archivos inteligentes",
     "ar-EG": "لا توجد أسماء ملفات ذكية حتى الآن",
-    "pt-PT": "Ainda não há nomes de arquivos inteligentes",
+    "pt-PT": "Ainda não há nomes de ficheiros inteligentes",
     "ru-RU": "Умных имен файлов пока нет.",
     "ja-JP": "スマートなファイル名はまだありません",
     "de-DE": "Noch keine intelligenten Dateinamen",
@@ -1124,7 +1246,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(8231-8242)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(6826-6837)"
     ],
-    "$id": 40788
+    "$id": 40788,
+    "$reviewed": {
+      "ar-EG": "857860c4",
+      "de-DE": "51fe3ce6",
+      "en-US": "32618f56",
+      "es-ES": "c21fa5d1",
+      "fr-FR": "c455c92c",
+      "ja-JP": "0d74d229",
+      "ko-KR": "3c3b7710",
+      "pt-PT": "bf7ab4dd",
+      "ru-RU": "a361838d"
+    }
   },
   "阶段 1": {
     "en-US": "Stage 1",
@@ -1137,7 +1270,18 @@
     "fr-FR": "Étape 1",
     "ko-KR": "1단계",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7966-7974)"],
-    "$id": 40789
+    "$id": 40789,
+    "$reviewed": {
+      "ar-EG": "6f28d60d",
+      "de-DE": "c805b08c",
+      "en-US": "2efd0a1b",
+      "es-ES": "f372eb3b",
+      "fr-FR": "1357191d",
+      "ja-JP": "61b459fc",
+      "ko-KR": "2d3cb4a0",
+      "pt-PT": "31b028e5",
+      "ru-RU": "47b5c872"
+    }
   },
   "阶段 2": {
     "en-US": "Stage 2",
@@ -1150,7 +1294,18 @@
     "fr-FR": "Étape 2",
     "ko-KR": "2단계",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(7978-7986)"],
-    "$id": 40790
+    "$id": 40790,
+    "$reviewed": {
+      "ar-EG": "37c7b9e9",
+      "de-DE": "104553c9",
+      "en-US": "754b2c1e",
+      "es-ES": "24b3db19",
+      "fr-FR": "087dd30d",
+      "ja-JP": "50af7e06",
+      "ko-KR": "7d3c5ed7",
+      "pt-PT": "8c33879a",
+      "ru-RU": "7b831752"
+    }
   },
   "失败": {
     "en-US": "Failed",
@@ -1174,6 +1329,7 @@
       "en-US": "09fef5d8",
       "es-ES": "6502e41d",
       "fr-FR": "0ff45fa6",
+      "ja-JP": "a1d77833",
       "ko-KR": "732fe33a",
       "pt-PT": "fb6ff55f",
       "ru-RU": "cd43253e"
@@ -1236,17 +1392,28 @@
     }
   },
   "解锁整片": {
-    "en-US": "Unlock the entire piece",
-    "es-ES": "Desbloquea toda la pieza",
-    "ar-EG": "فتح القطعة بأكملها",
-    "pt-PT": "Desbloqueie a peça inteira",
-    "ru-RU": "Разблокировать всю часть",
-    "ja-JP": "作品全体のロックを解除する",
-    "de-DE": "Schalte das gesamte Teil frei",
-    "fr-FR": "Débloquez la pièce entière",
-    "ko-KR": "전체 조각을 잠금 해제하세요",
+    "en-US": "Unlock full video",
+    "es-ES": "Desbloquear vídeo completo",
+    "ar-EG": "فتح الفيديو بالكامل",
+    "pt-PT": "Desbloquear vídeo completo",
+    "ru-RU": "Открыть полное видео",
+    "ja-JP": "動画全編を解放",
+    "de-DE": "Gesamtes Video freischalten",
+    "fr-FR": "Débloquer la vidéo complète",
+    "ko-KR": "전체 영상 잠금 해제",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(10458-10466)"],
-    "$id": 40792
+    "$id": 40792,
+    "$reviewed": {
+      "ar-EG": "fe17a18b",
+      "de-DE": "38c06c7b",
+      "en-US": "1098c928",
+      "es-ES": "ea4c653b",
+      "fr-FR": "f1c1bdd6",
+      "ja-JP": "f6600cc3",
+      "ko-KR": "b551e0c6",
+      "pt-PT": "ea4c653b",
+      "ru-RU": "92c53efc"
+    }
   },
   "优先增强": {
     "en-US": "Prioritize enhancement",
@@ -1259,7 +1426,18 @@
     "fr-FR": "Prioriser l’amélioration",
     "ko-KR": "개선 우선순위",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(10978-10986)"],
-    "$id": 40793
+    "$id": 40793,
+    "$reviewed": {
+      "ar-EG": "059ad0f9",
+      "de-DE": "80daee23",
+      "en-US": "b488050c",
+      "es-ES": "95223044",
+      "fr-FR": "8d8665fd",
+      "ja-JP": "994f3db1",
+      "ko-KR": "78cbe808",
+      "pt-PT": "66d55874",
+      "ru-RU": "ed6c68e5"
+    }
   },
   "可检索": {
     "en-US": "Searchable",
@@ -1272,7 +1450,18 @@
     "fr-FR": "Consultable",
     "ko-KR": "검색 가능",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(11120-11127)"],
-    "$id": 40794
+    "$id": 40794,
+    "$reviewed": {
+      "ar-EG": "0c1c16b8",
+      "de-DE": "84f178d9",
+      "en-US": "69601c80",
+      "es-ES": "eb9f3769",
+      "fr-FR": "24e9f745",
+      "ja-JP": "31be4c8a",
+      "ko-KR": "861752eb",
+      "pt-PT": "c23a235c",
+      "ru-RU": "206044ba"
+    }
   },
   "排队中": {
     "en-US": "Queuing",
@@ -1285,7 +1474,18 @@
     "fr-FR": "File d'attente",
     "ko-KR": "대기열",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(11131-11138)"],
-    "$id": 40795
+    "$id": 40795,
+    "$reviewed": {
+      "ar-EG": "62807abd",
+      "de-DE": "31093fbb",
+      "en-US": "39cdfde5",
+      "es-ES": "4904a808",
+      "fr-FR": "5410294f",
+      "ja-JP": "369b30ce",
+      "ko-KR": "e1cef8bc",
+      "pt-PT": "a3ecf1f4",
+      "ru-RU": "aec93b16"
+    }
   },
   "开始阶段1": {
     "en-US": "Beginning stage 1",
@@ -1298,7 +1498,18 @@
     "fr-FR": "Début de l'étape 1",
     "ko-KR": "1단계 시작",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17901-17910)"],
-    "$id": 40796
+    "$id": 40796,
+    "$reviewed": {
+      "ar-EG": "1350fb93",
+      "de-DE": "c511db06",
+      "en-US": "f9bdb6ec",
+      "es-ES": "0b849032",
+      "fr-FR": "f62bb381",
+      "ja-JP": "f6200f9f",
+      "ko-KR": "49624a5f",
+      "pt-PT": "8c6fd7d2",
+      "ru-RU": "1e05eb81"
+    }
   },
   "开始阶段2": {
     "en-US": "Beginning phase 2",
@@ -1311,7 +1522,18 @@
     "fr-FR": "Début de la phase 2",
     "ko-KR": "2단계 시작",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17914-17923)"],
-    "$id": 40797
+    "$id": 40797,
+    "$reviewed": {
+      "ar-EG": "fc696b90",
+      "de-DE": "fc8f959d",
+      "en-US": "91202db7",
+      "es-ES": "d12ea9e6",
+      "fr-FR": "98834f1d",
+      "ja-JP": "6ea94f4d",
+      "ko-KR": "a737ee84",
+      "pt-PT": "af123963",
+      "ru-RU": "80ee1e92"
+    }
   },
   "正在启动阶段1...": {
     "en-US": "Starting phase 1...",
@@ -1324,7 +1546,18 @@
     "fr-FR": "Démarrage de la phase 1...",
     "ko-KR": "1 단계 시작...",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17960-17974)"],
-    "$id": 41134
+    "$id": 41134,
+    "$reviewed": {
+      "ar-EG": "2db9054b",
+      "de-DE": "9a494590",
+      "en-US": "1d868c3d",
+      "es-ES": "47f74ce2",
+      "fr-FR": "c77f5c8c",
+      "ja-JP": "96adf70e",
+      "ko-KR": "ae4428d8",
+      "pt-PT": "f3ffc411",
+      "ru-RU": "9d5b0c69"
+    }
   },
   "正在启动阶段2...": {
     "en-US": "Starting phase 2...",
@@ -1337,7 +1570,18 @@
     "fr-FR": "Démarrage de la phase 2...",
     "ko-KR": "2 단계 시작...",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(17978-17992)"],
-    "$id": 41135
+    "$id": 41135,
+    "$reviewed": {
+      "ar-EG": "1c914809",
+      "de-DE": "d2379213",
+      "en-US": "a9ecb430",
+      "es-ES": "e3a77f6b",
+      "fr-FR": "3059505a",
+      "ja-JP": "3635fad3",
+      "ko-KR": "d521d7d2",
+      "pt-PT": "498980c5",
+      "ru-RU": "ce2421c7"
+    }
   },
   "暂停阶段1": {
     "en-US": "Pause phase 1",
@@ -1350,7 +1594,18 @@
     "fr-FR": "Suspendre la phase 1",
     "ko-KR": "1단계 일시중지",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18026-18035)"],
-    "$id": 40798
+    "$id": 40798,
+    "$reviewed": {
+      "ar-EG": "b902d56b",
+      "de-DE": "b6148173",
+      "en-US": "c3ce52d0",
+      "es-ES": "210ce1ee",
+      "fr-FR": "0471f755",
+      "ja-JP": "8a79d2f9",
+      "ko-KR": "ecec43a4",
+      "pt-PT": "210ce1ee",
+      "ru-RU": "091bd3b5"
+    }
   },
   "暂停阶段2": {
     "en-US": "Pause phase 2",
@@ -1363,7 +1618,18 @@
     "fr-FR": "Suspendre la phase 2",
     "ko-KR": "2단계 일시중지",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18039-18048)"],
-    "$id": 40799
+    "$id": 40799,
+    "$reviewed": {
+      "ar-EG": "7a774ff6",
+      "de-DE": "34eb28ca",
+      "en-US": "813e5cb2",
+      "es-ES": "4d1b534c",
+      "fr-FR": "f5ed11c5",
+      "ja-JP": "042d201a",
+      "ko-KR": "bd23de13",
+      "pt-PT": "4d1b534c",
+      "ru-RU": "581d7860"
+    }
   },
   "阶段 2 正在运行，请先暂停后再启动阶段 1": {
     "en-US": "Phase 2 is running, please pause before starting Phase 1",
@@ -1376,7 +1642,18 @@
     "fr-FR": "La phase 2 est en cours, veuillez faire une pause avant de commencer la phase 1",
     "ko-KR": "2단계가 실행 중입니다. 1단계를 시작하기 전에 일시 중지하세요.",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18483-18509)"],
-    "$id": 40800
+    "$id": 40800,
+    "$reviewed": {
+      "ar-EG": "83a5e187",
+      "de-DE": "43be8ea8",
+      "en-US": "8486735d",
+      "es-ES": "8b63196d",
+      "fr-FR": "68970719",
+      "ja-JP": "1698364c",
+      "ko-KR": "00885564",
+      "pt-PT": "b3549309",
+      "ru-RU": "12069f76"
+    }
   },
   "阶段 1 正在运行，请先暂停后再启动阶段 2": {
     "en-US": "Phase 1 is running, please pause before starting phase 2",
@@ -1389,7 +1666,18 @@
     "fr-FR": "La phase 1 est en cours, veuillez faire une pause avant de commencer la phase 2",
     "ko-KR": "1단계가 실행 중입니다. 2단계를 시작하기 전에 일시 중지하세요.",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(18517-18543)"],
-    "$id": 40801
+    "$id": 40801,
+    "$reviewed": {
+      "ar-EG": "ed594a93",
+      "de-DE": "26bb6dd2",
+      "en-US": "21e91907",
+      "es-ES": "41c5acb1",
+      "fr-FR": "1831d9a0",
+      "ja-JP": "2221bb5c",
+      "ko-KR": "fc235a66",
+      "pt-PT": "5e82eae8",
+      "ru-RU": "5fb8f403"
+    }
   },
   "增强中": {
     "en-US": "Enhancing",
@@ -1409,6 +1697,7 @@
       "en-US": "32c67901",
       "es-ES": "206e600c",
       "fr-FR": "e3f32cf6",
+      "ja-JP": "93fc0749",
       "ko-KR": "450580cf",
       "pt-PT": "b9a090d4",
       "ru-RU": "f1fcd8f3"
@@ -1452,7 +1741,18 @@
     "fr-FR": "Étape 1 : recherche conjointe d'audio et de vidéo",
     "ko-KR": "1단계 오디오 및 비디오 공동 검색",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(20949-20964)"],
-    "$id": 40804
+    "$id": 40804,
+    "$reviewed": {
+      "ar-EG": "6d7b6e54",
+      "de-DE": "d68babec",
+      "en-US": "e81db332",
+      "es-ES": "4d3e3279",
+      "fr-FR": "cd2d2620",
+      "ja-JP": "24480d52",
+      "ko-KR": "96aae978",
+      "pt-PT": "b88631dc",
+      "ru-RU": "d4986cd3"
+    }
   },
   "阶段 2 长视频深度理解与分段摘要": {
     "en-US": "Stage 2 Long video in-depth understanding and segmentation summarization",
@@ -1465,7 +1765,18 @@
     "fr-FR": "Étape 2 Longue compréhension approfondie de la vidéo et résumé de la segmentation",
     "ko-KR": "2단계 긴 영상의 심층적인 이해와 세분화 요약",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(21623-21644)"],
-    "$id": 40805
+    "$id": 40805,
+    "$reviewed": {
+      "ar-EG": "d608dd19",
+      "de-DE": "83f6e996",
+      "en-US": "c81929e4",
+      "es-ES": "6558ba5f",
+      "fr-FR": "d6344f23",
+      "ja-JP": "29ba42d0",
+      "ko-KR": "bd222fe5",
+      "pt-PT": "5b61cd39",
+      "ru-RU": "2cc23aed"
+    }
   },
   "未完成": {
     "en-US": "Not completed",
@@ -1478,7 +1789,18 @@
     "fr-FR": "Non terminé",
     "ko-KR": "완료되지 않음",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(22550-22557)"],
-    "$id": 40806
+    "$id": 40806,
+    "$reviewed": {
+      "ar-EG": "f16a5c0c",
+      "de-DE": "389567c2",
+      "en-US": "2da0e2fd",
+      "es-ES": "494a047d",
+      "fr-FR": "8d3fbcad",
+      "ja-JP": "5ad91406",
+      "ko-KR": "226b110f",
+      "pt-PT": "5267aa88",
+      "ru-RU": "7557e5b4"
+    }
   },
   "全部": {
     "en-US": "All",
@@ -1523,7 +1845,18 @@
       "src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(18163-18181)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(17107-17125)"
     ],
-    "$id": 40808
+    "$id": 40808,
+    "$reviewed": {
+      "ar-EG": "a8cc989f",
+      "de-DE": "dfa55482",
+      "en-US": "32f64862",
+      "es-ES": "037e68e8",
+      "fr-FR": "2bf20711",
+      "ja-JP": "0418407d",
+      "ko-KR": "70af67bd",
+      "pt-PT": "c50a2469",
+      "ru-RU": "ab95fec9"
+    }
   },
   "重试失败": {
     "en-US": "Retry failed",
@@ -1565,13 +1898,24 @@
     "fr-FR": "Paramètres du plugin",
     "ko-KR": "플러그인 설정",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(26738-26746)"],
-    "$id": 40809
+    "$id": 40809,
+    "$reviewed": {
+      "ar-EG": "af6ec73f",
+      "de-DE": "b9edf194",
+      "en-US": "d7eea83b",
+      "es-ES": "aaa2d63a",
+      "fr-FR": "68f26eb4",
+      "ja-JP": "d9b81d95",
+      "ko-KR": "f41a89cf",
+      "pt-PT": "74b4555e",
+      "ru-RU": "1e15b4ec"
+    }
   },
   "视频文件": {
     "en-US": "Video file",
     "es-ES": "Archivo de vídeo",
     "ar-EG": "ملف فيديو",
-    "pt-PT": "Arquivo de vídeo",
+    "pt-PT": "Ficheiro de vídeo",
     "ru-RU": "видеофайл",
     "ja-JP": "ビデオファイル",
     "de-DE": "Videodatei",
@@ -1581,20 +1925,42 @@
       "src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27240-27248)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18466-18474)"
     ],
-    "$id": 40810
+    "$id": 40810,
+    "$reviewed": {
+      "ar-EG": "38c14c27",
+      "de-DE": "4bc9ee34",
+      "en-US": "61ca215b",
+      "es-ES": "f186a6fd",
+      "fr-FR": "4218a5e1",
+      "ja-JP": "d5bec733",
+      "ko-KR": "60ad5efd",
+      "pt-PT": "125d0915",
+      "ru-RU": "00099c05"
+    }
   },
   "增强阶段": {
-    "en-US": "Reinforcement phase",
-    "es-ES": "Fase de refuerzo",
-    "ar-EG": "مرحلة التعزيز",
-    "pt-PT": "Fase de reforço",
-    "ru-RU": "Фаза усиления",
-    "ja-JP": "強化フェーズ",
-    "de-DE": "Verstärkungsphase",
-    "fr-FR": "Phase de renforcement",
-    "ko-KR": "강화 단계",
+    "en-US": "Enhancement stage",
+    "es-ES": "Etapa de mejora",
+    "ar-EG": "مرحلة التحسين",
+    "pt-PT": "Fase de melhoria",
+    "ru-RU": "Этап улучшения",
+    "ja-JP": "拡張ステージ",
+    "de-DE": "Verbesserungsphase",
+    "fr-FR": "Étape d'amélioration",
+    "ko-KR": "향상 단계",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27293-27301)"],
-    "$id": 40811
+    "$id": 40811,
+    "$reviewed": {
+      "ar-EG": "87c4d6a6",
+      "de-DE": "3120dbec",
+      "en-US": "18f839a6",
+      "es-ES": "6315ea3c",
+      "fr-FR": "69afe52b",
+      "ja-JP": "c720b79c",
+      "ko-KR": "1d3d873f",
+      "pt-PT": "d9f2134c",
+      "ru-RU": "0ccd5aa5"
+    }
   },
   "处理进度": {
     "en-US": "Processing progress",
@@ -1607,7 +1973,18 @@
     "fr-FR": "Progression du traitement",
     "ko-KR": "처리 진행 상황",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27346-27354)"],
-    "$id": 40812
+    "$id": 40812,
+    "$reviewed": {
+      "ar-EG": "3e96bacd",
+      "de-DE": "c01be16b",
+      "en-US": "6d9b793a",
+      "es-ES": "9546233e",
+      "fr-FR": "2e7f39bc",
+      "ja-JP": "4f6d72ff",
+      "ko-KR": "365daa57",
+      "pt-PT": "fda8b1f6",
+      "ru-RU": "3b1167d8"
+    }
   },
   "状态": {
     "en-US": "Status",
@@ -1649,7 +2026,18 @@
     "fr-FR": "Remarques/erreurs",
     "ko-KR": "참고/오류",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27465-27474)"],
-    "$id": 40813
+    "$id": 40813,
+    "$reviewed": {
+      "ar-EG": "c56e2828",
+      "de-DE": "74e21551",
+      "en-US": "84067ae7",
+      "es-ES": "0a5a8979",
+      "fr-FR": "bbd3f8b7",
+      "ja-JP": "be9ff5e2",
+      "ko-KR": "d11cb1ea",
+      "pt-PT": "0e720605",
+      "ru-RU": "89b3e76a"
+    }
   },
   "总耗时": {
     "en-US": "Total time spent",
@@ -1666,7 +2054,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17663-17670)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18772-18779)"
     ],
-    "$id": 40814
+    "$id": 40814,
+    "$reviewed": {
+      "ar-EG": "9ed686ed",
+      "de-DE": "3f034972",
+      "en-US": "78da0cf2",
+      "es-ES": "25bceb0e",
+      "fr-FR": "ec95aa04",
+      "ja-JP": "73d3601d",
+      "ko-KR": "66c5cc54",
+      "pt-PT": "2589e73c",
+      "ru-RU": "be3cf1ed"
+    }
   },
   "结果": {
     "en-US": "Result",
@@ -1679,20 +2078,42 @@
     "fr-FR": "Résultat",
     "ko-KR": "결과",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27598-27604)"],
-    "$id": 40815
+    "$id": 40815,
+    "$reviewed": {
+      "ar-EG": "830e0929",
+      "de-DE": "5fe090cd",
+      "en-US": "5faa59d4",
+      "es-ES": "c7589dbf",
+      "fr-FR": "7186e8ff",
+      "ja-JP": "a77c4c08",
+      "ko-KR": "71d855ac",
+      "pt-PT": "c7589dbf",
+      "ru-RU": "25b7e561"
+    }
   },
   "暂无待增强的影音文件": {
     "en-US": "There are no video files to be enhanced yet",
     "es-ES": "Aún no hay archivos de vídeo para mejorar",
     "ar-EG": "لا توجد ملفات فيديو ليتم تحسينها بعد",
-    "pt-PT": "Ainda não há arquivos de vídeo a serem aprimorados",
+    "pt-PT": "Ainda não há ficheiros de vídeo a serem aprimorados",
     "ru-RU": "Видеофайлов, которые можно улучшить, пока нет.",
     "ja-JP": "拡張するビデオ ファイルはまだありません",
     "de-DE": "Es sind noch keine Videodateien vorhanden, die verbessert werden müssen",
     "fr-FR": "Il n'y a pas encore de fichiers vidéo à améliorer",
     "ko-KR": "아직 향상시킬 비디오 파일이 없습니다.",
     "$files": ["src/renderer/components/analysis/unified-queue/AvEnhanceTabView.tsx(27900-27914)"],
-    "$id": 40816
+    "$id": 40816,
+    "$reviewed": {
+      "ar-EG": "5caa8189",
+      "de-DE": "0eeb277f",
+      "en-US": "a73e6de2",
+      "es-ES": "135fa71c",
+      "fr-FR": "4b48a6c3",
+      "ja-JP": "081f4567",
+      "ko-KR": "94dcdbf7",
+      "pt-PT": "684f6de9",
+      "ru-RU": "d11d1962"
+    }
   },
   "视频切片规则已更新": {
     "en-US": "Video slicing rules have been updated",
@@ -1708,7 +2129,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(2883-2896)",
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(6013-6026)"
     ],
-    "$id": 41182
+    "$id": 41182,
+    "$reviewed": {
+      "ar-EG": "2d59b832",
+      "de-DE": "31e2d8e2",
+      "en-US": "0aa7bd91",
+      "es-ES": "91022bc7",
+      "fr-FR": "85ab75d0",
+      "ja-JP": "f889ff53",
+      "ko-KR": "ced7c56c",
+      "pt-PT": "991720d9",
+      "ru-RU": "db1e590a"
+    }
   },
   "缺少图片文字识别": {
     "en-US": "Lack of picture text recognition",
@@ -1721,7 +2153,18 @@
     "fr-FR": "Manque de reconnaissance du texte de l'image",
     "ko-KR": "그림 텍스트 인식 부족",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3013-3025)"],
-    "$id": 41183
+    "$id": 41183,
+    "$reviewed": {
+      "ar-EG": "f4939ce0",
+      "de-DE": "4cefea76",
+      "en-US": "4e580350",
+      "es-ES": "26a3469e",
+      "fr-FR": "c1b0a660",
+      "ja-JP": "f42558d8",
+      "ko-KR": "ace67660",
+      "pt-PT": "03929629",
+      "ru-RU": "dd82e24e"
+    }
   },
   "文字识别模型已升级": {
     "en-US": "The text recognition model has been upgraded",
@@ -1734,7 +2177,18 @@
     "fr-FR": "Le modèle de reconnaissance de texte a été amélioré",
     "ko-KR": "텍스트 인식 모델이 업그레이드되었습니다",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3071-3084)"],
-    "$id": 41184
+    "$id": 41184,
+    "$reviewed": {
+      "ar-EG": "7afee84b",
+      "de-DE": "61ac5d40",
+      "en-US": "9f6af8f9",
+      "es-ES": "006b7196",
+      "fr-FR": "2dc4e6b7",
+      "ja-JP": "4dd5a674",
+      "ko-KR": "b63b63ab",
+      "pt-PT": "c25a4932",
+      "ru-RU": "6bc6e374"
+    }
   },
   "缺少文档正文": {
     "en-US": "Missing document body",
@@ -1747,20 +2201,42 @@
     "fr-FR": "Corps du document manquant",
     "ko-KR": "문서 본문 누락",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3136-3146)"],
-    "$id": 41185
+    "$id": 41185,
+    "$reviewed": {
+      "ar-EG": "dc27e74f",
+      "de-DE": "9b6ba7c7",
+      "en-US": "db7a0ea2",
+      "es-ES": "c36e8813",
+      "fr-FR": "8e8cad8f",
+      "ja-JP": "fca02b3c",
+      "ko-KR": "fc276e49",
+      "pt-PT": "812ba164",
+      "ru-RU": "1e9bdfe5"
+    }
   },
   "缺少文档封面预览": {
     "en-US": "Missing document cover preview",
     "es-ES": "Vista previa de la portada del documento faltante",
     "ar-EG": "معاينة غلاف المستند المفقود",
-    "pt-PT": "Pré-visualização da capa do documento em falta",
+    "pt-PT": "Pré-pré-visualização da capa do documento em falta",
     "ru-RU": "Предварительный просмотр отсутствующей обложки документа",
     "ja-JP": "不足している文書カバープレビュー",
     "de-DE": "Vorschau auf fehlende Dokumentumschläge",
     "fr-FR": "Aperçu de la couverture du document manquant",
     "ko-KR": "누락 된 문서 표지 미리보기",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3194-3206)"],
-    "$id": 41186
+    "$id": 41186,
+    "$reviewed": {
+      "ar-EG": "c3f4e86f",
+      "de-DE": "c1bd0538",
+      "en-US": "a5c1a0ed",
+      "es-ES": "b1807ff8",
+      "fr-FR": "179314f6",
+      "ja-JP": "49cdac13",
+      "ko-KR": "1ed1bb40",
+      "pt-PT": "8c2d65be",
+      "ru-RU": "7d8304b5"
+    }
   },
   "缺少缩略图": {
     "en-US": "Missing thumbnail",
@@ -1773,7 +2249,18 @@
     "fr-FR": "Miniature manquante",
     "ko-KR": "누락 된 썸네일",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3251-3260)"],
-    "$id": 41187
+    "$id": 41187,
+    "$reviewed": {
+      "ar-EG": "4c216bff",
+      "de-DE": "eab645eb",
+      "en-US": "3c3b5bfe",
+      "es-ES": "020fcd27",
+      "fr-FR": "ad5d1e3a",
+      "ja-JP": "f1f81a21",
+      "ko-KR": "249fa73e",
+      "pt-PT": "b9920c5a",
+      "ru-RU": "1aeadf64"
+    }
   },
   "缺少语音转写": {
     "en-US": "Lack of voice transcription",
@@ -1786,7 +2273,18 @@
     "fr-FR": "Absence de transcription vocale",
     "ko-KR": "음성 전사 부족",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3342-3352)"],
-    "$id": 41188
+    "$id": 41188,
+    "$reviewed": {
+      "ar-EG": "3261822c",
+      "de-DE": "a85b46fe",
+      "en-US": "3142d763",
+      "es-ES": "2bf241c9",
+      "fr-FR": "7cc35b2e",
+      "ja-JP": "a84659c7",
+      "ko-KR": "bd5daf93",
+      "pt-PT": "f9c7f945",
+      "ru-RU": "c4d3cbc7"
+    }
   },
   "缺少语义检索索引": {
     "en-US": "Lack of semantic retrieval index",
@@ -1799,7 +2297,18 @@
     "fr-FR": "Manque d'index de récupération sémantique",
     "ko-KR": "의미 검색 인덱스 부족",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3399-3411)"],
-    "$id": 41189
+    "$id": 41189,
+    "$reviewed": {
+      "ar-EG": "80df87b6",
+      "de-DE": "b7ff0d5f",
+      "en-US": "3fab515f",
+      "es-ES": "4aeae7e2",
+      "fr-FR": "6a8370a1",
+      "ja-JP": "c1bd9562",
+      "ko-KR": "1a65673c",
+      "pt-PT": "ce484e25",
+      "ru-RU": "2b9bca05"
+    }
   },
   "语义检索索引校验失败": {
     "en-US": "Semantic retrieval index verification failed",
@@ -1812,7 +2321,18 @@
     "fr-FR": "Échec de la vérification de l'index de récupération sémantique",
     "ko-KR": "의미 검색 인덱스 확인 실패",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3462-3476)"],
-    "$id": 41190
+    "$id": 41190,
+    "$reviewed": {
+      "ar-EG": "c9081d42",
+      "de-DE": "9c4d6d2b",
+      "en-US": "f4fc8b12",
+      "es-ES": "e17ffabc",
+      "fr-FR": "b59f1a9e",
+      "ja-JP": "28b94522",
+      "ko-KR": "12a284f9",
+      "pt-PT": "4648dbac",
+      "ru-RU": "b320944e"
+    }
   },
   "缺少视频切片": {
     "en-US": "Missing video slices",
@@ -1825,7 +2345,18 @@
     "fr-FR": "Tranches vidéo manquantes",
     "ko-KR": "누락 된 비디오 조각",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3524-3534)"],
-    "$id": 41191
+    "$id": 41191,
+    "$reviewed": {
+      "ar-EG": "42f3d8dd",
+      "de-DE": "9750b233",
+      "en-US": "856ce246",
+      "es-ES": "f04a9dd1",
+      "fr-FR": "4efb440a",
+      "ja-JP": "40fb910b",
+      "ko-KR": "d2e0c1fb",
+      "pt-PT": "876e8b98",
+      "ru-RU": "b85c44be"
+    }
   },
   "缺少视频片段检索索引": {
     "en-US": "Missing video clip retrieval index",
@@ -1838,7 +2369,18 @@
     "fr-FR": "Index de récupération de clip vidéo manquant",
     "ko-KR": "누락 된 비디오 클립 검색 색인",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3589-3603)"],
-    "$id": 41192
+    "$id": 41192,
+    "$reviewed": {
+      "ar-EG": "94490692",
+      "de-DE": "3eb4b2c5",
+      "en-US": "389b7c94",
+      "es-ES": "68e04b59",
+      "fr-FR": "779d1693",
+      "ja-JP": "f785ff24",
+      "ko-KR": "b80c16b8",
+      "pt-PT": "c925b34b",
+      "ru-RU": "16cae81a"
+    }
   },
   "视频片段检索索引校验失败": {
     "en-US": "Video clip retrieval index verification failed",
@@ -1851,7 +2393,18 @@
     "fr-FR": "Échec de la vérification de l'index de récupération du clip vidéo",
     "ko-KR": "비디오 클립 검색 인덱스 확인 실패",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3655-3671)"],
-    "$id": 41193
+    "$id": 41193,
+    "$reviewed": {
+      "ar-EG": "56f166b7",
+      "de-DE": "dcac7999",
+      "en-US": "d2aa99cd",
+      "es-ES": "e48cafc1",
+      "fr-FR": "18e7c75a",
+      "ja-JP": "6b2668bb",
+      "ko-KR": "eb4abd39",
+      "pt-PT": "74477e27",
+      "ru-RU": "2f20716c"
+    }
   },
   "视频分段分析未完成": {
     "en-US": "Video segmentation analysis is not completed",
@@ -1864,7 +2417,18 @@
     "fr-FR": "L'analyse de segmentation vidéo n'est pas terminée",
     "ko-KR": "비디오 분할 분석이 완료되지 않았습니다",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3724-3737)"],
-    "$id": 41194
+    "$id": 41194,
+    "$reviewed": {
+      "ar-EG": "5e5b2eac",
+      "de-DE": "30c8b0e5",
+      "en-US": "b222795c",
+      "es-ES": "d3d3c4f1",
+      "fr-FR": "6fea6515",
+      "ja-JP": "34df7023",
+      "ko-KR": "13afd4a4",
+      "pt-PT": "96a48e89",
+      "ru-RU": "72469d42"
+    }
   },
   "长视频待继续分析": {
     "en-US": "Long video to continue analysis",
@@ -1877,7 +2441,18 @@
     "fr-FR": "Longue vidéo pour continuer l'analyse",
     "ko-KR": "분석을 계속하기위한 긴 비디오",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3778-3790)"],
-    "$id": 41195
+    "$id": 41195,
+    "$reviewed": {
+      "ar-EG": "bcb2ca23",
+      "de-DE": "f2950d29",
+      "en-US": "20ab20bc",
+      "es-ES": "12a0e53c",
+      "fr-FR": "7f4d6d18",
+      "ja-JP": "9756ee7d",
+      "ko-KR": "c66ff6d3",
+      "pt-PT": "acdee981",
+      "ru-RU": "93d2c83d"
+    }
   },
   "缺少画面分析": {
     "en-US": "Lack of picture analysis",
@@ -1890,7 +2465,18 @@
     "fr-FR": "Manque d'analyse d'image",
     "ko-KR": "사진 분석 부족",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3841-3851)"],
-    "$id": 41196
+    "$id": 41196,
+    "$reviewed": {
+      "ar-EG": "1bf5b97d",
+      "de-DE": "1d5ef407",
+      "en-US": "03d9dcd4",
+      "es-ES": "53591f92",
+      "fr-FR": "2caf4f08",
+      "ja-JP": "1e02a1bc",
+      "ko-KR": "57dd6fd8",
+      "pt-PT": "2fa5c0f1",
+      "ru-RU": "0d709dd4"
+    }
   },
   "缺少画面标签": {
     "en-US": "Missing screen label",
@@ -1903,7 +2489,18 @@
     "fr-FR": "Étiquette d'écran manquante",
     "ko-KR": "누락 된 화면 레이블",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3898-3908)"],
-    "$id": 41197
+    "$id": 41197,
+    "$reviewed": {
+      "ar-EG": "89611478",
+      "de-DE": "22d2c807",
+      "en-US": "39707865",
+      "es-ES": "c8a99af6",
+      "fr-FR": "8a0be07c",
+      "ja-JP": "f3034ba9",
+      "ko-KR": "e26b6804",
+      "pt-PT": "7b63ec31",
+      "ru-RU": "be0fc6d9"
+    }
   },
   "缺少内容安全识别": {
     "en-US": "Lack of content security identification",
@@ -1916,20 +2513,42 @@
     "fr-FR": "Manque d'identification de la sécurité du contenu",
     "ko-KR": "콘텐츠 보안 식별 부족",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(3959-3971)"],
-    "$id": 41198
+    "$id": 41198,
+    "$reviewed": {
+      "ar-EG": "46eb179b",
+      "de-DE": "11eff9d0",
+      "en-US": "cedb6e3b",
+      "es-ES": "cf91aa10",
+      "fr-FR": "7a0b48ee",
+      "ja-JP": "ddc4afc7",
+      "ko-KR": "19c32549",
+      "pt-PT": "1fa2fc83",
+      "ru-RU": "d3b905bb"
+    }
   },
   "检索模型档位已变更": {
-    "en-US": "Retrieve model gear has been changed",
-    "es-ES": "Recuperar modelo se ha cambiado el equipo",
-    "ar-EG": "تم تغيير استرداد نموذج والعتاد",
-    "pt-PT": "Recuperar modelo de engrenagem foi alterado",
-    "ru-RU": "Механизм извлечения модели был изменен",
-    "ja-JP": "モデルギアを取得しました変更されました",
-    "de-DE": "Modellausrüstung abrufen wurde geändert",
-    "fr-FR": "Récupérer l'équipement du modèle a été modifié",
-    "ko-KR": "모델 기어 검색이 변경되었습니다.",
+    "en-US": "Search model tier changed",
+    "es-ES": "El nivel del modelo de búsqueda ha cambiado",
+    "ar-EG": "تغير مستوى نموذج البحث",
+    "pt-PT": "O nível do modelo de pesquisa foi alterado",
+    "ru-RU": "Уровень модели поиска изменен",
+    "ja-JP": "検索モデル階層が変更されました",
+    "de-DE": "Suchmodellstufe geändert",
+    "fr-FR": "Niveau du modèle de recherche modifié",
+    "ko-KR": "검색 모델 등급이 변경되었습니다",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4024-4037)"],
-    "$id": 41199
+    "$id": 41199,
+    "$reviewed": {
+      "ar-EG": "8407fdee",
+      "de-DE": "9c7d9327",
+      "en-US": "901393c6",
+      "es-ES": "d2b7ece6",
+      "fr-FR": "fe8cdeef",
+      "ja-JP": "d879ec04",
+      "ko-KR": "115137a5",
+      "pt-PT": "6b485fb9",
+      "ru-RU": "78deb6b7"
+    }
   },
   "文件路径缺失": {
     "en-US": "Missing file path",
@@ -1942,7 +2561,18 @@
     "fr-FR": "Chemin de fichier manquant",
     "ko-KR": "누락된 파일 경로",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4077-4087)"],
-    "$id": 41200
+    "$id": 41200,
+    "$reviewed": {
+      "ar-EG": "94fa7203",
+      "de-DE": "573e4e5b",
+      "en-US": "1bdf970d",
+      "es-ES": "f5cdce79",
+      "fr-FR": "a52fd30d",
+      "ja-JP": "2e7c39c9",
+      "ko-KR": "c5a64f20",
+      "pt-PT": "e29efb08",
+      "ru-RU": "4fc8f3c5"
+    }
   },
   "文件信息待初始化": {
     "en-US": "File information to be initialized",
@@ -1955,7 +2585,18 @@
     "fr-FR": "Informations sur le fichier à initialiser",
     "ko-KR": "초기화할 파일 정보",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4129-4141)"],
-    "$id": 41201
+    "$id": 41201,
+    "$reviewed": {
+      "ar-EG": "2f87a3aa",
+      "de-DE": "6216cb93",
+      "en-US": "fbb0300b",
+      "es-ES": "6a9e4097",
+      "fr-FR": "52f2d3a8",
+      "ja-JP": "b540c17b",
+      "ko-KR": "3dd30b45",
+      "pt-PT": "11556534",
+      "ru-RU": "a5d37574"
+    }
   },
   "基础分析未完成": {
     "en-US": "Basic analysis is not completed",
@@ -1968,7 +2609,18 @@
     "fr-FR": "L'analyse de base n'est pas terminée",
     "ko-KR": "기본 분석이 완료되지 않았습니다.",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4182-4193)"],
-    "$id": 41202
+    "$id": 41202,
+    "$reviewed": {
+      "ar-EG": "40ce7206",
+      "de-DE": "a43f5a88",
+      "en-US": "bc510e13",
+      "es-ES": "37a526fc",
+      "fr-FR": "7fe14041",
+      "ja-JP": "03a5d65f",
+      "ko-KR": "a8840b18",
+      "pt-PT": "31ddf503",
+      "ru-RU": "14317ae8"
+    }
   },
   "待重新分析": {
     "en-US": "To be re-analyzed",
@@ -1981,23 +2633,45 @@
     "fr-FR": "À réanalyser",
     "ko-KR": "다시 분석 할",
     "$files": ["src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4273-4282)"],
-    "$id": 41203
+    "$id": 41203,
+    "$reviewed": {
+      "ar-EG": "6590dda9",
+      "de-DE": "e4391f55",
+      "en-US": "4822035d",
+      "es-ES": "2c1af829",
+      "fr-FR": "488af7f9",
+      "ja-JP": "67f4b315",
+      "ko-KR": "3cef6e8c",
+      "pt-PT": "1c031e8e",
+      "ru-RU": "5d83dce1"
+    }
   },
   "等待环境能力就绪后补全": {
-    "en-US": "Wait for the environment capabilities to be completed before they are ready.",
-    "es-ES": "Espere a que se completen las capacidades del entorno antes de que estén listas.",
-    "ar-EG": "انتظر حتى تكتمل إمكانيات البيئة قبل أن تصبح جاهزة.",
-    "pt-PT": "Aguarde até que os recursos do ambiente sejam concluídos antes de estarem prontos.",
-    "ru-RU": "Подождите, пока возможности среды будут завершены, прежде чем они будут готовы.",
-    "ja-JP": "環境機能の準備が完了するまで待ちます。",
-    "de-DE": "Warten Sie, bis die Umgebungsfunktionen abgeschlossen sind, bevor sie bereit sind.",
-    "fr-FR": "Attendez que les fonctionnalités de l'environnement soient terminées avant qu'elles ne soient prêtes.",
-    "ko-KR": "환경 기능이 준비되기 전에 완료될 때까지 기다리십시오.",
+    "en-US": "Waiting for required capabilities to become ready",
+    "es-ES": "Esperando a que las capacidades requeridas estén listas",
+    "ar-EG": "في انتظار جاهزية القدرات المطلوبة للاستكمال",
+    "pt-PT": "A aguardar que as capacidades necessárias fiquem prontas",
+    "ru-RU": "Ожидание готовности необходимых компонентов",
+    "ja-JP": "必要な機能の準備が整うのを待っています",
+    "de-DE": "Warte darauf, dass die erforderlichen Funktionen bereit sind",
+    "fr-FR": "En attente de la disponibilité des capacités requises",
+    "ko-KR": "필요한 기능이 준비되기를 기다리는 중",
     "$files": [
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(4399-4414)",
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5033-5048)"
     ],
-    "$id": 40817
+    "$id": 40817,
+    "$reviewed": {
+      "ar-EG": "08239d40",
+      "de-DE": "b31ca29a",
+      "en-US": "3a109712",
+      "es-ES": "6e0d29c8",
+      "fr-FR": "97836561",
+      "ja-JP": "c3ad126d",
+      "ko-KR": "4ca727af",
+      "pt-PT": "dc0dc0f7",
+      "ru-RU": "fe2acdec"
+    }
   },
   "文字识别": {
     "en-US": "Text recognition",
@@ -2013,7 +2687,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14782-14790)",
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5178-5186)"
     ],
-    "$id": 40818
+    "$id": 40818,
+    "$reviewed": {
+      "ar-EG": "98368ace",
+      "de-DE": "4b68098d",
+      "en-US": "b2bc9beb",
+      "es-ES": "bb48624b",
+      "fr-FR": "e0238a70",
+      "ja-JP": "fb05076b",
+      "ko-KR": "5cb32741",
+      "pt-PT": "1605a9df",
+      "ru-RU": "4c68e2a7"
+    }
   },
   "正文提取": {
     "en-US": "Text extraction",
@@ -2029,7 +2714,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14860-14868)",
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5221-5229)"
     ],
-    "$id": 40819
+    "$id": 40819,
+    "$reviewed": {
+      "ar-EG": "c22b77a9",
+      "de-DE": "6cd1f7e6",
+      "en-US": "93dcd790",
+      "es-ES": "803617d5",
+      "fr-FR": "3f529b66",
+      "ja-JP": "d3f3374c",
+      "ko-KR": "b3cf44e0",
+      "pt-PT": "63da565e",
+      "ru-RU": "5831e328"
+    }
   },
   "语音转写": {
     "en-US": "Speech transcription",
@@ -2045,7 +2741,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(14938-14946)",
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(5260-5268)"
     ],
-    "$id": 40820
+    "$id": 40820,
+    "$reviewed": {
+      "ar-EG": "5f9e01db",
+      "de-DE": "47b2c78b",
+      "en-US": "85027a36",
+      "es-ES": "e27ac139",
+      "fr-FR": "d2d69470",
+      "ja-JP": "4f9979aa",
+      "ko-KR": "accc4e10",
+      "pt-PT": "18fa6620",
+      "ru-RU": "cfe46b98"
+    }
   },
   "其它待补": {
     "en-US": "Others pending backfill",
@@ -2068,6 +2775,7 @@
       "en-US": "3f64262c",
       "es-ES": "f2a67100",
       "fr-FR": "ebae7ec6",
+      "ja-JP": "8dc61f8e",
       "ko-KR": "76318778",
       "pt-PT": "84776238",
       "ru-RU": "2df8dadc"
@@ -2091,6 +2799,7 @@
       "en-US": "3b4a8862",
       "es-ES": "51ca3323",
       "fr-FR": "4bbad32a",
+      "ja-JP": "93bc0412",
       "ko-KR": "4b3c0c4e",
       "pt-PT": "f1e8bfe4",
       "ru-RU": "c7145ca1"
@@ -2110,7 +2819,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(9619-9626)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7607-7614)"
     ],
-    "$id": 40823
+    "$id": 40823,
+    "$reviewed": {
+      "ar-EG": "f081dffb",
+      "de-DE": "cf0a0a72",
+      "en-US": "439f14d4",
+      "es-ES": "22e4282d",
+      "fr-FR": "d079f12d",
+      "ja-JP": "a735c45f",
+      "ko-KR": "a89d4c72",
+      "pt-PT": "c74214c3",
+      "ru-RU": "0f282ead"
+    }
   },
   "待补 {count} 项": {
     "en-US": "{count} items to be added",
@@ -2125,7 +2845,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(13763-13779)"
     ],
-    "$id": 40824
+    "$id": 40824,
+    "$reviewed": {
+      "ar-EG": "2778b0ac",
+      "de-DE": "a8b18608",
+      "en-US": "a2345c9a",
+      "es-ES": "e7baecdd",
+      "fr-FR": "432f0086",
+      "ja-JP": "41f9029d",
+      "ko-KR": "c67cffab",
+      "pt-PT": "501aedc4",
+      "ru-RU": "0a7bd297"
+    }
   },
   "已全部就绪": {
     "en-US": "All ready",
@@ -2140,7 +2871,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(13808-13817)"
     ],
-    "$id": 40825
+    "$id": 40825,
+    "$reviewed": {
+      "ar-EG": "171dd16a",
+      "de-DE": "9e6cdaf8",
+      "en-US": "27019636",
+      "es-ES": "7c0fa2ee",
+      "fr-FR": "abc4b9be",
+      "ja-JP": "84d56550",
+      "ko-KR": "0d9c3347",
+      "pt-PT": "a78fad58",
+      "ru-RU": "2b866a1c"
+    }
   },
   "其它": {
     "en-US": "Other",
@@ -2162,6 +2904,7 @@
       "en-US": "6e6a6f20",
       "es-ES": "ada1c1ef",
       "fr-FR": "43dacf9e",
+      "ja-JP": "e55beffe",
       "ko-KR": "44650a96",
       "pt-PT": "7c10b180",
       "ru-RU": "8f96cac0"
@@ -2181,7 +2924,18 @@
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(15799-15807)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(16316-16324)"
     ],
-    "$id": 40827
+    "$id": 40827,
+    "$reviewed": {
+      "ar-EG": "a90fb989",
+      "de-DE": "7ad5f577",
+      "en-US": "ed90249c",
+      "es-ES": "82a2ddc5",
+      "fr-FR": "8b1ecee3",
+      "ja-JP": "9bf735b8",
+      "ko-KR": "84642810",
+      "pt-PT": "9c652020",
+      "ru-RU": "c23a29d2"
+    }
   },
   "文件名": {
     "en-US": "Filename",
@@ -2223,7 +2977,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17542-17550)"
     ],
-    "$id": 40828
+    "$id": 40828,
+    "$reviewed": {
+      "ar-EG": "0f3631b8",
+      "de-DE": "d6ce5395",
+      "en-US": "54847703",
+      "es-ES": "5547ecce",
+      "fr-FR": "c70b7208",
+      "ja-JP": "8ec75bbb",
+      "ko-KR": "9c119f80",
+      "pt-PT": "b8327257",
+      "ru-RU": "e61805f4"
+    }
   },
   "原因说明": {
     "en-US": "Reason explanation",
@@ -2238,10 +3003,21 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(17595-17603)"
     ],
-    "$id": 40829
+    "$id": 40829,
+    "$reviewed": {
+      "ar-EG": "07d27b96",
+      "de-DE": "2f433e19",
+      "en-US": "4659cf23",
+      "es-ES": "d8794ae4",
+      "fr-FR": "c64b5bd6",
+      "ja-JP": "e6b9f398",
+      "ko-KR": "36c1162c",
+      "pt-PT": "edd66a06",
+      "ru-RU": "4fb37df0"
+    }
   },
   "暂无其它待补文件": {
-    "en-US": "No other documents to be added yet",
+    "en-US": "No other files pending",
     "es-ES": "Aún no se agregarán otros documentos",
     "ar-EG": "لا توجد وثائق أخرى ليتم إضافتها بعد",
     "pt-PT": "Nenhum outro documento a ser adicionado ainda",
@@ -2253,7 +3029,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/EnvRecoveryTabView.tsx(18029-18041)"
     ],
-    "$id": 40830
+    "$id": 40830,
+    "$reviewed": {
+      "ar-EG": "bdebc6b0",
+      "de-DE": "47d8b2cf",
+      "en-US": "936a5381",
+      "es-ES": "8cb47978",
+      "fr-FR": "de54fda8",
+      "ja-JP": "f7490cca",
+      "ko-KR": "683cd674",
+      "pt-PT": "11422cdb",
+      "ru-RU": "0b406882"
+    }
   },
   "分析失败": {
     "en-US": "Analysis Failed",
@@ -2444,6 +3231,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -2470,6 +3258,7 @@
       "en-US": "c7dfb6f1",
       "es-ES": "7f7e6f6b",
       "fr-FR": "3a366de4",
+      "ja-JP": "e1dfd806",
       "ko-KR": "328d2ce1",
       "pt-PT": "e1133745",
       "ru-RU": "03498e39"
@@ -2486,7 +3275,18 @@
     "fr-FR": "En cours",
     "ko-KR": "진행 중",
     "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16200-16207)"],
-    "$id": 40834
+    "$id": 40834,
+    "$reviewed": {
+      "ar-EG": "11be83b8",
+      "de-DE": "36067d9c",
+      "en-US": "b6bd42e4",
+      "es-ES": "f9ade367",
+      "fr-FR": "bc9b533a",
+      "ja-JP": "c573867b",
+      "ko-KR": "7890cafc",
+      "pt-PT": "5ca3739c",
+      "ru-RU": "5493e309"
+    }
   },
   "暂停分析": {
     "en-US": "Pause analysis",
@@ -2499,7 +3299,18 @@
     "fr-FR": "Suspendre l'analyse",
     "ko-KR": "분석 일시 중지",
     "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(16919-16927)"],
-    "$id": 40835
+    "$id": 40835,
+    "$reviewed": {
+      "ar-EG": "a8321093",
+      "de-DE": "d64d0b5a",
+      "en-US": "59f965b8",
+      "es-ES": "d3fb475d",
+      "fr-FR": "e073e96a",
+      "ja-JP": "7f28fd71",
+      "ko-KR": "a0060437",
+      "pt-PT": "09d307b8",
+      "ru-RU": "619bf66f"
+    }
   },
   "开始分析": {
     "en-US": "Start analysis",
@@ -2512,7 +3323,18 @@
     "fr-FR": "Démarrer l'analyse",
     "ko-KR": "분석 시작",
     "$files": ["src/renderer/components/analysis/unified-queue/MainQueueTabView.tsx(17325-17333)"],
-    "$id": 40836
+    "$id": 40836,
+    "$reviewed": {
+      "ar-EG": "6ee8edd3",
+      "de-DE": "27281d98",
+      "en-US": "2aa6a7ed",
+      "es-ES": "8db8e93e",
+      "fr-FR": "a0222779",
+      "ja-JP": "5d5160ec",
+      "ko-KR": "41292dcf",
+      "pt-PT": "7d4eb812",
+      "ru-RU": "2ac5e5c1"
+    }
   },
   "当前阶段": {
     "en-US": "Current stage",
@@ -2704,10 +3526,21 @@
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3750-3759)",
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4395-4404)"
     ],
-    "$id": 40837
+    "$id": 40837,
+    "$reviewed": {
+      "ar-EG": "9fdbb4b0",
+      "de-DE": "72faa384",
+      "en-US": "2f35cca4",
+      "es-ES": "37685f06",
+      "fr-FR": "f283aa26",
+      "ja-JP": "e20b1775",
+      "ko-KR": "ff96693c",
+      "pt-PT": "ccee0971",
+      "ru-RU": "91a3ada8"
+    }
   },
   "清空已完成": {
-    "en-US": "Clearing completed",
+    "en-US": "Clear completed",
     "es-ES": "Limpieza completada",
     "ar-EG": "تم الانتهاء من المقاصة",
     "pt-PT": "Limpeza concluída",
@@ -2721,10 +3554,21 @@
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3796-3805)",
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4441-4450)"
     ],
-    "$id": 40838
+    "$id": 40838,
+    "$reviewed": {
+      "ar-EG": "c4924b6b",
+      "de-DE": "51528c3e",
+      "en-US": "e63fc128",
+      "es-ES": "1bd7bea4",
+      "fr-FR": "38b84e9e",
+      "ja-JP": "7c308598",
+      "ko-KR": "968e5f03",
+      "pt-PT": "da23ba4b",
+      "ru-RU": "6af73862"
+    }
   },
   "清空进行中": {
-    "en-US": "Clearing in progress",
+    "en-US": "Clear in progress",
     "es-ES": "Limpieza en curso",
     "ar-EG": "جاري المقاصة",
     "pt-PT": "Limpeza em andamento",
@@ -2736,7 +3580,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3512-3521)"
     ],
-    "$id": 40839
+    "$id": 40839,
+    "$reviewed": {
+      "ar-EG": "f2a35116",
+      "de-DE": "c573480b",
+      "en-US": "980b8953",
+      "es-ES": "777a350f",
+      "fr-FR": "1896b2e7",
+      "ja-JP": "dbc6ca5e",
+      "ko-KR": "8c361a84",
+      "pt-PT": "94f4e4f7",
+      "ru-RU": "7019c88f"
+    }
   },
   "清空全部": {
     "en-US": "Clear all",
@@ -2752,7 +3607,18 @@
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3565-3573)",
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4170-4178)"
     ],
-    "$id": 40840
+    "$id": 40840,
+    "$reviewed": {
+      "ar-EG": "6a7442e2",
+      "de-DE": "c22ba70e",
+      "en-US": "c043160a",
+      "es-ES": "7f24cf00",
+      "fr-FR": "e3b1822f",
+      "ja-JP": "29b65133",
+      "ko-KR": "9d0d41b7",
+      "pt-PT": "db4056f3",
+      "ru-RU": "bc5cacea"
+    }
   },
   "清空当前列表": {
     "en-US": "Clear current list",
@@ -2767,7 +3633,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3849-3859)"
     ],
-    "$id": 40841
+    "$id": 40841,
+    "$reviewed": {
+      "ar-EG": "30eda4a0",
+      "de-DE": "d483f42a",
+      "en-US": "03e26a9c",
+      "es-ES": "ebe6f3b3",
+      "fr-FR": "26e87df9",
+      "ja-JP": "5f8dc67a",
+      "ko-KR": "31c2085b",
+      "pt-PT": "69c9b62f",
+      "ru-RU": "f24cd925"
+    }
   },
   "清空文字识别": {
     "en-US": "Clear text recognition",
@@ -2782,7 +3659,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(3987-3997)"
     ],
-    "$id": 40842
+    "$id": 40842,
+    "$reviewed": {
+      "ar-EG": "3de298ac",
+      "de-DE": "70efd994",
+      "en-US": "b9213538",
+      "es-ES": "81549653",
+      "fr-FR": "bdb56107",
+      "ja-JP": "f432c8a0",
+      "ko-KR": "7a1b0b6c",
+      "pt-PT": "793fffe1",
+      "ru-RU": "9a1b3a51"
+    }
   },
   "清空正文提取": {
     "en-US": "Clear text extraction",
@@ -2797,7 +3685,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4032-4042)"
     ],
-    "$id": 40843
+    "$id": 40843,
+    "$reviewed": {
+      "ar-EG": "c9a2e6cb",
+      "de-DE": "06bcfe89",
+      "en-US": "bc7aa77e",
+      "es-ES": "2d751ac2",
+      "fr-FR": "a158d06e",
+      "ja-JP": "50846e12",
+      "ko-KR": "dcd427e3",
+      "pt-PT": "523a6f45",
+      "ru-RU": "ae109050"
+    }
   },
   "清空语音转写": {
     "en-US": "Clear speech transcription",
@@ -2812,10 +3711,21 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4073-4083)"
     ],
-    "$id": 40844
+    "$id": 40844,
+    "$reviewed": {
+      "ar-EG": "4ec49fad",
+      "de-DE": "f76e4d51",
+      "en-US": "2e7e1568",
+      "es-ES": "6be45666",
+      "fr-FR": "733af1e1",
+      "ja-JP": "618ea428",
+      "ko-KR": "5df64dda",
+      "pt-PT": "42fcdd14",
+      "ru-RU": "41ed7f44"
+    }
   },
   "清空其它待补": {
-    "en-US": "Clear other to be filled",
+    "en-US": "Clear other pending",
     "es-ES": "Borrar otro por llenar",
     "ar-EG": "مسح أخرى ليتم ملؤها",
     "pt-PT": "Limpar outro para ser preenchido",
@@ -2827,7 +3737,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4116-4126)"
     ],
-    "$id": 40845
+    "$id": 40845,
+    "$reviewed": {
+      "ar-EG": "5c02f03b",
+      "de-DE": "f5336587",
+      "en-US": "b107a33a",
+      "es-ES": "3359ce62",
+      "fr-FR": "c20b48fb",
+      "ja-JP": "413abdee",
+      "ko-KR": "730bf664",
+      "pt-PT": "8596aea8",
+      "ru-RU": "e84a6a2d"
+    }
   },
   "清空未完成": {
     "en-US": "Clear unfinished",
@@ -2842,7 +3763,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4308-4317)"
     ],
-    "$id": 40846
+    "$id": 40846,
+    "$reviewed": {
+      "ar-EG": "571eb4ed",
+      "de-DE": "a655e11b",
+      "en-US": "727a9ab6",
+      "es-ES": "5ba6f1d1",
+      "fr-FR": "78f1fb64",
+      "ja-JP": "2560fb80",
+      "ko-KR": "a18a6c8d",
+      "pt-PT": "8794724e",
+      "ru-RU": "b7bb7d2d"
+    }
   },
   "清空当前阶段": {
     "en-US": "Clear current stage",
@@ -2857,7 +3789,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4494-4504)"
     ],
-    "$id": 40847
+    "$id": 40847,
+    "$reviewed": {
+      "ar-EG": "da98cede",
+      "de-DE": "920cfa3f",
+      "en-US": "45488e46",
+      "es-ES": "fd1b4c47",
+      "fr-FR": "dc79b19f",
+      "ja-JP": "36d1dcbb",
+      "ko-KR": "578b5734",
+      "pt-PT": "84b751aa",
+      "ru-RU": "8451530d"
+    }
   },
   "特征识别中": {
     "en-US": "Feature recognition in progress",
@@ -2976,7 +3919,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(4886-4895)"
     ],
-    "$id": 40848
+    "$id": 40848,
+    "$reviewed": {
+      "ar-EG": "eae06dce",
+      "de-DE": "e2c60327",
+      "en-US": "2c61e76b",
+      "es-ES": "dd2d42a3",
+      "fr-FR": "e0009518",
+      "ja-JP": "a2e3a1bf",
+      "ko-KR": "f1a36a93",
+      "pt-PT": "fce8dc67",
+      "ru-RU": "1db2d4a6"
+    }
   },
   "特征识别": {
     "en-US": "Feature recognition",
@@ -3086,7 +4040,7 @@
     "en-US": "Video screen analysis is not completely completed, you can try again",
     "es-ES": "El análisis de la pantalla de vídeo no se ha completado por completo, puedes intentarlo de nuevo",
     "ar-EG": "لم يكتمل تحليل شاشة الفيديو بالكامل، يمكنك المحاولة مرة أخرى",
-    "pt-PT": "A análise da tela de vídeo não foi totalmente concluída, você pode tentar novamente",
+    "pt-PT": "A análise da ecrã de vídeo não foi totalmente concluída, você pode tentar novamente",
     "ru-RU": "Анализ видеоэкрана не завершен, можно попробовать еще раз.",
     "ja-JP": "ビデオ画面の分析が完全に完了していません。もう一度試してください。",
     "de-DE": "Die Videobildschirmanalyse ist noch nicht vollständig abgeschlossen. Sie können es erneut versuchen",
@@ -3095,13 +4049,24 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(5920-5941)"
     ],
-    "$id": 41331
+    "$id": 41331,
+    "$reviewed": {
+      "ar-EG": "0cf9f4e3",
+      "de-DE": "2817b68a",
+      "en-US": "00627b2f",
+      "es-ES": "ad370161",
+      "fr-FR": "d7b7926f",
+      "ja-JP": "6cf5ef29",
+      "ko-KR": "ffda82cd",
+      "pt-PT": "1e3459c8",
+      "ru-RU": "7e966bb1"
+    }
   },
   "音视频编码不受支持或文件损坏": {
     "en-US": "Audio and video encoding is not supported or the file is damaged",
     "es-ES": "La codificación de audio y video no es compatible o el archivo está dañado",
     "ar-EG": "ترميز الصوت والفيديو غير مدعوم أو أن الملف تالف",
-    "pt-PT": "A codificação de áudio e vídeo não é suportada ou o arquivo está danificado",
+    "pt-PT": "A codificação de áudio e vídeo não é suportada ou o ficheiro está danificado",
     "ru-RU": "Кодирование аудио и видео не поддерживается или файл поврежден.",
     "ja-JP": "オーディオとビデオのエンコードがサポートされていないか、ファイルが破損しています",
     "de-DE": "Die Audio- und Videokodierung wird nicht unterstützt oder die Datei ist beschädigt",
@@ -3110,13 +4075,24 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(6122-6140)"
     ],
-    "$id": 41332
+    "$id": 41332,
+    "$reviewed": {
+      "ar-EG": "916b1608",
+      "de-DE": "1a63dd41",
+      "en-US": "aa754e77",
+      "es-ES": "74237241",
+      "fr-FR": "6d0865eb",
+      "ja-JP": "8c6d83bc",
+      "ko-KR": "da228532",
+      "pt-PT": "715d87f9",
+      "ru-RU": "3f8cad2f"
+    }
   },
   "文件读取异常，请检查磁盘连接或权限": {
     "en-US": "File reading exception, please check disk connection or permissions",
     "es-ES": "Excepción de lectura de archivos; verifique la conexión o los permisos del disco",
     "ar-EG": "استثناء قراءة الملف، يرجى التحقق من اتصال القرص أو الأذونات",
-    "pt-PT": "Exceção de leitura de arquivo, verifique a conexão ou as permissões do disco",
+    "pt-PT": "Exceção de leitura de ficheiro, verifique a conexão ou as permissões do disco",
     "ru-RU": "Исключение чтения файла. Проверьте подключение к диску или разрешения.",
     "ja-JP": "ファイル読み取り例外。ディスク接続または権限を確認してください。",
     "de-DE": "Ausnahme beim Lesen der Datei. Bitte überprüfen Sie die Festplattenverbindung oder Berechtigungen",
@@ -3125,7 +4101,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(6176-6197)"
     ],
-    "$id": 41333
+    "$id": 41333,
+    "$reviewed": {
+      "ar-EG": "4cd948be",
+      "de-DE": "0b87e94e",
+      "en-US": "3ebd1ef0",
+      "es-ES": "1dc44495",
+      "fr-FR": "aefd7425",
+      "ja-JP": "de063487",
+      "ko-KR": "ea52b639",
+      "pt-PT": "3dfad71f",
+      "ru-RU": "7ab1e346"
+    }
   },
   "磁盘剩余空间不足，已暂停以保护系统盘": {
     "en-US": "Insufficient disk space remaining, paused to protect system disk",
@@ -3147,6 +4134,7 @@
       "en-US": "3a92c1ca",
       "es-ES": "d8806820",
       "fr-FR": "ff96ef24",
+      "ja-JP": "eda4ce5b",
       "ko-KR": "9cecee71",
       "pt-PT": "93af89bc",
       "ru-RU": "0f791d9b"
@@ -3172,6 +4160,7 @@
       "en-US": "e67752ba",
       "es-ES": "34888e0d",
       "fr-FR": "234b21bd",
+      "ja-JP": "d5fc9635",
       "ko-KR": "7f44f7bb",
       "pt-PT": "7f17245f",
       "ru-RU": "2fd56ce9"
@@ -3197,6 +4186,7 @@
       "en-US": "8b3ea224",
       "es-ES": "a95ac992",
       "fr-FR": "37a8d4d9",
+      "ja-JP": "83570525",
       "ko-KR": "8c00e968",
       "pt-PT": "4f9e61b7",
       "ru-RU": "76291888"
@@ -3222,6 +4212,7 @@
       "en-US": "a9624d26",
       "es-ES": "b98f825b",
       "fr-FR": "c19be0d9",
+      "ja-JP": "c2f76f1f",
       "ko-KR": "5e4fe2c4",
       "pt-PT": "4e786d2c",
       "ru-RU": "ff88a232"
@@ -3240,7 +4231,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(6553-6571)"
     ],
-    "$id": 41338
+    "$id": 41338,
+    "$reviewed": {
+      "ar-EG": "028f157b",
+      "de-DE": "a2e6fdf3",
+      "en-US": "f0eaf6a8",
+      "es-ES": "e83b74ca",
+      "fr-FR": "87483ec8",
+      "ja-JP": "2b9444d6",
+      "ko-KR": "81c8dbe0",
+      "pt-PT": "8a3e8f73",
+      "ru-RU": "e56041f1"
+    }
   },
   "本地处理进程意外中断，可点击重试": {
     "en-US": "The local processing process was unexpectedly interrupted. You can click to try again.",
@@ -3255,7 +4257,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(6612-6632)"
     ],
-    "$id": 41339
+    "$id": 41339,
+    "$reviewed": {
+      "ar-EG": "f7a3a0a1",
+      "de-DE": "30da15f5",
+      "en-US": "2d40a52d",
+      "es-ES": "640f6865",
+      "fr-FR": "18156b6c",
+      "ja-JP": "2c88747d",
+      "ko-KR": "7e82150c",
+      "pt-PT": "642ce500",
+      "ru-RU": "5c390746"
+    }
   },
   "所需增强组件已卸载": {
     "en-US": "The required enhancement has been uninstalled",
@@ -3277,6 +4290,7 @@
       "en-US": "c2acfa52",
       "es-ES": "47d81ae0",
       "fr-FR": "2d00607e",
+      "ja-JP": "9ea439e6",
       "ko-KR": "25165bd6",
       "pt-PT": "34fd06b0",
       "ru-RU": "0dc51615"
@@ -3302,6 +4316,7 @@
       "en-US": "0f9dda95",
       "es-ES": "0b307a36",
       "fr-FR": "2de6d77b",
+      "ja-JP": "366ee90d",
       "ko-KR": "29a909d1",
       "pt-PT": "389a6d14",
       "ru-RU": "877e964c"
@@ -3327,13 +4342,14 @@
       "en-US": "6561e73f",
       "es-ES": "a3c3fd1e",
       "fr-FR": "2a52f760",
+      "ja-JP": "8371d018",
       "ko-KR": "19025f58",
       "pt-PT": "deb5d9c0",
       "ru-RU": "837f0caf"
     }
   },
   "分析耗时超出预算，已跳过部分画面": {
-    "en-US": "The analysis took more time than the budget and some screens were skipped",
+    "en-US": "Analysis exceeded the time budget; some frames were skipped",
     "es-ES": "El análisis llevó más tiempo del presupuesto y se saltaron algunas pantallas.",
     "ar-EG": "استغرق التحليل وقتًا أطول من الميزانية وتم تخطي بعض الشاشات",
     "pt-PT": "A análise demorou mais que o orçamento e algumas telas foram ignoradas",
@@ -3345,7 +4361,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(6965-6985)"
     ],
-    "$id": 41343
+    "$id": 41343,
+    "$reviewed": {
+      "ar-EG": "19ba8b49",
+      "de-DE": "87c445cb",
+      "en-US": "e344737b",
+      "es-ES": "f24217ba",
+      "fr-FR": "cc96888a",
+      "ja-JP": "adcd602d",
+      "ko-KR": "5f240498",
+      "pt-PT": "12e2b6ce",
+      "ru-RU": "892f4c87"
+    }
   },
   "视频时长或复杂度超出当前分析预算": {
     "en-US": "Video length or complexity exceeds current analytics budget",
@@ -3360,7 +4387,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7030-7050)"
     ],
-    "$id": 41344
+    "$id": 41344,
+    "$reviewed": {
+      "ar-EG": "3eadb8be",
+      "de-DE": "4340cf35",
+      "en-US": "be727cf2",
+      "es-ES": "67b5f935",
+      "fr-FR": "27f07a27",
+      "ja-JP": "1dbffd3c",
+      "ko-KR": "94085761",
+      "pt-PT": "1a51cabb",
+      "ru-RU": "1cd28343"
+    }
   },
   "预处理耗时较长，可点击重试": {
     "en-US": "Preprocessing takes a long time, please click to try again.",
@@ -3375,7 +4413,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7089-7106)"
     ],
-    "$id": 41345
+    "$id": 41345,
+    "$reviewed": {
+      "ar-EG": "c5fd151f",
+      "de-DE": "defa8dc6",
+      "en-US": "0d047b15",
+      "es-ES": "5f63a82b",
+      "fr-FR": "3ef245c2",
+      "ja-JP": "649688cd",
+      "ko-KR": "e73954b8",
+      "pt-PT": "a317942b",
+      "ru-RU": "2ceb8e43"
+    }
   },
   "本地计算服务未启动，请稍候重试": {
     "en-US": "The local computing service has not started, please try again later.",
@@ -3390,7 +4439,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7156-7175)"
     ],
-    "$id": 41346
+    "$id": 41346,
+    "$reviewed": {
+      "ar-EG": "cd6d50a1",
+      "de-DE": "e9536874",
+      "en-US": "b4ea4282",
+      "es-ES": "ce054208",
+      "fr-FR": "7e7aa323",
+      "ja-JP": "cbe9444b",
+      "ko-KR": "94a7ad3b",
+      "pt-PT": "9fda3be1",
+      "ru-RU": "5351d284"
+    }
   },
   "本地计算服务正在启动，请稍候": {
     "en-US": "The local computing service is starting, please wait.",
@@ -3405,7 +4465,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7218-7236)"
     ],
-    "$id": 41347
+    "$id": 41347,
+    "$reviewed": {
+      "ar-EG": "35a1626c",
+      "de-DE": "bab41e28",
+      "en-US": "8baf83af",
+      "es-ES": "b7c7d48f",
+      "fr-FR": "0bea850f",
+      "ja-JP": "e8b0d040",
+      "ko-KR": "3db27fb9",
+      "pt-PT": "c9a3844c",
+      "ru-RU": "65b0c74e"
+    }
   },
   "正在切换本地模型，请稍候": {
     "en-US": "Switching local model, please wait.",
@@ -3420,7 +4491,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7279-7295)"
     ],
-    "$id": 41348
+    "$id": 41348,
+    "$reviewed": {
+      "ar-EG": "3c4b25dd",
+      "de-DE": "2ade3211",
+      "en-US": "ce810172",
+      "es-ES": "2716f6c8",
+      "fr-FR": "9a757763",
+      "ja-JP": "a55275f5",
+      "ko-KR": "eeadd54a",
+      "pt-PT": "498f8956",
+      "ru-RU": "4e4e2af2"
+    }
   },
   "本地计算服务启动失败，请检查设置": {
     "en-US": "The local computing service failed to start, please check the settings",
@@ -3435,7 +4517,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7336-7356)"
     ],
-    "$id": 41349
+    "$id": 41349,
+    "$reviewed": {
+      "ar-EG": "afcf68f1",
+      "de-DE": "8c85fdb2",
+      "en-US": "7bcffffd",
+      "es-ES": "00756945",
+      "fr-FR": "2b265fd6",
+      "ja-JP": "59d13fad",
+      "ko-KR": "ae9be870",
+      "pt-PT": "3ad3596d",
+      "ru-RU": "c5343750"
+    }
   },
   "本地服务连接中断，可点击重试": {
     "en-US": "The local service connection is interrupted. You can click to try again.",
@@ -3450,13 +4543,24 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7608-7626)"
     ],
-    "$id": 41350
+    "$id": 41350,
+    "$reviewed": {
+      "ar-EG": "ef9e765b",
+      "de-DE": "afcf06d9",
+      "en-US": "144b019e",
+      "es-ES": "0216094f",
+      "fr-FR": "6c209655",
+      "ja-JP": "f868d9e5",
+      "ko-KR": "27827165",
+      "pt-PT": "63466089",
+      "ru-RU": "87d84d4f"
+    }
   },
   "文件不存在或已被移动": {
     "en-US": "File does not exist or has been moved",
     "es-ES": "El archivo no existe o ha sido movido",
     "ar-EG": "الملف غير موجود أو تم نقله",
-    "pt-PT": "O arquivo não existe ou foi movido",
+    "pt-PT": "O ficheiro não existe ou foi movido",
     "ru-RU": "Файл не существует или был перемещен",
     "ja-JP": "ファイルが存在しないか、移動されました",
     "de-DE": "Die Datei existiert nicht oder wurde verschoben",
@@ -3465,13 +4569,24 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7687-7701)"
     ],
-    "$id": 41351
+    "$id": 41351,
+    "$reviewed": {
+      "ar-EG": "68f1842a",
+      "de-DE": "752dc5e1",
+      "en-US": "05e906ae",
+      "es-ES": "9c25ffa2",
+      "fr-FR": "e6e03a22",
+      "ja-JP": "60901e21",
+      "ko-KR": "12b25b75",
+      "pt-PT": "34e780bd",
+      "ru-RU": "9c81414d"
+    }
   },
   "没有文件访问权限": {
     "en-US": "No file access",
     "es-ES": "Sin acceso a archivos",
     "ar-EG": "لا يمكن الوصول إلى الملف",
-    "pt-PT": "Sem acesso a arquivos",
+    "pt-PT": "Sem acesso a ficheiros",
     "ru-RU": "Нет доступа к файлу",
     "ja-JP": "ファイルアクセスなし",
     "de-DE": "Kein Dateizugriff",
@@ -3480,7 +4595,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7783-7795)"
     ],
-    "$id": 41352
+    "$id": 41352,
+    "$reviewed": {
+      "ar-EG": "fb1644a4",
+      "de-DE": "3bc84129",
+      "en-US": "cb1c208e",
+      "es-ES": "f0b386cd",
+      "fr-FR": "97f4a7ad",
+      "ja-JP": "8ce811dd",
+      "ko-KR": "256c6625",
+      "pt-PT": "7755c0b0",
+      "ru-RU": "6dc13371"
+    }
   },
   "升级 Pro 后可解锁整部视频的影音深度增强": {
     "en-US": "Upgrading to Pro unlocks audio and video depth enhancements for the entire video",
@@ -3495,7 +4621,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7852-7878)"
     ],
-    "$id": 41353
+    "$id": 41353,
+    "$reviewed": {
+      "ar-EG": "313b1da4",
+      "de-DE": "332bb090",
+      "en-US": "661eb9c0",
+      "es-ES": "9a2f1449",
+      "fr-FR": "a314e3aa",
+      "ja-JP": "b0fb03b2",
+      "ko-KR": "c198b7e0",
+      "pt-PT": "0a071dec",
+      "ru-RU": "153781d9"
+    }
   },
   "当前显卡显存占用较高，已自动暂停": {
     "en-US": "The current graphics card memory usage is high and has been automatically paused.",
@@ -3510,7 +4647,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(7932-7952)"
     ],
-    "$id": 41354
+    "$id": 41354,
+    "$reviewed": {
+      "ar-EG": "56bc6c77",
+      "de-DE": "65f20077",
+      "en-US": "67d187ff",
+      "es-ES": "f15cb95d",
+      "fr-FR": "9478de1a",
+      "ja-JP": "0abf9de7",
+      "ko-KR": "7c9ffa45",
+      "pt-PT": "f91d7629",
+      "ru-RU": "b66a1dda"
+    }
   },
   "当前可用显存不足，请关闭占用显存的应用后重试": {
     "en-US": "The current available video memory is insufficient. Please close the application that is occupying video memory and try again.",
@@ -3525,7 +4673,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8021-8047)"
     ],
-    "$id": 41355
+    "$id": 41355,
+    "$reviewed": {
+      "ar-EG": "71aa301e",
+      "de-DE": "2ec6633e",
+      "en-US": "4032e0d8",
+      "es-ES": "63ee70b4",
+      "fr-FR": "bd2958dc",
+      "ja-JP": "3c68935e",
+      "ko-KR": "df04eba4",
+      "pt-PT": "4b517fdd",
+      "ru-RU": "760c4a71"
+    }
   },
   "当前设备暂不支持影音深度增强": {
     "en-US": "The current device does not support audio and video depth enhancement.",
@@ -3540,7 +4699,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8112-8130)"
     ],
-    "$id": 41356
+    "$id": 41356,
+    "$reviewed": {
+      "ar-EG": "831d6135",
+      "de-DE": "d1673172",
+      "en-US": "2dec410b",
+      "es-ES": "2f22024d",
+      "fr-FR": "c4b552a5",
+      "ja-JP": "573e9450",
+      "ko-KR": "5109f553",
+      "pt-PT": "6ace45aa",
+      "ru-RU": "07cd7947"
+    }
   },
   "尚未配置影音深度增强组件": {
     "en-US": "The audio and video depth enhancement component has not been configured yet",
@@ -3555,7 +4725,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8189-8205)"
     ],
-    "$id": 41357
+    "$id": 41357,
+    "$reviewed": {
+      "ar-EG": "54c3d44c",
+      "de-DE": "42783a3c",
+      "en-US": "27b3ff08",
+      "es-ES": "1b6b96e2",
+      "fr-FR": "3d65b52f",
+      "ja-JP": "449c001c",
+      "ko-KR": "e3894b2a",
+      "pt-PT": "f1e2b684",
+      "ru-RU": "8e9733de"
+    }
   },
   "本地计算引擎正在处理其他任务，请稍候": {
     "en-US": "The local computing engine is processing other tasks, please wait.",
@@ -3563,14 +4744,25 @@
     "ar-EG": "يقوم محرك الحوسبة المحلي بمعالجة مهام أخرى، يرجى الانتظار.",
     "pt-PT": "O mecanismo de computação local está processando outras tarefas. Aguarde.",
     "ru-RU": "Локальный вычислительный механизм обрабатывает другие задачи, подождите.",
-    "ja-JP": "ローカル コンピューティング エンジンは他のタスクを処理中です。お待​​ちください。",
+    "ja-JP": "ローカル コンピューティング エンジンは他のタスクを処理中です。お待ちください。",
     "de-DE": "Die lokale Computer-Engine verarbeitet andere Aufgaben. Bitte warten Sie.",
     "fr-FR": "Le moteur informatique local traite d'autres tâches, veuillez patienter.",
     "ko-KR": "로컬 컴퓨팅 엔진이 다른 작업을 처리 중입니다. 잠시 기다려 주십시오.",
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8261-8283)"
     ],
-    "$id": 41358
+    "$id": 41358,
+    "$reviewed": {
+      "ar-EG": "5e5675f1",
+      "de-DE": "070900b4",
+      "en-US": "56a32bdb",
+      "es-ES": "bf0eb50e",
+      "fr-FR": "adf8baf6",
+      "ja-JP": "fb7fc0e7",
+      "ko-KR": "1faed31b",
+      "pt-PT": "d6009968",
+      "ru-RU": "0878a092"
+    }
   },
   "当前目录正在执行影音深度增强": {
     "en-US": "The current directory is performing audio and video depth enhancement",
@@ -3585,13 +4777,24 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8347-8365)"
     ],
-    "$id": 41359
+    "$id": 41359,
+    "$reviewed": {
+      "ar-EG": "aa2fbe0d",
+      "de-DE": "c682206f",
+      "en-US": "d6a6c5c8",
+      "es-ES": "948a7c6e",
+      "fr-FR": "40587606",
+      "ja-JP": "e6a71000",
+      "ko-KR": "77c171a5",
+      "pt-PT": "244d3187",
+      "ru-RU": "0aaef8b4"
+    }
   },
   "任务状态已更新，请重新操作": {
     "en-US": "The task status has been updated, please try again",
     "es-ES": "El estado de la tarea se ha actualizado, inténtalo de nuevo.",
     "ar-EG": "تم تحديث حالة المهمة، يرجى المحاولة مرة أخرى",
-    "pt-PT": "O status da tarefa foi atualizado. Tente novamente",
+    "pt-PT": "O estado da tarefa foi atualizado. Tente novamente",
     "ru-RU": "Статус задачи обновлен, повторите попытку.",
     "ja-JP": "タスクのステータスが更新されました。もう一度お試しください。",
     "de-DE": "Der Aufgabenstatus wurde aktualisiert. Bitte versuchen Sie es erneut",
@@ -3600,7 +4803,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8423-8440)"
     ],
-    "$id": 41360
+    "$id": 41360,
+    "$reviewed": {
+      "ar-EG": "34f8008e",
+      "de-DE": "a742fe44",
+      "en-US": "08e97b76",
+      "es-ES": "47ac027e",
+      "fr-FR": "b17e3203",
+      "ja-JP": "afff4288",
+      "ko-KR": "51197fac",
+      "pt-PT": "16823781",
+      "ru-RU": "91950215"
+    }
   },
   "未找到对应的视频增强任务": {
     "en-US": "No corresponding video enhancement task found",
@@ -3615,7 +4829,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8494-8510)"
     ],
-    "$id": 41361
+    "$id": 41361,
+    "$reviewed": {
+      "ar-EG": "2199ed45",
+      "de-DE": "70f93651",
+      "en-US": "71728102",
+      "es-ES": "7dabc395",
+      "fr-FR": "3bd4da33",
+      "ja-JP": "17da465d",
+      "ko-KR": "5fad4e54",
+      "pt-PT": "1c576a42",
+      "ru-RU": "1121ae8d"
+    }
   },
   "视频片段进度出现偏差，请稍后重试": {
     "en-US": "There is a deviation in the progress of the video clip, please try again later.",
@@ -3630,7 +4855,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8573-8593)"
     ],
-    "$id": 41362
+    "$id": 41362,
+    "$reviewed": {
+      "ar-EG": "3afa82c6",
+      "de-DE": "113352c7",
+      "en-US": "65fcf596",
+      "es-ES": "be7f9c41",
+      "fr-FR": "2aed022b",
+      "ja-JP": "42b12ea7",
+      "ko-KR": "cb3c41e7",
+      "pt-PT": "86a3404a",
+      "ru-RU": "5f4beb30"
+    }
   },
   "影音深度增强服务正在准备中": {
     "en-US": "Audio and video depth enhancement service is being prepared",
@@ -3645,10 +4881,21 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8653-8670)"
     ],
-    "$id": 41363
+    "$id": 41363,
+    "$reviewed": {
+      "ar-EG": "3452c517",
+      "de-DE": "7f2dfbbe",
+      "en-US": "84100e8f",
+      "es-ES": "11ed3d1d",
+      "fr-FR": "ceab6d2d",
+      "ja-JP": "38793598",
+      "ko-KR": "30e6cee2",
+      "pt-PT": "feeb522a",
+      "ru-RU": "a5107790"
+    }
   },
   "处理异常，可尝试重试": {
-    "en-US": "Handle the exception and try again",
+    "en-US": "Processing failed. Please try again.",
     "es-ES": "Maneja la excepción y vuelve a intentarlo.",
     "ar-EG": "قم بمعالجة الاستثناء وحاول مرة أخرى",
     "pt-PT": "Trate a exceção e tente novamente",
@@ -3661,7 +4908,18 @@
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8723-8737)",
       "src/renderer/components/analysis/unified-queue/queue-display-helpers.ts(8933-8947)"
     ],
-    "$id": 41364
+    "$id": 41364,
+    "$reviewed": {
+      "ar-EG": "015a1daa",
+      "de-DE": "4d0c19ad",
+      "en-US": "ca3d5bfc",
+      "es-ES": "a752893a",
+      "fr-FR": "14baa7b5",
+      "ja-JP": "864fc68f",
+      "ko-KR": "29809b2d",
+      "pt-PT": "b36abe0c",
+      "ru-RU": "6407192e"
+    }
   },
   "文件分析队列": {
     "en-US": "File analysis queue",
@@ -3698,7 +4956,18 @@
     "fr-FR": "Changer le répertoire de travail visualisé par la file d'attente d'analyse (n'affecte pas le répertoire de navigation actuel de la fenêtre principale)",
     "ko-KR": "분석 대기열에 표시된 작업 디렉터리를 전환합니다(기본 창의 현재 탐색 디렉터리에는 영향을 주지 않음)",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(6322-6353)"],
-    "$id": 40849
+    "$id": 40849,
+    "$reviewed": {
+      "ar-EG": "951c58b6",
+      "de-DE": "c0164972",
+      "en-US": "e9f10655",
+      "es-ES": "c901ac22",
+      "fr-FR": "aeb7cbd3",
+      "ja-JP": "b08b69a7",
+      "ko-KR": "d77e751a",
+      "pt-PT": "c9b21513",
+      "ru-RU": "a06f0362"
+    }
   },
   "未选择目录": {
     "en-US": "No directory selected",
@@ -3711,7 +4980,18 @@
     "fr-FR": "Aucun répertoire sélectionné",
     "ko-KR": "선택한 디렉터리가 없습니다.",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(6542-6551)"],
-    "$id": 40850
+    "$id": 40850,
+    "$reviewed": {
+      "ar-EG": "15f92200",
+      "de-DE": "b51c172d",
+      "en-US": "1cf46120",
+      "es-ES": "be40eae5",
+      "fr-FR": "a494760b",
+      "ja-JP": "2bdf5d41",
+      "ko-KR": "1c990221",
+      "pt-PT": "600d5d84",
+      "ru-RU": "cdb1d9d4"
+    }
   },
   "暂无工作目录": {
     "en-US": "No working directories",
@@ -3731,6 +5011,7 @@
       "en-US": "b21b37cb",
       "es-ES": "6869280d",
       "fr-FR": "cbdb308c",
+      "ja-JP": "f51f6912",
       "ko-KR": "446708c2",
       "pt-PT": "11a69e43",
       "ru-RU": "98047ca7"
@@ -3747,7 +5028,18 @@
     "fr-FR": "Le nom original prévaut",
     "ko-KR": "원래 이름이 우선 적용됩니다.",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(9843-9851)"],
-    "$id": 40852
+    "$id": 40852,
+    "$reviewed": {
+      "ar-EG": "31699f89",
+      "de-DE": "fd2cc6de",
+      "en-US": "c0d67ca8",
+      "es-ES": "d607d5b2",
+      "fr-FR": "f41c2e2a",
+      "ja-JP": "2dbf3f6b",
+      "ko-KR": "fcd73497",
+      "pt-PT": "652b189b",
+      "ru-RU": "6e7db377"
+    }
   },
   "智能名优先": {
     "en-US": "Smart names take precedence",
@@ -3760,20 +5052,42 @@
     "fr-FR": "Les noms intelligents ont la priorité",
     "ko-KR": "스마트 이름이 우선 적용됩니다.",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(9855-9864)"],
-    "$id": 40853
+    "$id": 40853,
+    "$reviewed": {
+      "ar-EG": "da534743",
+      "de-DE": "06f9b125",
+      "en-US": "58e86f2e",
+      "es-ES": "3643698c",
+      "fr-FR": "f32bf341",
+      "ja-JP": "f1004146",
+      "ko-KR": "0dc0d3ee",
+      "pt-PT": "673729a7",
+      "ru-RU": "0d2b2b7b"
+    }
   },
   "新文件分析": {
     "en-US": "New file analysis",
     "es-ES": "Nuevo análisis de archivos",
     "ar-EG": "تحليل ملف جديد",
-    "pt-PT": "Análise de novo arquivo",
+    "pt-PT": "Análise de novo ficheiro",
     "ru-RU": "Новый анализ файла",
     "ja-JP": "新しいファイルの分析",
     "de-DE": "Neue Dateianalyse",
     "fr-FR": "Nouvelle analyse de dossier",
     "ko-KR": "새 파일 분석",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(10944-10953)"],
-    "$id": 40854
+    "$id": 40854,
+    "$reviewed": {
+      "ar-EG": "9689f909",
+      "de-DE": "1c72fc89",
+      "en-US": "6f041f7e",
+      "es-ES": "49c7e6a8",
+      "fr-FR": "33eab82c",
+      "ja-JP": "acce94c3",
+      "ko-KR": "3570ad3d",
+      "pt-PT": "1393e5ea",
+      "ru-RU": "7b679322"
+    }
   },
   "长视频补全": {
     "en-US": "Long video backfill",
@@ -3793,6 +5107,7 @@
       "en-US": "ca59ad7e",
       "es-ES": "3c8050a7",
       "fr-FR": "7d623d9c",
+      "ja-JP": "5e4629fa",
       "ko-KR": "07917b0d",
       "pt-PT": "f5556991",
       "ru-RU": "c4caf34f"
@@ -3816,6 +5131,7 @@
       "en-US": "14114a46",
       "es-ES": "0801f578",
       "fr-FR": "d980753b",
+      "ja-JP": "713ca60f",
       "ko-KR": "db0b0ef6",
       "pt-PT": "663f597b",
       "ru-RU": "f1d847ca"
@@ -4030,7 +5346,18 @@
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(4305-4313)",
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7513-7521)"
     ],
-    "$id": 40857
+    "$id": 40857,
+    "$reviewed": {
+      "ar-EG": "5e620776",
+      "de-DE": "3eb1d747",
+      "en-US": "7e0be922",
+      "es-ES": "0adea123",
+      "fr-FR": "11245e2c",
+      "ja-JP": "3b317c23",
+      "ko-KR": "9dbfbf51",
+      "pt-PT": "59093d3f",
+      "ru-RU": "5b5fca4a"
+    }
   },
   "剩余 {count} 段": {
     "en-US": "{count} segments remaining",
@@ -4045,7 +5372,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(7767-7783)"
     ],
-    "$id": 40858
+    "$id": 40858,
+    "$reviewed": {
+      "ar-EG": "167705b7",
+      "de-DE": "250b2451",
+      "en-US": "fd781867",
+      "es-ES": "32538d64",
+      "fr-FR": "db042833",
+      "ja-JP": "c0508631",
+      "ko-KR": "69b3d909",
+      "pt-PT": "32538d64",
+      "ru-RU": "1e01e991"
+    }
   },
   "优先补全": {
     "en-US": "Prioritize completion",
@@ -4060,7 +5398,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(9086-9094)"
     ],
-    "$id": 40859
+    "$id": 40859,
+    "$reviewed": {
+      "ar-EG": "6164e1f4",
+      "de-DE": "a2466a9a",
+      "en-US": "876220c7",
+      "es-ES": "91965a91",
+      "fr-FR": "d46a7fec",
+      "ja-JP": "a86c29ab",
+      "ko-KR": "89e1ddf3",
+      "pt-PT": "2e6183b9",
+      "ru-RU": "8ca1e1fe"
+    }
   },
   "补全中": {
     "en-US": "In completion",
@@ -4082,6 +5431,7 @@
       "en-US": "fe6f321a",
       "es-ES": "ee1a7a93",
       "fr-FR": "796aed3c",
+      "ja-JP": "916b1a3a",
       "ko-KR": "1e6cce3e",
       "pt-PT": "f4a25385",
       "ru-RU": "75c80854"
@@ -4100,10 +5450,21 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13702-13711)"
     ],
-    "$id": 40861
+    "$id": 40861,
+    "$reviewed": {
+      "ar-EG": "e29caec4",
+      "de-DE": "e62363d0",
+      "en-US": "01c87730",
+      "es-ES": "fe16dbe8",
+      "fr-FR": "ac83c86e",
+      "ja-JP": "fedac153",
+      "ko-KR": "9dcc84f1",
+      "pt-PT": "8c80b468",
+      "ru-RU": "9e1a7db1"
+    }
   },
   "识别组件未就绪": {
-    "en-US": "Identify component is not ready",
+    "en-US": "Recognition component not ready",
     "es-ES": "El componente identificador no está listo",
     "ar-EG": "تحديد المكون غير جاهز",
     "pt-PT": "Identificar o componente não está pronto",
@@ -4115,7 +5476,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(13764-13775)"
     ],
-    "$id": 40862
+    "$id": 40862,
+    "$reviewed": {
+      "ar-EG": "f0447c38",
+      "de-DE": "31cec491",
+      "en-US": "d30bd05e",
+      "es-ES": "10f74f30",
+      "fr-FR": "faaa2230",
+      "ja-JP": "a94c1f70",
+      "ko-KR": "58dae7fd",
+      "pt-PT": "aeebb0e9",
+      "ru-RU": "da8c96e7"
+    }
   },
   "全部视频": {
     "en-US": "All videos",
@@ -4130,10 +5502,21 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15244-15252)"
     ],
-    "$id": 40863
+    "$id": 40863,
+    "$reviewed": {
+      "ar-EG": "45df5f6a",
+      "de-DE": "9362e851",
+      "en-US": "59a0c061",
+      "es-ES": "23b44bc8",
+      "fr-FR": "7bf600a4",
+      "ja-JP": "e7f389b3",
+      "ko-KR": "2141f5a3",
+      "pt-PT": "37f428af",
+      "ru-RU": "f04ce65f"
+    }
   },
   "含失败段": {
-    "en-US": "Contains failure section",
+    "en-US": "Has failed segments",
     "es-ES": "Contiene sección de falla",
     "ar-EG": "يحتوي على قسم الفشل",
     "pt-PT": "Contém seção de falha",
@@ -4145,7 +5528,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15256-15264)"
     ],
-    "$id": 40864
+    "$id": 40864,
+    "$reviewed": {
+      "ar-EG": "03e5627e",
+      "de-DE": "0639aa04",
+      "en-US": "1f7f1a49",
+      "es-ES": "3697a5c1",
+      "fr-FR": "2a7888e3",
+      "ja-JP": "5e484daa",
+      "ko-KR": "022f6134",
+      "pt-PT": "bbf42a6c",
+      "ru-RU": "98f45eca"
+    }
   },
   "暂停补全": {
     "en-US": "Pause completion",
@@ -4160,7 +5554,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(15910-15918)"
     ],
-    "$id": 40865
+    "$id": 40865,
+    "$reviewed": {
+      "ar-EG": "c1bdabe6",
+      "de-DE": "95d8e538",
+      "en-US": "2c5998fa",
+      "es-ES": "d9576519",
+      "fr-FR": "9187a4d4",
+      "ja-JP": "6731a4ff",
+      "ko-KR": "4c4b233b",
+      "pt-PT": "7a1adf23",
+      "ru-RU": "452d3b1a"
+    }
   },
   "补全进度": {
     "en-US": "Completion progress",
@@ -4175,7 +5580,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18519-18527)"
     ],
-    "$id": 40866
+    "$id": 40866,
+    "$reviewed": {
+      "ar-EG": "404c2052",
+      "de-DE": "e1a82455",
+      "en-US": "e2e2b3a2",
+      "es-ES": "9422f4b7",
+      "fr-FR": "db9b3aed",
+      "ja-JP": "32d66693",
+      "ko-KR": "d731368f",
+      "pt-PT": "068707ba",
+      "ru-RU": "937f67cc"
+    }
   },
   "剩余切片": {
     "en-US": "Remaining slices",
@@ -4190,7 +5606,18 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(18638-18646)"
     ],
-    "$id": 40867
+    "$id": 40867,
+    "$reviewed": {
+      "ar-EG": "2e9bf324",
+      "de-DE": "ecefc73c",
+      "en-US": "73a3ca8a",
+      "es-ES": "1ada7094",
+      "fr-FR": "c59288cd",
+      "ja-JP": "5331d8a2",
+      "ko-KR": "c836781a",
+      "pt-PT": "d208caac",
+      "ru-RU": "3c8ab9a2"
+    }
   },
   "时长": {
     "en-US": "Duration",
@@ -4212,6 +5639,7 @@
       "en-US": "1370004d",
       "es-ES": "63ce53f4",
       "fr-FR": "6feac25e",
+      "ja-JP": "c7f2b1e0",
       "ko-KR": "5b393529",
       "pt-PT": "92fabe45",
       "ru-RU": "2254ab6c"
@@ -4230,6 +5658,17 @@
     "$files": [
       "src/renderer/components/analysis/unified-queue/VideoBackfillTabView.tsx(19138-19151)"
     ],
-    "$id": 40869
+    "$id": 40869,
+    "$reviewed": {
+      "ar-EG": "14981b00",
+      "de-DE": "0769bf94",
+      "en-US": "12076d96",
+      "es-ES": "f7df667a",
+      "fr-FR": "11df4fcb",
+      "ja-JP": "e8278c81",
+      "ko-KR": "0794180a",
+      "pt-PT": "ccfb4cb1",
+      "ru-RU": "4d48841e"
+    }
   }
 }

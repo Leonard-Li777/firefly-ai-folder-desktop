@@ -487,15 +487,22 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }
 
-  /** 原生视频自动播放防御性尝试（静默忽略策略阻断与快切打断） */
+  /** 原生视频自动播放防御性尝试（静默忽略策略阻断、快切打断与待软解降级的无源报错） */
   const tryPlayNative = (v: HTMLVideoElement) => {
     if (!v.paused || v.ended) return
+    if (!v.currentSrc && !v.src) return
     try {
       const playPromise = v.play()
       if (playPromise && typeof playPromise.then === 'function') {
         void playPromise.catch(err => {
-          // 自动播放被策略阻止（NotAllowedError）或切换/更新被打断（AbortError）属预期行为
-          if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') return
+          // 自动播放被策略阻止（NotAllowedError）、切换被打断（AbortError）或容器暂不被原生支持（NotSupportedError，后续由软解流接管）均属预期行为
+          if (
+            err?.name === 'AbortError' ||
+            err?.name === 'NotAllowedError' ||
+            err?.name === 'NotSupportedError'
+          ) {
+            return
+          }
           logger.warn(LogCategory.RENDERER, '[视频预览] 原生自动播放受阻:', err)
         })
       }

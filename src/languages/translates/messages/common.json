@@ -1852,7 +1852,18 @@
       "src/renderer/components/common/Footer.tsx(39618-39625)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -3586,7 +3597,7 @@
     }
   },
   "后台正在进行长视频深度理解，音画联合检索暂不可用（当前仅展示基础检索结果）。如需立即使用，建议前往手动停止。": {
-    "en-US": "In-depth understanding of long videos is being carried out in the background, and combined audio and video retrieval is temporarily unavailable (only basic search results are currently displayed). For immediate use, it is recommended to go to manual stop.",
+    "en-US": "Long-video deep understanding is running in the background, so joint audio-visual search is temporarily unavailable (showing basic results only). Stop it manually if you need to search right now.",
     "es-ES": "Se está realizando una comprensión profunda de los videos largos en segundo plano y la recuperación combinada de audio y video no está disponible temporalmente (actualmente solo se muestran los resultados de búsqueda básicos). Para uso inmediato se recomienda pasar a parada manual.",
     "ar-EG": "يتم تنفيذ الفهم المتعمق لمقاطع الفيديو الطويلة في الخلفية، ولا يتوفر مؤقتًا استرجاع الصوت والفيديو المدمج (يتم حاليًا عرض نتائج البحث الأساسية فقط). للاستخدام الفوري، يوصى بالذهاب إلى التوقف اليدوي.",
     "pt-PT": "A compreensão aprofundada de vídeos longos está sendo realizada em segundo plano, e a recuperação combinada de áudio e vídeo está temporariamente indisponível (apenas os resultados básicos da pesquisa são exibidos no momento). Para uso imediato, recomenda-se ir para parada manual.",
@@ -3596,10 +3607,21 @@
     "fr-FR": "Une compréhension approfondie des longues vidéos est effectuée en arrière-plan et la récupération combinée audio et vidéo est temporairement indisponible (seuls les résultats de recherche de base sont actuellement affichés). Pour une utilisation immédiate, il est recommandé de passer en arrêt manuel.",
     "ko-KR": "장편 영상에 대한 심층 파악이 백그라운드에서 진행되고 있으며, 오디오와 영상 통합 검색이 일시적으로 불가능합니다. (현재는 기본 검색결과만 표시됩니다.) 즉시 사용하려면 수동 정지로 전환하는 것이 좋습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(52582-52653)"],
-    "$id": 40870
+    "$id": 40870,
+    "$reviewed": {
+      "ar-EG": "8946e0c9",
+      "de-DE": "1931738a",
+      "en-US": "63881159",
+      "es-ES": "22ba0159",
+      "fr-FR": "08aa7f10",
+      "ja-JP": "84b5f863",
+      "ko-KR": "777c5fe6",
+      "pt-PT": "8259219c",
+      "ru-RU": "506384d1"
+    }
   },
   "前往停止": {
-    "en-US": "Go to stop",
+    "en-US": "Stop now",
     "es-ES": "Ir a parar",
     "ar-EG": "اذهب للتوقف",
     "pt-PT": "Vá parar",
@@ -3609,7 +3631,18 @@
     "fr-FR": "Allez arrêter",
     "ko-KR": "그만 가세요",
     "$files": ["src/renderer/components/common/Footer.tsx(52723-52731)"],
-    "$id": 40871
+    "$id": 40871,
+    "$reviewed": {
+      "ar-EG": "da045360",
+      "de-DE": "8587a0a1",
+      "en-US": "43719e09",
+      "es-ES": "6d7a34ef",
+      "fr-FR": "ee464c7b",
+      "ja-JP": "eb3e8302",
+      "ko-KR": "c8a58647",
+      "pt-PT": "4c467844",
+      "ru-RU": "e1630bb6"
+    }
   },
   "打开工作区设置并定位至长视频深度理解队列": {
     "en-US": "Open the workspace settings and navigate to the long video deep understanding queue",
@@ -3622,7 +3655,18 @@
     "fr-FR": "Ouvrez les paramètres de l'espace de travail et accédez à la longue file d'attente de compréhension approfondie de la vidéo",
     "ko-KR": "작업 공간 설정을 열고 긴 비디오 심층 이해 대기열로 이동합니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(52755-52779)"],
-    "$id": 40872
+    "$id": 40872,
+    "$reviewed": {
+      "ar-EG": "abca5603",
+      "de-DE": "50857df0",
+      "en-US": "951a87a5",
+      "es-ES": "667cd19c",
+      "fr-FR": "299a10dc",
+      "ja-JP": "07c2fa79",
+      "ko-KR": "01895dc1",
+      "pt-PT": "953f0f59",
+      "ru-RU": "5e09e0a2"
+    }
   },
   "关于萤核": {
     "en-US": "About Firefly",
@@ -3838,6 +3882,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -4151,7 +4196,18 @@
       "src/renderer/components/common/FooterOffloadHintBadge.tsx(1553-1567)",
       "src/renderer/components/common/FooterOffloadHintBadge.tsx(1880-1894)"
     ],
-    "$id": 41365
+    "$id": 41365,
+    "$reviewed": {
+      "ar-EG": "a9daa0e0",
+      "de-DE": "3727d343",
+      "en-US": "50c87094",
+      "es-ES": "0be926d8",
+      "fr-FR": "adba4979",
+      "ja-JP": "8843a3be",
+      "ko-KR": "2c87132d",
+      "pt-PT": "fc628074",
+      "ru-RU": "67af2567"
+    }
   },
   "当前显存空间较紧张，模型正在省显存慢速运行，单个文件分析会比平时慢一些；系统已自动放宽等待时长，如需提速可在模型管理中切换更轻量的模型。": {
     "en-US": "Video memory is currently tight, so the model is running in memory-saving slow mode and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management.",
@@ -4364,7 +4420,18 @@
     "fr-FR": "Cliquez pour ouvrir la file d'attente d'analyse en attente",
     "ko-KR": "보류 중인 분석 대기열을 열려면 클릭하세요.",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9334-9348)"],
-    "$id": 40873
+    "$id": 40873,
+    "$reviewed": {
+      "ar-EG": "b7b9d64e",
+      "de-DE": "9d931aa5",
+      "en-US": "fd433c9c",
+      "es-ES": "d1db9110",
+      "fr-FR": "94239269",
+      "ja-JP": "d9d773d7",
+      "ko-KR": "8290764f",
+      "pt-PT": "6425a903",
+      "ru-RU": "cb0bdb98"
+    }
   },
   "待补文件": {
     "en-US": "Files pending backfill",
@@ -4796,7 +4863,18 @@
       "src/renderer/components/common/FooterQueueStatusButton.tsx(30789-30797)",
       "src/renderer/components/common/FooterWemmServiceTicker.tsx(10920-10928)"
     ],
-    "$id": 40874
+    "$id": 40874,
+    "$reviewed": {
+      "ar-EG": "0ea7f9c8",
+      "de-DE": "a82db540",
+      "en-US": "658ee6eb",
+      "es-ES": "78dcf9a9",
+      "fr-FR": "60e22690",
+      "ja-JP": "f6b532b9",
+      "ko-KR": "1c8b1ca5",
+      "pt-PT": "88903e3b",
+      "ru-RU": "a934739a"
+    }
   },
   "音画增强": {
     "en-US": "Audio and video enhancement",
@@ -4812,7 +4890,18 @@
       "src/renderer/components/common/FooterQueueStatusButton.tsx(20749-20757)",
       "src/renderer/components/common/FooterQueueStatusButton.tsx(30823-30831)"
     ],
-    "$id": 40875
+    "$id": 40875,
+    "$reviewed": {
+      "ar-EG": "14f5a0a4",
+      "de-DE": "9abd58e1",
+      "en-US": "6a2de97a",
+      "es-ES": "0801f578",
+      "fr-FR": "d980753b",
+      "ja-JP": "713ca60f",
+      "ko-KR": "db0b0ef6",
+      "pt-PT": "e2471c20",
+      "ru-RU": "a6cba45f"
+    }
   },
   "音画增强中": {
     "en-US": "Audio and video are being enhanced",
@@ -4828,7 +4917,18 @@
       "src/renderer/components/common/FooterQueueStatusButton.tsx(20978-20987)",
       "src/renderer/components/common/FooterQueueStatusButton.tsx(31729-31738)"
     ],
-    "$id": 40876
+    "$id": 40876,
+    "$reviewed": {
+      "ar-EG": "5541b865",
+      "de-DE": "ba391582",
+      "en-US": "b766f8f9",
+      "es-ES": "55197a04",
+      "fr-FR": "0461ea9d",
+      "ja-JP": "cb2a043a",
+      "ko-KR": "d891e04c",
+      "pt-PT": "f4c33cb5",
+      "ru-RU": "144f817b"
+    }
   },
   "查看分析队列 - {count} 个文件等待中": {
     "en-US": "View analysis queue - {count} files waiting",
@@ -4865,7 +4965,18 @@
     "fr-FR": "Double-cliquez pour fermer la file d'attente",
     "ko-KR": "대기열을 닫으려면 두 번 클릭하세요.",
     "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21792-21802)"],
-    "$id": 41366
+    "$id": 41366,
+    "$reviewed": {
+      "ar-EG": "e311e2ab",
+      "de-DE": "114992b6",
+      "en-US": "d81e6d23",
+      "es-ES": "cfbdcaa7",
+      "fr-FR": "1ec07384",
+      "ja-JP": "fda2bd40",
+      "ko-KR": "5f445fc0",
+      "pt-PT": "4a0bdf31",
+      "ru-RU": "73b643c5"
+    }
   },
   "等待: {count}": {
     "en-US": "Waiting: {count}",
@@ -4962,6 +5073,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -5029,7 +5141,18 @@
       "src/renderer/components/common/FooterQueueStatusButton.tsx(31288-31304)",
       "src/renderer/components/common/FooterQueueStatusButton.tsx(31905-31921)"
     ],
-    "$id": 40877
+    "$id": 40877,
+    "$reviewed": {
+      "ar-EG": "6db80784",
+      "de-DE": "2c168258",
+      "en-US": "ae5f83bd",
+      "es-ES": "21ac9656",
+      "fr-FR": "828f5244",
+      "ja-JP": "6e927c17",
+      "ko-KR": "39365a90",
+      "pt-PT": "b4ca5ba0",
+      "ru-RU": "1040f25f"
+    }
   },
   "视频理解中": {
     "en-US": "Video understanding",
@@ -5042,7 +5165,18 @@
     "fr-FR": "Compréhension vidéo",
     "ko-KR": "비디오 이해",
     "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(31716-31725)"],
-    "$id": 41136
+    "$id": 41136,
+    "$reviewed": {
+      "ar-EG": "0ea7f9c8",
+      "de-DE": "a82db540",
+      "en-US": "658ee6eb",
+      "es-ES": "09847199",
+      "fr-FR": "60e22690",
+      "ja-JP": "00b06efd",
+      "ko-KR": "1c8b1ca5",
+      "pt-PT": "88903e3b",
+      "ru-RU": "deed02de"
+    }
   },
   "队列暂停": {
     "en-US": "Queue Paused",
@@ -5576,7 +5710,18 @@
     "fr-FR": "Pas encore pris en charge",
     "ko-KR": "아직 지원되지 않음",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(3013-3021)"],
-    "$id": 40878
+    "$id": 40878,
+    "$reviewed": {
+      "ar-EG": "5bc7a1e9",
+      "de-DE": "160c41ff",
+      "en-US": "3437f2a4",
+      "es-ES": "eee017e0",
+      "fr-FR": "804fbaba",
+      "ja-JP": "64c732c7",
+      "ko-KR": "df2f5798",
+      "pt-PT": "016708d9",
+      "ru-RU": "aafeab87"
+    }
   },
   "未安装": {
     "en-US": "Not installed",
@@ -5620,6 +5765,7 @@
       "en-US": "218b3182",
       "es-ES": "14034a1c",
       "fr-FR": "3b276d5c",
+      "ja-JP": "15d9ebeb",
       "ko-KR": "0c32367a",
       "pt-PT": "9938631f",
       "ru-RU": "09ab2a67"
@@ -5636,7 +5782,18 @@
     "fr-FR": "En préparation",
     "ko-KR": "준비중",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4019-4026)"],
-    "$id": 40881
+    "$id": 40881,
+    "$reviewed": {
+      "ar-EG": "a6a44b5b",
+      "de-DE": "6fc14a0e",
+      "en-US": "7728558d",
+      "es-ES": "08c07e5d",
+      "fr-FR": "d904d0fe",
+      "ja-JP": "69683a90",
+      "ko-KR": "cb22883c",
+      "pt-PT": "a532820e",
+      "ru-RU": "58d9d7e0"
+    }
   },
   "冷却中": {
     "en-US": "Cooling down",
@@ -5649,7 +5806,18 @@
     "fr-FR": "Refroidissement",
     "ko-KR": "식히기",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4221-4228)"],
-    "$id": 40882
+    "$id": 40882,
+    "$reviewed": {
+      "ar-EG": "ffb6c700",
+      "de-DE": "ce42b591",
+      "en-US": "2f66d2c1",
+      "es-ES": "4a379293",
+      "fr-FR": "98e6e7be",
+      "ja-JP": "43d3bed1",
+      "ko-KR": "e6462ae4",
+      "pt-PT": "7d3753fe",
+      "ru-RU": "992d0646"
+    }
   },
   "常驻待命": {
     "en-US": "Standby",
@@ -5662,7 +5830,18 @@
     "fr-FR": "Attendre",
     "ko-KR": "대기",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4455-4463)"],
-    "$id": 40883
+    "$id": 40883,
+    "$reviewed": {
+      "ar-EG": "a1b1e8fa",
+      "de-DE": "92771ec0",
+      "en-US": "88a2d0bb",
+      "es-ES": "b3554131",
+      "fr-FR": "6b084958",
+      "ja-JP": "6cffa419",
+      "ko-KR": "df72a875",
+      "pt-PT": "1e77f1b0",
+      "ru-RU": "ec76d7e1"
+    }
   },
   "按需唤醒": {
     "en-US": "Wake on demand",
@@ -5675,7 +5854,18 @@
     "fr-FR": "Réveil à la demande",
     "ko-KR": "요청 시 깨우기",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(4617-4625)"],
-    "$id": 40884
+    "$id": 40884,
+    "$reviewed": {
+      "ar-EG": "8ca615ab",
+      "de-DE": "8f0b5935",
+      "en-US": "a2a58d8e",
+      "es-ES": "637cd583",
+      "fr-FR": "b8d44921",
+      "ja-JP": "7a0fa163",
+      "ko-KR": "6960c178",
+      "pt-PT": "1ebc94a8",
+      "ru-RU": "730d0ec0"
+    }
   },
   "音画检索": {
     "en-US": "Audio and video search",
@@ -5688,7 +5878,18 @@
     "fr-FR": "Recherche audio et vidéo",
     "ko-KR": "오디오 및 비디오 검색",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(10795-10803)"],
-    "$id": 40885
+    "$id": 40885,
+    "$reviewed": {
+      "ar-EG": "2f7c653e",
+      "de-DE": "0a5d6fd9",
+      "en-US": "e8af7ba9",
+      "es-ES": "d0a831b0",
+      "fr-FR": "4d847e0b",
+      "ja-JP": "161b6df8",
+      "ko-KR": "8c5414e1",
+      "pt-PT": "67f70f84",
+      "ru-RU": "68d5bf8e"
+    }
   },
   "音画联合检索插件": {
     "en-US": "Audio and video joint search plug-in",
@@ -5701,7 +5902,18 @@
     "fr-FR": "Plug-in de recherche conjointe audio et vidéo",
     "ko-KR": "오디오 및 비디오 공동 검색 플러그인",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(10825-10837)"],
-    "$id": 40900
+    "$id": 40900,
+    "$reviewed": {
+      "ar-EG": "228389bc",
+      "de-DE": "10c8593b",
+      "en-US": "a97e1101",
+      "es-ES": "cf347100",
+      "fr-FR": "ca3a2e8b",
+      "ja-JP": "9c5d917c",
+      "ko-KR": "f55308a0",
+      "pt-PT": "c953d5ff",
+      "ru-RU": "ac16937d"
+    }
   },
   "长视频深度理解插件": {
     "en-US": "Long video in-depth understanding plug-in",
@@ -5714,20 +5926,42 @@
     "fr-FR": "Plug-in de compréhension approfondie d'une longue vidéo",
     "ko-KR": "장편 영상 심층이해 플러그인",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(10950-10963)"],
-    "$id": 40903
+    "$id": 40903,
+    "$reviewed": {
+      "ar-EG": "cb125382",
+      "de-DE": "cd569232",
+      "en-US": "5e0433f1",
+      "es-ES": "33d1218b",
+      "fr-FR": "f9cabda2",
+      "ja-JP": "860289fa",
+      "ko-KR": "e15c675e",
+      "pt-PT": "1b9d32d2",
+      "ru-RU": "5872705a"
+    }
   },
   "影音增强服务状态": {
     "en-US": "Audio and video enhancement service status",
     "es-ES": "Estado del servicio de mejora de audio y vídeo",
     "ar-EG": "حالة خدمة تحسين الصوت والفيديو",
-    "pt-PT": "Status do serviço de aprimoramento de áudio e vídeo",
+    "pt-PT": "Estado do serviço de aprimoramento de áudio e vídeo",
     "ru-RU": "Статус услуги улучшения аудио и видео",
     "ja-JP": "オーディオおよびビデオ拡張サービスのステータス",
     "de-DE": "Status des Audio- und Videoverbesserungsdienstes",
     "fr-FR": "État du service d'amélioration audio et vidéo",
     "ko-KR": "오디오 및 비디오 향상 서비스 상태",
     "$files": ["src/renderer/components/common/FooterWemmServiceTicker.tsx(11572-11584)"],
-    "$id": 40908
+    "$id": 40908,
+    "$reviewed": {
+      "ar-EG": "cc81bdc5",
+      "de-DE": "accdcc98",
+      "en-US": "63ef7a5d",
+      "es-ES": "79154fe2",
+      "fr-FR": "af036a29",
+      "ja-JP": "e4d56e61",
+      "ko-KR": "4a4c1653",
+      "pt-PT": "6e7d1895",
+      "ru-RU": "cee23d87"
+    }
   },
   "最小化窗口": {
     "en-US": "Minimize Window",
@@ -8288,9 +8522,11 @@
     "$reviewed": {
       "ar-EG": "42da3569",
       "de-DE": "5fd545c8",
+      "en-US": "e2503b64",
       "es-ES": "8ce8155a",
       "fr-FR": "64c941f5",
       "ja-JP": "8977e837",
+      "ko-KR": "fdce40a1",
       "pt-PT": "549a8543",
       "ru-RU": "69b24aa4"
     }

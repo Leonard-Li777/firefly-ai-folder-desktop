@@ -324,7 +324,9 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
           .getByTestId('video-chunk-tag-timeline')
           .querySelector('button[data-active="true"]')
         expect(activeTagBtn?.textContent).toContain('钢琴演奏')
-        expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('请欣赏独奏')
+        expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain(
+          '中段钢琴演奏'
+        )
       })
 
       // 切至 2x 并触发 seeked 至 t=85s：时间轴、音画同步全文模式与字幕条均联动至「尾声谢幕」，且高倍速滚动使用 behavior: 'auto'
@@ -344,7 +346,7 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       fireEvent(videoEl, new Event('seeked'))
 
       await waitFor(() => {
-        expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('感谢观看')
+        expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('尾声谢幕')
         const activeSeg = container.querySelector('[data-segment-index="2"][data-active="true"]')
         expect(activeSeg).toBeTruthy()
       })
@@ -410,7 +412,9 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
           .getByTestId('video-chunk-tag-timeline')
           .querySelector('button[data-active="true"]')
         expect(activeTagBtn?.textContent).toContain('钢琴演奏')
-        expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('请欣赏独奏')
+        expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain(
+          '中段钢琴演奏'
+        )
       })
 
       // pause 应停止并清理 rAF

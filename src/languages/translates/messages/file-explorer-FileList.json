@@ -867,6 +867,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -1485,7 +1486,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3064-3075)"
     ],
-    "$id": 41384
+    "$id": 41384,
+    "$reviewed": {
+      "ar-EG": "37e05cd6",
+      "de-DE": "6867d69d",
+      "en-US": "eca8ef94",
+      "es-ES": "4ad83f8f",
+      "fr-FR": "f18cc34f",
+      "ja-JP": "8cad407f",
+      "ko-KR": "3ffa0c1f",
+      "pt-PT": "dc26f281",
+      "ru-RU": "04688790"
+    }
   },
   "Gemma 语义": {
     "en-US": "Gemma semantics",
@@ -1500,7 +1512,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3256-3268)"
     ],
-    "$id": 41385
+    "$id": 41385,
+    "$reviewed": {
+      "ar-EG": "6209f0ae",
+      "de-DE": "2039508a",
+      "en-US": "59e552d2",
+      "es-ES": "9d648889",
+      "fr-FR": "c5d0d97c",
+      "ja-JP": "da1a8ded",
+      "ko-KR": "44a7696e",
+      "pt-PT": "c462b258",
+      "ru-RU": "3d306178"
+    }
   },
   "画面+台词": {
     "en-US": "Picture + lines",
@@ -1516,7 +1539,18 @@
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3433-3442)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4403-4412)"
     ],
-    "$id": 41386
+    "$id": 41386,
+    "$reviewed": {
+      "ar-EG": "5810a9fc",
+      "de-DE": "ccdb7806",
+      "en-US": "58702cc4",
+      "es-ES": "567ee74b",
+      "fr-FR": "18daac04",
+      "ja-JP": "841cff16",
+      "ko-KR": "9bebd26f",
+      "pt-PT": "b7f9f450",
+      "ru-RU": "d81f0407"
+    }
   },
   "分段台词": {
     "en-US": "Segmented lines",
@@ -1532,13 +1566,24 @@
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3496-3504)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4466-4474)"
     ],
-    "$id": 41387
+    "$id": 41387,
+    "$reviewed": {
+      "ar-EG": "7f89da92",
+      "de-DE": "60129256",
+      "en-US": "8e92db9c",
+      "es-ES": "858d22b9",
+      "fr-FR": "69b2fcbb",
+      "ja-JP": "7eab9fed",
+      "ko-KR": "0ee63453",
+      "pt-PT": "8aa44bdb",
+      "ru-RU": "d899a5b3"
+    }
   },
   "分段画面": {
     "en-US": "Segmented screen",
     "es-ES": "Pantalla segmentada",
     "ar-EG": "شاشة مجزأة",
-    "pt-PT": "Tela segmentada",
+    "pt-PT": "Ecrã segmentada",
     "ru-RU": "Сегментированный экран",
     "ja-JP": "分割された画面",
     "de-DE": "Segmentierter Bildschirm",
@@ -1548,7 +1593,18 @@
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3518-3526)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4488-4496)"
     ],
-    "$id": 41388
+    "$id": 41388,
+    "$reviewed": {
+      "ar-EG": "26e3d92a",
+      "de-DE": "a5c0f044",
+      "en-US": "28b9d426",
+      "es-ES": "dbcbabc9",
+      "fr-FR": "10c363af",
+      "ja-JP": "2d3b71ad",
+      "ko-KR": "7a438036",
+      "pt-PT": "4b381c70",
+      "ru-RU": "12e8ec4b"
+    }
   },
   "内容时间轴": {
     "en-US": "Content timeline",
@@ -1563,7 +1619,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3553-3562)"
     ],
-    "$id": 41389
+    "$id": 41389,
+    "$reviewed": {
+      "ar-EG": "1d53dbd2",
+      "de-DE": "8dc5c6ab",
+      "en-US": "b954e257",
+      "es-ES": "92a00041",
+      "fr-FR": "698bee19",
+      "ja-JP": "cdda9211",
+      "ko-KR": "513de883",
+      "pt-PT": "9e84cacd",
+      "ru-RU": "13d24fe5"
+    }
   },
   "向量语义召回": {
     "en-US": "Vector semantic recall",
@@ -1578,7 +1645,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(3635-3645)"
     ],
-    "$id": 41390
+    "$id": 41390,
+    "$reviewed": {
+      "ar-EG": "d39a5de9",
+      "de-DE": "67b35fce",
+      "en-US": "8b64bbdf",
+      "es-ES": "20f65804",
+      "fr-FR": "43c9db9e",
+      "ja-JP": "cede892b",
+      "ko-KR": "48d522d4",
+      "pt-PT": "8774f9dd",
+      "ru-RU": "bcef91d9"
+    }
   },
   "音画召回": {
     "en-US": "Audio and video recall",
@@ -1593,7 +1671,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4018-4026)"
     ],
-    "$id": 41391
+    "$id": 41391,
+    "$reviewed": {
+      "ar-EG": "e9c28235",
+      "de-DE": "3ae15d55",
+      "en-US": "b414c854",
+      "es-ES": "f8bf2ec2",
+      "fr-FR": "11027114",
+      "ja-JP": "bad686de",
+      "ko-KR": "bd149be7",
+      "pt-PT": "0df2c6e7",
+      "ru-RU": "94a50844"
+    }
   },
   "语义召回": {
     "en-US": "Semantic recall",
@@ -1609,7 +1698,18 @@
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5467-5475)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5496-5504)"
     ],
-    "$id": 41392
+    "$id": 41392,
+    "$reviewed": {
+      "ar-EG": "140d8439",
+      "de-DE": "a229bede",
+      "en-US": "d7b5b3ff",
+      "es-ES": "c102404f",
+      "fr-FR": "5cc10d41",
+      "ja-JP": "ab126189",
+      "ko-KR": "726d2245",
+      "pt-PT": "2f0d6a54",
+      "ru-RU": "16a3ded6"
+    }
   },
   "相似度": {
     "en-US": "Similarity",
@@ -2853,6 +2953,7 @@
       "en-US": "e7031e47",
       "es-ES": "24a6f26d",
       "fr-FR": "711d41b5",
+      "ja-JP": "182f47a0",
       "ko-KR": "d1119f06",
       "pt-PT": "e09cb262",
       "ru-RU": "e858feaf"
