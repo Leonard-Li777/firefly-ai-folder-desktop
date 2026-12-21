@@ -1453,6 +1453,15 @@ export function isLocalDevRuntime(): boolean {
   return true
 }
 
+/**
+ * 本地开发态是否应短路远端双引擎热更新（`firefly-ai-engine` / `firefly-omni`）。
+ * 开发态默认始终运行本地编译/热部署的最新二进制；仅当显式设置
+ * `FIREFLY_ALLOW_DEV_HOT_ENGINE=1` 时放行远端热更新调试。
+ */
+export function shouldBypassDevHotEngine(): boolean {
+  return isLocalDevRuntime() && process.env.FIREFLY_ALLOW_DEV_HOT_ENGINE !== '1'
+}
+
 export function _setRegionTestHooksForTesting(hooks?: RegionTestHooks): void {
   testHooks = hooks ? { ...hooks } : {}
 }

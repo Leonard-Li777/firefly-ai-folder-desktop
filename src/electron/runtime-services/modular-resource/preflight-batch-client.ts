@@ -201,8 +201,8 @@ async function probeBinarySupportsPreflightBatch(
 
 /**
  * 解析支持 `--preflight-batch` 的首个候选二进制：
- * 优先检查热更槽位（经只读 `engineHotUpdateService.getEngineState('firefly-omni')` 元数据与 `--help` 探针），
- * 热更槽位不达标时顺延优先激活随包基线引擎。
+ * 生产/非本地开发态优先检查热更槽位（经只读 `engineHotUpdateService.getEngineState('firefly-omni')` 元数据与 `--help` 探针），
+ * 本地开发态默认跳过远端热更槽位以直接命中本地编译产物；热更槽位不达标时顺延优先激活随包基线引擎。
  */
 async function resolvePreflightCapableExecutable(
   opts?: PreflightBatchOptions
@@ -223,13 +223,18 @@ async function resolvePreflightCapableExecutable(
       push(opts.preferredExecutable)
     }
     try {
-      const { engineHotUpdateService } = await import('../system/engine-hot-update-service')
-      const state = engineHotUpdateService.getEngineState('firefly-omni')
-      if (state?.activeSlot?.slotDir) {
-        const exeName = process.platform === 'win32' ? 'firefly-omni.exe' : 'firefly-omni'
-        push(path.join(state.activeSlot.slotDir, exeName))
+      const [{ engineHotUpdateService }, { shouldBypassDevHotEngine }] = await Promise.all([
+        import('../system/engine-hot-update-service'),
+        import('../../main/worktree-env')
+      ])
+      if (!shouldBypassDevHotEngine()) {
+        const state = engineHotUpdateService.getEngineState('firefly-omni')
+        if (state?.activeSlot?.slotDir) {
+          const exeName = process.platform === 'win32' ? 'firefly-omni.exe' : 'firefly-omni'
+          push(path.join(state.activeSlot.slotDir, exeName))
+        }
+        push(engineHotUpdateService.getActiveExecutableOverride('firefly-omni'))
       }
-      push(engineHotUpdateService.getActiveExecutableOverride('firefly-omni'))
     } catch {
       // ignore if engineHotUpdateService unavailable in isolated unit tests
     }

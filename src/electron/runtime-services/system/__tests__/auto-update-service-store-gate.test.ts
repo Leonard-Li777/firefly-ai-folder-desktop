@@ -135,6 +135,7 @@ import {
 } from '../distribution-channel'
 import { AutoUpdateService } from '../auto-update-service'
 import { EngineHotUpdateService } from '../engine-hot-update-service/engine-hot-update-service'
+import { shouldBypassDevHotEngine } from '../../../main/worktree-env'
 import { deepLinkManager } from '../../../main/deep-link'
 import { isAllowedExternalUrl, handleOpenDownloadPage } from '../../../main/ipc-handlers/misc'
 import { emitFsAccessDeniedIfNeeded } from '../../../main/ipc-handlers/file'
@@ -394,6 +395,140 @@ describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）',
         expect(writeFileSpy).not.toHaveBeenCalled()
       })
     }
+
+    it('local_dev_runtime: 开发态默认短路远端热更新、getActiveExecutableOverride 恒为 null、0 网络与 0 写盘', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'))
+      const mkdirSpy = vi.spyOn(fs.promises, 'mkdir')
+      const writeFileSpy = vi.spyOn(fs.promises, 'writeFile')
+
+      const svc = new EngineHotUpdateService({
+        updatePolicy: {
+          channel: 'standalone',
+          managedByStore: false,
+          allowModularResourceDownload: true
+        },
+        bypassInLocalDev: true
+      })
+
+      svc.registerRuntimeAdapter('firefly-ai-engine', {
+        stop: vi.fn().mockResolvedValue(undefined),
+        start: vi.fn().mockResolvedValue(undefined),
+        healthCheck: vi.fn().mockResolvedValue(true)
+      })
+
+      expect(svc.getActiveExecutableOverride('firefly-ai-engine')).toBeNull()
+      expect(svc.getActiveExecutableOverride('firefly-omni')).toBeNull()
+      expect(svc.isBaselineDegraded('firefly-ai-engine')).toBe(false)
+      expect(svc.getShellUpgradeFlags()).toEqual({
+        needsShellUpgrade: false,
+        hasBrokenEngine: false
+      })
+
+      await svc.reconcileActiveSlotsOnStartup()
+      await svc.reconcileAfterDesktopUpgrade({
+        newDesktopVersion: '4.1.0',
+        bundledVersions: { 'firefly-ai-engine': '1.0.11' }
+      })
+      const repairRes = await svc.enqueueBackgroundRepair('firefly-ai-engine', async () => {
+        throw new Error('should not run')
+      })
+      const swapRes = await svc.hotSwapEngine('firefly-ai-engine', {
+        slotPath: '/tmp/slot',
+        version: '9.9.9',
+        executableRelativePath: 'firefly-ai-engine.exe'
+      } as any)
+      const singleRes = await svc.checkAndApplyHotUpdate('firefly-ai-engine')
+      const allRes = await svc.checkAllEngines()
+      svc.startBackgroundPolling()
+
+      expect(repairRes).toEqual({
+        engineId: 'firefly-ai-engine',
+        status: 'failed',
+        reason: 'local_dev_runtime'
+      })
+      expect(swapRes).toEqual({ swapped: false, terminalState: 'idle' })
+      expect(singleRes).toEqual({
+        engineId: 'firefly-ai-engine',
+        action: 'skipped_or_rejected',
+        reason: 'local_dev_runtime'
+      })
+      expect(allRes).toEqual([
+        { engineId: 'firefly-omni', action: 'skipped_or_rejected', reason: 'local_dev_runtime' },
+        {
+          engineId: 'firefly-ai-engine',
+          action: 'skipped_or_rejected',
+          reason: 'local_dev_runtime'
+        }
+      ])
+      expect(fetchSpy).not.toHaveBeenCalled()
+      expect(mkdirSpy).not.toHaveBeenCalled()
+      expect(writeFileSpy).not.toHaveBeenCalled()
+    })
+
+    it('shouldBypassDevHotEngine 与 FIREFLY_ALLOW_DEV_HOT_ENGINE=1 真实分支联动', async () => {
+      const { app } = await import('electron')
+      const prevIsPackaged = app.isPackaged
+      const prevNodeEnv = process.env.NODE_ENV
+      const prevVitest = process.env.VITEST
+      const prevInt = process.env.IS_INTEGRATION_TEST
+      const prevAllow = process.env.FIREFLY_ALLOW_DEV_HOT_ENGINE
+      try {
+        delete process.env.NODE_ENV
+        delete process.env.VITEST
+        delete process.env.IS_INTEGRATION_TEST
+        delete process.env.FIREFLY_ALLOW_DEV_HOT_ENGINE
+
+        // 打包生产态恒为 false（不误伤线上热更新）
+        ;(app as any).isPackaged = true
+        expect(shouldBypassDevHotEngine()).toBe(false)
+
+        // 未打包本地开发态默认短路远端热更新
+        ;(app as any).isPackaged = false
+        expect(shouldBypassDevHotEngine()).toBe(true)
+        const devSvc = new EngineHotUpdateService({
+          updatePolicy: {
+            channel: 'standalone',
+            managedByStore: false,
+            allowModularResourceDownload: true
+          }
+        })
+        expect(devSvc.getActiveExecutableOverride('firefly-ai-engine')).toBeNull()
+        expect(await devSvc.checkAndApplyHotUpdate('firefly-ai-engine')).toEqual({
+          engineId: 'firefly-ai-engine',
+          action: 'skipped_or_rejected',
+          reason: 'local_dev_runtime'
+        })
+
+        // 显式设置 FIREFLY_ALLOW_DEV_HOT_ENGINE=1 时开发态放行远端热更新
+        process.env.FIREFLY_ALLOW_DEV_HOT_ENGINE = '1'
+        expect(shouldBypassDevHotEngine()).toBe(false)
+        const fetchProbe = vi.fn().mockRejectedValue(new Error('probe_reached_fetch'))
+        const allowSvc = new EngineHotUpdateService({
+          updatePolicy: {
+            channel: 'standalone',
+            managedByStore: false,
+            allowModularResourceDownload: true
+          },
+          fetchEnvelope: fetchProbe
+        })
+        const res = await allowSvc.checkAndApplyHotUpdate('firefly-ai-engine', {
+          bundledVersion: '1.0.0'
+        })
+        expect(fetchProbe).toHaveBeenCalledTimes(1)
+        expect(res.reason).not.toBe('local_dev_runtime')
+        expect(res.action).toBe('fetch_error')
+      } finally {
+        ;(app as any).isPackaged = prevIsPackaged
+        if (prevNodeEnv === undefined) delete process.env.NODE_ENV
+        else process.env.NODE_ENV = prevNodeEnv
+        if (prevVitest === undefined) delete process.env.VITEST
+        else process.env.VITEST = prevVitest
+        if (prevInt === undefined) delete process.env.IS_INTEGRATION_TEST
+        else process.env.IS_INTEGRATION_TEST = prevInt
+        if (prevAllow === undefined) delete process.env.FIREFLY_ALLOW_DEV_HOT_ENGINE
+        else process.env.FIREFLY_ALLOW_DEV_HOT_ENGINE = prevAllow
+      }
+    })
   })
 
   // --------------------------------------------------------------------------
