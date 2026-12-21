@@ -166,10 +166,10 @@ export const tagTreeQueryPanDomainSubsetMixin = {
     )
     const shouldUpgradeFromFallback = Boolean(
       cached &&
-        !cached.omniAttempted &&
-        isOmniReady &&
-        gemmaTextState !== 'cold_uninitialized' &&
-        !inFailureCooldown
+      !cached.omniAttempted &&
+      isOmniReady &&
+      gemmaTextState !== 'cold_uninitialized' &&
+      !inFailureCooldown
     )
 
     if (cached && !shouldUpgradeFromFallback && now - cached.timestamp < PAN_CLUSTER_CACHE_TTL_MS) {
@@ -370,7 +370,7 @@ export const tagTreeQueryPanDomainSubsetMixin = {
                     guardedAbsorptionMinSimilarity: 0.6,
                     skipIfEvicted: true
                   },
-                  1200,
+                  5000,
                   true
                 )
                 // 显式早退守卫：skipped: true 响应严禁触碰 savePanClusterSnapshots / setPanClusterCacheEntry
@@ -457,13 +457,14 @@ export const tagTreeQueryPanDomainSubsetMixin = {
 
       // A 路：Omni 端侧 HAC 聚类引擎（受并发信号量 <=2 与单键失败冷却保护，严禁打爆 Omni 线程池）
       // 仅当文本塔处于 cold_uninitialized 时跳过 HTTP 走 <5ms 本地确定性降级；
-      // loaded / idle_evicted 正常发起请求（不带 skipIfEvicted），idle_evicted 动态放宽超时至 4000ms
+      // loaded / idle_evicted 正常发起请求（不带 skipIfEvicted），实测 20~50 条未缓存标签 CPU JIT 嵌入需 1.4~1.9s，
+      // 因此 loaded 预算设为 3000ms，idle_evicted（叠加 ~1.7s 冷重载）放宽至 6000ms
       if (
         isOmniReady &&
         gemmaTextState !== 'cold_uninitialized' &&
         typeof omniService?.clusterDocuments === 'function'
       ) {
-        const fgTimeoutMs = gemmaTextState === 'idle_evicted' ? 4000 : 600
+        const fgTimeoutMs = gemmaTextState === 'idle_evicted' ? 6000 : 3000
         const clusterDocs = await buildOmniClusterDocuments()
         await acquireOmniClusterSlot()
         try {
