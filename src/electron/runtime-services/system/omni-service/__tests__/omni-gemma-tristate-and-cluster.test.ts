@@ -310,4 +310,28 @@ describe('Ticket 04 (S5): OmniService gemma_text_state 三态、SSE 同步、抖
     expect(svc.getGemmaTextState()).toBe('cold_uninitialized')
     expect(mockLoggerWarn).not.toHaveBeenCalled()
   })
+
+  it('stop() 入口立即推进 epoch，阻断异步停机期间晚到 /health 响应将状态回写为 loaded', async () => {
+    const svc = resetOmniSingleton()
+    svc.updateGemmaTextState('loaded')
+
+    let resolveHealth!: (res: Response) => void
+    const pendingHealth = new Promise<Response>(resolve => {
+      resolveHealth = resolve
+    })
+    ;(svc as any).omniFetch = vi.fn().mockReturnValueOnce(pendingHealth)
+
+    const healthPromise = svc.checkHealth()
+    const stopPromise = svc.stop()
+
+    // 在 stop() 尚未结束前，先返回的旧 /health 必须因入口 epoch 推进而被忽略
+    resolveHealth(
+      new Response(JSON.stringify({ status: 'ok', gemma_text_state: 'loaded' }), { status: 200 })
+    )
+    expect(await healthPromise).toBe(true)
+    expect(svc.getGemmaTextState()).toBe('cold_uninitialized')
+
+    await stopPromise
+    expect(svc.getGemmaTextState()).toBe('cold_uninitialized')
+  })
 })
