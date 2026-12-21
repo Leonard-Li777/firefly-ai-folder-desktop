@@ -215,10 +215,14 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
 
     render(<TestHost />)
 
-    // 验证目录树下方存在垂直 SplitPane
+    // 验证目录树下方存在垂直 SplitPane，且上下分区直接子节点均带 w-full flex-1 min-w-0（适配 SplitPane vertical 内部 flex-row）
     const verticalSplit = screen.getByTestId('split-pane-organize-done-tree-preview')
     expect(verticalSplit).toHaveAttribute('data-direction', 'vertical')
-    expect(screen.getByTestId('organize-inline-preview-empty')).toBeInTheDocument()
+    const topSectionChild = verticalSplit.querySelector('[data-section-id="classified-tree-top"]')?.firstElementChild
+    const previewEmpty = screen.getByTestId('organize-inline-preview-empty')
+    expect(topSectionChild).toHaveClass('w-full', 'flex-1', 'min-w-0')
+    expect(previewEmpty).toHaveClass('w-full', 'flex-1', 'min-w-0')
+    expect(previewEmpty).toBeInTheDocument()
 
     // 1. 点击目录树中的文件 -> 下方预览区块显示该文件
     fireEvent.click(screen.getByText('2026_季度预算.pdf'))
@@ -293,10 +297,15 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
 
     render(<TestClusterHost />)
 
-    // 验证聚类面板存在垂直 SplitPane
+    // 验证聚类面板存在垂直 SplitPane，且上下分区直接子节点均带 w-full flex-1 min-w-0 且不限制 max-w-4xl
     const verticalSplit = screen.getByTestId('split-pane-organize-smart-clustering-tree-preview')
     expect(verticalSplit).toHaveAttribute('data-direction', 'vertical')
-    expect(screen.getByTestId('organize-inline-preview-empty')).toBeInTheDocument()
+    const clusterTopSection = verticalSplit.querySelector('[data-section-id="clustering-tree-top"]')
+    expect(clusterTopSection?.firstElementChild).toHaveClass('w-full', 'flex-1', 'min-w-0')
+    expect(clusterTopSection?.querySelector('.max-w-4xl')).toBeNull()
+    const clusterPreviewEmpty = screen.getByTestId('organize-inline-preview-empty')
+    expect(clusterPreviewEmpty).toHaveClass('w-full', 'flex-1', 'min-w-0')
+    expect(clusterPreviewEmpty).toBeInTheDocument()
 
     // 等待聚类目录树渲染后点击树中文件
     await waitFor(() => {
@@ -324,7 +333,9 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
       </ViewVisibilityContext.Provider>
     )
 
-    expect(screen.getByTestId('organize-inline-preview-suspended')).toBeInTheDocument()
+    const suspendedEl = screen.getByTestId('organize-inline-preview-suspended')
+    expect(suspendedEl).toBeInTheDocument()
+    expect(suspendedEl).toHaveClass('w-full', 'flex-1', 'min-w-0')
     expect(screen.queryByTestId('mock-preview-content')).not.toBeInTheDocument()
 
     rerender(
@@ -337,14 +348,29 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
       </ViewVisibilityContext.Provider>
     )
 
-    expect(screen.getByTestId('organize-inline-preview-no-path')).toBeInTheDocument()
+    const noPathEl = screen.getByTestId('organize-inline-preview-no-path')
+    expect(noPathEl).toBeInTheDocument()
+    expect(noPathEl).toHaveClass('w-full', 'flex-1', 'min-w-0')
     fireEvent.click(screen.getByTestId('preview-close-button'))
     expect(onClose).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <ViewVisibilityContext.Provider value={true}>
+        <OrganizeInlinePreviewPane file={classifiedTreeFile} onClose={onClose} />
+      </ViewVisibilityContext.Provider>
+    )
+    expect(screen.getByTestId('organize-inline-preview-active').parentElement).toHaveClass(
+      'w-full',
+      'flex-1',
+      'min-w-0'
+    )
   })
 
-  it('isSameOrganizeFile 与 resolveOrganizeFilePath 应保持原生路径语义并兼容数字/字符串 ID', () => {
+  it('isSameOrganizeFile 与 resolveOrganizeFilePath 应保持原生路径语义、兼容数字/字符串 ID 且忽略空串 ID', () => {
     expect(resolveOrganizeFilePath({ originalPath: 'D:\\a\\b.txt' })).toBe('D:\\a\\b.txt')
     expect(isSameOrganizeFile({ fileId: 101 }, { id: '101' })).toBe(true)
+    expect(isSameOrganizeFile({ id: '' }, { id: '' })).toBe(false)
+    expect(isSameOrganizeFile({ fileId: '   ' }, { id: '   ' })).toBe(false)
     expect(isSameOrganizeFile({ path: 'D:\\a\\b.txt' }, { originalPath: 'D:\\a\\b.txt' })).toBe(
       true
     )

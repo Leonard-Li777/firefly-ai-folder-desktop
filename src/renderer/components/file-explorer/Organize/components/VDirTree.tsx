@@ -282,12 +282,11 @@ export function VDirTree({
     const walk = (list: any[], parentPath = '') => {
       for (const n of list || []) {
         if (!n) continue
-        const sanitizedName = n.name ? String(n.name).trim() : ''
         const curKey = n.id
           ? String(n.id)
           : parentPath
-            ? `${parentPath}/${sanitizedName}`
-            : sanitizedName
+            ? `${parentPath}/${n.name}`
+            : String(n.name ?? '')
         if (Array.isArray(n.files)) {
           for (const f of n.files) {
             if (isSameOrganizeFile(f, selectedFile)) {
