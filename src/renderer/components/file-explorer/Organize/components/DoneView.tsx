@@ -592,13 +592,15 @@ export function DoneView({
           type: 'flex' as const,
           defaultSize: 1,
           minSize: 140,
-          content: (
+          collapsed: !activePreviewFile,
+          collapsedSize: 0,
+          content: activePreviewFile ? (
             <OrganizeInlinePreviewPane
               file={activePreviewFile}
               fallbackFiles={toOrganizeFiles}
               onClose={handleClearPreviewFile}
             />
-          )
+          ) : null
         }
       ]}
     />
