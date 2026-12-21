@@ -944,6 +944,37 @@ export class ConfigOrchestrator extends EventEmitter {
     return () => this.off('config-batch-change', handler)
   }
 
+  /**
+   * 桥接 ConfigDbManager（云端 SSOT 下行 / 本地库重载）产生的 DB_MANAGED_KEYS 实质变更，
+   * 发射至 config-batch-change，确保 UserTierService / av-enhance 等主进程订阅者及时响应
+   * TIER_CONSTANTS 等云端配置就绪。
+   */
+  notifyDbManagedConfigChanges(changes: Partial<Record<ConfigKey, unknown>>): void {
+    const filtered: Partial<Record<ConfigKey, unknown>> = {}
+    for (const [rawKey, value] of Object.entries(changes)) {
+      if (!DB_MANAGED_KEYS.has(rawKey)) continue
+      filtered[rawKey as ConfigKey] = value
+    }
+    const keys = Object.keys(filtered)
+    if (keys.length === 0) return
+
+    logger.info(
+      LogCategory.CONFIG,
+      `[ConfigOrchestrator] notifyDbManagedConfigChanges changedKeys=${JSON.stringify(keys)}`
+    )
+    for (const listener of [...this.listeners('config-batch-change')]) {
+      try {
+        ;(listener as (c: Partial<Record<ConfigKey, unknown>>) => void)(filtered)
+      } catch (err) {
+        logger.error(
+          LogCategory.CONFIG,
+          '[ConfigOrchestrator] notifyDbManagedConfigChanges 订阅者执行异常:',
+          err
+        )
+      }
+    }
+  }
+
   private async flushAndEmitChanges(
     source: ConfigChangeSource,
     changedKeys: ConfigKey[],

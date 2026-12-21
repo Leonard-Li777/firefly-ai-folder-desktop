@@ -44,6 +44,13 @@ export class UserTierService {
   private syncPendingMachineId: string | null = null
   /** TIER_CONSTANTS 未就绪限频日志标记：仅首次记录 info，门控通过后同步复位 */
   private tierConstantsSkipLogged = false
+  /** 本会话是否已至少完成一次云端快照同步（避免首次拉取瞬态失败后长期卡在本地默认 0 萤火） */
+  private hasCompletedCloudSync = false
+  /** 云端同步代际号：每次会话/语言/常量重置递增，防止跨重置晚归的旧同步结果误标新状态已同步 */
+  private syncGeneration = 0
+  /** getProfile 兜底触发后台同步的节流时间戳（ms），避免离线时高频打云端 */
+  private lastGetProfileAutoSyncAt = 0
+  private static readonly PROFILE_AUTO_SYNC_COOLDOWN_MS = 30_000
   /** 上次已广播的运行时权益快照（#92 去重闸口：仅 tier / isProTier 实际变化时广播 user_tier_changed） */
   private lastBroadcastEntitlementSnapshot: { tier: UserTier; isProTier: boolean } | null = null
 
@@ -71,6 +78,9 @@ export class UserTierService {
       UserTierService.instance.syncPendingTrailing = false
       UserTierService.instance.syncPendingMachineId = null
       UserTierService.instance.tierConstantsSkipLogged = false
+      UserTierService.instance.hasCompletedCloudSync = false
+      UserTierService.instance.syncGeneration += 1
+      UserTierService.instance.lastGetProfileAutoSyncAt = 0
     }
   }
 
@@ -211,6 +221,22 @@ export class UserTierService {
     }
     try {
       const data = this.getDataManager().getData()
+      // 若本会话尚未成功完成过云端快照同步（例如首次启动瞬态断网或竞态漏同步），
+      // 且非离线企业版、满足冷却时间且无在途同步时异步补拉一次，避免头像菜单长期停留在本地默认 0 萤火。
+      if (
+        !this.hasCompletedCloudSync &&
+        !this.syncInFlight &&
+        data.computed_limits?.can_offline !== true &&
+        Date.now() - this.lastGetProfileAutoSyncAt >= UserTierService.PROFILE_AUTO_SYNC_COOLDOWN_MS
+      ) {
+        const machineId = SystemIdentityService.getInstance().getMachineId()
+        if (machineId) {
+          this.lastGetProfileAutoSyncAt = Date.now()
+          void this.syncLocalCacheAndNotify(machineId).catch(err => {
+            logger.warn(LogCategory.SYSTEM, '[UserTierService] getProfile 兜底同步异常:', err)
+          })
+        }
+      }
       return {
         tier: data.tier,
         firecores: data.firecores,
@@ -829,6 +855,9 @@ export class UserTierService {
     this.syncPendingTrailing = false
     this.syncPendingMachineId = null
     this.tierConstantsSkipLogged = false
+    this.hasCompletedCloudSync = false
+    this.syncGeneration += 1
+    this.lastGetProfileAutoSyncAt = 0
     logger.info(LogCategory.SYSTEM, 'UserTierService services reloaded')
   }
 
@@ -961,6 +990,9 @@ export class UserTierService {
         if ('DEFAULT_LANGUAGE' in changes) {
           UserTierDataManager.resetInstance()
           this.dataManager = null
+          this.hasCompletedCloudSync = false
+          this.syncGeneration += 1
+          this.lastGetProfileAutoSyncAt = 0
           // 语言切换后数据库重建，需要重新同步
           this.syncLocalCacheAndNotify(SystemIdentityService.getInstance().getMachineId()).catch(
             err => {
@@ -983,6 +1015,9 @@ export class UserTierService {
             this.queries = null
             UserTierDataManager.resetInstance()
             this.dataManager = null
+            this.hasCompletedCloudSync = false
+            this.syncGeneration += 1
+            this.lastGetProfileAutoSyncAt = 0
             this.syncLocalCacheAndNotify(SystemIdentityService.getInstance().getMachineId()).catch(
               err => {
                 logger.error(
@@ -1056,6 +1091,7 @@ export class UserTierService {
 
   private async doSyncLocalCacheAndNotify(machineId: string): Promise<void> {
     try {
+      const startGeneration = this.syncGeneration
       let startEpoch: number | undefined
       try {
         const { DeviceBindService } = await import('../system/device-bind-service')
@@ -1075,11 +1111,17 @@ export class UserTierService {
       } catch (e) {
         logger.warn(LogCategory.SYSTEM, '[UserTierService] 密钥派生失败，降级进行同步:', e)
       }
+      let cloudSyncSucceeded = false
       try {
         // 重置并重建 DataManager，确保从最新密钥、离线授权基线及最新加密缓存加载
         UserTierDataManager.resetInstance()
         this.dataManager = null
-        await this.getDataManager().trySync()
+        const dm = this.getDataManager()
+        await dm.trySync()
+        cloudSyncSucceeded =
+          typeof (dm as any).hasSyncedFromCloud === 'function'
+            ? (dm as any).hasSyncedFromCloud() === true
+            : true
       } catch (e) {
         logger.warn(LogCategory.SYSTEM, '[UserTierService] syncLocalCacheAndNotify 同步失败:', e)
       }
@@ -1096,6 +1138,9 @@ export class UserTierService {
         } catch {
           // ignore
         }
+      }
+      if (cloudSyncSucceeded && startGeneration === this.syncGeneration) {
+        this.hasCompletedCloudSync = true
       }
       this.notifyProfileChanged()
       // 会员等级/权益变化驱动 contextEpoch 递增，触发工作区有效能力重算（经去重闸口防重复广播）
