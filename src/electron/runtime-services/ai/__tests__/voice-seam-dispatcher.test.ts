@@ -29,9 +29,28 @@ const mockAcquireStreamLease = vi.fn(async (req: any) => ({
   },
   signal: new AbortController().signal
 }))
+const mockAsrLeaseRelease = vi.fn()
+const mockAcquireAsrActiveLease = vi.fn(() => ({ release: mockAsrLeaseRelease }))
+const mockWithHibernationGate = vi.fn(
+  async (req: any, task: (lease: any, signal: AbortSignal) => Promise<any>) => {
+    const ac = new AbortController()
+    return await task(
+      {
+        leaseId: 'lease_asr_1',
+        targetId: req.targetId,
+        clusterId: req.clusterId ?? 'analysis_suite',
+        abortController: ac,
+        release: vi.fn()
+      },
+      ac.signal
+    )
+  }
+)
 vi.mock('../../hibernation/module-hibernation-coordinator', () => ({
   moduleHibernationCoordinator: {
     acquireStreamLease: (req: any) => mockAcquireStreamLease(req),
+    acquireAsrActiveLease: () => mockAcquireAsrActiveLease(),
+    withHibernationGate: (req: any, task: any) => mockWithHibernationGate(req, task),
     forceResetExternalHibernated: vi.fn(),
     getLeaseRegistry: vi.fn(() => undefined)
   }
@@ -536,6 +555,31 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
       const bad = await voiceSeamDispatcher.transcribe('C:\\bad.wav')
       expect(bad.decodeFailed).toBe(true)
       expect(bad.segments).toEqual([])
+    })
+
+    it('transcribe 走 withHibernationGate(asr-sensevoice-onnx) 唤醒休眠模块并释放 ASR 租约', async () => {
+      mockWithHibernationGate.mockClear()
+      mockAcquireAsrActiveLease.mockClear()
+      mockAsrLeaseRelease.mockClear()
+      mockActiveModules['voice_asr'] = {
+        id: 'asr_sensevoice_onnx',
+        capability_slot: 'voice_asr',
+        backend_type: 'omni_onnx'
+      }
+      mockTranscribeAudio.mockResolvedValueOnce({
+        file_path: 'C:\\wake.wav',
+        transcript: '唤醒成功',
+        audio_duration_sec: 1.5,
+        events: []
+      })
+      const res = await voiceSeamDispatcher.transcribe('C:\\wake.wav')
+      expect(res.text).toBe('唤醒成功')
+      expect(mockWithHibernationGate).toHaveBeenCalledWith(
+        { targetId: 'asr-sensevoice-onnx', clusterId: 'analysis_suite' },
+        expect.any(Function)
+      )
+      expect(mockAcquireAsrActiveLease).toHaveBeenCalledTimes(1)
+      expect(mockAsrLeaseRelease).toHaveBeenCalledTimes(1)
     })
   })
 })

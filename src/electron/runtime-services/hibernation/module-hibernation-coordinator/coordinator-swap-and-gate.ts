@@ -1,14 +1,23 @@
-import { logger,LogCategory } from '@firefly/shared'
+import { logger, LogCategory } from '@firefly/shared'
 import {
-AdmissionToken,CANCEL_AWAIT_STOP_TIMEOUT_MS,CancelSwapResult,CRASH_BREAKER_THRESHOLD,DRAIN_CANCELABLE_WINDOW_MS,
-DrainTransactionContext,
-GateQueueWaiter,
-GateRequest,
-HIBERNATABLE_TARGET_CATALOG,
-HibernationColdStartError,
-HibernationGateAbortedError,
-HibernationLeaseHandle,InFlightPhysicalOp,LEASE_SWAP_DRAIN_TIMEOUT_MS,LifecycleOperation,
-LifecycleToken,ModuleRuntimeState,SwapCancelContext
+  AdmissionToken,
+  CANCEL_AWAIT_STOP_TIMEOUT_MS,
+  CancelSwapResult,
+  CRASH_BREAKER_THRESHOLD,
+  DRAIN_CANCELABLE_WINDOW_MS,
+  DrainTransactionContext,
+  GateQueueWaiter,
+  GateRequest,
+  HIBERNATABLE_TARGET_CATALOG,
+  HibernationColdStartError,
+  HibernationGateAbortedError,
+  HibernationLeaseHandle,
+  InFlightPhysicalOp,
+  LEASE_SWAP_DRAIN_TIMEOUT_MS,
+  LifecycleOperation,
+  LifecycleToken,
+  ModuleRuntimeState,
+  SwapCancelContext
 } from '../types'
 import { resolveHibernationTargetAdapter } from '../target-adapter'
 
@@ -623,9 +632,12 @@ export abstract class CoordinatorSwapAndGateMixin extends CoordinatorProcessOpsM
 
   /**
    * 群组是否安全可排空 (Ticket 09)
-   * 仅当群组无活跃业务租约时允许优雅排空
+   * 仅当群组无活跃业务租约且 analysis_suite 无在途 WeMM 波次/插件安装时允许优雅排空
    */
   isClusterDrainSafe(clusterId: 'analysis_suite' | 'tts_media'): boolean {
+    if (clusterId === 'analysis_suite' && this.isAvEnhanceActive()) {
+      return false
+    }
     if (!this.leaseRegistryInstance) return true
     return this.leaseRegistryInstance.countActive(clusterId) === 0
   }

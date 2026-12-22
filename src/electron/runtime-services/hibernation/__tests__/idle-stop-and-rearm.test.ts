@@ -132,4 +132,29 @@ describe('Ticket 04 (S5): ModuleHibernationCoordinator 空转止血与重武装'
     expect(scheduleSpy).toHaveBeenCalledTimes(1)
     expect(scheduleSpy).toHaveBeenCalledWith('analysis_suite')
   })
+
+  it('WeMM 影音深度增强波次或插件安装进行中时，isClusterDrainSafe(analysis_suite) 返回 false 阻止空闲误杀', async () => {
+    const { setRegisteredAvEnhanceRuntime } = await import('../../ai/av-enhance-runtime-registry')
+    try {
+      expect(coordinator.isClusterDrainSafe('analysis_suite')).toBe(true)
+
+      // 1. 插件安装/卸载进行中
+      coordinator.setAvEnhanceActiveChecker(() => true)
+      expect(coordinator.isClusterDrainSafe('analysis_suite')).toBe(false)
+      expect(coordinator.isClusterDrainSafe('tts_media')).toBe(true)
+
+      // 2. 安装完成后恢复安全；若 WeMM 波次活跃仍阻止排空
+      coordinator.setAvEnhanceActiveChecker(() => false)
+      expect(coordinator.isClusterDrainSafe('analysis_suite')).toBe(true)
+
+      setRegisteredAvEnhanceRuntime({
+        dao: {} as any,
+        isWaveActive: () => true
+      })
+      expect(coordinator.isClusterDrainSafe('analysis_suite')).toBe(false)
+    } finally {
+      coordinator.setAvEnhanceActiveChecker(() => false)
+      setRegisteredAvEnhanceRuntime(null)
+    }
+  })
 })

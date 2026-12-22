@@ -1,4 +1,5 @@
 import { logger, LogCategory } from '@firefly/shared'
+import { getRegisteredAvEnhanceRuntime } from '../../ai/av-enhance-runtime-registry'
 import { LeaseRegistry } from '../lease-registry'
 import { MemoryProbe, memoryProbe } from '../memory-probe'
 import { IModuleRuntimeStore, moduleRuntimeStore } from '../module-runtime-store'
@@ -111,6 +112,7 @@ export abstract class ModuleHibernationCoordinatorBase {
   protected powerMonitorServiceInstance?: IPowerMonitorService
   protected analysisQueueServiceInstance?: any
   protected ttsActiveChecker?: () => boolean
+  protected avEnhanceActiveChecker?: () => boolean
   protected readonly lazyLoadAttempted = {
     engineBridge: false,
     analysisQueue: false,
@@ -182,6 +184,33 @@ export abstract class ModuleHibernationCoordinatorBase {
   /** 注入或绑定 TTS 活跃状态查询函数（避免打包态动态 require 失效） */
   setTtsActiveChecker(checker: () => boolean): void {
     this.ttsActiveChecker = checker
+  }
+
+  /** 注入或绑定 WeMM 影音深度增强活跃状态查询函数（用于防空闲/锁屏误杀引擎） */
+  setAvEnhanceActiveChecker(checker: () => boolean): void {
+    this.avEnhanceActiveChecker = checker
+  }
+
+  /**
+   * 检查当前是否存在活跃的 WeMM 影音深度增强波次或在途插件安装/卸载任务。
+   * 仅作只读探查，绝不触发懒初始化或抛错。
+   */
+  protected isAvEnhanceActive(): boolean {
+    if (this.avEnhanceActiveChecker) {
+      try {
+        if (this.avEnhanceActiveChecker()) return true
+      } catch {
+        // ignore checker error
+      }
+    }
+    try {
+      if (getRegisteredAvEnhanceRuntime()?.isWaveActive?.()) {
+        return true
+      }
+    } catch {
+      // isolated test environment
+    }
+    return false
   }
 
   /** 获取底层引擎桥接服务（未显式注入时走 ESM 动态 import 异步兜底，避免 Vite 打包态 CJS require 失效） */

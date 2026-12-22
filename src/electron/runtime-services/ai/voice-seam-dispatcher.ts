@@ -366,11 +366,29 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
         targetPath = audio
       }
 
+      const asrLease =
+        typeof moduleHibernationCoordinator.acquireAsrActiveLease === 'function'
+          ? moduleHibernationCoordinator.acquireAsrActiveLease()
+          : null
       try {
-        const res = await omniService.transcribeAudio(targetPath, {
-          language: options?.language,
-          signal: options?.signal
-        })
+        const invokeTranscribe = (signal?: AbortSignal) =>
+          omniService.transcribeAudio(targetPath, {
+            language: options?.language,
+            signal
+          })
+        const res =
+          typeof moduleHibernationCoordinator.withHibernationGate === 'function'
+            ? await moduleHibernationCoordinator.withHibernationGate(
+                { targetId: 'asr-sensevoice-onnx', clusterId: 'analysis_suite' },
+                async (_lease, gateSignal) => {
+                  const combinedSignal =
+                    options?.signal && gateSignal && typeof (AbortSignal as any).any === 'function'
+                      ? (AbortSignal as any).any([options.signal, gateSignal])
+                      : (options?.signal ?? gateSignal)
+                  return await invokeTranscribe(combinedSignal)
+                }
+              )
+            : await invokeTranscribe(options?.signal)
 
         if (options?.signal?.aborted) {
           throw new VoiceSeamError('ABORTED', '转录操作已中止')
@@ -434,6 +452,7 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
         }
         throw new VoiceSeamError('INFERENCE_FAILED', (err as any)?.message || '转录推理异常')
       } finally {
+        asrLease?.release()
         if (isTempFile && fs.existsSync(targetPath)) {
           try {
             await fsPromises.unlink(targetPath)
