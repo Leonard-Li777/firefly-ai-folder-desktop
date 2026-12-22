@@ -1056,7 +1056,7 @@
     "de-DE": "ReadTextLimit gibt einen Fehler zurück",
     "fr-FR": "ReadTextLimit renvoie un échec",
     "ko-KR": "readTextLimit이 실패를 반환합니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(31119-31141)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(31317-31339)"],
     "$id": 8149,
     "$reviewed": {
       "ar-EG": "786d23de",
@@ -1081,7 +1081,7 @@
     "fr-FR": "Impossible de lire le contenu du fichier",
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(31340-31352)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(31538-31550)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(10265-10277)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(3793-3805)"
     ],
@@ -1109,7 +1109,7 @@
     "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
     "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(32061-32089)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(32259-32287)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(5884-5912)"
     ],
     "$id": 21924,
@@ -1136,7 +1136,7 @@
     "fr-FR": "Échec de l'ouverture du fichier",
     "ko-KR": "파일을 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(32207-32217)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(32405-32415)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(6133-6143)"
     ],
     "$id": 21925,
@@ -1163,8 +1163,8 @@
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture vidéo",
     "ko-KR": "귀하의 브라우저는 비디오 재생을 지원하지 않습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(48265-48281)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(50666-50682)"
+      "src/renderer/components/file-explorer/FilePreview.tsx(48463-48479)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(50864-50880)"
     ],
     "$id": 10252,
     "$reviewed": {
@@ -1189,7 +1189,7 @@
     "de-DE": "Passendiges Fragment gefunden",
     "fr-FR": "Segment correspondante détectée",
     "ko-KR": "일치하는 필드로 이동",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(53182-53194)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(53380-53392)"],
     "$id": 20513,
     "$reviewed": {
       "ar-EG": "bd4ada32",
@@ -1213,7 +1213,7 @@
     "de-DE": "Fragment erneut abspielen",
     "fr-FR": "Rejouer le fragment",
     "ko-KR": "필드 재재생",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(54083-54093)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(54281-54291)"],
     "$id": 20514,
     "$reviewed": {
       "ar-EG": "0f765506",
@@ -2654,7 +2654,7 @@
     "fr-FR": "{count} élément(s) sélectionné(s)",
     "ko-KR": "{count}개 선택됨",
     "$files": [
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43263-43279)",
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(44130-44146)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(38674-38690)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(53114-53130)"
     ],
@@ -3066,18 +3066,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(501-508)"],
-    "$id": 32275,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32275
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -3550,7 +3539,7 @@
     "fr-FR": "Chronologie de l'étiquette",
     "ko-KR": "라벨 타임라인",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(49718-49727)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(47622-47631)",
       "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(20699-20708)"
     ],
     "$id": 40911,
@@ -4523,7 +4512,6 @@
       "en-US": "2883f191",
       "es-ES": "d42212b6",
       "fr-FR": "3de621c5",
-      "ja-JP": "a44d3a04",
       "ko-KR": "c525ecc8",
       "pt-PT": "d42212b6",
       "ru-RU": "1f85d203"
@@ -4680,7 +4668,6 @@
       "en-US": "1dd4642c",
       "es-ES": "5956a2b2",
       "fr-FR": "e4e00d3d",
-      "ja-JP": "cf165610",
       "ko-KR": "e47e4fd5",
       "pt-PT": "5956a2b2",
       "ru-RU": "88eed5cb"
@@ -6450,7 +6437,8 @@
     "fr-FR": "Changez le nombre de lignes pour suivre l'expansion des sous-titres",
     "ko-KR": "자막 확장에 맞춰 줄 수를 전환합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24466-24480)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(23163-23177)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(23202-23216)"
     ],
     "$id": 40913,
     "$reviewed": {
@@ -6465,86 +6453,6 @@
       "ru-RU": "e911b038"
     }
   },
-  "字幕": {
-    "en-US": "Subtitles",
-    "es-ES": "Subtítulos",
-    "ar-EG": "التعليقات التوضيحية",
-    "pt-PT": "Legendas",
-    "ru-RU": "Субтитры",
-    "ja-JP": "サブタイトル",
-    "de-DE": "Untertitel",
-    "fr-FR": "Sous-titres",
-    "ko-KR": "자막",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24613-24619)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(26375-26381)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(27403-27409)"
-    ],
-    "$id": 40914,
-    "$reviewed": {
-      "ar-EG": "e3008f19",
-      "de-DE": "2354b347",
-      "en-US": "17770471",
-      "es-ES": "a2b2fcfd",
-      "fr-FR": "40f55fc7",
-      "ja-JP": "5225cf3a",
-      "ko-KR": "904f0540",
-      "pt-PT": "3f163c98",
-      "ru-RU": "4a49fd54"
-    }
-  },
-  "单行": {
-    "en-US": "Single line",
-    "es-ES": "Una línea",
-    "ar-EG": "سطر واحد",
-    "pt-PT": "Linha única",
-    "ru-RU": "Одна строка",
-    "ja-JP": "単線",
-    "de-DE": "Einzeilig",
-    "fr-FR": "Une ligne",
-    "ko-KR": "한 줄",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24645-24651)"
-    ],
-    "$id": 40915,
-    "$reviewed": {
-      "ar-EG": "9dc514f8",
-      "de-DE": "ee3fe295",
-      "en-US": "5d05a263",
-      "es-ES": "0b174260",
-      "fr-FR": "827232d1",
-      "ja-JP": "bef77b75",
-      "ko-KR": "8b15d78d",
-      "pt-PT": "4b0a21dc",
-      "ru-RU": "bdc4db8c"
-    }
-  },
-  "双行": {
-    "en-US": "Two lines",
-    "es-ES": "Doble fila",
-    "ar-EG": "صف مزدوج",
-    "pt-PT": "Fila dupla",
-    "ru-RU": "двойной ряд",
-    "ja-JP": "2列",
-    "de-DE": "Zweireihig",
-    "fr-FR": "Double rangée",
-    "ko-KR": "이중 행",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24655-24661)"
-    ],
-    "$id": 40916,
-    "$reviewed": {
-      "ar-EG": "fca45924",
-      "de-DE": "b1cb4cd3",
-      "en-US": "6da105e7",
-      "es-ES": "5a880bf0",
-      "fr-FR": "66690cb9",
-      "ja-JP": "84eef7fb",
-      "ko-KR": "c34d8d29",
-      "pt-PT": "2325c184",
-      "ru-RU": "9d2ce1a4"
-    }
-  },
   "点击仅显示译文字幕": {
     "en-US": "Click to show only translated subtitles",
     "es-ES": "Haga clic para mostrar solo los subtítulos traducidos.",
@@ -6556,7 +6464,7 @@
     "fr-FR": "Cliquez pour afficher uniquement les sous-titres traduits",
     "ko-KR": "번역된 자막만 보려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(25375-25388)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(23990-24003)"
     ],
     "$id": 41370,
     "$reviewed": {
@@ -6582,7 +6490,7 @@
     "fr-FR": "Cliquez pour afficher les sous-titres bilingues",
     "ko-KR": "이중 언어 자막을 표시하려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(25392-25406)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24007-24021)"
     ],
     "$id": 41371,
     "$reviewed": {
@@ -6608,7 +6516,7 @@
     "fr-FR": "Bilingue",
     "ko-KR": "이중 언어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(25434-25440)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(24049-24055)"
     ],
     "$id": 41372,
     "$reviewed": {
@@ -6623,32 +6531,6 @@
       "ru-RU": "117d1e44"
     }
   },
-  "切片": {
-    "en-US": "Clips",
-    "es-ES": "Rebanada",
-    "ar-EG": "شريحة",
-    "pt-PT": "Fatiar",
-    "ru-RU": "кусочек",
-    "ja-JP": "スライス",
-    "de-DE": "Scheibe",
-    "fr-FR": "Tranche",
-    "ko-KR": "일부분",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(27413-27419)"
-    ],
-    "$id": 41373,
-    "$reviewed": {
-      "ar-EG": "0ffc14f8",
-      "de-DE": "47aab2b9",
-      "en-US": "36b412c0",
-      "es-ES": "ffd6b306",
-      "fr-FR": "59be4de0",
-      "ja-JP": "4dc946ad",
-      "ko-KR": "16cf8a52",
-      "pt-PT": "0cd6cabd",
-      "ru-RU": "66996ced"
-    }
-  },
   "当前时段无字幕": {
     "en-US": "There are no subtitles in the current time period",
     "es-ES": "No hay subtítulos en el período de tiempo actual.",
@@ -6660,7 +6542,7 @@
     "fr-FR": "Il n'y a pas de sous-titres pour la période actuelle",
     "ko-KR": "현재 기간에는 자막이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28115-28126)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(26025-26036)"
     ],
     "$id": 40917,
     "$reviewed": {
@@ -6686,7 +6568,7 @@
     "fr-FR": "Masqué, cliquez pour agrandir",
     "ko-KR": "숨겨져 있습니다. 펼치려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28270-28282)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(26180-26192)"
     ],
     "$id": 41374,
     "$reviewed": {
@@ -6712,8 +6594,8 @@
     "fr-FR": "Chronologie du contenu",
     "ko-KR": "콘텐츠 타임라인",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32210-32219)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(49003-49012)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30120-30129)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(46907-46916)"
     ],
     "$id": 41375,
     "$reviewed": {
@@ -6739,7 +6621,7 @@
     "fr-FR": "Mode d'affichage",
     "ko-KR": "디스플레이 모드",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32398-32406)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30308-30316)"
     ],
     "$id": 41376,
     "$reviewed": {
@@ -6765,7 +6647,7 @@
     "fr-FR": "Suivre",
     "ko-KR": "따르다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33066-33072)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30976-30982)"
     ],
     "$id": 40918,
     "$reviewed": {
@@ -6791,7 +6673,7 @@
     "fr-FR": "Texte intégral",
     "ko-KR": "전문",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33644-33650)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31554-31560)"
     ],
     "$id": 40919,
     "$reviewed": {
@@ -6800,7 +6682,6 @@
       "en-US": "d08e882f",
       "es-ES": "c9875958",
       "fr-FR": "df5add30",
-      "ja-JP": "9ef4fb9f",
       "ko-KR": "874fdb8f",
       "pt-PT": "c9875958",
       "ru-RU": "033924e4"
@@ -6817,7 +6698,7 @@
     "fr-FR": "Filtrage de contenu",
     "ko-KR": "콘텐츠 필터링",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33756-33764)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31666-31674)"
     ],
     "$id": 41377,
     "$reviewed": {
@@ -6843,7 +6724,7 @@
     "fr-FR": "Tous",
     "ko-KR": "전체",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(34381-34387)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32291-32297)"
     ],
     "$id": 40920,
     "$reviewed": {
@@ -6869,7 +6750,7 @@
     "fr-FR": "Image",
     "ko-KR": "그림",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(34957-34963)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32867-32873)"
     ],
     "$id": 40921,
     "$reviewed": {
@@ -6895,9 +6776,9 @@
     "fr-FR": "Voix",
     "ko-KR": "목소리",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(35595-35601)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(40310-40316)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43576-43582)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33505-33511)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(38214-38220)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(41480-41486)"
     ],
     "$id": 40922,
     "$reviewed": {
@@ -6923,7 +6804,7 @@
     "fr-FR": "Musique/environnement",
     "ko-KR": "음악/환경",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44414-44423)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(42318-42327)"
     ],
     "$id": 40923,
     "$reviewed": {
@@ -6949,7 +6830,7 @@
     "fr-FR": "Ambiance/humeur",
     "ko-KR": "분위기/기분",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44986-44995)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(42890-42899)"
     ],
     "$id": 40924,
     "$reviewed": {
@@ -6975,7 +6856,7 @@
     "fr-FR": "Atmosphère",
     "ko-KR": "대기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45479-45485)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43383-43389)"
     ],
     "$id": 40925,
     "$reviewed": {
@@ -7001,8 +6882,8 @@
     "fr-FR": "Mouvement de caméra",
     "ko-KR": "카메라 무빙",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45809-45815)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(46305-46311)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43713-43719)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44209-44215)"
     ],
     "$id": 40926,
     "$reviewed": {
@@ -7028,8 +6909,8 @@
     "fr-FR": "Étiquettes",
     "ko-KR": "태그",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(46644-46650)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(47116-47122)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44548-44554)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45020-45026)"
     ],
     "$id": 41378,
     "$reviewed": {
@@ -7055,7 +6936,7 @@
     "fr-FR": "Il n’existe aucun résumé de segment à l’heure actuelle.",
     "ko-KR": "현재 시점에는 세그먼트 요약이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(47669-47684)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45573-45588)"
     ],
     "$id": 40928,
     "$reviewed": {
@@ -7081,7 +6962,7 @@
     "fr-FR": "Changement de chronologie vidéo",
     "ko-KR": "비디오 타임라인 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(48195-48206)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(46099-46110)"
     ],
     "$id": 40909,
     "$reviewed": {
@@ -7438,7 +7319,7 @@
     "de-DE": "Das visuelle Suchmodell wird geladen. Zugehörige Bilder werden später angehängt ...",
     "fr-FR": "Chargement du modèle de recherche visuelle, les images associées seront ajoutées plus tard...",
     "ko-KR": "시각적 검색 모델 로딩 중, 관련 사진은 추후 첨부하겠습니다...",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35357-35381)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36224-36248)"],
     "$id": 22052,
     "$reviewed": {
       "ar-EG": "56411655",
@@ -7462,7 +7343,7 @@
     "de-DE": "Die tiefe semantische Suche ist vorübergehend nicht verfügbar. Es wurden Ihnen grundlegende Literal-Matching-Ergebnisse angezeigt.",
     "fr-FR": "La recherche sémantique approfondie est temporairement indisponible. Les résultats de base de la correspondance littérale vous ont été présentés.",
     "ko-KR": "심층 의미 검색을 일시적으로 사용할 수 없습니다. 기본 리터럴 일치 결과가 표시되었습니다.",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35886-35915)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36753-36782)"],
     "$id": 31635,
     "$reviewed": {
       "ar-EG": "08a3efc9",
@@ -7486,7 +7367,7 @@
     "de-DE": "Kein Arbeitsverzeichnis ausgewählt",
     "fr-FR": "Aucun répertoire de travail sélectionné",
     "ko-KR": "선택한 작업 디렉터리 없음",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36354-36365)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37221-37232)"],
     "$id": 21036,
     "$reviewed": {
       "ar-EG": "4052f09d",
@@ -7510,7 +7391,7 @@
     "de-DE": "Bitte wählen Sie ein gültiges Arbeitsverzeichnis in der oberen Navigationsleiste aus, um eine globale Hybridsuche zu starten",
     "fr-FR": "Veuillez sélectionner un répertoire de travail valide dans la barre de navigation supérieure pour lancer une recherche hybride globale",
     "ko-KR": "글로벌 하이브리드 검색을 시작하려면 상단 탐색 모음에서 유효한 작업 디렉터리를 선택하십시오",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36393-36425)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37260-37292)"],
     "$id": 21037,
     "$reviewed": {
       "ar-EG": "c5bfa541",
@@ -7534,7 +7415,7 @@
     "de-DE": "Globale Suche:",
     "fr-FR": "Recherche globale:",
     "ko-KR": "글로벌 검색:",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37791-37800)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38658-38667)"],
     "$id": 21229,
     "$reviewed": {
       "ar-EG": "e4891afd",
@@ -7558,7 +7439,7 @@
     "de-DE": "Tiefe semantische Ausrichtung...",
     "fr-FR": "Alignement sémantique profond...",
     "ko-KR": "깊은 의미 정렬...",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38464-38478)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(39331-39345)"],
     "$id": 21856,
     "$reviewed": {
       "ar-EG": "12069449",
@@ -7582,7 +7463,7 @@
     "de-DE": "Top 500 Artikel",
     "fr-FR": "Top 500 des articles",
     "ko-KR": "상위 500 개 항목",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38783-38794)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(39650-39661)"],
     "$id": 21231,
     "$reviewed": {
       "ar-EG": "5398a738",
@@ -7606,7 +7487,7 @@
     "de-DE": "Passende Gradeinstellung (grün 28% ~ 42% ist der empfohlene optimale Bereich, der Standardwert ist 30%): Drehen Sie nach links, um Farben zu finden oder verwandte Bilder zu verwischen, und drehen Sie nach rechts, um genauere Ergebnisse zu erhalten",
     "fr-FR": "Ajustement du degré correspondant (vert 28%~42% est la plage optimale recommandée, la valeur par défaut est de 30%): Tournez vers la gauche pour trouver les couleurs ou flouter les images associées, et tournez vers la droite pour obtenir des résultats plus précis",
     "ko-KR": "일치하는 정도 조정(녹색 28%~42%는 권장 최적의 범위,기본값은 30%):색상을 찾거나 관련 사진을 흐리게하려면 왼쪽으로 아래로 돌리고 더 정확한 결과를 얻으려면 오른쪽으로 돌립니다",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(39196-39283)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40063-40150)"],
     "$id": 33027,
     "$reviewed": {
       "ar-EG": "47db3dc1",
@@ -7631,8 +7512,8 @@
     "fr-FR": "Degré de correspondance",
     "ko-KR": "매칭도",
     "$files": [
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(39441-39448)",
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(39923-39930)"
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40308-40315)",
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40790-40797)"
     ],
     "$id": 39474,
     "$reviewed": {
@@ -7658,8 +7539,8 @@
     "fr-FR": "Restaurer les valeurs par défaut",
     "ko-KR": "기본값 복원",
     "$files": [
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41445-41453)",
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41607-41615)"
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42312-42320)",
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42474-42482)"
     ],
     "$id": 39475,
     "$reviewed": {
@@ -7684,7 +7565,7 @@
     "de-DE": "Passende Dateien: {count} pcs",
     "fr-FR": "Fichiers correspondants: {count} pcs",
     "ko-KR": "일치하는 파일:{count}개",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42816-42835)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43683-43702)"],
     "$id": 21038,
     "$reviewed": {
       "ar-EG": "dfa14b78",
@@ -7708,7 +7589,7 @@
     "de-DE": "(Einschließlich nicht analysierter und analysierter Dateien)",
     "fr-FR": "(Y compris les fichiers non analysés et analysés)",
     "ko-KR": "(분석되지 않은 파일 및 분석 된 파일 포함)",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43000-43017)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43867-43884)"],
     "$id": 41005,
     "$reviewed": {
       "ar-EG": "eaf84265",
@@ -7732,7 +7613,7 @@
     "de-DE": "Erinnerung: Das Ergebnis hat das maximale Einzelanzeigelimit (500 Elemente) erreicht",
     "fr-FR": "Rappel: Le résultat a atteint la limite maximale d'affichage unique (500 éléments)",
     "ko-KR": "알림:결과가 최대 단일 디스플레이 제한(500 개 항목)에 도달했습니다.",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43624-43651)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(44491-44518)"],
     "$id": 21039,
     "$reviewed": {
       "ar-EG": "a32b8b14",
@@ -7756,7 +7637,7 @@
     "de-DE": "Keine passende Datei gefunden",
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43895-43908)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(44762-44775)"],
     "$id": 41006,
     "$reviewed": {
       "ar-EG": "5b7140e5",
@@ -7780,7 +7661,7 @@
     "de-DE": "Versuchen Sie, den passenden Schieberegler in der oberen rechten Ecke zu senken oder zu einem kürzeren Schlüsselwort zu wechseln.",
     "fr-FR": "Essayez d'abaisser le curseur correspondant dans le coin supérieur droit ou de passer à un mot clé plus court.",
     "ko-KR": "오른쪽 상단 모서리에 있는 일치하는 슬라이더를 낮추거나 더 짧은 키워드로 변경해 보십시오.",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(43940-43970)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(44807-44837)"],
     "$id": 41007,
     "$reviewed": {
       "ar-EG": "fb88945f",

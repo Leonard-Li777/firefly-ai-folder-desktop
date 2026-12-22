@@ -886,6 +886,7 @@ export default {
   '7253': 'Extension de texte',
   '7255': 'Document avec balises',
   '7258': 'Fichier de différence',
+  '7259': 'Sous-titres',
   '7260': 'Subdivision des fichiers texte',
   '7261': 'Caractéristiques du format',
   '7262': 'Segmentation des documents',
@@ -11174,6 +11175,10 @@ export default {
   '33652': "Modifier la description de la stratégie d'organisation du répertoire virtuel actuel",
   '33660':
     'Le flux de travail actuel ne contient actuellement aucun fichier audio et vidéo, et les paramètres de dictée vocale suivants ne prendront pas effet.',
+  '34815':
+    "L'analyse des fichiers d'arrière-plan a été temporairement suspendue et la puissance de calcul sera utilisée en premier pour la classification actuelle, et sera automatiquement reprise une fois terminée.",
+  '34816':
+    "Il est détecté que l'analyse des fichiers en arrière-plan est en cours d'exécution. Il est recommandé de suspendre l'analyse des fichiers et d'abandonner la puissance de calcul pour la classification des fichiers afin de réduire l'attente ou les échecs.",
   '34934':
     'Le fichier du plug-in peut être altéré ou la version de la clé ne correspond pas, veuillez télécharger à partir de la source officielle',
   '34935': "Reconnaissance faciale et regroupement de personnages d'albums photo",
@@ -15179,9 +15184,6 @@ export default {
   '40911': "Chronologie de l'étiquette",
   '40912': "Mode d'affichage de la chronologie des étiquettes",
   '40913': "Changez le nombre de lignes pour suivre l'expansion des sous-titres",
-  '40914': 'Sous-titres',
-  '40915': 'Une ligne',
-  '40916': 'Double rangée',
   '40917': "Il n'y a pas de sous-titres pour la période actuelle",
   '40918': 'Suivre',
   '40919': 'Texte intégral',
@@ -15495,7 +15497,6 @@ export default {
   '41370': 'Cliquez pour afficher uniquement les sous-titres traduits',
   '41371': 'Cliquez pour afficher les sous-titres bilingues',
   '41372': 'Bilingue',
-  '41373': 'Tranche',
   '41374': 'Masqué, cliquez pour agrandir',
   '41375': 'Chronologie du contenu',
   '41376': "Mode d'affichage",

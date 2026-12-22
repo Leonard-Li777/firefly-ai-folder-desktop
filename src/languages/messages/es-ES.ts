@@ -885,6 +885,7 @@ export default {
   '7253': 'Extensión de texto',
   '7255': 'Documento con marcas',
   '7258': 'Fichero de diferencias',
+  '7259': 'Subtítulos',
   '7260': 'Subdivisión de archivos de texto',
   '7261': 'Características del formato',
   '7262': 'Subdivisión de documento',
@@ -11136,6 +11137,10 @@ export default {
   '33652': 'Editar la descripción de la estrategia de organización del directorio virtual actual',
   '33660':
     'El flujo de trabajo actual no contiene archivos de audio y video, y las siguientes configuraciones de dictado de voz no tendrán efecto.',
+  '34815':
+    'El análisis de archivos en segundo plano se suspendió temporalmente y la potencia informática se utilizará primero para la clasificación actual y se reanudará automáticamente una vez finalizado.',
+  '34816':
+    'Se detecta que se está ejecutando un análisis de archivos en segundo plano. Se recomienda pausar el análisis de archivos y ceder potencia informática a la clasificación de archivos para reducir la espera o las fallas.',
   '34934':
     'El archivo del complemento puede estar manipulado o la versión clave no coincide, descárguelo de la fuente oficial',
   '34935': 'Agrupación de caracteres de álbumes de fotos y reconocimiento facial',
@@ -15139,9 +15144,6 @@ export default {
   '40911': 'Línea de tiempo de la etiqueta',
   '40912': 'Modo de visualización de la línea de tiempo de la etiqueta',
   '40913': 'Cambie el número de líneas para seguir la expansión de los subtítulos.',
-  '40914': 'Subtítulos',
-  '40915': 'Una línea',
-  '40916': 'Doble fila',
   '40917': 'No hay subtítulos en el período de tiempo actual.',
   '40918': 'Seguir',
   '40919': 'Texto completo',
@@ -15452,7 +15454,6 @@ export default {
   '41370': 'Haga clic para mostrar solo los subtítulos traducidos.',
   '41371': 'Haga clic para mostrar subtítulos bilingües.',
   '41372': 'Bilingüe',
-  '41373': 'Rebanada',
   '41374': 'Oculto, haz clic para expandir',
   '41375': 'Línea de tiempo del contenido',
   '41376': 'Modo de visualización',

@@ -285,6 +285,26 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
       expect(resFalse.truncated).toBe(false)
       expect(resDefault.truncated).toBe(false)
     })
+
+    it('mockTranscribeAudio 抛出或 withHibernationGate reject 时仍在 finally 释放 ASR lease', async () => {
+      mockActiveModules['voice_asr'] = {
+        id: 'asr_sensevoice_onnx',
+        capability_slot: 'voice_asr',
+        backend_type: 'omni_onnx'
+      }
+
+      mockTranscribeAudio.mockRejectedValueOnce(new Error('omni crash'))
+      await expect(voiceSeamDispatcher.transcribe('C:/test/fail1.wav')).rejects.toThrow(
+        'omni crash'
+      )
+      expect(mockAsrLeaseRelease).toHaveBeenCalledTimes(1)
+
+      mockWithHibernationGate.mockRejectedValueOnce(new Error('gate rejected'))
+      await expect(voiceSeamDispatcher.transcribe('C:/test/fail2.wav')).rejects.toThrow(
+        'gate rejected'
+      )
+      expect(mockAsrLeaseRelease).toHaveBeenCalledTimes(2)
+    })
   })
 
   describe('synthesizeStream 与 synthesizeToWav (流式与整段合成)', () => {

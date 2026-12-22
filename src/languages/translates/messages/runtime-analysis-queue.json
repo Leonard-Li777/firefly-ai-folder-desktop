@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(15675-15687)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(15982-15994)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6112-6124)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(9352-9364)"
     ],
@@ -195,7 +195,7 @@
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-snapshots.ts(14943-14972)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-snapshots.ts(15161-15190)"
     ],
     "$id": 11304,
     "$reviewed": {
@@ -221,8 +221,8 @@
     "fr-FR": "Allez dans les paramètres",
     "ko-KR": "설정으로 이동",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12537-12545)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12896-12904)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12609-12617)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12968-12976)"
     ],
     "$id": 4521,
     "$reviewed": {
@@ -248,7 +248,7 @@
     "fr-FR": "Le temps d'analyse est trop long",
     "ko-KR": "분석 시간이 너무 깁니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12716-12726)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12788-12798)"
     ],
     "$id": 38305,
     "$reviewed": {
@@ -274,7 +274,7 @@
     "fr-FR": "Il est recommandé de passer à un schéma d'identification plus léger dans les paramètres",
     "ko-KR": "이 설정에서 가벼운 식별 방식으로 변경하는 것이 좋습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12745-12766)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12817-12838)"
     ],
     "$id": 38306,
     "$reviewed": {
@@ -751,18 +751,7 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2724-2731)"
     ],
-    "$id": 32695,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32695
   },
   "本次视频分析前置处理耗时较长，画面识别已暂停，可稍后点击重试": {
     "en-US": "Video pre-processing took too long, so visual recognition has been paused. Click retry later.",

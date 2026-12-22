@@ -654,7 +654,15 @@ export function AnalysisQueueContent({
                             : t('当前显存紧张，暂无法启动影音增强')
                         )
                       } else if (res.code === 'ERR_ENGINE_BUSY') {
-                        toast.warning(t('当前有其他工作区正在执行影音增强，请稍后再试'))
+                        const heldByOtherWorkspace =
+                          typeof res.holdingWorkspaceId === 'string' &&
+                          res.holdingWorkspaceId.length > 0 &&
+                          res.holdingWorkspaceId !== String(effectiveWsId)
+                        toast.warning(
+                          heldByOtherWorkspace
+                            ? t('当前有其他工作区正在执行影音增强，请稍后再试')
+                            : t('系统繁忙，请稍后再试')
+                        )
                       } else if (res.code === 'ERR_JOB_ALREADY_RUNNING') {
                         toast.info(t('当前工作区影音增强已在运行中'))
                       } else {

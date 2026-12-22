@@ -134,8 +134,8 @@
     "fr-FR": "Échec de l'ajout à la file d'attente d'analyse",
     "ko-KR": "분석 대기열에 추가하지 못했습니다",
     "$files": [
-      "src/renderer/stores/analysis-queue-store.ts(16132-16144)",
-      "src/renderer/stores/analysis-queue-store.ts(17477-17489)"
+      "src/renderer/stores/analysis-queue-store.ts(16251-16263)",
+      "src/renderer/stores/analysis-queue-store.ts(17596-17608)"
     ],
     "$id": 35043,
     "$reviewed": {
@@ -160,7 +160,7 @@
     "de-DE": "Für den aktuellen Arbeitsbereich ist keine KI-Richtlinie konfiguriert und die Analyse ist angehalten. Bitte schließen Sie zunächst die Arbeitsbereichskonfiguration ab.",
     "fr-FR": "L’espace de travail actuel n’a aucune stratégie d’IA configurée et l’analyse est suspendue. Veuillez d'abord terminer la configuration de l'espace de travail.",
     "ko-KR": "현재 작업 영역에는 구성된 AI 정책이 없으며 분석이 일시 중지되었습니다. 먼저 작업공간 구성을 완료하세요.",
-    "$files": ["src/renderer/stores/analysis-queue-store.ts(47633-47669)"],
+    "$files": ["src/renderer/stores/analysis-queue-store.ts(47752-47788)"],
     "$id": 22924,
     "$reviewed": {
       "ar-EG": "e4c1929d",
@@ -184,7 +184,7 @@
     "de-DE": "Gehen Sie zur Konfiguration",
     "fr-FR": "Aller à la configuration",
     "ko-KR": "구성으로 이동",
-    "$files": ["src/renderer/stores/analysis-queue-store.ts(47759-47767)"],
+    "$files": ["src/renderer/stores/analysis-queue-store.ts(47878-47886)"],
     "$id": 22925,
     "$reviewed": {
       "ar-EG": "4ba56005",
@@ -3527,18 +3527,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(35842-35849)"],
-    "$id": 35592,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 35592
   },
   "旧版文件清理等待重启应用，重启后可重新安装": {
     "en-US": "Cleanup of old version files is waiting for an app restart; you can reinstall after restarting.",

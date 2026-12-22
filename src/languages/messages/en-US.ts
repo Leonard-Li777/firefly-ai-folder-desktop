@@ -869,6 +869,7 @@ export default {
   '7253': 'Text Extensions',
   '7255': 'Marked documents',
   '7258': 'Diff files',
+  '7259': 'Subtitles',
   '7260': 'Subdivision of text files',
   '7261': 'Format characteristics',
   '7262': 'Document subdivision',
@@ -10955,6 +10956,10 @@ export default {
   '33652': 'Edit the sorting strategy description for the current virtual directory',
   '33660':
     'The current workflow does not currently contain audio and video files, and the following voice dictation settings will not take effect.',
+  '34815':
+    'Background file analysis has been temporarily suspended, and computing power will be used first for the current classification, and will be automatically resumed after completion.',
+  '34816':
+    'It is detected that background file analysis is running. It is recommended to pause file analysis and give up computing power to file classification to reduce waiting or failure.',
   '34934':
     'The plug-in file may be tampered with or the key version does not match, please download from the official source',
   '34935': 'Face recognition and photo album character clustering',
@@ -14853,9 +14858,6 @@ export default {
   '40911': 'Label Timeline',
   '40912': 'Label timeline display mode',
   '40913': 'Toggle expanded subtitle lines',
-  '40914': 'Subtitles',
-  '40915': 'Single line',
-  '40916': 'Two lines',
   '40917': 'There are no subtitles in the current time period',
   '40918': 'Follow',
   '40919': 'Full text',
@@ -15152,7 +15154,6 @@ export default {
   '41370': 'Click to show only translated subtitles',
   '41371': 'Click to display bilingual subtitles',
   '41372': 'Bilingual',
-  '41373': 'Clips',
   '41374': 'Hidden, click to expand',
   '41375': 'Content timeline',
   '41376': 'Display mode',
