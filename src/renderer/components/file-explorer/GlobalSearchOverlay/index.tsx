@@ -119,6 +119,8 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     } catch (e) {}
     return 'search-list'
   })
+  const viewModeRef = useRef<ViewMode>(viewMode)
+  viewModeRef.current = viewMode
 
   const handleViewModeChange = useCallback((mode: ViewMode) => {
     const targetMode = mode === 'list' ? 'search-list' : mode
@@ -308,6 +310,17 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     }
   }, [isSearchActive])
 
+  // 获取搜索结果列表的实际滚动容器（按选择器优先级查询，避免 DOM 前置的无关 .overflow-y-auto 拦截）
+  const getSearchScroller = useCallback((): HTMLElement | null => {
+    const root = overlayContainerRef.current
+    if (!root) return null
+    return (
+      root.querySelector<HTMLElement>(
+        '[data-scroll-container="virtual-file-list"] .scrollbar-thin'
+      ) ?? root.querySelector<HTMLElement>('.scrollbar-thin, .List, .overflow-y-auto')
+    )
+  }, [])
+
   // 提取置换前当前可见行首个文件的路径作为滚动锚点 (Scroll Anchor)
   const getFirstVisibleItemPath = useCallback((): string | null => {
     if (!overlayContainerRef.current) return null
@@ -327,7 +340,13 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
   // Phase 2 全量置换：保持激活项、多选区重连并防视口跳跃
   const handlePhase2Replace = useCallback(
     (completeItems: FileItem[]) => {
-      const anchorPath = getFirstVisibleItemPath()
+      const scroller = getSearchScroller()
+      const currentScrollTop = scroller?.scrollTop ?? 0
+      // 仅当用户在 search-list 模式下已主动向下滚动（超过首行高度）时才做锚点保持；
+      // 停留在首屏顶部（scrollTop <= 首行高度）时绝不锚定 Phase 1 首项，避免 Phase 2 语义高优结果把视口推到列表中部。
+      const shouldAnchorScroll =
+        viewModeRef.current === 'search-list' && currentScrollTop > SEARCH_LIST_ROW_HEIGHT
+      const anchorPath = shouldAnchorScroll ? getFirstVisibleItemPath() : null
 
       // 1. 激活项与多选区重连
       setActiveItem(prevActive => {
@@ -344,23 +363,18 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
       // 2. 全量置换结果集
       setSearchResults(completeItems)
 
-      // 3. 滚动锚定防跳跃：若存在锚点文件，在新结果集定位
-      if (anchorPath) {
+      // 3. 滚动锚定防跳跃：仅在用户已向下浏览时定位锚点文件；首屏态保持顶部 0
+      if (anchorPath && scroller) {
         const newIndex = completeItems.findIndex(item => item.path === anchorPath)
-        if (newIndex >= 0 && overlayContainerRef.current) {
-          const scroller = overlayContainerRef.current.querySelector<HTMLElement>(
-            '[data-scroll-container="virtual-file-list"] .scrollbar-thin, .scrollbar-thin, .List, .overflow-y-auto'
-          )
-          if (scroller) {
-            const targetScrollTop = newIndex * SEARCH_LIST_ROW_HEIGHT
-            if (Math.abs(scroller.scrollTop - targetScrollTop) > SEARCH_LIST_ROW_HEIGHT * 2) {
-              scroller.scrollTop = targetScrollTop
-            }
+        if (newIndex >= 0) {
+          const targetScrollTop = newIndex * SEARCH_LIST_ROW_HEIGHT
+          if (Math.abs(scroller.scrollTop - targetScrollTop) > SEARCH_LIST_ROW_HEIGHT * 2) {
+            scroller.scrollTop = targetScrollTop
           }
         }
       }
     },
-    [getFirstVisibleItemPath]
+    [getFirstVisibleItemPath, getSearchScroller]
   )
 
   /**
@@ -715,6 +729,11 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     setIsLoading(true)
     const currentSeq = ++searchSeqRef.current
     frozenSeqRef.current = -1
+    // 开启新一轮检索时将滚动位置归零，防止上一轮搜索的滚动偏移污染新结果首屏
+    const currentScroller = getSearchScroller()
+    if (currentScroller && currentScroller.scrollTop > 0) {
+      currentScroller.scrollTop = 0
+    }
     const activeCtx: ActiveSearchContext = {
       requestId: currentSeq,
       epoch: searchCommitRef.current.requestEpoch
@@ -888,7 +907,8 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     workspaceDirectory?.path,
     similarityThresholdPct,
     handlePhase2Replace,
-    applyCommit
+    applyCommit,
+    getSearchScroller
   ])
 
   // 4. 键盘事件监听 (Escape 退出)

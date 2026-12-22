@@ -629,6 +629,78 @@ export function queryVideoChunkTagCandidates(
 }
 
 /**
+ * 热字段 + 标签多词 AND 精确交集召回：
+ * - 每个词元均须命中 smart_name / description / wf.name / 标签之一；
+ * - 排序优先级：0 = 整串连续命中 smart_name/wf.name，1 = 全词元命中 smart_name/wf.name（如「白色走廊」命中「白色几何走廊」），2 = 其余（描述/标签组合命中）。
+ */
+function queryHotFieldAndTagAndCandidates(
+  db: Database.Database,
+  safeTokens: string[],
+  trimmedKeyword: string,
+  extraWhere: string,
+  queryParams: unknown[],
+  aliasLocale: string,
+  limit: number
+): Array<{ file_fingerprint: string }> {
+  if (safeTokens.length === 0 || limit <= 0) return []
+  const likeConditions: string[] = []
+  const likeParams: unknown[] = []
+  const allTokensInNameConditions: string[] = []
+  const allTokensInNameParams: unknown[] = []
+  for (const token of safeTokens) {
+    const p = `%${token.replace(/([%_\\])/g, '\\$1')}%`
+    likeConditions.push(`(
+      f.smart_name LIKE ? ESCAPE '\\'
+      OR f.description LIKE ? ESCAPE '\\'
+      OR wf.name LIKE ? ESCAPE '\\'
+      OR f.file_fingerprint IN (
+        SELECT ftr.file_fingerprint
+        FROM file_tag_relations ftr
+        JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+        WHERE tpa.ancestor_code IN (
+          SELECT tag_code FROM tag_aliases WHERE locale = ? AND lemma LIKE ? ESCAPE '\\'
+          UNION
+          SELECT code FROM file_tags_private WHERE name LIKE ? ESCAPE '\\'
+        )
+      )
+    )`)
+    // 占位符：3 个热字段 LIKE → locale → alias LIKE → 私有标签 LIKE
+    likeParams.push(p, p, p, aliasLocale, p, p)
+    allTokensInNameConditions.push(
+      `(f.smart_name LIKE ? ESCAPE '\\' OR wf.name LIKE ? ESCAPE '\\')`
+    )
+    allTokensInNameParams.push(p, p)
+  }
+  const allInNameClause =
+    safeTokens.length >= 2 ? `WHEN ${allTokensInNameConditions.join(' AND ')} THEN 1` : ''
+  const sql = `
+    SELECT f.file_fingerprint AS file_fingerprint
+    FROM files f
+    JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+    WHERE ${likeConditions.join(' AND ')}
+      ${extraWhere}
+    GROUP BY f.file_fingerprint
+    ORDER BY
+      MIN(CASE
+        WHEN f.smart_name LIKE ? ESCAPE '\\' THEN 0
+        WHEN wf.name LIKE ? ESCAPE '\\' THEN 0
+        ${allInNameClause}
+        ELSE 2
+      END) ASC,
+      MAX(wf.id) DESC
+    LIMIT ?
+  `
+  const exactNameParam = `%${trimmedKeyword.replace(/([%_\\])/g, '\\$1')}%`
+  const orderParams =
+    safeTokens.length >= 2
+      ? [exactNameParam, exactNameParam, ...allTokensInNameParams]
+      : [exactNameParam, exactNameParam]
+  return db.prepare(sql).all(...likeParams, ...queryParams, ...orderParams, limit) as Array<{
+    file_fingerprint: string
+  }>
+}
+
+/**
  * FTS5 快速字面候选（按 bm25 权重升序 = 相关度降序），包含短词/多词智能 LIKE 安全降级召回，返回 null 表示该路失败。
  *
  * 原生 FTS5 字面路（files_meta_fts 热元数据 / files_body_fts 冷正文，各自归一化后按层权融合）。
@@ -727,6 +799,45 @@ export function queryFtsCandidates(
     })
     const combinedTokens = analyzed.coreRecallTokens
 
+    // 1.2 多词非连续精确交集路（Phase 1 首屏优先）：
+    // 当查询拆出 >=2 个有效词元（如「白色走廊」→「白色」「走廊」），FTS5 整串短语 MATCH 无法命中
+    // 间隔插入修饰词的智能名/描述（如「[图片]3D渲染_白色几何走廊.webp」）；若直接进入下方 OR 标签路由，
+    // 大量仅含单词元（「白色」）的标签命中会占满 rows 并跳过 AND 降级，导致全词元命中无法在 Phase 1 首屏上屏。
+    // 因此在 FTS5 整串短语命中之后、单词元 OR 标签路由之前先执行多词 AND 热字段+标签交集查询，
+    // 按全词元名匹配优先去重并入 rows，确保排在单词元 OR 标签命中之前。
+    const multiTokenAndTokens = analyzed.recallTokens.slice(0, 8)
+    let multiTokenAndAttempted = false
+    if (multiTokenAndTokens.length >= 2 && rows.length < poolSize) {
+      multiTokenAndAttempted = true
+      try {
+        const andRows = queryHotFieldAndTagAndCandidates(
+          host.db,
+          multiTokenAndTokens,
+          trimmed,
+          extraWhere,
+          queryParams,
+          aliasLocale,
+          poolSize
+        )
+        if (andRows.length > 0) {
+          const seen = new Set(rows.map(r => r.file_fingerprint))
+          for (const r of andRows) {
+            if (!seen.has(r.file_fingerprint)) {
+              rows.push(r)
+              seen.add(r.file_fingerprint)
+            }
+          }
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err)
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[HybridSearchArbiter] 多词 AND 热字段交集召回异常，继续后续路由: ',
+          msg
+        )
+      }
+    }
+
     // Issue 03 Step 3：标签名 B-tree 联合路由与 FTS 命中取并集。
     // 旧实现仅在 FTS 零命中时才进标签路由：若标签名恰好在某文件正文出现，
     // 真正挂载该标签却未出现该词的文件会永远召回不到。
@@ -781,50 +892,21 @@ export function queryFtsCandidates(
       // Issue 03 Step 3：取消 9 列 FTS %LIKE% 全表扫与 BLOB 解压，仅走热字段 + 标签 B-tree 联合路由。
       // < 3 字符短词同样使用本快道（物理 trigram 无法索引短词）。
       const safeTokens = combinedTokens.slice(0, 8)
-      const likeConditions: string[] = []
-      const likeParams: any[] = []
-      for (const token of safeTokens) {
-        const p = `%${token.replace(/([%_\\])/g, '\\$1')}%`
-        likeConditions.push(`(
-          f.smart_name LIKE ? ESCAPE '\\'
-          OR f.description LIKE ? ESCAPE '\\'
-          OR wf.name LIKE ? ESCAPE '\\'
-          OR f.file_fingerprint IN (
-            SELECT ftr.file_fingerprint
-            FROM file_tag_relations ftr
-            JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
-            WHERE tpa.ancestor_code IN (
-              SELECT tag_code FROM tag_aliases WHERE locale = ? AND lemma LIKE ? ESCAPE '\\'
-              UNION
-              SELECT code FROM file_tags_private WHERE name LIKE ? ESCAPE '\\'
-            )
-          )
-        )`)
-        // 占位符：3 个热字段 LIKE → locale → alias LIKE → 私有标签 LIKE
-        likeParams.push(p, p, p, aliasLocale, p, p)
+      const sameAsMultiTokenAnd =
+        multiTokenAndAttempted &&
+        safeTokens.length === multiTokenAndTokens.length &&
+        safeTokens.every((t, idx) => t === multiTokenAndTokens[idx])
+      if (!sameAsMultiTokenAnd) {
+        rows = queryHotFieldAndTagAndCandidates(
+          host.db,
+          safeTokens,
+          trimmed,
+          extraWhere,
+          queryParams,
+          aliasLocale,
+          poolSize
+        )
       }
-      const fallbackSql = `
-        SELECT f.file_fingerprint AS file_fingerprint
-        FROM files f
-        JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
-        WHERE ${likeConditions.join(' AND ')}
-          ${extraWhere}
-        GROUP BY f.file_fingerprint
-        ORDER BY
-          MIN(CASE
-            WHEN f.smart_name LIKE ? ESCAPE '\\' THEN 0
-            WHEN wf.name LIKE ? ESCAPE '\\' THEN 0
-            ELSE 1
-          END) ASC,
-          wf.id DESC
-        LIMIT ?
-      `
-      const exactNameParam = `%${trimmed.replace(/([%_\\])/g, '\\$1')}%`
-      rows = host.db
-        .prepare(fallbackSql)
-        .all(...likeParams, ...queryParams, exactNameParam, exactNameParam, poolSize) as Array<{
-        file_fingerprint: string
-      }>
     }
 
     // 双字短词低频点查结果并入 LIKE 召回头部（保序去重，点查命中优先，绝不漏召回）
