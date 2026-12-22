@@ -1,0 +1,307 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import * as fs from 'fs'
+import * as path from 'path'
+import Database from 'better-sqlite3'
+import type { BilingualSubtitleCueView } from '@firefly/types'
+import {
+  FakeVramArbiter,
+  MockAsrEngine,
+  MockMtEngine,
+  SubtitleCapabilityCalibrator
+} from '@firefly/core-engine'
+import { V7_REALTIME_BILINGUAL_SUBTITLES_UP_SQL } from '../../../runtime-services/database/database'
+import { SubtitleRuntimeService } from '../../../runtime-services/ai/subtitle-runtime-service'
+import {
+  SUBTITLE_IPC_CHANNELS,
+  registerSubtitleIPCHandlers,
+  type IpcMainLike,
+  type IpcSenderLike
+} from '../index'
+import {
+  applySubtitleGapBridging,
+  resolveActiveBilingualCue,
+  wrapSubtitleLineNetflix
+} from '../../../../renderer/components/subtitles/subtitle-display-utils'
+
+function createInMemoryDb(): Database.Database {
+  const db = new Database(':memory:')
+  db.exec(`
+    CREATE TABLE workspace_files (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL,
+      path TEXT NOT NULL,
+      name TEXT NOT NULL,
+      file_fingerprint TEXT,
+      is_ignored INTEGER NOT NULL DEFAULT 0
+    );
+  `)
+  db.exec(V7_REALTIME_BILINGUAL_SUBTITLES_UP_SQL)
+  return db
+}
+
+function createFakeIpc() {
+  const handlers = new Map<string, (event: { sender: IpcSenderLike }, ...args: any[]) => any>()
+  const ipc: IpcMainLike = {
+    handle: (ch, fn) => {
+      handlers.set(ch, fn)
+    },
+    removeHandler: ch => {
+      handlers.delete(ch)
+    }
+  }
+  return { handlers, ipc }
+}
+
+function createFakeSender(id: number) {
+  let destroyed = false
+  const destroyListeners: Array<() => void> = []
+  const sent: Array<{ channel: string; payload: unknown }> = []
+  const sender: IpcSenderLike = {
+    id,
+    isDestroyed: () => destroyed,
+    send: (channel, payload) => sent.push({ channel, payload }),
+    once: (_ev, listener) => destroyListeners.push(listener)
+  }
+  return {
+    sender,
+    sent,
+    destroy: () => {
+      destroyed = true
+      for (const fn of destroyListeners.splice(0)) fn()
+    }
+  }
+}
+
+describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥接与 i18n/黑话零违规 (AC-8 / AC-9)', () => {
+  let db: Database.Database
+
+  beforeEach(() => {
+    db = createInMemoryDb()
+  })
+
+  afterEach(() => {
+    db.close()
+  })
+
+  it('全部 11 条 IPC 通道注册完整，且 webContents 销毁后 P0 会话与租约 100% 自动回收', async () => {
+    const arbiter = new FakeVramArbiter()
+    const svc = new SubtitleRuntimeService({
+      db,
+      asrEngine: new MockAsrEngine({ detectedLang: 'en' }),
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      vramArbiter: arbiter
+    })
+
+    const { handlers, ipc } = createFakeIpc()
+    const reg = registerSubtitleIPCHandlers({ ipc, getService: () => svc })
+
+    for (const ch of SUBTITLE_IPC_CHANNELS) {
+      expect(handlers.has(ch), `缺少 IPC 通道 ${ch}`).toBe(true)
+    }
+
+    const fakeWin = createFakeSender(42)
+    const startRes = await handlers.get('subtitle:start-session')!(
+      { sender: fakeWin.sender },
+      {
+        workspaceId: 1,
+        fileFingerprint: 'fp_gc',
+        filePath: 'D:\\gc.mp4',
+        tgtLang: 'zh-CN',
+        bilingualMode: true,
+        playheadMs: 0
+      }
+    )
+    expect(startRes.sessionEpoch).toBeGreaterThan(0)
+    expect(svc.isSubtitleForegroundActive()).toBe(true)
+    expect(arbiter.getActiveHolder()).not.toBeNull()
+
+    // Seek 递增 sessionEpoch
+    const seekRes = await handlers.get('subtitle:seek')!(
+      { sender: fakeWin.sender },
+      { sessionId: startRes.sessionId, positionMs: 15_000 }
+    )
+    expect(seekRes.sessionEpoch).toBeGreaterThan(startRes.sessionEpoch)
+
+    // 模拟窗口关闭/崩溃触发 webContents destroyed
+    fakeWin.destroy()
+    await new Promise(r => setTimeout(r, 20))
+
+    expect(svc.isSubtitleForegroundActive()).toBe(false)
+    expect(arbiter.getActiveHolder()).toBeNull()
+    reg.unregister()
+  })
+
+  it('AC-9: capability_limited 弹窗确认后以 P1_USER_IMMEDIATE 插队；模型缺失/损坏/缺辅助文件绝不入队', async () => {
+    // 1. capability_limited -> needsUserPromptForQueue = true，确认后 P1 入队
+    const modeCSvc = new SubtitleRuntimeService({
+      db,
+      asrEngine: new MockAsrEngine(),
+      mtEngine: new MockMtEngine()
+    })
+    modeCSvc.calibrator.forceModeC('capability_limited')
+
+    const startCap = await modeCSvc.startSession(1, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_cap_lim',
+      filePath: 'D:\\cap.mp4',
+      tgtLang: 'zh-CN',
+      bilingualMode: true
+    })
+    expect(startCap.executionMode).toBe('MODE_C')
+    expect(startCap.modeCReason).toBe('capability_limited')
+    expect(startCap.needsUserPromptForQueue).toBe(true)
+
+    const enqRes = await modeCSvc.enqueueImmediate({
+      workspaceId: 1,
+      fileFingerprint: 'fp_cap_lim',
+      sourceKey: startCap.sourceKey,
+      tgtLang: 'zh-CN',
+      triggerSource: 'playback_prompt',
+      playheadMs: 12_000
+    })
+    expect('job' in enqRes).toBe(true)
+    if ('job' in enqRes) {
+      expect(enqRes.job.priority).toBe('P1_USER_IMMEDIATE')
+    }
+
+    // 2. 模型缺失 / 损坏 / 缺辅助文件 / 下载中 -> 绝不弹窗入队且 enqueueImmediate 被拦截
+    for (const readiness of [
+      'model_missing',
+      'model_downloading',
+      'model_corrupted',
+      'model_aux_file_missing'
+    ] as const) {
+      const brokenMt = new MockMtEngine({
+        healthStatus: { state: 'stopped', modelId: 'hy-mt3-1.8b', modelReadiness: readiness }
+      })
+      const brokenSvc = new SubtitleRuntimeService({
+        db,
+        asrEngine: new MockAsrEngine(),
+        mtEngine: brokenMt
+      })
+      const res = await brokenSvc.startSession(2, {
+        workspaceId: 1,
+        fileFingerprint: `fp_${readiness}`,
+        filePath: 'D:\\broken.mp4',
+        tgtLang: 'zh-CN',
+        bilingualMode: true
+      })
+      expect(res.modelReadiness).toBe(readiness)
+      expect(res.needsUserPromptForQueue).toBe(false)
+
+      const blocked = await brokenSvc.enqueueImmediate({
+        workspaceId: 1,
+        fileFingerprint: `fp_${readiness}`,
+        sourceKey: res.sourceKey,
+        tgtLang: 'zh-CN',
+        triggerSource: 'playback_prompt'
+      })
+      expect('blockedReason' in blocked && blocked.blockedReason).toBe(readiness)
+    }
+  })
+
+  it('AC-8: 间隙桥接仅作用于 80ms<gap<500ms 且非 timingEdited/userEdited，静音 ≥2.5s 才回退摘要，Netflix 折行合规', () => {
+    const mkCue = (
+      cueId: string,
+      startMs: number,
+      endMs: number,
+      extra?: Partial<BilingualSubtitleCueView>
+    ): BilingualSubtitleCueView => ({
+      cueId,
+      startMs,
+      endMs,
+      srcText: 'src',
+      srcState: 'FINAL',
+      tgtText: '译文',
+      trStatus: 'TRANSLATED',
+      userEdited: false,
+      timingEdited: false,
+      needsReview: false,
+      revision: 1,
+      ...extra
+    })
+
+    const cues = [
+      mkCue('a', 0, 2000), // gap to b = 300ms -> 应桥接至 2299ms (< 2300ms)
+      mkCue('b', 2300, 4000, { timingEdited: true }), // gap to c = 300ms 但 timingEdited -> 豁免
+      mkCue('c', 4300, 6000), // gap to d = 80ms (边界不满足 > 80ms) -> 不桥接
+      mkCue('d', 6080, 8000), // gap to e = 500ms (边界不满足 < 500ms) -> 不桥接
+      mkCue('e', 8500, 15300), // duration=6800ms, gap to f=400ms -> 桥接上限 <= 7000ms (15500)
+      mkCue('f', 15700, 17000),
+      mkCue('g', 20000, 22000) // f 到 g 间隔 3000ms (>= 2.5s)
+    ]
+
+    const bridged = applySubtitleGapBridging(cues)
+    expect(bridged[0].wasBridged).toBe(true)
+    expect(bridged[0].displayEndMs).toBeGreaterThanOrEqual(2000)
+    expect(bridged[0].displayEndMs).toBeLessThan(2300)
+
+    expect(bridged[1].wasBridged).toBe(false)
+    expect(bridged[1].displayEndMs).toBe(4000)
+
+    expect(bridged[2].wasBridged).toBe(false)
+    expect(bridged[3].wasBridged).toBe(false)
+
+    expect(bridged[4].wasBridged).toBe(true)
+    expect(bridged[4].displayEndMs - bridged[4].displayStartMs).toBeLessThanOrEqual(7000)
+
+    // 静音 < 2.5s (d->e 仅 500ms) 不回退摘要
+    const shortSilence = resolveActiveBilingualCue({
+      cues: bridged,
+      currentTimeSec: 8.2,
+      summaryText: '画面摘要'
+    })
+    expect(shortSilence.kind).toBe('silence_hold')
+
+    // 静音 >= 2.5s (f->g 为 3.0s) 回退摘要
+    const longSilence = resolveActiveBilingualCue({
+      cues: bridged,
+      currentTimeSec: 18.0,
+      summaryText: '画面摘要'
+    })
+    expect(longSilence.kind).toBe('summary')
+
+    // Netflix 折行约束：简中 ≤ 16 字/行，拉丁 ≤ 42 字符/行
+    const zhLines = wrapSubtitleLineNetflix(
+      '这是一段超过十六个字需要自动优雅折行的中文字幕内容测试'
+    )
+    expect(zhLines.length).toBe(2)
+    expect(zhLines[0].length).toBeLessThanOrEqual(16)
+    expect(zhLines[1].length).toBeLessThanOrEqual(16)
+
+    const enLines = wrapSubtitleLineNetflix(
+      'This is a significantly longer English subtitle sentence that must wrap cleanly under forty two characters per line.'
+    )
+    expect(enLines.length).toBe(2)
+    expect(enLines[0].length).toBeLessThanOrEqual(42)
+    expect(enLines[1].length).toBeLessThanOrEqual(42)
+  })
+
+  it('前端文案与 i18n 静态审计: 零工程黑话、零动态 t() 入参', () => {
+    const uiFiles = [
+      path.resolve(__dirname, '../../../../renderer/components/subtitles/SubtitleModeCPrompt.tsx'),
+      path.resolve(
+        __dirname,
+        '../../../../renderer/components/subtitles/SubtitleExtractionQueueTab.tsx'
+      )
+    ]
+
+    const forbiddenJargon = /\b(RTF|TTFT|VAD|GGUF|llama-server|Mode\s+[ABC])\b/i
+    const dynamicTCall = /\bt\(\s*(?!['"`])/g
+
+    for (const file of uiFiles) {
+      const src = fs.readFileSync(file, 'utf8')
+      // 检查所有 t('...') 字符串字面量内不含工程黑话
+      const literalMatches = [...src.matchAll(/\bt\(\s*(['"])([\s\S]*?)\1/g)]
+      expect(literalMatches.length).toBeGreaterThan(0)
+      for (const m of literalMatches) {
+        expect(forbiddenJargon.test(m[2]), `${path.basename(file)} 含工程黑话: ${m[2]}`).toBe(false)
+      }
+      // 严禁动态变量传入 t(...)
+      const strippedComments = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+      expect(dynamicTCall.test(strippedComments), `${path.basename(file)} 存在动态 t() 调用`).toBe(
+        false
+      )
+    }
+  })
+})

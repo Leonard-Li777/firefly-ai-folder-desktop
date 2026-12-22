@@ -12,6 +12,12 @@ import { sanitizeStage3SummaryText } from '@firefly/shared'
 import { t } from '@app/languages'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
 import type { MediaFitMode } from '../../../stores/preview-overlay-store'
+import type { BilingualSubtitleCueView } from '@firefly/types'
+import {
+  applySubtitleGapBridging,
+  resolveActiveBilingualCue,
+  wrapSubtitleLineNetflix
+} from '../../subtitles/subtitle-display-utils'
 import { computeMediaMultimodalSideBySide, MEDIA_LAYOUT_BY_MODE } from './layout-utils'
 
 export interface UnsupportedPreviewProps {
@@ -659,12 +665,23 @@ export interface VideoFollowSubtitleBarProps {
   isPrivate: boolean
   hasEffectiveAudio: boolean
   formatTimestamp?: (sec: number) => string
+  /** 实时双语字幕数据源（Ticket 06：与既有 Stage3 segments 共享同一套跟随字幕条，绝不新建第二套组件） */
+  subtitleCues?: readonly BilingualSubtitleCueView[]
+  /** 受控展开行数（0=隐藏 / 1=单行 / 2=双行），不传时自动回退内部默认状态 */
+  expandedLines?: 0 | 1 | 2
+  defaultExpandedLines?: 0 | 1 | 2
+  onExpandedLinesChange?: (lines: 0 | 1 | 2) => void
+  /** 受控双语开关，不传时自动回退内部默认状态 */
+  showBilingual?: boolean
+  defaultShowBilingual?: boolean
+  onShowBilingualChange?: (show: boolean) => void
 }
 
 /**
- * 进度条正下方跟随字幕条（Spec §2.4.1）：
- * - 默认展开单行，支持在 单行(1) → 双行(2) → 隐藏(0) 之间循环切换
- * - 精准展示当前切片描述；播入带时间戳的对话字幕时自动切换为字幕，字幕过期（含前后余量）后自动回显切片描述
+ * 进度条正下方跟随字幕条（Spec §2.4.1 & Ticket 06 受控化演进）：
+ * - 默认展开单行，支持在 单行(1) → 双行(2) → 隐藏(0) 之间循环切换（支持受控 + 默认回退）
+ * - 精准展示实时双语字幕或切片描述；实时字幕经渲染层 80ms < gap < 500ms 桥接与 Netflix 折行约束，
+ *   静音 ≥ 2.5s 后才回退切片摘要避免闪烁
  * - activeIndex === -1（空隙/末段后）不显示过期字幕
  * - 私有目录严格施加 ph-mask
  */
@@ -674,28 +691,109 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   currentTimeSec,
   isPrivate,
   hasEffectiveAudio,
-  formatTimestamp = defaultFormatSec
+  formatTimestamp = defaultFormatSec,
+  subtitleCues,
+  expandedLines: controlledExpandedLines,
+  defaultExpandedLines = 1,
+  onExpandedLinesChange,
+  showBilingual: controlledShowBilingual,
+  defaultShowBilingual = true,
+  onShowBilingualChange
 }) => {
-  const [expandedLines, setExpandedLines] = React.useState<0 | 1 | 2>(1)
-  const [showBilingual, setShowBilingual] = React.useState<boolean>(true)
-  const hasBilingualCues = React.useMemo(
-    () =>
-      segments.some(
-        seg =>
-          Array.isArray(seg.speechCues) &&
-          seg.speechCues.some(
-            cue =>
-              typeof cue?.originalText === 'string' &&
-              cue.originalText.trim().length > 0 &&
-              cue.originalText.trim() !== String(cue?.text ?? '').trim()
-          )
-      ),
-    [segments]
+  const [internalExpandedLines, setInternalExpandedLines] = React.useState<0 | 1 | 2>(
+    defaultExpandedLines
   )
-  if (segments.length === 0) return null
+  const [internalShowBilingual, setInternalShowBilingual] =
+    React.useState<boolean>(defaultShowBilingual)
+
+  const expandedLines = controlledExpandedLines ?? internalExpandedLines
+  const showBilingual = controlledShowBilingual ?? internalShowBilingual
+
+  const handleCycleExpandedLines = React.useCallback(() => {
+    const next: 0 | 1 | 2 = expandedLines === 1 ? 2 : expandedLines === 2 ? 0 : 1
+    if (controlledExpandedLines === undefined) {
+      setInternalExpandedLines(next)
+    }
+    onExpandedLinesChange?.(next)
+  }, [controlledExpandedLines, expandedLines, onExpandedLinesChange])
+
+  const handleToggleBilingual = React.useCallback(() => {
+    const next = !showBilingual
+    if (controlledShowBilingual === undefined) {
+      setInternalShowBilingual(next)
+    }
+    onShowBilingualChange?.(next)
+  }, [controlledShowBilingual, showBilingual, onShowBilingualChange])
+
+  const bridgedSubtitleCues = React.useMemo(
+    () => (subtitleCues && subtitleCues.length > 0 ? applySubtitleGapBridging(subtitleCues) : []),
+    [subtitleCues]
+  )
+
+  const hasBilingualCues = React.useMemo(() => {
+    if (
+      bridgedSubtitleCues.some(
+        cue =>
+          cue.srcText.trim().length > 0 &&
+          cue.tgtText.trim().length > 0 &&
+          cue.srcText.trim() !== cue.tgtText.trim()
+      )
+    ) {
+      return true
+    }
+    return segments.some(
+      seg =>
+        Array.isArray(seg.speechCues) &&
+        seg.speechCues.some(
+          cue =>
+            typeof cue?.originalText === 'string' &&
+            cue.originalText.trim().length > 0 &&
+            cue.originalText.trim() !== String(cue?.text ?? '').trim()
+        )
+    )
+  }, [bridgedSubtitleCues, segments])
+
+  if (segments.length === 0 && bridgedSubtitleCues.length === 0) return null
 
   const activeSeg = activeIndex >= 0 && activeIndex < segments.length ? segments[activeIndex] : null
-  const display = resolveFollowSubtitleDisplay(activeSeg, currentTimeSec, hasEffectiveAudio)
+  let display: FollowSubtitleDisplay | null = null
+
+  if (
+    bridgedSubtitleCues.length > 0 &&
+    typeof currentTimeSec === 'number' &&
+    Number.isFinite(currentTimeSec)
+  ) {
+    const resolved = resolveActiveBilingualCue({
+      cues: bridgedSubtitleCues,
+      currentTimeSec,
+      summaryText: activeSeg ? sanitizeStage3SummaryText(activeSeg.summary) : null,
+      summaryTimestampSec: activeSeg?.startSec ?? currentTimeSec
+    })
+    if (resolved.kind === 'cue') {
+      const primaryRaw = resolved.cue.tgtText.trim() || resolved.cue.srcText.trim()
+      const secondaryRaw =
+        resolved.cue.tgtText.trim() && resolved.cue.srcText.trim() !== resolved.cue.tgtText.trim()
+          ? resolved.cue.srcText.trim()
+          : undefined
+      display = {
+        mode: 'subtitle',
+        text: wrapSubtitleLineNetflix(primaryRaw).join('\n'),
+        ...(secondaryRaw ? { originalText: wrapSubtitleLineNetflix(secondaryRaw).join('\n') } : {}),
+        timestampSec: resolved.cue.displayStartMs / 1000,
+        cueIndex: 0
+      }
+    } else if (resolved.kind === 'summary') {
+      display = {
+        mode: 'summary',
+        text: resolved.text,
+        timestampSec: resolved.timestampSec,
+        cueIndex: -1
+      }
+    }
+  } else {
+    display = resolveFollowSubtitleDisplay(activeSeg, currentTimeSec, hasEffectiveAudio)
+  }
+
   const showOriginalLine =
     display?.mode === 'subtitle' && showBilingual && Boolean(display.originalText)
   const subtitleTooltip =
@@ -717,7 +815,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
         <button
           type="button"
           data-testid="video-follow-subtitle-toggle"
-          onClick={() => setExpandedLines(prev => (prev === 1 ? 2 : prev === 2 ? 0 : 1))}
+          onClick={handleCycleExpandedLines}
           className="inline-flex items-center text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer"
           title={t('切换跟随字幕展开行数')}
           aria-label={t('切换跟随字幕展开行数')}
@@ -729,7 +827,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
             type="button"
             data-testid="video-follow-subtitle-bilingual-toggle"
             data-bilingual-active={showBilingual ? 'true' : 'false'}
-            onClick={() => setShowBilingual(prev => !prev)}
+            onClick={handleToggleBilingual}
             className={cn(
               'px-1 py-0.2 rounded text-[10px] border transition-colors cursor-pointer',
               showBilingual
@@ -747,7 +845,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           data-testid="video-follow-subtitle-text"
           title={subtitleTooltip}
           className={cn(
-            'flex-1 min-w-0 leading-snug',
+            'flex-1 min-w-0 leading-snug whitespace-pre-line',
             display?.mode === 'subtitle' ? 'text-foreground font-medium' : 'text-foreground/85',
             showOriginalLine && expandedLines === 2
               ? ''
