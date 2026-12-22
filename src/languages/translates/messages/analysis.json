@@ -3396,7 +3396,7 @@
     }
   },
   "缓存/耗时": {
-    "en-US": "Cache / Time Consumed",
+    "en-US": "Cache/Time",
     "es-ES": "Caché / Tiempo consumido",
     "ar-EG": "الذاكرة المؤقتة/الوقت المستغرق",
     "pt-PT": "Cache/Tempo gasto",
@@ -3410,7 +3410,7 @@
     "$reviewed": {
       "ar-EG": "008cb204",
       "de-DE": "8ff82e45",
-      "en-US": "f688e9f6",
+      "en-US": "16676d67",
       "es-ES": "720d52d3",
       "fr-FR": "16444fff",
       "ja-JP": "52a0099e",

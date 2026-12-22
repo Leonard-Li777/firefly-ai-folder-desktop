@@ -518,13 +518,27 @@ export const VideoBackfillTabView: React.FC<VideoBackfillTabViewProps> = ({
           style={{ display: 'grid', gridTemplateColumns: GRID_VIDEOS, alignItems: 'center' }}
         >
           <div className="th-cell justify-center">#</div>
-          <div className="th-cell">{t('视频文件')}</div>
-          <div className="th-cell">{t('补全进度')}</div>
-          <div className="th-cell justify-center">{t('状态')}</div>
-          <div className="th-cell">{t('剩余切片')}</div>
-          <div className="th-cell justify-center">{t('时长')}</div>
-          <div className="th-cell justify-center">{t('总耗时')}</div>
-          <div className="th-cell justify-end">{t('操作')}</div>
+          <div className="th-cell" title={t('视频文件')}>
+            <span>{t('视频文件')}</span>
+          </div>
+          <div className="th-cell" title={t('补全进度')}>
+            <span>{t('补全进度')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('状态')}>
+            <span>{t('状态')}</span>
+          </div>
+          <div className="th-cell" title={t('剩余切片')}>
+            <span>{t('剩余切片')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('时长')}>
+            <span>{t('时长')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('总耗时')}>
+            <span>{t('总耗时')}</span>
+          </div>
+          <div className="th-cell justify-end" title={t('操作')}>
+            <span>{t('操作')}</span>
+          </div>
         </div>
         <div ref={containerRef} className="flex-1 min-h-0 min-w-[820px] overflow-hidden relative">
           {filteredItems.length === 0 ? (
