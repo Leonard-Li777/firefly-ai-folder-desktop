@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  NSFW_PERCEPTION_PIPELINE_VERSION,
   extractPerceptionSnapshot,
   mergePerceptionIntoContentMeta,
   readPerceptionFromContentMeta,
@@ -128,5 +129,30 @@ describe('exif-sanitizer', () => {
       ImageWidth: 1920,
       Duration: '0:03:32'
     })
+  })
+
+  it('PERCEPTION_META_KEYS 白名单完整保留 pipeline_version，且 sanitizePureFileExif 剥离之防止泄露至 exif', () => {
+    const rawMetadata = {
+      ImageWidth: 1024,
+      content_rating: 'r18',
+      nsfw_tags: ['R-18', '二次元色情'],
+      pipeline_version: NSFW_PERCEPTION_PIPELINE_VERSION
+    }
+
+    const pureExif = sanitizePureFileExif(rawMetadata)
+    expect(pureExif).toEqual({ ImageWidth: 1024 })
+    expect(pureExif?.pipeline_version).toBeUndefined()
+
+    const snapshot = extractPerceptionSnapshot(rawMetadata)
+    expect(snapshot.pipeline_version).toBe(NSFW_PERCEPTION_PIPELINE_VERSION)
+
+    const merged = mergePerceptionIntoContentMeta(
+      JSON.stringify({ naming_template_id: 'tpl_2' }),
+      snapshot,
+      true
+    )
+    const perception = readPerceptionFromContentMeta(merged)
+    expect(perception.pipeline_version).toBe(NSFW_PERCEPTION_PIPELINE_VERSION)
+    expect(perception.nsfw_tags).toEqual(['R-18', '二次元色情'])
   })
 })
