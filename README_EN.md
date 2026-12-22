@@ -1,327 +1,232 @@
-# <p align="center">Firefly AI Folder - Smart File Manager</p>
+<div align="center">
 
-### <p align="center"><a href="README.md">中文</a> | <b>English</b></p>
+<img src="./assets/icon.webp" width="96" alt="Firefly AI Folder Logo" />
 
-<p align="center">
-  <img src="./assets/icon.webp" width="128" alt="Firefly Logo">
+# Firefly AI Folder
+
+### **Natural-Language Search for Photos, Docs & Any Video Frame · 100% Offline on Any Laptop**
+
+<p>
+  <a href="README.md">简体中文</a> &nbsp;|&nbsp; <a href="README_EN.md"><b>English</b></a>
 </p>
 
-<p align="center">
-  <strong>AI-Driven Next-Generation File Management — Redefining Your Local File Organization</strong>
+<p>
+  <a href="https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases"><img src="https://img.shields.io/github/v/release/Leonard-Li777/firefly-ai-folder-desktop?style=flat-square&color=2563eb&label=Release" alt="Release" /></a>
+  <a href="https://www.aifolder.net"><img src="https://img.shields.io/badge/Website-www.aifolder.net-6366f1?style=flat-square" alt="Global Website" /></a>
+  <a href="https://aifolder.iocn.cn"><img src="https://img.shields.io/badge/China-aifolder.iocn.cn-0ea5e9?style=flat-square" alt="China Website" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-10b981?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Local-16a34a?style=flat-square" alt="Privacy" />
+  <img src="https://img.shields.io/badge/Languages-10%20Locales-f59e0b?style=flat-square" alt="Languages" />
+  <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-64748b?style=flat-square" alt="License" />
 </p>
 
-<p align="center">
-  <a href="../../LICENSE">
-    <img src="https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-blue.svg" alt="License">
-  </a>
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-green.svg" alt="Platform">
-  <img src="https://img.shields.io/badge/Status-Free-orange.svg" alt="Free">
-  <img src="https://img.shields.io/badge/Privacy-100%25%20Local-brightgreen.svg" alt="Privacy">
+<p>
+  <a href="https://www.aifolder.net/en-US/download"><b>🌐 Download</b></a> &nbsp;·&nbsp;
+  <a href="https://apps.microsoft.com/detail/9PNFBHMK00BX"><b>🪟 Microsoft Store</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases"><b>📦 GitHub Releases</b></a> &nbsp;·&nbsp;
+  <a href="https://seaeye777.itch.io/firefly-ai-folder"><b>🎮 itch.io</b></a> &nbsp;·&nbsp;
+  <a href="https://t.me/Firefly_AI_Folder_INTL"><b>📣 Telegram Channel</b></a>
 </p>
+
+<br />
+
+<img src="./assets/cover-en.jpg" width="100%" alt="Firefly AI Folder V4.2 Hero Banner" />
+
+</div>
 
 ---
 
-## 🌟 Introduction
+## 🌟 Meet Firefly AI Folder
 
-**Firefly AI Folder** is an intelligent file management tool powered by advanced AI technology. It integrates a local multi-modal AI engine to provide automatic tagging and summarization, semantics-based intelligent batch renaming, multi-dimensional virtual directories, and file deduplication & cleanup — with 100% of your data kept locally.
+**Firefly AI Folder** is a **next-generation, 100% offline local AI file manager**.
+**Without moving a single original file on your drive**, its original **Multi-Dimensional Virtual Directories** automatically understand, rename, tag, and organize photos, long videos, voice memos, office docs, and pro creative/CAD/3D assets right on your machine.
 
-Unlike traditional file managers, Firefly brings AI understanding to your file system, transforming your files from cold data into knowledge assets with semantic meaning, quality scores, and multi-dimensional tags.
+| Key Metric | Highlights                                                                  |
+| :--------: | --------------------------------------------------------------------------- |
+|  **100%**  | Purely local & offline for all files — zero cloud uploads, works air-gapped |
+|  **300+**  | Format previews without extra apps (incl. PSD, AI, CDR, DWG, 3D & RAW)      |
+|  **90+**   | Ready-to-use official workflows & 88 role blueprints, zero tuning needed    |
+|  **30+**   | Local AI models supported (Qwen / Gemma / Nanbeige / MiniCPM, etc.)         |
+|  **50+**   | Natural offline TTS voices for reading docs, plus local ASR transcription   |
+|   **10**   | Native UI languages (EN / ZH / JA / KO / DE / FR / ES / PT / RU / AR)       |
 
-<p align="center">
-  <img src="./assets/boot.jpg" width="100%" alt="Firefly AI Folder App Screenshot">
-</p>
+---
 
-### 📊 Highlights
+## 📥 Free Download & Channels
 
-| Metric | Description                                    |
-| :----: | ---------------------------------------------- |
-|  30+   | Local mainstream large model support           |
-|   54   | Multi-dimensional AI classification dimensions |
-|  200+  | Native file format previews                    |
-|  100%  | Local privacy protection (zero upload)         |
-|  10+   | Interface internationalization languages       |
+| Platform / Channel            | Link / Command                                                                                                       | Notes                                                   |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| **Official Website (Global)** | [https://www.aifolder.net/en-US/download](https://www.aifolder.net/en-US/download)                                   | Fast global downloads for Windows, macOS & Linux        |
+| **Official Website (China)**  | [https://aifolder.iocn.cn/zh-CN/download](https://aifolder.iocn.cn/zh-CN/download)                                   | Mainland China mirror & offline full installers         |
+| **Microsoft Store**           | [apps.microsoft.com/detail/9PNFBHMK00BX](https://apps.microsoft.com/detail/9PNFBHMK00BX)                             | Official Store signature, auto-updates (`9PNFBHMK00BX`) |
+| **Scoop (CLI)**               | `scoop bucket add firefly https://github.com/Leonard-Li777/scoop-firefly && scoop install firefly/firefly-ai-folder` | Automatically synced on every release                   |
+| **itch.io**                   | [seaeye777.itch.io/firefly-ai-folder](https://seaeye777.itch.io/firefly-ai-folder)                                   | Cross-platform free download page                       |
+| **GitHub Releases**           | [Latest Releases](https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases)                               | All versions, installers & SHA-256 checksums            |
+
+> 💡 **Hardware Friendly**: Accelerates automatically on **NVIDIA CUDA GPUs** and **Apple Silicon**, while running smoothly on **everyday thin-and-light laptops (CPU-only / low RAM)** with lightweight models and automatic idle sleep.
 
 ---
 
 ## 📺 Demo Video
 
-Click the preview image below to watch our demo on Bilibili and see how AI can transform complex and disorganized hard drive folders into organized ones in seconds:
+Click the thumbnail below to watch how AI turns messy folders into clean, searchable libraries in seconds:
 
 <p align="center">
   <a href="https://www.bilibili.com/video/BV1gZAUzUEXe" target="_blank">
-    <img src="./assets/onekeyOrganize.webp" width="100%" alt="Firefly AI Folder Demo Video">
+    <img src="./assets/onekeyOrganize.webp" width="92%" alt="Firefly AI Folder Demo Video" />
   </a>
 </p>
 
 ---
 
-## ✨ Eight Core Features
+## ✨ Eight Core Features (V4.x)
 
-### 🧠 Automatic Tagging & Deep Summarization
+### 1. 🔍 Plain-Language Search & Any Video Frame Jump
 
-AI intelligently understands documents/pictures/code/audio and video, automatically extracts semantics and generates multi-dimensional labels and natural language summaries.
+Forgot the filename? Type what you remember in plain language to search across images, docs, audio transcripts (ASR), and any frame inside long videos. Click timeline tags to jump straight to the exact moment.
 
-- Multi-modal analysis: supports text, PDF, code, image and audio/video extraction
-- Natural language summarization: AI automatically reads and generates a one-sentence summary
-- Automatic semantic tagging: automatically assign multi-dimensional tags based on 54+ classification dimensions
+### 2. 👁️ 300+ Format Instant Previews (No Extra Apps)
 
-<p align="center">
-  <img src="./assets/feature-tagging.webp" width="90%" alt="Automatic Tagging and Deep Summarization">
-</p>
+Beyond photos, video, audio, Office/PDF, eBooks, mind maps, archives, and comics, preview **PSD, AI, CDR, Sketch, DWG, DXF, 3D models (Blend / OBJ / GLB / STEP), and camera RAW** files instantly — with built-in AI tagging.
 
-### ✏️ Semantics-Based Intelligent Renaming
+### 3. ✏️ Smart Batch Renaming, Summaries & 90+ Workflows
 
-Say goodbye to "New Text Document (1).txt" or "DSC_0042.jpg" and rename files in batches accurately based on file content.
+Automatically reads content to craft descriptive filenames and summaries. Built-in 5 organizing modes, **90+ official workflows**, and **88 role blueprints** with live before/after rename previews — goodbye `IMG_9823` and `New Folder (3)`.
 
-- Say goodbye to default garbled names: completely eliminate "New Text Document" and "IMG_0001"
-- Intelligent rule matching: supports batch renaming based on creation time, AI tags, and topics
-- Flexible template customization: build your own automated batch rename naming rules
+### 4. 📂 Multi-Dimensional Virtual Directories (Zero File Moves)
 
-<p align="center">
-  <img src="./assets/feature-rename.webp" width="90%" alt="Semantics-Based Intelligent Renaming">
-</p>
+Powered by OS hardlinks (NTFS / APFS / ext4), view the same batch of assets simultaneously by project, person, mood, style, or timeline — **without moving, copying, or breaking external app references**.
 
-### 📂 Original "Multi-Dimensional Virtual Directory"
+### 5. 🧩 Domain-Specific Tagging & Organization
 
-No moving of original files, no additional hard drive space required — one-click classification from multiple perspectives such as work projects/timelines/topics.
+Tailored taxonomy for design assets, photography & video, AI short-drama footage, 3D models, office docs/PPTs, desktop & download cleanup, media/comics, education, and private team libraries.
 
-- Zero hard disk usage: uses virtual link technology to avoid duplicate copies
-- Multi-perspective classification: freely switch between timelines, topics, and dimension trees
-- Safe & lossless: original file directories stay untouched, eliminating the risk of file loss
+### 6. 🔒 Dedicated Local NSFW / Sensitive Content Classification
 
-<p align="center">
-  <img src="./assets/feature-virtual-dir.webp" width="90%" alt="Multi-Dimensional Virtual Directory">
-</p>
+Fine-tuned on-device classification sorts sensitive media by severity and category for clean archiving and one-click isolation — keeping screen shares and shared laptops stress-free. Runs 100% locally; results are intended for user review.
 
-### 🔍 Intelligent Semantic & Full-Text Search
+### 7. 🛡️ 100% Offline Privacy for Every File + Auto Idle Sleep
 
-Not just file names — deep search over file content, AI tags, and semantic summaries, plus deduplication and cleanup.
+Contracts, design drafts, family photos, and personal files are **all analyzed and indexed exclusively on your local machine — zero bytes ever leave your drive**. Idle sleep frees memory automatically so your laptop stays cool and quiet.
 
-- Deep full-text search: high-precision search based on content semantics, summaries, and AI tags
-- Intelligent deduplication: accurately identify duplicate documents and similar images for efficient file cleanup
-- Fuzzy intent matching: find files by impression even without remembering the exact file name
+### 8. 🎧 Audio/Video Utilities & 10 Native Languages
 
-<p align="center">
-  <img src="./assets/feature-search.webp" width="90%" alt="Intelligent Semantic Search and File Deduplication">
-</p>
-
-### 👁️ 200+ Format Native Preview & OCR
-
-A powerful built-in preview engine supporting Office/PDF/e-books/code/3D models and image OCR recognition.
-
-- Full format support: Office, PDF, markdown, code, 3D models, audio & video
-- Local high-precision OCR: second-level text extraction from images/scans, automatically converted into searchable text
-- Second-level response: ultra-fast preview thumbnails to greatly boost file viewing efficiency
-
-<p align="center">
-  <img src="./assets/feature-preview.webp" width="90%" alt="200+ Format Native Preview and OCR">
-</p>
-
-### ⭐ File Quality Assessment & Extension Correction
-
-Automatically assess file value and relevance ranking, identify real file formats, and correct wrong extensions.
-
-- AI quality scoring: sort by file value to quickly filter high-quality resources
-- Real format recognition: detect the true type from file header bytes, fixing files that won't open
-- One-click extension correction: automatically fix .tmp, .dat and other wrong suffixes
-
-<p align="center">
-  <img src="./assets/feature-quality.webp" width="90%" alt="File Quality Assessment and Extension Correction">
-</p>
-
-### 🛡️ 100% Privacy Security & Data Freedom
-
-A local high-performance AI engine (GPU/CPU), with data stored locally — zero upload, no registration required.
-
-- Purely local operation: no internet, no account — fully functional offline
-- Zero data upload: sensitive documents and private photos stay on your hard drive forever
-- Hardware intelligent acceleration: perfectly adapted to NVIDIA GPU, Apple Silicon, and CPU
-
-<p align="center">
-  <img src="./assets/feature-privacy.webp" width="90%" alt="100% Privacy Security and Data Freedom">
-</p>
-
-### 🌍 Cross-Platform & Multi-Language Experience
-
-Built on Electron, fully supporting Windows / macOS / Linux with built-in interfaces in 10+ languages.
-
-- Full platform coverage: in-depth support for Windows, macOS (Intel/Apple), and Linux
-- Modern UI design: fits the system design language, beautiful and smooth
-- Multi-language native integration: built-in 10+ mainstream languages for global use
-
-<p align="center">
-  <img src="./assets/feature-platform.webp" width="90%" alt="Cross-Platform Support and Multi-Language Experience">
-</p>
+Includes local audio-to-text transcription, **50+ natural offline TTS voices** for reading documents and novels, magic-byte file extension repair, and native UI support for **10 languages**.
 
 ---
 
-## 🖼️ App Showcase
+## 🎯 Solutions by Use Case
 
-### 🔍 Real-Time Sniffing of Real Directories
-
-Supports arbitrary selection of existing disk directories, automatically monitoring file changes and performing real-time incremental analysis.
-
-<p align="center">
-  <img src="./assets/realDirectory.webp" width="90%" alt="Real-Time Sniffing of Real Directories">
-</p>
-
-### 🗂️ Flexible Workspace Modes
-
-Supports extreme speed mode and private mode to meet different preferences for performance and privacy.
-
-<p align="center">
-  <img src="./assets/workspace.webp" width="90%" alt="Flexible Workspace Modes">
-</p>
-
-### 📂 Multi-Dimensional Virtual Directory Tree
-
-Automatically assembles multi-level directory trees based on AI dimensions, occupying zero disk space.
-
-<p align="center">
-  <img src="./assets/virtualDirectory.webp" width="90%" alt="Multi-Dimensional Virtual Directory Tree">
-</p>
-
-### 🤖 AI Dual-Engine Architecture
-
-The dual mode of local large model and online API achieves both efficiency and privacy.
-
-<p align="center">
-  <img src="./assets/modelsMode.webp" width="90%" alt="AI Dual-Engine Architecture">
-</p>
-
-### 🚀 Batch Organization of Massive Files
-
-Supports parallel extraction of metadata from tens of thousands of file queues — efficient and stable.
-
-<p align="center">
-  <img src="./assets/bulkOrganize.webp" width="90%" alt="Batch Organization of Massive Files">
-</p>
-
-### 💡 Hardware Perception & Model Recommendation
-
-Automatically detects VRAM and CPU performance, and accurately recommends local models with the best specifications.
-
-<p align="center">
-  <img src="./assets/aiEngine.webp" width="90%" alt="Hardware Perception and Model Recommendation">
-</p>
-
-### 📝 Auto-Generated Organization Plans
-
-Three organization plans, multi-perspective archiving — efficient and stable.
-
-<p align="center">
-  <img src="./assets/strategy.webp" width="90%" alt="Auto-Generated Organization Plans">
-</p>
-
-### 📤 Powerful Export Support
-
-Supports virtual directory tree export and real directory export to meet the needs of different scenarios.
-
-<p align="center">
-  <img src="./assets/export.webp" width="90%" alt="Powerful Export Support">
-</p>
+| Solution                          | Best For                                                     | Website                                                                          |
+| :-------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| **Multimodal Semantic Search**    | Find photos, docs, audio & video frames with plain language  | [Explore](https://www.aifolder.net/en-US/features/multimodal-search)             |
+| **Designer Asset Library**        | Organize PSD / AI / CDR / fonts / textures by style & topic  | [Explore](https://www.aifolder.net/en-US/solutions/designer-assets)              |
+| **AI Short-Drama Assets**         | Reuse storyboard shots, B-roll & dialogue clips effortlessly | [Explore](https://www.aifolder.net/en-US/solutions/ai-short-drama-assets)        |
+| **Sensitive Content Management**  | Local-only classification & clean isolation of private files | [Explore](https://www.aifolder.net/en-US/solutions/sensitive-content-management) |
+| **Photographers & Videographers** | Sort RAW shoots & long footage by quality, scene & content   | [Explore](https://www.aifolder.net/en-US/solutions/photographers-videographers)  |
+| **Private Team Asset Library**    | Offline-first shared library without cloud lock-in           | [Explore](https://www.aifolder.net/en-US/solutions/team-asset-library)           |
+| **Office Docs & PPT**             | Auto-summarize & categorize contracts, PDFs & slide decks    | [Explore](https://www.aifolder.net/en-US/solutions/office-documents-ppt)         |
+| **Students & Educators**          | Search papers, slides, eBooks & recorded lectures instantly  | [Explore](https://www.aifolder.net/en-US/solutions/students-teachers-education)  |
+| **Desktop & Downloads Cleanup**   | Tame cluttered Desktop & Downloads folders in minutes        | [Explore](https://www.aifolder.net/en-US/solutions/desktop-downloads-cleanup)    |
+| **Games, Media & Entertainment**  | Organize movies, anime, comics & lossless music libraries    | [Explore](https://www.aifolder.net/en-US/solutions/games-media-entertainment)    |
 
 ---
 
-## 🚀 Key Advantages
+## 🖼️ App Showcase (V4.2 Screenshots)
 
-### 🛠️ Technical Advantages
+|                                             AI Video Understanding, Timeline & Tagging                                             |                                       300+ Pro Format Native Preview (3D / CAD / Design)                                       |
+| :--------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
+| <img src="./assets/screenshots/en/video-analysis-preview.webp" width="100%" alt="AI Video Understanding and Multi-Dim Tagging" />  |        <img src="./assets/screenshots/en/3d-format-preview.webp" width="100%" alt="3D and Pro Format Native Preview" />        |
+|                                           **Native PDF Document Preview & Auto-Tagging**                                           |                                       **Multi-Stage Local Analysis Pipeline & Metrics**                                        |
+|       <img src="./assets/screenshots/en/document-pdf-preview.webp" width="100%" alt="Native PDF Preview and Auto-Tagging" />       |    <img src="./assets/screenshots/en/analysis-pipeline-metrics.webp" width="100%" alt="Local Analysis Pipeline Metrics" />     |
+|                                          **88 Identity Blueprints & Structure Matching**                                           |                                        **AI Intelligent Clustering & Tree Generation**                                         |
+| <img src="./assets/screenshots/en/identity-blueprint.webp" width="100%" alt="Identity Blueprints and Structure Recommendations" /> |         <img src="./assets/screenshots/en/intelligent-clustering.webp" width="100%" alt="AI Intelligent Clustering" />         |
+|                                           **Automatic Classification & AI Deep Rescue**                                            |                                         **Visual Semantic Batch Renaming (Live Diff)**                                         |
+|   <img src="./assets/screenshots/en/auto-classification.webp" width="100%" alt="Automatic Classification and AI Deep Rescue" />    |           <img src="./assets/screenshots/en/batch-rename.webp" width="100%" alt="Visual Semantic Batch Renaming" />            |
+|                                          **Bulk Labeling Workbench (Dimensions & Tags)**                                           |                                       **Dual-Mode Export (Virtual Hardlink / Physical)**                                       |
+|                <img src="./assets/screenshots/en/bulk-labeling.webp" width="100%" alt="Bulk Labeling Workbench" />                 | <img src="./assets/screenshots/en/export-by-dimension.webp" width="100%" alt="Dual-Mode Export by Classification Dimension" /> |
 
-- **Advanced AI technology**: integrates the latest AI models with multi-modal (text/image/audio) analysis.
-- **Cross-platform support**: Windows, macOS, and Linux.
-- **High performance**: optimized indexing algorithms with GPU hardware acceleration, plus CPU inference.
-- **Offline-first**: core analysis works without any network connection for instant response.
-- **Cloud caching**: accelerates AI analysis via cloud cache for higher processing efficiency.
+---
 
-### 💎 Functional Advantages
+## 🧩 Firefly Open-Source Ecosystem
 
-- **Smart classification**: AI-driven automatic file classification and tag generation.
-- **Efficient management**: virtual folder technology that uses no extra storage.
-- **Multi-dimensional search**: search by content summary, tags, quality, and more.
-- **One-click operation**: simplifies complex workflows for a better user experience.
+Firefly is built across four open-source repositories — stars & contributions are warmly welcome!
 
-### 🌈 UX Advantages
+| Repository                                                                                  | Role                                                | Stack                                     |
+| :------------------------------------------------------------------------------------------ | :-------------------------------------------------- | :---------------------------------------- |
+| **[firefly-ai-folder-desktop](https://github.com/Leonard-Li777/firefly-ai-folder-desktop)** | Main Desktop Client (this repo)                     | Electron · React 19 · TypeScript · SQLite |
+| **[firefly-omni](https://github.com/Leonard-Li777/firefly-omni)**                           | Multimodal file parsing, OCR & deduplication engine | Rust · ONNX · Apache-2.0                  |
+| **[firefly-ai-engine](https://github.com/Leonard-Li777/firefly-ai-engine)**                 | Standalone local AI inference host & VRAM scheduler | Tauri 2 · Rust · React 19 · llama.cpp     |
+| **[ai-folder-organize](https://github.com/Leonard-Li777/ai-folder-organize)**               | Agent bridge skill for OpenClaw / Claude / Cursor   | Node.js · REST API · MIT                  |
 
-- **Intuitive interface**: modern UI design following desktop system design guidelines.
-- **Smooth operation**: optimized performance for fluid user interaction.
-- **Multi-language support**: 10 languages including Chinese, English, Japanese, Korean, and more.
+- **Skill Marketplaces**: [ClawHub](https://clawhub.ai/leonard-li777/skills/ai-folder-organize) · [ModelScope Skill](https://modelscope.cn/skills/seaeye/ai-folder-organize/summary)
+- **Model Mirrors**: [Hugging Face](https://huggingface.co) · [Alibaba ModelScope](https://modelscope.cn)
+- **Featured Models**: [Qwen](https://qwen.ai/) · [Gemma](https://ai.google.dev/gemma/docs/core) · [Nanbeige](https://arxiv.org/abs/2602.13367)
 
 ---
 
 ## ❓ FAQ
 
-**Q: There are a lot of duplicate files in the computer and there is not enough hard disk space. What should I do?**
+<details>
+<summary><b>Q: Does Firefly upload any of my files to the cloud?</b></summary>
+<br />
+No. Core file scanning, vision tagging, speech transcription, semantic search, and virtual directory organization all run offline on your local computer by default. Zero bytes of your original files are uploaded.
+</details>
 
-A: Use Firefly's "File Deduplication" and "File Cleanup" functions. The system automatically compares binary and AI image/text semantics to accurately find duplicate and highly similar files hidden in each folder, supporting safe space release with one click.
+<details>
+<summary><b>Q: Do virtual directories duplicate files or break project links?</b></summary>
+<br />
+No. Virtual directories rely on OS hardlinks (NTFS / APFS / ext4) pointing to the same physical blocks, consuming virtually zero extra disk space while leaving original paths completely untouched.
+</details>
 
-**Q: The photos exported by my phone/camera are all DSC_001.jpg. Looking for a file is like looking for a needle in a haystack?**
+<details>
+<summary><b>Q: Can I run it on a thin-and-light laptop without a dedicated GPU?</b></summary>
+<br />
+Yes. Firefly automatically adapts to your hardware, offering lightweight local models for CPU-only / low-RAM laptops and idle sleep to keep system resources free.
+</details>
 
-A: Use the "Smart Batch Rename" engine. AI automatically identifies the scene in the photo (such as "2026 Seaside Vacation") or the core title of the document, and renames files in batches with one click, saying goodbye to default meaningless file names.
-
-**Q: The downloaded file cannot be opened — the extension is wrong?**
-
-A: Firefly has built-in "real file format recognition and extension correction" that doesn't rely on file name suffixes. It directly verifies file header bytes to repair damaged or wrong extensions in seconds.
-
-**Q: Worried about corporate documents or private files being uploaded to the cloud and leaking?**
-
-A: Firefly uses a "100% local AI engine". All file analysis, OCR recognition, and semantic indexing are completed on your computer's local GPU/CPU. No bytes are ever uploaded to the Internet, so your privacy is absolutely safe.
-
----
-
-## 🛠️ Technical Architecture
-
-- **Core framework**: [Electron](https://www.electronjs.org/) + [Electron Vite](https://electron-vite.org/)
-- **Frontend**: React 19 + TypeScript + Tailwind CSS + Zustand
-- **AI engine**: [llama.cpp](https://github.com/ggml-org/llama.cpp) + LlamaIndex (local inference)
-- **Database**: [Better-SQLite3](https://github.com/WiseLibs/better-sqlite3)
-- **Native dependencies**: ffmpeg, sharp, textract, libreoffice-convert
-- **Internationalization**: VoerkaI18n (source-as-copy mode)
+<details>
+<summary><b>Q: What is the local sensitive content (NSFW) feature for?</b></summary>
+<br />
+It performs on-device classification to tag and cleanly isolate sensitive or private files — preventing awkward screen-shares or accidental previews. Everything runs locally and results are intended for user review.
+</details>
 
 ---
 
-## 📦 Build Instructions
-
-If you want to build it yourself:
-
-### Prerequisites
-
-- **Node.js**: v22+
-- **pnpm**: recommended
-- **llama.cpp**: local AI inference environment
-
-### Build Steps
+## 🛠️ Build from Source
 
 ```bash
-# Install dependencies
+# Prerequisites: Node.js v22+ / pnpm
+
+# 1. Install dependencies
 pnpm install
 
-# Start the development server
+# 2. Start development server
 pnpm dev
 
-# Package the application
+# 3. Build & package
 pnpm build
 pnpm package
 ```
 
 ---
 
-## 🌐 Ecosystem & Community
+## 💬 Community & Support
 
-- **Firefly Desktop Client**: https://github.com/Leonard-Li777/firefly-ai-folder-desktop
-- **File Organizer Core Skill**: https://github.com/Leonard-Li777/ai-folder-organize
-- **Frontier AI models**: [Qwen3.6](https://qwen.ai/) · [Nanbeige4.2](https://arxiv.org/abs/2602.13367) · [Gemma4](https://ai.google.dev/gemma/docs/core)
-- **Dual-source model download**: [Alibaba ModelScope](https://modelscope.cn) · [HuggingFace](https://huggingface.co)
-- **Ecosystem Skill communities**: [ClawHub](https://clawhub.ai/leonard-li777/skills/ai-folder-organize) · [ModelScope Skill](https://modelscope.cn/skills/seaeye/ai-folder-organize/summary)
-- **Official community**: [Firefly Zhihu Circle](https://www.zhihu.com/ring/2019089912897478826)
+- **Global Website**: [https://www.aifolder.net](https://www.aifolder.net) &nbsp;|&nbsp; **China Website**: [https://aifolder.iocn.cn](https://aifolder.iocn.cn)
+- **Telegram Channel (Global)**: [https://t.me/Firefly_AI_Folder_INTL](https://t.me/Firefly_AI_Folder_INTL) (Join **Firefly_AI_Folder Chat** via channel _Discuss_)
+- **Telegram Channel (CN)**: [https://t.me/Firefly_AI_Folder_CN](https://t.me/Firefly_AI_Folder_CN)
+- **Official Telegram**: [@Firefly_AI_Folder](https://t.me/Firefly_AI_Folder)
+- **Support Email**: Global `support@aifolder.net` &nbsp;|&nbsp; China `support@iocn.cn`
 
----
-
-## 📬 Contact Us
-
-- **Official website**: [https://aifolder.iocn.cn](https://aifolder.iocn.cn)
-
-<p>
-  <img src="./assets/wechat-qr.jpg" width="200" alt="WeChat">
-
-  <img src="./assets/feedback.webp" width="200" alt="Feedback">
+<p align="center">
+  <img src="./assets/telegram-qr.webp" width="180" alt="Official Telegram" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="./assets/wechat-qr.jpg" width="180" alt="WeChat Community" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="./assets/feedback.webp" width="180" alt="Feedback" />
 </p>
+
+<div align="center">
+  <sub>© 2024–2026 Firefly AI Folder · If Firefly helps you, please consider giving us a ⭐ Star!</sub>
+</div>

@@ -409,18 +409,18 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
-      // 仓库内无 mmproj 投影文件，故 totalSize 即单文件 688,066,528 B ≈ 656MB
-      // 文件名 minicpm5_1b_heretic_q4km.gguf，量化标记为 Q4KM（无下划线），id 尾缀须与之匹配
-      id: 'zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM',
+      // 镜像源: ModelScope seaeye/MiniCPM5-1B-Flawless-Peymandc-i1-GGUF（脱敏镜像，源自 mradermacher/MiniCPM5-1B-Uncensored-Flawless-Peymandc-i1-GGUF）
+      // 仓库内无 mmproj 投影文件，单文件 MiniCPM5-1B-Flawless-Peymandc.i1-Q4_K_M.gguf ≈ 656MB
+      id: 'seaeye/MiniCPM5-1B-Flawless-Peymandc-i1-GGUF:Q4_K_M',
       name: `MiniCPM5 1B（${t('较好')}•${t('越狱')}）`,
-      company: 'zensignGG',
+      company: 'mradermacher',
       parameterSize: '1B',
       intelligenceLevel: 2,
       totalSize: '656MB',
       recommended: true,
       description: t('MiniCPM5 1B 越狱思考版本，仅支持文本分析。'),
       source: 'modelscope',
-      quantization: 'Q4KM',
+      quantization: 'Q4_K_M',
       isMultiModal: false,
       contextLength: 32768,
       capabilities: ['TEXT'],
