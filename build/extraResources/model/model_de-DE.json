@@ -507,16 +507,16 @@
       }
     },
     {
-      "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
+      "id": "seaeye/MiniCPM5-1B-Flawless-Peymandc-i1-GGUF:Q4_K_M",
       "name": "MiniCPM5 1B（Besser•Unzensiert）",
-      "company": "zensignGG",
+      "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
       "description": "Die Jailbreak-Version von MiniCPM5 1B unterstützt nur die Textanalyse.",
       "source": "modelscope",
-      "quantization": "Q4KM",
+      "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
       "capabilities": [
