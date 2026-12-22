@@ -598,4 +598,204 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
     )
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('首屏未滚动（scrollTop=0）时 Phase 2 重排把 Phase 1 首项挤到列表中后部，绝不自动滚到列表中部', async () => {
+    render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+    act(() => {
+      useSearchStore.setState({ globalSearchKeyword: '白色走廊' })
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(160)
+    })
+
+    const overlay = screen.getByTestId('global-search-overlay')
+    // 前置一个无关的 .overflow-y-auto 干扰节点，锁定 getSearchScroller 按优先级选中虚拟列表容器
+    const decoy = document.createElement('div')
+    decoy.className = 'overflow-y-auto'
+    decoy.scrollTop = 999
+    overlay.insertBefore(decoy, overlay.firstChild)
+
+    const listHost = document.createElement('div')
+    listHost.setAttribute('data-scroll-container', 'virtual-file-list')
+    const scroller = document.createElement('div')
+    scroller.className = 'scrollbar-thin'
+    scroller.scrollTop = 0
+    listHost.appendChild(scroller)
+    overlay.appendChild(listHost)
+
+    const calls = (window.electronAPI!.searchWorkspaceFiles as any).mock.calls
+    const seq = calls[calls.length - 1][2].seq
+
+    // Phase 1：先返回 1 个普通标签命中项
+    act(() => {
+      progressCallback?.({
+        phase: 'phase1',
+        seq,
+        items: [
+          { id: 'p1-0', path: 'C:\\Work\\white-tag-only.png', name: 'white-tag-only.png' } as any
+        ],
+        total: 1
+      })
+    })
+
+    // Phase 2：语义/CLIP 把「白色几何走廊」排在首位，把 Phase 1 首项挤到索引 15
+    const phase2Items: FileItem[] = [
+      { id: 'corridor', path: 'C:\\Work\\corridor.webp', name: 'corridor.webp' } as any,
+      ...(Array.from({ length: 14 }, (_, i) => ({
+        id: `mid-${i}`,
+        path: `C:\\Work\\mid-${i}.png`,
+        name: `mid-${i}.png`
+      })) as any[]),
+      { id: 'p1-0', path: 'C:\\Work\\white-tag-only.png', name: 'white-tag-only.png' } as any
+    ]
+
+    act(() => {
+      progressCallback?.({
+        phase: 'phase2',
+        seq,
+        items: phase2Items,
+        total: phase2Items.length
+      })
+    })
+
+    // 处于首屏顶部时严禁自动跳转至索引 15 对应的列表中部
+    expect(scroller.scrollTop).toBe(0)
+    expect(screen.getAllByTestId('file-item')[0]).toHaveTextContent('corridor.webp')
+  })
+
+  it('发起新一轮搜索时自动将滚动位置归零', async () => {
+    render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+    act(() => {
+      useSearchStore.setState({ globalSearchKeyword: '第一轮搜索' })
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(160)
+    })
+
+    const overlay = screen.getByTestId('global-search-overlay')
+    const scroller = document.createElement('div')
+    scroller.className = 'scrollbar-thin'
+    scroller.scrollTop = 800
+    overlay.appendChild(scroller)
+
+    act(() => {
+      useSearchStore.setState({ globalSearchKeyword: '白色走廊' })
+    })
+
+    expect(scroller.scrollTop).toBe(0)
+  })
+
+  it('search-list 模式下用户已主动下滚（scrollTop > 首行高）时，Phase 2 重排仍按锚点重定位', async () => {
+    render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+    act(() => {
+      useSearchStore.setState({ globalSearchKeyword: '白色走廊' })
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(160)
+    })
+
+    const overlay = screen.getByTestId('global-search-overlay')
+    const listHost = document.createElement('div')
+    listHost.setAttribute('data-scroll-container', 'virtual-file-list')
+    const scroller = document.createElement('div')
+    scroller.className = 'scrollbar-thin'
+    scroller.scrollTop = 500
+    listHost.appendChild(scroller)
+    overlay.appendChild(listHost)
+
+    const calls = (window.electronAPI!.searchWorkspaceFiles as any).mock.calls
+    const seq = calls[calls.length - 1][2].seq
+
+    act(() => {
+      progressCallback?.({
+        phase: 'phase1',
+        seq,
+        items: [{ id: 'p1-0', path: 'C:\\Work\\anchor-item.png', name: 'anchor-item.png' } as any],
+        total: 1
+      })
+    })
+
+    const phase2Items: FileItem[] = [
+      ...(Array.from({ length: 15 }, (_, i) => ({
+        id: `top-${i}`,
+        path: `C:\\Work\\top-${i}.png`,
+        name: `top-${i}.png`
+      })) as any[]),
+      { id: 'p1-0', path: 'C:\\Work\\anchor-item.png', name: 'anchor-item.png' } as any
+    ]
+
+    act(() => {
+      progressCallback?.({
+        phase: 'phase2',
+        seq,
+        items: phase2Items,
+        total: phase2Items.length
+      })
+    })
+
+    // 锚点文件位于 index=15，SEARCH_LIST_ROW_HEIGHT=104 → 期望定位到 15 * 104 = 1560
+    expect(scroller.scrollTop).toBe(15 * 104)
+  })
+
+  it('非 search-list 模式（如 grid）下即使已下滚，Phase 2 重排也不按列表行高错误跳滚', async () => {
+    window.localStorage.setItem('page_view_mode_search_overlay', 'grid')
+    try {
+      render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+      act(() => {
+        useSearchStore.setState({ globalSearchKeyword: '白色走廊' })
+      })
+      await act(async () => {
+        vi.advanceTimersByTime(160)
+      })
+
+      const overlay = screen.getByTestId('global-search-overlay')
+      const listHost = document.createElement('div')
+      listHost.setAttribute('data-scroll-container', 'virtual-file-list')
+      const scroller = document.createElement('div')
+      scroller.className = 'scrollbar-thin'
+      scroller.scrollTop = 500
+      listHost.appendChild(scroller)
+      overlay.appendChild(listHost)
+
+      const calls = (window.electronAPI!.searchWorkspaceFiles as any).mock.calls
+      const seq = calls[calls.length - 1][2].seq
+
+      act(() => {
+        progressCallback?.({
+          phase: 'phase1',
+          seq,
+          items: [
+            { id: 'p1-0', path: 'C:\\Work\\anchor-item.png', name: 'anchor-item.png' } as any
+          ],
+          total: 1
+        })
+      })
+
+      const phase2Items: FileItem[] = [
+        ...(Array.from({ length: 15 }, (_, i) => ({
+          id: `top-${i}`,
+          path: `C:\\Work\\top-${i}.png`,
+          name: `top-${i}.png`
+        })) as any[]),
+        { id: 'p1-0', path: 'C:\\Work\\anchor-item.png', name: 'anchor-item.png' } as any
+      ]
+
+      act(() => {
+        progressCallback?.({
+          phase: 'phase2',
+          seq,
+          items: phase2Items,
+          total: phase2Items.length
+        })
+      })
+
+      expect(scroller.scrollTop).toBe(500)
+    } finally {
+      window.localStorage.removeItem('page_view_mode_search_overlay')
+    }
+  })
 })
