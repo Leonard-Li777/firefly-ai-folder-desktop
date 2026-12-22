@@ -58,6 +58,8 @@ vi.mock('@stores/plugin-center-store', () => ({
     const dict: Record<string, string> = {
       PATH_NOT_ASCII: '文件夹路径不能包含中文，请选择纯英文路径',
       PATH_HAS_WHITESPACE: '文件夹路径中不能有空格，请去掉空格后重试',
+      PATH_ILLEGAL_CHAR: '文件夹名称包含不支持的特殊字符或以句点结尾，请更换文件夹',
+      NESTED_PATH_FORBIDDEN: '不能选择当前插件目录的子文件夹或上级文件夹，请重新选择其他位置',
       INSUFFICIENT_SPACE: '目标磁盘可用空间不足，请清理磁盘后重试',
       DIR_CHANGE_GATE_ACTIVE: '插件目录变更需重启软件生效，暂无法进行其他操作'
     }
@@ -283,6 +285,37 @@ describe('WelcomeStep3PluginDir (欢迎向导第三步：首次运行目录设�
     expect(screen.getByTestId('welcome-step3-dir-error').textContent).toContain(
       '目标磁盘可用空间不足'
     )
+  })
+
+  it('先成功设定目录、紧接着再选嵌套子目录失败时：展示明确报错并隐藏旧成功绿框，不出现红绿并存', async () => {
+    mocks.pickDirectory
+      .mockResolvedValueOnce('D:\\AppGallery')
+      .mockResolvedValueOnce('D:\\AppGallery\\Firefly')
+    mocks.validatePluginDir
+      .mockResolvedValueOnce({ valid: true })
+      .mockResolvedValueOnce({ valid: false, errorCode: 'NESTED_PATH_FORBIDDEN' })
+    applyInitialPluginDir.mockResolvedValueOnce({
+      success: true,
+      appliedPath: 'D:\\AppGallery'
+    })
+
+    render(<WelcomeStep3PluginDir onBack={vi.fn()} onNext={vi.fn()} />)
+
+    // 第一次选择成功：绿框可见，无红框
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('welcome-step3-pick-dir-btn'))
+    })
+    expect(screen.getByTestId('welcome-step3-applied-banner')).toBeDefined()
+    expect(screen.queryByTestId('welcome-step3-dir-error')).toBeNull()
+
+    // 第二次选择嵌套目录失败：红框展示明确提示，旧绿框隐藏
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('welcome-step3-pick-dir-btn'))
+    })
+    expect(screen.getByTestId('welcome-step3-dir-error').textContent).toContain(
+      '子文件夹或上级文件夹'
+    )
+    expect(screen.queryByTestId('welcome-step3-applied-banner')).toBeNull()
   })
 
   it('用户在系统文件选择器中取消时不报错、不校验、不写入', async () => {

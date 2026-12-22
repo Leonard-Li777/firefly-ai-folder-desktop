@@ -262,8 +262,8 @@ export function WelcomeStep3PluginDir({
               </div>
             )}
 
-            {/* 设定成功：明确告诉用户无需重启，下一步就会装到这个文件夹 */}
-            {appliedPath && (
+            {/* 设定成功：明确告诉用户无需重启，下一步就会装到这个文件夹（新报错出现时隐藏旧成功提示，避免红绿并存） */}
+            {appliedPath && !errorMessage && (
               <div
                 data-testid="welcome-step3-applied-banner"
                 className="flex items-start gap-2.5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs"

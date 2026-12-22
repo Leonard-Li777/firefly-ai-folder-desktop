@@ -97,6 +97,46 @@ describe('plugin-center-store.support / formatPluginErrorMessage 四级零黑话
       expect(output).toBe(SMOKE_FALLBACK_TEXT)
       expectZeroJargon(output)
     })
+
+    it('全部目录校验错误码（含 NESTED_PATH_FORBIDDEN / PATH_ILLEGAL_CHAR / EMPTY_PATH）均命中大白话映射，绝不回落为 UNKNOWN_ERROR', () => {
+      const messages = getPluginErrorMessages()
+      const dirErrorCodes = [
+        'EMPTY_PATH',
+        'PATH_NOT_ABSOLUTE',
+        'UNC_PATH_FORBIDDEN',
+        'PATH_NOT_ASCII',
+        'PATH_HAS_WHITESPACE',
+        'PATH_ILLEGAL_CHAR',
+        'PATH_RESERVED_DEVICE_NAME',
+        'PATH_TOO_LONG',
+        'SYSTEM_DIR_FORBIDDEN',
+        'NESTED_PATH_FORBIDDEN',
+        'SAME_AS_CURRENT',
+        'PATH_NOT_A_DIRECTORY',
+        'PATH_NOT_WRITABLE',
+        'INSUFFICIENT_SPACE',
+        'DIR_CHANGE_GATE_ACTIVE',
+        'DISK_FULL_DURING_MIGRATION',
+        'MIGRATION_CANCELLED',
+        'MIGRATION_NOT_CANCELLABLE',
+        'HASH_MISMATCH',
+        'SYMLINK_REJECTED',
+        'TARGET_MODULE_LOCKED',
+        'NETWORK_TIMEOUT',
+        'ILLEGAL_PATH_FORMAT',
+        'PATH_TRAVERSAL_DETECTED'
+      ]
+
+      for (const code of dirErrorCodes) {
+        const output = formatPluginErrorMessage({ code })
+        expect(output).not.toBe(messages.UNKNOWN_ERROR)
+        expectZeroJargon(output)
+      }
+      expect(formatPluginErrorMessage({ code: 'NESTED_PATH_FORBIDDEN' })).toContain(
+        '子文件夹或上级文件夹'
+      )
+      expect(formatPluginErrorMessage({ code: 'PATH_ILLEGAL_CHAR' })).toContain('特殊字符')
+    })
   })
 
   describe('第三优先级：ORT/EP/HTTP/传输层/IPC 异常整句拦截', () => {
