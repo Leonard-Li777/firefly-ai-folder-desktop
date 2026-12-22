@@ -11,6 +11,7 @@ import { databaseService } from '../../database/database-service'
 import { resolveUniqueSmartNameWithDb } from '../../database/dao/file-dao/smart-name-unique'
 import { compressTextAsync, compressJsonAsync } from '../../../utils/text-compressor'
 import {
+  NSFW_PERCEPTION_PIPELINE_VERSION,
   sanitizePureFileExif,
   extractPerceptionSnapshot,
   mergePerceptionIntoContentMeta
@@ -163,7 +164,11 @@ export async function runStage2TagAndPersist(
     // file_contents.exif 严禁写入任何 AI / Omni 分析产物（只保留 exiftool / 文件原生元数据）；
     // Stage 2 感知与分析状态统一整块覆写到 file_contents.meta.perception（无损保留 meta 其余字段）
     const pureExifMetadata = sanitizePureFileExif(contentResult.metadata) || {}
-    const perceptionSnapshot = extractPerceptionSnapshot(contentResult.metadata)
+    const basePerceptionSnapshot = extractPerceptionSnapshot(contentResult.metadata)
+    const perceptionSnapshot =
+      Object.keys(basePerceptionSnapshot).length > 0
+        ? { ...basePerceptionSnapshot, pipeline_version: NSFW_PERCEPTION_PIPELINE_VERSION }
+        : basePerceptionSnapshot
     const existingMetaRow = db
       .prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?')
       .get(fileFingerprint) as { meta?: string } | undefined

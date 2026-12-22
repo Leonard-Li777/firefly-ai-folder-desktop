@@ -9,6 +9,11 @@
 
 import { logger, LogCategory } from '@firefly/shared'
 
+/**
+ * NSFW 感知管线版本戳（仅作存量误标回刷脚本的幂等筛选标记，不触发运行时自动缓存失效）。
+ */
+export const NSFW_PERCEPTION_PIPELINE_VERSION = 'nsfw-2026-12-v2'
+
 /** 绝对禁止写入 `file_contents.exif` 的 AI / Omni 分析产物键集合 */
 const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   // ADR-0054 零向量字段
@@ -92,7 +97,8 @@ const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   'has_audio_stream',
   'audio_total_duration_sec',
   'audio_analyzed_duration_sec',
-  'audio_truncated'
+  'audio_truncated',
+  'pipeline_version'
 ])
 
 /** 需要持久化到 `file_contents.meta.perception` 以供 GPU 阶段与视频后台切片聚合消费的感知状态键 */
@@ -139,7 +145,8 @@ const PERCEPTION_META_KEYS: readonly string[] = [
   'has_audio_stream',
   'audio_total_duration_sec',
   'audio_analyzed_duration_sec',
-  'audio_truncated'
+  'audio_truncated',
+  'pipeline_version'
 ]
 
 /** 需要展开到顶层后再删除的原生文件元数据嵌套容器键 */
