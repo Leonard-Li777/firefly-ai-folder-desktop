@@ -29,6 +29,17 @@ export type IdleBackfillTriggerReason =
   | 'video_backfill_drained'
   | 'wemm_wave_finalized'
   | 'manual_recovery'
+  | 'subtitle_p0_ended'
+  | 'subtitle_slice_yielded'
+
+export interface IdlePowerMonitorState {
+  onBattery: boolean
+  suspended: boolean
+}
+
+export interface IdlePowerMonitorAdapter {
+  getState: () => IdlePowerMonitorState
+}
 
 export type IdleBackfillPhase =
   | 'inactive'
@@ -88,6 +99,18 @@ export interface IdleBackfillCoordinatorDeps {
   resumeCanonicalIfPending?: (workspaceId: number, maxBatch: number) => Promise<number>
   isWeMMWaveActive?: () => boolean
   tryStartWeMMAutoIdle?: (workspaceId: number) => Promise<boolean>
+  /** 前台 P0 实时字幕会话活跃守卫（覆盖 p1–p4 空闲补全） */
+  isSubtitleForegroundActive?: () => boolean
+  /** 末尾复合轮转槽中的后台字幕 P2 切片执行入口（单轮预算 min(5min, remaining)） */
+  tryRunSubtitleP2Slice?: (budgetMs: number, isPreempted: () => boolean) => Promise<boolean>
+  /** 获取当前后台字幕任务剩余时长（ms），用于计算 min(5 分钟, 当前视频剩余时长) */
+  getSubtitleRemainingDurationMs?: () => number | null
+  /** 电源适配器（缺省 `{ onBattery: false, suspended: false }`，仅拦 P2 后台字幕） */
+  powerMonitor?: IdlePowerMonitorAdapter
+  /** 是否开启「仅插电时后台提取字幕」（默认 false，开启且 onBattery 时仅拦 P2） */
+  isSubtitleOnlyOnAcPower?: () => boolean
+  /** 复合轮转槽单轮上限（ms，默认 5 分钟） */
+  subtitleSlotMaxBudgetMs?: number
   /** 返回所有待评估工作区 ID（用于当前激活工作区无待补项时跨工作区顺延兜底） */
   listAllWorkspaceIds?: () => Promise<number[]> | number[]
   /** 判断目标工作区是否允许空闲自动后台补全（默认 true） */
@@ -105,7 +128,12 @@ export interface IdleBackfillCoordinatorDeps {
 const DEFAULT_DEBOUNCE_MS = 2_500
 const DEFAULT_COOLDOWN_MS = 30 * 60 * 1000 // 30 分钟
 const DEFAULT_AUTO_RECOVERY_BATCH_LIMIT = 30
+const DEFAULT_SUBTITLE_SLOT_MAX_BUDGET_MS = 5 * 60 * 1000 // 5 分钟
 const MAX_LAZY_INVALIDATION_ATTEMPTS = 3
+const DEFAULT_POWER_MONITOR_STATE: IdlePowerMonitorState = {
+  onBattery: false,
+  suspended: false
+}
 
 export function buildCooldownKey(
   workspaceId: number,
@@ -150,6 +178,8 @@ export class IdleBackfillCoordinator {
   private cooldownMap = new Map<string, CooldownEntry>()
   private invalidationCapMap = new Map<string, InvalidationCapEntry>()
   private nextSourceByWorkspace = new Map<number, 'A' | 'C'>()
+  /** 末尾复合轮转槽指针：在 WeMM 与 字幕 P2 之间交替，确保 2 轮内双方均至少获派发 1 次 */
+  private nextCompositeSlot: 'wemm' | 'subtitle' = 'wemm'
   private evaluating = false
   private dispatching = false
   private evalEpoch = 0
@@ -270,7 +300,8 @@ export class IdleBackfillCoordinator {
       this.deps.isUserPaused?.() ||
       this.deps.isSystemQuotaPaused?.() ||
       this.deps.isMainQueueActive() ||
-      this.deps.isWeMMWaveActive?.()
+      this.deps.isWeMMWaveActive?.() ||
+      this.deps.isSubtitleForegroundActive?.()
     ) {
       return
     }
@@ -674,6 +705,66 @@ export class IdleBackfillCoordinator {
     }
   }
 
+  /**
+   * 前台 P0 实时字幕会话状态变化通知：
+   * - active === true：递增 evalEpoch，取消待触发防抖；
+   * - active === false：若满足空闲条件，补发一次空闲评估。
+   */
+  public onSubtitleForegroundStateChanged(active: boolean, workspaceId?: number | null): void {
+    if (active) {
+      this.evalEpoch++
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer)
+        this.debounceTimer = null
+      }
+      if (this.phase === 'debouncing') {
+        this.setPhase('inactive')
+      }
+      return
+    }
+    if (
+      this.deps.isUserPaused?.() ||
+      this.deps.isSystemQuotaPaused?.() ||
+      this.deps.isMainQueueActive() ||
+      this.deps.isWeMMWaveActive?.()
+    ) {
+      return
+    }
+    const targetWs = workspaceId ?? this.activeWorkspaceId
+    if (targetWs != null && Number.isFinite(targetWs)) {
+      this.scheduleOnMainQueueIdle(targetWs, 'subtitle_p0_ended')
+    }
+  }
+
+  /**
+   * 仅检查后台自动提取 P2 的电源门禁（缺省 `{ onBattery: false, suspended: false }`）。
+   * 绝不阻断前台 P0 与用户主动插队 P1。
+   */
+  public isPowerBlockedForBackgroundP2(): boolean {
+    const state = this.deps.powerMonitor?.getState() ?? DEFAULT_POWER_MONITOR_STATE
+    if (state.suspended) return true
+    if (state.onBattery && this.deps.isSubtitleOnlyOnAcPower?.()) return true
+    return false
+  }
+
+  /**
+   * 用户暂停门禁拆分说明：
+   * `isUserPaused()` 仅阻断后台空闲补全（含字幕 P2），绝不阻断前台 P0 与用户主动插队 P1。
+   */
+  public isUserPausedForBackground(): boolean {
+    return Boolean(this.deps.isUserPaused?.())
+  }
+
+  /** 计算复合轮转槽中字幕 P2 单轮时间片上限：`min(5 分钟, 当前视频剩余时长)` */
+  public computeSubtitleSlotBudgetMs(): number {
+    const maxBudget = this.deps.subtitleSlotMaxBudgetMs ?? DEFAULT_SUBTITLE_SLOT_MAX_BUDGET_MS
+    const remaining = this.deps.getSubtitleRemainingDurationMs?.()
+    if (typeof remaining === 'number' && Number.isFinite(remaining) && remaining > 0) {
+      return Math.min(maxBudget, remaining)
+    }
+    return maxBudget
+  }
+
   private isStillEligible(expectedEpoch: number): boolean {
     return (
       expectedEpoch === this.evalEpoch &&
@@ -681,7 +772,8 @@ export class IdleBackfillCoordinator {
       !this.deps.isUserPaused?.() &&
       !this.deps.isSystemQuotaPaused?.() &&
       !this.deps.isVideoBackfillRunning?.() &&
-      !this.deps.isWeMMWaveActive?.()
+      !this.deps.isWeMMWaveActive?.() &&
+      !this.deps.isSubtitleForegroundActive?.()
     )
   }
 
@@ -699,7 +791,8 @@ export class IdleBackfillCoordinator {
       this.deps.isMainQueueActive() ||
       this.deps.isUserPaused?.() ||
       this.deps.isSystemQuotaPaused?.() ||
-      this.deps.isVideoBackfillRunning?.()
+      this.deps.isVideoBackfillRunning?.() ||
+      this.deps.isSubtitleForegroundActive?.()
     ) {
       this.setPhase('inactive')
       return
@@ -843,16 +936,43 @@ export class IdleBackfillCoordinator {
         }
       }
 
-      // D3：WeMM 影音深度增强（优先当前激活工作区，无待增强项时顺延其余工作区）
-      if (candidateWorkspaceIds.length > 0 && this.deps.tryStartWeMMAutoIdle) {
-        for (const wsId of candidateWorkspaceIds) {
-          if (!this.isStillEligible(myEpoch)) {
-            this.setPhase('inactive')
-            return
+      // D3 末尾复合轮转槽：WeMM 影音深度增强 ↔ 后台字幕 P2 交替轮换（保留 p4_wemm_enhance 遥测别名一版）
+      const slotOrder: Array<'wemm' | 'subtitle'> =
+        this.nextCompositeSlot === 'wemm' ? ['wemm', 'subtitle'] : ['subtitle', 'wemm']
+
+      for (const slot of slotOrder) {
+        if (!this.isStillEligible(myEpoch)) {
+          this.setPhase('inactive')
+          return
+        }
+
+        if (slot === 'wemm' && candidateWorkspaceIds.length > 0 && this.deps.tryStartWeMMAutoIdle) {
+          for (const wsId of candidateWorkspaceIds) {
+            if (!this.isStillEligible(myEpoch)) {
+              this.setPhase('inactive')
+              return
+            }
+            this.setPhase('p4_wemm_enhance')
+            const wemmStarted = await this.deps.tryStartWeMMAutoIdle(wsId)
+            if (wemmStarted) {
+              this.nextCompositeSlot = 'subtitle'
+              madeProgress = true
+              return
+            }
           }
+        } else if (
+          slot === 'subtitle' &&
+          this.deps.tryRunSubtitleP2Slice &&
+          !this.isPowerBlockedForBackgroundP2()
+        ) {
           this.setPhase('p4_wemm_enhance')
-          const wemmStarted = await this.deps.tryStartWeMMAutoIdle(wsId)
-          if (wemmStarted) {
+          const budgetMs = this.computeSubtitleSlotBudgetMs()
+          const subtitleRan = await this.deps.tryRunSubtitleP2Slice(
+            budgetMs,
+            () => !this.isStillEligible(myEpoch) || this.isPowerBlockedForBackgroundP2()
+          )
+          if (subtitleRan) {
+            this.nextCompositeSlot = 'wemm'
             madeProgress = true
             return
           }

@@ -552,6 +552,108 @@ export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
 }
 
 /**
+ * 实时视频双语字幕核心表与索引 DDL（V7 迁移单一事实源，Spec v1.6.1 §3.2）
+ * 声明前置于 GENESIS_V1_SCHEMA 防 ESM TDZ，同步供新装建库与 v6 -> v7 幂等平滑迁移复用。
+ */
+export const GENESIS_REALTIME_BILINGUAL_SUBTITLES_DDL = `
+  -- 1. 视频字幕轨道与时间轴版本注册表
+  CREATE TABLE IF NOT EXISTS video_subtitle_tracks (
+    source_key TEXT PRIMARY KEY,
+    file_fingerprint TEXT NOT NULL,
+    media_revision TEXT NOT NULL,
+    audio_or_subtitle_track TEXT NOT NULL,
+    extractor_or_asr_ver TEXT NOT NULL,
+    pipeline_ver TEXT NOT NULL,
+    track_disposition TEXT NOT NULL,
+    source_lang TEXT,
+    graphic_subtitle_detected INTEGER NOT NULL DEFAULT 0,
+    timeline_ver INTEGER NOT NULL DEFAULT 1,
+    alignment_ver TEXT,
+    coverage_ratio REAL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_vst_fingerprint ON video_subtitle_tracks(file_fingerprint);
+
+  -- 2. 原文 Cue 与时间轴表（语言无关；cue_id 在时间轴微调时保持稳定）
+  CREATE TABLE IF NOT EXISTS video_subtitle_cues (
+    source_key TEXT NOT NULL,
+    cue_id TEXT NOT NULL,
+    start_ms INTEGER NOT NULL,
+    end_ms INTEGER NOT NULL,
+    src_text TEXT NOT NULL,
+    src_text_hash TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('PROVISIONAL', 'FINAL')),
+    user_edited INTEGER NOT NULL DEFAULT 0,
+    timing_edited INTEGER NOT NULL DEFAULT 0,
+    needs_review INTEGER NOT NULL DEFAULT 0,
+    revision INTEGER NOT NULL DEFAULT 1,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (source_key, cue_id),
+    CHECK (end_ms >= start_ms)
+  );
+  CREATE INDEX IF NOT EXISTS idx_vsc_source_time ON video_subtitle_cues(source_key, start_ms, end_ms);
+
+  -- 3. 独立译文缓存表（唯一现行行主键 (source_key, cue_id, tgt_lang)，mt_key 为纯内容寻址缓存指纹索引列）
+  CREATE TABLE IF NOT EXISTS video_subtitle_translations (
+    source_key TEXT NOT NULL,
+    cue_id TEXT NOT NULL,
+    tgt_lang TEXT NOT NULL,
+    mt_key TEXT NOT NULL,
+    src_text_hash TEXT NOT NULL,
+    mt_model_ver TEXT NOT NULL,
+    prompt_glossary_ver TEXT NOT NULL,
+    tr_status TEXT NOT NULL DEFAULT 'TRANSLATED' CHECK (tr_status IN ('TRANSLATED', 'TRANSLATION_DEFERRED')),
+    tgt_text TEXT NOT NULL DEFAULT '',
+    user_edited INTEGER NOT NULL DEFAULT 0,
+    needs_review INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (source_key, cue_id, tgt_lang)
+  );
+  CREATE INDEX IF NOT EXISTS idx_vst_tr_mt_key ON video_subtitle_translations(mt_key);
+
+  -- 4. 独立视频字幕提取队列状态表（仅持久化 P1/P2，活跃任务按 (source_key, tgt_lang) 部分唯一去重）
+  CREATE TABLE IF NOT EXISTS video_subtitle_jobs (
+    job_id TEXT PRIMARY KEY,
+    created_by_workspace_id INTEGER NOT NULL,
+    file_fingerprint TEXT NOT NULL,
+    source_key TEXT NOT NULL,
+    tgt_lang TEXT NOT NULL,
+    priority TEXT NOT NULL CHECK (priority IN ('P1_USER_IMMEDIATE', 'P2_BACKGROUND')),
+    trigger_source TEXT NOT NULL CHECK (trigger_source IN ('auto_scan', 'playback_prompt', 'manual_single', 'manual_batch')),
+    ui_status TEXT NOT NULL CHECK (ui_status IN ('waiting', 'running', 'paused', 'completed', 'failed')),
+    progress_ratio REAL NOT NULL DEFAULT 0,
+    priority_cursor_ms INTEGER,
+    covered_ranges_json TEXT NOT NULL DEFAULT '[]',
+    error_code TEXT,
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    cooldown_until INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_vsj_active_unique
+    ON video_subtitle_jobs(source_key, tgt_lang)
+    WHERE ui_status IN ('waiting', 'running', 'paused');
+  CREATE INDEX IF NOT EXISTS idx_vsj_status_prio ON video_subtitle_jobs(ui_status, priority, updated_at);
+  CREATE INDEX IF NOT EXISTS idx_vsj_fingerprint ON video_subtitle_jobs(file_fingerprint);
+
+  -- 5. 设备能力校准快照表
+  CREATE TABLE IF NOT EXISTS subtitle_capability_profile (
+    profile_key TEXT PRIMARY KEY,
+    mt_model_ver TEXT NOT NULL,
+    execution_mode TEXT NOT NULL CHECK (execution_mode IN ('MODE_A', 'MODE_B', 'MODE_C')),
+    mode_c_reason TEXT CHECK (mode_c_reason IS NULL OR mode_c_reason IN ('capability_limited', 'resource_pressure')),
+    mt_audio_span_rtf REAL NOT NULL,
+    hot_ttft_ms INTEGER NOT NULL,
+    mt_decode_tps REAL NOT NULL,
+    avail_ram_mb INTEGER NOT NULL,
+    avail_vram_mb INTEGER NOT NULL,
+    auto_bg_extract_enabled INTEGER NOT NULL DEFAULT 0,
+    calibrated_at INTEGER NOT NULL
+  );
+`
+
+/**
  * Genesis V1 创世基线架构（ADR-0038 瘦身版）
  * - 用户主库只保留动态业务数据与 expanded/user 标签
  * - 只读语义包（OMW/受控标签/别名）由 Omni 专职托管，不在主库建表
@@ -1482,6 +1584,9 @@ export const GENESIS_V1_SCHEMA = `
 
   -- WeMM 影音深度增强核心表与单段摘要视图（与 V4 平滑迁移共享 GENESIS_WEMM_AV_ENHANCE_DDL 单源）
   ${GENESIS_WEMM_AV_ENHANCE_DDL}
+
+  -- 实时视频双语字幕核心表与索引（与 V7 平滑迁移共享 GENESIS_REALTIME_BILINGUAL_SUBTITLES_DDL 单源）
+  ${GENESIS_REALTIME_BILINGUAL_SUBTITLES_DDL}
 `
 
 export const V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION = 4
@@ -1658,6 +1763,17 @@ export function runV4WemmAvEnhancementMigration(
 
 export const V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION = 5
 export const V6_WORKSPACE_FILES_REDUNDANT_INDEX_CLEANUP_VERSION = 6
+export const V7_REALTIME_BILINGUAL_SUBTITLES_MIGRATION_VERSION = 7
+
+export const V7_REALTIME_BILINGUAL_SUBTITLES_UP_SQL = GENESIS_REALTIME_BILINGUAL_SUBTITLES_DDL
+
+export const V7_REALTIME_BILINGUAL_SUBTITLES_DOWN_SQL = `
+  DROP TABLE IF EXISTS subtitle_capability_profile;
+  DROP TABLE IF EXISTS video_subtitle_jobs;
+  DROP TABLE IF EXISTS video_subtitle_translations;
+  DROP TABLE IF EXISTS video_subtitle_cues;
+  DROP TABLE IF EXISTS video_subtitle_tracks;
+`
 
 const V5_PURE_SEMANTIC_ASSERTION_CODES: readonly string[] = [
   DIMENSION_CODES.CONTENT_TAGS,
@@ -2285,6 +2401,11 @@ export const migrations: IMigrationConfig[] = [
       DROP TABLE IF EXISTS entitlement_snapshot;
       DROP TABLE IF EXISTS tag_path_ancestors;
       DROP TABLE IF EXISTS tag_paths;
+      DROP TABLE IF EXISTS subtitle_capability_profile;
+      DROP TABLE IF EXISTS video_subtitle_jobs;
+      DROP TABLE IF EXISTS video_subtitle_translations;
+      DROP TABLE IF EXISTS video_subtitle_cues;
+      DROP TABLE IF EXISTS video_subtitle_tracks;
     `
   },
   {
@@ -2321,6 +2442,14 @@ export const migrations: IMigrationConfig[] = [
       CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint ON workspace_files(file_fingerprint);
       CREATE INDEX IF NOT EXISTS idx_wf_fp ON workspace_files(file_fingerprint) WHERE file_fingerprint IS NOT NULL;
     `
+  },
+  {
+    version: V7_REALTIME_BILINGUAL_SUBTITLES_MIGRATION_VERSION,
+    name: 'v7_realtime_bilingual_subtitles',
+    description:
+      'V7 平滑迁移（realtime-video-bilingual-subtitles-spec v1.6.1）：幂等创建视频双语字幕轨道、原文 Cue、内容寻址译文缓存、独立提取队列与设备能力校准 5 张核心表与索引',
+    up: V7_REALTIME_BILINGUAL_SUBTITLES_UP_SQL,
+    down: V7_REALTIME_BILINGUAL_SUBTITLES_DOWN_SQL
   }
 ]
 
