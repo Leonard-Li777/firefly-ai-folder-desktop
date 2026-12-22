@@ -732,13 +732,27 @@ export const AvEnhanceTabView: React.FC<AvEnhanceTabViewProps> = ({
           style={{ display: 'grid', gridTemplateColumns: GRID_AV, alignItems: 'center' }}
         >
           <div className="th-cell justify-center">#</div>
-          <div className="th-cell">{t('视频文件')}</div>
-          <div className="th-cell">{t('增强阶段')}</div>
-          <div className="th-cell">{t('处理进度')}</div>
-          <div className="th-cell justify-center">{t('状态')}</div>
-          <div className="th-cell">{t('备注/错误')}</div>
-          <div className="th-cell justify-center">{t('总耗时')}</div>
-          <div className="th-cell justify-end">{t('结果')}</div>
+          <div className="th-cell" title={t('视频文件')}>
+            <span>{t('视频文件')}</span>
+          </div>
+          <div className="th-cell" title={t('增强阶段')}>
+            <span>{t('增强阶段')}</span>
+          </div>
+          <div className="th-cell" title={t('处理进度')}>
+            <span>{t('处理进度')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('状态')}>
+            <span>{t('状态')}</span>
+          </div>
+          <div className="th-cell" title={t('备注/错误')}>
+            <span>{t('备注/错误')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('总耗时')}>
+            <span>{t('总耗时')}</span>
+          </div>
+          <div className="th-cell justify-end" title={t('结果')}>
+            <span>{t('结果')}</span>
+          </div>
         </div>
         <div ref={containerRef} className="flex-1 min-h-0 min-w-[820px] overflow-hidden relative">
           {filteredItems.length === 0 ? (

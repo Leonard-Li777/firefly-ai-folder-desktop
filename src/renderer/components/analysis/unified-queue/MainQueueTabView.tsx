@@ -544,13 +544,27 @@ export const MainQueueTabView: React.FC<MainQueueTabViewProps> = ({
           style={{ display: 'grid', gridTemplateColumns: GRID_MAIN, alignItems: 'center' }}
         >
           <div className="th-cell justify-center">#</div>
-          <div className="th-cell">{t('文件名')}</div>
-          <div className="th-cell">{t('当前阶段')}</div>
-          <div className="th-cell justify-center">{t('状态')}</div>
-          <div className="th-cell">{t('失败/跳过原因')}</div>
-          <div className="th-cell justify-center">{t('缓存/耗时')}</div>
-          <div className="th-cell">{t('最小单元')}</div>
-          <div className="th-cell justify-end">{t('操作')}</div>
+          <div className="th-cell" title={t('文件名')}>
+            <span>{t('文件名')}</span>
+          </div>
+          <div className="th-cell" title={t('当前阶段')}>
+            <span>{t('当前阶段')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('状态')}>
+            <span>{t('状态')}</span>
+          </div>
+          <div className="th-cell" title={t('失败/跳过原因')}>
+            <span>{t('失败/跳过原因')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('缓存/耗时')}>
+            <span>{t('缓存/耗时')}</span>
+          </div>
+          <div className="th-cell" title={t('最小单元')}>
+            <span>{t('最小单元')}</span>
+          </div>
+          <div className="th-cell justify-end" title={t('操作')}>
+            <span>{t('操作')}</span>
+          </div>
         </div>
 
         {/* 虚拟列表 */}

@@ -517,11 +517,21 @@ export const EnvRecoveryTabView: React.FC<EnvRecoveryTabViewProps> = ({
           style={{ display: 'grid', gridTemplateColumns: GRID_ENV, alignItems: 'center' }}
         >
           <div className="th-cell justify-center">#</div>
-          <div className="th-cell">{t('文件名')}</div>
-          <div className="th-cell">{t('缺失能力')}</div>
-          <div className="th-cell">{t('原因说明')}</div>
-          <div className="th-cell justify-center">{t('总耗时')}</div>
-          <div className="th-cell justify-end">{t('状态')}</div>
+          <div className="th-cell" title={t('文件名')}>
+            <span>{t('文件名')}</span>
+          </div>
+          <div className="th-cell" title={t('缺失能力')}>
+            <span>{t('缺失能力')}</span>
+          </div>
+          <div className="th-cell" title={t('原因说明')}>
+            <span>{t('原因说明')}</span>
+          </div>
+          <div className="th-cell justify-center" title={t('总耗时')}>
+            <span>{t('总耗时')}</span>
+          </div>
+          <div className="th-cell justify-end" title={t('状态')}>
+            <span>{t('状态')}</span>
+          </div>
         </div>
         <div ref={containerRef} className="flex-1 min-h-0 min-w-[740px] overflow-hidden relative">
           {filteredItems.length === 0 ? (

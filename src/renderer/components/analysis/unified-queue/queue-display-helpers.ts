@@ -558,7 +558,8 @@ export const UNIFIED_QUEUE_STYLES = `
   border-radius: 999px;
   background: var(--primary);
 }
-.th-cell { position: relative; padding: 0 10px; display: flex; align-items: center; min-width: 0; height: 100%; }
+.th-cell { position: relative; padding: 0 8px; display: flex; align-items: center; min-width: 0; height: 100%; white-space: nowrap; overflow: hidden; }
+.th-cell > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .th-cell:not(:last-child)::after {
   content: '';
   position: absolute;

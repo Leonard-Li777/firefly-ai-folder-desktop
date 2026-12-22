@@ -480,7 +480,7 @@
     }
   },
   "最小单元": {
-    "en-US": "Smallest unit",
+    "en-US": "Min unit",
     "es-ES": "Unidad más pequeña",
     "ar-EG": "أصغر وحدة",
     "pt-PT": "Menor unidade",
@@ -494,7 +494,7 @@
     "$reviewed": {
       "ar-EG": "efe4f1e3",
       "de-DE": "a2a92132",
-      "en-US": "34c5fbf5",
+      "en-US": "196c5a4a",
       "es-ES": "72932154",
       "fr-FR": "99411b8b",
       "ja-JP": "0900d3f6",
