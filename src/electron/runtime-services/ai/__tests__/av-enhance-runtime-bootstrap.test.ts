@@ -433,6 +433,82 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(res).toEqual({ ok: true, config: mockConfig })
   })
 
+  it('av-enhance:start / retry / clear-degradation / embedQueryText 遇到引擎休眠断连(fetch failed)自动按需唤醒并重试成功', async () => {
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    const wakeEngineForProfile = vi.fn().mockResolvedValue(true)
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    rt.wakeEngineForProfile = wakeEngineForProfile
+
+    let startCalls = 0
+    vi.spyOn(rt.orchestrator, 'startWorkspaceWave').mockImplementation(async () => {
+      startCalls += 1
+      if (startCalls === 1) throw new TypeError('fetch failed')
+      return { ok: true, jobId: 'job-start-1', mode: 'wave_batched_swap', pendingCount: 3 }
+    })
+
+    let retryCalls = 0
+    vi.spyOn(rt.orchestrator, 'retryWorkspaceWave').mockImplementation(async () => {
+      retryCalls += 1
+      if (retryCalls === 1) throw new TypeError('fetch failed')
+      return { ok: true, jobId: 'job-retry-1', mode: 'wave_batched_swap', pendingCount: 2 }
+    })
+
+    let clearCalls = 0
+    const mockConfig = { hardwareTier: 'FULL', executionMode: 'gpu_auto' } as any
+    vi.spyOn(rt.orchestrator, 'resolveConfigForWorkspace').mockImplementation(async () => {
+      clearCalls += 1
+      if (clearCalls === 1) throw new TypeError('fetch failed')
+      return { config: mockConfig, snapshot: {} as any, profileVersion: 'v1' }
+    })
+
+    let embedCalls = 0
+    vi.spyOn(rt.engineClient!, 'embedQueryText').mockImplementation(async () => {
+      embedCalls += 1
+      if (embedCalls === 1) throw new TypeError('fetch failed')
+      return { embedding: [0.1, 0.2, 0.3], dimension: 3, elapsedMs: 12 } as any
+    })
+
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    const startRes = await handlers.get(AV_ENHANCE_CHANNELS.START)!({}, '1', {
+      preferredQueue: 'stage3'
+    })
+    expect(startRes).toEqual({
+      ok: true,
+      jobId: 'job-start-1',
+      mode: 'wave_batched_swap',
+      pendingCount: 3
+    })
+    expect(startCalls).toBe(2)
+
+    const retryRes = await handlers.get(AV_ENHANCE_CHANNELS.RETRY)!({}, '1')
+    expect(retryRes).toEqual({ ok: true })
+    expect(retryCalls).toBe(2)
+
+    const clearRes = await handlers.get(AV_ENHANCE_CHANNELS.CLEAR_DEGRADATION)!({}, '1')
+    expect(clearRes).toEqual({ ok: true })
+    expect(clearCalls).toBe(2)
+
+    const { getRegisteredAvEnhanceRuntime } = await import('../av-enhance-runtime-registry')
+    const embedRes = await getRegisteredAvEnhanceRuntime()!.embedQueryText!({
+      text: 'sunset beach',
+      workspaceId: '1'
+    })
+    expect(embedRes.embedding).toEqual([0.1, 0.2, 0.3])
+    expect(embedCalls).toBe(2)
+    expect(wakeEngineForProfile).toHaveBeenCalledTimes(4)
+  })
+
   it('av-enhance:retry 委托给 retryWorkspaceWave 并触发权益同步', async () => {
     const handlers = new Map<string, (...args: any[]) => Promise<any>>()
     const fakeIpc = {

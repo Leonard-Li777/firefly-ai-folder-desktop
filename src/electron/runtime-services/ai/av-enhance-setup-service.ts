@@ -202,6 +202,15 @@ async function defaultProbeModelSourceOrder(
 export class AvEnhanceSetupService {
   private static instance: AvEnhanceSetupService | null = null
 
+  /** 只读检查当前单例是否存在在途安装/卸载任务（不触发懒实例化，供休眠协调器防误杀） */
+  public static hasAnyInFlightTasks(): boolean {
+    return Boolean(AvEnhanceSetupService.instance?.hasInFlightTasks())
+  }
+
+  public hasInFlightTasks(): boolean {
+    return this.inFlightTasks.size > 0
+  }
+
   private readonly userDataPath: string
   private readonly latestUrl: string
   private readonly fallbackLatestUrls: string[]

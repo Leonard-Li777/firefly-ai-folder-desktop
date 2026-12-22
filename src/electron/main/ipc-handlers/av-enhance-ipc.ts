@@ -55,6 +55,7 @@ import {
   type AvEnhanceModuleSetupState,
   type AvEnhanceSetupResult
 } from '../../runtime-services/ai/av-enhance-setup-service'
+import { moduleHibernationCoordinator } from '../../runtime-services/hibernation/module-hibernation-coordinator'
 
 export const AV_ENHANCE_CHANNELS = {
   GET_RESOLVED_CONFIG: 'av-enhance:get-resolved-config',
@@ -195,7 +196,20 @@ export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): voi
               : undefined,
           isWeMMWarmResident: runtime.isWeMMWarmResident,
           embedQueryText: runtime.engineClient
-            ? req => runtime.engineClient!.embedQueryText(req)
+            ? async req => {
+                try {
+                  return await runtime.engineClient!.embedQueryText(req)
+                } catch (err) {
+                  if (isEngineConnectionError(err)) {
+                    const woke = await tryWakeEngineForProfile(runtime)
+                    if (woke) {
+                      notifyEngineActiveForAvEnhance()
+                      return await runtime.engineClient!.embedQueryText(req)
+                    }
+                  }
+                  throw err
+                }
+              }
             : undefined
         }
       : null
@@ -611,7 +625,48 @@ async function tryWakeEngineForProfile(rt?: AvEnhanceIpcRuntime): Promise<boolea
   }
 }
 
+function notifyEngineActiveForAvEnhance(): void {
+  try {
+    moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+    moduleHibernationCoordinator.cancelIdleHibernation('analysis_suite')
+  } catch {
+    // isolated test environment
+  }
+}
+
+async function runWithEngineAutoWake<T>(
+  rt: AvEnhanceIpcRuntime,
+  opLabel: string,
+  wsId: string,
+  fn: () => Promise<T>
+): Promise<T> {
+  try {
+    return await fn()
+  } catch (err) {
+    if (!isEngineConnectionError(err)) {
+      throw err
+    }
+    logger.info(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] ${opLabel} 检测到本地 AI 引擎未启动，尝试按需唤醒后重试 (workspace=${wsId})`
+    )
+    const woke = await tryWakeEngineForProfile(rt)
+    if (!woke) {
+      throw err
+    }
+    notifyEngineActiveForAvEnhance()
+    return await fn()
+  }
+}
+
 export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void {
+  try {
+    moduleHibernationCoordinator.setAvEnhanceActiveChecker(() =>
+      AvEnhanceSetupService.hasAnyInFlightTasks()
+    )
+  } catch {
+    // isolated test environment
+  }
   registerSafeIpcHandler(
     AV_ENHANCE_CHANNELS.GET_RESOLVED_CONFIG,
     async (_event, workspaceId: string): Promise<AvEnhanceGetResolvedConfigResult> => {
@@ -937,11 +992,17 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         if (rt.db) {
           await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
         }
-        return await rt.orchestrator.startWorkspaceWave(wsId, {
-          maxDurationSec: filter?.maxDurationSec,
-          preferredQueue: filter?.preferredQueue,
-          preemptRunning: filter?.preemptRunning
-        })
+        const res = await runWithEngineAutoWake(rt, 'start', wsId, () =>
+          rt.orchestrator.startWorkspaceWave(wsId, {
+            maxDurationSec: filter?.maxDurationSec,
+            preferredQueue: filter?.preferredQueue,
+            preemptRunning: filter?.preemptRunning
+          })
+        )
+        if (res.ok) {
+          notifyEngineActiveForAvEnhance()
+        }
+        return res
       } catch (err) {
         logger.warn(
           LogCategory.MAIN,
@@ -991,7 +1052,9 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       if ('ok' in rt) return rt
       try {
         rt.ensureEntitlementSynced?.(wsId)
-        const res = await rt.orchestrator.retryWorkspaceWave(wsId)
+        const res = await runWithEngineAutoWake(rt, 'retry', wsId, () =>
+          rt.orchestrator.retryWorkspaceWave(wsId)
+        )
         if (!res.ok) {
           return {
             ok: false,
@@ -1001,6 +1064,7 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
             message: res.message
           }
         }
+        notifyEngineActiveForAvEnhance()
         return { ok: true }
       } catch (err) {
         logger.warn(
@@ -1026,7 +1090,9 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       if ('ok' in rt) return rt
       try {
         rt.orchestrator.clearDegradation(wsId)
-        const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
+        const { config } = await runWithEngineAutoWake(rt, 'clear-degradation', wsId, () =>
+          rt.orchestrator.resolveConfigForWorkspace(wsId)
+        )
         broadcastAvEnhanceConfigChanged({ workspaceId: wsId, config })
         return { ok: true }
       } catch (err) {

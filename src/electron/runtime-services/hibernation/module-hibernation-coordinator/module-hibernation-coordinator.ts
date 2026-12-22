@@ -1,10 +1,16 @@
 import * as os from 'node:os'
-import { logger,LogCategory } from '@firefly/shared'
+import { logger, LogCategory } from '@firefly/shared'
 import { computeHibernationMemoryThreshold } from '../memory-probe'
 import { projectMemoryGauges } from '../memory-gauges'
 import {
-ANALYSIS_SUITE_IDLE_TIMEOUT_MS,HIBERNATABLE_TARGET_CATALOG,HibernationSnapshot,IPowerMonitorService,MAX_GRACE_PERIOD_MS,
-ModuleRuntimeMetric,STABLE_RESIDENT_RESET_MS,TTS_IDLE_TIMEOUT_MS
+  ANALYSIS_SUITE_IDLE_TIMEOUT_MS,
+  HIBERNATABLE_TARGET_CATALOG,
+  HibernationSnapshot,
+  IPowerMonitorService,
+  MAX_GRACE_PERIOD_MS,
+  ModuleRuntimeMetric,
+  STABLE_RESIDENT_RESET_MS,
+  TTS_IDLE_TIMEOUT_MS
 } from '../types'
 import { resolveHibernationTargetAdapter } from '../target-adapter'
 
@@ -439,8 +445,9 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
         currentFileExt
       }
 
-      // 对 firefly-ai-engine 的决议：若引擎在线或分析队列在跑，必须常驻
-      if (engineOnline || queueBusy || queueRunning || queueHasPending) {
+      // 对 firefly-ai-engine 的决议：若引擎在线、分析队列在跑或 WeMM 影音增强活跃，必须常驻
+      const avEnhanceActive = this.isAvEnhanceActive()
+      if (engineOnline || queueBusy || queueRunning || queueHasPending || avEnhanceActive) {
         const rt = this.runtimeStore.get('firefly-ai-engine')
         if (rt && rt.state !== 'resident') {
           this.runtimeStore.update('firefly-ai-engine', d => {
@@ -612,10 +619,7 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
             : (meta?.estimatedMemoryBytes ?? 315 * 1024 * 1024)
       })
       this.triggerSnapshotBroadcast()
-      if (
-        meta?.clusterId &&
-        (this.leaseRegistryInstance?.countActive(meta.clusterId) ?? 0) === 0
-      ) {
+      if (meta?.clusterId && (this.leaseRegistryInstance?.countActive(meta.clusterId) ?? 0) === 0) {
         this.scheduleIdleHibernation(meta.clusterId)
       }
     } else if (
