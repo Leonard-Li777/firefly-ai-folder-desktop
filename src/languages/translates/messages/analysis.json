@@ -15,18 +15,7 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6371-6378)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)"
     ],
-    "$id": 32264,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32264
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -816,7 +805,7 @@
     "de-DE": "Derzeit gibt es andere Arbeitsbereiche, die Audio- und Videoverbesserungen durchführen. Bitte versuchen Sie es später erneut",
     "fr-FR": "Il existe actuellement d'autres espaces de travail effectuant des améliorations audio et vidéo, veuillez réessayer plus tard",
     "ko-KR": "현재 오디오 및 비디오 향상을 수행하는 다른 작업 영역이 있으므로 나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24598-24624)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24939-24965)"],
     "$id": 41130,
     "$reviewed": {
       "ar-EG": "f371bdad",
@@ -830,6 +819,29 @@
       "ru-RU": "4e31189f"
     }
   },
+  "系统繁忙，请稍后再试": {
+    "en-US": "The system is busy, please try again later",
+    "es-ES": "El sistema está ocupado, inténtalo de nuevo más tarde.",
+    "ar-EG": "النظام مشغول، يرجى المحاولة مرة أخرى في وقت لاحق",
+    "pt-PT": "O sistema está ocupado, tente novamente mais tarde",
+    "ru-RU": "Система занята, повторите попытку позже.",
+    "ja-JP": "システムがビジー状態です。後でもう一度お試しください。",
+    "de-DE": "Das System ist ausgelastet. Bitte versuchen Sie es später erneut",
+    "fr-FR": "Le système est occupé, veuillez réessayer plus tard",
+    "ko-KR": "시스템이 사용 중입니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24997-25011)"],
+    "$id": 34814,
+    "$reviewed": {
+      "ar-EG": "dd4d1239",
+      "de-DE": "5bc23afc",
+      "en-US": "ff611bdd",
+      "es-ES": "c221ce45",
+      "fr-FR": "4dd8f283",
+      "ko-KR": "fe720075",
+      "pt-PT": "4e069513",
+      "ru-RU": "15ee4f09"
+    }
+  },
   "当前工作区影音增强已在运行中": {
     "en-US": "A/V Enhancement is already running in this workspace",
     "es-ES": "La mejora de audio y video del espacio de trabajo actual ya está en funcionamiento",
@@ -840,7 +852,7 @@
     "de-DE": "Die aktuelle Audio- und Videoverbesserung des Arbeitsbereichs ist bereits in Betrieb",
     "fr-FR": "L'amélioration audio et vidéo de l'espace de travail actuel est déjà opérationnelle",
     "ko-KR": "현재 작업 영역 오디오 및 비디오 향상 기능이 이미 작동 중입니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24737-24755)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(25149-25167)"],
     "$id": 41131,
     "$reviewed": {
       "ar-EG": "85b1b687",
@@ -864,7 +876,7 @@
     "de-DE": "Startphase 2 fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La phase de démarrage 2 a échoué, veuillez réessayer plus tard",
     "ko-KR": "시작 단계 2 실패,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24901-24920)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(25313-25332)"],
     "$id": 41132,
     "$reviewed": {
       "ar-EG": "9d50b5e8",
@@ -888,7 +900,7 @@
     "de-DE": "Startphase 1 fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La phase de démarrage 1 a échoué, veuillez réessayer plus tard",
     "ko-KR": "시작 단계 1 실패,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(24952-24971)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(25364-25383)"],
     "$id": 41133,
     "$reviewed": {
       "ar-EG": "2bc59509",
@@ -3231,7 +3243,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"

@@ -467,6 +467,13 @@ export class AvEnhanceSetupService {
     const task = this.runInstallPipeline(moduleId).finally(() => {
       this.inFlightTasks.delete(moduleId)
       this.abortControllers.delete(moduleId)
+      if (!AvEnhanceSetupService.hasAnyInFlightTasks()) {
+        void import('../hibernation/module-hibernation-coordinator')
+          .then(({ moduleHibernationCoordinator }) =>
+            moduleHibernationCoordinator.scheduleIdleHibernation('analysis_suite')
+          )
+          .catch(() => {})
+      }
     })
     this.inFlightTasks.set(moduleId, task)
     return task
@@ -768,6 +775,13 @@ export class AvEnhanceSetupService {
     }
     const task = this.runUninstallPipeline(moduleId).finally(() => {
       this.inFlightTasks.delete(moduleId)
+      if (!AvEnhanceSetupService.hasAnyInFlightTasks()) {
+        void import('../hibernation/module-hibernation-coordinator')
+          .then(({ moduleHibernationCoordinator }) =>
+            moduleHibernationCoordinator.scheduleIdleHibernation('analysis_suite')
+          )
+          .catch(() => {})
+      }
     })
     this.inFlightTasks.set(moduleId, task)
     return task

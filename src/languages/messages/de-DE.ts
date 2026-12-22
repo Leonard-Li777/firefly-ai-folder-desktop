@@ -890,6 +890,7 @@ export default {
   '7253': 'Texterweiterung',
   '7255': 'Markup-Dokument',
   '7258': 'Differenzdatei',
+  '7259': 'Untertitel',
   '7260': 'Unterteilung von Textdateien',
   '7261': 'Formateigenschaften',
   '7262': 'Dokumentaufschlüsselung',
@@ -11148,6 +11149,10 @@ export default {
     'Beschreibung der Organisationsstrategie des aktuellen virtuellen Verzeichnisses bearbeiten',
   '33660':
     'Der aktuelle Workflow enthält derzeit keine Audio- und Videodateien und die folgenden Sprachdiktiereinstellungen werden nicht wirksam.',
+  '34815':
+    'Die Dateianalyse im Hintergrund wurde vorübergehend ausgesetzt. Die Rechenleistung wird zunächst für die aktuelle Klassifizierung verwendet und nach Abschluss automatisch wieder aufgenommen.',
+  '34816':
+    'Es wurde festgestellt, dass die Dateianalyse im Hintergrund ausgeführt wird. Es wird empfohlen, die Dateianalyse anzuhalten und die Rechenleistung der Dateiklassifizierung zu überlassen, um Wartezeiten oder Fehler zu reduzieren.',
   '34934':
     'Die Plug-In-Datei ist möglicherweise manipuliert oder die Schlüsselversion stimmt nicht überein. Bitte laden Sie sie von der offiziellen Quelle herunter',
   '34935': 'Gesichtserkennung und Clustering von Fotoalbum-Charakteren',
@@ -15180,9 +15185,6 @@ export default {
   '40911': 'Beschriften Sie die Zeitleiste',
   '40912': 'Anzeigemodus für die Beschriftung der Timeline',
   '40913': 'Ändern Sie die Anzahl der Zeilen, um der Untertitelerweiterung zu folgen',
-  '40914': 'Untertitel',
-  '40915': 'Einzeilig',
-  '40916': 'Zweireihig',
   '40917': 'Im aktuellen Zeitraum sind keine Untertitel verfügbar',
   '40918': 'Folgen',
   '40919': 'Volltext',
@@ -15502,7 +15504,6 @@ export default {
   '41370': 'Klicken Sie, um nur übersetzte Untertitel anzuzeigen',
   '41371': 'Klicken Sie hier, um zweisprachige Untertitel anzuzeigen',
   '41372': 'Zweisprachig',
-  '41373': 'Scheibe',
   '41374': 'Ausgeblendet, zum Erweitern klicken',
   '41375': 'Zeitleiste des Inhalts',
   '41376': 'Anzeigemodus',

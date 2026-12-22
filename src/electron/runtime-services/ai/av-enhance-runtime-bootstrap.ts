@@ -863,6 +863,8 @@ function createDefaultVramArbiter(
           }
           const reqId = `${jobId}-acquire`
           try {
+            // /api/wemm/focus/acquire 可能包含停服 llama-server、显存零占用回收以及常驻服务冷启动加载权重，
+            // 10s 极易在模型冷启动期客户端提前超时并在引擎侧遗留孤儿 Held 租约，导致后续误报 ERR_ENGINE_BUSY。
             const res = await fetchImpl(`${getBaseUrl()}/api/wemm/focus/acquire`, {
               method: 'POST',
               headers: buildHeaders(reqId),
@@ -871,12 +873,19 @@ function createDefaultVramArbiter(
                 workspace_id: workspaceId,
                 wave_idx: 0
               }),
-              signal: AbortSignal.timeout(10_000)
+              signal: AbortSignal.timeout(60_000)
             })
             const data = await res.json().catch(() => null)
             if (!res.ok) {
+              const holdingWorkspaceId =
+                typeof data?.error?.holding_workspace_id === 'string'
+                  ? data.error.holding_workspace_id
+                  : typeof data?.error?.holdingWorkspaceId === 'string'
+                    ? data.error.holdingWorkspaceId
+                    : undefined
               return {
                 granted: false,
+                ...(holdingWorkspaceId ? { holdingWorkspaceId } : {}),
                 reason: extractEngineErrorReason(data, `http_${res.status}`)
               }
             }
@@ -897,9 +906,26 @@ function createDefaultVramArbiter(
               leaseSeq: parsed.leaseSeq
             }
           } catch (err) {
+            const errName = err instanceof Error ? err.name : ''
+            const errMsg = err instanceof Error ? err.message : 'acquire_failed'
+            const isTimeoutOrAbort = errName === 'TimeoutError' || errName === 'AbortError'
+            // 客户端超时中止时，引擎侧可能恰好完成冷启动并进入 Held 态；
+            // 在 enqueueOp 内同步 await 补偿空体 focus/release 清理潜在孤儿租约，
+            // 防止后续 acquireLease 超车并被误杀。
+            if (isTimeoutOrAbort && !activeLease) {
+              try {
+                await fetchImpl(`${getBaseUrl()}/api/wemm/focus/release`, {
+                  method: 'POST',
+                  headers: buildHeaders(`${reqId}-timeout-cleanup`),
+                  signal: AbortSignal.timeout(5_000)
+                })
+              } catch {
+                // best-effort cleanup
+              }
+            }
             return {
               granted: false,
-              reason: err instanceof Error ? err.message : 'acquire_failed'
+              reason: errMsg
             }
           }
         } finally {
@@ -979,7 +1005,7 @@ function createDefaultVramArbiter(
                 to_wave_idx: toWaveIdx,
                 visual_only: Boolean(options?.visualOnly)
               }),
-              signal: AbortSignal.timeout(Math.max(barrierMs + 5_000, 15_000))
+              signal: AbortSignal.timeout(Math.max(barrierMs + 30_000, 60_000))
             })
             const data = await res.json().catch(() => null)
             if (!res.ok) {
@@ -1030,6 +1056,13 @@ function createDefaultVramArbiter(
               activeLease = null
             }
           }
+          void import('../hibernation/module-hibernation-coordinator')
+            .then(({ moduleHibernationCoordinator }) => {
+              moduleHibernationCoordinator.scheduleIdleHibernation('analysis_suite')
+            })
+            .catch(() => {
+              // isolated test environment
+            })
         } finally {
           mutatingLease = false
         }
@@ -1464,8 +1497,7 @@ export function createAvEnhanceIpcRuntime(
   const transcribeAudioFile =
     deps.transcribeAudioFile ??
     (async (audioPath: string, options?: { signal?: AbortSignal }) => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const { VoiceSeamDispatcher } = require('./voice-seam-dispatcher') as {
+      const { VoiceSeamDispatcher } = (await import('./voice-seam-dispatcher')) as {
         VoiceSeamDispatcher: {
           getInstance: () => {
             transcribe: (

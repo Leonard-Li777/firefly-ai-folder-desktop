@@ -197,17 +197,26 @@ export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): voi
           isWeMMWarmResident: runtime.isWeMMWarmResident,
           embedQueryText: runtime.engineClient
             ? async req => {
+                let woke = false
                 try {
                   return await runtime.engineClient!.embedQueryText(req)
                 } catch (err) {
                   if (isEngineConnectionError(err)) {
-                    const woke = await tryWakeEngineForProfile(runtime)
+                    woke = await tryWakeEngineForProfile(runtime)
                     if (woke) {
-                      notifyEngineActiveForAvEnhance()
+                      try {
+                        moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+                      } catch {
+                        // isolated test environment
+                      }
                       return await runtime.engineClient!.embedQueryText(req)
                     }
                   }
                   throw err
+                } finally {
+                  if (woke) {
+                    rearmEngineIdleHibernationForAvEnhance()
+                  }
                 }
               }
             : undefined
@@ -586,8 +595,22 @@ async function resolveConfigFallbackFromEngine(): Promise<ResolvedWeMMConfig | n
 }
 
 function isEngineConnectionError(err: unknown): boolean {
+  const errObj = err as { code?: unknown; cause?: { code?: unknown; message?: unknown } } | null
+  const codes = [errObj?.code, errObj?.cause?.code].filter(
+    (c): c is string => typeof c === 'string'
+  )
+  if (
+    codes.some(code =>
+      /^(ECONNREFUSED|ECONNRESET|EPIPE|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT)$/i.test(code)
+    )
+  ) {
+    return true
+  }
   const msg = err instanceof Error ? err.message : String(err ?? '')
-  return /fetch failed|ECONNREFUSED|ECONNRESET|socket hang up|ERR_ENGINE_UNREACHABLE/i.test(msg)
+  const causeMsg = typeof errObj?.cause?.message === 'string' ? errObj.cause.message : ''
+  return /fetch failed|ECONNREFUSED|ECONNRESET|socket hang up|ERR_ENGINE_UNREACHABLE|other side closed/i.test(
+    `${msg} ${causeMsg}`
+  )
 }
 
 async function tryWakeEngineForProfile(rt?: AvEnhanceIpcRuntime): Promise<boolean> {
@@ -634,14 +657,23 @@ function notifyEngineActiveForAvEnhance(): void {
   }
 }
 
+function rearmEngineIdleHibernationForAvEnhance(): void {
+  try {
+    moduleHibernationCoordinator.scheduleIdleHibernation('analysis_suite')
+  } catch {
+    // isolated test environment
+  }
+}
+
 async function runWithEngineAutoWake<T>(
   rt: AvEnhanceIpcRuntime,
   opLabel: string,
   wsId: string,
-  fn: () => Promise<T>
-): Promise<T> {
+  fn: () => Promise<T>,
+  options?: { rearmIdleOnWake?: boolean }
+): Promise<{ result: T; woke: boolean }> {
   try {
-    return await fn()
+    return { result: await fn(), woke: false }
   } catch (err) {
     if (!isEngineConnectionError(err)) {
       throw err
@@ -654,8 +686,18 @@ async function runWithEngineAutoWake<T>(
     if (!woke) {
       throw err
     }
-    notifyEngineActiveForAvEnhance()
-    return await fn()
+    try {
+      moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+    } catch {
+      // isolated test environment
+    }
+    try {
+      return { result: await fn(), woke: true }
+    } finally {
+      if (options?.rearmIdleOnWake) {
+        rearmEngineIdleHibernationForAvEnhance()
+      }
+    }
   }
 }
 
@@ -691,6 +733,11 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
           const woke = await tryWakeEngineForProfile(rt)
           if (woke) {
             try {
+              moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+            } catch {
+              // isolated test environment
+            }
+            try {
               const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
               return { ok: true, config }
             } catch (retryErr) {
@@ -701,6 +748,8 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
                 }`
               )
               return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+            } finally {
+              rearmEngineIdleHibernationForAvEnhance()
             }
           }
           logger.info(
@@ -992,7 +1041,7 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         if (rt.db) {
           await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
         }
-        const res = await runWithEngineAutoWake(rt, 'start', wsId, () =>
+        const { result: res, woke } = await runWithEngineAutoWake(rt, 'start', wsId, () =>
           rt.orchestrator.startWorkspaceWave(wsId, {
             maxDurationSec: filter?.maxDurationSec,
             preferredQueue: filter?.preferredQueue,
@@ -1001,6 +1050,8 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         )
         if (res.ok) {
           notifyEngineActiveForAvEnhance()
+        } else if (woke) {
+          rearmEngineIdleHibernationForAvEnhance()
         }
         return res
       } catch (err) {
@@ -1052,10 +1103,13 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       if ('ok' in rt) return rt
       try {
         rt.ensureEntitlementSynced?.(wsId)
-        const res = await runWithEngineAutoWake(rt, 'retry', wsId, () =>
+        const { result: res, woke } = await runWithEngineAutoWake(rt, 'retry', wsId, () =>
           rt.orchestrator.retryWorkspaceWave(wsId)
         )
         if (!res.ok) {
+          if (woke) {
+            rearmEngineIdleHibernationForAvEnhance()
+          }
           return {
             ok: false,
             code: res.code,
@@ -1090,8 +1144,14 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       if ('ok' in rt) return rt
       try {
         rt.orchestrator.clearDegradation(wsId)
-        const { config } = await runWithEngineAutoWake(rt, 'clear-degradation', wsId, () =>
-          rt.orchestrator.resolveConfigForWorkspace(wsId)
+        const {
+          result: { config }
+        } = await runWithEngineAutoWake(
+          rt,
+          'clear-degradation',
+          wsId,
+          () => rt.orchestrator.resolveConfigForWorkspace(wsId),
+          { rearmIdleOnWake: true }
         )
         broadcastAvEnhanceConfigChanged({ workspaceId: wsId, config })
         return { ok: true }

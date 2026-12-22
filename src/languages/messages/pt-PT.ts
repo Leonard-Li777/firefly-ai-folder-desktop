@@ -878,6 +878,7 @@ export default {
   '7253': 'Extensão de texto',
   '7255': 'Documento com marcação',
   '7258': 'Ficheiro de diferença',
+  '7259': 'Legendas',
   '7260': 'Subdivisão de arquivos de texto',
   '7261': 'Características de formato',
   '7262': 'Segmentação de documento',
@@ -11073,6 +11074,10 @@ export default {
   '33652': 'Editar a descrição da estratégia de organização do diretório virtual atual',
   '33660':
     'O fluxo de trabalho atual não contém ficheiros de áudio ou vídeo, pelo que as seguintes definições de ditado de voz não terão efeito.',
+  '34815':
+    'A análise do arquivo em segundo plano foi temporariamente suspensa e o poder de computação será usado primeiro para a classificação atual e será retomado automaticamente após a conclusão.',
+  '34816':
+    'É detectado que a análise do arquivo em segundo plano está em execução. Recomenda-se pausar a análise de arquivos e abrir mão do poder computacional para classificação de arquivos para reduzir esperas ou falhas.',
   '34934':
     'O arquivo de plug-in pode ser adulterado ou a versão da chave não corresponde, faça o download da fonte oficial',
   '34935': 'Reconhecimento facial e agrupamento de caracteres de álbuns de fotografias',
@@ -15043,9 +15048,6 @@ export default {
   '40911': 'Linha do tempo do rótulo',
   '40912': 'Modo de exibição da linha do tempo do rótulo',
   '40913': 'Mude o número de linhas para seguir a expansão da legenda',
-  '40914': 'Legendas',
-  '40915': 'Linha única',
-  '40916': 'Fila dupla',
   '40917': 'Não há legendas no período atual',
   '40918': 'Seguir',
   '40919': 'Texto completo',
@@ -15352,7 +15354,6 @@ export default {
   '41370': 'Clique para mostrar apenas legendas traduzidas',
   '41371': 'Clique para exibir legendas bilíngues',
   '41372': 'Bilíngue',
-  '41373': 'Fatiar',
   '41374': 'Oculto, clique para expandir',
   '41375': 'Linha do tempo do conteúdo',
   '41376': 'Modo de exibição',

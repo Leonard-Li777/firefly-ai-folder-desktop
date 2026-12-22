@@ -509,6 +509,104 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(wakeEngineForProfile).toHaveBeenCalledTimes(4)
   })
 
+  it('acquireLease 客户端超时中止时补偿发送空体 /api/wemm/focus/release 清理孤儿租约，避免后续误报 ERR_ENGINE_BUSY', async () => {
+    const fetchCalls: Array<{ url: string; method?: string; body?: any }> = []
+    const fakeFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      fetchCalls.push({ url, method: init?.method, body: init?.body })
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        const err = new Error('The operation was aborted due to timeout')
+        err.name = 'TimeoutError'
+        throw err
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fakeFetch as any
+    })
+    const arbiter = (rt.orchestrator as any).vramArbiter
+    const leaseRes = await arbiter.acquireLease('3', 'wemm-job-timeout-1', 60)
+    expect(leaseRes.granted).toBe(false)
+    expect(leaseRes.reason).toContain('timeout')
+
+    // 补偿 release 已在 enqueueOp 内 await，无需 setTimeout 等待
+    const releaseCall = fetchCalls.find(c => c.url.endsWith('/api/wemm/focus/release'))
+    expect(releaseCall).toBeDefined()
+    expect(releaseCall?.method).toBe('POST')
+    expect(releaseCall?.body).toBeUndefined()
+  })
+
+  it('acquireLease 非超时错误不触发 /api/wemm/focus/release 补偿调用', async () => {
+    const fetchCalls: Array<{ url: string; method?: string }> = []
+    const fakeFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      fetchCalls.push({ url, method: init?.method })
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        throw new TypeError('network down: timeout word in non-timeout error')
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fakeFetch as any
+    })
+    const arbiter = (rt.orchestrator as any).vramArbiter
+    const leaseRes = await arbiter.acquireLease('3', 'wemm-job-neterr-1', 60)
+    expect(leaseRes.granted).toBe(false)
+    expect(fetchCalls.some(c => c.url.endsWith('/api/wemm/focus/release'))).toBe(false)
+  })
+
+  it('acquireLease 返回 !res.ok 且带 error.holding_workspace_id 时正确解析 holdingWorkspaceId', async () => {
+    const fakeFetch = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: {
+            code: 'ERR_ENGINE_BUSY',
+            holding_workspace_id: 'ws-holder-99'
+          }
+        }),
+        { status: 409, headers: { 'Content-Type': 'application/json' } }
+      )
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fakeFetch as any
+    })
+    const arbiter = (rt.orchestrator as any).vramArbiter
+    const leaseRes = await arbiter.acquireLease('3', 'wemm-job-busy-1', 60)
+    expect(leaseRes.granted).toBe(false)
+    expect(leaseRes.holdingWorkspaceId).toBe('ws-holder-99')
+  })
+
+  it('embedQueryText 在 wakeEngineForProfile 返回 false 时直接抛出原始错误且不重试', async () => {
+    const wakeEngineForProfile = vi.fn().mockResolvedValue(false)
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    rt.wakeEngineForProfile = wakeEngineForProfile
+
+    const originalErr = new TypeError('fetch failed')
+    const embedSpy = vi.spyOn(rt.engineClient!, 'embedQueryText').mockRejectedValue(originalErr)
+
+    setAvEnhanceIpcRuntime(rt)
+    const { getRegisteredAvEnhanceRuntime } = await import('../av-enhance-runtime-registry')
+    await expect(
+      getRegisteredAvEnhanceRuntime()!.embedQueryText!({
+        text: 'mountain lake',
+        workspaceId: '1'
+      })
+    ).rejects.toBe(originalErr)
+    expect(wakeEngineForProfile).toHaveBeenCalledTimes(1)
+    expect(embedSpy).toHaveBeenCalledTimes(1)
+  })
+
   it('av-enhance:retry 委托给 retryWorkspaceWave 并触发权益同步', async () => {
     const handlers = new Map<string, (...args: any[]) => Promise<any>>()
     const fakeIpc = {

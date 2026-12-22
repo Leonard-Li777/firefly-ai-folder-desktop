@@ -157,4 +157,45 @@ describe('Ticket 04 (S5): ModuleHibernationCoordinator 空转止血与重武装'
       setRegisteredAvEnhanceRuntime(null)
     }
   })
+
+  it('reconcileLiveStates 在 isAvEnhanceActive() 为 true 时保持 firefly-ai-engine resident', () => {
+    store.update('firefly-ai-engine', d => {
+      d.state = 'hibernated'
+    })
+    ;(coordinator as any).engineBridgeServiceInstance = {
+      getEngineStatus: () => ({ status: 'stopped' }),
+      getSnapshot: () => ({ connected: false })
+    }
+    ;(coordinator as any).analysisQueueServiceInstance = {
+      isLocalModelBusy: () => false,
+      hasPendingItems: () => false,
+      running: false,
+      isProcessingLoopActive: false,
+      getSnapshot: () => ({ items: [] })
+    }
+
+    coordinator.setAvEnhanceActiveChecker(() => true)
+    try {
+      ;(coordinator as any).reconcileLiveStates()
+      expect(store.get('firefly-ai-engine')?.state).toBe('resident')
+    } finally {
+      coordinator.setAvEnhanceActiveChecker(() => false)
+    }
+  })
+
+  it('handleClusterIdleTimeout(analysis_suite) 在 isAvEnhanceActive() 为 true 时重新武装定时器而非丢弃', async () => {
+    store.update('firefly-ai-engine', d => {
+      d.state = 'resident'
+    })
+    const scheduleSpy = vi.spyOn(coordinator, 'scheduleIdleHibernation')
+
+    coordinator.setAvEnhanceActiveChecker(() => true)
+    try {
+      await (coordinator as any).handleClusterIdleTimeout('analysis_suite')
+      expect(scheduleSpy).toHaveBeenCalledTimes(1)
+      expect(scheduleSpy).toHaveBeenCalledWith('analysis_suite')
+    } finally {
+      coordinator.setAvEnhanceActiveChecker(() => false)
+    }
+  })
 })

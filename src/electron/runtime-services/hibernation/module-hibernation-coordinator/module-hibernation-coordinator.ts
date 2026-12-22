@@ -73,6 +73,9 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
         LogCategory.SYSTEM,
         `[HibernationDiag] 群组仍有活跃任务，取消空闲排空: clusterId=${clusterId}`
       )
+      if (clusterId === 'analysis_suite' && this.isAvEnhanceActive()) {
+        this.scheduleIdleHibernation(clusterId)
+      }
       return
     }
 

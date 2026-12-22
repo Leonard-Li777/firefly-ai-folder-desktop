@@ -4235,7 +4235,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5689,7 +5688,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6479,7 +6477,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -9260,18 +9257,7 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2239-2246)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(964-971)"
     ],
-    "$id": 38632,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 38632
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -12854,7 +12840,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13382,7 +13367,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -20811,7 +20795,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -24639,7 +24622,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -29803,7 +29785,7 @@
     "fr-FR": "Réinitialisez en toute sécurité les données d'analyse du catalogue",
     "ko-KR": "카탈로그 분석 데이터를 안전하게 재설정",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(25324-25338)"
+      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(25279-25293)"
     ],
     "$id": 23370,
     "$reviewed": {
@@ -29829,7 +29811,7 @@
     "fr-FR": "Effacez les balises AI, le cache du storyboard et l'index de texte de tous les fichiers du répertoire actuel. Protégés par le mécanisme de protection des orphelins entre espaces de travail, les fichiers partagés ne seront jamais endommagés accidentellement.",
     "ko-KR": "현재 디렉터리에 있는 모든 파일의 AI 태그, 스토리보드 캐시, 텍스트 인덱스를 지웁니다. 작업 공간 간 고아 보호 메커니즘으로 보호되므로 공유 파일이 실수로 손상되는 일이 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(25435-25507)"
+      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(25390-25462)"
     ],
     "$id": 23371,
     "$reviewed": {
@@ -29855,7 +29837,7 @@
     "fr-FR": "Réinitialiser les données...",
     "ko-KR": "데이터 재설정...",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(25891-25902)"
+      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(25895-25906)"
     ],
     "$id": 23372,
     "$reviewed": {
@@ -29881,7 +29863,7 @@
     "fr-FR": "Supprimer le répertoire de travail de l'application",
     "ko-KR": "애플리케이션에서 작업 디렉터리를 제거합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(26471-26485)"
+      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(26520-26534)"
     ],
     "$id": 23373,
     "$reviewed": {
@@ -29907,7 +29889,7 @@
     "fr-FR": "Dissociez ce répertoire dans l'application et effacez ses enregistrements d'index. Cette opération n’affecte ni ne supprime du tout les fichiers réels sur le disque physique.",
     "ko-KR": "애플리케이션 내에서 이 디렉터리를 바인딩 해제하고 해당 인덱스 레코드를 지웁니다. 이 작업은 물리적 디스크의 실제 파일에 전혀 영향을 주거나 삭제하지 않습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(26582-26647)"
+      "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(26631-26696)"
     ],
     "$id": 23374,
     "$reviewed": {
@@ -30384,7 +30366,6 @@
       "en-US": "1796ce68",
       "es-ES": "ce2a9918",
       "fr-FR": "434a48b0",
-      "ja-JP": "0308fc3d",
       "ko-KR": "946bc46d",
       "pt-PT": "19860105",
       "ru-RU": "2d8fa6de"
@@ -30566,7 +30547,6 @@
       "en-US": "80ea156e",
       "es-ES": "bbaee1c0",
       "fr-FR": "56357abb",
-      "ja-JP": "28ff5ffe",
       "ko-KR": "15d7052c",
       "pt-PT": "b511db1a",
       "ru-RU": "a4dd2d7f"
@@ -31508,7 +31488,6 @@
       "en-US": "a97e1101",
       "es-ES": "cf347100",
       "fr-FR": "ca3a2e8b",
-      "ja-JP": "9a5a44b9",
       "ko-KR": "f55308a0",
       "pt-PT": "c953d5ff",
       "ru-RU": "ac16937d"
