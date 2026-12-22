@@ -14,7 +14,6 @@ import { useAnalyzedDirectoryStore } from '../../../../../stores/analyzed-direct
 import { useOrganizeStore } from '../../../../../stores/organize-store'
 import { useConfigValue, useSettingsStore } from '../../../../../stores/settings-store'
 import { useEngineStore } from '../../../../../stores/engine-store'
-import { isLocalGenerativeEngineUnavailable } from '../../../../../lib/footer-engine-state'
 import {
   convertTreeForBackend,
   countUnclassified,
@@ -61,6 +60,8 @@ const MAX_AUTO_RESCUE_FILE_ATTEMPTS = 3
 const MAX_AUTO_RESCUE_ROUNDS = 20
 /** 自动找补第 2/3 轮降维精排批次大小 */
 const AUTO_RESCUE_ESCALATED_BATCH_SIZE = 2
+/** 自动拉起萤核AI引擎时的持久化 loading toast ID，启动完成或失败时统一关闭 */
+const ENGINE_STARTING_TOAST_ID = 'rescue-engine-starting'
 
 /**
  * 找补（Rescue）域：
@@ -146,33 +147,24 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         }
       }
 
-      // 前置检测：本地生成式引擎不可用（未安装/无后端/未安装模型/离线/报错）时立即温和引导启用萤核AI引擎或云端AI引擎
+      // 本地引擎未就绪时，不直接拦截，交由主进程自动拉起萤核AI引擎并启动服务，同时展示温和启动提示
       const aiServiceMode =
         useSettingsStore.getState().getConfigValue?.<string>('AI_SERVICE_MODE') ?? 'local'
-      if (
+      const engineSnap = useEngineStore.getState().snapshot
+      const currentLoadedModel = String(
+        engineSnap?.raw?.current_model || engineSnap?.raw?.model || engineSnap?.model || ''
+      ).toLowerCase()
+      const isCurrentlyEmbeddingModel =
+        currentLoadedModel.includes('wemm') || currentLoadedModel.includes('embedding')
+      const needsLocalEngineAutoStart =
         aiServiceMode === 'local' &&
-        isLocalGenerativeEngineUnavailable(useEngineStore.getState().snapshot)
-      ) {
-        toast.warning(
-          t('生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）'),
-          6000,
-          'rescue-engine-unavailable',
-          {
-            label: t('前往设置'),
-            onClick: () => {
-              useSettingsStore.getState().openSettings(SettingsCategory.AI_ENGINE_CONFIG)
-            }
-          }
+        engineSnap !== null &&
+        !(
+          engineSnap.connected &&
+          engineSnap.setupState === 'ready' &&
+          (engineSnap.raw?.status === 'ready' || engineSnap.raw?.status === 'processing') &&
+          !isCurrentlyEmbeddingModel
         )
-        return {
-          rescuedCount: 0,
-          remainingCount: allUnclassified.length,
-          eligibleRemainingCount: allUnclassified.length,
-          aborted: true,
-          failed: false,
-          systemFailed: false
-        }
-      }
 
       // 冷却池版本键：树结构或 allowCreateNew 变更时自动清空自动找补失败计数
       const fingerprint = getDirectoryStructureFingerprint(latestFinalTree, {
@@ -341,8 +333,29 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         }
       }
 
+      let engineStartingToastShown = false
+      const showEngineStartingToast = () => {
+        if (engineStartingToastShown) return
+        engineStartingToastShown = true
+        toast.loading?.(t('正在启动：萤核AI引擎'), 0, ENGINE_STARTING_TOAST_ID)
+      }
+      const dismissEngineStartingToast = () => {
+        if (!engineStartingToastShown) return
+        engineStartingToastShown = false
+        toast.dismiss?.(ENGINE_STARTING_TOAST_ID)
+      }
+
+      if (needsLocalEngineAutoStart) {
+        showEngineStartingToast()
+      }
+
       const unsubProgress = window.electronAPI!.virtualDirectory.onReorganizeProgress(
         (progress: any) => {
+          if (progress?.phase === 'engine_starting') {
+            showEngineStartingToast()
+          } else {
+            dismissEngineStartingToast()
+          }
           useOrganizeStore.getState().setProgressInfo({
             current: progress.currentStep || 0,
             total: progress.totalSteps || 1,
@@ -446,20 +459,75 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         })
 
         unsubProgress()
+        dismissEngineStartingToast()
 
         if (result?.success === false) {
           if (result.status === 'GENERATIVE_ENGINE_UNAVAILABLE') {
-            toast.warning(
-              t('生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）'),
-              6000,
-              'rescue-engine-unavailable',
-              {
-                label: t('前往设置'),
-                onClick: () => {
-                  useSettingsStore.getState().openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+            const reasonCode = (result as any).reasonCode as string | undefined
+            const openSettingsAction = () => {
+              useSettingsStore.getState().openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+            }
+            const openEngineUiAction = (panel?: 'error' | 'models' | 'default') => {
+              void window.electronAPI?.engineBridge
+                ?.openUI?.(panel ? { panel } : undefined)
+                ?.catch(err => {
+                  logger.warn(LogCategory.FILE_ORGANIZATION, '打开萤核AI引擎界面失败:', err)
+                })
+            }
+
+            if (reasonCode === 'no_model_installed') {
+              toast.warning(
+                t('萤核AI引擎暂未安装语言模型，请先下载模型，或在设置中切换为云端智能'),
+                8000,
+                'rescue-engine-unavailable',
+                {
+                  label: t('打开萤核AI引擎'),
+                  onClick: () => openEngineUiAction('models'),
+                  secondaryLabel: t('前往设置'),
+                  onSecondaryClick: openSettingsAction
                 }
-              }
-            )
+              )
+            } else if (reasonCode === 'no_engine_installed') {
+              toast.warning(
+                t('萤核AI引擎缺少运行组件，请打开引擎完成安装，或在设置中切换为云端智能'),
+                8000,
+                'rescue-engine-unavailable',
+                {
+                  label: t('打开萤核AI引擎'),
+                  onClick: () => openEngineUiAction('default'),
+                  secondaryLabel: t('前往设置'),
+                  onSecondaryClick: openSettingsAction
+                }
+              )
+            } else if (reasonCode === 'caller_timeout' || reasonCode === 'timeout') {
+              toast.warning(
+                t('萤核AI引擎启动超时，请手动启动引擎后重试，或在设置中切换为云端智能'),
+                8000,
+                'rescue-engine-unavailable',
+                {
+                  label: t('打开萤核AI引擎'),
+                  onClick: () => openEngineUiAction('default'),
+                  secondaryLabel: t('前往设置'),
+                  onSecondaryClick: openSettingsAction
+                }
+              )
+            } else {
+              toast.warning(
+                t('萤核AI引擎启动失败，请手动启动或检查引擎状态，也可在设置中切换为云端智能'),
+                8000,
+                'rescue-engine-unavailable',
+                {
+                  label: t('前往设置'),
+                  onClick: openSettingsAction,
+                  ...(reasonCode !== 'host_start_failed'
+                    ? {
+                        secondaryLabel: t('打开萤核AI引擎'),
+                        onSecondaryClick: () => openEngineUiAction('error')
+                      }
+                    : {})
+                }
+              )
+            }
             return {
               rescuedCount: 0,
               remainingCount: allUnclassified.length,
@@ -639,6 +707,7 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         }
       } catch (e) {
         unsubProgress()
+        dismissEngineStartingToast()
         logger.error(LogCategory.FILE_ORGANIZATION, '补救整理失败:', e)
         await commitAppliedRound()
         if (abortAutoRescueRef.current) {

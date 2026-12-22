@@ -78,7 +78,9 @@ vi.mock('../../../common/Toast', () => ({
     info: vi.fn(),
     success: vi.fn(),
     warning: vi.fn(),
-    error: vi.fn()
+    error: vi.fn(),
+    loading: vi.fn(),
+    dismiss: vi.fn()
   }
 }))
 
@@ -636,10 +638,18 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     expect(useOrganizeStore.getState().rescuePinnedFileMap.get('2')).toEqual(['技术资料'])
   })
 
-  it('本地生成式引擎不可用（未安装模型 needs_model）时点击找补，应提示启用萤核AI引擎或云端AI引擎并拒绝发起 IPC', async () => {
-    const reorganizeSpy = vi.fn()
+  it('本地萤核AI引擎未启动（offline/stopped/needs_model）时点击自动找补，应自动发起拉起并 toast 提示「正在启动：萤核AI引擎」，仅在启动失败时才提示用户手动解决', async () => {
+    const reorganizeSpy = vi.fn().mockResolvedValue({
+      success: false,
+      status: 'GENERATIVE_ENGINE_UNAVAILABLE',
+      reasonCode: 'no_model_installed'
+    })
+    const openUISpy = vi.fn().mockResolvedValue({ ok: true })
     ;(window as any).electronAPI.virtualDirectory.reorganize = reorganizeSpy
+    ;(window as any).electronAPI.engineBridge = { openUI: openUISpy }
     ;(toast.warning as any).mockClear()
+    ;(toast.loading as any).mockClear()
+    ;(toast.dismiss as any).mockClear()
     const openSettingsSpy = vi.fn()
     useSettingsStore.setState({
       getConfigValue: ((key: string) => (key === 'AI_SERVICE_MODE' ? 'local' : undefined)) as any,
@@ -647,13 +657,13 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     } as any)
     useEngineStore.setState({
       snapshot: {
-        connected: true,
+        connected: false,
         available: true,
-        backend: 'cuda',
+        backend: null,
         modelCount: 0,
-        hasInstalledEngines: true,
-        setupState: 'needs_model',
-        raw: { status: 'stopped' }
+        hasInstalledEngines: null,
+        setupState: 'offline',
+        raw: null
       }
     })
     useOrganizeStore.setState({
@@ -675,25 +685,173 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     const { result } = renderHook(() => useOrganizeState(), { wrapper })
 
     await act(async () => {
-      const outcome = await result.current.handleRescue(true)
-      expect(outcome.aborted).toBe(true)
-      expect(outcome.failed).toBe(false)
+      await result.current.handleAutoRescue()
     })
 
-    expect(reorganizeSpy).not.toHaveBeenCalled()
+    // 必须放行发起 IPC 由主进程自动拉起，严禁前端提前拦截
+    expect(reorganizeSpy).toHaveBeenCalledTimes(1)
+    expect(toast.loading).toHaveBeenCalledWith(
+      '正在启动：萤核AI引擎',
+      0,
+      'rescue-engine-starting'
+    )
+    expect(toast.dismiss).toHaveBeenCalledWith('rescue-engine-starting')
     expect(useOrganizeStore.getState().hasRescueFailed).toBe(false)
     expect(toast.warning).toHaveBeenCalledWith(
-      '生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）',
-      6000,
+      '萤核AI引擎暂未安装语言模型，请先下载模型，或在设置中切换为云端智能',
+      8000,
       'rescue-engine-unavailable',
       expect.objectContaining({
-        label: '前往设置',
-        onClick: expect.any(Function)
+        label: '打开萤核AI引擎',
+        onClick: expect.any(Function),
+        secondaryLabel: '前往设置',
+        onSecondaryClick: expect.any(Function)
       })
     )
     const action = (toast.warning as any).mock.calls[0][3]
     action.onClick()
+    expect(openUISpy).toHaveBeenCalledWith({ panel: 'models' })
+    action.onSecondaryClick()
     expect(openSettingsSpy).toHaveBeenCalled()
+    useEngineStore.setState({ snapshot: null })
+  })
+
+  it('本地萤核AI引擎离线时点击自动找补且主进程自动拉起成功，应先提示正在启动、收到进度后关闭提示并顺利完成找补', async () => {
+    const reorganizeSpy = vi.fn(async () => {
+      mockIpcRenderer.emit('virtual-directory/reorganize-progress', {}, {
+        currentStep: 1,
+        totalSteps: 1,
+        message: '正在整理第 1 批',
+        isRescue: true
+      })
+      return {
+        success: true,
+        rescueDelta: [{ fileId: '10', dirPath: '技术资料', reason: '匹配成功' }]
+      }
+    })
+    ;(window as any).electronAPI.virtualDirectory.reorganize = reorganizeSpy
+    ;(toast.warning as any).mockClear()
+    ;(toast.loading as any).mockClear()
+    ;(toast.dismiss as any).mockClear()
+    useSettingsStore.setState({
+      getConfigValue: ((key: string) => (key === 'AI_SERVICE_MODE' ? 'local' : undefined)) as any
+    } as any)
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        backend: 'cuda',
+        modelCount: 1,
+        hasInstalledEngines: true,
+        setupState: 'ready',
+        raw: { status: 'stopped' }
+      }
+    })
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [],
+          subdirectories: [],
+          fileCount: 0
+        },
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: [{ id: 10, fileId: 10, name: 'unclassified.pdf', path: '/a/unclassified.pdf' }],
+          subdirectories: [],
+          fileCount: 1
+        }
+      ],
+      draftTree: [],
+      hasRescueFailed: false
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    await act(async () => {
+      await result.current.handleAutoRescue()
+    })
+
+    expect(reorganizeSpy).toHaveBeenCalledTimes(1)
+    expect(toast.loading).toHaveBeenCalledWith(
+      '正在启动：萤核AI引擎',
+      0,
+      'rescue-engine-starting'
+    )
+    expect(toast.dismiss).toHaveBeenCalledWith('rescue-engine-starting')
+    expect(toast.warning).not.toHaveBeenCalled()
+    expect(useOrganizeStore.getState().rescuePinnedFileMap.get('10')).toEqual(['技术资料'])
+    useEngineStore.setState({ snapshot: null })
+  })
+
+  it('本地引擎当前处于 embedding 模型 ready 态且在启动期间点击停止找补，应先提示正在启动并在停止后关闭启动 toast', async () => {
+    let resolvePending!: (val: any) => void
+    const reorganizeSpy = vi.fn(
+      () =>
+        new Promise(resolve => {
+          resolvePending = resolve
+        })
+    )
+    ;(window as any).electronAPI.virtualDirectory.reorganize = reorganizeSpy
+    ;(toast.loading as any).mockClear()
+    ;(toast.dismiss as any).mockClear()
+    useSettingsStore.setState({
+      getConfigValue: ((key: string) => (key === 'AI_SERVICE_MODE' ? 'local' : undefined)) as any
+    } as any)
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        backend: 'cuda',
+        model: 'WeMM-7B-Q4.gguf',
+        modelCount: 1,
+        hasInstalledEngines: true,
+        setupState: 'ready',
+        raw: { status: 'ready', current_model: 'WeMM-7B-Q4.gguf' }
+      }
+    })
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: [{ id: 10, fileId: 10, name: 'unclassified.pdf', path: '/a/unclassified.pdf' }],
+          subdirectories: [],
+          fileCount: 1
+        }
+      ],
+      draftTree: [],
+      hasRescueFailed: false
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    let autoPromise: Promise<void>
+    await act(async () => {
+      autoPromise = result.current.handleAutoRescue()
+      await Promise.resolve()
+    })
+
+    expect(toast.loading).toHaveBeenCalledWith(
+      '正在启动：萤核AI引擎',
+      0,
+      'rescue-engine-starting'
+    )
+
+    await act(async () => {
+      await result.current.handleStopRescue()
+      resolvePending({ success: false, status: 'ABORTED', message: '已停止找补' })
+      await autoPromise!
+    })
+
+    expect(toast.dismiss).toHaveBeenCalledWith('rescue-engine-starting')
     useEngineStore.setState({ snapshot: null })
   })
 
