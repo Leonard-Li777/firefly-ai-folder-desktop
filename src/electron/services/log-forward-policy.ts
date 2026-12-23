@@ -180,9 +180,11 @@ export function normalizeLogTemplate(category: string, level: string, message: s
     '<UUID>'
   )
   normalized = normalized.replace(/\b[0-9a-f]{16,}\b/gi, '<HEX>')
-  // 耗时与数字
-  normalized = normalized.replace(/\b\d+(?:\.\d+)?\s*(?:ms|s|sec|secs|秒|毫秒)\b/gi, '<DUR>')
-  normalized = normalized.replace(/\b\d+(?:\.\d+)?\b/g, '<NUM>')
+  // 耗时与数字（拆分小数/整数两步，避免可选量词分组触发 SAST ReDoS 规则）
+  normalized = normalized.replace(/\b\d+\.\d+\s*(?:ms|s|sec|secs|秒|毫秒)\b/gi, '<DUR>')
+  normalized = normalized.replace(/\b\d+\s*(?:ms|s|sec|secs|秒|毫秒)\b/gi, '<DUR>')
+  normalized = normalized.replace(/\b\d+\.\d+\b/g, '<NUM>')
+  normalized = normalized.replace(/\b\d+\b/g, '<NUM>')
   normalized = normalized.replace(/\s+/g, ' ').trim()
   return `${category}|${level}|${normalized.slice(0, 200)}`
 }
