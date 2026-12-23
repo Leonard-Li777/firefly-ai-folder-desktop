@@ -11,6 +11,8 @@ import { openExternalLink } from '../../../../lib/external-link'
 import { AnalysisTimeTab } from './AnalysisTimeTab'
 import { TTSActionGroup } from '../../../common/TTSActionGroup'
 import { HighlightText } from '../../../common/HighlightText'
+import { PersistentTooltip, useSafePathname } from '../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 import { useSearchStore } from '../../../../stores/search-store'
 
 function extractAnchorMap(content: string): Map<string, string> {
@@ -159,28 +161,52 @@ const AnalysisTabsComponent: React.FC<any> = ({
   maskClass,
   formatDate
 }) => {
+  const pathname = useSafePathname()
+  const isAnalyzedDirectory = pathname === '/analyzed-directory'
+
   if (availableTabs.length === 0) return null
 
   return (
     <div className="pt-4 mb-6">
       <div className="flex flex-wrap border-b border-border/80 mb-4 w-full gap-y-0.5">
-        {availableTabs.map((tab: any) => (
-          <button
-            key={tab.id}
-            type="button"
-            title={tab.label}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              'flex-1 min-w-fit flex items-center justify-center px-2.5 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer -mb-[1px] border-b-2 rounded-t-md whitespace-nowrap',
-              activeTab === tab.id
-                ? 'border-primary text-primary font-bold bg-primary/5'
-                : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
-            )}
-          >
-            <MaterialIcon icon={tab.icon} className="text-sm mr-1.5 flex-shrink-0" />
-            <span>{tab.label}</span>
-          </button>
-        ))}
+        {availableTabs.map((tab: any) => {
+          const tabButton = (
+            <button
+              key={tab.id}
+              type="button"
+              title={tab.label}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                'flex-1 min-w-fit flex items-center justify-center px-2.5 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer -mb-[1px] border-b-2 rounded-t-md whitespace-nowrap',
+                tab.id === 'summary' && 'w-full',
+                activeTab === tab.id
+                  ? 'border-primary text-primary font-bold bg-primary/5'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+              )}
+            >
+              <MaterialIcon icon={tab.icon} className="text-sm mr-1.5 flex-shrink-0" />
+              <span>{tab.label}</span>
+            </button>
+          )
+
+          if (tab.id === 'summary') {
+            return (
+              <PersistentTooltip
+                key={tab.id}
+                mode="badge"
+                id={ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TAB.id}
+                step={ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TAB.step}
+                position={ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TAB.position}
+                triggerClassName="flex-1 min-w-fit flex"
+                visible={isAnalyzedDirectory}
+              >
+                {tabButton}
+              </PersistentTooltip>
+            )
+          }
+
+          return tabButton
+        })}
       </div>
       <div className="min-h-[100px]">
         {activeTab === 'quality' && (
@@ -390,15 +416,23 @@ const AnalysisTabsComponent: React.FC<any> = ({
           <div className="space-y-2">
             {analysisResult.content && analysisResult.content.trim() && (
               <div className="flex justify-end">
-                <TTSActionGroup
-                  text={analysisResult.content}
-                  textId={`summary-${analysisResult.id || 'current'}`}
-                  filePath={analysisResult.path || analysisResult.filePath}
-                  fileFingerprint={analysisResult.fileFingerprint || analysisResult.id}
-                  fieldName="summary"
-                  defaultFileName="document-summary.wav"
-                  compact
-                />
+                <PersistentTooltip
+                  mode="badge"
+                  id={ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.id}
+                  step={ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.step}
+                  position={ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.position}
+                  visible={isAnalyzedDirectory}
+                >
+                  <TTSActionGroup
+                    text={analysisResult.content}
+                    textId={`summary-${analysisResult.id || 'current'}`}
+                    filePath={analysisResult.path || analysisResult.filePath}
+                    fileFingerprint={analysisResult.fileFingerprint || analysisResult.id}
+                    fieldName="summary"
+                    defaultFileName="document-summary.wav"
+                    compact
+                  />
+                </PersistentTooltip>
               </div>
             )}
             <SummaryMarkdown content={analysisResult.content} maskClass={maskClass} />

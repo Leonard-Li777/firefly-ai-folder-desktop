@@ -9,9 +9,11 @@ import { MiniViewDisplaySettingsPopover } from '../MiniViewDisplaySettingsPopove
 import { VirtualDirectoryTabs } from '../../file-explorer/VirtualDirectory/components/VirtualDirectoryTabs'
 import { QueueTopBar } from '../../analysis/unified-queue/QueueTopBar'
 import { FooterQueueStatusButton } from '../FooterQueueStatusButton'
+import { AnalysisTabs } from '../../file-explorer/FileDetailsPanel/tabs/AnalysisTabs'
 import { useFileExplorerStore } from '../../../stores/app-store'
 import { useSearchStore } from '../../../stores/search-store'
 import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
+import { useSettingsStore } from '../../../stores/settings-store'
 
 vi.mock('@app/languages', () => ({
   default: { t: (str: string) => str },
@@ -72,22 +74,24 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     vi.useRealTimers()
   })
 
-  it('ONBOARDING_BADGES 包含全部 22 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
+  it('ONBOARDING_BADGES 包含全部 24 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
     const entries = Object.values(ONBOARDING_BADGES)
-    expect(entries).toHaveLength(22)
+    expect(entries).toHaveLength(24)
 
     const idSet = new Set(entries.map(e => e.id))
-    expect(idSet.size).toBe(22)
+    expect(idSet.size).toBe(24)
 
-    // 已分析页面 6 处步序严格连续且不重复（1~6）
+    // 已分析页面 8 处步序严格连续且不重复（1~8）
     expect([
       ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_TRIGGER.step,
       ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.step,
       ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.step,
       ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.step,
       ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.step,
-      ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.step
-    ]).toEqual([1, 2, 3, 4, 5, 6])
+      ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.step,
+      ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TAB.step,
+      ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.step
+    ]).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
 
     for (const entry of entries) {
       expect(Number.isInteger(entry.step)).toBe(true)
@@ -262,5 +266,55 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     fireEvent.click(footerBtn)
     expect(screen.queryByTestId(`persistent-tooltip-badge-${footerBadgeId}`)).toBeNull()
     expect(localStorage.getItem(`tooltip_dismissed_${footerBadgeId}`)).toBe('true')
+  })
+
+  it('已分析页面分析指标包含内容摘要 tab 时显示 #7，切入内容摘要后在内部 TTS 控件显示 #8', () => {
+    useSettingsStore.setState({ config: {} as any })
+
+    const Harness = () => {
+      const [activeTab, setActiveTab] = React.useState('quality')
+      return (
+        <MemoryRouter initialEntries={['/analyzed-directory']}>
+          <AnalysisTabs
+            availableTabs={[
+              { id: 'quality', label: '质量评估', icon: 'star' },
+              { id: 'summary', label: '内容摘要', icon: 'summarize' }
+            ]}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            analysisResult={{
+              id: 101,
+              qualityScore: 4,
+              content: '这是一段文档内容摘要，用于测试语音朗读引导。'
+            }}
+            maskClass=""
+            formatDate={() => '2026-12-22'}
+          />
+        </MemoryRouter>
+      )
+    }
+
+    render(<Harness />)
+
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+
+    const summaryTabBadgeId = ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TAB.id
+    const summaryTtsBadgeId = ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.id
+
+    // 1. 初始在质量评估 tab：内容摘要 tab 上显示 #7，内部 TTS #8 尚未挂载
+    expect(screen.getByTestId(`persistent-tooltip-badge-${summaryTabBadgeId}`)).toBeTruthy()
+    expect(screen.queryByTestId(`persistent-tooltip-badge-${summaryTtsBadgeId}`)).toBeNull()
+
+    // 2. 点击内容摘要 tab -> #7 消失持久化，切入内容摘要后 TTS 控件显示 #8
+    fireEvent.click(screen.getByTitle('内容摘要'))
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+
+    expect(screen.queryByTestId(`persistent-tooltip-badge-${summaryTabBadgeId}`)).toBeNull()
+    expect(localStorage.getItem(`tooltip_dismissed_${summaryTabBadgeId}`)).toBe('true')
+    expect(screen.getByTestId(`persistent-tooltip-badge-${summaryTtsBadgeId}`)).toBeTruthy()
   })
 })
