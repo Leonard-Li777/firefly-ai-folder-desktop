@@ -284,7 +284,8 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
       (data.active_language_model || null) !== (this.lastRawStatus?.active_language_model || null)
     const embSlotChanged =
       (data.active_embedding_model || null) !== (this.lastRawStatus?.active_embedding_model || null)
-    const statusChanged = data.status !== this.lastRawStatus?.status
+    const prevStatus = this.lastRawStatus?.status
+    const statusChanged = data.status !== prevStatus
     const prevCtxSize = this.extractEffectiveCtxSize(this.lastRawStatus)
     const nextCtxSize = this.extractEffectiveCtxSize(data)
     const ctxSizeChanged = nextCtxSize !== prevCtxSize
@@ -317,6 +318,14 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     ) {
       // 推理服务已进入启动/就绪/处理态：清掉历史启动超时等陈旧错误，避免「已就绪却仍显示超时」
       this.setLastError(null)
+    }
+    // 挂载点 1：首次跃迁进入 status === 'error' 时直采 engine_lifecycle_fault（消灭 Tauri 引擎故障黑盒）
+    if (data.status === 'error' && prevStatus !== 'error') {
+      this.reportLifecycleFault(
+        'engine_error',
+        data.last_error_code ?? this.lastErrorCode,
+        data.last_stderr_tail ?? incomingEngineError
+      )
     }
     const errorChanged = this.lastError !== prevLastError
     // 状态变化（错误变更、模型切换、激活槽位切换、运行状态 ready/processing 切换、运行时上下文窗口变化、从离线恢复）时立即广播，无需等待后续异步操作

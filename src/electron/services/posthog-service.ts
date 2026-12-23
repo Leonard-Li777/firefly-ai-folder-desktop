@@ -18,6 +18,9 @@ if (process.platform !== 'win32') {
   }
 }
 
+/** 未初始化前早期事件缓冲硬上限（防止禁用态/未初始化期内存泄漏） */
+export const MAX_EARLY_BUFFER_SIZE = 100
+
 /**
  * 主进程 PostHog 服务
  * 用于捕获后端错误、系统事件和性能指标
@@ -26,13 +29,14 @@ if (process.platform !== 'win32') {
  * 1. 早期初始化（构造函数）：同步创建 PostHog 客户端，使用临时标识，立即具备异常捕获能力
  * 2. 完整初始化（init()）：异步更新为真实机器 ID，检查企业授权
  */
-class PostHogService {
+export class PostHogService {
   private client: PostHog | null = null
   private distinctId: string
   private isEnterprise = false
+  private disabled = false
   private initialized = false
   private initializing = false
-  /** 在 earlyInit 客户端创建失败时，缓存事件待 init() 后刷新 */
+  /** 在 earlyInit 客户端创建失败时，缓存事件待 init() 后刷新（上限 MAX_EARLY_BUFFER_SIZE） */
   private earlyBuffer: Array<{
     type: 'event' | 'exception'
     event?: string
@@ -73,12 +77,42 @@ class PostHogService {
     }
   }
 
+  /** 统一置位禁用态并清空早期缓冲，后续 capture/captureException 直接短路 */
+  private disableAndClearBuffer(): void {
+    this.disabled = true
+    this.initializing = false
+    this.earlyBuffer = []
+  }
+
+  /** 向早期缓冲压入条目，超限时丢弃最旧条目防内存泄漏 */
+  private pushToEarlyBuffer(item: {
+    type: 'event' | 'exception'
+    event?: string
+    error?: any
+    properties?: Record<string, any>
+  }): void {
+    while (this.earlyBuffer.length >= MAX_EARLY_BUFFER_SIZE) {
+      this.earlyBuffer.shift()
+    }
+    this.earlyBuffer.push(item)
+  }
+
+  /** 当前是否已进入永久禁用短路态（供单测与诊断观测） */
+  public isDisabled(): boolean {
+    return this.disabled
+  }
+
+  /** 当前早期缓冲条目数（供单测与诊断观测） */
+  public getEarlyBufferLength(): number {
+    return this.earlyBuffer.length
+  }
+
   /**
    * 异步完整初始化 - 更新真实机器 ID 并检查遥测门控
    * 在 SystemIdentityService 初始化完成后调用
    */
   async init() {
-    if (this.initializing) return
+    if (this.initializing || this.disabled || this.initialized) return
     this.initializing = true
 
     // 核心变更：通过 computed_limits.telemetry 门控禁用 PostHog
@@ -87,12 +121,15 @@ class PostHogService {
       if (tierData?.computed_limits?.telemetry === false) {
         this.isEnterprise = true
         logger.info(LogCategory.SYSTEM, 'PostHog: 检测到 telemetry 门控禁用，停止追踪')
-        // 关闭早期创建的客户端并清理缓冲
-        if (this.client) {
-          await this.client.shutdown()
+        // 关闭早期创建的客户端并清理缓冲（即使 shutdown 抛错也确保禁用并清空缓冲）
+        try {
+          if (this.client) {
+            await this.client.shutdown()
+          }
+        } finally {
           this.client = null
+          this.disableAndClearBuffer()
         }
-        this.earlyBuffer = []
         return
       }
     } catch (e) {
@@ -122,6 +159,7 @@ class PostHogService {
             'PostHog 已配置但未开启（非打包环境默认关闭），使用 ENABLE_POSTHOG=true 开启'
           )
         }
+        this.disableAndClearBuffer()
         return
       }
 
@@ -133,6 +171,7 @@ class PostHogService {
         })
       } catch (error) {
         logger.error(LogCategory.SYSTEM, 'PostHog 主进程初始化失败:', error)
+        this.disableAndClearBuffer()
         return
       }
     }
@@ -168,12 +207,12 @@ class PostHogService {
    * 捕获事件
    */
   capture(event: string, properties?: Record<string, any>) {
-    if (this.isEnterprise) return
+    if (this.isEnterprise || this.disabled) return
 
     if (!this.client) {
       // 客户端未就绪（早期初始化失败），缓冲事件待 init() 后刷新
       if (!this.initialized) {
-        this.earlyBuffer.push({ type: 'event', event, properties })
+        this.pushToEarlyBuffer({ type: 'event', event, properties })
       }
       return
     }
@@ -195,12 +234,12 @@ class PostHogService {
    * 捕获异常
    */
   captureException(error: any, properties?: Record<string, any>) {
-    if (this.isEnterprise) return
+    if (this.isEnterprise || this.disabled) return
 
     if (!this.client) {
       // 客户端未就绪（早期初始化失败），缓冲异常待 init() 后刷新
       if (!this.initialized) {
-        this.earlyBuffer.push({ type: 'exception', error, properties })
+        this.pushToEarlyBuffer({ type: 'exception', error, properties })
       }
       return
     }

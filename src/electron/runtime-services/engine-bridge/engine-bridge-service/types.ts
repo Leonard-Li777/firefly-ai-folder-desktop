@@ -43,6 +43,10 @@ export interface Tier2EngineStatus {
    */
   status?: 'starting' | 'ready' | 'processing' | 'error' | 'stopped' | 'stopping'
   error?: string
+  /** 引擎异常态结构化错误码（向后兼容可选字段，来自 EngineStatus.last_error_code） */
+  last_error_code?: string | null
+  /** 引擎异常态末尾 stderr 摘要（≤ 300 字符，来自 EngineStatus.last_stderr_tail） */
+  last_stderr_tail?: string | null
   /**
    * 引擎实际生效的运行时参数（来自 EngineStatus.runtime_params）。
    * `ctx_size` 为 llama-server 真实 `--ctx-size`，是上下文预算的唯一上限来源。
@@ -143,6 +147,26 @@ export interface EngineBridgeSnapshot {
   isDSparkActive?: boolean
 }
 
+/** 主进程引擎生命周期故障结构化事件码（PostHog `engine_lifecycle_fault`） */
+export type EngineLifecycleFaultCode =
+  | 'engine_error'
+  | 'no_model_installed'
+  | 'no_engine_installed'
+  | 'crash_heal_triggered'
+  | 'crash_heal_exhausted'
+
+/** PostHog `engine_lifecycle_fault` 事件载荷契约（Spec §3.4） */
+export interface EngineLifecycleFaultPayload {
+  fault_code: EngineLifecycleFaultCode
+  backend: string
+  model_id: string
+  error_code: string
+  stderr_tail: string
+  vram_mb: number | null
+  run_id: string
+  session_id: string | null
+}
+
 /**
  * EngineBridgeService 可选构造参数（主要用于单测隔离与注入自定义 userDataPath）
  */
@@ -155,4 +179,9 @@ export interface EngineBridgeServiceOptions {
   disableDevBinaryWatch?: boolean
   /** 是否禁用进程级生命周期钩子注册（避免单测多实例污染全局 app/process 监听） */
   disableLifecycleHooks?: boolean
+  /** 引擎生命周期故障上报回调测试接缝（缺省默认绑定 `postHogMain.capture`） */
+  onLifecycleFault?: (
+    event: 'engine_lifecycle_fault',
+    payload: EngineLifecycleFaultPayload
+  ) => void
 }
