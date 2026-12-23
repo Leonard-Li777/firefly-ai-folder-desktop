@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { render, waitFor, act, fireEvent } from '@testing-library/react'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -99,5 +99,41 @@ describe('FlyfishPreview 底部工具栏自动隐藏与紧凑配置', () => {
 
     const lastCallProps = mockFileViewerProps.mock.calls.at(-1)?.[0]
     expect(lastCallProps.type).toBe('md')
+  })
+
+  it('当 WebGL 上下文被封禁导致渲染失败时，在预览区展示清晰原因与重试按钮', async () => {
+    const { findByText, queryByText } = render(
+      <FlyfishPreview filePath="D:\\models\\scene.obj" fileName="scene.obj" theme="light" />
+    )
+
+    await waitFor(() => {
+      expect(mockFileViewerProps).toHaveBeenCalled()
+    })
+
+    const onEvent = mockFileViewerProps.mock.calls.at(-1)?.[0]?.onEvent
+    expect(typeof onEvent).toBe('function')
+
+    act(() => {
+      onEvent({
+        type: 'error',
+        payload: {
+          message:
+            'THREE.WebGLRenderer: A WebGL context could not be created. Reason: Web page caused context loss and was blocked'
+        }
+      })
+    })
+
+    expect(await findByText('3D 渲染引擎暂时不可用')).toBeTruthy()
+    expect(await findByText(/GPU 图形进程异常重启/)).toBeTruthy()
+    const retryBtn = await findByText('重试渲染')
+    expect(retryBtn).toBeTruthy()
+
+    const callsBeforeRetry = mockFileViewerProps.mock.calls.length
+    fireEvent.click(retryBtn)
+
+    await waitFor(() => {
+      expect(mockFileViewerProps.mock.calls.length).toBeGreaterThan(callsBeforeRetry)
+    })
+    expect(queryByText('3D 渲染引擎暂时不可用')).toBeNull()
   })
 })

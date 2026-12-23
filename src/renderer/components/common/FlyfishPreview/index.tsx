@@ -12,6 +12,10 @@ import { useConfigStore } from '../../../stores/config-store'
 import { logger, LogCategory } from '@firefly/shared'
 import { markThumbnailSnapshotStatus } from '../../../lib/renderer-thumbnail-capture'
 import { captureFontThumbnail, isFontThumbnailExtension } from '../../../lib/font-thumbnail-capture'
+import {
+  formatWebGLRenderErrorReason,
+  type WebGLRenderErrorInfo
+} from '../../../lib/webgl-error-utils'
 import './styles.css'
 
 // 3 类重型冷门 3D / 线框视口按需懒加载，避免打开普通图片/文档时拖入 Three.js 与解析器模块
@@ -176,7 +180,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   isPrivate
 }) => {
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [errorInfo, setErrorInfo] = useState<WebGLRenderErrorInfo | null>(null)
+  const [retryNonce, setRetryNonce] = useState(0)
   const [fileUrl, setFileUrl] = useState<string | null>(null)
   const [fileBuffer, setFileBuffer] = useState<ArrayBuffer | null>(null)
   const [loadMode, setLoadMode] = useState<'url' | 'buffer'>('url')
@@ -199,7 +204,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   useEffect(() => {
     let isMounted = true
     setIsLoading(true)
-    setError(null)
+    setErrorInfo(null)
     setIgesFallback(null)
     setIfcFallback(null)
     setGlbDracoFallback(null)
@@ -388,9 +393,13 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         logger.error(LogCategory.RENDERER, '准备预览数据或动态加载渲染器失败:', e)
         if (isMounted) {
           setIsLoading(false)
-          const msg = t('无法加载文件预览，请检查文件权限或格式。')
-          setError(msg)
-          markThumbnailSnapshotStatus('error', msg)
+          const formatted = formatWebGLRenderErrorReason(
+            e instanceof Error && e.message
+              ? e.message
+              : t('无法加载文件预览，请检查文件权限或格式。')
+          )
+          setErrorInfo(formatted)
+          markThumbnailSnapshotStatus('error', formatted.reason)
         }
       }
     })()
@@ -398,7 +407,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     return () => {
       isMounted = false
     }
-  }, [filePath, fileName, extension])
+  }, [filePath, fileName, extension, retryNonce])
 
   const filePathRef = useRef(filePath)
   const fileNameRef = useRef(fileName)
@@ -436,6 +445,16 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
       } else if (type === 'error') {
         const payload = event.payload as { message?: string } | undefined
         const ext = currentExtRef.current
+        const formatted = formatWebGLRenderErrorReason(payload?.message)
+        // WebGL 上下文创建失败或被浏览器内核临时限制时，直接在预览区展示原因与恢复建议，
+        // 避免无意义地再次降级到同样依赖 WebGL 的备用视口导致二次失败。
+        if (formatted.isWebGL) {
+          logger.error(LogCategory.RENDERER, 'FileViewer WebGL preview failed:', event)
+          setIsLoading(false)
+          setErrorInfo(formatted)
+          markThumbnailSnapshotStatus('error', formatted.reason)
+          return
+        }
         // 纯曲线/线框 IGES 文件无 B-Rep 三角网格，occt-import-js 报错时自动降级到 3D 线框视口
         if ((ext === 'igs' || ext === 'iges') && fileBufferRef.current) {
           const targetPath = filePathRef.current
@@ -456,9 +475,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
               }
               logger.error(LogCategory.RENDERER, 'FileViewer preview failed:', event)
               setIsLoading(false)
-              const errMsg = payload?.message || t('无法加载预览，请检查文件格式或重试。')
-              setError(errMsg)
-              markThumbnailSnapshotStatus('error', errMsg)
+              setErrorInfo(formatted)
+              markThumbnailSnapshotStatus('error', formatted.reason)
             })
             .catch(fallbackErr => {
               if (filePathRef.current !== targetPath) return
@@ -468,9 +486,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
                 fallbackErr
               )
               setIsLoading(false)
-              const errMsg = payload?.message || t('无法加载预览，请检查文件格式或重试。')
-              setError(errMsg)
-              markThumbnailSnapshotStatus('error', errMsg)
+              setErrorInfo(formatted)
+              markThumbnailSnapshotStatus('error', formatted.reason)
             })
           return
         }
@@ -486,9 +503,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         }
         logger.error(LogCategory.RENDERER, 'FileViewer preview failed:', event)
         setIsLoading(false)
-        const errMsg = payload?.message || t('无法加载预览，请检查文件格式或重试。')
-        setError(errMsg)
-        markThumbnailSnapshotStatus('error', errMsg)
+        setErrorInfo(formatted)
+        markThumbnailSnapshotStatus('error', formatted.reason)
       }
     },
     [filePath, fileName]
@@ -615,12 +631,24 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     )
   }
 
-  if (error) {
+  if (errorInfo) {
     return (
-      <div className="relative w-full h-full flex flex-col items-center justify-center p-8 bg-background/50">
+      <div className="relative w-full h-full flex flex-col items-center justify-center p-8 bg-background/50 text-center">
         <MaterialIcon icon="error_outline" className="text-4xl text-destructive/80 mb-4" />
-        <h3 className="text-lg font-medium text-foreground mb-2">{t('预览加载失败')}</h3>
-        <p className="text-sm text-muted-foreground text-center max-w-md">{error}</p>
+        <h3 className="text-lg font-medium text-foreground mb-2">{errorInfo.title}</h3>
+        <p className="text-sm text-muted-foreground max-w-md leading-relaxed">{errorInfo.reason}</p>
+        {errorInfo.isWebGL && errorInfo.detail && (
+          <p className="mt-2.5 text-xs font-mono text-muted-foreground/75 max-w-md break-all">
+            {errorInfo.detail}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => setRetryNonce(n => n + 1)}
+          className="mt-5 px-4 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+        >
+          {t('重试渲染')}
+        </button>
       </div>
     )
   }
@@ -648,7 +676,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         )}
         {loadMode === 'buffer' && fileBuffer && isSpecialistReady && (
           <FileViewer
-            key={`${filePath}-${theme}`}
+            key={`${filePath}-${theme}-${retryNonce}`}
             ref={viewerRef}
             buffer={fileBuffer}
             name={fileName}
@@ -662,7 +690,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         )}
         {loadMode === 'url' && fileUrl && isSpecialistReady && (
           <FileViewer
-            key={`${fileUrl}-${theme}`}
+            key={`${fileUrl}-${theme}-${retryNonce}`}
             ref={viewerRef}
             url={fileUrl}
             name={fileName}

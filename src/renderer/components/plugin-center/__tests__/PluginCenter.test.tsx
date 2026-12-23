@@ -1200,4 +1200,120 @@ describe('Ticket 05: 开发者模式双视图、4态徽标与安装事实门禁'
         ?.install_state
     ).toBe('installed_inactive')
   })
+
+  it('智能工具与扩展技能紧跟影音深度增强之后，且已实现插件优先、通用离线翻译置顶并归属 AI 引擎分类', () => {
+    act(() => {
+      usePluginCenterStore.setState(s => ({
+        ...s,
+        isOverlayOpen: true,
+        selectedCategory: 'all',
+        searchKeyword: '',
+        scope: 'market',
+        modules: [
+          {
+            id: 'wemm-stage2-omni-0.9b',
+            name: '音画深度检索增强',
+            version: '1.0.0',
+            category: 'media_enhance',
+            capability_slot: 'av_embed',
+            slot_policy: 'exclusive_optional',
+            backend_type: 'ai_engine',
+            author_code: 'official',
+            availability: 'approved',
+            firecore_cost: 0,
+            total_bytes: 1_000_000,
+            install_state: 'not_installed',
+            description: 'av enhance'
+          },
+          {
+            id: 'archive_vfs_parser',
+            name: '压缩包透视',
+            version: '1.0.0',
+            category: 'parser',
+            capability_slot: 'parser',
+            slot_policy: 'multi_active',
+            author_code: 'official',
+            availability: 'coming_soon',
+            firecore_cost: 0,
+            total_bytes: 0,
+            install_state: 'not_installed',
+            description: 'parser'
+          },
+          {
+            id: 'face_recognition_tool',
+            name: '人脸识别',
+            version: '0.1.0',
+            category: 'perception',
+            capability_slot: 'tool',
+            slot_policy: 'multi_active',
+            author_code: 'official',
+            availability: 'coming_soon',
+            firecore_cost: 0,
+            total_bytes: 0,
+            install_state: 'not_installed',
+            description: 'coming soon tool'
+          },
+          {
+            id: 'custom_active_tool',
+            name: '已实现自定义工具',
+            version: '1.0.0',
+            category: 'tool',
+            capability_slot: 'tool',
+            slot_policy: 'multi_active',
+            author_code: 'official',
+            availability: 'approved',
+            firecore_cost: 0,
+            total_bytes: 100,
+            install_state: 'not_installed',
+            description: 'approved tool'
+          },
+          {
+            id: 'video_ai_bilingual_subtitle',
+            name: '通用离线翻译',
+            version: '1.0.0',
+            category: 'ai-engine',
+            capability_slot: 'tool',
+            slot_policy: 'multi_active',
+            backend_type: 'ai_engine',
+            author_code: 'official',
+            availability: 'approved',
+            firecore_cost: 0,
+            total_bytes: 1_358_125_916,
+            install_state: 'not_installed',
+            description: 'translation'
+          }
+        ]
+      }))
+    })
+
+    const { container } = render(<PluginCenterOverlay />)
+
+    // 1. 分组顺序：av_enhance -> general -> parser
+    const slotGroups = Array.from(container.querySelectorAll('[data-testid^="slot-group-"]')).map(
+      el => el.getAttribute('data-testid')
+    )
+    expect(slotGroups).toEqual(['slot-group-av_enhance', 'slot-group-general', 'slot-group-parser'])
+
+    // 2. 智能工具与扩展技能内顺序：通用离线翻译第一 -> 其他已实现插件 -> coming_soon
+    const generalGroup = screen.getByTestId('slot-group-general')
+    const generalCards = Array.from(
+      generalGroup.querySelectorAll('[data-testid^="plugin-card-"]')
+    ).map(el => el.getAttribute('data-testid'))
+    expect(generalCards).toEqual([
+      'plugin-card-video_ai_bilingual_subtitle',
+      'plugin-card-custom_active_tool',
+      'plugin-card-face_recognition_tool'
+    ])
+
+    // 3. 分类筛选：切到 AI 引擎可见通用离线翻译，切到图片视频AI精修不可见
+    act(() => {
+      usePluginCenterStore.getState().setSelectedCategory('ai-engine')
+    })
+    expect(screen.getByTestId('plugin-card-video_ai_bilingual_subtitle')).toBeInTheDocument()
+
+    act(() => {
+      usePluginCenterStore.getState().setSelectedCategory('media_enhance')
+    })
+    expect(screen.queryByTestId('plugin-card-video_ai_bilingual_subtitle')).not.toBeInTheDocument()
+  })
 })

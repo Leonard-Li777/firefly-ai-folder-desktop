@@ -13,6 +13,10 @@ import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import type { BlendScene3D } from '../../../lib/blend-parser'
 import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  formatWebGLRenderErrorReason,
+  type WebGLRenderErrorInfo
+} from '../../../lib/webgl-error-utils'
 
 type ShadingMode = 'solid' | 'solid-wire' | 'wireframe'
 
@@ -216,7 +220,8 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [shading, setShading] = useState<ShadingMode>('solid-wire')
-  const [webglUnavailable, setWebglUnavailable] = useState(false)
+  const [webglError, setWebglError] = useState<WebGLRenderErrorInfo | null>(null)
+  const [retryNonce, setRetryNonce] = useState(0)
 
   const shadingRef = useRef<ShadingMode>(shading)
   shadingRef.current = shading
@@ -259,15 +264,27 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
       preserveDrawingBuffer: true
     })
     if (!gl) {
-      setWebglUnavailable(true)
+      setWebglError(formatWebGLRenderErrorReason('Error creating WebGL context.'))
       return
     }
-    setWebglUnavailable(false)
+    setWebglError(null)
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      setWebglError(formatWebGLRenderErrorReason('webglcontextlost'))
+    }
+    const onContextRestored = () => {
+      setRetryNonce(n => n + 1)
+    }
+    canvas.addEventListener('webglcontextlost', onContextLost, false)
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false)
 
     const solidProg = createProgram(gl, SOLID_VS, SOLID_FS)
     const lineProg = createProgram(gl, LINE_VS, LINE_FS)
     if (!solidProg || !lineProg) {
-      setWebglUnavailable(true)
+      canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
+      setWebglError(formatWebGLRenderErrorReason('WebGL shader compilation failed'))
       return
     }
 
@@ -470,6 +487,8 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
 
     return () => {
       ro?.disconnect()
+      canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointerup', onPointerUp)
@@ -485,10 +504,33 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
       gl.deleteProgram(solidProg)
       gl.deleteProgram(lineProg)
     }
-  }, [scene])
+  }, [scene, retryNonce])
 
-  if (webglUnavailable) {
-    return null
+  if (webglError) {
+    return (
+      <div
+        className={cn(
+          'relative w-full h-[260px] flex flex-col items-center justify-center p-6 text-center bg-muted/40',
+          className
+        )}
+      >
+        <MaterialIcon icon="error_outline" className="text-3xl text-destructive/80 mb-2" />
+        <p className="text-sm font-medium text-foreground mb-1.5">{webglError.title}</p>
+        <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+          {webglError.reason}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setWebglError(null)
+            setRetryNonce(n => n + 1)
+          }}
+          className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+        >
+          {t('重试渲染')}
+        </button>
+      </div>
+    )
   }
 
   return (

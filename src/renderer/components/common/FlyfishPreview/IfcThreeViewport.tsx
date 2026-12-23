@@ -12,6 +12,10 @@ import { t } from '@app/languages'
 import { MaterialIcon } from '../../../lib/utils'
 import type { IfcParseResult } from '../../../lib/ifc-parser'
 import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  formatWebGLRenderErrorReason,
+  type WebGLRenderErrorInfo
+} from '../../../lib/webgl-error-utils'
 
 export interface IfcThreeViewportProps {
   data: IfcParseResult
@@ -34,6 +38,8 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
   const materialsRef = useRef<any[]>([])
 
   const [wireframe, setWireframe] = useState(false)
+  const [webglError, setWebglError] = useState<WebGLRenderErrorInfo | null>(null)
+  const [retryNonce, setRetryNonce] = useState(0)
 
   useEffect(() => {
     const container = containerRef.current
@@ -58,10 +64,18 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
     const camera = new THREE.PerspectiveCamera(45, width / height, Math.max(r / 500, 0.05), r * 80)
     cameraRef.current = camera
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance'
-    })
+    setWebglError(null)
+
+    let renderer: any
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      })
+    } catch (err) {
+      setWebglError(formatWebGLRenderErrorReason(err))
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(width, height)
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -69,6 +83,19 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
     renderer.toneMappingExposure = 1.08
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      cancelAnimationFrame(rafId)
+      setWebglError(formatWebGLRenderErrorReason('webglcontextlost'))
+    }
+    const onContextRestored = () => {
+      if (!disposed) {
+        setRetryNonce(n => n + 1)
+      }
+    }
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false)
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false)
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
@@ -180,6 +207,8 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
     return () => {
       disposed = true
       cancelAnimationFrame(rafId)
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored)
       resizeObserver.disconnect()
       controls.dispose()
       geometries.forEach(g => g.dispose())
@@ -187,7 +216,7 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
       renderer.dispose()
       materialsRef.current = []
     }
-  }, [data, theme])
+  }, [data, theme, retryNonce])
 
   useEffect(() => {
     for (const mat of materialsRef.current) {
@@ -244,6 +273,27 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
           {t('重置')}
         </button>
       </div>
+      {webglError && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-background/90 backdrop-blur-sm text-center">
+          <MaterialIcon icon="error_outline" className="text-3xl text-destructive mb-2" />
+          <p className="text-sm font-medium text-foreground mb-1.5">{webglError.title}</p>
+          <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+            {webglError.reason}
+          </p>
+          {webglError.detail && (
+            <p className="mt-2 text-[11px] font-mono text-muted-foreground/75 max-w-md break-all">
+              {webglError.detail}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setRetryNonce(n => n + 1)}
+            className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+          >
+            {t('重试渲染')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
