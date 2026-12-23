@@ -106,6 +106,8 @@ interface StreamVideoControlsProps {
   /** 当前播放倍速（默认 1x） */
   playbackRate?: number
   highlightRange?: [number, number]
+  /** 已获取字幕的时间区间（秒），在进度条中间以 2px 高线段分段渲染 */
+  subtitleRanges?: ReadonlyArray<[number, number]>
   /** 是否处于全屏播放，决定全屏按钮的图标与提示文案 */
   fullscreen?: boolean
   /** 是否为软解流式播放模式（仅软解模式在进度条末尾展示软解提示图标，默认 true 兼容旧调用） */
@@ -139,6 +141,7 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
   volume,
   playbackRate = 1,
   highlightRange,
+  subtitleRanges,
   fullscreen,
   isSoftDecode = true,
   seekStepSec = 10,
@@ -201,6 +204,27 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
     return { left: `${left}%`, width: `${width}%` }
   })()
 
+  const subtitleSegments = (() => {
+    if (!canSeek || !Array.isArray(subtitleRanges) || subtitleRanges.length === 0) return []
+    const segments: Array<{ startSec: number; endSec: number; leftPct: number; widthPct: number }> =
+      []
+    for (const range of subtitleRanges) {
+      if (!Array.isArray(range) || range.length < 2) continue
+      const rawStart = range[0]
+      const rawEnd = range[1]
+      if (!Number.isFinite(rawStart) || !Number.isFinite(rawEnd)) continue
+      const startSec = Math.max(0, Math.min(total, rawStart))
+      const endSec = Math.max(0, Math.min(total, rawEnd))
+      if (endSec <= startSec) continue
+      const leftPct = (startSec / total) * 100
+      const rawWidthPct = ((endSec - startSec) / total) * 100
+      const widthPct = Math.min(100 - leftPct, Math.max(0.4, rawWidthPct))
+      if (widthPct <= 0) continue
+      segments.push({ startSec, endSec, leftPct, widthPct })
+    }
+    return segments
+  })()
+
   const safeStep = Number.isFinite(seekStepSec) && seekStepSec > 0 ? seekStepSec : 10
   const handleSeekBy = (deltaSec: number) => {
     if (!canSeek) return
@@ -249,31 +273,110 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
       )}
     >
       <div className="flex items-center gap-1.5" data-testid="stream-progress-row">
-        <div className="relative flex-1 min-w-0 flex items-center h-4">
-          {highlightStyle && (
+        <div className="group/progress relative flex-1 min-w-0 flex items-center h-4">
+          {/* 自定义三色叠加进度轨道：底层未播轨 → 中层蓝色已播轨 → 满高半透明翠绿字幕区间层 → 顶层圆形滑块 */}
+          <div
+            data-testid="video-progress-track"
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none relative w-full h-1.5 rounded-full overflow-hidden',
+              overlay
+                ? 'bg-neutral-950/55 ring-1 ring-white/25'
+                : 'bg-foreground/15 ring-1 ring-border/60',
+              !canSeek && 'opacity-50'
+            )}
+          >
+            {highlightStyle && (
+              <div
+                className={cn(
+                  'absolute inset-y-0 rounded-full',
+                  overlay ? 'bg-primary/45' : 'bg-primary/25'
+                )}
+                style={highlightStyle}
+              />
+            )}
             <div
-              className={cn(
-                'absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full pointer-events-none',
-                overlay ? 'bg-primary/50' : 'bg-primary/25'
-              )}
-              style={highlightStyle}
+              data-testid="video-progress-played"
+              className="absolute inset-y-0 left-0 rounded-full bg-primary"
+              style={{ width: `${percent}%` }}
             />
-          )}
+            {subtitleSegments.length > 0 && (
+              <div
+                data-testid="video-subtitle-ranges"
+                className="pointer-events-none absolute inset-0 z-10"
+              >
+                {subtitleSegments.map((seg, idx) => (
+                  <div
+                    key={`${seg.startSec}-${seg.endSec}-${idx}`}
+                    data-testid="video-subtitle-range-segment"
+                    data-start-sec={seg.startSec}
+                    data-end-sec={seg.endSec}
+                    className={cn(
+                      'absolute inset-y-0 rounded-[1px]',
+                      overlay ? 'bg-emerald-400/65' : 'bg-emerald-500/55'
+                    )}
+                    style={{ left: `${seg.leftPct}%`, width: `${seg.widthPct}%` }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          {/* 顶层透明原生 range 保留完整拖拽、点击定位、无障碍与键盘交互 */}
           <input
             type="range"
+            data-testid="video-progress-slider"
             aria-label={t('播放进度')}
             min={0}
             max={canSeek ? total : 0}
             step={0.1}
             value={canSeek ? Math.min(currentSec, total) : 0}
             disabled={!canSeek}
+            onKeyDown={e => {
+              if (e.ctrlKey || e.metaKey || e.altKey) return
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault()
+                e.stopPropagation()
+                handleSeekBy(e.key === 'ArrowLeft' ? -safeStep : safeStep)
+              }
+            }}
             onChange={e => onSeek(Number(e.target.value))}
             className={cn(
-              'relative z-10 w-full h-1.5 accent-primary cursor-pointer',
-              !canSeek && 'cursor-not-allowed opacity-50'
+              'peer absolute inset-0 z-30 w-full h-full opacity-0 cursor-pointer',
+              !canSeek && 'cursor-not-allowed'
             )}
           />
+          {/* 自定义播放头圆点置于字幕线段之上（z-20），避免线段压在圆点上方 */}
+          {canSeek && (
+            <div
+              data-testid="video-progress-thumb"
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none absolute top-1/2 -translate-y-1/2 z-20 h-3.5 w-3.5 rounded-full bg-primary shadow-sm ring-2 transition-transform duration-100 group-hover/progress:scale-110 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-black/60',
+                overlay ? 'ring-white/90' : 'ring-background'
+              )}
+              style={{ left: `calc(${percent}% - ${(percent / 100) * 14}px)` }}
+            />
+          )}
         </div>
+        {/* 字幕区间图例：开启字幕或存在字幕区间时显示在进度条右侧 */}
+        {(subtitleEnabled || subtitleSegments.length > 0) && (
+          <span
+            data-testid="video-subtitle-range-legend"
+            className={cn(
+              'inline-flex items-center gap-1 shrink-0 text-[10px] leading-none select-none whitespace-nowrap',
+              overlay ? 'text-white/80' : 'text-muted-foreground'
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'inline-block h-1.5 w-2.5 rounded-full',
+                overlay ? 'bg-emerald-400/80' : 'bg-emerald-500/75'
+              )}
+            />
+            <span>{t('字幕区间')}</span>
+          </span>
+        )}
         {/* 软解提示图标仅在软解模式展示，置于进度条末尾，hover / focus 展开说明文案 */}
         {isSoftDecode && (
           <span
@@ -361,11 +464,17 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
           </button>
           <input
             type="range"
+            data-testid="video-volume-slider"
             aria-label={t('音量')}
             min={0}
             max={1}
             step={0.05}
             value={muted ? 0 : volume}
+            onKeyDown={e => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.stopPropagation()
+              }
+            }}
             onChange={e => onVolumeChange(Number(e.target.value))}
             className="w-14 sm:w-16 h-1 accent-primary shrink-0 cursor-pointer"
           />

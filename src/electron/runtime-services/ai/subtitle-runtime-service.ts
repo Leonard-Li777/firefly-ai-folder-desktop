@@ -145,8 +145,17 @@ export class SubtitleRuntimeService {
   /** sessionId -> windowId 映射，供 webContents 销毁时精准自动 GC */
   private sessionWindowMap = new Map<string, number>()
   private p0BrokerSlotHeld = false
+  private p0BrokerSlotIsSuspendOnly = false
+  private p0CoexistMode = false
+  private p0GpuFullPrefetchEnabled = false
+  private p0ActiveWorkspaceId: number | null = null
+  private p0ActiveChatTemplatePath: string | undefined = undefined
+  private p0ActiveBilingualMode = false
+  private p0BrokerAcquireInFlight: Promise<boolean> | null = null
   private p0BrokerHeartbeatTimer: ReturnType<typeof setInterval> | null = null
-  private stopSessionSeq = 0
+  private startSessionSeq = 0
+  private inFlightStartCount = 0
+  private windowDestroyedSeq = 0
   private p0PumpAbortController: AbortController | null = null
   private p0AnchorPlaybackMs = 0
   private p0AnchorWallMs = 0
@@ -336,8 +345,15 @@ export class SubtitleRuntimeService {
   }
 
   private async releaseP0BrokerSlotIfIdle(): Promise<void> {
-    if (!this.p0BrokerSlotHeld || this.p0Manager.isSubtitleForegroundActive()) return
+    if (this.p0BrokerAcquireInFlight) {
+      await this.p0BrokerAcquireInFlight.catch(() => {})
+    }
+    if (this.inFlightStartCount > 0 || this.p0Manager.isSubtitleForegroundActive()) return
+    this.p0CoexistMode = false
+    this.p0GpuFullPrefetchEnabled = false
+    if (!this.p0BrokerSlotHeld) return
     this.p0BrokerSlotHeld = false
+    this.p0BrokerSlotIsSuspendOnly = false
     this.stopP0BrokerHeartbeat()
     if (this.managedMtBrokerClient) {
       await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(err => {
@@ -375,6 +391,120 @@ export class SubtitleRuntimeService {
     )
   }
 
+  private async acquireP0BrokerSlot(
+    wantSuspendOnly: boolean,
+    workspaceId: number,
+    chatTemplatePath?: string
+  ): Promise<boolean> {
+    if (!this.managedMtBrokerClient) {
+      return false
+    }
+    if (this.p0BrokerAcquireInFlight) {
+      return this.p0BrokerAcquireInFlight
+    }
+    const mtBrokerClient = this.managedMtBrokerClient
+    // 若已持有方案 A 独占租约（LLM/WeMM 已被驱逐），跳过共存探针直接走 allowNestedOverride，避免空闲显存虚高导致误切共存并泄漏独占租约
+    const alreadyHoldingExclusiveLease = this.p0BrokerSlotHeld
+    this.p0BrokerAcquireInFlight = (async () => {
+      try {
+        const coexistence = alreadyHoldingExclusiveLease
+          ? {
+              canCoexist: false,
+              isDiscreteGpu: false,
+              freeVramMb: 0,
+              mtEstimatedVramMb: 0,
+              remainingAfterMtMb: 0,
+              minHeadroomMb: 3072,
+              translationWorkerRunning: false
+            }
+          : await mtBrokerClient.checkCoexistence(this.defaultMtModelId)
+        if (coexistence.canCoexist) {
+          logger.info(
+            LogCategory.MAIN,
+            `[SubtitleRuntime] 显存余量充足（加载翻译模型后预计余量 ${coexistence.remainingAfterMtMb}MB >= ${coexistence.minHeadroomMb}MB），语言模型常驻且不暂停分析队列 GPU 阶段`
+          )
+          if (wantSuspendOnly) {
+            // 单语 ASR 且显存充足：通用语言模型保持常驻，无需抢占槽位
+            this.p0CoexistMode = true
+            return true
+          }
+          try {
+            const res = await mtBrokerClient.acquireSlot({
+              targetModel: this.defaultMtModelId,
+              holder: 'subtitle_p0_realtime',
+              priority: 'foreground',
+              isTemporary: true,
+              leaseTtlSecs: 120,
+              allowCoexist: true,
+              allowNestedOverride: true,
+              launchProfile: {
+                profileName: 'subtitle_mt_hymt3',
+                parallel: 1,
+                ctxSize: 8192,
+                repeatPenalty: 1.05,
+                jinja: true,
+                chatTemplateFile: chatTemplatePath
+              }
+            })
+            const grantMode = (res.grant as { mode?: string } | undefined)?.mode
+            if (grantMode === 'coexist') {
+              this.p0CoexistMode = true
+              return true
+            }
+            // 侧车拉起失败自动回退独占模式：立即让分析队列让路并持有独占租约
+            this.p0CoexistMode = false
+            await this.deps.onForegroundStateChanged?.(true, workspaceId)
+            this.p0BrokerSlotHeld = true
+            this.p0BrokerSlotIsSuspendOnly = false
+            this.startP0BrokerHeartbeat()
+            return true
+          } catch (err) {
+            this.p0CoexistMode = false
+            logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 共存模式拉起翻译侧车失败:', err)
+            return false
+          }
+        }
+
+        // 方案 A：显存余量不足 3GB -> 先暂停分析队列 GPU 阶段，再让语言模型与 WeMM 让路（双语切 Hy-MT3 / 单语卸载释放显存）
+        this.p0CoexistMode = false
+        await this.deps.onForegroundStateChanged?.(true, workspaceId)
+        try {
+          await mtBrokerClient.acquireSlot({
+            targetModel: wantSuspendOnly ? '__subtitle_yield__' : this.defaultMtModelId,
+            holder: 'subtitle_p0_realtime',
+            priority: 'foreground',
+            isTemporary: true,
+            leaseTtlSecs: 120,
+            allowCoexist: false,
+            suspendOnly: wantSuspendOnly,
+            allowNestedOverride: true,
+            launchProfile: wantSuspendOnly
+              ? undefined
+              : {
+                  profileName: 'subtitle_mt_hymt3',
+                  parallel: 1,
+                  ctxSize: 8192,
+                  repeatPenalty: 1.05,
+                  jinja: true,
+                  chatTemplateFile: chatTemplatePath
+                }
+          })
+          this.p0BrokerSlotHeld = true
+          this.p0BrokerSlotIsSuspendOnly = wantSuspendOnly
+          this.startP0BrokerHeartbeat()
+          return true
+        } catch (err) {
+          // Broker 不可用或忙碌时交由 p0Manager.startSession 走既定降级路径
+          logger.warn(LogCategory.MAIN, '[SubtitleRuntime] acquireSlot 失败:', err)
+          return false
+        }
+      } finally {
+        this.p0BrokerAcquireInFlight = null
+      }
+    })()
+    return this.p0BrokerAcquireInFlight
+  }
+
   private async runP0WindowPumpLoop(
     sessionId: string,
     sessionEpoch: number,
@@ -385,7 +515,7 @@ export class SubtitleRuntimeService {
     const WINDOW_MS = 15_000
     const IDLE_WAIT_MS = 500
     const RETRY_DELAY_MS = 1_500
-    const MAX_CONSECUTIVE_EMPTY = 8
+    const MAX_CONSECUTIVE_EMPTY = this.p0GpuFullPrefetchEnabled ? 40 : 8
     const nowFn = this.deps.now ?? (() => Date.now())
 
     const sleepAbortable = (ms: number): Promise<void> =>
@@ -423,7 +553,7 @@ export class SubtitleRuntimeService {
 
       const estimatedPlayheadMs =
         this.p0AnchorPlaybackMs + Math.max(0, nowFn() - this.p0AnchorWallMs)
-      if (cursorMs > estimatedPlayheadMs + lookaheadMs) {
+      if (!this.p0GpuFullPrefetchEnabled && cursorMs > estimatedPlayheadMs + lookaheadMs) {
         await sleepAbortable(IDLE_WAIT_MS)
         continue
       }
@@ -433,7 +563,8 @@ export class SubtitleRuntimeService {
         const res = await this.p0Manager.processWindow({
           coreStartMs: cursorMs,
           coreEndMs,
-          playbackPositionMs: estimatedPlayheadMs
+          playbackPositionMs: estimatedPlayheadMs,
+          bypassLookaheadLimit: this.p0GpuFullPrefetchEnabled
         })
         if (signal.aborted || res.droppedStaleEpoch) {
           break
@@ -458,6 +589,54 @@ export class SubtitleRuntimeService {
           `[SubtitleRuntime] P0 窗口泵送失败 (session=${sessionId}, cursorMs=${cursorMs}, consecutiveErrors=${consecutiveErrors}):`,
           err
         )
+        const errMsg = err instanceof Error ? err.message : String(err)
+        const isBrokerDisrupted = /503\s+resource\s+pressure|not\s+ready\s+within/i.test(errMsg)
+        if (
+          consecutiveErrors === 1 &&
+          isBrokerDisrupted &&
+          this.p0ActiveBilingualMode &&
+          this.managedMtBrokerClient
+        ) {
+          logger.warn(
+            LogCategory.MAIN,
+            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 503，正在自动重新协商槽位（共存/方案 A）并恢复...'
+          )
+          this.p0CoexistMode = false
+          this.p0BrokerSlotHeld = false
+          this.p0BrokerSlotIsSuspendOnly = false
+          this.stopP0BrokerHeartbeat()
+          const recovered = await this.acquireP0BrokerSlot(
+            false,
+            this.p0ActiveWorkspaceId ?? 0,
+            this.p0ActiveChatTemplatePath
+          ).catch(recoverErr => {
+            logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 翻译槽位自愈协商异常:', recoverErr)
+            return false
+          })
+          if (recovered && !signal.aborted) {
+            const prefetchProbe = await this.managedMtBrokerClient
+              .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
+              .catch(() => ({
+                eligible: false,
+                activeBackend: null,
+                freeVramMb: 0,
+                minHeadroomMb: 3072
+              }))
+            const latestActive = this.p0Manager.getActiveSessionInfo()
+            if (
+              !signal.aborted &&
+              latestActive &&
+              latestActive.sessionId === sessionId &&
+              latestActive.sessionEpoch === sessionEpoch
+            ) {
+              this.p0GpuFullPrefetchEnabled = prefetchProbe.eligible
+              logger.info(
+                LogCategory.MAIN,
+                `[SubtitleRuntime] 翻译槽位已自愈恢复 (coexist=${this.p0CoexistMode}, fullPrefetch=${this.p0GpuFullPrefetchEnabled})`
+              )
+            }
+          }
+        }
         if (consecutiveErrors >= 3) {
           cursorMs = coreEndMs
           consecutiveErrors = 0
@@ -471,6 +650,11 @@ export class SubtitleRuntimeService {
     windowId: number,
     req: SubtitleStartSessionRequest
   ): Promise<SubtitleStartSessionResponse> {
+    const myStartSeq = ++this.startSessionSeq
+    const destroyedSeqBefore = this.windowDestroyedSeq
+    this.inFlightStartCount++
+    let shouldReleaseOnExit = false
+
     const sourceKey = computeSourceKey({
       fileFingerprint: req.fileFingerprint,
       mediaRevision: 'v1',
@@ -479,126 +663,152 @@ export class SubtitleRuntimeService {
       pipelineVer: 'v1'
     })
 
-    const existingTrack = this.dao.getTrack(sourceKey)
-    const durationMs = this.deps.resolveVideoDurationMs
-      ? await this.deps.resolveVideoDurationMs(req.filePath)
-      : 3_600_000
+    const makeCancelledModeCResponse = (): SubtitleStartSessionResponse => ({
+      sessionId: '',
+      sessionEpoch: this.p0Manager.getCurrentEpoch(),
+      sourceKey,
+      executionMode: 'MODE_C',
+      modeCReason: null,
+      modelReadiness: 'ready',
+      cacheState: 'none',
+      cachedCues: [],
+      needsUserPromptForQueue: false
+    })
 
-    const stopSeqBefore = this.stopSessionSeq
+    try {
+      const existingTrack = this.dao.getTrack(sourceKey)
+      const durationMs = this.deps.resolveVideoDurationMs
+        ? await this.deps.resolveVideoDurationMs(req.filePath)
+        : 3_600_000
 
-    if (this.managedMtBrokerClient && req.bilingualMode) {
-      let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
-      try {
-        const modelsDir = await getTranslationModelSetupService().getModelsDir()
-        installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
-      } catch (err) {
-        logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 解析翻译模型路径失败:', err)
-        installedPaths = null
+      if (myStartSeq !== this.startSessionSeq) {
+        return makeCancelledModeCResponse()
+      }
+      if (
+        this.windowDestroyedSeq !== destroyedSeqBefore &&
+        !this.p0Manager.isSubtitleForegroundActive()
+      ) {
+        shouldReleaseOnExit = true
+        return makeCancelledModeCResponse()
       }
 
-      if (!installedPaths) {
-        const cachedCues = this.dao.getJoinedCuesForPlayback(sourceKey, req.tgtLang)
-        return {
-          sessionId: '',
-          sessionEpoch: this.p0Manager.getCurrentEpoch(),
-          sourceKey,
-          executionMode: 'MODE_C',
-          modeCReason: null,
-          modelReadiness: 'model_missing',
-          cacheState: cachedCues.length > 0 ? 'partial' : 'none',
-          cachedCues,
-          needsUserPromptForQueue: false
+      if (this.managedMtBrokerClient) {
+        let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
+        if (req.bilingualMode) {
+          try {
+            const modelsDir = await getTranslationModelSetupService().getModelsDir()
+            installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
+          } catch (err) {
+            logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 解析翻译模型路径失败:', err)
+            installedPaths = null
+          }
+
+          if (!installedPaths) {
+            const cachedCues = this.dao.getJoinedCuesForPlayback(sourceKey, req.tgtLang)
+            return {
+              sessionId: '',
+              sessionEpoch: this.p0Manager.getCurrentEpoch(),
+              sourceKey,
+              executionMode: 'MODE_C',
+              modeCReason: null,
+              modelReadiness: 'model_missing',
+              cacheState: cachedCues.length > 0 ? 'partial' : 'none',
+              cachedCues,
+              needsUserPromptForQueue: false
+            }
+          }
         }
-      }
 
-      if (this.p0BrokerSlotHeld) {
-        // 防御性校验：若底层引擎已被外部切回通用模型或停止导致与租约失同步，先释放再重新切回 Hy-MT3
-        try {
-          const status = await this.managedMtBrokerClient.checkHealth(this.defaultMtModelId)
-          if (status.state !== 'ready') {
+        if (this.p0BrokerAcquireInFlight) {
+          await this.p0BrokerAcquireInFlight.catch(() => {})
+        }
+
+        if (myStartSeq !== this.startSessionSeq) {
+          return makeCancelledModeCResponse()
+        }
+
+        const wantSuspendOnly = !req.bilingualMode
+        this.p0ActiveWorkspaceId = req.workspaceId
+        this.p0ActiveChatTemplatePath = installedPaths?.chatTemplatePath
+        this.p0ActiveBilingualMode = Boolean(req.bilingualMode)
+        let needAcquireSlot = !this.p0BrokerSlotHeld
+        if (this.p0BrokerSlotHeld && this.p0BrokerSlotIsSuspendOnly !== wantSuspendOnly) {
+          // 单语让路与双语翻译之间切换：走 allowNestedOverride 复用同一基线，切换成功前保留旧 p0BrokerSlotHeld 防失败泄漏
+          needAcquireSlot = true
+        } else if (this.p0BrokerSlotHeld && !this.p0BrokerSlotIsSuspendOnly) {
+          // 防御性校验：若底层引擎已被外部切回通用模型或停止导致与租约失同步，先释放再重新切回 Hy-MT3
+          try {
+            const status = await this.managedMtBrokerClient.checkHealth(this.defaultMtModelId)
+            if (status.state !== 'ready') {
+              this.p0BrokerSlotHeld = false
+              this.stopP0BrokerHeartbeat()
+              needAcquireSlot = true
+              await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(err => {
+                logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 失同步释放槽位失败:', err)
+              })
+            }
+          } catch (err) {
+            logger.warn(
+              LogCategory.MAIN,
+              '[SubtitleRuntime] 校验翻译槽位健康状态失败，先释放旧槽位:',
+              err
+            )
             this.p0BrokerSlotHeld = false
             this.stopP0BrokerHeartbeat()
-            await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(err => {
-              logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 失同步释放槽位失败:', err)
-            })
+            needAcquireSlot = true
+            await this.managedMtBrokerClient
+              .releaseSlot('subtitle_p0_realtime')
+              .catch(releaseErr => {
+                logger.warn(
+                  LogCategory.MAIN,
+                  '[SubtitleRuntime] 健康校验异常后释放槽位失败:',
+                  releaseErr
+                )
+              })
           }
-        } catch (err) {
-          logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 校验翻译槽位健康状态失败:', err)
-          this.p0BrokerSlotHeld = false
-        }
-      }
-
-      if (!this.p0BrokerSlotHeld) {
-        // 先让后台分析队列让路暂停，避免切换至纯文本 Hy-MT3 后并发图片/视频帧请求触发 mmproj 缺失报错
-        await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
-        try {
-          await this.managedMtBrokerClient.acquireSlot({
-            targetModel: this.defaultMtModelId,
-            holder: 'subtitle_p0_realtime',
-            priority: 'foreground',
-            isTemporary: true,
-            leaseTtlSecs: 120,
-            launchProfile: {
-              profileName: 'subtitle_mt_hymt3',
-              parallel: 1,
-              ctxSize: 8192,
-              repeatPenalty: 1.05,
-              jinja: true,
-              chatTemplateFile: installedPaths.chatTemplatePath
-            }
-          })
-          this.p0BrokerSlotHeld = true
-          this.startP0BrokerHeartbeat()
-        } catch (err) {
-          // Broker 不可用或忙碌时交由 p0Manager.startSession 走既定降级路径
-          logger.warn(LogCategory.MAIN, '[SubtitleRuntime] acquireSlot 失败:', err)
         }
 
-        // 若等待 acquireSlot 期间并发触发了 stopSession/handleWindowDestroyed，立即回收槽位与让路租约，避免泄漏
-        if (this.stopSessionSeq !== stopSeqBefore && !this.p0Manager.isSubtitleForegroundActive()) {
-          await this.releaseP0BrokerSlotIfIdle()
-          await this.deps.onForegroundStateChanged?.(false)
-          return {
-            sessionId: '',
-            sessionEpoch: this.p0Manager.getCurrentEpoch(),
-            sourceKey,
-            executionMode: 'MODE_C',
-            modeCReason: null,
-            modelReadiness: 'ready',
-            cacheState: 'none',
-            cachedCues: [],
-            needsUserPromptForQueue: false
+        if (needAcquireSlot) {
+          await this.acquireP0BrokerSlot(
+            wantSuspendOnly,
+            req.workspaceId,
+            installedPaths?.chatTemplatePath
+          )
+
+          // 若等待 acquireSlot 期间已被更新的 startSession 接管，直接让出而不释放槽位（避免抖动）
+          if (myStartSeq !== this.startSessionSeq) {
+            return makeCancelledModeCResponse()
+          }
+          // 若等待 acquireSlot 期间窗口被销毁，标记退出时回收槽位与让路租约
+          if (
+            this.windowDestroyedSeq !== destroyedSeqBefore &&
+            !this.p0Manager.isSubtitleForegroundActive()
+          ) {
+            shouldReleaseOnExit = true
+            return makeCancelledModeCResponse()
           }
         }
       }
-    }
 
-    let result: Awaited<ReturnType<P0RealtimeSessionManager['startSession']>>
-    try {
       const resolvedSrcLang = await this.resolveSpokenLanguage(
         req.filePath,
         req.srcLang,
         existingTrack?.sourceLang
       )
 
-      // 二次守卫：覆盖 resolveSpokenLanguage (ffprobe) 异步期间、非双语或复用已有槽位分支的并发 stopSession/handleWindowDestroyed
-      if (this.stopSessionSeq !== stopSeqBefore && !this.p0Manager.isSubtitleForegroundActive()) {
-        await this.releaseP0BrokerSlotIfIdle()
-        await this.deps.onForegroundStateChanged?.(false)
-        return {
-          sessionId: '',
-          sessionEpoch: this.p0Manager.getCurrentEpoch(),
-          sourceKey,
-          executionMode: 'MODE_C',
-          modeCReason: null,
-          modelReadiness: 'ready',
-          cacheState: 'none',
-          cachedCues: [],
-          needsUserPromptForQueue: false
-        }
+      // 二次守卫：覆盖 resolveSpokenLanguage (ffprobe) 异步期间的并发切换或窗口销毁
+      if (myStartSeq !== this.startSessionSeq) {
+        return makeCancelledModeCResponse()
+      }
+      if (
+        this.windowDestroyedSeq !== destroyedSeqBefore &&
+        !this.p0Manager.isSubtitleForegroundActive()
+      ) {
+        shouldReleaseOnExit = true
+        return makeCancelledModeCResponse()
       }
 
-      result = await this.p0Manager.startSession({
+      const result = await this.p0Manager.startSession({
         windowId,
         workspaceId: req.workspaceId,
         fileFingerprint: req.fileFingerprint,
@@ -612,53 +822,90 @@ export class SubtitleRuntimeService {
         mtModelId: this.defaultMtModelId,
         autoBgExtractEnabled: this.autoBgExtractEnabled
       })
+
+      // 若 p0Manager.startSession 期间又切了新视频，停掉本次刚建的旧会话但不释放槽位
+      if (myStartSeq !== this.startSessionSeq) {
+        if (result.sessionId) {
+          await this.p0Manager.stopSessionById(result.sessionId).catch(() => {})
+        }
+        return makeCancelledModeCResponse()
+      }
+
+      this.sessionWindowMap.set(result.sessionId, windowId)
+      if (this.p0Manager.isSubtitleForegroundActive()) {
+        if (!this.p0CoexistMode) {
+          await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
+        }
+        if (req.bilingualMode && this.managedMtBrokerClient) {
+          const prefetchCheck = await this.managedMtBrokerClient
+            .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
+            .catch(() => ({
+              eligible: false,
+              activeBackend: null,
+              freeVramMb: 0,
+              minHeadroomMb: 3072
+            }))
+          this.p0GpuFullPrefetchEnabled = prefetchCheck.eligible
+          if (prefetchCheck.eligible) {
+            logger.info(
+              LogCategory.MAIN,
+              `[SubtitleRuntime] 独显 GPU 模式 (${prefetchCheck.activeBackend}) 且剩余显存 ${prefetchCheck.freeVramMb}MB >= ${prefetchCheck.minHeadroomMb}MB，放开 P0 预取上限直至全片翻译完成`
+            )
+          }
+        } else {
+          this.p0GpuFullPrefetchEnabled = false
+        }
+        if (result.executionMode !== 'MODE_C' && result.sessionId) {
+          this.startP0WindowPump(
+            result.sessionId,
+            result.sessionEpoch,
+            req.playheadMs ?? 0,
+            durationMs
+          )
+        }
+      } else {
+        this.stopP0WindowPump()
+        shouldReleaseOnExit = true
+      }
+
+      return {
+        sessionId: result.sessionId,
+        sessionEpoch: result.sessionEpoch,
+        sourceKey: result.sourceKey,
+        executionMode: result.executionMode,
+        modeCReason: result.modeCReason,
+        modelReadiness: result.modelReadiness,
+        modelDownloadProgress: result.modelDownloadProgress,
+        cacheState: result.cacheState,
+        cachedCues: result.cachedCues,
+        needsUserPromptForQueue: result.needsUserPromptForQueue
+      }
     } catch (err) {
       this.stopP0WindowPump()
-      await this.releaseP0BrokerSlotIfIdle()
-      if (!this.p0Manager.isSubtitleForegroundActive()) {
+      shouldReleaseOnExit = true
+      throw err
+    } finally {
+      this.inFlightStartCount = Math.max(0, this.inFlightStartCount - 1)
+      if (
+        shouldReleaseOnExit &&
+        this.inFlightStartCount === 0 &&
+        !this.p0Manager.isSubtitleForegroundActive()
+      ) {
+        await this.releaseP0BrokerSlotIfIdle()
         await this.deps.onForegroundStateChanged?.(false)
       }
-      throw err
-    }
-
-    this.sessionWindowMap.set(result.sessionId, windowId)
-    if (this.p0Manager.isSubtitleForegroundActive()) {
-      await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
-      if (result.executionMode !== 'MODE_C' && result.sessionId) {
-        this.startP0WindowPump(
-          result.sessionId,
-          result.sessionEpoch,
-          req.playheadMs ?? 0,
-          durationMs
-        )
-      }
-    } else {
-      this.stopP0WindowPump()
-      await this.releaseP0BrokerSlotIfIdle()
-      await this.deps.onForegroundStateChanged?.(false)
-    }
-
-    return {
-      sessionId: result.sessionId,
-      sessionEpoch: result.sessionEpoch,
-      sourceKey: result.sourceKey,
-      executionMode: result.executionMode,
-      modeCReason: result.modeCReason,
-      modelReadiness: result.modelReadiness,
-      modelDownloadProgress: result.modelDownloadProgress,
-      cacheState: result.cacheState,
-      cachedCues: result.cachedCues,
-      needsUserPromptForQueue: result.needsUserPromptForQueue
     }
   }
 
   public async stopSession(req: SubtitleStopSessionRequest): Promise<{ success: boolean }> {
-    this.stopSessionSeq++
     const windowId = this.sessionWindowMap.get(req.sessionId)
     this.sessionWindowMap.delete(req.sessionId)
-    this.stopP0WindowPump()
+    if (this.inFlightStartCount === 0) {
+      this.stopP0WindowPump()
+    }
     await this.p0Manager.stopSessionById(req.sessionId)
-    if (!this.p0Manager.isSubtitleForegroundActive()) {
+    if (this.inFlightStartCount === 0 && !this.p0Manager.isSubtitleForegroundActive()) {
+      this.stopP0WindowPump()
       await this.releaseP0BrokerSlotIfIdle()
       await this.deps.onForegroundStateChanged?.(false)
     }
@@ -668,15 +915,19 @@ export class SubtitleRuntimeService {
 
   /** `webContents` 销毁时自动回收对应的 P0 会话与租约 */
   public async handleWindowDestroyed(windowId: number): Promise<void> {
-    this.stopSessionSeq++
+    this.windowDestroyedSeq++
     for (const [sid, wid] of this.sessionWindowMap.entries()) {
       if (wid === windowId) {
         this.sessionWindowMap.delete(sid)
       }
     }
-    this.stopP0WindowPump()
+    const activeWindowId = this.p0Manager.getActiveSessionInfo()?.windowId
+    if (this.inFlightStartCount === 0 || activeWindowId === windowId) {
+      this.stopP0WindowPump()
+    }
     await this.p0Manager.stopSessionByWindow(windowId)
-    if (!this.p0Manager.isSubtitleForegroundActive()) {
+    if (this.inFlightStartCount === 0 && !this.p0Manager.isSubtitleForegroundActive()) {
+      this.stopP0WindowPump()
       await this.releaseP0BrokerSlotIfIdle()
       await this.deps.onForegroundStateChanged?.(false)
     }

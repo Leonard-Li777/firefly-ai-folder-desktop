@@ -40,6 +40,8 @@ export interface UseRealtimeVideoSubtitlesResult {
   toggleSubtitleEnabled: () => void
   /** 当前视频已收到的双语字幕列表（含本地缓存与实时 patch） */
   subtitleCues: BilingualSubtitleCueView[]
+  /** 已获取字幕的时间区间（秒，已合并重叠与相邻短间隔），用于在进度条中渲染多段区间指示线 */
+  subtitleCoveredRanges: [number, number][]
   /** 是否正在初始化会话或等待首批实时字幕 */
   subtitleLoading: boolean
   /** 会话是否处于活跃状态 */
@@ -86,6 +88,40 @@ function mergeSubtitleCues(
     map.set(cue.cueId, cue)
   }
   return Array.from(map.values()).sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs)
+}
+
+/**
+ * 将已获取的字幕 cue 列表合并为有序非重叠的时间区间（秒）。
+ * 相邻 cue 间距不超过 gapToleranceSec（默认 3s，覆盖正常句间停顿）时合并为同一连续片段，
+ * 跳跃播放或未识别空窗自然保留为多个独立片段。
+ */
+export function mergeSubtitleCueRanges(
+  cues: readonly Pick<BilingualSubtitleCueView, 'startMs' | 'endMs'>[],
+  gapToleranceSec = 3
+): [number, number][] {
+  if (!Array.isArray(cues) || cues.length === 0) return []
+  const tol = Number.isFinite(gapToleranceSec) && gapToleranceSec >= 0 ? gapToleranceSec : 0
+  const intervals: [number, number][] = []
+  for (const cue of cues) {
+    if (!Number.isFinite(cue.startMs) || !Number.isFinite(cue.endMs)) continue
+    const startSec = Math.max(0, cue.startMs / 1000)
+    const endSec = cue.endMs / 1000
+    if (endSec <= startSec) continue
+    intervals.push([startSec, endSec])
+  }
+  if (intervals.length === 0) return []
+  intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const merged: [number, number][] = [intervals[0]]
+  for (let i = 1; i < intervals.length; i++) {
+    const [startSec, endSec] = intervals[i]
+    const last = merged[merged.length - 1]
+    if (startSec <= last[1] + tol) {
+      if (endSec > last[1]) last[1] = endSec
+    } else {
+      merged.push([startSec, endSec])
+    }
+  }
+  return merged
 }
 
 export function useRealtimeVideoSubtitles({
@@ -468,11 +504,14 @@ export function useRealtimeVideoSubtitles({
     void openPluginCenter({ focusSlot: 'general' })
   }, [openPluginCenter])
 
+  const subtitleCoveredRanges = useMemo(() => mergeSubtitleCueRanges(subtitleCues), [subtitleCues])
+
   return {
     bridgeAvailable,
     subtitleEnabled,
     toggleSubtitleEnabled,
     subtitleCues,
+    subtitleCoveredRanges,
     subtitleLoading: sessionStarting || seekPending || (sessionActive && subtitleCues.length === 0),
     sessionActive,
     modelReadiness,

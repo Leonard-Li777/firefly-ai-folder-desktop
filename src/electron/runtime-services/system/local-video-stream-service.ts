@@ -91,6 +91,8 @@ interface StreamSession {
   activeInstances: Map<string, ManagedStreamInstance>
   /** 同 sid 满载（2 实例）时的单槽位等待唤醒回调 */
   slotWaiter?: () => void
+  /** transcode 车道复用的视频滤镜串（按会话惰性计算一次，避免每次 seek 重复构建与告警） */
+  cachedVideoFilter?: string
 }
 
 const STARTUP_TIMEOUT_MS = 10_000
@@ -1075,7 +1077,7 @@ export class LocalVideoStreamService {
       '-pix_fmt',
       'yuv420p',
       '-vf',
-      buildVideoFilter(meta),
+      (session.cachedVideoFilter ??= buildVideoFilter(meta)),
       '-metadata:s:v:0',
       'rotate=0',
       '-force_key_frames',

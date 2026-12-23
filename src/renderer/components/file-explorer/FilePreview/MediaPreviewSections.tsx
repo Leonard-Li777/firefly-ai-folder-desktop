@@ -987,7 +987,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
               </div>
             )
           ) : (
-            <div className="line-clamp-1 text-muted-foreground/60">
+            <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
               {statusText || t('当前时段无字幕')}
             </div>
           )}
