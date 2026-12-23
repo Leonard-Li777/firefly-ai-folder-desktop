@@ -28,7 +28,8 @@ import { appRegion } from './preload/shared-context'
 import {
   modularResourcePreloadBridge,
   hibernationPreloadBridge,
-  avEnhancePreloadBridge
+  avEnhancePreloadBridge,
+  subtitlePreloadBridge
 } from '../preload'
 
 /**
@@ -49,7 +50,8 @@ const electronAPI = {
     ...workspaceApi.database,
     ...systemApi.database
   },
-  avEnhance: avEnhancePreloadBridge
+  avEnhance: avEnhancePreloadBridge,
+  subtitle: subtitlePreloadBridge
 }
 
 // 类型定义
@@ -68,6 +70,7 @@ contextBridge.exposeInMainWorld('electronAPI', electronAPI)
 contextBridge.exposeInMainWorld('modularResource', modularResourcePreloadBridge)
 contextBridge.exposeInMainWorld('hibernation', hibernationPreloadBridge)
 contextBridge.exposeInMainWorld('avEnhance', avEnhancePreloadBridge)
+contextBridge.exposeInMainWorld('subtitle', subtitlePreloadBridge)
 
 // 暴露 AI 功能到渲染进程
 // 注意：通过 IPC 调用主进程的 llama-server 服务

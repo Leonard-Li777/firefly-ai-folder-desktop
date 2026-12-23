@@ -22,6 +22,22 @@ vi.mock('electron', () => ({
   },
   BrowserWindow: {
     getAllWindows: vi.fn(() => [])
+  },
+  powerMonitor: {
+    on: vi.fn(),
+    removeListener: vi.fn()
+  },
+  clipboard: {
+    readText: vi.fn(() => ''),
+    writeText: vi.fn()
+  },
+  net: {
+    fetch: vi.fn()
+  },
+  safeStorage: {
+    isEncryptionAvailable: vi.fn(() => false),
+    encryptString: vi.fn(),
+    decryptString: vi.fn()
   }
 }))
 
@@ -42,7 +58,8 @@ vi.mock('../../../config/config-orchestrator', () => ({
   ConfigOrchestrator: {
     getInstance: () => ({
       getValue: vi.fn(),
-      updateValue: vi.fn().mockResolvedValue(undefined)
+      updateValue: vi.fn().mockResolvedValue(undefined),
+      onValueChange: vi.fn(() => () => {})
     })
   }
 }))

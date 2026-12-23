@@ -23,9 +23,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '194MB',
       totalSize: '1.21GB',
       recommended: true,
-      description: t(
-        'LFM3-VL-2B 端侧轻量多模态模型（总计 1.21GB），支持文本、图像与视频理解及逐步思考推理，擅长文档 OCR、图表与界面识别，128K 上下文。'
-      ),
+      description: t('体积极小又很聪明，看图、看文档、识别截图和表格都很准，老电脑也能轻松跑。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -52,7 +50,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '195MB',
       totalSize: '728MB',
       recommended: true,
-      description: t('Qwen3.5-0.8B 最小识图模型，经典款。'),
+      description: t('最小巧的看图模型，下载快、不占空间，老电脑也能秒开，经典款。'),
       source: 'huggingface',
       quantization: 'Q4_K_XL',
       isMultiModal: true,
@@ -79,7 +77,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '195MB',
       totalSize: '728MB',
       recommended: true,
-      description: t('Qwen3.5-0.8B 最小识图模型，经典款。'),
+      description: t('最小巧的看图模型，下载快、不占空间，老电脑也能秒开，经典款。'),
       source: 'modelscope',
       quantization: 'Q4_K_XL',
       isMultiModal: true,
@@ -104,7 +102,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '5.47GB',
       totalSize: '5.47GB',
       recommended: true,
-      description: t('MiniCPM5-15B-A2.5B 最强文本模型,Q3量化弱化版。'),
+      description: t('看懂文字能力极强且百无禁忌，瘦身版更省显存，但聪明程度比标准版略低一点。'),
       source: 'huggingface',
       quantization: 'IQ3_XXS',
       isMultiModal: false,
@@ -129,7 +127,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '8.66GB',
       totalSize: '8.66GB',
       recommended: true,
-      description: t('MiniCPM5-15B-A2.5B 越狱，最强文本模型。'),
+      description: t('文字理解与分类能力顶尖，百无禁忌不挑内容，唯一缺点不能看图。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -154,7 +152,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '8.49GB',
       totalSize: '8.49GB',
       recommended: true,
-      description: t('MiniCPM5-15B-A2.5B 最强文本模型。'),
+      description: t('文字理解与分类能力顶尖，起名和归纳又快又准，唯一缺点不能看图。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -179,7 +177,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '1.02GB',
       totalSize: '1.02GB',
       recommended: true,
-      description: t('显存不足，又想正确分类文件，必须选我，去限制版本（Abliterated）。'),
+      description: t('显存不够又想把文件分得准，选我就对了！百无禁忌不挑内容，唯一缺点不能看图。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -204,7 +202,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '1.02GB',
       totalSize: '1.02GB',
       recommended: true,
-      description: t('显存不足，又想正确分类文件，必须选我，唯一缺点仅支持文本。'),
+      description: t('显存不够又想把文件分得准，选我就对了！百无禁忌不挑内容，唯一缺点不能看图。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -229,7 +227,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '183MB',
       totalSize: '183MB',
       recommended: true,
-      description: t('MNN-Pocket 0.3B 超轻量模型，极低内存与显存占用，支持快速文本理解与生成。'),
+      description: t('全场最小、速度飞快，随便什么电脑都能秒运行，适合做最简单的文字描述。'),
       source: 'modelscope',
       quantization: 'Q4_1',
       isMultiModal: false,
@@ -254,7 +252,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       modelSize: '183MB',
       totalSize: '183MB',
       recommended: true,
-      description: t('MNN-Pocket 0.3B 超轻量模型，极低内存与显存占用，支持快速文本理解与生成。'),
+      description: t('全场最小、速度飞快，随便什么电脑都能秒运行，适合做最简单的文字描述。'),
       source: 'huggingface',
       quantization: 'Q4_1',
       isMultiModal: false,
@@ -281,7 +279,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '361MB',
       totalSize: '1.38GB',
       recommended: true,
-      description: t('LFM3-VL 2B 越狱微调多模态模型，体积轻量，支持视觉与文本深度理解。'),
+      description: t('体积小、速度快，看图读文字都很强，而且百无禁忌，什么图片都能帮你整理。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -309,7 +307,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '361MB',
       totalSize: '1.38GB',
       recommended: true,
-      description: t('LFM3-VL 2B 越狱微调多模态模型，体积轻量，支持视觉与文本深度理解。'),
+      description: t('体积小、速度快，看图读文字都很强，而且百无禁忌，什么图片都能帮你整理。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -334,7 +332,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 3,
       totalSize: '1.45GB',
       recommended: true,
-      description: t('显存不足，又想正确分类文件，必须选我，唯一缺点仅支持文本。'),
+      description: t('显存不够又想把文件分得准，选我就对了！中文理解尤其出色，唯一缺点不能看图。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -359,7 +357,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 3,
       totalSize: '1.45GB',
       recommended: true,
-      description: t('显存不足，又想正确分类文件，必须选我，去限制版本（Abliterated）。'),
+      description: t('显存不够又想把文件分得准，选我就对了！中文好且百无禁忌，唯一缺点不能看图。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -384,7 +382,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 2,
       totalSize: '656MB',
       recommended: true,
-      description: t('MiniCPM5 1B 去审查越狱版本，体积极小，仅支持文本分析。'),
+      description: t('不到 1G 超小身材，速度飞快且百无禁忌，适合老电脑做简单的文本描述。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -418,7 +416,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 2,
       totalSize: '656MB',
       recommended: true,
-      description: t('MiniCPM5 1B 越狱思考版本，仅支持文本分析。'),
+      description: t('不到 1G 超小身材，会先动脑再回答，百无禁忌，唯一缺点不能看图。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -445,7 +443,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '944MB',
       totalSize: '5.43GB',
       recommended: true,
-      description: t('谷歌的原版量化版本，支持文本、图像和音频分析。'),
+      description: t('谷歌出品的全能选手，文字、图片、录音都能看懂听懂，英文资料效果尤其好。'),
       source: 'huggingface',
       quantization: 'Q4_K_S',
       isMultiModal: true,
@@ -462,24 +460,22 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
-      // 同目录最小投影文件 mmproj-MiniCPM-V-4.7-1B-CRACK-f16-4x.gguf (899,679,360 B)
-      // totalSize = 主模型 Q4_K_M (727,459,936 B) + 投影 (899,679,360 B) = 1,627,139,296 B ≈ 1.52GB
-      // DSpark 草稿模型 MiniCPM-V-4.7-1B-CRACK-DSpark-BF16.gguf (438,065,792 B ≈ 0.41GB) 与主模型同仓库，需单独下载故未计入 totalSize
-      id: 'dealignai/MiniCPM-V-4.7-1B-CRACK-GGUF:Q4_K_M',
-      dspark: 'DSpark-BF16',
+      // 同目录最小投影文件 mmproj-model-f16.gguf (1,110,117,984 B)
+      // totalSize = 主模型 Q4_K_M (672,003,616 B) + 投影 (1,110,117,984 B) = 1,782,121,600 B ≈ 1.66GB
+      // DSpark 草稿模型 dspark-MiniCPM-V-4_7-1B-Q4_K_M.gguf (133,276,416 B ≈ 127MB) 位于跨仓库 openbmb/MiniCPM-V-4.7-1B-DSpark-gguf，需单独下载故未计入 totalSize
+      id: 'Abiray/MiniCPM-V-4.7-1B-abliterated-heretic-GGUF:Q4_K_M',
+      dspark: 'openbmb/MiniCPM-V-4.7-1B-DSpark-gguf',
       mmproj: 'f16',
-      modelSize: '694MB',
-      mmprojSize: '858MB',
-      dsparkSize: '418MB',
+      modelSize: '641MB',
+      mmprojSize: '1.03GB',
+      dsparkSize: '127MB',
       name: `MiniCPM-V 4.7 1B（${t('识图小钢炮')}•${t('越狱')}）`,
-      company: 'dealignai',
+      company: 'Abiray',
       parameterSize: '1B',
       intelligenceLevel: 2,
-      totalSize: '1.52GB',
+      totalSize: '1.66GB',
       recommended: true,
-      description: t(
-        'MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。'
-      ),
+      description: t('小身材看图高手，识别图中文字很准，而且百无禁忌，还能搭配提速包变得更快。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -496,24 +492,22 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
-      // 镜像源: ModelScope dealignai/MiniCPM-V-4.7-1B-CRACK-GGUF（文件清单与大小同 HuggingFace 源）
-      // 同目录最小投影文件 mmproj-MiniCPM-V-4.7-1B-CRACK-f16-4x.gguf (899,679,360 B)
-      // totalSize = 主模型 Q4_K_M (727,459,936 B) + 投影 (899,679,360 B) = 1,627,139,296 B ≈ 1.52GB
-      id: 'dealignai/MiniCPM-V-4.7-1B-CRACK-GGUF:Q4_K_M',
-      dspark: 'DSpark-BF16',
+      // 镜像源: ModelScope seaeye/MiniCPM-V-4.7-1B-GGUF（脱敏镜像，源自 Abiray/MiniCPM-V-4.7-1B-abliterated-heretic-GGUF + openbmb/MiniCPM-V-4.7-1B-DSpark-gguf）
+      // 同目录最小投影文件 mmproj-model-f16.gguf (1,110,117,984 B)
+      // totalSize = 主模型 Q4_K_M (672,003,616 B) + 投影 (1,110,117,984 B) = 1,782,121,600 B ≈ 1.66GB
+      id: 'seaeye/MiniCPM-V-4.7-1B-GGUF:Q4_K_M',
+      dspark: 'DSpark-Q4_K_M',
       mmproj: 'f16',
-      modelSize: '694MB',
-      mmprojSize: '858MB',
-      dsparkSize: '418MB',
+      modelSize: '641MB',
+      mmprojSize: '1.03GB',
+      dsparkSize: '127MB',
       name: `MiniCPM-V 4.7 1B（${t('识图小钢炮')}•${t('越狱')}）`,
-      company: 'dealignai',
+      company: 'Abiray',
       parameterSize: '1B',
       intelligenceLevel: 2,
-      totalSize: '1.52GB',
+      totalSize: '1.66GB',
       recommended: true,
-      description: t(
-        'MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。'
-      ),
+      description: t('小身材看图高手，识别图中文字很准，而且百无禁忌，还能搭配提速包变得更快。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -540,7 +534,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '944MB',
       totalSize: '5.70GB',
       recommended: false,
-      description: t('谷歌的原版量化版本，支持文本、图像和音频分析。'),
+      description: t('谷歌出品的全能选手，文字、图片、录音都能看懂听懂，英文资料效果尤其好。'),
       source: 'modelscope',
       quantization: 'UD-Q4_K_XL',
       isMultiModal: true,
@@ -567,7 +561,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '1.11GB',
       totalSize: '13.20GB',
       recommended: true,
-      description: t('APEX 特化去审查版，优化的 I-Mini 量化。'),
+      description: t('谷歌旗舰全能版，文字、图片、录音样样精通且百无禁忌，需要较大的显卡内存。'),
       source: 'modelscope',
       quantization: 'I-Mini',
       isMultiModal: true,
@@ -577,7 +571,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'medium',
         quality: 'very_high'
       },
-      tags: [t('越狱'), 'NSFW', t('越狱'), t('英文更佳')],
+      tags: [t('越狱'), 'NSFW', t('英文更佳')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 3072
@@ -594,7 +588,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '940MB',
       totalSize: '3.36GB',
       recommended: false,
-      description: t('统一多模态QAT量化版，MoE架构极致省显存，支持文本、图像和音频分析。'),
+      description: t('省显存的全能小钢炮，文字、图片、录音都能处理，速度飞快，英文资料更好用。'),
       source: 'modelscope',
       quantization: 'UD-Q4_K_XL',
       isMultiModal: true,
@@ -604,7 +598,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'extreme',
         quality: 'medium'
       },
-      tags: [t('多模态'), t('音频'), t('QAT量化'), 'MoE', t('极小显存'), t('英文更佳')],
+      tags: [t('多模态'), t('音频'), t('省显存'), t('极小显存'), t('英文更佳')],
       recommendedConfig: {
         numCtx: 16384,
         numPredict: 3072
@@ -624,7 +618,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 2,
       totalSize: '3.36GB',
       recommended: false,
-      description: t('全能力，外加MTP技术提速，目前为止不二之选的模型。'),
+      description: t('文字、图片、录音样样都行，还自带加速提效，速度和省心程度都是目前首选。'),
       source: 'huggingface',
       quantization: 'UD-Q4_K_XL',
       isMultiModal: true,
@@ -634,7 +628,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'extreme',
         quality: 'medium'
       },
-      tags: [t('多模态'), t('音频'), t('QAT量化'), 'MoE', t('极小显存'), t('英文更佳')],
+      tags: [t('多模态'), t('音频'), t('省显存'), t('极小显存'), t('英文更佳')],
       recommendedConfig: {
         numCtx: 16384,
         numPredict: 3072
@@ -651,9 +645,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '885MB',
       totalSize: '16.2GB',
       recommended: true,
-      description: t(
-        'unsloth 官方 UD 动态量化版本，质量损耗极低，支持文本与图像分析，需要较大显存。'
-      ),
+      description: t('中国开源小模型断档第一名，支持文本与图像分析，需要较大显存。'),
       source: 'modelscope',
       quantization: 'UD-Q4_K_M',
       isMultiModal: true,
@@ -680,9 +672,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '888MB',
       totalSize: '17.56GB',
       recommended: true,
-      description: t(
-        'Qwen3.8-27B 激进去审查版本，P 系重量化在关键张量保留更高精度，越狱且支持图像分析。'
-      ),
+      description: t('顶配看图写字高手，效果几乎无损且百无禁忌，唯一要求是显卡内存要大。'),
       source: 'huggingface',
       quantization: 'Q4_K_P',
       isMultiModal: true,
@@ -692,7 +682,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'slow',
         quality: 'very_high'
       },
-      tags: [t('越狱'), t('越狱'), 'NSFW', t('多模态'), t('大参数'), 'MTP'],
+      tags: [t('越狱'), 'NSFW', t('多模态'), t('大参数'), t('高速')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 4096
@@ -700,16 +690,16 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M',
-      name: `Ornith 1.5 9B（${t('擅长英文')}）`,
+      name: `Ornith 1.5 9B（${t('强悍')}•${t('慢')}）`,
       company: 'ornith-ai',
       parameterSize: '9B',
-      intelligenceLevel: 3,
+      intelligenceLevel: 4,
       modelSize: '5.38GB',
       mmproj: 'BF16',
       mmprojSize: '879MB',
       totalSize: '6.24GB',
       recommended: true,
-      description: t('Ornith 1.5 多模态模型，支持文本与图像分析。'),
+      description: t('Ornith 1.5 能给你超级满意的智能文件名，唯一缺点，比较慢。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -719,7 +709,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'medium',
         quality: 'very_high'
       },
-      tags: [t('多模态'), t('识图'), t('英文更佳')],
+      tags: [t('多模态'), t('识图')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 4096
@@ -727,7 +717,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M',
-      name: `Ornith 1.5 9B（${t('擅长英文')}）`,
+      name: `Ornith 1.5 9B（${t('强悍')}•${t('慢')}）`,
       company: 'ornith-ai',
       parameterSize: '9B',
       intelligenceLevel: 3,
@@ -736,7 +726,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '879MB',
       totalSize: '6.24GB',
       recommended: true,
-      description: t('Ornith 1.5 多模态模型，支持文本与图像分析。'),
+      description: t('Ornith 1.5 能给你超级满意的智能文件名，唯一缺点，比较慢。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -746,7 +736,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'medium',
         quality: 'very_high'
       },
-      tags: [t('多模态'), t('识图'), t('英文更佳')],
+      tags: [t('多模态'), t('识图')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 4096
@@ -763,7 +753,9 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 3,
       totalSize: '5.79GB',
       recommended: false,
-      description: t('Qwen3 8B 文本嵌入模型，4096 维稠密特征，支持高精度文本与标签语义匹配。'),
+      description: t(
+        '专为精准搜文件和自动归类打造，找相似内容和打标签又准又稳（不用于聊天起名）。'
+      ),
       source: 'huggingface',
       quantization: 'Q6_K',
       isEmbedding: true,
@@ -774,7 +766,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'medium',
         quality: 'very_high'
       },
-      tags: [t('嵌入'), t('高精度'), t('文本嵌入'), t('4096维')],
+      tags: [t('搜索'), t('高精度'), t('自动归类')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 512
@@ -790,7 +782,9 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 3,
       totalSize: '5.79GB',
       recommended: false,
-      description: t('Qwen3 8B 文本嵌入模型，4096 维稠密特征，支持高精度文本与标签语义匹配。'),
+      description: t(
+        '专为精准搜文件和自动归类打造，找相似内容和打标签又准又稳（不用于聊天起名）。'
+      ),
       source: 'modelscope',
       quantization: 'Q6_K',
       isEmbedding: true,
@@ -801,7 +795,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'medium',
         quality: 'very_high'
       },
-      tags: [t('嵌入'), t('高精度'), t('文本嵌入'), t('4096维')],
+      tags: [t('搜索'), t('高精度'), t('自动归类')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 512

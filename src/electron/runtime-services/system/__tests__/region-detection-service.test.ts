@@ -509,7 +509,7 @@ describe('Ticket 03 · RegionDetectionService 并发网络探针', () => {
       await svcProd.probe()
 
       const prodLog = infoMock.mock.calls
-        .map(args => String(args[0]))
+        .map(args => String(args[1] ?? args[0]))
         .find(msg => msg.includes('[RegionProbe] 并发探测完成:'))
       expect(prodLog).toBeDefined()
       const prodTzIdx = prodLog!.indexOf('tz=Asia/Shanghai(zh-CN)->cn')
@@ -537,7 +537,7 @@ describe('Ticket 03 · RegionDetectionService 并发网络探针', () => {
         await svcSim.probe()
 
         const simLog = infoMock.mock.calls
-          .map(args => String(args[0]))
+          .map(args => String(args[1] ?? args[0]))
           .find(msg => msg.includes('[RegionProbe][DEV-SIM'))
         expect(simLog).toBeDefined()
         const simTzIdx = simLog!.indexOf('tz=Asia/Shanghai(zh-CN)->cn')

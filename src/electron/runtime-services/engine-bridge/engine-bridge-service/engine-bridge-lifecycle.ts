@@ -254,9 +254,10 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           this.broadcastStatus()
           return true
         }
-        // 当上层明确指定 embedding 模式（如 runSharedEnsureReady('embedding')）且宿主在线但推理服务未报错时，
-        // 不在此触发无 mode 参数的语言服务隐式启动，交由上层按 mode='embedding' 精准调度，避免跨模式污染
-        if (options?.mode === 'embedding' && status.status !== 'error') {
+        // 当上层明确指定 mode（如 runSharedEnsureReady('language' | 'embedding')）且宿主在线但推理服务未报错时，
+        // 不在此触发无 mode 参数的异步 fire-and-forget 隐式启动，交由上层按目标 mode 精准调度，
+        // 避免跨模式污染或单次 ensureReady 周期内并发双打 /api/engine/start（'auto|' + 'language|'）
+        if (options?.mode && status.status !== 'error') {
           this.broadcastStatus()
           return true
         }
