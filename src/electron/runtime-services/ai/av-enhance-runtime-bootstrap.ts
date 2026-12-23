@@ -679,8 +679,13 @@ function getOmniClientLazy() {
 
 function getDatabaseLazy(): Database | null {
   try {
+    // 直接指向 database-service 而非 barrel ../database：
+    // electron.vite.config.mts 的 ff-rewrite-relative-require 会把相对 require 改写为
+    // `import * as __ffReqN`，Rollup 对 barrel 重导出（database/index.ts）会生成同步求值的
+    // Object.freeze({ DatabaseService, ... })，在循环依赖下触发 DatabaseService TDZ 崩溃；
+    // 指向 database-service 时 Rollup 会生成惰性 getter，避免启动期 TDZ。
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { databaseService } = require('../database') as {
+    const { databaseService } = require('../database/database-service') as {
       databaseService?: { db?: Database | null }
     }
     return databaseService?.db ?? null

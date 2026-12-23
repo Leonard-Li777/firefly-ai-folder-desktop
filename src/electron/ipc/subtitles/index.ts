@@ -105,6 +105,60 @@ export function createElectronSubtitleBroadcaster(
   }
 }
 
+function assertObject(val: unknown, name: string): Record<string, unknown> {
+  if (!val || typeof val !== 'object' || Array.isArray(val)) {
+    throw new Error(`Invalid IPC payload: ${name} must be an object`)
+  }
+  return val as Record<string, unknown>
+}
+
+function assertNonEmptyString(val: unknown, field: string): string {
+  if (typeof val !== 'string' || val.trim().length === 0) {
+    throw new Error(`Invalid IPC payload: ${field} must be a non-empty string`)
+  }
+  return val
+}
+
+function assertFiniteNumber(val: unknown, field: string): number {
+  if (typeof val !== 'number' || !Number.isFinite(val)) {
+    throw new Error(`Invalid IPC payload: ${field} must be a finite number`)
+  }
+  return val
+}
+
+function assertBoolean(val: unknown, field: string): boolean {
+  if (typeof val !== 'boolean') {
+    throw new Error(`Invalid IPC payload: ${field} must be a boolean`)
+  }
+  return val
+}
+
+function assertOptionalString(val: unknown, field: string): void {
+  if (val !== undefined && val !== null && typeof val !== 'string') {
+    throw new Error(`Invalid IPC payload: ${field} must be a string`)
+  }
+}
+
+function assertOptionalFiniteNumber(val: unknown, field: string): void {
+  if (val !== undefined && val !== null && (typeof val !== 'number' || !Number.isFinite(val))) {
+    throw new Error(`Invalid IPC payload: ${field} must be a finite number`)
+  }
+}
+
+function assertOptionalBoolean(val: unknown, field: string): void {
+  if (val !== undefined && typeof val !== 'boolean') {
+    throw new Error(`Invalid IPC payload: ${field} must be a boolean`)
+  }
+}
+
+function assertOptionalStringArray(val: unknown, field: string): void {
+  if (val !== undefined) {
+    if (!Array.isArray(val) || val.some(item => typeof item !== 'string')) {
+      throw new Error(`Invalid IPC payload: ${field} must be an array of strings`)
+    }
+  }
+}
+
 export interface RegisterSubtitleIpcOptions {
   ipc?: IpcMainLike
   getService: () => SubtitleRuntimeService | null
@@ -117,9 +171,12 @@ export interface RegisterSubtitleIpcOptions {
 export function registerSubtitleIPCHandlers(options: RegisterSubtitleIpcOptions): {
   unregister: () => void
   trackedSenderIds: Set<number>
+  sessionOwners: Map<string, number>
 } {
   const ipc: IpcMainLike = options.ipc ?? (ipcMain as unknown as IpcMainLike)
   const trackedSenderIds = new Set<number>()
+  /** sessionId -> sender.id 归属映射，防跨窗口误停/越权 seek */
+  const sessionOwners = new Map<string, number>()
 
   const ensureService = (): SubtitleRuntimeService => {
     const svc = options.getService()
@@ -129,10 +186,26 @@ export function registerSubtitleIPCHandlers(options: RegisterSubtitleIpcOptions)
     return svc
   }
 
+  const clearSessionsForSender = (senderId: number) => {
+    for (const [sid, ownerId] of sessionOwners.entries()) {
+      if (ownerId === senderId) {
+        sessionOwners.delete(sid)
+      }
+    }
+  }
+
+  const assertSessionOwner = (sessionId: string, senderId: number) => {
+    const ownerId = sessionOwners.get(sessionId)
+    if (ownerId !== undefined && ownerId !== senderId) {
+      throw new Error('Unauthorized: session belongs to another window')
+    }
+  }
+
   const bindDestroyGc = (sender: IpcSenderLike) => {
     if (!sender) return
     if (sender.isDestroyed()) {
       trackedSenderIds.delete(sender.id)
+      clearSessionsForSender(sender.id)
       const svc = options.getService()
       if (svc) {
         void svc.handleWindowDestroyed(sender.id)
@@ -143,6 +216,7 @@ export function registerSubtitleIPCHandlers(options: RegisterSubtitleIpcOptions)
     trackedSenderIds.add(sender.id)
     sender.once('destroyed', () => {
       trackedSenderIds.delete(sender.id)
+      clearSessionsForSender(sender.id)
       const svc = options.getService()
       if (svc) {
         void svc.handleWindowDestroyed(sender.id)
@@ -151,42 +225,118 @@ export function registerSubtitleIPCHandlers(options: RegisterSubtitleIpcOptions)
   }
 
   ipc.handle('subtitle:probe-tracks', async (_event, req: SubtitleProbeTracksRequest) => {
+    const p = assertObject(req, 'probe-tracks')
+    assertFiniteNumber(p.workspaceId, 'workspaceId')
+    assertNonEmptyString(p.fileFingerprint, 'fileFingerprint')
+    assertNonEmptyString(p.filePath, 'filePath')
+    assertOptionalString(p.tgtLang, 'tgtLang')
     return ensureService().probeTracks(req)
   })
 
   ipc.handle('subtitle:start-session', async (event, req: SubtitleStartSessionRequest) => {
+    const p = assertObject(req, 'start-session')
+    assertFiniteNumber(p.workspaceId, 'workspaceId')
+    assertNonEmptyString(p.fileFingerprint, 'fileFingerprint')
+    assertNonEmptyString(p.filePath, 'filePath')
+    assertNonEmptyString(p.tgtLang, 'tgtLang')
+    assertBoolean(p.bilingualMode, 'bilingualMode')
+    assertOptionalFiniteNumber(p.playheadMs, 'playheadMs')
+    assertOptionalString(p.selectedTrack, 'selectedTrack')
+
+    if (!event?.sender || event.sender.isDestroyed()) {
+      if (event?.sender) {
+        bindDestroyGc(event.sender)
+      }
+      return { cancelled: true, error: 'SENDER_DESTROYED' }
+    }
+
     bindDestroyGc(event.sender)
-    return ensureService().startSession(event.sender.id, req)
+    const result = await ensureService().startSession(event.sender.id, req)
+    if (result?.sessionId) {
+      sessionOwners.set(result.sessionId, event.sender.id)
+    }
+    return result
   })
 
-  ipc.handle('subtitle:stop-session', async (_event, req: SubtitleStopSessionRequest) => {
-    return ensureService().stopSession(req)
+  ipc.handle('subtitle:stop-session', async (event, req: SubtitleStopSessionRequest) => {
+    const p = assertObject(req, 'stop-session')
+    const sessionId = assertNonEmptyString(p.sessionId, 'sessionId')
+    assertSessionOwner(sessionId, event.sender.id)
+    const res = await ensureService().stopSession(req)
+    sessionOwners.delete(sessionId)
+    return res
   })
 
-  ipc.handle('subtitle:seek', async (_event, req: SubtitleSeekRequest) => {
+  ipc.handle('subtitle:seek', async (event, req: SubtitleSeekRequest) => {
+    const p = assertObject(req, 'seek')
+    const sessionId = assertNonEmptyString(p.sessionId, 'sessionId')
+    assertFiniteNumber(p.positionMs, 'positionMs')
+    assertSessionOwner(sessionId, event.sender.id)
     return ensureService().seek(req)
   })
 
   ipc.handle('subtitle:edit-cue', async (_event, req: SubtitleEditCueRequest) => {
+    const p = assertObject(req, 'edit-cue')
+    assertNonEmptyString(p.sourceKey, 'sourceKey')
+    assertNonEmptyString(p.cueId, 'cueId')
+    assertNonEmptyString(p.tgtLang, 'tgtLang')
+    assertOptionalString(p.srcText, 'srcText')
+    assertOptionalString(p.tgtText, 'tgtText')
+    assertOptionalFiniteNumber(p.startMs, 'startMs')
+    assertOptionalFiniteNumber(p.endMs, 'endMs')
+    assertOptionalBoolean(p.clearNeedsReview, 'clearNeedsReview')
     return ensureService().editCue(req)
   })
 
   ipc.handle('subtitle:enqueue-immediate', async (_event, req: SubtitleEnqueueImmediateRequest) => {
+    const p = assertObject(req, 'enqueue-immediate')
+    assertFiniteNumber(p.workspaceId, 'workspaceId')
+    assertNonEmptyString(p.fileFingerprint, 'fileFingerprint')
+    assertNonEmptyString(p.sourceKey, 'sourceKey')
+    assertNonEmptyString(p.tgtLang, 'tgtLang')
+    assertNonEmptyString(p.triggerSource, 'triggerSource')
+    assertOptionalFiniteNumber(p.playheadMs, 'playheadMs')
     return ensureService().enqueueImmediate(req)
   })
 
   ipc.handle(
     'subtitle:enqueue-background',
     async (_event, req: SubtitleEnqueueBackgroundRequest) => {
+      const p = assertObject(req, 'enqueue-background')
+      assertFiniteNumber(p.workspaceId, 'workspaceId')
+      if (
+        !Array.isArray(p.fileFingerprints) ||
+        p.fileFingerprints.some(fp => typeof fp !== 'string' || !fp.trim())
+      ) {
+        throw new Error('Invalid IPC payload: fileFingerprints must be a non-empty string array')
+      }
+      assertNonEmptyString(p.tgtLang, 'tgtLang')
+      assertNonEmptyString(p.triggerSource, 'triggerSource')
       return ensureService().enqueueBackground(req)
     }
   )
 
   ipc.handle('subtitle:list-queue', async (_event, req: SubtitleListQueueRequest) => {
+    const p = assertObject(req, 'list-queue')
+    assertFiniteNumber(p.workspaceId, 'workspaceId')
+    assertOptionalStringArray(p.statuses, 'statuses')
+    assertOptionalFiniteNumber(p.limit, 'limit')
+    assertOptionalFiniteNumber(p.offset, 'offset')
     return ensureService().listQueue(req)
   })
 
   ipc.handle('subtitle:control-queue', async (_event, req: SubtitleControlQueueRequest) => {
+    const p = assertObject(req, 'control-queue')
+    const action = assertNonEmptyString(p.action, 'action')
+    if (!['promote', 'pause', 'resume', 'retry', 'cancel'].includes(action)) {
+      throw new Error(`Invalid IPC payload: unsupported action "${action}"`)
+    }
+    assertOptionalBoolean(p.applyToAll, 'applyToAll')
+    if (p.applyToAll) {
+      assertFiniteNumber(p.workspaceId, 'workspaceId')
+    } else {
+      assertNonEmptyString(p.jobId, 'jobId')
+    }
     return ensureService().controlQueue(req)
   })
 
@@ -197,17 +347,24 @@ export function registerSubtitleIPCHandlers(options: RegisterSubtitleIpcOptions)
   ipc.handle(
     'subtitle:set-auto-bg-extract',
     async (_event, req: SubtitleSetAutoBgExtractRequest) => {
+      const p = assertObject(req, 'set-auto-bg-extract')
+      assertBoolean(p.enabled, 'enabled')
+      assertOptionalBoolean(p.onlyWhenIdle, 'onlyWhenIdle')
+      assertOptionalBoolean(p.onlyOnAcPower, 'onlyOnAcPower')
+      assertOptionalString(p.defaultTargetLang, 'defaultTargetLang')
       return ensureService().setAutoBgExtract(req)
     }
   )
 
   return {
     trackedSenderIds,
+    sessionOwners,
     unregister: () => {
       for (const ch of SUBTITLE_IPC_CHANNELS) {
         ipc.removeHandler?.(ch)
       }
       trackedSenderIds.clear()
+      sessionOwners.clear()
     }
   }
 }

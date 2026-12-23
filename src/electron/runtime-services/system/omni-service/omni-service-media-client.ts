@@ -685,9 +685,19 @@ export async function omniMediaPerceive(
     if (err instanceof OmniPerceptionHttpError) {
       throw err
     }
+    const baseMsg =
+      err instanceof Error
+        ? err.message || err.name
+        : typeof err === 'string' && err.trim()
+          ? err
+          : err?.message
+            ? String(err.message)
+            : options?.signal?.aborted
+              ? `Aborted (${String(options.signal.reason ?? 'signal')})`
+              : String(err ?? 'unknown error')
     const causeMsg =
       err?.cause?.message || err?.cause?.code || (err?.cause ? String(err.cause) : '')
-    const fullError = causeMsg ? `${err.message} (cause: ${causeMsg})` : err.message
+    const fullError = causeMsg ? `${baseMsg} (cause: ${causeMsg})` : baseMsg
     // 严禁在 perceive catch 中盲调 persistDmlCrash：崩溃归因唯一事实源为 child.on('close') + LaunchContext
     if (
       !host.shouldRestartAfterFetchError(
