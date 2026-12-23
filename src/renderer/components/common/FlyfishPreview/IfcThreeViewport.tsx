@@ -36,6 +36,7 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
   const initialCamPosRef = useRef<any>(new THREE.Vector3(15, 12, 15))
   const initialTargetRef = useRef<any>(new THREE.Vector3(0, 2, 0))
   const materialsRef = useRef<any[]>([])
+  const autoRestoreCountRef = useRef(0)
 
   const [wireframe, setWireframe] = useState(false)
   const [webglError, setWebglError] = useState<WebGLRenderErrorInfo | null>(null)
@@ -90,7 +91,9 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
       setWebglError(formatWebGLRenderErrorReason('webglcontextlost'))
     }
     const onContextRestored = () => {
-      if (!disposed) {
+      // 最多自动恢复 1 次，避免显存持续不足时触发 GPU 重启抖动循环
+      if (!disposed && autoRestoreCountRef.current < 1) {
+        autoRestoreCountRef.current += 1
         setRetryNonce(n => n + 1)
       }
     }
@@ -287,7 +290,10 @@ export const IfcThreeViewport: React.FC<IfcThreeViewportProps> = ({
           )}
           <button
             type="button"
-            onClick={() => setRetryNonce(n => n + 1)}
+            onClick={() => {
+              autoRestoreCountRef.current = 0
+              setRetryNonce(n => n + 1)
+            }}
             className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
           >
             {t('重试渲染')}
