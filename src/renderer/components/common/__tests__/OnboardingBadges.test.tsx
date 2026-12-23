@@ -79,6 +79,16 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     const idSet = new Set(entries.map(e => e.id))
     expect(idSet.size).toBe(22)
 
+    // 已分析页面 6 处步序严格连续且不重复（1~6）
+    expect([
+      ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_TRIGGER.step,
+      ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.step,
+      ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.step,
+      ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.step,
+      ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.step,
+      ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.step
+    ]).toEqual([1, 2, 3, 4, 5, 6])
+
     for (const entry of entries) {
       expect(Number.isInteger(entry.step)).toBe(true)
       expect(entry.step).toBeGreaterThanOrEqual(1)

@@ -52,11 +52,6 @@ export const ONBOARDING_BADGES = {
     position: 'left',
     zIndexClassName: 'z-[10000]'
   },
-  ANALYZED_HEADER_SEARCH: {
-    id: 'badge-analyzed-header-search',
-    step: 4,
-    position: 'bottom'
-  },
   ANALYZED_QUEUE_CLOSE: {
     id: 'badge-analyzed-queue-close',
     step: 4,
@@ -68,6 +63,11 @@ export const ONBOARDING_BADGES = {
     step: 5,
     position: 'top',
     zIndexClassName: 'z-[40]'
+  },
+  ANALYZED_HEADER_SEARCH: {
+    id: 'badge-analyzed-header-search',
+    step: 6,
+    position: 'bottom'
   },
 
   // 3. 搜索页面（1 处）
