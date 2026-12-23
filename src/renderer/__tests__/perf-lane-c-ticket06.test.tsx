@@ -75,10 +75,16 @@ describe('Ticket 06: 渲染层启动包体瘦身、字体外置与运行期防�
       /^\s*import\s+\{[^}]*GlobalSearchOverlay[^}]*\}\s+from\s+['"]\.\/components\/file-explorer\/GlobalSearchOverlay['"]/m
     )
 
-    // material-icons.css 不含 base64 内联，改为外部 woff2 + font-display: block，且物理文件存在
+    // material-icons.css 不含 base64 内联，保留本地外部 woff2 为第一源 + fonts.gstatic.com 作为 PostHog 回放兜底源
     const cssSrc = readFileSync(resolve(RENDERER_DIR, 'material-icons.css'), 'utf-8')
     expect(cssSrc).not.toContain('data:font/woff2;base64')
     expect(cssSrc).toContain("url('./assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2')")
+    expect(cssSrc).toContain(
+      "url('https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2')"
+    )
+    expect(cssSrc.indexOf("url('./assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2')")).toBeLessThan(
+      cssSrc.indexOf("url('https://fonts.gstatic.com/s/materialicons/")
+    )
     expect(cssSrc).toContain('font-display: block')
     expect(existsSync(resolve(RENDERER_DIR, 'assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2'))).toBe(
       true
