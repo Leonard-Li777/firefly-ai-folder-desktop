@@ -1419,6 +1419,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
               )
             }
           } else {
+            this.reportLifecycleFault('no_model_installed', 'no_model_installed', body.error)
             logger.warn(
               LogCategory.SYSTEM,
               `[EngineBridge] 收到 no_model_installed 响应但缺少合法 mode，跳过冷却写回: ${body.error || ''}`
