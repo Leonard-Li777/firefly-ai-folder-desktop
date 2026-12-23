@@ -10,7 +10,6 @@ import { PageId, PAGE_IDS } from '../../constants/page-ids'
 import { EmptyState } from '../common/EmptyState'
 import { CardSizePopover } from '../common/CardSizePopover'
 import { MiniViewDisplaySettingsPopover } from '../common/MiniViewDisplaySettingsPopover'
-import { FileGroupByButton } from '../common/FileGroupByButton'
 import { LogCategory, logger } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useConfigStore } from '../../stores/config-store'
@@ -671,14 +670,13 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
             </div>
 
             <div className="flex items-center space-x-2 text-foreground ml-auto flex-shrink-0">
-              {/* 列表吸顶分组快捷切换 */}
-              <FileGroupByButton viewMode={layoutContext.viewMode} />
               {/* 视图模式与显示设置 Mini 下拉弹窗 */}
               <MiniViewDisplaySettingsPopover
                 viewMode={layoutContext.viewMode}
                 onViewModeChange={layoutContext.setViewMode}
                 gridCardWidth={layoutContext.gridCardWidth}
                 onGridCardWidthChange={layoutContext.setGridCardWidth}
+                enableOnboardingBadges={true}
               />
 
               {isOrganizeMode ? (

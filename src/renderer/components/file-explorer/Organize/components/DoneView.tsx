@@ -9,6 +9,8 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { Checkbox } from '../../../ui/checkbox'
 import { Button } from '../../../ui/button'
 import { Slider } from '../../../ui/slider'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 import { VDirTree } from './VDirTree'
 import { OrganizeInlinePreviewPane, isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
@@ -438,18 +440,26 @@ export function DoneView({
                 {Math.round((thresholdScore ?? 0.4) * 100)}%
               </span>
             </div>
-            <Slider
-              min={0.05}
-              max={0.9}
-              step={0.05}
-              value={thresholdScore ?? 0.4}
-              onChange={val => {
-                setThresholdScore(val)
-                handleReshape(val, maxCandidatesPerFile || 1)
-              }}
-              trackFill={{ type: 'progress', color: 'var(--primary)' }}
-              accent="primary"
-            />
+            <PersistentTooltip
+              mode="badge"
+              id={ONBOARDING_BADGES.ORGANIZE_DONE_THRESHOLD.id}
+              step={ONBOARDING_BADGES.ORGANIZE_DONE_THRESHOLD.step}
+              position={ONBOARDING_BADGES.ORGANIZE_DONE_THRESHOLD.position}
+              triggerClassName="w-full"
+            >
+              <Slider
+                min={0.05}
+                max={0.9}
+                step={0.05}
+                value={thresholdScore ?? 0.4}
+                onChange={val => {
+                  setThresholdScore(val)
+                  handleReshape(val, maxCandidatesPerFile || 1)
+                }}
+                trackFill={{ type: 'progress', color: 'var(--primary)' }}
+                accent="primary"
+              />
+            </PersistentTooltip>
             <p
               className="text-[10px] text-muted-foreground leading-tight truncate"
               title={t('低于目录准入及格线的文件将实时移入【未归类】')}
@@ -737,40 +747,49 @@ export function DoneView({
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 min-w-0 max-w-full">
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => onRescue(true)}
-                            disabled={isRescuing || isAutoRescuing}
-                            title={
-                              isRescuing && !isAutoRescuing
-                                ? t('找补中...')
-                                : unclassifiedFiles.length > 1000
-                                  ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
-                                      count: unclassifiedFiles.length
-                                    })
-                                  : t('高级 AI 深度找补 ({count} 个)', {
-                                      count: unclassifiedFiles.length
-                                    })
-                            }
-                            className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden shadow-sm"
+                          <PersistentTooltip
+                            mode="badge"
+                            id={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.id}
+                            step={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.step}
+                            position={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.position}
+                            triggerClassName="shrink-0"
+                            visible={!isRescuing && !isAutoRescuing}
                           >
-                            <MaterialIcon
-                              icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
-                              className={`text-sm shrink-0 ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
-                            />
-                            <span className="truncate i18n-truncate">
-                              {isRescuing && !isAutoRescuing
-                                ? t('找补中...')
-                                : unclassifiedFiles.length > 1000
-                                  ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
-                                      count: unclassifiedFiles.length
-                                    })
-                                  : t('高级 AI 深度找补 ({count} 个)', {
-                                      count: unclassifiedFiles.length
-                                    })}
-                            </span>
-                          </Button>
+                            <Button
+                              variant="default"
+                              size="sm"
+                              onClick={() => onRescue(true)}
+                              disabled={isRescuing || isAutoRescuing}
+                              title={
+                                isRescuing && !isAutoRescuing
+                                  ? t('找补中...')
+                                  : unclassifiedFiles.length > 1000
+                                    ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
+                                        count: unclassifiedFiles.length
+                                      })
+                                    : t('高级 AI 深度找补 ({count} 个)', {
+                                        count: unclassifiedFiles.length
+                                      })
+                              }
+                              className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden shadow-sm"
+                            >
+                              <MaterialIcon
+                                icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
+                                className={`text-sm shrink-0 ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
+                              />
+                              <span className="truncate i18n-truncate">
+                                {isRescuing && !isAutoRescuing
+                                  ? t('找补中...')
+                                  : unclassifiedFiles.length > 1000
+                                    ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
+                                        count: unclassifiedFiles.length
+                                      })
+                                    : t('高级 AI 深度找补 ({count} 个)', {
+                                        count: unclassifiedFiles.length
+                                      })}
+                              </span>
+                            </Button>
+                          </PersistentTooltip>
                           <Button
                             variant="outline"
                             size="sm"

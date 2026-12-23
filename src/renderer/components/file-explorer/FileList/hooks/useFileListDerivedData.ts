@@ -8,6 +8,7 @@ import { FileGroupDescriptor, groupFileListItems } from '../utils/file-grouping'
 import { formatDate, isImageFile } from '../utils'
 import { formatFileSize, getFileIcon } from '../../FileItem'
 import { PageId } from '../../../../constants/page-ids'
+import type { OnboardingBadgeConfig } from '../../../../constants/onboarding-badges'
 import { computeGridLayout } from '@pro/perf/file-list-layout-math'
 
 /** 缓存自然数字+拼音序 Collator，避免每次排序重复构造 */
@@ -428,6 +429,7 @@ export interface UseFileListItemDataParams {
   searchKeyword: string
   searchTokens: string[]
   isFreeTier: boolean
+  firstItemGuideBadge?: OnboardingBadgeConfig
 }
 
 export interface UseFileListItemDataResult {
@@ -475,7 +477,8 @@ export function useFileListItemData({
   effectiveSearchListWidth,
   searchKeyword,
   searchTokens,
-  isFreeTier
+  isFreeTier,
+  firstItemGuideBadge
 }: UseFileListItemDataParams): UseFileListItemDataResult {
   const itemData: ListItemData = useMemo(
     () => ({
@@ -514,7 +517,8 @@ export function useFileListItemData({
       listFontSize,
       searchKeyword,
       searchTokens,
-      isFreeTier
+      isFreeTier,
+      firstItemGuideBadge
     }),
     [
       effectiveItems,
@@ -547,7 +551,8 @@ export function useFileListItemData({
       listFontSize,
       searchKeyword,
       searchTokens,
-      isFreeTier
+      isFreeTier,
+      firstItemGuideBadge
     ]
   )
 

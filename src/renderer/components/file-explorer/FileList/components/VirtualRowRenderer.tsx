@@ -16,6 +16,7 @@ import { FileRowThumbnail } from './FileRowThumbnail'
 import { SearchListCardPure } from './SearchListCard'
 import { handleNativeFileDragStart } from './native-drag-utils'
 import { useFileItemActions } from '../hooks/useFileItemActions'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
 
 interface VirtualRowRendererInnerProps {
   item: any
@@ -659,6 +660,12 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
   if (prevData.searchKeyword !== nextData.searchKeyword) return false
   if (prevData.searchTokens !== nextData.searchTokens) return false
   if (prevData.isFreeTier !== nextData.isFreeTier) return false
+  if (
+    (prevProps.index === 0 || nextProps.index === 0) &&
+    prevData.firstItemGuideBadge !== nextData.firstItemGuideBadge
+  ) {
+    return false
+  }
 
   if (prevData.columnWidths !== nextData.columnWidths) {
     const prevWidths = prevData.columnWidths || {}
@@ -728,6 +735,50 @@ export const VirtualRowRenderer = React.memo(
     const { left: styleLeft, right: styleRight, ...restStyle } = style || {}
     const inlineStart = styleLeft ?? styleRight
 
+    const rowContent = (
+      <VirtualRowRendererInner
+        item={item}
+        index={index}
+        isSelected={isSelected}
+        isActive={isActive}
+        isDirectory={isDirectory}
+        fileItem={fileItem}
+        safeItemName={safeItemName}
+        showsmartName={showsmartName}
+        swapFileNameDisplay={swapFileNameDisplay}
+        shouldShowField={shouldShowField}
+        showAnalysisStatus={showAnalysisStatus}
+        formatFileSize={formatFileSize}
+        onItemClick={onItemClick}
+        onContextMenu={onContextMenu}
+        onDirectoryChange={onDirectoryChange}
+        onFileSelect={onFileSelect}
+        getSelectedFiles={getSelectedFiles}
+        getAllFilesInDirectory={getAllFilesInDirectory}
+        selectedFiles={selectedFiles}
+        itemPath={itemPath}
+        isPathEqual={isPathEqual}
+        tags={tags}
+        columnWidths={columnWidths}
+        totalWidth={isSearchList ? data.containerWidth || totalWidth : totalWidth}
+        selectionEnabled={selectionEnabled}
+        pageId={pageId}
+        gridCardWidth={data.gridCardWidth}
+        listFontSize={data.listFontSize}
+        // search-list 模式必须透传给 Inner，否则 SearchListCard 分支永不触发
+        viewMode={data.viewMode}
+        onFileDoubleClick={onFileDoubleClick}
+        containerWidth={data.containerWidth}
+        workspaceDirectoryPath={workspaceDirectoryPath}
+        searchListRowHeight={data.searchListRowHeight}
+        searchKeyword={data.searchKeyword}
+        searchTokens={data.searchTokens}
+        isFreeTier={data.isFreeTier}
+      />
+    )
+
+    const guideBadge = index === 0 ? data.firstItemGuideBadge : undefined
+
     return (
       <div
         ref={measureRef}
@@ -741,45 +792,21 @@ export const VirtualRowRenderer = React.memo(
           overflowX: isSearchList ? 'hidden' : undefined
         }}
       >
-        <VirtualRowRendererInner
-          item={item}
-          index={index}
-          isSelected={isSelected}
-          isActive={isActive}
-          isDirectory={isDirectory}
-          fileItem={fileItem}
-          safeItemName={safeItemName}
-          showsmartName={showsmartName}
-          swapFileNameDisplay={swapFileNameDisplay}
-          shouldShowField={shouldShowField}
-          showAnalysisStatus={showAnalysisStatus}
-          formatFileSize={formatFileSize}
-          onItemClick={onItemClick}
-          onContextMenu={onContextMenu}
-          onDirectoryChange={onDirectoryChange}
-          onFileSelect={onFileSelect}
-          getSelectedFiles={getSelectedFiles}
-          getAllFilesInDirectory={getAllFilesInDirectory}
-          selectedFiles={selectedFiles}
-          itemPath={itemPath}
-          isPathEqual={isPathEqual}
-          tags={tags}
-          columnWidths={columnWidths}
-          totalWidth={isSearchList ? data.containerWidth || totalWidth : totalWidth}
-          selectionEnabled={selectionEnabled}
-          pageId={pageId}
-          gridCardWidth={data.gridCardWidth}
-          listFontSize={data.listFontSize}
-          // search-list 模式必须透传给 Inner，否则 SearchListCard 分支永不触发
-          viewMode={data.viewMode}
-          onFileDoubleClick={onFileDoubleClick}
-          containerWidth={data.containerWidth}
-          workspaceDirectoryPath={workspaceDirectoryPath}
-          searchListRowHeight={data.searchListRowHeight}
-          searchKeyword={data.searchKeyword}
-          searchTokens={data.searchTokens}
-          isFreeTier={data.isFreeTier}
-        />
+        {guideBadge ? (
+          <PersistentTooltip
+            mode="badge"
+            id={guideBadge.id}
+            step={guideBadge.step}
+            position={guideBadge.position}
+            zIndexClassName={guideBadge.zIndexClassName}
+            allowInSearchOverlay={guideBadge.allowInSearchOverlay}
+            triggerClassName="w-full h-full"
+          >
+            {rowContent}
+          </PersistentTooltip>
+        ) : (
+          rowContent
+        )}
       </div>
     )
   },

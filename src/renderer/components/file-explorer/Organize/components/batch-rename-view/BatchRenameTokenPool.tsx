@@ -2,6 +2,8 @@ import React from 'react'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon, cn } from '../../../../../lib/utils'
+import { PersistentTooltip } from '../../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../../constants/onboarding-badges'
 import { Input } from '../../../../ui/input'
 import {
   getCommonCategoriesPartitioned,
@@ -149,7 +151,7 @@ export const BatchRenameTokenPool: React.FC<BatchRenameTokenPoolProps> = ({
             { id: 'seq', label: t('自增序号'), icon: 'format_list_numbered' }
           ].map(tab => {
             const isSelected = selectedTokenCategory === tab.id
-            return (
+            const tabButton = (
               <button
                 key={tab.id}
                 type="button"
@@ -165,6 +167,21 @@ export const BatchRenameTokenPool: React.FC<BatchRenameTokenPoolProps> = ({
                 <span>{tab.label}</span>
               </button>
             )
+            if (tab.id === 'all') {
+              return (
+                <PersistentTooltip
+                  key={tab.id}
+                  mode="badge"
+                  id={ONBOARDING_BADGES.BATCH_RENAME_POOL_ALL.id}
+                  step={ONBOARDING_BADGES.BATCH_RENAME_POOL_ALL.step}
+                  position={ONBOARDING_BADGES.BATCH_RENAME_POOL_ALL.position}
+                  triggerClassName="shrink-0"
+                >
+                  {tabButton}
+                </PersistentTooltip>
+              )
+            }
+            return tabButton
           })}
         </div>
       </div>

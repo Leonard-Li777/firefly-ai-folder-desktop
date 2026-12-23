@@ -5,7 +5,7 @@ import { MaterialIcon } from '../../../../lib/utils'
 import { PAGE_IDS } from '../../../../constants/page-ids'
 import { FileExplorerLayout } from '../../FileExplorerLayout'
 import { MiniViewDisplaySettingsPopover } from '../../../common/MiniViewDisplaySettingsPopover'
-import { FileGroupByButton } from '../../../common/FileGroupByButton'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 import { isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 
 export interface OrganizeLeftFilePaneProps {
@@ -15,6 +15,7 @@ export interface OrganizeLeftFilePaneProps {
   viewMode: 'list' | 'grid' | 'waterfall'
   onViewModeChange: (mode: 'list' | 'grid' | 'waterfall') => void
   showFilteredBadge: boolean
+  enableFirstFileGuideBadge?: boolean
 }
 
 /**
@@ -30,7 +31,8 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
     onInspectedFileChange,
     viewMode,
     onViewModeChange,
-    showFilteredBadge
+    showFilteredBadge,
+    enableFirstFileGuideBadge = false
   }) => {
     const { t, activeLanguage } = useVoerkaI18n(i18nScope)
 
@@ -107,9 +109,8 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
                 </span>
               )}
             </div>
-            {/* 分组与视图模式快捷设置 */}
+            {/* 视图模式快捷设置 */}
             <div className="shrink-0 flex items-center gap-1.5">
-              <FileGroupByButton viewMode={ctx.viewMode} />
               <MiniViewDisplaySettingsPopover
                 viewMode={ctx.viewMode}
                 onViewModeChange={ctx.setViewMode}
@@ -154,6 +155,11 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
         viewMode={viewMode}
         showsmartName={true}
         onViewModeChange={handleViewModeChange}
+        firstItemGuideBadge={
+          enableFirstFileGuideBadge && files.length > 0
+            ? ONBOARDING_BADGES.BATCH_TAG_FIRST_FILE
+            : undefined
+        }
         renderToolbar={renderToolbar}
         renderFooter={renderFooter}
       />

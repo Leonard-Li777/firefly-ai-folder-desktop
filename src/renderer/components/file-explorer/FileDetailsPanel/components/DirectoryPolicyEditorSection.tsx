@@ -24,6 +24,7 @@ import { Textarea } from '../../../ui/textarea'
 import { Badge } from '../../../ui/badge'
 import { toast } from '../../../common/Toast'
 import { PersistentTooltip } from '../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 import { useLlmGatewaySnapshot } from '../../../../hooks/useLlmGatewaySnapshot'
 import { useConfigStore } from '../../../../stores/config-store'
 import { useSettingsStore } from '../../../../stores/settings-store'
@@ -289,12 +290,12 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
           <span className="truncate">{t('目录分析规则')}</span>
         </span>
         <PersistentTooltip
-          id="directory_policy_ai_fill_guide"
-          content={t('请优先配置，影响文件分析质量')}
-          position="left"
-          className="w-[216px]"
-          duration={0}
-          dismissOnTriggerClick={true}
+          mode="badge"
+          id={ONBOARDING_BADGES.REAL_DIR_AI_FILL.id}
+          step={ONBOARDING_BADGES.REAL_DIR_AI_FILL.step}
+          position={ONBOARDING_BADGES.REAL_DIR_AI_FILL.position}
+          triggerClassName="shrink-0"
+          visible={Boolean(dirPath)}
         >
           <Button
             type="button"

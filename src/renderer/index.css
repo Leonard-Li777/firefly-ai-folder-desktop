@@ -89,6 +89,57 @@
   }
 }
 
+/* 持久引导序号徽标缓动指向弹动动效 */
+@keyframes persistent-badge-bounce-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes persistent-badge-bounce-left {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-5px);
+  }
+}
+
+@keyframes persistent-badge-bounce-right {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.persistent-tooltip-badge-bounce-y {
+  animation: persistent-badge-bounce-y 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.persistent-tooltip-badge-bounce-left {
+  animation: persistent-badge-bounce-left 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.persistent-tooltip-badge-bounce-right {
+  animation: persistent-badge-bounce-right 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persistent-tooltip-badge-bounce-y,
+  .persistent-tooltip-badge-bounce-left,
+  .persistent-tooltip-badge-bounce-right {
+    animation: none;
+  }
+}
+
 /* ============================================
    全局样式 — body 背景/文字由 styles.css @layer base 的 bg-background/text-foreground 处理
    ============================================ */

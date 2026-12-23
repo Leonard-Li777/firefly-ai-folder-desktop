@@ -32,7 +32,7 @@ vi.mock('../../../common/Toast', () => ({
   }
 }))
 
-describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
+describe('ModeSelectView 3+2/3 结构化网格与高级 AI 门禁', () => {
   const mockOnSelectMode = vi.fn()
 
   beforeEach(() => {
@@ -44,22 +44,26 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
     })
   })
 
-  it('应当正确渲染 5 种整理模式卡片，并将身份蓝图与智能聚类置于醒目推荐区', () => {
+  it('应当正确渲染 5 种整理模式卡片，并将外部AI、身份蓝图与智能聚类置于三列主打推荐区', () => {
     render(<ModeSelectView onSelectMode={mockOnSelectMode} />)
 
     const recommendedGrid = screen.getByTestId('recommended-modes-grid')
     const otherGrid = screen.getByTestId('other-modes-grid')
 
+    expect(recommendedGrid.className).toContain('md:grid-cols-3')
+    expect(recommendedGrid.textContent).toContain('外部AI生成目录结构')
+    expect(recommendedGrid.textContent).toContain('推荐 · 零硬件门槛')
     expect(recommendedGrid.textContent).toContain('身份蓝图')
     expect(recommendedGrid.textContent).toContain('推荐 · 角色模板')
     expect(recommendedGrid.textContent).toContain('智能聚类')
     expect(recommendedGrid.textContent).toContain('推荐 · 秒级归类')
-    expect(screen.getAllByText('立即开始')).toHaveLength(2)
+    expect(screen.getAllByText('立即开始')).toHaveLength(3)
     expect(screen.getByText('更多整理方式')).toBeDefined()
 
-    expect(otherGrid.textContent).toContain('外部AI生成目录结构')
+    expect(otherGrid.className).toContain('md:grid-cols-2')
     expect(otherGrid.textContent).toContain('由文件推导目录树')
     expect(otherGrid.textContent).toContain('自定义目录树')
+    expect(otherGrid.textContent).not.toContain('外部AI生成目录结构')
     expect(otherGrid.textContent).not.toContain('身份蓝图')
     expect(otherGrid.textContent).not.toContain('智能聚类')
   })
@@ -126,6 +130,9 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
   it('键盘 Enter / Space 应当能够触发主推卡片回调', () => {
     render(<ModeSelectView onSelectMode={mockOnSelectMode} />)
 
+    fireEvent.keyDown(screen.getByTestId('mode-card-external-ai'), { key: 'Enter' })
+    expect(mockOnSelectMode).toHaveBeenCalledWith('external-ai')
+
     fireEvent.keyDown(screen.getByTestId('mode-card-identity-blueprint'), { key: 'Enter' })
     expect(mockOnSelectMode).toHaveBeenCalledWith('identity-blueprint')
 
@@ -137,9 +144,10 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
     render(<ModeSelectView onSelectMode={mockOnSelectMode} boundWorkflow={null} />)
 
     expect(screen.queryByText('工作流预置目录树')).toBeNull()
+    expect(screen.getByTestId('other-modes-grid').className).toContain('md:grid-cols-2')
   })
 
-  it('已绑定工作流时，应当展示【工作流预置目录树】模式卡片，点击触发 workflow-preset 回调', () => {
+  it('已绑定工作流时，应当在次选区展示【工作流预置目录树】模式卡片（三列布局），点击触发 workflow-preset 回调', () => {
     const mockBoundWorkflow = {
       id: 'builtin.workflow.photography-raw',
       name: '专业摄影底片管理',
@@ -153,7 +161,10 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
 
     render(<ModeSelectView onSelectMode={mockOnSelectMode} boundWorkflow={mockBoundWorkflow} />)
 
-    expect(screen.getByText('工作流预置目录树')).toBeDefined()
+    const otherGrid = screen.getByTestId('other-modes-grid')
+    expect(otherGrid.className).toContain('md:grid-cols-3')
+    expect(otherGrid.textContent).toContain('工作流预置目录树')
+    expect(screen.getByTestId('mode-card-workflow-preset')).toBeDefined()
     expect(screen.getByText('专业摄影底片管理')).toBeDefined()
 
     fireEvent.click(screen.getByText('工作流预置目录树'))

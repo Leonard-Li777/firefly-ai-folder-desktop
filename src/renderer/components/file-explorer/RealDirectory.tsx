@@ -29,7 +29,7 @@ import { useOrganizeStore } from '../../stores/organize-store'
 import { PersistentTooltip } from '../common/PersistentTooltip'
 import { CardSizePopover } from '../common/CardSizePopover'
 import { MiniViewDisplaySettingsPopover } from '../common/MiniViewDisplaySettingsPopover'
-import { FileGroupByButton } from '../common/FileGroupByButton'
+import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 import { usePreviewOverlayStore } from '../../stores/preview-overlay-store'
 import { getPreviewRouteType, getExtFromSmartName } from '../../lib/preview-utils'
 import { SplitPreviewPanel } from './SplitPreviewPanel'
@@ -999,9 +999,6 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
 
         {/* 右侧：视图设置、一体化全选分析胶囊及工具 */}
         <div className="flex items-center gap-2 text-foreground dark:text-foreground ml-auto">
-          {/* 列表吸顶分组快捷切换 */}
-          <FileGroupByButton viewMode={layoutContext.viewMode} />
-
           {/* 视图模式与显示设置 Mini 下拉弹窗 */}
           <MiniViewDisplaySettingsPopover
             viewMode={layoutContext.viewMode}
@@ -1030,42 +1027,54 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
             )}
           >
             {/* 1. 复选框与全选/已选状态标签 */}
-            <div
-              role="checkbox"
-              aria-checked={isAllSelected ? true : isIndeterminate ? 'mixed' : false}
-              onClick={toggleSelectAll}
-              className={cn(
-                'flex items-center gap-1.5 px-2.5 cursor-pointer select-none transition-colors group',
-                selectedFiles.length > 0
-                  ? 'bg-primary/5 hover:bg-primary/10 text-primary'
-                  : 'hover:bg-accent/60 text-muted-foreground hover:text-foreground',
-                filteredData.files.length + filteredData.directories.length === 0 &&
-                  'opacity-40 cursor-not-allowed pointer-events-none'
-              )}
-              title={
-                filteredData.files.length + filteredData.directories.length === 0
-                  ? t('没有文件')
-                  : isAllSelected
-                    ? t('取消全选')
-                    : t('全选当前页面 (Ctrl+A)')
+            <PersistentTooltip
+              mode="badge"
+              id={ONBOARDING_BADGES.REAL_DIR_SELECT_ALL.id}
+              step={ONBOARDING_BADGES.REAL_DIR_SELECT_ALL.step}
+              position={ONBOARDING_BADGES.REAL_DIR_SELECT_ALL.position}
+              triggerClassName="h-full shrink-0"
+              visible={
+                Boolean(currentWorkspaceDirectory?.path) &&
+                filteredData.files.length + filteredData.directories.length > 0
               }
             >
-              <Checkbox
-                checked={isAllSelected ? true : isIndeterminate ? 'indeterminate' : false}
-                onCheckedChange={() => toggleSelectAll()}
+              <div
+                role="checkbox"
+                aria-checked={isAllSelected ? true : isIndeterminate ? 'mixed' : false}
+                onClick={toggleSelectAll}
                 className={cn(
-                  'transition-transform duration-150',
-                  selectedFiles.length > 0 ? 'border-primary' : 'border-muted-foreground/60'
+                  'flex items-center gap-1.5 px-2.5 cursor-pointer select-none transition-colors group',
+                  selectedFiles.length > 0
+                    ? 'bg-primary/5 hover:bg-primary/10 text-primary'
+                    : 'hover:bg-accent/60 text-muted-foreground hover:text-foreground',
+                  filteredData.files.length + filteredData.directories.length === 0 &&
+                    'opacity-40 cursor-not-allowed pointer-events-none'
                 )}
-              />
-              <span className="text-xs font-medium whitespace-nowrap">
-                {selectedFiles.length === 0
-                  ? t('全选')
-                  : isAllSelected
-                    ? t('已全选 ({count})', { count: selectedFiles.length })
-                    : t('已选 {count} 项', { count: selectedFiles.length })}
-              </span>
-            </div>
+                title={
+                  filteredData.files.length + filteredData.directories.length === 0
+                    ? t('没有文件')
+                    : isAllSelected
+                      ? t('取消全选')
+                      : t('全选当前页面 (Ctrl+A)')
+                }
+              >
+                <Checkbox
+                  checked={isAllSelected ? true : isIndeterminate ? 'indeterminate' : false}
+                  onCheckedChange={() => toggleSelectAll()}
+                  className={cn(
+                    'transition-transform duration-150',
+                    selectedFiles.length > 0 ? 'border-primary' : 'border-muted-foreground/60'
+                  )}
+                />
+                <span className="text-xs font-medium whitespace-nowrap">
+                  {selectedFiles.length === 0
+                    ? t('全选')
+                    : isAllSelected
+                      ? t('已全选 ({count})', { count: selectedFiles.length })
+                      : t('已选 {count} 项', { count: selectedFiles.length })}
+                </span>
+              </div>
+            </PersistentTooltip>
 
             {/* 中部分割线 */}
             <div
@@ -1075,15 +1084,14 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
               )}
             />
 
-            {/* 2. 批量分析行动按钮（首次进入应用持久引导，仅主动点击「知道了」或「批量分析」后消失） */}
+            {/* 2. 批量分析行动按钮（序号引导，点击后持久化消失） */}
             <PersistentTooltip
-              id="real_dir_batch_analyze_hint"
-              content={t('点击「批量分析」，让 AI 自动分析你的文件')}
+              mode="badge"
+              id={ONBOARDING_BADGES.REAL_DIR_BATCH_ANALYZE.id}
+              step={ONBOARDING_BADGES.REAL_DIR_BATCH_ANALYZE.step}
+              position={ONBOARDING_BADGES.REAL_DIR_BATCH_ANALYZE.position}
+              triggerClassName="h-full shrink-0"
               visible={Boolean(currentWorkspaceDirectory?.path)}
-              position="bottom"
-              delay={500}
-              duration={Infinity}
-              dismissOnTriggerClick={true}
             >
               <Button
                 variant={selectedFiles.length ? 'default' : 'ghost'}
