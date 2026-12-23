@@ -401,6 +401,8 @@ export async function omniAiClusterDocuments(
     guardedAbsorptionMinSimilarity?: number
     /** 文本塔已被空闲驱逐时跳过本次聚类（透传 X-Omni-Skip-If-Evicted: 1，防止后台 SWR 误唤醒） */
     skipIfEvicted?: boolean
+    /** 单次请求允许用于 JIT 向量补全的软时间预算（毫秒），超出时主动中止并返回 partialTimeout */
+    jitBudgetMs?: number
   },
   timeoutMs: number = 30000,
   skipEnsureRunning: boolean = false,
@@ -468,7 +470,27 @@ export async function omniAiClusterDocuments(
   try {
     return await doFetch()
   } catch (err: any) {
-    logger.debug(LogCategory.SYSTEM, `[OmniService] clusterDocuments 异常:`, err?.message || err)
+    if (signal?.aborted) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[OmniService] clusterDocuments 已由外部取消 (docCount=${options.documents?.length ?? 0}):`,
+        err?.message || err
+      )
+      return null
+    }
+    const docCount = options.documents?.length ?? 0
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[OmniService] clusterDocuments 调用失败 (timeoutMs=${timeoutMs}, docCount=${docCount}, name=${err?.name || 'Error'}):`,
+      err?.message || err
+    )
+    if (err?.name === 'TimeoutError') {
+      return {
+        success: false,
+        reason: 'client_timeout',
+        error: 'CLUSTER_CLIENT_TIMEOUT'
+      }
+    }
     return null
   }
 }

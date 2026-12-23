@@ -1020,11 +1020,24 @@ declare global {
           maxSubdirectories?: number
           similarityThreshold?: number
           clusteringMode?: 'precise' | 'balanced' | 'complete'
+          constraints?: {
+            mustLink: Array<[string, string]>
+            cannotLink: Array<[string, string]>
+          }
+          force?: boolean
         }) => Promise<{
           success: boolean
           summary: string
           directories: any[]
+          intentConfig?: Record<string, unknown> | null
           durationMs: number
+          failureReason?:
+            | 'jit_partial_timeout'
+            | 'client_timeout'
+            | 'insufficient_files'
+            | 'engine_error'
+          resumable?: boolean
+          jitProgress?: { completed: number; total: number; remaining: number }
         }>
         listSessions: (workspaceDirectoryPath: string) => Promise<OrganizeSession[]>
         undoSession: (params: UndoSessionParams) => Promise<{ success: boolean; message: string }>

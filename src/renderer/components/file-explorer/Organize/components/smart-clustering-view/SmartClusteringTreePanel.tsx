@@ -9,6 +9,18 @@ import { OrganizeInlinePreviewPane } from '../OrganizeInlinePreviewPane'
 import { OrganizeComputeYieldHint } from '../OrganizeComputeYieldHint'
 import { t } from '@app/languages'
 
+export type SmartClusteringFailureReason =
+  | 'jit_partial_timeout'
+  | 'client_timeout'
+  | 'insufficient_files'
+  | 'engine_error'
+
+export interface SmartClusteringJitProgress {
+  completed: number
+  total: number
+  remaining: number
+}
+
 export interface SmartClusteringTreePanelProps {
   tree: VirtualDirectoryNode[]
   summary: string
@@ -19,6 +31,12 @@ export interface SmartClusteringTreePanelProps {
   hasPinnedFiles: boolean
   canUndoPolish: boolean
   errorMsg: string
+  /** 结构化失败原因（用于驱动零黑话分级空态卡片，Spec §3.5.2） */
+  failureReason?: SmartClusteringFailureReason
+  /** 是否支持断点续算（命中服务端软预算或客户端超时） */
+  resumable?: boolean
+  /** 服务端断点续算文档级进度 */
+  jitProgress?: SmartClusteringJitProgress
   qualityGuidanceHint: string
   /** 当前选中待预览的文件对象（兼容目录树节点与左侧待整理文件列表项） */
   previewFile?: any | null
@@ -50,6 +68,9 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
   hasPinnedFiles,
   canUndoPolish,
   errorMsg,
+  failureReason,
+  resumable,
+  jitProgress,
   qualityGuidanceHint,
   previewFile = null,
   fallbackFiles,
@@ -147,22 +168,58 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
                     <p className="text-sm font-medium">{t('正在智能整理目录...')}</p>
                     <OrganizeComputeYieldHint className="max-w-lg text-center" />
                   </div>
-                ) : errorMsg ? (
-                  <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-center max-w-sm mx-auto">
-                    <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
-                      <MaterialIcon icon="error_outline" className="text-2xl" />
-                    </div>
-                    <p className="text-sm font-semibold text-foreground">{t('未生成有效聚类')}</p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{errorMsg}</p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={onRetryClustering}
-                      className="mt-2 text-xs"
-                    >
-                      {t('重试聚类')}
-                    </Button>
-                  </div>
+                ) : errorMsg || failureReason ? (
+                  (() => {
+                    const isPartialResumable = resumable === true && Boolean(jitProgress)
+                    const isClientTimeout = !isPartialResumable && failureReason === 'client_timeout'
+                    const isResumableCard = isPartialResumable || isClientTimeout
+                    const cardTitle = isPartialResumable
+                      ? t('本批文件较多，尚未全部整理完')
+                      : isClientTimeout
+                        ? t('本次整理耗时较长，已暂停等待')
+                        : t('未能生成整理方案')
+                    const cardBody =
+                      isPartialResumable && jitProgress
+                        ? t(
+                            '已完成前 {completed}/{total} 个文件的准备工作，点击下方按钮将接着剩余 {remaining} 个文件继续整理，无需从头等待。',
+                            jitProgress
+                          )
+                        : isClientTimeout
+                          ? t('已完成的部分准备工作已临时保留，点击「继续生成」可接着上批进度继续。')
+                          : failureReason === 'insufficient_files'
+                            ? t(
+                                '当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。'
+                              )
+                            : t('智能整理服务暂时忙碌，请稍后点击重新生成。')
+                    const actionLabel = isResumableCard ? t('继续生成') : t('重新生成')
+
+                    return (
+                      <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-center max-w-sm mx-auto">
+                        <div
+                          className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                            isResumableCard
+                              ? 'bg-primary/10 text-primary'
+                              : 'bg-destructive/10 text-destructive'
+                          }`}
+                        >
+                          <MaterialIcon
+                            icon={isResumableCard ? 'schedule' : 'error_outline'}
+                            className="text-2xl"
+                          />
+                        </div>
+                        <p className="text-sm font-semibold text-foreground">{cardTitle}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{cardBody}</p>
+                        <Button
+                          variant={isResumableCard ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={onRetryClustering}
+                          className="mt-2 text-xs"
+                        >
+                          {actionLabel}
+                        </Button>
+                      </div>
+                    )
+                  })()
                 ) : tree.length > 0 ? (
                   <div className="w-full space-y-4">
                     {isPolishing && <OrganizeComputeYieldHint />}

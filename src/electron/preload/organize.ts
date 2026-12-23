@@ -425,7 +425,16 @@ export const organizeApi = {
         cannotLink: Array<[string, string]>
       }
       force?: boolean
-    }) => ipcRenderer.invoke('organize-real-directory/smart-cluster-hac', params),
+    }): Promise<{
+      success: boolean
+      summary: string
+      directories: any[]
+      intentConfig?: Record<string, unknown> | null
+      durationMs: number
+      failureReason?: 'jit_partial_timeout' | 'client_timeout' | 'insufficient_files' | 'engine_error'
+      resumable?: boolean
+      jitProgress?: { completed: number; total: number; remaining: number }
+    }> => ipcRenderer.invoke('organize-real-directory/smart-cluster-hac', params),
     polishClusterNames: (params: {
       directories: Array<{
         id: string

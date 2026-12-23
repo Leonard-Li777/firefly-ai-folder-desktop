@@ -45,6 +45,40 @@ export function detectIncludeAttributeKeywords(_userPrompt?: string): boolean {
   return false
 }
 
+export type SmartClusteringFailureReason =
+  | 'jit_partial_timeout'
+  | 'client_timeout'
+  | 'insufficient_files'
+  | 'engine_error'
+
+export interface SmartClusteringJitProgress {
+  completed: number
+  total: number
+  remaining: number
+}
+
+export type SmartClusteringSchemeOutcome =
+  | { ok: true; scheme: AIDirectoryStructure }
+  | {
+      ok: false
+      failureReason: SmartClusteringFailureReason
+      resumable?: boolean
+      jitProgress?: SmartClusteringJitProgress
+    }
+
+export function computeClusterTimeouts(docCount: number): {
+  clientTimeoutMs: number
+  jitBudgetMs: number
+} {
+  const safeCount = Number.isFinite(docCount) ? Math.max(0, docCount) : 0
+  const clientTimeoutMs = Math.min(
+    120_000,
+    Math.max(45_000, 30_000 + Math.ceil(safeCount / 50) * 5_000)
+  )
+  const jitBudgetMs = Math.max(20_000, clientTimeoutMs - 15_000)
+  return { clientTimeoutMs, jitBudgetMs }
+}
+
 export interface SmartClusteringOptions {
   distanceThreshold?: number
   maxLeafSize?: number
@@ -89,5 +123,14 @@ export class SmartClusteringOrchestrator {
     _options?: SmartClusteringOptions
   ): Promise<AIDirectoryStructure | null> {
     return null
+  }
+
+  async generateSchemeWithMeta(
+    _workspaceId: number,
+    _selectedFileIds?: number[],
+    _userPrompt?: string,
+    _options?: SmartClusteringOptions
+  ): Promise<SmartClusteringSchemeOutcome> {
+    return { ok: false, failureReason: 'engine_error', resumable: false }
   }
 }

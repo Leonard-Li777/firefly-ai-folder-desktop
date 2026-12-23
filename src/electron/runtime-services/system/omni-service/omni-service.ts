@@ -1166,6 +1166,8 @@ export class OmniService extends OmniServiceBase {
       guardedAbsorptionMinSimilarity?: number
       /** 文本塔已被空闲驱逐时跳过本次聚类（透传 X-Omni-Skip-If-Evicted: 1，防止后台 SWR 误唤醒） */
       skipIfEvicted?: boolean
+      /** 单次请求允许用于 JIT 向量补全的软时间预算（毫秒），超出时主动中止并返回 partialTimeout */
+      jitBudgetMs?: number
     },
     timeoutMs: number = 30000,
     skipEnsureRunning: boolean = false,
