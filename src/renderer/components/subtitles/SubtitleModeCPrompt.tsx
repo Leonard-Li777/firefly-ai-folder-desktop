@@ -93,18 +93,32 @@ export const SubtitleModeCPrompt: React.FC<SubtitleModeCPromptProps> = ({
             </div>
           </div>
         </div>
-        {actionLabel && onOpenModelSetup && (
+        <div className="flex items-center gap-1.5 shrink-0">
+          {actionLabel && onOpenModelSetup && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="subtitle-open-model-setup-btn"
+              onClick={onOpenModelSetup}
+              className="shrink-0 h-7 text-xs"
+            >
+              {actionLabel}
+            </Button>
+          )}
           <Button
             type="button"
-            size="sm"
-            variant="outline"
-            data-testid="subtitle-open-model-setup-btn"
-            onClick={onOpenModelSetup}
-            className="shrink-0 h-7 text-xs"
+            size="icon"
+            variant="ghost"
+            data-testid="subtitle-model-readiness-dismiss-btn"
+            aria-label={t('关闭')}
+            title={t('关闭')}
+            onClick={onDismiss}
+            className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
           >
-            {actionLabel}
+            <MaterialIcon icon="close" className="text-sm" />
           </Button>
-        )}
+        </div>
       </div>
     )
   }
