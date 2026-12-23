@@ -875,6 +875,23 @@ export function evaluateAppEnvProbeConflict(
   return false
 }
 
+const regionProbeUpdatedListeners = new Set<() => void>()
+
+/**
+ * 注册区域探针状态槽更新观察者（Spec: region-probe-broadcast-sync-hardening-spec §3.2）：
+ * - 零循环依赖，与 registerActivationEstablishedReader 同构；
+ * - 返回幂等取消注册函数，避免单测多实例串扰与内存泄漏。
+ */
+export function registerRegionProbeUpdatedListener(listener: () => void): () => void {
+  regionProbeUpdatedListeners.add(listener)
+  let disposed = false
+  return () => {
+    if (disposed) return
+    disposed = true
+    regionProbeUpdatedListeners.delete(listener)
+  }
+}
+
 /**
  * 写入最新探针结果快照（纯状态槽写入器：唯一以单调 probeSeq 判新旧，拒绝 seq < lastAcceptedProbeSeq，相等幂等接受；
  * 严禁在此计算冲突、读取 activationEstablishedReader 或写入 appEnvProbeConflictLatched）
@@ -886,6 +903,13 @@ export function setLatestRegionProbeResult(result: RegionProbeSnapshot, probeSeq
   lastAcceptedProbeSeq = probeSeq
   latestRegionProbeResult = { ...result }
   regionSuggested = result.suggestedRegion
+  for (const listener of Array.from(regionProbeUpdatedListeners)) {
+    try {
+      listener()
+    } catch (err) {
+      console.warn('[WorktreeEnv] 区域探针更新监听器执行异常:', err)
+    }
+  }
   return true
 }
 
@@ -1489,6 +1513,7 @@ export function _resetCachedInfoForTesting(): void {
   lastAcceptedProbeSeq = 0
   latestRegionProbeResult = null
   appEnvProbeConflictLatched = false
+  regionProbeUpdatedListeners.clear()
   // 严禁清空模块加载期一次性注册的 activationEstablishedReader
   testHooks = {}
 }

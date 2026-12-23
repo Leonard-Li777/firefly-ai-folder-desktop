@@ -4,6 +4,7 @@ import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { BrowserWindow } from 'electron'
 
 vi.mock('electron', () => ({
   app: {
@@ -668,6 +669,191 @@ describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot �
 
       expect(lateBroadcast).not.toHaveBeenCalled()
       expect(resolveAppRegionState({ activationEstablished: true }).peerDataStatus).toBe('unknown')
+    })
+
+    it('AC-1 / AC-4: 非 IPC 路径写入探针结果即触发 region:stateChanged，重复状态去重且 dispose 后静默', async () => {
+      const installRoot = path.join(tmpDir, 'install-ac1-broadcast')
+      const resourcesDir = path.join(installRoot, 'resources')
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'intl' }))
+
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN'
+      })
+      refreshRegionResolution(tmpDir)
+
+      const probeResult = {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'cn' as const,
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'cn' as const,
+        probedAt: Date.now()
+      }
+
+      const broadcastSpy = vi.fn()
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isActivationEstablished: () => false,
+        broadcastStateFn: broadcastSpy,
+        probeRegion: vi.fn().mockResolvedValue(probeResult)
+      })
+      controller.bindProbeUpdatedListener()
+
+      // 模拟 LicenseService.checkRealConnectivity() 等非 IPC 路径直接写入探针结果
+      const seq1 = allocateProbeSeq()
+      setLatestRegionProbeResult(probeResult, seq1)
+
+      expect(broadcastSpy).toHaveBeenCalledTimes(1)
+      expect(broadcastSpy.mock.calls[0][0].hasAppEnvProbeConflict).toBe(true)
+      expect(broadcastSpy.mock.calls[0][0].canSwitchInAuth).toBe(true)
+      expect(broadcastSpy.mock.calls[0][0].suggestedRegion).toBe('cn')
+
+      // 再次写入相同状态：签名去重，不重复广播
+      const seq2 = allocateProbeSeq()
+      setLatestRegionProbeResult({ ...probeResult, probedAt: Date.now() + 10 }, seq2)
+      expect(broadcastSpy).toHaveBeenCalledTimes(1)
+
+      // 后续 IPC probe({ force: true }) 返回体必须携带最新 state 且不触发多余广播
+      const ipcRes = await controller.probe({ force: true })
+      expect(ipcRes.ok).toBe(true)
+      expect(ipcRes.state?.hasAppEnvProbeConflict).toBe(true)
+      expect(ipcRes.state?.canSwitchInAuth).toBe(true)
+      expect(broadcastSpy).toHaveBeenCalledTimes(1)
+
+      // dispose() 后解除监听：即便状态变化也不再广播
+      controller.dispose()
+      const seq3 = allocateProbeSeq()
+      setLatestRegionProbeResult(
+        {
+          online: true,
+          cnReachable: false,
+          intlReachable: true,
+          timezoneRegion: 'intl',
+          rawTimeZone: 'America/Los_Angeles',
+          suggestedRegion: 'intl',
+          probedAt: Date.now() + 20
+        },
+        seq3
+      )
+      expect(broadcastSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('AC-3: 0 窗口时广播不锁死 lastBroadcastSignature，窗口就绪后缓存命中 probe() 仍补发 1 次广播', async () => {
+      const installRoot = path.join(tmpDir, 'install-ac3-zero-win')
+      const resourcesDir = path.join(installRoot, 'resources')
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'intl' }))
+
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN'
+      })
+      refreshRegionResolution(tmpDir)
+
+      const probeResult = {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'cn' as const,
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'cn' as const,
+        probedAt: Date.now()
+      }
+
+      const getAllWindowsMock = vi.mocked(BrowserWindow.getAllWindows)
+      getAllWindowsMock.mockReturnValue([])
+
+      // 不注入 broadcastStateFn，走真实 defaultBroadcast 统计 deliveredCount
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isActivationEstablished: () => false,
+        probeRegion: vi.fn().mockResolvedValue(probeResult)
+      })
+      controller.bindProbeUpdatedListener()
+
+      // 0 窗口期间写入探针结果：deliveredCount === 0，不得锁死签名
+      const seq1 = allocateProbeSeq()
+      setLatestRegionProbeResult(probeResult, seq1)
+
+      // 窗口就绪后模拟 Renderer 调 region:probe()（即便命中 60s 缓存未再次触发 listener）
+      const sendSpy = vi.fn()
+      getAllWindowsMock.mockReturnValue([
+        {
+          isDestroyed: () => false,
+          webContents: {
+            isDestroyed: () => false,
+            send: sendSpy
+          }
+        } as any
+      ])
+
+      const res = await controller.probe()
+      expect(res.ok).toBe(true)
+      expect(res.state?.hasAppEnvProbeConflict).toBe(true)
+      expect(sendSpy).toHaveBeenCalledTimes(1)
+      expect(sendSpy).toHaveBeenCalledWith(
+        'region:stateChanged',
+        expect.objectContaining({
+          hasAppEnvProbeConflict: true,
+          canSwitchInAuth: true,
+          suggestedRegion: 'cn'
+        })
+      )
+
+      // 窗口已送达 1 次后，再次相同状态 probe() 去重不再重复发
+      await controller.probe()
+      expect(sendSpy).toHaveBeenCalledTimes(1)
+
+      controller.dispose()
+      getAllWindowsMock.mockReturnValue([])
+    })
+
+    it('AC-6: app_env=cn 叠加大陆 VPN 双通不误判冲突，canSwitchInAuth 保持 false', async () => {
+      const installRoot = path.join(tmpDir, 'install-ac6-cn-vpn')
+      const resourcesDir = path.join(installRoot, 'resources')
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'cn' }))
+
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN'
+      })
+      refreshRegionResolution(tmpDir)
+
+      const probeResult = {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'cn' as const,
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'cn' as const,
+        probedAt: Date.now()
+      }
+
+      const broadcastSpy = vi.fn()
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isActivationEstablished: () => false,
+        broadcastStateFn: broadcastSpy,
+        probeRegion: vi.fn().mockResolvedValue(probeResult)
+      })
+      controller.bindProbeUpdatedListener()
+
+      const seq = allocateProbeSeq()
+      setLatestRegionProbeResult(probeResult, seq)
+
+      const res = await controller.probe({ force: true })
+      expect(res.ok).toBe(true)
+      expect(res.state?.hasAppEnvProbeConflict).toBe(false)
+      expect(res.state?.canSwitchInAuth).toBe(false)
+
+      controller.dispose()
     })
   })
 })

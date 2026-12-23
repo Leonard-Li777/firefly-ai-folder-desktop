@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { logger } from '@firefly/shared'
 
 vi.mock('electron', () => ({
   app: {
@@ -482,6 +483,78 @@ describe('Ticket 03 · RegionDetectionService 并发网络探针', () => {
       await svcCase3.probe()
       // 必须重测，绝不命中缓存
       expect(case3Fetch.mock.calls.length).toBeGreaterThan(callsAfterCase3First)
+    })
+
+    it('AC-7: 生产与 DEV-SIM 并发探测日志将 tz 与 suggested 前置在 online 与 cnHitHost 之前且位于前 100 字符内', async () => {
+      const infoMock = vi.mocked(logger.info)
+
+      // 1. 生产路径
+      const prodFetch = vi.fn<ProbeFetchFn>(url => {
+        if (url.includes('iocn.cn')) {
+          return Promise.resolve(
+            makeRes(200, { 'content-type': 'application/json', 'eo-log-uuid': 'cn-ok' })
+          )
+        }
+        return Promise.resolve(
+          makeRes(200, { 'content-type': 'application/json', 'x-github-request-id': 'intl-ok' })
+        )
+      })
+      const svcProd = new RegionDetectionService({
+        cnEndpoints: ['https://download.iocn.cn/firefly-ai-folder/latest.json'],
+        intlEndpoints: ['https://api.github.com'],
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN',
+        fetchFn: prodFetch
+      })
+      await svcProd.probe()
+
+      const prodLog = infoMock.mock.calls
+        .map(args => String(args[0]))
+        .find(msg => msg.includes('[RegionProbe] 并发探测完成:'))
+      expect(prodLog).toBeDefined()
+      const prodTzIdx = prodLog!.indexOf('tz=Asia/Shanghai(zh-CN)->cn')
+      const prodSuggestedIdx = prodLog!.indexOf('suggested=cn')
+      const prodOnlineIdx = prodLog!.indexOf('online=true')
+      const prodCnHitHostIdx = prodLog!.indexOf('cnHitHost=')
+      expect(prodTzIdx).toBeGreaterThan(0)
+      expect(prodSuggestedIdx).toBeGreaterThan(prodTzIdx)
+      expect(prodOnlineIdx).toBeGreaterThan(prodSuggestedIdx)
+      expect(prodCnHitHostIdx).toBeGreaterThan(prodOnlineIdx)
+      expect(prodTzIdx).toBeLessThan(100)
+      expect(prodSuggestedIdx).toBeLessThan(100)
+
+      // 2. DEV-SIM 路径（不传 fetchFn，走 FF_DEV_REGION_SIM.probeSequence）
+      infoMock.mockClear()
+      const prevSim = process.env.FF_DEV_REGION_SIM
+      process.env.FF_DEV_REGION_SIM = JSON.stringify({
+        probeSequence: [{ cnReachable: true, intlReachable: true }]
+      })
+      try {
+        const svcSim = new RegionDetectionService({
+          getTimeZone: () => 'Asia/Shanghai',
+          getLocale: () => 'zh-CN'
+        })
+        await svcSim.probe()
+
+        const simLog = infoMock.mock.calls
+          .map(args => String(args[0]))
+          .find(msg => msg.includes('[RegionProbe][DEV-SIM'))
+        expect(simLog).toBeDefined()
+        const simTzIdx = simLog!.indexOf('tz=Asia/Shanghai(zh-CN)->cn')
+        const simSuggestedIdx = simLog!.indexOf('suggested=cn')
+        const simOnlineIdx = simLog!.indexOf('online=true')
+        expect(simTzIdx).toBeGreaterThan(0)
+        expect(simSuggestedIdx).toBeGreaterThan(simTzIdx)
+        expect(simOnlineIdx).toBeGreaterThan(simSuggestedIdx)
+        expect(simTzIdx).toBeLessThan(100)
+        expect(simSuggestedIdx).toBeLessThan(100)
+      } finally {
+        if (prevSim === undefined) {
+          delete process.env.FF_DEV_REGION_SIM
+        } else {
+          process.env.FF_DEV_REGION_SIM = prevSim
+        }
+      }
     })
   })
 })

@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
+  _resetAppRegionStoreForTesting,
+  getAppRegionStateSnapshot
+} from '../app-region'
+import {
   AUTH_SYNC_PROBE_WAIT_MS,
   RENDERER_PROBE_TIMEOUT_MS,
   _resetInFlightRegionProbeForTesting,
   getInFlightRegionProbe,
+  probeRegionWithTimeout,
   runSharedRegionProbe,
   waitForInFlightRegionProbe
 } from '../region-startup-gate'
@@ -11,11 +16,13 @@ import {
 describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)', () => {
   beforeEach(() => {
     _resetInFlightRegionProbeForTesting()
+    _resetAppRegionStoreForTesting()
     vi.useRealTimers()
   })
 
   afterEach(() => {
     _resetInFlightRegionProbeForTesting()
+    _resetAppRegionStoreForTesting()
     vi.useRealTimers()
   })
 
@@ -159,5 +166,103 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
     expect(newSettled).toBe(true)
 
     resolveOld({ ok: true, result: { online: false } })
+  })
+
+  it('AC-5: runSharedRegionProbe 在 onSettled 与 Promise resolve 之前同步回写 res.state，且旧代次与超时结果被丢弃', async () => {
+    // 1. 正常返回：onSettled 执行瞬间全局 store 已同步更新
+    let observedConflictInOnSettled = false
+    const res = await runSharedRegionProbe(
+      async () => ({
+        ok: true,
+        result: { online: true, suggestedRegion: 'cn' },
+        state: {
+          activeRegion: 'intl',
+          hasAppEnvProbeConflict: true,
+          canSwitchInAuth: true,
+          suggestedRegion: 'cn'
+        }
+      }),
+      {
+        timeoutMs: 4_000,
+        onSettled: () => {
+          observedConflictInOnSettled = getAppRegionStateSnapshot().hasAppEnvProbeConflict
+        }
+      }
+    )
+    expect(res).toEqual({ online: true, suggestedRegion: 'cn', timedOut: false })
+    expect(observedConflictInOnSettled).toBe(true)
+    expect(getAppRegionStateSnapshot().hasAppEnvProbeConflict).toBe(true)
+    expect(getAppRegionStateSnapshot().canSwitchInAuth).toBe(true)
+
+    // 2. 旧代次晚归：其携带的 state 不得覆盖新代次状态
+    _resetAppRegionStoreForTesting()
+    let resolveStale!: (val: any) => void
+    let resolveFresh!: (val: any) => void
+    const pStale = runSharedRegionProbe(
+      () =>
+        new Promise(resolve => {
+          resolveStale = resolve
+        }),
+      { timeoutMs: 4_000 }
+    )
+    const pFresh = runSharedRegionProbe(
+      () =>
+        new Promise(resolve => {
+          resolveFresh = resolve
+        }),
+      { timeoutMs: 4_000, force: true }
+    )
+
+    resolveFresh({
+      ok: true,
+      result: { online: true, suggestedRegion: 'cn' },
+      state: { hasAppEnvProbeConflict: true, canSwitchInAuth: true, suggestedRegion: 'cn' }
+    })
+    await pFresh
+    expect(getAppRegionStateSnapshot().hasAppEnvProbeConflict).toBe(true)
+
+    resolveStale({
+      ok: true,
+      result: { online: true, suggestedRegion: 'intl' },
+      state: { hasAppEnvProbeConflict: false, canSwitchInAuth: false, suggestedRegion: 'intl' }
+    })
+    await pStale
+    expect(getAppRegionStateSnapshot().hasAppEnvProbeConflict).toBe(true)
+
+    // 3. 超时后晚归的 state 必须丢弃
+    _resetAppRegionStoreForTesting()
+    vi.useFakeTimers()
+    let resolveLate!: (val: any) => void
+    const pTimeout = runSharedRegionProbe(
+      () =>
+        new Promise(resolve => {
+          resolveLate = resolve
+        }),
+      { timeoutMs: 100 }
+    )
+    vi.advanceTimersByTime(150)
+    const timeoutOutcome = await pTimeout
+    expect(timeoutOutcome.timedOut).toBe(true)
+    resolveLate({
+      ok: true,
+      result: { online: true, suggestedRegion: 'cn' },
+      state: { hasAppEnvProbeConflict: true, canSwitchInAuth: true }
+    })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(getAppRegionStateSnapshot().hasAppEnvProbeConflict).toBe(false)
+    vi.useRealTimers()
+
+    // 4. 独立调用 probeRegionWithTimeout（未传 onStateSnapshot）不修改全局 store
+    _resetAppRegionStoreForTesting()
+    await probeRegionWithTimeout(
+      async () => ({
+        ok: true,
+        result: { online: true, suggestedRegion: 'cn' },
+        state: { hasAppEnvProbeConflict: true, canSwitchInAuth: true }
+      }),
+      { timeoutMs: 4_000 }
+    )
+    expect(getAppRegionStateSnapshot().hasAppEnvProbeConflict).toBe(false)
   })
 })

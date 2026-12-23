@@ -20,8 +20,9 @@ export const regionApi = {
 
     probe: (options?: {
       force?: boolean
-    }): Promise<{ ok: true; result: RegionProbeResult } | { ok: false; code: string }> =>
-      ipcRenderer.invoke('region:probe', options),
+    }): Promise<
+      { ok: true; result: RegionProbeResult; state?: AppRegionState } | { ok: false; code: string }
+    > => ipcRenderer.invoke('region:probe', options),
 
     setPendingAuthRegion: (
       region: AppRegion | null

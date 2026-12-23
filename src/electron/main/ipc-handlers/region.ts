@@ -33,6 +33,7 @@ import {
   isCurrentAttempt,
   consumePendingDeviceToken,
   persistRegionJsonAtomic,
+  registerRegionProbeUpdatedListener,
   updateRegionPreferenceAtomic,
   applyConfirmedRegionState,
   type AppRegion,
@@ -133,16 +134,19 @@ export interface RegionIpcDeps {
   now?: () => number
 }
 
-function defaultBroadcast(channel: string, payload: unknown): void {
+function defaultBroadcast(channel: string, payload: unknown): number {
+  let deliveredCount = 0
   try {
     BrowserWindow.getAllWindows().forEach(win => {
       if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
         win.webContents.send(channel, payload)
+        deliveredCount += 1
       }
     })
   } catch (err) {
     logger.warn(LogCategory.MAIN, `[RegionIPC] 广播 ${channel} 失败:`, err)
   }
+  return deliveredCount
 }
 
 export class RegionIpcController {
@@ -151,6 +155,8 @@ export class RegionIpcController {
   private retryInFlight: Promise<RetryDeferredStartupResponse> | null = null
   private pendingClearAuthRegionAfterConfirm = false
   private pendingPurchaseIntent: PendingPurchaseIntent | null = null
+  private lastBroadcastSignature: string | null = null
+  private unsubscribeProbeUpdated: (() => void) | null = null
 
   constructor(deps: RegionIpcDeps = {}) {
     this.deps = deps
@@ -254,16 +260,58 @@ export class RegionIpcController {
     await Promise.all([svc.clearBindSessionToken(), svc.clearUnseatedDeviceToken()])
   }
 
+  public bindProbeUpdatedListener(): () => void {
+    if (this.unsubscribeProbeUpdated) {
+      this.unsubscribeProbeUpdated()
+      this.unsubscribeProbeUpdated = null
+    }
+    const unsub = registerRegionProbeUpdatedListener(() => {
+      this.broadcastIfChanged()
+    })
+    this.unsubscribeProbeUpdated = unsub
+    return () => {
+      if (this.unsubscribeProbeUpdated === unsub) {
+        this.unsubscribeProbeUpdated = null
+      }
+      unsub()
+    }
+  }
+
+  public dispose(): void {
+    if (this.unsubscribeProbeUpdated) {
+      this.unsubscribeProbeUpdated()
+      this.unsubscribeProbeUpdated = null
+    }
+    this.lastBroadcastSignature = null
+  }
+
   public broadcastRegionState(): AppRegionState {
     return this.broadcastState()
   }
 
-  private broadcastState(): AppRegionState {
+  public broadcastIfChanged(): AppRegionState | null {
     const state = this.buildAppRegionState()
+    const signature = JSON.stringify(state)
+    if (signature === this.lastBroadcastSignature) {
+      return null
+    }
+    return this.broadcastState(state, signature)
+  }
+
+  private broadcastState(
+    prebuiltState?: AppRegionState,
+    prebuiltSignature?: string
+  ): AppRegionState {
+    const state = prebuiltState ?? this.buildAppRegionState()
+    const signature = prebuiltSignature ?? JSON.stringify(state)
     if (this.deps.broadcastStateFn) {
       this.deps.broadcastStateFn(state)
+      this.lastBroadcastSignature = signature
     } else {
-      defaultBroadcast('region:stateChanged', state)
+      const deliveredCount = defaultBroadcast('region:stateChanged', state)
+      if (deliveredCount > 0) {
+        this.lastBroadcastSignature = signature
+      }
     }
     return state
   }
@@ -373,19 +421,12 @@ export class RegionIpcController {
 
   public async probe(options?: {
     force?: boolean
-  }): Promise<{ ok: true; result: RegionProbeResult }> {
-    const before = this.buildAppRegionState()
+  }): Promise<{ ok: true; result: RegionProbeResult; state: AppRegionState }> {
     const probeFn = this.deps.probeRegion ?? (opts => regionDetectionService.probe(opts))
     const result = await probeFn(options)
-    const after = this.buildAppRegionState()
-    if (
-      after.hasAppEnvProbeConflict !== before.hasAppEnvProbeConflict ||
-      after.suggestedRegion !== before.suggestedRegion ||
-      after.canSwitchInAuth !== before.canSwitchInAuth
-    ) {
-      this.broadcastState()
-    }
-    return { ok: true, result }
+    const broadcasted = this.broadcastIfChanged()
+    const state = broadcasted ?? this.buildAppRegionState()
+    return { ok: true, result, state }
   }
 
   public setPendingAuthRegion(
@@ -781,6 +822,7 @@ export function registerRegionIPCHandlers(
   controller: RegionIpcController = regionIpcController,
   targetIpcMain?: IpcMainLike
 ): void {
+  controller.bindProbeUpdatedListener()
   registerSafeIpcHandler('region:getState', () => controller.getState(), targetIpcMain)
   registerSafeIpcHandler(
     'region:probe',
