@@ -222,6 +222,7 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
   const [shading, setShading] = useState<ShadingMode>('solid-wire')
   const [webglError, setWebglError] = useState<WebGLRenderErrorInfo | null>(null)
   const [retryNonce, setRetryNonce] = useState(0)
+  const autoRestoreCountRef = useRef(0)
 
   const shadingRef = useRef<ShadingMode>(shading)
   shadingRef.current = shading
@@ -274,7 +275,11 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
       setWebglError(formatWebGLRenderErrorReason('webglcontextlost'))
     }
     const onContextRestored = () => {
-      setRetryNonce(n => n + 1)
+      // 最多自动恢复 1 次，避免显存持续不足时触发 GPU 重启抖动循环
+      if (autoRestoreCountRef.current < 1) {
+        autoRestoreCountRef.current += 1
+        setRetryNonce(n => n + 1)
+      }
     }
     canvas.addEventListener('webglcontextlost', onContextLost, false)
     canvas.addEventListener('webglcontextrestored', onContextRestored, false)
@@ -506,33 +511,6 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
     }
   }, [scene, retryNonce])
 
-  if (webglError) {
-    return (
-      <div
-        className={cn(
-          'relative w-full h-[260px] flex flex-col items-center justify-center p-6 text-center bg-muted/40',
-          className
-        )}
-      >
-        <MaterialIcon icon="error_outline" className="text-3xl text-destructive/80 mb-2" />
-        <p className="text-sm font-medium text-foreground mb-1.5">{webglError.title}</p>
-        <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
-          {webglError.reason}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setWebglError(null)
-            setRetryNonce(n => n + 1)
-          }}
-          className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
-        >
-          {t('重试渲染')}
-        </button>
-      </div>
-    )
-  }
-
   return (
     <div
       ref={containerRef}
@@ -546,6 +524,32 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePat
         onDoubleClick={resetCamera}
         className="w-full h-full block cursor-grab active:cursor-grabbing"
       />
+
+      {webglError && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-background/90 backdrop-blur-sm">
+          <MaterialIcon icon="error_outline" className="text-3xl text-destructive/80 mb-2" />
+          <p className="text-sm font-medium text-foreground mb-1.5">{webglError.title}</p>
+          <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+            {webglError.reason}
+          </p>
+          {webglError.detail && (
+            <p className="mt-2 text-[11px] font-mono text-muted-foreground/75 max-w-md break-all">
+              {webglError.detail}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              autoRestoreCountRef.current = 0
+              setWebglError(null)
+              setRetryNonce(n => n + 1)
+            }}
+            className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+          >
+            {t('重试渲染')}
+          </button>
+        </div>
+      )}
 
       {/* 右上角着色模式与视角控制条 */}
       <div className="absolute top-3 right-3 flex items-center gap-1 p-1 rounded-lg bg-black/55 backdrop-blur-sm border border-white/10 text-[11px] text-white/85">

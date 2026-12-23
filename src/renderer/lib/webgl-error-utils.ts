@@ -46,7 +46,7 @@ export function classifyWebGLError(errorOrMessage: unknown): WebGLErrorKind {
     return 'context_lost'
   }
   if (
-    /error creating webgl context|webgl context could not be created|webgl.*not supported|webgl.*unavailable|shader.*compile|program.*link/i.test(
+    /error creating webgl context|webgl context could not be created|webgl.*not supported|webgl.*unavailable|shader.*compil|program.*link/i.test(
       msg
     )
   ) {

@@ -36,6 +36,13 @@ describe('webgl-error-utils', () => {
     expect(info.reason).toContain('WebGL')
   })
 
+  it('classifies shader compilation and program link failures as WebGL errors', () => {
+    const info = formatWebGLRenderErrorReason('WebGL shader compilation failed')
+    expect(info.isWebGL).toBe(true)
+    expect(info.kind).toBe('context_unavailable')
+    expect(info.detail).toBe('WebGL shader compilation failed')
+  })
+
   it('keeps non-WebGL errors as generic without misclassifying', () => {
     const info = formatWebGLRenderErrorReason('Invalid Draco bitstream')
     expect(info.isWebGL).toBe(false)
