@@ -9,7 +9,7 @@
     "de-DE": "Derzeit sind keine Dateien zum Anzeigen vorhanden. Haben Sie die Dateieinschlussregeln falsch eingestellt?",
     "fr-FR": "Il n'y a actuellement aucun fichier à afficher. Avez-vous mal défini les règles d'inclusion de fichiers ?",
     "ko-KR": "현재 표시할 파일이 없습니다. 파일 포함 규칙을 잘못 설정하셨나요?",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(9720-9748)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(9745-9773)"],
     "$id": 31896,
     "$reviewed": {
       "ar-EG": "fae72364",
@@ -33,7 +33,7 @@
     "de-DE": "Die Whitelist zum Einschließen von Dateien wurde im aktuellen Arbeitsverzeichnis aktiviert und Dateien, die nicht in der Whitelist enthalten sind, wurden automatisch ausgeblendet.",
     "fr-FR": "La liste blanche d'inclusion de fichiers a été activée dans le répertoire de travail actuel et les fichiers ne figurant pas dans la liste blanche ont été automatiquement masqués.",
     "ko-KR": "현재 작업 디렉터리에서 파일 포함 화이트리스트가 활성화되었으며 화이트리스트에 없는 파일은 자동으로 숨겨졌습니다.",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(9776-9812)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(9801-9837)"],
     "$id": 31897,
     "$reviewed": {
       "ar-EG": "c6e538ee",
@@ -57,7 +57,7 @@
     "de-DE": "Sehen Sie sich jetzt die Dateizulassungs-, Einschluss- und Ausschlusskonfigurationen an",
     "fr-FR": "Afficher les configurations d'admission et d'inclusion et d'exclusion de fichiers maintenant",
     "ko-KR": "지금 파일 허용, 포함 및 제외 구성 보기",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(10150-10169)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(10175-10194)"],
     "$id": 31898,
     "$reviewed": {
       "ar-EG": "4a0c63a0",
@@ -81,7 +81,7 @@
     "de-DE": "Verzeichnis ist leer",
     "fr-FR": "Le répertoire est vide",
     "ko-KR": "디렉터리가 비어 있습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(10287-10295)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(10312-10320)"],
     "$id": 8509,
     "$reviewed": {
       "ar-EG": "6c39f5e4",
@@ -105,7 +105,7 @@
     "de-DE": "{count} Elemente ausgewählt",
     "fr-FR": "{count} éléments sélectionnés",
     "ko-KR": "{count}개 항목이 선택됨",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(20002-20021)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(20027-20046)"],
     "$id": 33535,
     "$reviewed": {
       "ar-EG": "8df95676",
@@ -131,7 +131,7 @@
     "ko-KR": "배치 재분석",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5406-5416)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(20077-20087)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(20102-20112)"
     ],
     "$id": 22250,
     "$reviewed": {
@@ -158,7 +158,7 @@
     "ko-KR": "배치 이름 변경",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5691-5699)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(20109-20117)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(20134-20142)"
     ],
     "$id": 22251,
     "$reviewed": {
@@ -185,7 +185,7 @@
     "ko-KR": "대량 라벨",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5885-5893)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(20136-20144)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(20161-20169)"
     ],
     "$id": 22252,
     "$reviewed": {
@@ -212,7 +212,7 @@
     "ko-KR": "일괄 정렬",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(6056-6064)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(20168-20176)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(20193-20201)"
     ],
     "$id": 22253,
     "$reviewed": {
@@ -237,7 +237,7 @@
     "de-DE": "Auswahl aufheben",
     "fr-FR": "Effacer la sélection",
     "ko-KR": "선택 해제",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(20197-20205)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(20222-20230)"],
     "$id": 33536,
     "$reviewed": {
       "ar-EG": "ee6697f6",
@@ -262,8 +262,8 @@
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(33509-33520)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(36516-36527)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(33559-33570)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(36566-36577)"
     ],
     "$id": 20123,
     "$reviewed": {
@@ -288,7 +288,7 @@
     "de-DE": "Dateien werden geladen...",
     "fr-FR": "Chargement des fichiers...",
     "ko-KR": "파일 로드 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(33524-33537)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(33574-33587)"],
     "$id": 22204,
     "$reviewed": {
       "ar-EG": "4d7e3424",
@@ -313,8 +313,8 @@
     "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(33619-33646)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(36559-36586)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(33669-33696)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(36609-36636)"
     ],
     "$id": 22205,
     "$reviewed": {
@@ -339,7 +339,7 @@
     "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
     "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
     "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(33664-33685)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(33714-33735)"],
     "$id": 22206,
     "$reviewed": {
       "ar-EG": "e9fe57d6",
@@ -363,7 +363,7 @@
     "de-DE": "Keine passende Datei gefunden",
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(36749-36762)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(36799-36812)"],
     "$id": 20124,
     "$reviewed": {
       "ar-EG": "5b7140e5",
@@ -387,7 +387,7 @@
     "de-DE": "Es wurden keine passenden Dokumente gefunden. Versuchen Sie bitte, die Schlüsselwörter zu ändern",
     "fr-FR": "Aucun document correspondant n'a été récupéré, veuillez essayer de modifier les mots-clés",
     "ko-KR": "일치하는 문서가 검색되지 않았습니다. 키워드를 변경해 보세요.",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(36792-36816)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(36842-36866)"],
     "$id": 22207,
     "$reviewed": {
       "ar-EG": "39b3672c",
@@ -411,7 +411,7 @@
     "de-DE": "Suchliste wird vorbereitet...",
     "fr-FR": "Préparation de la liste de recherche...",
     "ko-KR": "검색 목록 준비 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(36895-36910)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(36945-36960)"],
     "$id": 22208,
     "$reviewed": {
       "ar-EG": "1adab4ec",
@@ -436,8 +436,8 @@
     "fr-FR": "Préparation de la grille...",
     "ko-KR": "그리드 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(40753-40766)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(42200-42213)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(40855-40868)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(42302-42315)"
     ],
     "$id": 8512,
     "$reviewed": {
@@ -463,8 +463,8 @@
     "fr-FR": "Préparation de la liste...",
     "ko-KR": "목록 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(44882-44895)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(46075-46088)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(44984-44997)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(46177-46190)"
     ],
     "$id": 8510,
     "$reviewed": {
@@ -767,341 +767,30 @@
       "ru-RU": "42c696aa"
     }
   },
-  "今天": {
-    "en-US": "Today",
-    "es-ES": "Hoy",
-    "ar-EG": "اليوم",
-    "pt-PT": "Hoje",
-    "ru-RU": "Сегодня",
-    "ja-JP": "今日",
-    "de-DE": "Heute",
-    "fr-FR": "Aujourd'hui",
-    "ko-KR": "오늘",
+  "未知失败原因": {
+    "en-US": "Unknown failure reason",
+    "es-ES": "Causa de fallo desconocida",
+    "ar-EG": "سبب الفشل مجهول",
+    "pt-PT": "Razão de falha desconhecida",
+    "ru-RU": "Неизвестная причина сбоя",
+    "ja-JP": "未知の失敗理由",
+    "de-DE": "Unbekannter Fehlergrund",
+    "fr-FR": "Raison d'échec inconnue",
+    "ko-KR": "알 수 없는 실패 원인",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2074-2080)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2757-2763)"
+      "src/renderer/components/file-explorer/FileList/components/AnalysisStatusBadge.tsx(394-404)"
     ],
-    "$id": 40155,
+    "$id": 8528,
     "$reviewed": {
-      "ar-EG": "b76444a3",
-      "de-DE": "1ab33097",
-      "en-US": "24345a14",
-      "es-ES": "565e9824",
-      "fr-FR": "baca97f6",
-      "ja-JP": "574cd4fb",
-      "ko-KR": "2bdce5e8",
-      "pt-PT": "ba008427",
-      "ru-RU": "5d5d2ea2"
-    }
-  },
-  "本周": {
-    "en-US": "This week",
-    "es-ES": "Esta semana",
-    "ar-EG": "هذا الأسبوع",
-    "pt-PT": "Esta semana",
-    "ru-RU": "На этой неделе",
-    "ja-JP": "今週",
-    "de-DE": "Diese Woche",
-    "fr-FR": "Cette semaine",
-    "ko-KR": "이번 주",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2156-2162)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2848-2854)"
-    ],
-    "$id": 40156,
-    "$reviewed": {
-      "ar-EG": "e97122ce",
-      "de-DE": "3973f6e2",
-      "en-US": "7b72883e",
-      "es-ES": "cc74a23b",
-      "fr-FR": "af7dc0a9",
-      "ja-JP": "6a4d15ef",
-      "ko-KR": "89ea2d72",
-      "pt-PT": "cc74a23b",
-      "ru-RU": "9d2b4022"
-    }
-  },
-  "本月": {
-    "en-US": "This month",
-    "es-ES": "Este mes",
-    "ar-EG": "هذا الشهر",
-    "pt-PT": "Este mês",
-    "ru-RU": "В этом месяце",
-    "ja-JP": "今月",
-    "de-DE": "Dieser Monat",
-    "fr-FR": "Ce mois-ci",
-    "ko-KR": "이번 달",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2240-2246)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2941-2947)"
-    ],
-    "$id": 40157,
-    "$reviewed": {
-      "ar-EG": "b7523863",
-      "de-DE": "6705d423",
-      "en-US": "1b478533",
-      "es-ES": "4032ee61",
-      "fr-FR": "3004283c",
-      "ja-JP": "a5c45c77",
-      "ko-KR": "fa72e1d8",
-      "pt-PT": "58aededb",
-      "ru-RU": "d508092a"
-    }
-  },
-  "更早": {
-    "en-US": "Earlier",
-    "es-ES": "Anteriores",
-    "ar-EG": "سابقًا",
-    "pt-PT": "Anteriormente",
-    "ru-RU": "Ранее",
-    "ja-JP": "以前",
-    "de-DE": "Früher",
-    "fr-FR": "Plus ancien",
-    "ko-KR": "이전",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2302-2308)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3010-3016)"
-    ],
-    "$id": 40158,
-    "$reviewed": {
-      "ar-EG": "fab81601",
-      "de-DE": "05b76eab",
-      "en-US": "13f7aee7",
-      "es-ES": "e859e9dd",
-      "fr-FR": "ea06a6e9",
-      "ja-JP": "2642a9da",
-      "ko-KR": "dc03452e",
-      "pt-PT": "b6648fb7",
-      "ru-RU": "ac4ab460"
-    }
-  },
-  "文件夹": {
-    "en-US": "Folder",
-    "es-ES": "Carpeta",
-    "ar-EG": "مجلد",
-    "pt-PT": "Pasta",
-    "ru-RU": "Папка",
-    "ja-JP": "フォルダ",
-    "de-DE": "Ordner",
-    "fr-FR": "Dossier",
-    "ko-KR": "폴더",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(19574-19581)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13046-13053)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2601-2608)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3294-3301)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4111-4118)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9453-9460)"
-    ],
-    "$id": 8533,
-    "$reviewed": {
-      "ar-EG": "fa63513d",
-      "de-DE": "adfefd71",
-      "en-US": "30baa249",
-      "es-ES": "26085753",
-      "fr-FR": "8ed65788",
-      "ja-JP": "b589f17c",
-      "ko-KR": "aa8bd1a3",
-      "pt-PT": "ea67522e",
-      "ru-RU": "bc5431b5"
-    }
-  },
-  "未分析": {
-    "en-US": "Not Analyzed",
-    "es-ES": "No analizado",
-    "ar-EG": "لم يتم تحليلها",
-    "pt-PT": "Não analisado",
-    "ru-RU": "Не проанализировано",
-    "ja-JP": "未分析",
-    "de-DE": "Nicht analysiert",
-    "fr-FR": "Non analysé",
-    "ko-KR": "분석되지 않음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13866-13873)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3084-3091)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4391-4398)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(5120-5127)"
-    ],
-    "$id": 40159,
-    "$reviewed": {
-      "ar-EG": "249fc4db",
-      "de-DE": "e4451866",
-      "en-US": "e7031e47",
-      "es-ES": "24a6f26d",
-      "fr-FR": "711d41b5",
-      "ko-KR": "d1119f06",
-      "pt-PT": "e09cb262",
-      "ru-RU": "e858feaf"
-    }
-  },
-  "图片": {
-    "en-US": "Picture",
-    "es-ES": "Imagen",
-    "ar-EG": "صورة",
-    "pt-PT": "Foto",
-    "ru-RU": "картина",
-    "ja-JP": "画像",
-    "de-DE": "Bild",
-    "fr-FR": "Image",
-    "ko-KR": "그림",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3499-3505)"],
-    "$id": 40160,
-    "$reviewed": {
-      "ar-EG": "b9419568",
-      "de-DE": "d4248534",
-      "en-US": "61852524",
-      "es-ES": "100f9979",
-      "fr-FR": "50e19fda",
-      "ja-JP": "8ba657d6",
-      "ko-KR": "8a512aa8",
-      "pt-PT": "0f5e4f08",
-      "ru-RU": "4e4cc5c9"
-    }
-  },
-  "视频": {
-    "en-US": "Video",
-    "es-ES": "Video",
-    "ar-EG": "فيديو",
-    "pt-PT": "Vídeo",
-    "ru-RU": "видео",
-    "ja-JP": "ビデオ",
-    "de-DE": "Video",
-    "fr-FR": "Vidéo",
-    "ko-KR": "동영상",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3608-3614)"],
-    "$id": 40161,
-    "$reviewed": {
-      "ar-EG": "17daa024",
-      "de-DE": "bc17c1f0",
-      "en-US": "bc17c1f0",
-      "es-ES": "bc17c1f0",
-      "fr-FR": "304f6ca4",
-      "ja-JP": "6f08bb70",
-      "ko-KR": "6f2757b6",
-      "pt-PT": "03e7e13e",
-      "ru-RU": "be5983f0"
-    }
-  },
-  "音频": {
-    "en-US": "Audio",
-    "es-ES": "Audio",
-    "ar-EG": "صوتي",
-    "pt-PT": "Áudio",
-    "ru-RU": "Аудио",
-    "ja-JP": "オーディオ",
-    "de-DE": "Audio",
-    "fr-FR": "Audio",
-    "ko-KR": "오디오",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3717-3723)"],
-    "$id": 40162,
-    "$reviewed": {
-      "ar-EG": "50987639",
-      "de-DE": "acdac205",
-      "en-US": "acdac205",
-      "es-ES": "acdac205",
-      "fr-FR": "acdac205",
-      "ja-JP": "3518c34d",
-      "ko-KR": "295e3a86",
-      "pt-PT": "54a83df6",
-      "ru-RU": "24321cb5"
-    }
-  },
-  "文档": {
-    "en-US": "Document",
-    "es-ES": "Documentos",
-    "ar-EG": "مستند",
-    "pt-PT": "Documento",
-    "ru-RU": "Документы",
-    "ja-JP": "ドキュメント",
-    "de-DE": "Dokument",
-    "fr-FR": "Document",
-    "ko-KR": "문서",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3832-3838)"],
-    "$id": 40163,
-    "$reviewed": {
-      "ar-EG": "d9381107",
-      "de-DE": "2ccbe166",
-      "en-US": "e214b8a2",
-      "es-ES": "364da6cb",
-      "fr-FR": "e214b8a2",
-      "ja-JP": "427e87e1",
-      "ko-KR": "19e4eb25",
-      "pt-PT": "8ae11c99",
-      "ru-RU": "9b19ad0c"
-    }
-  },
-  "其他文件": {
-    "en-US": "Other file",
-    "es-ES": "Otros ficheros",
-    "ar-EG": "ملفات أخرى",
-    "pt-PT": "Outros ficheiros",
-    "ru-RU": "Другой файл",
-    "ja-JP": "その他のファイル",
-    "de-DE": "Andere Datei",
-    "fr-FR": "Autre fichier",
-    "ko-KR": "기타 파일",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3892-3900)"],
-    "$id": 40164,
-    "$reviewed": {
-      "ar-EG": "28c79092",
-      "de-DE": "b028ce1b",
-      "en-US": "9b96f362",
-      "es-ES": "47e26373",
-      "fr-FR": "77f8cf58",
-      "ja-JP": "3822b5c4",
-      "ko-KR": "9a97ab07",
-      "pt-PT": "de5e0d26",
-      "ru-RU": "b34e0976"
-    }
-  },
-  "分析中": {
-    "en-US": "Analyzing",
-    "es-ES": "Analizando",
-    "ar-EG": "جاري التحليل",
-    "pt-PT": "A analisar",
-    "ru-RU": "Анализ",
-    "ja-JP": "分析中",
-    "de-DE": "Analysieren",
-    "fr-FR": "En cours d'analyse",
-    "ko-KR": "분석 중",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/AnalysisStatusBadge.tsx(1294-1301)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4543-4550)"
-    ],
-    "$id": 8531,
-    "$reviewed": {
-      "ar-EG": "0dc07db1",
-      "de-DE": "90b20375",
-      "en-US": "696002c4",
-      "es-ES": "260e251b",
-      "fr-FR": "8e644db4",
-      "ko-KR": "dbd274e0",
-      "pt-PT": "3fc4baae",
-      "ru-RU": "0267f32a"
-    }
-  },
-  "分析失败": {
-    "en-US": "Analysis Failed",
-    "es-ES": "El análisis falló",
-    "ar-EG": "فشل التحليل",
-    "pt-PT": "Falha na análise",
-    "ru-RU": "Анализ не выполнен",
-    "ja-JP": "分析に失敗しました",
-    "de-DE": "Die Analyse ist fehlgeschlagen",
-    "fr-FR": "L'analyse a échoué",
-    "ko-KR": "분석 실패",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4660-4668)"],
-    "$id": 40165,
-    "$reviewed": {
-      "ar-EG": "486d9210",
-      "de-DE": "18d7a0b9",
-      "en-US": "ed120bd8",
-      "es-ES": "92ef4a40",
-      "fr-FR": "14b05060",
-      "ja-JP": "ee689c84",
-      "ko-KR": "15b661c9",
-      "pt-PT": "7ff86e83",
-      "ru-RU": "2406e2af"
+      "ar-EG": "55f3cd6d",
+      "de-DE": "efd969b6",
+      "en-US": "633b4dfe",
+      "es-ES": "eb2be17f",
+      "fr-FR": "e2abbece",
+      "ja-JP": "25f9287a",
+      "ko-KR": "d9a9c3c9",
+      "pt-PT": "7213dab1",
+      "ru-RU": "df0a2136"
     }
   },
   "已分析": {
@@ -1131,636 +820,6 @@
       "ru-RU": "ad9ec288"
     }
   },
-  "未分类": {
-    "en-US": "Uncategorized",
-    "es-ES": "Sin clasificar",
-    "ar-EG": "غير مصنف",
-    "pt-PT": "Não classificado",
-    "ru-RU": "Без категории",
-    "ja-JP": "未分類",
-    "de-DE": "Nicht klassifiziert",
-    "fr-FR": "Non classifié",
-    "ko-KR": "분류되지 않음",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9653-9660)"],
-    "$id": 40166,
-    "$reviewed": {
-      "ar-EG": "3c6aa52e",
-      "de-DE": "cd0f2a61",
-      "en-US": "4ef7d73c",
-      "es-ES": "297326f2",
-      "fr-FR": "fc86ba34",
-      "ja-JP": "f4d78103",
-      "ko-KR": "f40bb88f",
-      "pt-PT": "7083d2cb",
-      "ru-RU": "5aaa8a16"
-    }
-  },
-  "正在聚类分组…": {
-    "en-US": "Clustering into groups…",
-    "es-ES": "Agrupando en clústeres…",
-    "ar-EG": "جارٍ التجميع في مجموعات…",
-    "pt-PT": "A agrupar em conjuntos…",
-    "ru-RU": "Кластеризация по группам…",
-    "ja-JP": "クラスタリング中…",
-    "de-DE": "Wird gruppiert…",
-    "fr-FR": "Regroupement en cours…",
-    "ko-KR": "그룹으로 클러스터링 중…",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13721-13732)"
-    ],
-    "$id": 40167,
-    "$reviewed": {
-      "ar-EG": "002844f6",
-      "de-DE": "496b7a34",
-      "en-US": "183b66bf",
-      "es-ES": "d68604c8",
-      "fr-FR": "f603a760",
-      "ja-JP": "63eb8300",
-      "ko-KR": "847cd78b",
-      "pt-PT": "7a4d60e9",
-      "ru-RU": "9b9f090b"
-    }
-  },
-  "未归类": {
-    "en-US": "Uncategorized",
-    "es-ES": "Sin categoría",
-    "ar-EG": "غير مصنف",
-    "pt-PT": "Sem categoria",
-    "ru-RU": "Без категории",
-    "ja-JP": "未分類",
-    "de-DE": "Nicht kategorisiert",
-    "fr-FR": "Non classé",
-    "ko-KR": "분류되지 않음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13937-13944)"
-    ],
-    "$id": 40168,
-    "$reviewed": {
-      "ar-EG": "3c6aa52e",
-      "de-DE": "c86f3b28",
-      "en-US": "4ef7d73c",
-      "es-ES": "0849d01e",
-      "fr-FR": "2ae22fc1",
-      "ja-JP": "f4d78103",
-      "ko-KR": "f40bb88f",
-      "pt-PT": "de2bff85",
-      "ru-RU": "5aaa8a16"
-    }
-  },
-  "其他主题": {
-    "en-US": "Other topics",
-    "es-ES": "Otros temas",
-    "ar-EG": "مواضيع أخرى",
-    "pt-PT": "Outros tópicos",
-    "ru-RU": "Другие темы",
-    "ja-JP": "その他のトピック",
-    "de-DE": "Andere Themen",
-    "fr-FR": "Autres sujets",
-    "ko-KR": "기타 주제",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(16274-16282)"
-    ],
-    "$id": 40555,
-    "$reviewed": {
-      "ar-EG": "aedfcf83",
-      "de-DE": "329f7ee4",
-      "en-US": "d7c4b572",
-      "es-ES": "ce66c6ab",
-      "fr-FR": "21208a5e",
-      "ja-JP": "4dc552c8",
-      "ko-KR": "67a5384a",
-      "pt-PT": "f92f8e94",
-      "ru-RU": "6b1bb862"
-    }
-  },
-  "未能确定待整理文件，请重新选择后再试": {
-    "en-US": "Unable to determine the files to be sorted, please select again and try again.",
-    "es-ES": "No se pueden determinar los archivos que se van a ordenar. Seleccione nuevamente e inténtelo nuevamente.",
-    "ar-EG": "غير قادر على تحديد الملفات التي سيتم فرزها، يرجى التحديد مرة أخرى والمحاولة مرة أخرى.",
-    "pt-PT": "Não foi possível determinar os arquivos a serem classificados. Selecione novamente e tente novamente.",
-    "ru-RU": "Не удалось определить файлы для сортировки. Выберите еще раз и повторите попытку.",
-    "ja-JP": "並べ替えるファイルを決定できません。もう一度選択してもう一度お試しください。",
-    "de-DE": "Die zu sortierenden Dateien konnten nicht ermittelt werden. Bitte wählen Sie sie erneut aus und versuchen Sie es erneut.",
-    "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
-    "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3672-3694)"
-    ],
-    "$id": 22248,
-    "$reviewed": {
-      "ar-EG": "14e66079",
-      "de-DE": "3e414ebf",
-      "en-US": "0c1f3371",
-      "es-ES": "39169e95",
-      "fr-FR": "d148fab1",
-      "ja-JP": "91403990",
-      "ko-KR": "3b85c759",
-      "pt-PT": "350a5766",
-      "ru-RU": "82307826"
-    }
-  },
-  "已排除 {count} 个不可整理的选中项（未分析、已失效或目录）": {
-    "en-US": "{count} unorganized selections (unanalyzed, expired, or directories) excluded",
-    "es-ES": "{count} selecciones no organizadas (no analizadas, caducadas o directorios) excluidas",
-    "ar-EG": "{count} تم استبعاد التحديدات غير المنظمة (غير المحللة أو منتهية الصلاحية أو الدلائل).",
-    "pt-PT": "{count} seleções não organizadas (não analisadas, expiradas ou diretórios) excluídas",
-    "ru-RU": "{count} неорганизованные выборки (непроанализированные, просроченные или каталоги) исключены",
-    "ja-JP": "{count} 未整理の選択（未分析、期限切れ、またはディレクトリ）は除外されます",
-    "de-DE": "{count} unorganisierte Auswahlen (nicht analysiert, abgelaufen oder Verzeichnisse) ausgeschlossen",
-    "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
-    "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3782-3819)"
-    ],
-    "$id": 22249,
-    "$reviewed": {
-      "ar-EG": "2d46d155",
-      "de-DE": "5bd3761a",
-      "en-US": "7671b08e",
-      "es-ES": "6daa273d",
-      "fr-FR": "41eab730",
-      "ja-JP": "5451bad3",
-      "ko-KR": "58e5a487",
-      "pt-PT": "adddcaea",
-      "ru-RU": "bd72719a"
-    }
-  },
-  "预览": {
-    "en-US": "Preview",
-    "es-ES": "Avance",
-    "ar-EG": "معاينة",
-    "pt-PT": "Visualização",
-    "ru-RU": "Предварительный просмотр",
-    "ja-JP": "プレビュー",
-    "de-DE": "Vorschau",
-    "fr-FR": "Aperçu",
-    "ko-KR": "시사",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7235-7241)"
-    ],
-    "$id": 8535,
-    "$reviewed": {
-      "ar-EG": "dcc26678",
-      "de-DE": "df968561",
-      "en-US": "f1fbb2b4",
-      "es-ES": "4ee76dea",
-      "fr-FR": "f0f53004",
-      "ja-JP": "feb4b598",
-      "ko-KR": "2a9d954b",
-      "pt-PT": "2668df93",
-      "ru-RU": "5c7d2f6a"
-    }
-  },
-  "用默认程序打开": {
-    "en-US": "Open with default program",
-    "es-ES": "Abrir con el programa predeterminado",
-    "ar-EG": "فتح مع البرنامج الافتراضي",
-    "pt-PT": "Abrir com programa padrão",
-    "ru-RU": "Открыть программой по умолчанию",
-    "ja-JP": "デフォルトのプログラムで開く",
-    "de-DE": "Mit Standardprogramm öffnen",
-    "fr-FR": "Ouvrir avec le programme par défaut",
-    "ko-KR": "기본 프로그램으로 열기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8093-8104)"
-    ],
-    "$id": 8536,
-    "$reviewed": {
-      "ar-EG": "e9138556",
-      "de-DE": "26f716fd",
-      "en-US": "26c57482",
-      "es-ES": "db1421b1",
-      "fr-FR": "165ec117",
-      "ja-JP": "26b5746a",
-      "ko-KR": "f03aa05b",
-      "pt-PT": "f78626d5",
-      "ru-RU": "b5198069"
-    }
-  },
-  "打开文件失败": {
-    "en-US": "Failed to open file",
-    "es-ES": "No se pudo abrir el archivo",
-    "ar-EG": "فشل في فتح الملف",
-    "pt-PT": "Falha ao abrir o arquivo",
-    "ru-RU": "Не удалось открыть файл",
-    "ja-JP": "ファイルを開けませんでした",
-    "de-DE": "Datei konnte nicht geöffnet werden",
-    "fr-FR": "Échec de l'ouverture du fichier",
-    "ko-KR": "파일을 열지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10572-10582)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14994-15004)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8383-8393)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9910-9920)"
-    ],
-    "$id": 8537,
-    "$reviewed": {
-      "ar-EG": "46c51b6a",
-      "de-DE": "a00c0598",
-      "en-US": "bcc8d866",
-      "es-ES": "03ce783e",
-      "fr-FR": "f171f7e6",
-      "ja-JP": "fbb96994",
-      "ko-KR": "f6149708",
-      "pt-PT": "6c044b68",
-      "ru-RU": "651ac1a1"
-    }
-  },
-  "在外部播放器打开此片段": {
-    "en-US": "Open this clip in an external player",
-    "es-ES": "Abrir este clip en un reproductor externo",
-    "ar-EG": "افتح هذا المقطع في مشغل خارجي",
-    "pt-PT": "Abrir este clipe num reprodutor externo",
-    "ru-RU": "Откройте этот клип во внешнем проигрывателе",
-    "ja-JP": "このクリップを外部プレーヤーで開く",
-    "de-DE": "Diesen Clip in einem externen Player öffnen",
-    "fr-FR": "Ouvrir ce clip dans un lecteur externe",
-    "ko-KR": "외부 플레이어에서 이 클립 열기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9156-9171)"
-    ],
-    "$id": 35079,
-    "$reviewed": {
-      "ar-EG": "9c3e8f7a",
-      "de-DE": "fead10f0",
-      "en-US": "d5a9b8a0",
-      "es-ES": "d01aa7e0",
-      "fr-FR": "277e5fd3",
-      "ja-JP": "4f5138a4",
-      "ko-KR": "91fe2c2d",
-      "pt-PT": "87246785",
-      "ru-RU": "4c338bfa"
-    }
-  },
-  "未检测到支持精准定位的外部应用，已按默认方式打开": {
-    "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
-    "es-ES": "No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.",
-    "ar-EG": "لم يتم الكشف عن أي تطبيق خارجي يدعم تحديد المواقع بدقة ، وتم فتحه بالطريقة الافتراضية",
-    "pt-PT": "Nenhuma aplicação externa que suporte um posicionamento preciso foi detectada e foi aberta da forma predefinida",
-    "ru-RU": "Не обнаружено внешнего приложения, поддерживающего точное позиционирование, и оно было открыто способом, используемым по умолчанию",
-    "ja-JP": "正確な位置決めをサポートする外部アプリケーションは検出されておらず、デフォルトの方法で開かれています",
-    "de-DE": "Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet",
-    "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
-    "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10425-10453)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14845-14873)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9723-9751)"
-    ],
-    "$id": 21986,
-    "$reviewed": {
-      "ar-EG": "60fecb1e",
-      "de-DE": "6bf5a7c8",
-      "en-US": "645c66a1",
-      "es-ES": "ac19a51e",
-      "fr-FR": "566ec259",
-      "ja-JP": "422acfe8",
-      "ko-KR": "268824af",
-      "pt-PT": "02dd4384",
-      "ru-RU": "9df0df6a"
-    }
-  },
-  "复制文件路径": {
-    "en-US": "Copy file path",
-    "es-ES": "Copiar ruta del archivo",
-    "ar-EG": "نسخ مسار الملف",
-    "pt-PT": "Copiar caminho do arquivo",
-    "ru-RU": "Скопировать путь к файлу",
-    "ja-JP": "ファイルパスをコピーする",
-    "de-DE": "Dateipfad kopieren",
-    "fr-FR": "Copier le chemin du fichier",
-    "ko-KR": "파일 경로 복사",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10029-10039)"
-    ],
-    "$id": 8538,
-    "$reviewed": {
-      "ar-EG": "be9b82ca",
-      "de-DE": "68192ebb",
-      "en-US": "41884566",
-      "es-ES": "a4efb854",
-      "fr-FR": "df60be32",
-      "ja-JP": "ba6aa01e",
-      "ko-KR": "bebdee42",
-      "pt-PT": "805de277",
-      "ru-RU": "e4517e91"
-    }
-  },
-  "已复制到剪贴板": {
-    "en-US": "Copied to clipboard",
-    "es-ES": "Copiado al portapapeles",
-    "ar-EG": "تم النسخ إلى الحافظة",
-    "pt-PT": "Copiado para a área de transferência",
-    "ru-RU": "Скопировано в буфер обмена",
-    "ja-JP": "クリップボードにコピーされました",
-    "de-DE": "In die Zwischenablage kopiert",
-    "fr-FR": "Copié dans le presse-papiers",
-    "ko-KR": "클립보드에 복사됨",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10601-10612)"
-    ],
-    "$id": 8539,
-    "$reviewed": {
-      "ar-EG": "1cfaf643",
-      "de-DE": "adcc7787",
-      "en-US": "0e738348",
-      "es-ES": "b446fea2",
-      "fr-FR": "42eb6158",
-      "ja-JP": "89d5ae25",
-      "ko-KR": "6a94d0e5",
-      "pt-PT": "2115b1ad",
-      "ru-RU": "4c70bef4"
-    }
-  },
-  "复制失败": {
-    "en-US": "Copy failed",
-    "es-ES": "Copia fallida",
-    "ar-EG": "فشل النسخ",
-    "pt-PT": "Falha na cópia",
-    "ru-RU": "Не удалось скопировать",
-    "ja-JP": "コピーに失敗しました",
-    "de-DE": "Das Kopieren ist fehlgeschlagen",
-    "fr-FR": "Échec de la copie",
-    "ko-KR": "복사 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10737-10745)"
-    ],
-    "$id": 8540,
-    "$reviewed": {
-      "ar-EG": "fbe75f9e",
-      "de-DE": "c78dae4b",
-      "en-US": "bd5acbff",
-      "es-ES": "2d6a320e",
-      "fr-FR": "2562ce46",
-      "ja-JP": "ba0496b3",
-      "ko-KR": "e815ab12",
-      "pt-PT": "92fd4059",
-      "ru-RU": "06f37f2d"
-    }
-  },
-  "重新分析": {
-    "en-US": "Re-analyze",
-    "es-ES": "Reanalizar",
-    "ar-EG": "إعادة التحليل",
-    "pt-PT": "Reanalisar",
-    "ru-RU": "Повторный анализ",
-    "ja-JP": "再分析",
-    "de-DE": "Erneut analysieren",
-    "fr-FR": "Réanalyser",
-    "ko-KR": "재분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10827-10835)"
-    ],
-    "$id": 8541,
-    "$reviewed": {
-      "ar-EG": "8952df5a",
-      "de-DE": "9aa4d2de",
-      "en-US": "f908a6bc",
-      "es-ES": "dc042a9b",
-      "fr-FR": "39e978d7",
-      "ja-JP": "32936a8c",
-      "ko-KR": "1d02c729",
-      "pt-PT": "11de78d5",
-      "ru-RU": "f5265275"
-    }
-  },
-  "操作失败": {
-    "en-US": "Operation failed",
-    "es-ES": "Operación fallida",
-    "ar-EG": "فشلت العملية",
-    "pt-PT": "Falha na operação",
-    "ru-RU": "Операция не удалась",
-    "ja-JP": "操作が失敗しました",
-    "de-DE": "Der Vorgang ist fehlgeschlagen",
-    "fr-FR": "L'opération a échoué",
-    "ko-KR": "작업 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11232-11240)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11724-11732)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13337-13345)"
-    ],
-    "$id": 8543,
-    "$reviewed": {
-      "ar-EG": "00ac5860",
-      "de-DE": "cd1a550b",
-      "en-US": "c4e6ed95",
-      "es-ES": "4bce5850",
-      "fr-FR": "9cae22a3",
-      "ja-JP": "a4f2d05c",
-      "ko-KR": "166668f8",
-      "pt-PT": "f7d46b8a",
-      "ru-RU": "5a1b18db"
-    }
-  },
-  "立即分析": {
-    "en-US": "Analyze immediately",
-    "es-ES": "Analizar ahora",
-    "ar-EG": "تحليل فوري",
-    "pt-PT": "Analisar imediatamente",
-    "ru-RU": "Анализировать сейчас",
-    "ja-JP": "すぐに分析",
-    "de-DE": "Jetzt analysieren",
-    "fr-FR": "Analyser immédiatement",
-    "ko-KR": "즉시 분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(49817-49825)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
-    ],
-    "$id": 8544,
-    "$reviewed": {
-      "ar-EG": "fac77889",
-      "de-DE": "391c213f",
-      "en-US": "2da16206",
-      "es-ES": "e0f2afc9",
-      "fr-FR": "ec741828",
-      "ja-JP": "cdbfc4fb",
-      "ko-KR": "86a2b3aa",
-      "pt-PT": "c4620836",
-      "ru-RU": "ef6022ca"
-    }
-  },
-  "从模板改智能文件名": {
-    "en-US": "Change smart file name from template",
-    "es-ES": "Cambiar el nombre del archivo inteligente desde la plantilla",
-    "ar-EG": "تغيير اسم الملف الذكي من القالب",
-    "pt-PT": "Alterar o nome do arquivo inteligente do modelo",
-    "ru-RU": "Изменить имя смарт-файла из шаблона",
-    "ja-JP": "テンプレートからスマートファイル名を変更する",
-    "de-DE": "Ändern Sie den Smart-Dateinamen aus der Vorlage",
-    "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
-    "ko-KR": "템플릿에서 스마트 파일 이름 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11900-11913)"
-    ],
-    "$id": 22254,
-    "$reviewed": {
-      "ar-EG": "63c5bd14",
-      "de-DE": "6cb4da98",
-      "en-US": "a3d515a6",
-      "es-ES": "f912f615",
-      "fr-FR": "145b2585",
-      "ja-JP": "0ababd27",
-      "ko-KR": "35022622",
-      "pt-PT": "30da7727",
-      "ru-RU": "ba7f6c60"
-    }
-  },
-  "更改标签": {
-    "en-US": "Change label",
-    "es-ES": "Cambiar etiqueta",
-    "ar-EG": "تغيير التسمية",
-    "pt-PT": "Alterar rótulo",
-    "ru-RU": "Изменить ярлык",
-    "ja-JP": "ラベルを変更する",
-    "de-DE": "Etikett ändern",
-    "fr-FR": "Changer l'étiquette",
-    "ko-KR": "라벨 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12178-12186)"
-    ],
-    "$id": 22255,
-    "$reviewed": {
-      "ar-EG": "8be3b29a",
-      "de-DE": "90886bef",
-      "en-US": "6c7d2fc9",
-      "es-ES": "633b89d6",
-      "fr-FR": "cc6ea5ae",
-      "ja-JP": "29c7304c",
-      "ko-KR": "132ad9ef",
-      "pt-PT": "923927fa",
-      "ru-RU": "b4822af6"
-    }
-  },
-  "在真实目录中定位": {
-    "en-US": "Locate in real directory",
-    "es-ES": "Ubicar en directorio real",
-    "ar-EG": "تحديد موقع في الدليل الحقيقي",
-    "pt-PT": "Localize no diretório real",
-    "ru-RU": "Найти в реальном каталоге",
-    "ja-JP": "実ディレクトリ内で検索する",
-    "de-DE": "Suchen Sie im echten Verzeichnis",
-    "fr-FR": "Localiser dans un répertoire réel",
-    "ko-KR": "실제 디렉토리에서 찾기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12413-12425)"
-    ],
-    "$id": 8545,
-    "$reviewed": {
-      "ar-EG": "6bf94ea1",
-      "de-DE": "4bed3ba4",
-      "en-US": "dc6af519",
-      "es-ES": "4d7460a9",
-      "fr-FR": "c30b901e",
-      "ja-JP": "cef3b1b1",
-      "ko-KR": "8f25bb35",
-      "pt-PT": "9e5697c9",
-      "ru-RU": "1b5a682a"
-    }
-  },
-  "打开目录失败": {
-    "en-US": "Failed to open directory",
-    "es-ES": "No se pudo abrir el directorio",
-    "ar-EG": "فشل في فتح الدليل",
-    "pt-PT": "Falha ao abrir o diretório",
-    "ru-RU": "Не удалось открыть каталог",
-    "ja-JP": "ディレクトリを開けませんでした",
-    "de-DE": "Verzeichnis konnte nicht geöffnet werden",
-    "fr-FR": "Échec de l'ouverture du répertoire",
-    "ko-KR": "디렉터리를 열지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12721-12731)"
-    ],
-    "$id": 8546,
-    "$reviewed": {
-      "ar-EG": "50da7f27",
-      "de-DE": "e1afe628",
-      "en-US": "3147e73b",
-      "es-ES": "b83834f4",
-      "fr-FR": "1340c5c3",
-      "ja-JP": "8b79e890",
-      "ko-KR": "945e8265",
-      "pt-PT": "b0b69f1c",
-      "ru-RU": "3d814e0c"
-    }
-  },
-  "在虚拟目录中定位": {
-    "en-US": "Locate in virtual directory",
-    "es-ES": "Ubicar en directorio virtual",
-    "ar-EG": "تحديد موقع في الدليل الظاهري",
-    "pt-PT": "Localize no diretório virtual",
-    "ru-RU": "Найти в виртуальном каталоге",
-    "ja-JP": "仮想ディレクトリ内に配置",
-    "de-DE": "Suchen Sie im virtuellen Verzeichnis",
-    "fr-FR": "Localiser dans le répertoire virtuel",
-    "ko-KR": "가상 디렉터리에서 찾기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12788-12800)"
-    ],
-    "$id": 8547,
-    "$reviewed": {
-      "ar-EG": "e27d2e49",
-      "de-DE": "f20ce06d",
-      "en-US": "44344198",
-      "es-ES": "cadcfb24",
-      "fr-FR": "7a2c30fa",
-      "ja-JP": "1a5c2cfd",
-      "ko-KR": "f33bb8d2",
-      "pt-PT": "811d1902",
-      "ru-RU": "c0463aa6"
-    }
-  },
-  "请先导出虚拟目录（虚拟目录不占硬盘空间）": {
-    "en-US": "Please export the virtual directory first (the virtual directory does not occupy hard disk space)",
-    "es-ES": "Exporte primero el directorio virtual (el directorio virtual no ocupa espacio en el disco duro)",
-    "ar-EG": "الرجاء تصدير الدليل الظاهري أولاً (الدليل الظاهري لا يشغل مساحة على القرص الثابت)",
-    "pt-PT": "Exporte primeiro o diretório virtual (o diretório virtual não ocupa espaço no disco rígido)",
-    "ru-RU": "Сначала экспортируйте виртуальный каталог (виртуальный каталог не занимает место на жестком диске).",
-    "ja-JP": "最初に仮想ディレクトリをエクスポートしてください (仮想ディレクトリはハード ディスク領域を占有しません)",
-    "de-DE": "Bitte exportieren Sie zuerst das virtuelle Verzeichnis (das virtuelle Verzeichnis belegt keinen Festplattenspeicher).",
-    "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
-    "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13169-13193)"
-    ],
-    "$id": 8548,
-    "$reviewed": {
-      "ar-EG": "8d43dab8",
-      "de-DE": "7bf8ccf9",
-      "en-US": "aefe4647",
-      "es-ES": "9b7b8e84",
-      "fr-FR": "e29dd718",
-      "ja-JP": "89a52228",
-      "ko-KR": "3bf5dfbd",
-      "pt-PT": "0e49b11d",
-      "ru-RU": "50445b7d"
-    }
-  },
-  "未知失败原因": {
-    "en-US": "Unknown failure reason",
-    "es-ES": "Causa de fallo desconocida",
-    "ar-EG": "سبب الفشل مجهول",
-    "pt-PT": "Razão de falha desconhecida",
-    "ru-RU": "Неизвестная причина сбоя",
-    "ja-JP": "未知の失敗理由",
-    "de-DE": "Unbekannter Fehlergrund",
-    "fr-FR": "Raison d'échec inconnue",
-    "ko-KR": "알 수 없는 실패 원인",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/AnalysisStatusBadge.tsx(394-404)"
-    ],
-    "$id": 8528,
-    "$reviewed": {
-      "ar-EG": "55f3cd6d",
-      "de-DE": "efd969b6",
-      "en-US": "633b4dfe",
-      "es-ES": "eb2be17f",
-      "fr-FR": "e2abbece",
-      "ja-JP": "25f9287a",
-      "ko-KR": "d9a9c3c9",
-      "pt-PT": "7213dab1",
-      "ru-RU": "df0a2136"
-    }
-  },
   "分析队列中": {
     "en-US": "In analysis queue",
     "es-ES": "En cola de análisis",
@@ -1785,6 +844,33 @@
       "ko-KR": "778a1ab7",
       "pt-PT": "51d8807b",
       "ru-RU": "44975d1a"
+    }
+  },
+  "分析中": {
+    "en-US": "Analyzing",
+    "es-ES": "Analizando",
+    "ar-EG": "جاري التحليل",
+    "pt-PT": "A analisar",
+    "ru-RU": "Анализ",
+    "ja-JP": "分析中",
+    "de-DE": "Analysieren",
+    "fr-FR": "En cours d'analyse",
+    "ko-KR": "분석 중",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/AnalysisStatusBadge.tsx(1294-1301)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4543-4550)"
+    ],
+    "$id": 8531,
+    "$reviewed": {
+      "ar-EG": "0dc07db1",
+      "de-DE": "90b20375",
+      "en-US": "696002c4",
+      "es-ES": "260e251b",
+      "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
+      "ko-KR": "dbd274e0",
+      "pt-PT": "3fc4baae",
+      "ru-RU": "0267f32a"
     }
   },
   "失败": {
@@ -2268,7 +1354,7 @@
     "de-DE": "Die ursprüngliche Datei ging auf der Festplatte verloren oder wurde verschoben",
     "fr-FR": "Le fichier original a été perdu ou déplacé sur le disque",
     "ko-KR": "원본 파일이 디스크에서 손실되거나 이동되었습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(6649-6667)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(6719-6737)"],
     "$id": 8525,
     "$reviewed": {
       "ar-EG": "2dc18e8e",
@@ -2293,8 +1379,8 @@
     "fr-FR": "Perdu",
     "ko-KR": "손실됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8089-8096)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(13177-13184)"
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8159-8166)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(13247-13254)"
     ],
     "$id": 8527,
     "$reviewed": {
@@ -2319,7 +1405,7 @@
     "de-DE": "Vektorähnlichkeit",
     "fr-FR": "Similarité vectorielle",
     "ko-KR": "벡터 유사성",
-    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8583-8592)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8653-8662)"],
     "$id": 21047,
     "$reviewed": {
       "ar-EG": "50b5c5fd",
@@ -2344,9 +1430,9 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(24289-24297)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(12269-12277)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(27288-27296)"
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(24499-24507)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(12495-12503)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(27514-27522)"
     ],
     "$id": 8511,
     "$reviewed": {
@@ -2676,6 +1762,63 @@
       "ko-KR": "964290a0",
       "pt-PT": "fb4c9464",
       "ru-RU": "b0284ab5"
+    }
+  },
+  "未检测到支持精准定位的外部应用，已按默认方式打开": {
+    "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
+    "es-ES": "No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.",
+    "ar-EG": "لم يتم الكشف عن أي تطبيق خارجي يدعم تحديد المواقع بدقة ، وتم فتحه بالطريقة الافتراضية",
+    "pt-PT": "Nenhuma aplicação externa que suporte um posicionamento preciso foi detectada e foi aberta da forma predefinida",
+    "ru-RU": "Не обнаружено внешнего приложения, поддерживающего точное позиционирование, и оно было открыто способом, используемым по умолчанию",
+    "ja-JP": "正確な位置決めをサポートする外部アプリケーションは検出されておらず、デフォルトの方法で開かれています",
+    "de-DE": "Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet",
+    "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
+    "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10425-10453)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14845-14873)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9723-9751)"
+    ],
+    "$id": 21986,
+    "$reviewed": {
+      "ar-EG": "60fecb1e",
+      "de-DE": "6bf5a7c8",
+      "en-US": "645c66a1",
+      "es-ES": "ac19a51e",
+      "fr-FR": "566ec259",
+      "ja-JP": "422acfe8",
+      "ko-KR": "268824af",
+      "pt-PT": "02dd4384",
+      "ru-RU": "9df0df6a"
+    }
+  },
+  "打开文件失败": {
+    "en-US": "Failed to open file",
+    "es-ES": "No se pudo abrir el archivo",
+    "ar-EG": "فشل في فتح الملف",
+    "pt-PT": "Falha ao abrir o arquivo",
+    "ru-RU": "Не удалось открыть файл",
+    "ja-JP": "ファイルを開けませんでした",
+    "de-DE": "Datei konnte nicht geöffnet werden",
+    "fr-FR": "Échec de l'ouverture du fichier",
+    "ko-KR": "파일을 열지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10572-10582)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(14994-15004)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8383-8393)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9910-9920)"
+    ],
+    "$id": 8537,
+    "$reviewed": {
+      "ar-EG": "46c51b6a",
+      "de-DE": "a00c0598",
+      "en-US": "bcc8d866",
+      "es-ES": "03ce783e",
+      "fr-FR": "f171f7e6",
+      "ja-JP": "fbb96994",
+      "ko-KR": "f6149708",
+      "pt-PT": "6c044b68",
+      "ru-RU": "651ac1a1"
     }
   },
   "单击跳轴试听，双击外部播放器打开": {
@@ -3021,6 +2164,33 @@
       "ru-RU": "5d5be3f5"
     }
   },
+  "立即分析": {
+    "en-US": "Analyze immediately",
+    "es-ES": "Analizar ahora",
+    "ar-EG": "تحليل فوري",
+    "pt-PT": "Analisar imediatamente",
+    "ru-RU": "Анализировать сейчас",
+    "ja-JP": "すぐに分析",
+    "de-DE": "Jetzt analysieren",
+    "fr-FR": "Analyser immédiatement",
+    "ko-KR": "즉시 분석",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(49817-49825)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
+    ],
+    "$id": 8544,
+    "$reviewed": {
+      "ar-EG": "fac77889",
+      "de-DE": "391c213f",
+      "en-US": "2da16206",
+      "es-ES": "e0f2afc9",
+      "fr-FR": "ec741828",
+      "ja-JP": "cdbfc4fb",
+      "ko-KR": "86a2b3aa",
+      "pt-PT": "c4620836",
+      "ru-RU": "ef6022ca"
+    }
+  },
   "无额外上下文信息": {
     "en-US": "No additional contextual information",
     "es-ES": "Sin información contextual adicional",
@@ -3162,7 +2332,7 @@
     "fr-FR": "Préparation à l'écoulement en cascade...",
     "ko-KR": "폭포수 흐름 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11166-11180)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11392-11406)"
     ],
     "$id": 31899,
     "$reviewed": {
@@ -3177,6 +2347,37 @@
       "ru-RU": "4c106bd8"
     }
   },
+  "文件夹": {
+    "en-US": "Folder",
+    "es-ES": "Carpeta",
+    "ar-EG": "مجلد",
+    "pt-PT": "Pasta",
+    "ru-RU": "Папка",
+    "ja-JP": "フォルダ",
+    "de-DE": "Ordner",
+    "fr-FR": "Dossier",
+    "ko-KR": "폴더",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(19644-19651)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13046-13053)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2601-2608)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3294-3301)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4111-4118)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9453-9460)"
+    ],
+    "$id": 8533,
+    "$reviewed": {
+      "ar-EG": "fa63513d",
+      "de-DE": "adfefd71",
+      "en-US": "30baa249",
+      "es-ES": "26085753",
+      "fr-FR": "8ed65788",
+      "ja-JP": "b589f17c",
+      "ko-KR": "aa8bd1a3",
+      "pt-PT": "ea67522e",
+      "ru-RU": "bc5431b5"
+    }
+  },
   "文件": {
     "en-US": "File",
     "es-ES": "Archivo",
@@ -3188,7 +2389,7 @@
     "fr-FR": "Fichier",
     "ko-KR": "파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(19608-19614)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(19678-19684)"
     ],
     "$id": 8534,
     "$reviewed": {
@@ -3201,6 +2402,807 @@
       "ko-KR": "68b8eecb",
       "pt-PT": "0835d9eb",
       "ru-RU": "94b8df93"
+    }
+  },
+  "未能确定待整理文件，请重新选择后再试": {
+    "en-US": "Unable to determine the files to be sorted, please select again and try again.",
+    "es-ES": "No se pueden determinar los archivos que se van a ordenar. Seleccione nuevamente e inténtelo nuevamente.",
+    "ar-EG": "غير قادر على تحديد الملفات التي سيتم فرزها، يرجى التحديد مرة أخرى والمحاولة مرة أخرى.",
+    "pt-PT": "Não foi possível determinar os arquivos a serem classificados. Selecione novamente e tente novamente.",
+    "ru-RU": "Не удалось определить файлы для сортировки. Выберите еще раз и повторите попытку.",
+    "ja-JP": "並べ替えるファイルを決定できません。もう一度選択してもう一度お試しください。",
+    "de-DE": "Die zu sortierenden Dateien konnten nicht ermittelt werden. Bitte wählen Sie sie erneut aus und versuchen Sie es erneut.",
+    "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
+    "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3672-3694)"
+    ],
+    "$id": 22248,
+    "$reviewed": {
+      "ar-EG": "14e66079",
+      "de-DE": "3e414ebf",
+      "en-US": "0c1f3371",
+      "es-ES": "39169e95",
+      "fr-FR": "d148fab1",
+      "ja-JP": "91403990",
+      "ko-KR": "3b85c759",
+      "pt-PT": "350a5766",
+      "ru-RU": "82307826"
+    }
+  },
+  "已排除 {count} 个不可整理的选中项（未分析、已失效或目录）": {
+    "en-US": "{count} unorganized selections (unanalyzed, expired, or directories) excluded",
+    "es-ES": "{count} selecciones no organizadas (no analizadas, caducadas o directorios) excluidas",
+    "ar-EG": "{count} تم استبعاد التحديدات غير المنظمة (غير المحللة أو منتهية الصلاحية أو الدلائل).",
+    "pt-PT": "{count} seleções não organizadas (não analisadas, expiradas ou diretórios) excluídas",
+    "ru-RU": "{count} неорганизованные выборки (непроанализированные, просроченные или каталоги) исключены",
+    "ja-JP": "{count} 未整理の選択（未分析、期限切れ、またはディレクトリ）は除外されます",
+    "de-DE": "{count} unorganisierte Auswahlen (nicht analysiert, abgelaufen oder Verzeichnisse) ausgeschlossen",
+    "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
+    "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3782-3819)"
+    ],
+    "$id": 22249,
+    "$reviewed": {
+      "ar-EG": "2d46d155",
+      "de-DE": "5bd3761a",
+      "en-US": "7671b08e",
+      "es-ES": "6daa273d",
+      "fr-FR": "41eab730",
+      "ja-JP": "5451bad3",
+      "ko-KR": "58e5a487",
+      "pt-PT": "adddcaea",
+      "ru-RU": "bd72719a"
+    }
+  },
+  "预览": {
+    "en-US": "Preview",
+    "es-ES": "Avance",
+    "ar-EG": "معاينة",
+    "pt-PT": "Visualização",
+    "ru-RU": "Предварительный просмотр",
+    "ja-JP": "プレビュー",
+    "de-DE": "Vorschau",
+    "fr-FR": "Aperçu",
+    "ko-KR": "시사",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7235-7241)"
+    ],
+    "$id": 8535,
+    "$reviewed": {
+      "ar-EG": "dcc26678",
+      "de-DE": "df968561",
+      "en-US": "f1fbb2b4",
+      "es-ES": "4ee76dea",
+      "fr-FR": "f0f53004",
+      "ja-JP": "feb4b598",
+      "ko-KR": "2a9d954b",
+      "pt-PT": "2668df93",
+      "ru-RU": "5c7d2f6a"
+    }
+  },
+  "用默认程序打开": {
+    "en-US": "Open with default program",
+    "es-ES": "Abrir con el programa predeterminado",
+    "ar-EG": "فتح مع البرنامج الافتراضي",
+    "pt-PT": "Abrir com programa padrão",
+    "ru-RU": "Открыть программой по умолчанию",
+    "ja-JP": "デフォルトのプログラムで開く",
+    "de-DE": "Mit Standardprogramm öffnen",
+    "fr-FR": "Ouvrir avec le programme par défaut",
+    "ko-KR": "기본 프로그램으로 열기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8093-8104)"
+    ],
+    "$id": 8536,
+    "$reviewed": {
+      "ar-EG": "e9138556",
+      "de-DE": "26f716fd",
+      "en-US": "26c57482",
+      "es-ES": "db1421b1",
+      "fr-FR": "165ec117",
+      "ja-JP": "26b5746a",
+      "ko-KR": "f03aa05b",
+      "pt-PT": "f78626d5",
+      "ru-RU": "b5198069"
+    }
+  },
+  "在外部播放器打开此片段": {
+    "en-US": "Open this clip in an external player",
+    "es-ES": "Abrir este clip en un reproductor externo",
+    "ar-EG": "افتح هذا المقطع في مشغل خارجي",
+    "pt-PT": "Abrir este clipe num reprodutor externo",
+    "ru-RU": "Откройте этот клип во внешнем проигрывателе",
+    "ja-JP": "このクリップを外部プレーヤーで開く",
+    "de-DE": "Diesen Clip in einem externen Player öffnen",
+    "fr-FR": "Ouvrir ce clip dans un lecteur externe",
+    "ko-KR": "외부 플레이어에서 이 클립 열기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9156-9171)"
+    ],
+    "$id": 35079,
+    "$reviewed": {
+      "ar-EG": "9c3e8f7a",
+      "de-DE": "fead10f0",
+      "en-US": "d5a9b8a0",
+      "es-ES": "d01aa7e0",
+      "fr-FR": "277e5fd3",
+      "ja-JP": "4f5138a4",
+      "ko-KR": "91fe2c2d",
+      "pt-PT": "87246785",
+      "ru-RU": "4c338bfa"
+    }
+  },
+  "复制文件路径": {
+    "en-US": "Copy file path",
+    "es-ES": "Copiar ruta del archivo",
+    "ar-EG": "نسخ مسار الملف",
+    "pt-PT": "Copiar caminho do arquivo",
+    "ru-RU": "Скопировать путь к файлу",
+    "ja-JP": "ファイルパスをコピーする",
+    "de-DE": "Dateipfad kopieren",
+    "fr-FR": "Copier le chemin du fichier",
+    "ko-KR": "파일 경로 복사",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10029-10039)"
+    ],
+    "$id": 8538,
+    "$reviewed": {
+      "ar-EG": "be9b82ca",
+      "de-DE": "68192ebb",
+      "en-US": "41884566",
+      "es-ES": "a4efb854",
+      "fr-FR": "df60be32",
+      "ja-JP": "ba6aa01e",
+      "ko-KR": "bebdee42",
+      "pt-PT": "805de277",
+      "ru-RU": "e4517e91"
+    }
+  },
+  "已复制到剪贴板": {
+    "en-US": "Copied to clipboard",
+    "es-ES": "Copiado al portapapeles",
+    "ar-EG": "تم النسخ إلى الحافظة",
+    "pt-PT": "Copiado para a área de transferência",
+    "ru-RU": "Скопировано в буфер обмена",
+    "ja-JP": "クリップボードにコピーされました",
+    "de-DE": "In die Zwischenablage kopiert",
+    "fr-FR": "Copié dans le presse-papiers",
+    "ko-KR": "클립보드에 복사됨",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10601-10612)"
+    ],
+    "$id": 8539,
+    "$reviewed": {
+      "ar-EG": "1cfaf643",
+      "de-DE": "adcc7787",
+      "en-US": "0e738348",
+      "es-ES": "b446fea2",
+      "fr-FR": "42eb6158",
+      "ja-JP": "89d5ae25",
+      "ko-KR": "6a94d0e5",
+      "pt-PT": "2115b1ad",
+      "ru-RU": "4c70bef4"
+    }
+  },
+  "复制失败": {
+    "en-US": "Copy failed",
+    "es-ES": "Copia fallida",
+    "ar-EG": "فشل النسخ",
+    "pt-PT": "Falha na cópia",
+    "ru-RU": "Не удалось скопировать",
+    "ja-JP": "コピーに失敗しました",
+    "de-DE": "Das Kopieren ist fehlgeschlagen",
+    "fr-FR": "Échec de la copie",
+    "ko-KR": "복사 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10737-10745)"
+    ],
+    "$id": 8540,
+    "$reviewed": {
+      "ar-EG": "fbe75f9e",
+      "de-DE": "c78dae4b",
+      "en-US": "bd5acbff",
+      "es-ES": "2d6a320e",
+      "fr-FR": "2562ce46",
+      "ja-JP": "ba0496b3",
+      "ko-KR": "e815ab12",
+      "pt-PT": "92fd4059",
+      "ru-RU": "06f37f2d"
+    }
+  },
+  "重新分析": {
+    "en-US": "Re-analyze",
+    "es-ES": "Reanalizar",
+    "ar-EG": "إعادة التحليل",
+    "pt-PT": "Reanalisar",
+    "ru-RU": "Повторный анализ",
+    "ja-JP": "再分析",
+    "de-DE": "Erneut analysieren",
+    "fr-FR": "Réanalyser",
+    "ko-KR": "재분석",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10827-10835)"
+    ],
+    "$id": 8541,
+    "$reviewed": {
+      "ar-EG": "8952df5a",
+      "de-DE": "9aa4d2de",
+      "en-US": "f908a6bc",
+      "es-ES": "dc042a9b",
+      "fr-FR": "39e978d7",
+      "ja-JP": "32936a8c",
+      "ko-KR": "1d02c729",
+      "pt-PT": "11de78d5",
+      "ru-RU": "f5265275"
+    }
+  },
+  "操作失败": {
+    "en-US": "Operation failed",
+    "es-ES": "Operación fallida",
+    "ar-EG": "فشلت العملية",
+    "pt-PT": "Falha na operação",
+    "ru-RU": "Операция не удалась",
+    "ja-JP": "操作が失敗しました",
+    "de-DE": "Der Vorgang ist fehlgeschlagen",
+    "fr-FR": "L'opération a échoué",
+    "ko-KR": "작업 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11232-11240)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11724-11732)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13337-13345)"
+    ],
+    "$id": 8543,
+    "$reviewed": {
+      "ar-EG": "00ac5860",
+      "de-DE": "cd1a550b",
+      "en-US": "c4e6ed95",
+      "es-ES": "4bce5850",
+      "fr-FR": "9cae22a3",
+      "ja-JP": "a4f2d05c",
+      "ko-KR": "166668f8",
+      "pt-PT": "f7d46b8a",
+      "ru-RU": "5a1b18db"
+    }
+  },
+  "从模板改智能文件名": {
+    "en-US": "Change smart file name from template",
+    "es-ES": "Cambiar el nombre del archivo inteligente desde la plantilla",
+    "ar-EG": "تغيير اسم الملف الذكي من القالب",
+    "pt-PT": "Alterar o nome do arquivo inteligente do modelo",
+    "ru-RU": "Изменить имя смарт-файла из шаблона",
+    "ja-JP": "テンプレートからスマートファイル名を変更する",
+    "de-DE": "Ändern Sie den Smart-Dateinamen aus der Vorlage",
+    "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
+    "ko-KR": "템플릿에서 스마트 파일 이름 변경",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11900-11913)"
+    ],
+    "$id": 22254,
+    "$reviewed": {
+      "ar-EG": "63c5bd14",
+      "de-DE": "6cb4da98",
+      "en-US": "a3d515a6",
+      "es-ES": "f912f615",
+      "fr-FR": "145b2585",
+      "ja-JP": "0ababd27",
+      "ko-KR": "35022622",
+      "pt-PT": "30da7727",
+      "ru-RU": "ba7f6c60"
+    }
+  },
+  "更改标签": {
+    "en-US": "Change label",
+    "es-ES": "Cambiar etiqueta",
+    "ar-EG": "تغيير التسمية",
+    "pt-PT": "Alterar rótulo",
+    "ru-RU": "Изменить ярлык",
+    "ja-JP": "ラベルを変更する",
+    "de-DE": "Etikett ändern",
+    "fr-FR": "Changer l'étiquette",
+    "ko-KR": "라벨 변경",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12178-12186)"
+    ],
+    "$id": 22255,
+    "$reviewed": {
+      "ar-EG": "8be3b29a",
+      "de-DE": "90886bef",
+      "en-US": "6c7d2fc9",
+      "es-ES": "633b89d6",
+      "fr-FR": "cc6ea5ae",
+      "ja-JP": "29c7304c",
+      "ko-KR": "132ad9ef",
+      "pt-PT": "923927fa",
+      "ru-RU": "b4822af6"
+    }
+  },
+  "在真实目录中定位": {
+    "en-US": "Locate in real directory",
+    "es-ES": "Ubicar en directorio real",
+    "ar-EG": "تحديد موقع في الدليل الحقيقي",
+    "pt-PT": "Localize no diretório real",
+    "ru-RU": "Найти в реальном каталоге",
+    "ja-JP": "実ディレクトリ内で検索する",
+    "de-DE": "Suchen Sie im echten Verzeichnis",
+    "fr-FR": "Localiser dans un répertoire réel",
+    "ko-KR": "실제 디렉토리에서 찾기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12413-12425)"
+    ],
+    "$id": 8545,
+    "$reviewed": {
+      "ar-EG": "6bf94ea1",
+      "de-DE": "4bed3ba4",
+      "en-US": "dc6af519",
+      "es-ES": "4d7460a9",
+      "fr-FR": "c30b901e",
+      "ja-JP": "cef3b1b1",
+      "ko-KR": "8f25bb35",
+      "pt-PT": "9e5697c9",
+      "ru-RU": "1b5a682a"
+    }
+  },
+  "打开目录失败": {
+    "en-US": "Failed to open directory",
+    "es-ES": "No se pudo abrir el directorio",
+    "ar-EG": "فشل في فتح الدليل",
+    "pt-PT": "Falha ao abrir o diretório",
+    "ru-RU": "Не удалось открыть каталог",
+    "ja-JP": "ディレクトリを開けませんでした",
+    "de-DE": "Verzeichnis konnte nicht geöffnet werden",
+    "fr-FR": "Échec de l'ouverture du répertoire",
+    "ko-KR": "디렉터리를 열지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12721-12731)"
+    ],
+    "$id": 8546,
+    "$reviewed": {
+      "ar-EG": "50da7f27",
+      "de-DE": "e1afe628",
+      "en-US": "3147e73b",
+      "es-ES": "b83834f4",
+      "fr-FR": "1340c5c3",
+      "ja-JP": "8b79e890",
+      "ko-KR": "945e8265",
+      "pt-PT": "b0b69f1c",
+      "ru-RU": "3d814e0c"
+    }
+  },
+  "在虚拟目录中定位": {
+    "en-US": "Locate in virtual directory",
+    "es-ES": "Ubicar en directorio virtual",
+    "ar-EG": "تحديد موقع في الدليل الظاهري",
+    "pt-PT": "Localize no diretório virtual",
+    "ru-RU": "Найти в виртуальном каталоге",
+    "ja-JP": "仮想ディレクトリ内に配置",
+    "de-DE": "Suchen Sie im virtuellen Verzeichnis",
+    "fr-FR": "Localiser dans le répertoire virtuel",
+    "ko-KR": "가상 디렉터리에서 찾기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12788-12800)"
+    ],
+    "$id": 8547,
+    "$reviewed": {
+      "ar-EG": "e27d2e49",
+      "de-DE": "f20ce06d",
+      "en-US": "44344198",
+      "es-ES": "cadcfb24",
+      "fr-FR": "7a2c30fa",
+      "ja-JP": "1a5c2cfd",
+      "ko-KR": "f33bb8d2",
+      "pt-PT": "811d1902",
+      "ru-RU": "c0463aa6"
+    }
+  },
+  "请先导出虚拟目录（虚拟目录不占硬盘空间）": {
+    "en-US": "Please export the virtual directory first (the virtual directory does not occupy hard disk space)",
+    "es-ES": "Exporte primero el directorio virtual (el directorio virtual no ocupa espacio en el disco duro)",
+    "ar-EG": "الرجاء تصدير الدليل الظاهري أولاً (الدليل الظاهري لا يشغل مساحة على القرص الثابت)",
+    "pt-PT": "Exporte primeiro o diretório virtual (o diretório virtual não ocupa espaço no disco rígido)",
+    "ru-RU": "Сначала экспортируйте виртуальный каталог (виртуальный каталог не занимает место на жестком диске).",
+    "ja-JP": "最初に仮想ディレクトリをエクスポートしてください (仮想ディレクトリはハード ディスク領域を占有しません)",
+    "de-DE": "Bitte exportieren Sie zuerst das virtuelle Verzeichnis (das virtuelle Verzeichnis belegt keinen Festplattenspeicher).",
+    "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
+    "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13169-13193)"
+    ],
+    "$id": 8548,
+    "$reviewed": {
+      "ar-EG": "8d43dab8",
+      "de-DE": "7bf8ccf9",
+      "en-US": "aefe4647",
+      "es-ES": "9b7b8e84",
+      "fr-FR": "e29dd718",
+      "ja-JP": "89a52228",
+      "ko-KR": "3bf5dfbd",
+      "pt-PT": "0e49b11d",
+      "ru-RU": "50445b7d"
+    }
+  },
+  "今天": {
+    "en-US": "Today",
+    "es-ES": "Hoy",
+    "ar-EG": "اليوم",
+    "pt-PT": "Hoje",
+    "ru-RU": "Сегодня",
+    "ja-JP": "今日",
+    "de-DE": "Heute",
+    "fr-FR": "Aujourd'hui",
+    "ko-KR": "오늘",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2074-2080)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2757-2763)"
+    ],
+    "$id": 40155,
+    "$reviewed": {
+      "ar-EG": "b76444a3",
+      "de-DE": "1ab33097",
+      "en-US": "24345a14",
+      "es-ES": "565e9824",
+      "fr-FR": "baca97f6",
+      "ja-JP": "574cd4fb",
+      "ko-KR": "2bdce5e8",
+      "pt-PT": "ba008427",
+      "ru-RU": "5d5d2ea2"
+    }
+  },
+  "本周": {
+    "en-US": "This week",
+    "es-ES": "Esta semana",
+    "ar-EG": "هذا الأسبوع",
+    "pt-PT": "Esta semana",
+    "ru-RU": "На этой неделе",
+    "ja-JP": "今週",
+    "de-DE": "Diese Woche",
+    "fr-FR": "Cette semaine",
+    "ko-KR": "이번 주",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2156-2162)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2848-2854)"
+    ],
+    "$id": 40156,
+    "$reviewed": {
+      "ar-EG": "e97122ce",
+      "de-DE": "3973f6e2",
+      "en-US": "7b72883e",
+      "es-ES": "cc74a23b",
+      "fr-FR": "af7dc0a9",
+      "ja-JP": "6a4d15ef",
+      "ko-KR": "89ea2d72",
+      "pt-PT": "cc74a23b",
+      "ru-RU": "9d2b4022"
+    }
+  },
+  "本月": {
+    "en-US": "This month",
+    "es-ES": "Este mes",
+    "ar-EG": "هذا الشهر",
+    "pt-PT": "Este mês",
+    "ru-RU": "В этом месяце",
+    "ja-JP": "今月",
+    "de-DE": "Dieser Monat",
+    "fr-FR": "Ce mois-ci",
+    "ko-KR": "이번 달",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2240-2246)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2941-2947)"
+    ],
+    "$id": 40157,
+    "$reviewed": {
+      "ar-EG": "b7523863",
+      "de-DE": "6705d423",
+      "en-US": "1b478533",
+      "es-ES": "4032ee61",
+      "fr-FR": "3004283c",
+      "ja-JP": "a5c45c77",
+      "ko-KR": "fa72e1d8",
+      "pt-PT": "58aededb",
+      "ru-RU": "d508092a"
+    }
+  },
+  "更早": {
+    "en-US": "Earlier",
+    "es-ES": "Anteriores",
+    "ar-EG": "سابقًا",
+    "pt-PT": "Anteriormente",
+    "ru-RU": "Ранее",
+    "ja-JP": "以前",
+    "de-DE": "Früher",
+    "fr-FR": "Plus ancien",
+    "ko-KR": "이전",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2302-2308)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3010-3016)"
+    ],
+    "$id": 40158,
+    "$reviewed": {
+      "ar-EG": "fab81601",
+      "de-DE": "05b76eab",
+      "en-US": "13f7aee7",
+      "es-ES": "e859e9dd",
+      "fr-FR": "ea06a6e9",
+      "ja-JP": "2642a9da",
+      "ko-KR": "dc03452e",
+      "pt-PT": "b6648fb7",
+      "ru-RU": "ac4ab460"
+    }
+  },
+  "未分析": {
+    "en-US": "Not Analyzed",
+    "es-ES": "No analizado",
+    "ar-EG": "لم يتم تحليلها",
+    "pt-PT": "Não analisado",
+    "ru-RU": "Не проанализировано",
+    "ja-JP": "未分析",
+    "de-DE": "Nicht analysiert",
+    "fr-FR": "Non analysé",
+    "ko-KR": "분석되지 않음",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13866-13873)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3084-3091)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4391-4398)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(5120-5127)"
+    ],
+    "$id": 40159,
+    "$reviewed": {
+      "ar-EG": "249fc4db",
+      "de-DE": "e4451866",
+      "en-US": "e7031e47",
+      "es-ES": "24a6f26d",
+      "fr-FR": "711d41b5",
+      "ja-JP": "182f47a0",
+      "ko-KR": "d1119f06",
+      "pt-PT": "e09cb262",
+      "ru-RU": "e858feaf"
+    }
+  },
+  "图片": {
+    "en-US": "Picture",
+    "es-ES": "Imagen",
+    "ar-EG": "صورة",
+    "pt-PT": "Foto",
+    "ru-RU": "картина",
+    "ja-JP": "画像",
+    "de-DE": "Bild",
+    "fr-FR": "Image",
+    "ko-KR": "그림",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3499-3505)"],
+    "$id": 40160,
+    "$reviewed": {
+      "ar-EG": "b9419568",
+      "de-DE": "d4248534",
+      "en-US": "61852524",
+      "es-ES": "100f9979",
+      "fr-FR": "50e19fda",
+      "ja-JP": "8ba657d6",
+      "ko-KR": "8a512aa8",
+      "pt-PT": "0f5e4f08",
+      "ru-RU": "4e4cc5c9"
+    }
+  },
+  "视频": {
+    "en-US": "Video",
+    "es-ES": "Video",
+    "ar-EG": "فيديو",
+    "pt-PT": "Vídeo",
+    "ru-RU": "видео",
+    "ja-JP": "ビデオ",
+    "de-DE": "Video",
+    "fr-FR": "Vidéo",
+    "ko-KR": "동영상",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3608-3614)"],
+    "$id": 40161,
+    "$reviewed": {
+      "ar-EG": "17daa024",
+      "de-DE": "bc17c1f0",
+      "en-US": "bc17c1f0",
+      "es-ES": "bc17c1f0",
+      "fr-FR": "304f6ca4",
+      "ja-JP": "6f08bb70",
+      "ko-KR": "6f2757b6",
+      "pt-PT": "03e7e13e",
+      "ru-RU": "be5983f0"
+    }
+  },
+  "音频": {
+    "en-US": "Audio",
+    "es-ES": "Audio",
+    "ar-EG": "صوتي",
+    "pt-PT": "Áudio",
+    "ru-RU": "Аудио",
+    "ja-JP": "オーディオ",
+    "de-DE": "Audio",
+    "fr-FR": "Audio",
+    "ko-KR": "오디오",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3717-3723)"],
+    "$id": 40162,
+    "$reviewed": {
+      "ar-EG": "50987639",
+      "de-DE": "acdac205",
+      "en-US": "acdac205",
+      "es-ES": "acdac205",
+      "fr-FR": "acdac205",
+      "ja-JP": "3518c34d",
+      "ko-KR": "295e3a86",
+      "pt-PT": "54a83df6",
+      "ru-RU": "24321cb5"
+    }
+  },
+  "文档": {
+    "en-US": "Document",
+    "es-ES": "Documentos",
+    "ar-EG": "مستند",
+    "pt-PT": "Documento",
+    "ru-RU": "Документы",
+    "ja-JP": "ドキュメント",
+    "de-DE": "Dokument",
+    "fr-FR": "Document",
+    "ko-KR": "문서",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3832-3838)"],
+    "$id": 40163,
+    "$reviewed": {
+      "ar-EG": "d9381107",
+      "de-DE": "2ccbe166",
+      "en-US": "e214b8a2",
+      "es-ES": "364da6cb",
+      "fr-FR": "e214b8a2",
+      "ja-JP": "427e87e1",
+      "ko-KR": "19e4eb25",
+      "pt-PT": "8ae11c99",
+      "ru-RU": "9b19ad0c"
+    }
+  },
+  "其他文件": {
+    "en-US": "Other file",
+    "es-ES": "Otros ficheros",
+    "ar-EG": "ملفات أخرى",
+    "pt-PT": "Outros ficheiros",
+    "ru-RU": "Другой файл",
+    "ja-JP": "その他のファイル",
+    "de-DE": "Andere Datei",
+    "fr-FR": "Autre fichier",
+    "ko-KR": "기타 파일",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3892-3900)"],
+    "$id": 40164,
+    "$reviewed": {
+      "ar-EG": "28c79092",
+      "de-DE": "b028ce1b",
+      "en-US": "9b96f362",
+      "es-ES": "47e26373",
+      "fr-FR": "77f8cf58",
+      "ja-JP": "3822b5c4",
+      "ko-KR": "9a97ab07",
+      "pt-PT": "de5e0d26",
+      "ru-RU": "b34e0976"
+    }
+  },
+  "分析失败": {
+    "en-US": "Analysis Failed",
+    "es-ES": "El análisis falló",
+    "ar-EG": "فشل التحليل",
+    "pt-PT": "Falha na análise",
+    "ru-RU": "Анализ не выполнен",
+    "ja-JP": "分析に失敗しました",
+    "de-DE": "Die Analyse ist fehlgeschlagen",
+    "fr-FR": "L'analyse a échoué",
+    "ko-KR": "분석 실패",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4660-4668)"],
+    "$id": 40165,
+    "$reviewed": {
+      "ar-EG": "486d9210",
+      "de-DE": "18d7a0b9",
+      "en-US": "ed120bd8",
+      "es-ES": "92ef4a40",
+      "fr-FR": "14b05060",
+      "ja-JP": "ee689c84",
+      "ko-KR": "15b661c9",
+      "pt-PT": "7ff86e83",
+      "ru-RU": "2406e2af"
+    }
+  },
+  "未分类": {
+    "en-US": "Uncategorized",
+    "es-ES": "Sin clasificar",
+    "ar-EG": "غير مصنف",
+    "pt-PT": "Não classificado",
+    "ru-RU": "Без категории",
+    "ja-JP": "未分類",
+    "de-DE": "Nicht klassifiziert",
+    "fr-FR": "Non classifié",
+    "ko-KR": "분류되지 않음",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9653-9660)"],
+    "$id": 40166,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "cd0f2a61",
+      "en-US": "4ef7d73c",
+      "es-ES": "297326f2",
+      "fr-FR": "fc86ba34",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "7083d2cb",
+      "ru-RU": "5aaa8a16"
+    }
+  },
+  "正在聚类分组…": {
+    "en-US": "Clustering into groups…",
+    "es-ES": "Agrupando en clústeres…",
+    "ar-EG": "جارٍ التجميع في مجموعات…",
+    "pt-PT": "A agrupar em conjuntos…",
+    "ru-RU": "Кластеризация по группам…",
+    "ja-JP": "クラスタリング中…",
+    "de-DE": "Wird gruppiert…",
+    "fr-FR": "Regroupement en cours…",
+    "ko-KR": "그룹으로 클러스터링 중…",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13721-13732)"
+    ],
+    "$id": 40167,
+    "$reviewed": {
+      "ar-EG": "002844f6",
+      "de-DE": "496b7a34",
+      "en-US": "183b66bf",
+      "es-ES": "d68604c8",
+      "fr-FR": "f603a760",
+      "ja-JP": "63eb8300",
+      "ko-KR": "847cd78b",
+      "pt-PT": "7a4d60e9",
+      "ru-RU": "9b9f090b"
+    }
+  },
+  "未归类": {
+    "en-US": "Uncategorized",
+    "es-ES": "Sin categoría",
+    "ar-EG": "غير مصنف",
+    "pt-PT": "Sem categoria",
+    "ru-RU": "Без категории",
+    "ja-JP": "未分類",
+    "de-DE": "Nicht kategorisiert",
+    "fr-FR": "Non classé",
+    "ko-KR": "분류되지 않음",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13937-13944)"
+    ],
+    "$id": 40168,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "c86f3b28",
+      "en-US": "4ef7d73c",
+      "es-ES": "0849d01e",
+      "fr-FR": "2ae22fc1",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "de2bff85",
+      "ru-RU": "5aaa8a16"
+    }
+  },
+  "其他主题": {
+    "en-US": "Other topics",
+    "es-ES": "Otros temas",
+    "ar-EG": "مواضيع أخرى",
+    "pt-PT": "Outros tópicos",
+    "ru-RU": "Другие темы",
+    "ja-JP": "その他のトピック",
+    "de-DE": "Andere Themen",
+    "fr-FR": "Autres sujets",
+    "ko-KR": "기타 주제",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(16274-16282)"
+    ],
+    "$id": 40555,
+    "$reviewed": {
+      "ar-EG": "aedfcf83",
+      "de-DE": "329f7ee4",
+      "en-US": "d7c4b572",
+      "es-ES": "ce66c6ab",
+      "fr-FR": "21208a5e",
+      "ja-JP": "4dc552c8",
+      "ko-KR": "67a5384a",
+      "pt-PT": "f92f8e94",
+      "ru-RU": "6b1bb862"
     }
   }
 }

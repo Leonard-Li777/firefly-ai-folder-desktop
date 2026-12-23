@@ -1,4 +1,6 @@
+import * as fs from 'node:fs'
 import * as os from 'node:os'
+import * as path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('electron', () => ({
@@ -193,5 +195,15 @@ describe('EngineBridge 引擎生命周期故障结构化直采 (AC-7 Desktop)', 
     vi.setSystemTime(new Date(2026, 11, 23, 0, 1, 0))
     expect((bridge as any).reportLifecycleFault('engine_error', 'ERR_NEXT_DAY', 'tail')).toBe(true)
     expect(events).toHaveLength(ENGINE_FAULT_DAILY_LIMIT + 1)
+  })
+
+  it('防循环依赖 TDZ 回归：engine-bridge-base.ts 不得静态导入 posthog-service', () => {
+    const baseFile = path.resolve(
+      __dirname,
+      '../../src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-base.ts'
+    )
+    const source = fs.readFileSync(baseFile, 'utf8')
+    expect(source).not.toMatch(/^\s*import\s+[^;]*from\s+['"][^'"]*posthog-service['"]/m)
+    expect(source).toContain("import('../../../services/posthog-service')")
   })
 })
