@@ -10,6 +10,23 @@
  * 5. 命中目标后触发全局控制条高亮脉冲 (Highlight Pulse) 反馈，完成后自动清理 DOM
  */
 
+/** 在 Keep-Alive 多视图并存 DOM 中定位当前可见视图内的目标元素，跳过 inert / opacity-0 的隐藏副本 */
+function findVisibleElement(selector: string): HTMLElement | null {
+  const candidates = Array.from(document.querySelectorAll(selector)) as HTMLElement[]
+  if (candidates.length === 0) return null
+
+  const visibleCandidates = candidates.filter(
+    el => !el.closest('[inert]') && !el.closest('.opacity-0')
+  )
+  for (const el of visibleCandidates) {
+    const rect = el.getBoundingClientRect()
+    if (rect.width > 0 || rect.height > 0) {
+      return el
+    }
+  }
+  return visibleCandidates[0] ?? candidates[0]
+}
+
 export function triggerTTSFlyAnimation(sourceElement: HTMLElement | null): void {
   if (typeof window === 'undefined' || typeof document === 'undefined' || !sourceElement) {
     return
@@ -22,13 +39,13 @@ export function triggerTTSFlyAnimation(sourceElement: HTMLElement | null): void 
       return
     }
 
-    // 寻找目标元素：优先全局 TTS 播放条，若尚未渲染则以用户头像或 Header 右侧区域为目标
-    let targetElement = document.querySelector('[data-testid="global-tts-playback-bar"]') as HTMLElement | null
+    // 寻找目标元素：优先当前可见视图中的全局 TTS 播放条，若尚未渲染则以用户头像或 Header 右侧区域为目标
+    let targetElement = findVisibleElement('[data-testid="global-tts-playback-bar"]')
     if (!targetElement) {
-      targetElement = document.querySelector('[data-testid="user-avatar-button"]') as HTMLElement | null
+      targetElement = findVisibleElement('[data-testid="user-avatar-button"]')
     }
     if (!targetElement) {
-      targetElement = document.querySelector('.no-drag.flex-shrink-0') as HTMLElement | null
+      targetElement = findVisibleElement('.no-drag.flex-shrink-0')
     }
 
     // 目标坐标：若找不到目标则默认飞向右上角 Header 区域 (视口右侧偏移 180px, 顶边 18px)
@@ -47,7 +64,8 @@ export function triggerTTSFlyAnimation(sourceElement: HTMLElement | null): void 
     // 创建飞行动画胶囊小光球
     const flyer = document.createElement('div')
     flyer.setAttribute('data-no-drag', '')
-    flyer.className = 'fixed pointer-events-none select-none z-[9999] flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg'
+    flyer.className =
+      'fixed pointer-events-none select-none z-[9999] flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg'
     flyer.style.width = '24px'
     flyer.style.height = '24px'
     flyer.style.left = `${startX - 12}px`
@@ -87,8 +105,8 @@ export function triggerTTSFlyAnimation(sourceElement: HTMLElement | null): void 
     animation.onfinish = () => {
       flyer.remove()
 
-      // 飞入到达后，使目标全局播放条产生一次精致的高亮光晕脉冲 (Pulse Glow)
-      const finalTarget = document.querySelector('[data-testid="global-tts-playback-bar"]') as HTMLElement | null
+      // 飞入到达后，使当前可见视图中的目标全局播放条产生一次精致的高亮光晕脉冲 (Pulse Glow)
+      const finalTarget = findVisibleElement('[data-testid="global-tts-playback-bar"]')
       if (finalTarget) {
         finalTarget.classList.add('tts-bar-pulse-highlight')
         setTimeout(() => {

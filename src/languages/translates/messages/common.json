@@ -83,8 +83,8 @@
     "ko-KR": "재설정",
     "$files": [
       "src/renderer/components/common/CardSizePopover.tsx(3791-3797)",
-      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9972-9978)",
-      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8152-8158)",
+      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(11232-11238)",
+      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(9348-9354)",
       "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18622-18628)"
     ],
     "$id": 7974,
@@ -845,7 +845,8 @@
       "src/renderer/components/common/FooterNoticeBanner.tsx(4824-4830)",
       "src/renderer/components/common/FooterNoticeBanner.tsx(4848-4854)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(11813-11819)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(11846-11852)"
+      "src/renderer/components/common/FooterUpdateStatus.tsx(11846-11852)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(14891-14897)"
     ],
     "$id": 39465,
     "$reviewed": {
@@ -1196,7 +1197,8 @@
     "ko-KR": "재시도",
     "$files": [
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(20585-20591)",
-      "src/renderer/components/common/ErrorBoundary.tsx(2549-2555)"
+      "src/renderer/components/common/ErrorBoundary.tsx(4419-4425)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(18619-18625)"
     ],
     "$id": 3892,
     "$reviewed": {
@@ -1499,6 +1501,175 @@
       "ru-RU": "18f4daf0"
     }
   },
+  "当前区域": {
+    "en-US": "Current area",
+    "es-ES": "área actual",
+    "ar-EG": "المنطقة الحالية",
+    "pt-PT": "área atual",
+    "ru-RU": "текущая область",
+    "ja-JP": "現在のエリア",
+    "de-DE": "Aktuellen Bereich",
+    "fr-FR": "Zone actuelle",
+    "ko-KR": "현재 지역",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1187-1195)"],
+    "$id": 35239
+  },
+  "{panel}加载失败": {
+    "en-US": "{panel}Loading failed",
+    "es-ES": "{panel}Error al cargar",
+    "ar-EG": "{panel}فشل التحميل",
+    "pt-PT": "{panel}Falha no carregamento",
+    "ru-RU": "{panel}Загрузка не удалась",
+    "ja-JP": "{panel}読み込みに失敗しました",
+    "de-DE": "{panel}Laden fehlgeschlagen",
+    "fr-FR": "{panel}Échec du chargement",
+    "ko-KR": "{panel}로드 실패",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1427-1442)"],
+    "$id": 35240
+  },
+  "界面模块加载失败": {
+    "en-US": "Interface module loading failed",
+    "es-ES": "Error al cargar el módulo de interfaz",
+    "ar-EG": "فشل تحميل وحدة الواجهة",
+    "pt-PT": "Falha no carregamento do módulo de interface",
+    "ru-RU": "Загрузка интерфейсного модуля не удалась",
+    "ja-JP": "インターフェースモジュールのロードに失敗しました",
+    "de-DE": "Das Laden des Schnittstellenmoduls ist fehlgeschlagen",
+    "fr-FR": "Le chargement du module d'interface a échoué",
+    "ko-KR": "인터페이스 모듈 로딩 실패",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1469-1481)"],
+    "$id": 35241
+  },
+  "系统可用内存或虚拟内存不足，或本地资源服务暂时繁忙，导致界面模块未能完成加载。": {
+    "en-US": "The system's available memory or virtual memory is insufficient, or the local resource service is temporarily busy, causing the interface module to fail to complete loading.",
+    "es-ES": "La memoria disponible o la memoria virtual del sistema es insuficiente o el servicio de recursos local está temporalmente ocupado, lo que provoca que el módulo de interfaz no complete la carga.",
+    "ar-EG": "الذاكرة المتوفرة للنظام أو الذاكرة الظاهرية غير كافية، أو أن خدمة الموارد المحلية مشغولة مؤقتًا، مما يتسبب في فشل وحدة الواجهة في إكمال التحميل.",
+    "pt-PT": "A memória disponível ou memória virtual do sistema é insuficiente ou o serviço de recurso local está temporariamente ocupado, fazendo com que o módulo de interface não consiga concluir o carregamento.",
+    "ru-RU": "Доступной или виртуальной памяти системы недостаточно, или служба локальных ресурсов временно занята, из-за чего интерфейсный модуль не может завершить загрузку.",
+    "ja-JP": "システムの利用可能なメモリまたは仮想メモリが不十分であるか、ローカル リソース サービスが一時的にビジー状態であるため、インターフェイス モジュールのロードが完了できません。",
+    "de-DE": "Der verfügbare oder virtuelle Speicher des Systems reicht nicht aus oder der lokale Ressourcendienst ist vorübergehend ausgelastet, was dazu führt, dass das Schnittstellenmodul nicht vollständig geladen werden kann.",
+    "fr-FR": "La mémoire disponible ou la mémoire virtuelle du système est insuffisante, ou le service de ressources local est temporairement occupé, ce qui empêche le module d'interface de terminer le chargement.",
+    "ko-KR": "시스템의 사용 가능한 메모리 또는 가상 메모리가 부족하거나 로컬 리소스 서비스가 일시적으로 사용 중이어서 인터페이스 모듈 로드가 완료되지 않습니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1498-1550)"],
+    "$id": 35242
+  },
+  "关闭占用内存较高的后台程序（或退出重复打开的应用实例）以释放系统内存": {
+    "en-US": "Close background programs that occupy high memory (or exit repeatedly opened application instances) to free up system memory",
+    "es-ES": "Cierre los programas en segundo plano que ocupan mucha memoria (o salga de instancias de aplicaciones abiertas repetidamente) para liberar memoria del sistema.",
+    "ar-EG": "أغلق برامج الخلفية التي تشغل ذاكرة كبيرة (أو تخرج من مثيلات التطبيقات المفتوحة بشكل متكرر) لتحرير ذاكرة النظام",
+    "pt-PT": "Feche programas em segundo plano que ocupam muita memória (ou saia de instâncias de aplicativos abertas repetidamente) para liberar memória do sistema",
+    "ru-RU": "Закройте фоновые программы, которые занимают большой объем памяти (или закройте неоднократно открываемые экземпляры приложений), чтобы освободить системную память.",
+    "ja-JP": "大量のメモリを占有しているバックグラウンド プログラムを閉じて (または、繰り返し開いているアプリケーション インスタンスを終了して)、システム メモリを解放します。",
+    "de-DE": "Schließen Sie Hintergrundprogramme, die viel Speicher belegen (oder beenden Sie wiederholt geöffnete Anwendungsinstanzen), um Systemspeicher freizugeben",
+    "fr-FR": "Fermez les programmes en arrière-plan qui occupent beaucoup de mémoire (ou quittez les instances d'application ouvertes à plusieurs reprises) pour libérer de la mémoire système.",
+    "ko-KR": "높은 메모리를 차지하는 백그라운드 프로그램을 닫거나 반복적으로 열려 있는 애플리케이션 인스턴스를 종료하여 시스템 메모리를 확보합니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1587-1625)"],
+    "$id": 35243
+  },
+  "点击下方「重试」重新加载该模块，无需重启整个应用": {
+    "en-US": "Click \"Retry\" below to reload the module without restarting the entire application.",
+    "es-ES": "Haga clic en \"Reintentar\" a continuación para recargar el módulo sin reiniciar toda la aplicación.",
+    "ar-EG": "انقر فوق \"إعادة المحاولة\" أدناه لإعادة تحميل الوحدة دون إعادة تشغيل التطبيق بأكمله.",
+    "pt-PT": "Clique em \"Tentar novamente\" abaixo para recarregar o módulo sem reiniciar o aplicativo inteiro.",
+    "ru-RU": "Нажмите «Повторить» ниже, чтобы перезагрузить модуль без перезапуска всего приложения.",
+    "ja-JP": "アプリケーション全体を再起動せずにモジュールを再ロードするには、下の「再試行」をクリックしてください。",
+    "de-DE": "Klicken Sie unten auf „Wiederholen“, um das Modul neu zu laden, ohne die gesamte Anwendung neu zu starten.",
+    "fr-FR": "Cliquez sur \"Réessayer\" ci-dessous pour recharger le module sans redémarrer l'intégralité de l'application.",
+    "ko-KR": "전체 애플리케이션을 다시 시작하지 않고 모듈을 다시 로드하려면 아래의 '다시 시도'를 클릭하세요.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1636-1664)"],
+    "$id": 35244
+  },
+  "若重试后仍无法加载，请点击「刷新页面」或重启应用": {
+    "en-US": "If it still cannot be loaded after trying again, please click \"Refresh Page\" or restart the application.",
+    "es-ES": "Si aún no se puede cargar después de intentarlo nuevamente, haga clic en \"Actualizar página\" o reinicie la aplicación.",
+    "ar-EG": "إذا ظل لا يمكن تحميله بعد المحاولة مرة أخرى، فيرجى النقر فوق \"تحديث الصفحة\" أو إعادة تشغيل التطبيق.",
+    "pt-PT": "Se ainda não for possível carregá-lo depois de tentar novamente, clique em \"Atualizar página\" ou reinicie o aplicativo.",
+    "ru-RU": "Если после повторной попытки загрузка по-прежнему невозможна, нажмите «Обновить страницу» или перезапустите приложение.",
+    "ja-JP": "再度試しても読み込めない場合は、「ページを更新」をクリックするか、アプリケーションを再起動してください。",
+    "de-DE": "Wenn es nach einem erneuten Versuch immer noch nicht geladen werden kann, klicken Sie bitte auf „Seite aktualisieren“ oder starten Sie die Anwendung neu.",
+    "fr-FR": "S'il ne peut toujours pas être chargé après avoir réessayé, veuillez cliquer sur « Actualiser la page » ou redémarrer l'application.",
+    "ko-KR": "다시 시도한 후에도 여전히 로드할 수 없는 경우 \"페이지 새로 고침\"을 클릭하거나 애플리케이션을 다시 시작하십시오.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1675-1703)"],
+    "$id": 35245
+  },
+  "{panel}因系统资源不足无法显示": {
+    "en-US": "{panel}cannot be displayed due to insufficient system resources.",
+    "es-ES": "{panel}no se puede mostrar debido a recursos insuficientes del sistema.",
+    "ar-EG": "{panel}لا يمكن عرضه بسبب عدم كفاية موارد النظام.",
+    "pt-PT": "{panel}não pode ser exibido devido a recursos insuficientes do sistema.",
+    "ru-RU": "{panel}невозможно отобразить из-за недостаточности системных ресурсов.",
+    "ja-JP": "システム リソースが不足しているため、{panel} を表示できません。",
+    "de-DE": "{panel}kann aufgrund unzureichender Systemressourcen nicht angezeigt werden.",
+    "fr-FR": "{panel}ne peut pas être affiché en raison de ressources système insuffisantes.",
+    "ko-KR": "{panel}시스템 리소스가 부족하여 표시할 수 없습니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1877-1899)"],
+    "$id": 35246
+  },
+  "系统资源不足": {
+    "en-US": "Insufficient system resources",
+    "es-ES": "Recursos del sistema insuficientes",
+    "ar-EG": "موارد النظام غير كافية",
+    "pt-PT": "Recursos de sistema insuficientes",
+    "ru-RU": "Недостаточно системных ресурсов",
+    "ja-JP": "システムリソースが不十分です",
+    "de-DE": "Unzureichende Systemressourcen",
+    "fr-FR": "Ressources système insuffisantes",
+    "ko-KR": "시스템 리소스가 부족함",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1926-1936)"],
+    "$id": 35249
+  },
+  "当前系统内存或显存余量偏低，导致界面渲染或媒体解码受限。": {
+    "en-US": "The current system memory or video memory margin is low, resulting in limited interface rendering or media decoding.",
+    "es-ES": "El margen actual de memoria del sistema o de memoria de video es bajo, lo que resulta en una representación de interfaz o decodificación de medios limitada.",
+    "ar-EG": "ذاكرة النظام الحالية أو هامش ذاكرة الفيديو منخفض، مما يؤدي إلى محدودية عرض الواجهة أو فك تشفير الوسائط.",
+    "pt-PT": "A memória atual do sistema ou margem de memória de vídeo é baixa, resultando em renderização de interface ou decodificação de mídia limitada.",
+    "ru-RU": "Текущий запас системной памяти или видеопамяти низкий, что приводит к ограничению рендеринга интерфейса или декодирования мультимедиа.",
+    "ja-JP": "現在のシステム メモリまたはビデオ メモリのマージンが低いため、インターフェイスのレンダリングやメディアのデコードが制限されます。",
+    "de-DE": "Die aktuelle Systemspeicher- oder Videospeicherreserve ist niedrig, was zu einer eingeschränkten Schnittstellenwiedergabe oder Mediendekodierung führt.",
+    "fr-FR": "La marge actuelle de la mémoire système ou de la mémoire vidéo est faible, ce qui entraîne un rendu d'interface ou un décodage multimédia limité.",
+    "ko-KR": "현재 시스템 메모리나 비디오 메모리 마진이 낮아 인터페이스 렌더링이나 미디어 디코딩이 제한됩니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1953-1985)"],
+    "$id": 35251
+  },
+  "关闭部分占用高内存或显存的软件后，点击「重试」": {
+    "en-US": "After closing some software that takes up a lot of memory or video memory, click \"Retry\"",
+    "es-ES": "Después de cerrar algún software que ocupa mucha memoria o memoria de video, haga clic en \"Reintentar\"",
+    "ar-EG": "بعد إغلاق بعض البرامج التي تشغل مساحة كبيرة من الذاكرة أو ذاكرة الفيديو، انقر فوق \"إعادة المحاولة\"",
+    "pt-PT": "Após fechar algum software que ocupa muita memória ou memória de vídeo, clique em “Tentar novamente”",
+    "ru-RU": "После закрытия какого-либо программного обеспечения, занимающего много памяти или видеопамяти, нажмите «Повторить попытку».",
+    "ja-JP": "メモリやビデオメモリを多く消費するソフトウェアを終了した後、「再試行」をクリックしてください。",
+    "de-DE": "Klicken Sie nach dem Schließen einer Software, die viel Speicher oder Videospeicher beansprucht, auf „Wiederholen“.",
+    "fr-FR": "Après avoir fermé certains logiciels qui occupent beaucoup de mémoire ou de mémoire vidéo, cliquez sur « Réessayer »",
+    "ko-KR": "메모리나 비디오 메모리를 많이 차지하는 일부 소프트웨어를 닫은 후 \"다시 시도\"를 클릭하세요.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2015-2042)"],
+    "$id": 35371
+  },
+  "如预览画面或硬件加速仍异常，请重启应用以恢复 GPU 渲染": {
+    "en-US": "If the preview screen or hardware acceleration is still abnormal, please restart the application to resume GPU rendering.",
+    "es-ES": "Si la pantalla de vista previa o la aceleración del hardware siguen siendo anormales, reinicie la aplicación para reanudar el procesamiento de la GPU.",
+    "ar-EG": "إذا كانت شاشة المعاينة أو تسريع الأجهزة لا يزال غير طبيعي، فيرجى إعادة تشغيل التطبيق لاستئناف عرض GPU.",
+    "pt-PT": "Se a tela de visualização ou a aceleração do hardware ainda estiverem anormais, reinicie o aplicativo para retomar a renderização da GPU.",
+    "ru-RU": "Если экран предварительного просмотра или аппаратное ускорение по-прежнему работают ненормально, перезапустите приложение, чтобы возобновить рендеринг с помощью графического процессора.",
+    "ja-JP": "それでもプレビュー画面やハードウェアアクセラレーションが異常な場合は、アプリケーションを再起動してGPUレンダリングを再開してください。",
+    "de-DE": "Wenn der Vorschaubildschirm oder die Hardwarebeschleunigung immer noch nicht normal ist, starten Sie bitte die Anwendung neu, um das GPU-Rendering fortzusetzen.",
+    "fr-FR": "Si l'écran d'aperçu ou l'accélération matérielle sont toujours anormaux, veuillez redémarrer l'application pour reprendre le rendu GPU.",
+    "ko-KR": "미리보기 화면이나 하드웨어 가속이 여전히 비정상적인 경우 애플리케이션을 다시 시작하여 GPU 렌더링을 재개하세요.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2053-2086)"],
+    "$id": 35372
+  },
+  "{panel}出现异常": {
+    "en-US": "{panel}Exception occurred",
+    "es-ES": "{panel}Se produjo una excepción",
+    "ar-EG": "{panel}حدث استثناء",
+    "pt-PT": "{panel}Ocorreu uma exceção",
+    "ru-RU": "{panel}Произошло исключение",
+    "ja-JP": "{panel}例外が発生しました",
+    "de-DE": "{panel}Ausnahme aufgetreten",
+    "fr-FR": "{panel}Une exception s'est produite",
+    "ko-KR": "{panel}예외가 발생했습니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2181-2196)"],
+    "$id": 35373
+  },
   "应用出现错误": {
     "en-US": "An error occurred in the application",
     "es-ES": "La aplicación ha encontrado un error",
@@ -1509,7 +1680,7 @@
     "de-DE": "Anwendung ist auf einen Fehler gestoßen",
     "fr-FR": "L'application a rencontré une erreur",
     "ko-KR": "앱에서 오류가 발생했습니다",
-    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(1471-1481)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2223-2233)"],
     "$id": 3888,
     "$reviewed": {
       "ar-EG": "ec2ef432",
@@ -1523,29 +1694,70 @@
       "ru-RU": "737056ae"
     }
   },
-  "很抱歉，应用遇到了一个错误。请尝试刷新页面或重启应用。": {
-    "en-US": "We're sorry, the application encountered an error. Please try refreshing the page or restarting the application.",
-    "es-ES": "Lo sentimos, la aplicación ha encontrado un error. Por favor, intente actualizar la página o reiniciar la aplicación.",
-    "ar-EG": "عذراً، واجه التطبيق خطأً. يرجى محاولة تحديث الصفحة أو إعادة تشغيل التطبيق.",
-    "pt-PT": "Lamentamos, mas a aplicação encontrou um erro. Tente atualizar a página ou reiniciar a aplicação.",
-    "ru-RU": "Приносим свои извинения, в приложении произошла ошибка. Попробуйте обновить страницу или перезапустить приложение.",
-    "ja-JP": "申し訳ありませんが、アプリケーションでエラーが発生しました。ページを更新するか、アプリを再起動してください。",
-    "de-DE": "Es tut uns leid, die Anwendung ist auf einen Fehler gestoßen. Bitte versuchen Sie, die Seite zu aktualisieren oder die Anwendung neu zu starten.",
-    "fr-FR": "Désolé, l'application a rencontré une erreur. Veuillez essayer d'actualiser la page ou redémarrer l'application.",
-    "ko-KR": "죄송합니다. 앱에 오류가 발생했습니다. 페이지를 새로고침하거나 앱을 재시작해 보세요.",
-    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(1551-1582)"],
-    "$id": 3889,
-    "$reviewed": {
-      "ar-EG": "b223d9cd",
-      "de-DE": "f81d0af0",
-      "en-US": "17cb5fdf",
-      "es-ES": "f7afcf98",
-      "fr-FR": "d76a1042",
-      "ja-JP": "bf513f8f",
-      "ko-KR": "9cf19827",
-      "pt-PT": "933d9453",
-      "ru-RU": "6bce5cb1"
-    }
+  "{panel}渲染时发生意外错误，其他功能区域不受影响。": {
+    "en-US": "{panel}An unexpected error occurred during rendering, and other functional areas are not affected.",
+    "es-ES": "{panel}Se produjo un error inesperado durante el renderizado y otras áreas funcionales no se ven afectadas.",
+    "ar-EG": "{panel}حدث خطأ غير متوقع أثناء العرض، ولم تتأثر المجالات الوظيفية الأخرى.",
+    "pt-PT": "{panel}Ocorreu um erro inesperado durante a renderização e outras áreas funcionais não foram afetadas.",
+    "ru-RU": "{panel}Во время рендеринга произошла непредвиденная ошибка. Другие функциональные области не затронуты.",
+    "ja-JP": "{panel}レンダリング中に予期しないエラーが発生しました。他の機能領域は影響を受けません。",
+    "de-DE": "{panel}Beim Rendern ist ein unerwarteter Fehler aufgetreten und andere Funktionsbereiche sind nicht betroffen.",
+    "fr-FR": "{panel}Une erreur inattendue s'est produite lors du rendu et les autres zones fonctionnelles ne sont pas affectées.",
+    "ko-KR": "{panel}렌더링 중에 예기치 않은 오류가 발생했으며 다른 기능 영역은 영향을 받지 않습니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2282-2314)"],
+    "$id": 35374
+  },
+  "应用渲染时遇到意外错误。": {
+    "en-US": "An unexpected error was encountered while applying rendering.",
+    "es-ES": "Se encontró un error inesperado al aplicar el renderizado.",
+    "ar-EG": "تمت مواجهة خطأ غير متوقع أثناء تطبيق العرض.",
+    "pt-PT": "Um erro inesperado foi encontrado ao aplicar a renderização.",
+    "ru-RU": "При применении рендеринга произошла непредвиденная ошибка.",
+    "ja-JP": "レンダリングの適用中に予期しないエラーが発生しました。",
+    "de-DE": "Beim Anwenden des Renderings ist ein unerwarteter Fehler aufgetreten.",
+    "fr-FR": "Une erreur inattendue s'est produite lors de l'application du rendu.",
+    "ko-KR": "렌더링을 적용하는 동안 예상치 못한 오류가 발생했습니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2349-2365)"],
+    "$id": 35375
+  },
+  "点击「重试」尝试恢复当前界面": {
+    "en-US": "Click \"Retry\" to try to restore the current interface",
+    "es-ES": "Haga clic en \"Reintentar\" para intentar restaurar la interfaz actual.",
+    "ar-EG": "انقر فوق \"إعادة المحاولة\" لمحاولة استعادة الواجهة الحالية",
+    "pt-PT": "Clique em \"Tentar novamente\" para tentar restaurar a interface atual",
+    "ru-RU": "Нажмите «Повторить», чтобы попытаться восстановить текущий интерфейс.",
+    "ja-JP": "「再試行」をクリックして、現在のインターフェースの復元を試みます。",
+    "de-DE": "Klicken Sie auf „Wiederholen“, um zu versuchen, die aktuelle Schnittstelle wiederherzustellen",
+    "fr-FR": "Cliquez sur \"Réessayer\" pour essayer de restaurer l'interface actuelle",
+    "ko-KR": "현재 인터페이스를 복원하려면 \"다시 시도\"를 클릭하세요.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2391-2409)"],
+    "$id": 35376
+  },
+  "如问题反复出现，可点击「刷新页面」或重启应用，并展开「错误详情」排查": {
+    "en-US": "If the problem occurs repeatedly, you can click \"Refresh Page\" or restart the application, and expand the \"Error Details\" troubleshooting",
+    "es-ES": "Si el problema ocurre repetidamente, puede hacer clic en \"Actualizar página\" o reiniciar la aplicación y expandir la solución de problemas \"Detalles del error\".",
+    "ar-EG": "إذا تكررت المشكلة بشكل متكرر، فيمكنك النقر فوق \"تحديث الصفحة\" أو إعادة تشغيل التطبيق، وتوسيع استكشاف الأخطاء وإصلاحها \"تفاصيل الخطأ\"",
+    "pt-PT": "Se o problema ocorrer repetidamente, você pode clicar em \"Atualizar página\" ou reiniciar o aplicativo e expandir a solução de problemas \"Detalhes do erro\"",
+    "ru-RU": "Если проблема возникает неоднократно, вы можете нажать «Обновить страницу» или перезапустить приложение и развернуть раздел устранения неполадок «Сведения об ошибке».",
+    "ja-JP": "問題が繰り返し発生する場合は、[ページを更新] をクリックするか、アプリケーションを再起動して、[エラーの詳細] トラブルシューティングを展開します。",
+    "de-DE": "Wenn das Problem wiederholt auftritt, können Sie auf „Seite aktualisieren“ klicken oder die Anwendung neu starten und die Fehlerbehebung unter „Fehlerdetails“ erweitern",
+    "fr-FR": "Si le problème se produit à plusieurs reprises, vous pouvez cliquer sur « Actualiser la page » ou redémarrer l'application et développer le dépannage « Détails de l'erreur ».",
+    "ko-KR": "문제가 반복적으로 발생하는 경우 \"페이지 새로 고침\"을 클릭하거나 응용 프로그램을 다시 시작하고 \"오류 세부 정보\" 문제 해결을 확장할 수 있습니다.",
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2418-2456)"],
+    "$id": 35377
+  },
+  "建议解决办法": {
+    "en-US": "Suggested solutions",
+    "es-ES": "Soluciones sugeridas",
+    "ar-EG": "الحلول المقترحة",
+    "pt-PT": "Soluções sugeridas",
+    "ru-RU": "Предлагаемые решения",
+    "ja-JP": "提案される解決策",
+    "de-DE": "Lösungsvorschläge",
+    "fr-FR": "Solutions suggérées",
+    "ko-KR": "제안된 솔루션",
+    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(3259-3269)"],
+    "$id": 35378
   },
   "错误详情": {
     "en-US": "Error details",
@@ -1557,7 +1769,7 @@
     "de-DE": "Fehlerdetails",
     "fr-FR": "Détails de l'erreur",
     "ko-KR": "오류 세부 정보",
-    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(1775-1783)"],
+    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(3770-3778)"],
     "$id": 3890,
     "$reviewed": {
       "ar-EG": "9cedc7b9",
@@ -1581,7 +1793,7 @@
     "de-DE": "Seite aktualisieren",
     "fr-FR": "Actualiser la page",
     "ko-KR": "페이지 새로고침",
-    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(2236-2244)"],
+    "$files": ["src/renderer/components/common/ErrorBoundary.tsx(4746-4754)"],
     "$id": 3891,
     "$reviewed": {
       "ar-EG": "0e1f7d27",
@@ -1609,18 +1821,7 @@
       "src/renderer/components/common/Footer.tsx(39618-39625)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32269
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -3534,7 +3735,7 @@
     "$files": [
       "src/renderer/components/common/FooterConfigTicker.tsx(1901-1908)",
       "src/renderer/components/common/FooterConfigTicker.tsx(5844-5851)",
-      "src/renderer/components/common/TTSActionGroup.tsx(13407-13414)"
+      "src/renderer/components/common/TTSActionGroup.tsx(14584-14591)"
     ],
     "$id": 21651,
     "$reviewed": {
@@ -3639,7 +3840,6 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
-      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -3900,7 +4100,7 @@
     "ko-KR": "확인",
     "$files": [
       "src/renderer/components/common/FooterNoticeBanner.tsx(4584-4591)",
-      "src/renderer/components/common/PersistentTooltip.tsx(15488-15495)"
+      "src/renderer/components/common/PersistentTooltip.tsx(19460-19467)"
     ],
     "$id": 4631,
     "$reviewed": {
@@ -4542,7 +4742,7 @@
     "de-DE": "Analysewarteschlange anzeigen – Aktuell: {ws}{name}",
     "fr-FR": "Afficher la file d'attente d'analyse - Actuel : {ws}{name}",
     "ko-KR": "분석 대기열 보기 - 현재: {ws}{name}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(20277-20304)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21006-21033)"],
     "$id": 7806,
     "$reviewed": {
       "ar-EG": "b05d9371",
@@ -4566,7 +4766,7 @@
     "de-DE": "Videoanalyse: {done}/{total} Clips abgeschlossen",
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(20470-20501)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21199-21230)"],
     "$id": 39823,
     "$reviewed": {
       "ar-EG": "16633bc5",
@@ -4590,7 +4790,7 @@
     "de-DE": "Der Import neuer Dateien wird automatisch angehalten, um Platz zu machen",
     "fr-FR": "L'importation de nouveaux fichiers s'arrêtera automatiquement pour laisser la place",
     "ko-KR": "새 파일을 가져 오기가 자동으로 방법을 만들기 위해 일시 중지됩니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(20622-20638)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21351-21367)"],
     "$id": 39824,
     "$reviewed": {
       "ar-EG": "4ca0ac36",
@@ -4615,9 +4815,9 @@
     "fr-FR": "Compréhension vidéo",
     "ko-KR": "비디오 이해",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(20737-20745)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(30683-30691)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(30789-30797)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(21466-21474)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(32145-32153)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(32253-32261)",
       "src/renderer/components/common/FooterWemmServiceTicker.tsx(10920-10928)"
     ],
     "$id": 40874,
@@ -4644,8 +4844,8 @@
     "fr-FR": "Amélioration audio et vidéo",
     "ko-KR": "오디오 및 비디오 향상",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(20749-20757)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(30823-30831)"
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(21478-21486)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(32289-32297)"
     ],
     "$id": 40875,
     "$reviewed": {
@@ -4671,8 +4871,8 @@
     "fr-FR": "L'audio et la vidéo sont améliorés",
     "ko-KR": "오디오 및 비디오가 향상되고 있습니다.",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(20978-20987)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(31729-31738)"
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(21707-21716)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(33235-33244)"
     ],
     "$id": 40876,
     "$reviewed": {
@@ -4697,7 +4897,7 @@
     "de-DE": "Analysewarteschlange anzeigen - {count} Dateien warten",
     "fr-FR": "Voir la file d'analyse - {count} fichiers en attente",
     "ko-KR": "분석 대기열 보기 - {count}개 파일 대기 중",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21003-21030)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21732-21759)"],
     "$id": 3910,
     "$reviewed": {
       "ar-EG": "a895ebc8",
@@ -4721,7 +4921,7 @@
     "de-DE": "Doppelklicken Sie, um die Warteschlange zu schließen",
     "fr-FR": "Double-cliquez pour fermer la file d'attente",
     "ko-KR": "대기열을 닫으려면 두 번 클릭하세요.",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(21792-21802)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(22896-22906)"],
     "$id": 41366,
     "$reviewed": {
       "ar-EG": "e311e2ab",
@@ -4746,10 +4946,10 @@
     "fr-FR": "En attente : {count}",
     "ko-KR": "기다리다: {count}",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(28515-28530)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(29084-29099)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(29499-29514)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(33027-33042)"
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(29877-29892)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(30470-30485)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(30905-30920)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(34589-34604)"
     ],
     "$id": 3913,
     "$reviewed": {
@@ -4774,7 +4974,7 @@
     "de-DE": "Beim Laden des Erkennungsmodells ist die erste Vorbereitung etwas langsamer…",
     "fr-FR": "Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…",
     "ko-KR": "인식 모델을로드하면 첫 번째 준비가 약간 느립니다…",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(28857-28877)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(30233-30253)"],
     "$id": 32706,
     "$reviewed": {
       "ar-EG": "3034c209",
@@ -4798,7 +4998,7 @@
     "de-DE": "Wenn Sie die Analyse-Engine vorbereiten, wird sie nach Abschluss automatisch gestartet",
     "fr-FR": "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
     "ko-KR": "분석 엔진을 준비,그것은 완료 후에 자동적으로 시작할 것입니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(28897-28917)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(30275-30295)"],
     "$id": 32707,
     "$reviewed": {
       "ar-EG": "6d0d0382",
@@ -4822,7 +5022,7 @@
     "de-DE": "Analysieren",
     "fr-FR": "En cours d'analyse",
     "ko-KR": "분석 중",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(29325-29332)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(30723-30730)"],
     "$id": 40124,
     "$reviewed": {
       "ar-EG": "0dc07db1",
@@ -4830,7 +5030,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -4846,7 +5045,7 @@
     "de-DE": "Videovervollständigung",
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(29724-29732)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(31142-31150)"],
     "$id": 39825,
     "$reviewed": {
       "ar-EG": "0f2e64fb",
@@ -4870,7 +5069,7 @@
     "de-DE": "Aufzufüllen: {count}",
     "fr-FR": "À réapprovisionner: {count}",
     "ko-KR": "보충 할:{count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(30188-30203)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(31622-31637)"],
     "$id": 39826,
     "$reviewed": {
       "ar-EG": "62b0be92",
@@ -4895,8 +5094,8 @@
     "fr-FR": "À améliorer : {count}",
     "ko-KR": "개선 예정: {count}",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(31288-31304)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(31905-31921)"
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(32770-32786)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(33419-33435)"
     ],
     "$id": 40877,
     "$reviewed": {
@@ -4921,7 +5120,7 @@
     "de-DE": "Videoverständnis",
     "fr-FR": "Compréhension vidéo",
     "ko-KR": "비디오 이해",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(31716-31725)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(33222-33231)"],
     "$id": 41136,
     "$reviewed": {
       "ar-EG": "0ea7f9c8",
@@ -4945,7 +5144,7 @@
     "de-DE": "Warteschlange angehalten",
     "fr-FR": "Mise en attente de la file d'attente",
     "ko-KR": "대기열 일시 중지",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(32081-32089)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(33603-33611)"],
     "$id": 11246,
     "$reviewed": {
       "ar-EG": "1b7c6422",
@@ -4969,7 +5168,7 @@
     "de-DE": "Leerlauf",
     "fr-FR": "Inactif",
     "ko-KR": "게으른",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(32191-32197)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(33719-33725)"],
     "$id": 3912,
     "$reviewed": {
       "ar-EG": "4a2d31a1",
@@ -4993,7 +5192,7 @@
     "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
     "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
     "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 보완이 일시 중지되었습니다.",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(32455-32477)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(33995-34017)"],
     "$id": 37496,
     "$reviewed": {
       "ar-EG": "90ab9dc2",
@@ -5017,7 +5216,7 @@
     "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
     "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
     "ko-KR": "백그라운드 보완이 수동으로 일시 중지되었습니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(32547-32560)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(34091-34104)"],
     "$id": 37497,
     "$reviewed": {
       "ar-EG": "3d1308ef",
@@ -5041,7 +5240,7 @@
     "de-DE": "Erkennungskomponente nicht bereit: {count}",
     "fr-FR": "Composant de reconnaissance non prêt : {count}",
     "ko-KR": "인식 구성 요소 준비 안 됨: {count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(32766-32786)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(34322-34342)"],
     "$id": 37499,
     "$reviewed": {
       "ar-EG": "f4f96692",
@@ -5065,7 +5264,7 @@
     "de-DE": "Ausstehende Vervollständigung angehalten: {count}",
     "fr-FR": "Complétion en attente suspendue : {count}",
     "ko-KR": "대기 중인 보완 작업 일시 중지됨: {count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(32943-32961)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(34503-34521)"],
     "$id": 37500,
     "$reviewed": {
       "ar-EG": "4f7de8a7",
@@ -7406,6 +7605,189 @@
       "ru-RU": "39425a88"
     }
   },
+  "当前环境暂不支持离线翻译接口": {
+    "en-US": "The current environment does not support offline translation interface.",
+    "es-ES": "El entorno actual no admite la interfaz de traducción sin conexión.",
+    "ar-EG": "البيئة الحالية لا تدعم واجهة الترجمة دون اتصال بالإنترنت.",
+    "pt-PT": "O ambiente atual não oferece suporte à interface de tradução offline.",
+    "ru-RU": "Текущая среда не поддерживает интерфейс автономного перевода.",
+    "ja-JP": "現在の環境はオフライン翻訳インターフェースをサポートしていません。",
+    "de-DE": "Die aktuelle Umgebung unterstützt keine Offline-Übersetzungsschnittstelle.",
+    "fr-FR": "L'environnement actuel ne prend pas en charge l'interface de traduction hors ligne.",
+    "ko-KR": "현재 환경은 오프라인 번역 인터페이스를 지원하지 않습니다.",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(6424-6442)"],
+    "$id": 35379
+  },
+  "翻译失败，请确认本地 AI 引擎已启动后重试": {
+    "en-US": "Translation failed, please confirm that the local AI engine has been started and try again",
+    "es-ES": "Error en la traducción. Confirme que el motor de IA local se haya iniciado e inténtelo de nuevo.",
+    "ar-EG": "فشلت الترجمة، يرجى التأكد من بدء تشغيل محرك الذكاء الاصطناعي المحلي والمحاولة مرة أخرى",
+    "pt-PT": "A tradução falhou, confirme se o mecanismo de IA local foi iniciado e tente novamente",
+    "ru-RU": "Не удалось выполнить перевод. Подтвердите, что локальный механизм искусственного интеллекта запущен, и повторите попытку.",
+    "ja-JP": "翻訳に失敗しました。ローカル AI エンジンが開始されていることを確認して、再試行してください。",
+    "de-DE": "Die Übersetzung ist fehlgeschlagen. Bitte bestätigen Sie, dass die lokale KI-Engine gestartet wurde, und versuchen Sie es erneut",
+    "fr-FR": "Échec de la traduction. Veuillez confirmer que le moteur IA local a été démarré et réessayer.",
+    "ko-KR": "번역에 실패했습니다. 로컬 AI 엔진이 시작되었는지 확인한 후 다시 시도하세요.",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(6888-6914)"],
+    "$id": 35380
+  },
+  "翻译失败，请稍后重试": {
+    "en-US": "Translation failed, please try again later",
+    "es-ES": "Error en la traducción, inténtelo de nuevo más tarde",
+    "ar-EG": "فشلت الترجمة، يرجى المحاولة مرة أخرى في وقت لاحق",
+    "pt-PT": "Falha na tradução, tente novamente mais tarde",
+    "ru-RU": "Не удалось выполнить перевод. Повторите попытку позже.",
+    "ja-JP": "翻訳に失敗しました。後でもう一度試してください",
+    "de-DE": "Die Übersetzung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
+    "fr-FR": "Échec de la traduction, veuillez réessayer plus tard",
+    "ko-KR": "번역에 실패했습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(7056-7070)"],
+    "$id": 35381
+  },
+  "翻译当前文本": {
+    "en-US": "Translate current text",
+    "es-ES": "Traducir el texto actual",
+    "ar-EG": "ترجمة النص الحالي",
+    "pt-PT": "Traduzir o texto atual",
+    "ru-RU": "Перевести текущий текст",
+    "ja-JP": "現在のテキストを翻訳する",
+    "de-DE": "Aktuellen Text Übersetzung",
+    "fr-FR": "Traduire le texte actuel",
+    "ko-KR": "현재 텍스트 번역",
+    "$files": [
+      "src/renderer/components/common/QuickTranslatePopover.tsx(11873-11883)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(11906-11916)"
+    ],
+    "$id": 35382
+  },
+  "文本翻译": {
+    "en-US": "Text translation",
+    "es-ES": "Traducción de texto",
+    "ar-EG": "ترجمة النص",
+    "pt-PT": "Tradução de texto",
+    "ru-RU": "перевод текста",
+    "ja-JP": "テキスト翻訳",
+    "de-DE": "Textübersetzung",
+    "fr-FR": "Traduction de texte",
+    "ko-KR": "텍스트 번역",
+    "$files": [
+      "src/renderer/components/common/QuickTranslatePopover.tsx(12664-12672)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(13832-13840)"
+    ],
+    "$id": 35383
+  },
+  "目标语言": {
+    "en-US": "Target language",
+    "es-ES": "Lengua de llegada",
+    "ar-EG": "اللغة المستهدفة",
+    "pt-PT": "Idioma alvo",
+    "ru-RU": "целевой язык",
+    "ja-JP": "ターゲット言語",
+    "de-DE": "Zielsprache",
+    "fr-FR": "Langue cible",
+    "ko-KR": "대상 언어",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(14225-14233)"],
+    "$id": 35384
+  },
+  "尚未安装「通用离线翻译」插件，安装后即可在本地离线翻译文本与字幕。": {
+    "en-US": "The \"Universal Offline Translation\" plug-in has not been installed. Once installed, text and subtitles can be translated locally offline.",
+    "es-ES": "El complemento \"Traducción universal sin conexión\" no se ha instalado. Una vez instalado, el texto y los subtítulos se pueden traducir localmente sin conexión.",
+    "ar-EG": "لم يتم تثبيت البرنامج الإضافي \"Universal Offline Translation\". بمجرد التثبيت، يمكن ترجمة النص والعناوين الفرعية محليًا دون الاتصال بالإنترنت.",
+    "pt-PT": "O plug-in \"Universal Offline Translation\" não foi instalado. Depois de instalados, o texto e as legendas podem ser traduzidos localmente, offline.",
+    "ru-RU": "Плагин «Универсальный оффлайн-перевод» не установлен. После установки текст и субтитры можно Перевод локально в автономном режиме.",
+    "ja-JP": "「Universal Offline Translation」プラグインがインストールされていません。インストールすると、テキストと字幕をオフラインでローカルに翻訳できます。",
+    "de-DE": "Das Plug-in „Universal Offline Translation“ wurde nicht installiert. Nach der Installation können Texte und Untertitel lokal offline übersetzt werden.",
+    "fr-FR": "Le plug-in \"Universal Offline Translation\" n'est pas installé. Une fois installés, le texte et les sous-titres peuvent être traduits localement hors ligne.",
+    "ko-KR": "\"Universal Offline Translation\" 플러그인이 설치되지 않았습니다. 일단 설치되면 텍스트와 자막을 로컬에서 오프라인으로 번역할 수 있습니다.",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(15909-15946)"],
+    "$id": 35385
+  },
+  "前往插件中心安装": {
+    "en-US": "Go to the plug-in center to install",
+    "es-ES": "Vaya al centro de complementos para instalar",
+    "ar-EG": "انتقل إلى مركز المكونات الإضافية للتثبيت",
+    "pt-PT": "Aceder ao Centro de Plug-ins para instalar",
+    "ru-RU": "Перейдите в центр плагинов для установки",
+    "ja-JP": "プラグイン センターに移動してインストールします",
+    "de-DE": "Gehen Sie zur Installation zum Plug-in-Center",
+    "fr-FR": "Accédez au centre de plug-ins pour installer",
+    "ko-KR": "플러그인 센터에 가서 설치하세요",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(16477-16489)"],
+    "$id": 35386,
+    "$reviewed": {
+      "ar-EG": "4f1a4579",
+      "de-DE": "d392c5ec",
+      "en-US": "72d499d5",
+      "es-ES": "a93da521",
+      "fr-FR": "2b29afe4",
+      "ko-KR": "53e7eb38",
+      "pt-PT": "82ecea12",
+      "ru-RU": "d466de7d"
+    }
+  },
+  "文本超出当前模型单次最大支持长度（{max} 字），仅翻译前 {max} 字，暂不支持更多翻译与增量翻译。": {
+    "en-US": "The text exceeds the maximum single supported length of the current model ({max} words). Only the first {max} words are translated. More translations and incremental translations are not supported at the moment.",
+    "es-ES": "El texto excede la longitud máxima única admitida del modelo actual ({max} palabras). Solo se traducen las primeras {max} palabras. Por el momento no se admiten más traducciones ni traducciones incrementales.",
+    "ar-EG": "يتجاوز النص الحد الأقصى للطول المدعوم للنموذج الحالي ({max} كلمة). تتم ترجمة أول {max} كلمة فقط. المزيد من الترجمات والترجمات المتزايدة غير مدعومة في الوقت الحالي.",
+    "pt-PT": "O texto excede o comprimento máximo suportado pelo modelo atual ({max} palavras). Somente as primeiras {max} palavras são traduzidas. Mais traduções e traduções incrementais não são suportadas no momento.",
+    "ru-RU": "Текст превышает максимальную поддерживаемую длину текущей модели ({max} слов). Переводятся только первые {max} слова. Дополнительные переводы и дополнительные переводы на данный момент не поддерживаются.",
+    "ja-JP": "テキストは、現在のモデルでサポートされている単一の最大長 ({max} ワード) を超えています。最初の {max} 単語のみが翻訳されます。現時点では、追加の翻訳と増分翻訳はサポートされていません。",
+    "de-DE": "Der Text überschreitet die maximal unterstützte Einzellänge des aktuellen Modells ({max} Wörter). Nur die ersten {max} Wörter werden übersetzt. Weitere Übersetzungen und inkrementelle Übersetzungen werden derzeit nicht unterstützt.",
+    "fr-FR": "Le texte dépasse la longueur maximale prise en charge par le modèle actuel ({max} mots). Seuls les {max} premiers mots sont traduits. Les traductions supplémentaires et les traductions incrémentielles ne sont pas prises en charge pour le moment.",
+    "ko-KR": "텍스트가 현재 모델에서 지원되는 최대 단일 길이({max} 단어)를 초과합니다. 처음 {max} 단어만 번역됩니다. 현재 추가 번역 및 증분 번역은 지원되지 않습니다.",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17060-17144)"],
+    "$id": 35387
+  },
+  "正在调用本地翻译模型...": {
+    "en-US": "Calling local translation model...",
+    "es-ES": "Llamando al modelo de traducción local...",
+    "ar-EG": "جارٍ استدعاء نموذج الترجمة المحلي...",
+    "pt-PT": "Chamando modelo de tradução local...",
+    "ru-RU": "Вызов локальной модели перевода...",
+    "ja-JP": "ローカル翻訳モデルを呼び出しています...",
+    "de-DE": "Aufruf des lokalen Übersetzungsmodells...",
+    "fr-FR": "Appel du modèle de traduction local...",
+    "ko-KR": "로컬 번역 모델을 호출하는 중...",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17784-17801)"],
+    "$id": 35388
+  },
+  "已复制": {
+    "en-US": "Copied",
+    "es-ES": "Copiado",
+    "ar-EG": "منقول",
+    "pt-PT": "Copiado",
+    "ru-RU": "Скопировано",
+    "ja-JP": "コピーされました",
+    "de-DE": "Kopiert",
+    "fr-FR": "Copié",
+    "ko-KR": "복사됨",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19858-19865)"],
+    "$id": 35389,
+    "$reviewed": {
+      "ar-EG": "3208784f",
+      "de-DE": "fa853e05",
+      "en-US": "8e3df45a",
+      "es-ES": "9e417050",
+      "fr-FR": "b3ae0152",
+      "ja-JP": "f3d9a777",
+      "ko-KR": "e5c85b17",
+      "pt-PT": "9e417050",
+      "ru-RU": "8922542f"
+    }
+  },
+  "复制译文": {
+    "en-US": "Copy translation",
+    "es-ES": "Copiar traducción",
+    "ar-EG": "نسخ الترجمة",
+    "pt-PT": "Copiar tradução",
+    "ru-RU": "Копировать перевод",
+    "ja-JP": "翻訳をコピーする",
+    "de-DE": "Übersetzung kopieren",
+    "fr-FR": "Copier la traduction",
+    "ko-KR": "번역 복사",
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19869-19877)"],
+    "$id": 35390
+  },
   "开通当前虚拟目录访问权限": {
     "en-US": "Grant access to the current virtual directory",
     "es-ES": "Conceder acceso al directorio virtual actual",
@@ -8456,6 +8838,19 @@
       "ru-RU": "69b24aa4"
     }
   },
+  "译文": {
+    "en-US": "Translation",
+    "es-ES": "Traducción",
+    "ar-EG": "ترجمة",
+    "pt-PT": "Tradução",
+    "ru-RU": "перевод",
+    "ja-JP": "翻訳",
+    "de-DE": "Übersetzung",
+    "fr-FR": "Traduction",
+    "ko-KR": "번역",
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(7310-7316)"],
+    "$id": 35391
+  },
   "语音播放待安装或启动，请在插件中心开启": {
     "en-US": "Voice playback needs to be installed or activated, please enable it in the plug-in center",
     "es-ES": "Es necesario instalar o activar la reproducción de voz. Habilítela en el centro de complementos.",
@@ -8466,7 +8861,7 @@
     "de-DE": "Die Sprachwiedergabe muss installiert oder aktiviert sein, bitte aktivieren Sie sie im Plug-in-Center",
     "fr-FR": "La lecture vocale doit être installée ou activée, veuillez l'activer dans le centre de plug-in",
     "ko-KR": "음성 재생을 설치하거나 활성화해야 합니다. 플러그인 센터에서 활성화하세요.",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(7080-7103)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(8203-8226)"],
     "$id": 31569,
     "$reviewed": {
       "ar-EG": "fcdf81cf",
@@ -8490,7 +8885,7 @@
     "de-DE": "Sprachwiedergabe muss installiert/gestartet werden",
     "fr-FR": "Lecture vocale à installer/démarrer",
     "ko-KR": "음성 재생 설치/시작 예정",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(7517-7531)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(8641-8655)"],
     "$id": 31570,
     "$reviewed": {
       "ar-EG": "55d6ee73",
@@ -8514,7 +8909,7 @@
     "de-DE": "Audiodateien wurden im Ordner gefunden",
     "fr-FR": "Les fichiers audio ont été localisés dans le dossier",
     "ko-KR": "오디오 파일이 폴더에 있습니다",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(8565-8581)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9706-9722)"],
     "$id": 21215,
     "$reviewed": {
       "ar-EG": "1bf2638a",
@@ -8538,7 +8933,7 @@
     "de-DE": "Die Audiodatei wurde noch nicht generiert und wird nach der Wiedergabe automatisch zwischengespeichert",
     "fr-FR": "Le fichier audio n'a pas encore été généré et sera automatiquement mis en cache après la lecture",
     "ko-KR": "오디오 파일은 아직 생성되지 않았으며 재생 후 자동으로 캐시됩니다",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(8619-8640)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9760-9781)"],
     "$id": 21216,
     "$reviewed": {
       "ar-EG": "c16b6309",
@@ -8562,7 +8957,7 @@
     "de-DE": "Puffernde Stimme, bereit {current}s / {target}s...",
     "fr-FR": "Voix tampon, prêt {current}s / {target}s...",
     "ko-KR": "음성 버퍼링 중, {current}s/{target}s 준비됨...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9424-9464)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10601-10641)"],
     "$id": 22280,
     "$reviewed": {
       "ar-EG": "11a1f408",
@@ -8586,7 +8981,7 @@
     "de-DE": "Stimme wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de la voix, veuillez patienter...",
     "ko-KR": "음성 준비 중입니다. 잠시 기다려 주세요...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9737-9754)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10914-10931)"],
     "$id": 22281,
     "$reviewed": {
       "ar-EG": "a75eefe9",
@@ -8610,7 +9005,7 @@
     "de-DE": "Leseunterbrechung",
     "fr-FR": "Pause lecture",
     "ko-KR": "읽기 일시 중지",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9800-9808)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10977-10985)"],
     "$id": 21217,
     "$reviewed": {
       "ar-EG": "08076419",
@@ -8634,7 +9029,7 @@
     "de-DE": "Lesen Sie weiter laut",
     "fr-FR": "Continuez à lire à haute voix",
     "ko-KR": "소리내어 계속 읽기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9857-9865)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11034-11042)"],
     "$id": 21218,
     "$reviewed": {
       "ar-EG": "d82cf089",
@@ -8658,7 +9053,7 @@
     "de-DE": "Stimmenlesen",
     "fr-FR": "Lecture vocale",
     "ko-KR": "음성 읽기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9887-9895)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11064-11072)"],
     "$id": 21219,
     "$reviewed": {
       "ar-EG": "736ffbd7",
@@ -8682,7 +9077,7 @@
     "de-DE": "Vorbereitung läuft...",
     "fr-FR": "En préparation...",
     "ko-KR": "준비 중...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10809-10819)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11986-11996)"],
     "$id": 22282,
     "$reviewed": {
       "ar-EG": "603fa255",
@@ -8706,7 +9101,7 @@
     "de-DE": "Spielend",
     "fr-FR": "Jouer",
     "ko-KR": "재생",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11005-11012)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12182-12189)"],
     "$id": 21220,
     "$reviewed": {
       "ar-EG": "dea42337",
@@ -8730,7 +9125,7 @@
     "de-DE": "Pausieren",
     "fr-FR": "Suspendre",
     "ko-KR": "일시 중지",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11069-11075)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12246-12252)"],
     "$id": 21221,
     "$reviewed": {
       "ar-EG": "1e5093f2",
@@ -8754,7 +9149,7 @@
     "de-DE": "Vorlesen",
     "fr-FR": "Lire à haute voix",
     "ko-KR": "소리내어 읽기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11101-11107)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12278-12284)"],
     "$id": 21222,
     "$reviewed": {
       "ar-EG": "b0eb0da0",
@@ -8778,7 +9173,7 @@
     "de-DE": "Wechseln Sie zum Vorlesesprecher",
     "fr-FR": "Basculer pour lire le prononciateur à haute voix",
     "ko-KR": "소리내어 발음기로 전환",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11599-11610)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12776-12787)"],
     "$id": 21223,
     "$reviewed": {
       "ar-EG": "e4a45bb0",
@@ -8802,7 +9197,7 @@
     "de-DE": "Kollektion tone",
     "fr-FR": "Ton de collection",
     "ko-KR": "컬렉션 톤",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12341-12349)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13518-13526)"],
     "$id": 21224,
     "$reviewed": {
       "ar-EG": "3af4e4e9",
@@ -8826,7 +9221,7 @@
     "de-DE": "Chinesisch",
     "fr-FR": "Chinois",
     "ko-KR": "중국어",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13490-13496)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(14667-14673)"],
     "$id": 32076,
     "$reviewed": {
       "ar-EG": "00dc9c86",
@@ -8850,7 +9245,7 @@
     "de-DE": "Japanisch",
     "fr-FR": "Japonais",
     "ko-KR": "일본어",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13576-13582)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(14753-14759)"],
     "$id": 32077,
     "$reviewed": {
       "ar-EG": "85a0d36c",
@@ -8874,7 +9269,7 @@
     "de-DE": "Verwalten Sie Klangfarbe und Einstellungen...",
     "fr-FR": "Gérer le timbre et les paramètres...",
     "ko-KR": "음색 및 설정을 관리합니다...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(14185-14199)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(15362-15376)"],
     "$id": 21225,
     "$reviewed": {
       "ar-EG": "a3692b4d",
@@ -8898,7 +9293,7 @@
     "de-DE": "Passen Sie die Geschwindigkeit des Vorlesens an",
     "fr-FR": "Ajustez la vitesse de lecture à haute voix",
     "ko-KR": "소리내어 읽는 속도 조정",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(14607-14617)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(15784-15794)"],
     "$id": 21226,
     "$reviewed": {
       "ar-EG": "55b5ffd2",
@@ -8922,7 +9317,7 @@
     "de-DE": "Audiodateien in Ordnern suchen",
     "fr-FR": "Localiser les fichiers audio dans des dossiers",
     "ko-KR": "폴더에서 오디오 파일 찾기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(16005-16020)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(17182-17197)"],
     "$id": 21227,
     "$reviewed": {
       "ar-EG": "612b6d8d",
@@ -8946,7 +9341,7 @@
     "de-DE": "Das Modell enthält keine renderbare Szene",
     "fr-FR": "Le modèle ne contient aucune scène rendable",
     "ko-KR": "모델에 렌더링 가능한 장면이 포함되어 있지 않습니다.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(3946-3961)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(4948-4963)"],
     "$id": 39749,
     "$reviewed": {
       "ar-EG": "b06fe51f",
@@ -8970,7 +9365,7 @@
     "de-DE": "GLB Draco-Dekodierung fehlgeschlagen",
     "fr-FR": "Le décodage GLB Draco a échoué",
     "ko-KR": "GLB Draco 디코딩 실패",
-    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(6507-6525)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(7564-7582)"],
     "$id": 39750,
     "$reviewed": {
       "ar-EG": "329945fa",
@@ -8994,7 +9389,7 @@
     "de-DE": "Grid",
     "fr-FR": "Grille",
     "ko-KR": "그리드",
-    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9031-9037)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10291-10297)"],
     "$id": 39751,
     "$reviewed": {
       "ar-EG": "f78c0162",
@@ -9019,8 +9414,8 @@
     "fr-FR": "Triangles",
     "ko-KR": "삼각형 면",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9078-9085)",
-      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7271-7278)"
+      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10338-10345)",
+      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8467-8474)"
     ],
     "$id": 39752,
     "$reviewed": {
@@ -9046,8 +9441,8 @@
     "fr-FR": "Basculer en mode filaire",
     "ko-KR": "와이어프레임 모드 전환",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9661-9671)",
-      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7841-7851)"
+      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10921-10931)",
+      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(9037-9047)"
     ],
     "$id": 39753,
     "$reviewed": {
@@ -9073,8 +9468,8 @@
     "fr-FR": "Filaire",
     "ko-KR": "와이어프레임",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9695-9701)",
-      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7875-7881)"
+      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10955-10961)",
+      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(9071-9077)"
     ],
     "$id": 39754,
     "$reviewed": {
@@ -9100,8 +9495,8 @@
     "fr-FR": "Réinitialiser la vue",
     "ko-KR": "시점 초기화",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9940-9948)",
-      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8120-8128)"
+      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(11200-11208)",
+      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(9316-9324)"
     ],
     "$id": 39755,
     "$reviewed": {
@@ -9126,7 +9521,7 @@
     "de-DE": "Draco-3D-Netz wird dekodiert...",
     "fr-FR": "Décodage du maillage 3D Draco...",
     "ko-KR": "Draco 3D 메시 디코딩 중...",
-    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10197-10220)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(11457-11480)"],
     "$id": 39756,
     "$reviewed": {
       "ar-EG": "29044afb",
@@ -9150,7 +9545,7 @@
     "de-DE": "Die Dekodierung des 3D-Modells ist fehlgeschlagen",
     "fr-FR": "Échec du décodage du modèle 3D",
     "ko-KR": "3D 모델 디코딩 실패",
-    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10555-10568)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(11886-11899)"],
     "$id": 39757,
     "$reviewed": {
       "ar-EG": "4e1e6ff4",
@@ -9164,6 +9559,47 @@
       "ru-RU": "9e1caa21"
     }
   },
+  "无法加载预览，请检查文件格式或重试。": {
+    "en-US": "Unable to load preview, please check the file format or try again.",
+    "es-ES": "No se puede cargar la vista previa. Verifique el formato del archivo o inténtelo nuevamente.",
+    "ar-EG": "تعذر تحميل المعاينة، يرجى التحقق من تنسيق الملف أو المحاولة مرة أخرى.",
+    "pt-PT": "Não foi possível carregar a visualização. Verifique o formato do arquivo ou tente novamente.",
+    "ru-RU": "Невозможно загрузить предварительный просмотр. Проверьте формат файла или повторите попытку.",
+    "ja-JP": "プレビューを読み込めません。ファイル形式を確認するか、もう一度試してください。",
+    "de-DE": "Die Vorschau konnte nicht geladen werden. Bitte überprüfen Sie das Dateiformat oder versuchen Sie es erneut.",
+    "fr-FR": "Impossible de charger l'aperçu, veuillez vérifier le format du fichier ou réessayer.",
+    "ko-KR": "미리보기를 로드할 수 없습니다. 파일 형식을 확인하거나 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(12032-12054)"],
+    "$id": 10225,
+    "$reviewed": {
+      "ar-EG": "3a1ace5d",
+      "de-DE": "5e01b165",
+      "en-US": "dd863679",
+      "es-ES": "4e59db1b",
+      "fr-FR": "6df3af9e",
+      "ja-JP": "ef458b62",
+      "ko-KR": "5454b7de",
+      "pt-PT": "27033f8f",
+      "ru-RU": "842b6669"
+    }
+  },
+  "重试渲染": {
+    "en-US": "Retry rendering",
+    "es-ES": "Reintentar renderizado",
+    "ar-EG": "أعد محاولة العرض",
+    "pt-PT": "Tentar renderizar novamente",
+    "ru-RU": "Повторить рендеринг",
+    "ja-JP": "レンダリングを再試行する",
+    "de-DE": "Wiederholen Sie das Rendern",
+    "fr-FR": "Réessayer le rendu",
+    "ko-KR": "렌더링 재시도",
+    "$files": [
+      "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(12648-12656)",
+      "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(10412-10420)",
+      "src/renderer/components/common/FlyfishPreview/index.tsx(26794-26802)"
+    ],
+    "$id": 35392
+  },
   "层": {
     "en-US": "Layer",
     "es-ES": "Capa",
@@ -9174,7 +9610,7 @@
     "de-DE": "Ebene",
     "fr-FR": "Calque",
     "ko-KR": "레이어",
-    "$files": ["src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7168-7173)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8364-8369)"],
     "$id": 39758,
     "$reviewed": {
       "ar-EG": "e4820ff7",
@@ -9198,7 +9634,7 @@
     "de-DE": "Komponenten",
     "fr-FR": "Composants",
     "ko-KR": "구성 요소",
-    "$files": ["src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7225-7231)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8421-8427)"],
     "$id": 39759,
     "$reviewed": {
       "ar-EG": "681fd84d",
@@ -9404,7 +9840,7 @@
     "de-DE": "Die Dateivorschau kann nicht geladen werden. Bitte überprüfen Sie die Dateiberechtigungen oder das Format.",
     "fr-FR": "Impossible de charger l'aperçu du fichier, veuillez vérifier les autorisations ou le format du fichier.",
     "ko-KR": "파일 미리보기를 로드할 수 없습니다. 파일 권한이나 형식을 확인하세요.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(17061-17085)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(17368-17392)"],
     "$id": 10223,
     "$reviewed": {
       "ar-EG": "bd54fdde",
@@ -9418,34 +9854,6 @@
       "ru-RU": "de716877"
     }
   },
-  "无法加载预览，请检查文件格式或重试。": {
-    "en-US": "Unable to load preview, please check the file format or try again.",
-    "es-ES": "No se puede cargar la vista previa. Verifique el formato del archivo o inténtelo nuevamente.",
-    "ar-EG": "تعذر تحميل المعاينة، يرجى التحقق من تنسيق الملف أو المحاولة مرة أخرى.",
-    "pt-PT": "Não foi possível carregar a visualização. Verifique o formato do arquivo ou tente novamente.",
-    "ru-RU": "Невозможно загрузить предварительный просмотр. Проверьте формат файла или повторите попытку.",
-    "ja-JP": "プレビューを読み込めません。ファイル形式を確認するか、もう一度試してください。",
-    "de-DE": "Die Vorschau konnte nicht geladen werden. Bitte überprüfen Sie das Dateiformat oder versuchen Sie es erneut.",
-    "fr-FR": "Impossible de charger l'aperçu, veuillez vérifier le format du fichier ou réessayer.",
-    "ko-KR": "미리보기를 로드할 수 없습니다. 파일 형식을 확인하거나 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/common/FlyfishPreview/index.tsx(19685-19707)",
-      "src/renderer/components/common/FlyfishPreview/index.tsx(20154-20176)",
-      "src/renderer/components/common/FlyfishPreview/index.tsx(20900-20922)"
-    ],
-    "$id": 10225,
-    "$reviewed": {
-      "ar-EG": "3a1ace5d",
-      "de-DE": "5e01b165",
-      "en-US": "dd863679",
-      "es-ES": "4e59db1b",
-      "fr-FR": "6df3af9e",
-      "ja-JP": "ef458b62",
-      "ko-KR": "5454b7de",
-      "pt-PT": "27033f8f",
-      "ru-RU": "842b6669"
-    }
-  },
   "加载预览中...": {
     "en-US": "Loading preview...",
     "es-ES": "Cargando vista previa...",
@@ -9457,8 +9865,8 @@
     "fr-FR": "Chargement de l'aperçu...",
     "ko-KR": "미리보기 로드 중...",
     "$files": [
-      "src/renderer/components/common/FlyfishPreview/index.tsx(23669-23681)",
-      "src/renderer/components/common/FlyfishPreview/index.tsx(26426-26438)"
+      "src/renderer/components/common/FlyfishPreview/index.tsx(24311-24323)",
+      "src/renderer/components/common/FlyfishPreview/index.tsx(27607-27619)"
     ],
     "$id": 10227,
     "$reviewed": {
@@ -9471,30 +9879,6 @@
       "ko-KR": "f59eb55d",
       "pt-PT": "6c860ab3",
       "ru-RU": "11ffe66f"
-    }
-  },
-  "预览加载失败": {
-    "en-US": "Preview failed to load",
-    "es-ES": "No se pudo cargar la vista previa",
-    "ar-EG": "فشل تحميل المعاينة",
-    "pt-PT": "Falha ao carregar a visualização",
-    "ru-RU": "Не удалось загрузить предварительный просмотр",
-    "ja-JP": "プレビューの読み込みに失敗しました",
-    "de-DE": "Die Vorschau konnte nicht geladen werden",
-    "fr-FR": "L'aperçu n'a pas pu être chargé",
-    "ko-KR": "미리보기를 로드하지 못했습니다.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(25538-25548)"],
-    "$id": 10226,
-    "$reviewed": {
-      "ar-EG": "a5c74940",
-      "de-DE": "a1fdf6db",
-      "en-US": "43b0b289",
-      "es-ES": "974c9dd1",
-      "fr-FR": "b694fc81",
-      "ja-JP": "5f43387f",
-      "ko-KR": "bd94da51",
-      "pt-PT": "c11c1779",
-      "ru-RU": "d0dff7b0"
     }
   }
 }

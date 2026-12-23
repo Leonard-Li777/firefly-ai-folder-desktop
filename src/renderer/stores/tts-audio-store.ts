@@ -33,19 +33,79 @@ export {
 } from './tts-audio/plugin'
 export { getCurrentTTSChunks } from './tts-audio/audio-engine'
 
-// 注册 Scheme A 遭遇流式占用被拒绝时的全局广播提示
+const GLOBAL_TTS_STORE_KEY = '__FIREFLY_TTS_AUDIO_STORE__'
+const GLOBAL_TTS_BUSY_LISTENER_KEY = '__FIREFLY_TTS_BUSY_LISTENER_BOUND__'
+
+// 注册 Scheme A 遭遇流式占用被拒绝时的全局广播提示（防 HMR 重复注册）
 if (typeof window !== 'undefined' && window.electronAPI?.tts?.onBusyRejected) {
-  window.electronAPI.tts.onBusyRejected(() => {
-    toast.warning(t('语音引擎正处于沉浸式流式朗读中，分块请求已排队'), 3000, 'tts-busy-rejected')
-  })
+  const g = globalThis as Record<string, unknown>
+  if (!g[GLOBAL_TTS_BUSY_LISTENER_KEY]) {
+    g[GLOBAL_TTS_BUSY_LISTENER_KEY] = true
+    window.electronAPI.tts.onBusyRejected(() => {
+      toast.warning(t('语音引擎正处于沉浸式流式朗读中，分块请求已排队'), 3000, 'tts-busy-rejected')
+    })
+  }
 }
 
-// 各 slice 仅提供自身状态域片段，此处组合为完整 store
-export const useTTSAudioStore = create<TTSAudioState>()((set, get) => ({
-  ...createVoiceSlice(set, get),
-  ...createPlaybackSlice(set, get),
-  ...createExportSlice(set, get)
-} as TTSAudioState))
+function createTTSAudioStore() {
+  return create<TTSAudioState>()(
+    (set, get) =>
+      ({
+        ...createVoiceSlice(set, get),
+        ...createPlaybackSlice(set, get),
+        ...createExportSlice(set, get)
+      }) as TTSAudioState
+  )
+}
+
+function getOrCreateTTSAudioStore() {
+  const isVitest = typeof process !== 'undefined' && Boolean(process.env?.VITEST)
+  const g = globalThis as Record<string, unknown>
+
+  if (!isVitest && g[GLOBAL_TTS_STORE_KEY]) {
+    const existing = g[GLOBAL_TTS_STORE_KEY] as ReturnType<typeof createTTSAudioStore>
+    // HMR 热更新或跨 chunk 加载时复用同一个单例 store，仅热替换 action 方法并保留实时播放状态，
+    // 防止 GlobalTTSPlaybackBar 与 TTSActionGroup 分裂绑定到不同 store 实例导致顶栏播放器不显示
+    const set = existing.setState
+    const get = existing.getState
+    const prev = get()
+    existing.setState(
+      {
+        ...createVoiceSlice(set, get),
+        ...createPlaybackSlice(set, get),
+        ...createExportSlice(set, get),
+        status: prev.status,
+        playingText: prev.playingText,
+        playingTextId: prev.playingTextId,
+        currentFilePath: prev.currentFilePath,
+        currentTitle: prev.currentTitle,
+        currentRealName: prev.currentRealName,
+        currentSentenceIndex: prev.currentSentenceIndex,
+        totalSentences: prev.totalSentences,
+        currentSid: prev.currentSid,
+        currentVoiceId: prev.currentVoiceId,
+        speed: prev.speed,
+        allVoices: prev.allVoices,
+        currentCachePath: prev.currentCachePath,
+        errorMessage: prev.errorMessage,
+        bufferedDuration: prev.bufferedDuration,
+        targetBufferDuration: prev.targetBufferDuration,
+        isSynthesizing: prev.isSynthesizing
+      },
+      false
+    )
+    return existing
+  }
+
+  const created = createTTSAudioStore()
+  if (!isVitest) {
+    g[GLOBAL_TTS_STORE_KEY] = created
+  }
+  return created
+}
+
+// 各 slice 仅提供自身状态域片段，此处组合为全局唯一单例 store
+export const useTTSAudioStore = getOrCreateTTSAudioStore()
 
 // 音频引擎子模块与各 slice 均为模块级函数，创建后立即注入 store 引用（store-ref）
 bindTTSStore(useTTSAudioStore)

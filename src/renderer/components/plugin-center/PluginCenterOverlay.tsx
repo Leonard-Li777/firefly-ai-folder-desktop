@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+import React, { Suspense, lazy, useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import {
   Search,
   Sliders,
@@ -42,11 +42,29 @@ import { useSettingsStore } from '../../stores/settings-store'
 import { SettingsCategory } from '@firefly/types'
 import { PluginListItem } from './PluginListItem'
 import { shouldRenderOfflineExportButton } from './plugin-center-helpers'
-import { AIEngineConfigSettings } from '../settings/ai-engine-config-settings'
-import { TTSSettings } from '../settings/tts-settings'
-import { M5TTSSettings } from '../settings/m5-tts-settings'
 import { toast } from '../common/Toast'
 import { useAvEnhanceSetup } from '../../hooks/useAvEnhanceSetup'
+
+// 重型配置子面板改为按需懒加载：插件中心首次打开仅展示列表，避免静态拖入 96.7KB+ M5-TTS / Select 依赖
+const LazyAIEngineConfigSettings = lazy(() =>
+  import('../settings/ai-engine-config-settings').then(m => ({
+    default: m.AIEngineConfigSettings
+  }))
+)
+const LazyTTSSettings = lazy(() =>
+  import('../settings/tts-settings').then(m => ({ default: m.TTSSettings }))
+)
+const LazyM5TTSSettings = lazy(() =>
+  import('../settings/m5-tts-settings').then(m => ({ default: m.M5TTSSettings }))
+)
+
+const PluginConfigPanelSkeleton: React.FC = () => (
+  <div className="space-y-4 py-4 animate-pulse" aria-busy="true">
+    <div className="h-5 w-40 rounded bg-muted/70" />
+    <div className="h-24 w-full rounded-xl bg-muted/50" />
+    <div className="h-24 w-full rounded-xl bg-muted/40" />
+  </div>
+)
 
 export interface PluginCenterOverlayProps {
   className?: string
@@ -213,7 +231,6 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const togglePluginActive = usePluginCenterStore(s => s.togglePluginActive)
   const updateUserConfig = usePluginCenterStore(s => s.updateUserConfig)
   const hasPendingTombstones = usePluginCenterStore(s => s.hasPendingTombstones)
-  const checkPendingTombstones = usePluginCenterStore(s => s.checkPendingTombstones)
   const restartApp = usePluginCenterStore(s => s.restartApp)
   const restartPlugin = usePluginCenterStore(s => s.restartPlugin)
   const exportOfflineBundle = usePluginCenterStore(s => s.exportOfflineBundle)
@@ -221,7 +238,6 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const isDeveloperMode = usePluginCenterStore(s => s.isDeveloperMode)
   const setDeveloperMode = usePluginCenterStore(s => s.setDeveloperMode)
   const environmentVisibility = usePluginCenterStore(s => s.environmentVisibility)
-  const loadEnvironmentVisibility = usePluginCenterStore(s => s.loadEnvironmentVisibility)
   const isExportingBundle = usePluginCenterStore(s => s.isExportingBundle)
   const isImportingBundle = usePluginCenterStore(s => s.isImportingBundle)
   const isTogglingSlot = usePluginCenterStore(s => s.isTogglingSlot)
@@ -229,8 +245,8 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const setScope = usePluginCenterStore(s => s.setScope)
   const pickAndImportLocalPlugin = usePluginCenterStore(s => s.pickAndImportLocalPlugin)
   const dirPhase = usePluginCenterStore(s => s.dirPhase)
-  const loadDirInfo = usePluginCenterStore(s => s.loadDirInfo)
   // 实时安装进度与环境可见性订阅已上提至 App 顶层常驻管理（配合 LazyMount），此处退化为无全局 IPC 订阅副作用的纯视图
+  // 打开时的数据拉取由 openOverlay/setOverlayOpen/toggleOverlay 统一串联触发（含 Singleflight 去重），避免挂载重复双发 IPC 与磁盘扫描
   const avEnhanceSetup = useAvEnhanceSetup(false)
 
   // 当通过外部接口设置页指定 focusSlot 打开插件中心时，等待目标槽位挂载后平滑滚动并脉冲高亮 2 秒
@@ -263,15 +279,6 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       }
     }
   }, [])
-
-  useEffect(() => {
-    if (isOverlayOpen) {
-      void loadEnvironmentVisibility()
-      void loadModules()
-      void checkPendingTombstones()
-      void loadDirInfo()
-    }
-  }, [isOverlayOpen, loadEnvironmentVisibility, loadModules, checkPendingTombstones, loadDirInfo])
 
   // 环境通道与离线可见性派生决策 (未就绪时默认 Fail-Closed，严禁越权暴露开发态入口)
   const vis = environmentVisibility?.visibility
@@ -488,6 +495,42 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
     setPendingSwitchEngineModule(null)
     await executeTogglePluginActive(target, true, true)
   }, [pendingSwitchEngineModule, executeTogglePluginActive])
+
+  const handleRetryCompatCheck = useCallback(async () => {
+    try {
+      await (window as any)?.electronAPI?.modularResource?.reconcile?.()
+    } catch {
+      // 降级继续刷新列表
+    }
+    await loadModules()
+  }, [loadModules])
+
+  const handleImportOfflinePackageRow = useCallback(async () => {
+    try {
+      const res = await importOfflinePackage()
+      if (res) {
+        if (res.deferredApply) {
+          toast.info(t('已导入新版组件，重启后生效'))
+        } else if (res.compatState === 'compatible_outdated') {
+          const outdatedNames = (res.outdatedResources ?? [])
+            .map(r => r.displayName)
+            .filter(Boolean)
+            .join('、')
+          toast.info(
+            outdatedNames
+              ? t('已导入兼容旧版功能组件（{names}），可正常使用；联网后可更新最新资源', {
+                  names: outdatedNames
+                })
+              : t('已导入兼容旧版功能组件，可正常使用；联网后可更新最新资源')
+          )
+        } else {
+          toast.success(t('离线插件包导入成功'))
+        }
+      }
+    } catch (err: unknown) {
+      toast.error(formatPluginErrorMessage(err))
+    }
+  }, [importOfflinePackage, t])
 
   const handleInstallPlugin = useCallback(
     async (id: string) => {
@@ -829,7 +872,9 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                     v{configuringModule.version}
                   </Badge>
                 </div>
-                <AIEngineConfigSettings />
+                <Suspense fallback={<PluginConfigPanelSkeleton />}>
+                  <LazyAIEngineConfigSettings />
+                </Suspense>
               </div>
             ) : configuringModule.id === 'tts_m5_onnx' ? (
               /* M5-TTS 极速语音合成专属配置面板 */
@@ -843,7 +888,9 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                     v{configuringModule.version}
                   </Badge>
                 </div>
-                <M5TTSSettings />
+                <Suspense fallback={<PluginConfigPanelSkeleton />}>
+                  <LazyM5TTSSettings />
+                </Suspense>
               </div>
             ) : configuringModule.id === 'offline_tts' ||
               configuringModule.id === 'tts_moss_onnx' ||
@@ -859,7 +906,9 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                     v{configuringModule.version}
                   </Badge>
                 </div>
-                <TTSSettings />
+                <Suspense fallback={<PluginConfigPanelSkeleton />}>
+                  <LazyTTSSettings />
+                </Suspense>
               </div>
             ) : (
               /* 通用插件个性参数配置插槽 */
@@ -1016,7 +1065,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                       key={group.definition.key}
                       data-testid={`slot-group-${group.definition.key}`}
                       className={cn(
-                        'bg-card/75 dark:bg-card/40 border border-border/70 rounded-2xl p-4 shadow-2xs space-y-3 backdrop-blur-xs transition-all duration-300',
+                        'bg-card/85 dark:bg-card/55 border border-border/70 rounded-2xl p-4 shadow-2xs space-y-3 transition-colors duration-300',
                         highlightedSlot === group.definition.key &&
                           'ring-2 ring-primary ring-offset-2 border-primary/70 animate-pulse'
                       )}
@@ -1067,43 +1116,8 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                             onConfigure={handleOpenConfig}
                             onRestart={restartPlugin}
                             onRetryOnlineUpdate={handleInstallPlugin}
-                            onRetryCompatCheck={async () => {
-                              try {
-                                await (window as any)?.electronAPI?.modularResource?.reconcile?.()
-                              } catch {
-                                // 降级继续刷新列表
-                              }
-                              await loadModules()
-                            }}
-                            onImportOfflinePackage={async () => {
-                              try {
-                                const res = await importOfflinePackage()
-                                if (res) {
-                                  if (res.deferredApply) {
-                                    toast.info(t('已导入新版组件，重启后生效'))
-                                  } else if (res.compatState === 'compatible_outdated') {
-                                    const outdatedNames = (res.outdatedResources ?? [])
-                                      .map(r => r.displayName)
-                                      .filter(Boolean)
-                                      .join('、')
-                                    toast.info(
-                                      outdatedNames
-                                        ? t(
-                                            '已导入兼容旧版功能组件（{names}），可正常使用；联网后可更新最新资源',
-                                            { names: outdatedNames }
-                                          )
-                                        : t(
-                                            '已导入兼容旧版功能组件，可正常使用；联网后可更新最新资源'
-                                          )
-                                    )
-                                  } else {
-                                    toast.success(t('离线插件包导入成功'))
-                                  }
-                                }
-                              } catch (err: unknown) {
-                                toast.error(formatPluginErrorMessage(err))
-                              }
-                            }}
+                            onRetryCompatCheck={handleRetryCompatCheck}
+                            onImportOfflinePackage={handleImportOfflinePackageRow}
                           />
                         ))}
                       </div>

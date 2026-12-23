@@ -1,14 +1,36 @@
 import React, { lazy } from 'react'
 import { InterfaceSettings } from './interface-settings'
-import { StorageEnergySettings } from './storage-energy-settings'
-import { AIEngineConfigSettings } from './ai-engine-config-settings'
-import { TTSSettings } from './tts-settings'
-import { M5TTSSettings } from './m5-tts-settings'
-import { AnalysisIgnoreRulesSettings } from './analysis-ignore-rules-settings'
-import { ExternalApiSettingsTab } from './external-api-settings'
-import { UnitRecognitionSettings } from './unit-recognition-settings'
-import { GenericPluginSettingsPanel } from './GenericPluginSettingsPanel'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
+
+// 非默认系统设置面板采用编译期静态字面量 React.lazy 导出：
+// 1. 仅 InterfaceSettings 保持同步静态引入，确保点击「设置」首开即渲染；
+// 2. 避免 SystemSettingsDialog 首开时同步拉入 M5-TTS / Select / AI 引擎等 150KB+ 非首屏面板；
+// 3. 严格保持 SETTINGS_COMPONENT_MAP 静态白名单注册表防 XSS 契约与全键定义不变；
+// 4. 消费方渲染以下懒加载键时，外层必须包裹 <Suspense>。
+const LazyStorageEnergySettings = lazy(() =>
+  import('./storage-energy-settings').then(m => ({ default: m.StorageEnergySettings }))
+)
+const LazyAIEngineConfigSettings = lazy(() =>
+  import('./ai-engine-config-settings').then(m => ({ default: m.AIEngineConfigSettings }))
+)
+const LazyTTSSettings = lazy(() => import('./tts-settings').then(m => ({ default: m.TTSSettings })))
+const LazyM5TTSSettings = lazy(() =>
+  import('./m5-tts-settings').then(m => ({ default: m.M5TTSSettings }))
+)
+const LazyAnalysisIgnoreRulesSettings = lazy(() =>
+  import('./analysis-ignore-rules-settings').then(m => ({
+    default: m.AnalysisIgnoreRulesSettings
+  }))
+)
+const LazyExternalApiSettingsTab = lazy(() =>
+  import('./external-api-settings').then(m => ({ default: m.ExternalApiSettingsTab }))
+)
+const LazyUnitRecognitionSettings = lazy(() =>
+  import('./unit-recognition-settings').then(m => ({ default: m.UnitRecognitionSettings }))
+)
+const LazyGenericPluginSettingsPanel = lazy(() =>
+  import('./GenericPluginSettingsPanel').then(m => ({ default: m.GenericPluginSettingsPanel }))
+)
 
 // 工作区作用域 Tab 采用编译期静态字面量 React.lazy 导出：
 // 1. 保持 SETTINGS_COMPONENT_MAP 静态白名单注册表防 XSS 契约与全键定义不变；
@@ -54,9 +76,9 @@ export const TTSDynamicContainerSettings: React.FC = () => {
     return null
   }
   if (activeTts.id === 'tts_m5_onnx') {
-    return React.createElement(M5TTSSettings)
+    return React.createElement(LazyM5TTSSettings)
   }
-  return React.createElement(TTSSettings)
+  return React.createElement(LazyTTSSettings)
 }
 
 /**
@@ -65,19 +87,19 @@ export const TTSDynamicContainerSettings: React.FC = () => {
  */
 export const SETTINGS_COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
   interface: InterfaceSettings,
-  storage_energy: StorageEnergySettings,
-  ai_engine_config: AIEngineConfigSettings,
+  storage_energy: LazyStorageEnergySettings,
+  ai_engine_config: LazyAIEngineConfigSettings,
   tts: TTSDynamicContainerSettings,
-  tts_moss: TTSSettings,
-  tts_m5: M5TTSSettings,
-  analysis_ignore_rules: AnalysisIgnoreRulesSettings,
-  unit_recognition: UnitRecognitionSettings,
-  external_api: ExternalApiSettingsTab,
+  tts_moss: LazyTTSSettings,
+  tts_m5: LazyM5TTSSettings,
+  analysis_ignore_rules: LazyAnalysisIgnoreRulesSettings,
+  unit_recognition: LazyUnitRecognitionSettings,
+  external_api: LazyExternalApiSettingsTab,
   basic_ai_engine: LazyBasicAIEngineTab,
   content_extraction: LazyContentExtractionTab,
   workspace_admission_rules: LazyWorkspaceAdmissionRulesTab,
   workspace_maintenance: LazyWorkspaceMaintenanceTab,
   pending_backfill: LazyWorkspacePendingBackfillTab,
   advanced_ai_prompts: LazyAdvancedAIPromptsSettings,
-  generic_plugin_settings: GenericPluginSettingsPanel
+  generic_plugin_settings: LazyGenericPluginSettingsPanel
 }

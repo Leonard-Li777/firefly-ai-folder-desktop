@@ -84,6 +84,12 @@ import {
   loadWorkspaceSettingsDialog,
   prefetchWorkspaceSettingsDialog
 } from './lib/workspace-settings-prefetch'
+import {
+  loadPluginCenterOverlay,
+  prefetchPluginCenterOverlay,
+  loadSystemSettingsDialog,
+  prefetchSystemSettingsDialog
+} from './lib/plugin-and-system-settings-prefetch'
 import { ViewVisibilityContext, useViewVisible } from './lib/view-visibility'
 // PRD-0044（S5 提前摘除）：模型激活确认对话框删除，AlertDialog/buttonVariants 导入随之下线
 
@@ -96,11 +102,16 @@ const useRulesOpen = () => useTierStore(s => s.isRulesOpen)
 const loadUpgradeAccountDialog = () =>
   import('./components/tier/UpgradeAccountDialog').then(m => ({ default: m.UpgradeAccountDialog }))
 const useUpgradeOpen = () => useTierStore(s => s.isUpgradeOpen)
-const loadSystemSettingsDialog = () =>
-  import('./components/settings/SystemSettingsDialog').then(m => ({
-    default: m.SystemSettingsDialog
-  }))
 const useSystemSettingsOpen = () => useSettingsStore(s => s.isSystemSettingsOpen)
+const SYSTEM_SETTINGS_LOADING_FALLBACK = (
+  <div
+    data-testid="system-settings-loading-backdrop"
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+    aria-busy="true"
+  >
+    <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+  </div>
+)
 const useWorkspaceSettingsOpen = () => useSettingsStore(s => s.isWorkspaceSettingsOpen)
 const WORKSPACE_SETTINGS_LOADING_FALLBACK = (
   <div
@@ -127,11 +138,16 @@ const useConfirmModalOpen = () => useAnalysisQueueStore(s => s.showConfirmModal)
 const loadAIServiceErrorDialog = () =>
   import('./components/ai/AIServiceErrorDialog').then(m => ({ default: m.AIServiceErrorDialog }))
 const useAIErrorDialogOpen = () => useAIServiceStore(s => s.isErrorDialogOpen)
-const loadPluginCenterOverlay = () =>
-  import('./components/plugin-center/PluginCenterOverlay').then(m => ({
-    default: m.PluginCenterOverlay
-  }))
 const usePluginCenterOpen = () => usePluginCenterStore(s => s.isOverlayOpen)
+const PLUGIN_CENTER_LOADING_FALLBACK = (
+  <div
+    data-testid="plugin-center-loading-backdrop"
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+    aria-busy="true"
+  >
+    <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+  </div>
+)
 
 // R-11：/queue-window 独立入口懒加载（独立异步 chunk，主窗口首屏不承载队列窗代码）
 const QueueWindowPageLazy = lazy(() =>
@@ -1867,7 +1883,7 @@ const App: React.FC = () => {
     }
   }, [isQueueWindow, isConfigPhase, gateFlags.startupGateHydrated, gateFlags.isGuestPreviewAllowed])
 
-  // 主界面就绪后空闲预取工作目录设置弹窗壳（独立队列窗与独立预览窗豁免）
+  // 主界面就绪后空闲预取高频设置弹窗与插件中心壳（独立队列窗与独立预览窗豁免）
   useEffect(() => {
     if (
       startupPhase !== 'ready' ||
@@ -1877,19 +1893,24 @@ const App: React.FC = () => {
     ) {
       return
     }
+    const prefetchHeavyOverlays = () => {
+      prefetchWorkspaceSettingsDialog()
+      prefetchSystemSettingsDialog()
+      prefetchPluginCenterOverlay()
+    }
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
       cancelIdleCallback?: (id: number) => void
     }
     if (typeof win.requestIdleCallback === 'function') {
-      const idleId = win.requestIdleCallback(() => prefetchWorkspaceSettingsDialog(), {
+      const idleId = win.requestIdleCallback(prefetchHeavyOverlays, {
         timeout: 3000
       })
       return () => {
         win.cancelIdleCallback?.(idleId)
       }
     }
-    const timer = window.setTimeout(() => prefetchWorkspaceSettingsDialog(), 1500)
+    const timer = window.setTimeout(prefetchHeavyOverlays, 1500)
     return () => window.clearTimeout(timer)
   }, [startupPhase, currentPath])
 
@@ -2235,7 +2256,11 @@ const App: React.FC = () => {
           <GlobalSearchOverlay workspaceDirectory={currentWorkspaceDirectory} />
 
           {/* 插件中心全局覆盖层 - PluginCenterOverlay (R-05 LazyMount，全局订阅已上提至 App 顶层) */}
-          <LazyMount useOpen={usePluginCenterOpen} load={loadPluginCenterOverlay} />
+          <LazyMount
+            useOpen={usePluginCenterOpen}
+            load={loadPluginCenterOverlay}
+            fallback={PLUGIN_CENTER_LOADING_FALLBACK}
+          />
 
           {/* 基础路由占位，确保路由系统正常工作 */}
           <Routes>
@@ -2256,7 +2281,11 @@ const App: React.FC = () => {
         <LazyMount useOpen={useReconciliationOpen} load={loadExtensionReconciliationDialog} />
         <LazyMount useOpen={useConfirmModalOpen} load={loadAnalysisConfirmModal} />
         <ToastContainer />
-        <LazyMount useOpen={useSystemSettingsOpen} load={loadSystemSettingsDialog} />
+        <LazyMount
+          useOpen={useSystemSettingsOpen}
+          load={loadSystemSettingsDialog}
+          fallback={SYSTEM_SETTINGS_LOADING_FALLBACK}
+        />
         <LazyMount
           useOpen={useWorkspaceSettingsOpen}
           load={loadWorkspaceSettingsDialog}

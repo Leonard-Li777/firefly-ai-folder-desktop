@@ -7,24 +7,45 @@
 import type { StreamingPCMPlayer } from '../../utils/streaming-pcm-player'
 import type { ScheduledAudioSource, TTSChunkCue, TTSPlayOptions } from './types'
 
-// 内部闭包全局运行时实例
-export const rt = {
-  audioContext: null as AudioContext | null,
-  sessionCounter: 0,
-  activeSessionId: 0,
-  hotSwitchCounter: 0,
-  scheduledSources: [] as ScheduledAudioSource[],
-  nextStartTime: 0,
-  currentMasterCues: null as TTSChunkCue[] | null,
-  currentMasterTotalDuration: 0,
-  // chunkIndex -> Uint8Array
-  cachedChunksMap: new Map<number, Uint8Array>(),
-  currentCleanedChunks: [] as string[],
-  progressTimer: null as ReturnType<typeof setInterval> | null,
-  isAllChunksScheduled: false,
-  isHotSwitchInProgress: false,
-  currentStreamingPlayer: null as StreamingPCMPlayer | null,
-  activeStreamCleanups: [] as (() => void)[],
-  activeSynthesizingCount: 0,
-  currentPlayOptions: undefined as TTSPlayOptions | undefined
+const GLOBAL_TTS_RUNTIME_KEY = '__FIREFLY_TTS_AUDIO_RUNTIME__'
+
+function createRuntime() {
+  return {
+    audioContext: null as AudioContext | null,
+    sessionCounter: 0,
+    activeSessionId: 0,
+    hotSwitchCounter: 0,
+    scheduledSources: [] as ScheduledAudioSource[],
+    nextStartTime: 0,
+    currentMasterCues: null as TTSChunkCue[] | null,
+    currentMasterTotalDuration: 0,
+    // chunkIndex -> Uint8Array
+    cachedChunksMap: new Map<number, Uint8Array>(),
+    currentCleanedChunks: [] as string[],
+    progressTimer: null as ReturnType<typeof setInterval> | null,
+    isAllChunksScheduled: false,
+    isHotSwitchInProgress: false,
+    currentStreamingPlayer: null as StreamingPCMPlayer | null,
+    activeStreamCleanups: [] as (() => void)[],
+    activeSynthesizingCount: 0,
+    currentPlayOptions: undefined as TTSPlayOptions | undefined
+  }
 }
+
+type TTSRuntime = ReturnType<typeof createRuntime>
+
+function getOrCreateRuntime(): TTSRuntime {
+  const isVitest = typeof process !== 'undefined' && Boolean(process.env?.VITEST)
+  const g = globalThis as Record<string, unknown>
+  if (!isVitest && g[GLOBAL_TTS_RUNTIME_KEY]) {
+    return g[GLOBAL_TTS_RUNTIME_KEY] as TTSRuntime
+  }
+  const created = createRuntime()
+  if (!isVitest) {
+    g[GLOBAL_TTS_RUNTIME_KEY] = created
+  }
+  return created
+}
+
+// 内部闭包全局运行时实例（跨 HMR 保持单例一致）
+export const rt = getOrCreateRuntime()

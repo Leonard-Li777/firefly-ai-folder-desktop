@@ -353,7 +353,6 @@
       "en-US": "4f62997b",
       "es-ES": "4f62997b",
       "fr-FR": "4f62997b",
-      "ja-JP": "03bc5a1e",
       "ko-KR": "d0be2d6d",
       "pt-PT": "4f62997b",
       "ru-RU": "238b4bd4"
@@ -909,6 +908,130 @@
       "ko-KR": "315de424",
       "pt-PT": "da871438",
       "ru-RU": "05e01d65"
+    }
+  },
+  "3D 渲染引擎暂时不可用": {
+    "en-US": "The 3D rendering engine is temporarily unavailable",
+    "es-ES": "El motor de renderizado 3D no está disponible temporalmente",
+    "ar-EG": "محرك العرض ثلاثي الأبعاد غير متاح مؤقتًا",
+    "pt-PT": "O mecanismo de renderização 3D está temporariamente indisponível",
+    "ru-RU": "Механизм 3D-рендеринга временно недоступен.",
+    "ja-JP": "3D レンダリング エンジンが一時的に利用できなくなりました",
+    "de-DE": "Die 3D-Rendering-Engine ist vorübergehend nicht verfügbar",
+    "fr-FR": "Le moteur de rendu 3D est temporairement indisponible",
+    "ko-KR": "3D 렌더링 엔진을 일시적으로 사용할 수 없습니다.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(1822-1838)"],
+    "$id": 35227
+  },
+  "系统显存或内存紧张导致 GPU 图形进程异常重启，WebGL 渲染被暂时限制。请稍候片刻或释放部分显存/内存后点击重试，也可重启应用立即恢复。": {
+    "en-US": "System video memory or memory shortage causes the GPU graphics process to restart abnormally, and WebGL rendering is temporarily limited. Please wait for a moment or release part of the video memory/memory and click Retry. You can also restart the application to recover immediately.",
+    "es-ES": "La memoria de video del sistema o la escasez de memoria hacen que el proceso de gráficos de la GPU se reinicie de manera anormal y la representación de WebGL se limite temporalmente. Espere un momento o libere parte de la memoria/memoria de video y haga clic en Reintentar. También puedes reiniciar la aplicación para recuperarla inmediatamente.",
+    "ar-EG": "يؤدي نقص ذاكرة فيديو النظام أو الذاكرة إلى إعادة تشغيل عملية رسومات GPU بشكل غير طبيعي، ويكون عرض WebGL محدودًا مؤقتًا. الرجاء الانتظار للحظة أو تحرير جزء من ذاكرة/ذاكرة الفيديو ثم النقر فوق \"إعادة المحاولة\". يمكنك أيضًا إعادة تشغيل التطبيق للتعافي فورًا.",
+    "pt-PT": "A memória de vídeo do sistema ou a falta de memória fazem com que o processo gráfico da GPU seja reiniciado de forma anormal e a renderização do WebGL seja temporariamente limitada. Aguarde um momento ou libere parte da memória/memória de vídeo e clique em Tentar novamente. Você também pode reiniciar o aplicativo para recuperar imediatamente.",
+    "ru-RU": "Системная видеопамять или нехватка памяти приводит к ненормальному перезапуску графического процесса графического процессора, а рендеринг WebGL временно ограничивается. Пожалуйста, подождите немного или освободите часть видеопамяти/памяти и нажмите «Повторить». Вы также можете перезапустить приложение для немедленного восстановления.",
+    "ja-JP": "システム ビデオ メモリまたはメモリ不足により、GPU グラフィックス プロセスが異常に再起動され、WebGL レンダリングが一時的に制限されます。しばらく待つか、ビデオ メモリの一部を解放して、[再試行] をクリックしてください。アプリケーションを再起動してすぐに回復することもできます。",
+    "de-DE": "Ein Systemvideospeicher oder ein Speichermangel führen dazu, dass der GPU-Grafikprozess abnormal neu startet und das WebGL-Rendering vorübergehend eingeschränkt ist. Bitte warten Sie einen Moment oder geben Sie einen Teil des Videospeichers/Speichers frei und klicken Sie auf „Wiederholen“. Sie können die Anwendung auch neu starten, um eine sofortige Wiederherstellung durchzuführen.",
+    "fr-FR": "La mémoire vidéo du système ou un manque de mémoire entraîne un redémarrage anormal du processus graphique du GPU et le rendu WebGL est temporairement limité. Veuillez patienter un moment ou libérer une partie de la mémoire vidéo et cliquez sur Réessayer. Vous pouvez également redémarrer l'application pour récupérer immédiatement.",
+    "ko-KR": "시스템 비디오 메모리 또는 메모리 부족으로 인해 GPU 그래픽 프로세스가 비정상적으로 다시 시작되고 WebGL 렌더링이 일시적으로 제한됩니다. 잠시 기다리거나 비디오 메모리/메모리의 일부를 해제한 후 다시 시도를 클릭하십시오. 애플리케이션을 다시 시작하여 즉시 복구할 수도 있습니다.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(1855-1939)"],
+    "$id": 35228
+  },
+  "3D 图形上下文已中断": {
+    "en-US": "3D graphics context has been interrupted",
+    "es-ES": "El contexto de gráficos 3D ha sido interrumpido.",
+    "ar-EG": "تمت مقاطعة سياق الرسومات ثلاثية الأبعاد",
+    "pt-PT": "O contexto dos gráficos 3D foi interrompido",
+    "ru-RU": "Контекст 3D-графики был прерван",
+    "ja-JP": "3D グラフィックス コンテキストが中断されました",
+    "de-DE": "Der 3D-Grafikkontext wurde unterbrochen",
+    "fr-FR": "Le contexte graphique 3D a été interrompu",
+    "ko-KR": "3D 그래픽 컨텍스트가 중단되었습니다.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(2065-2080)"],
+    "$id": 35229
+  },
+  "GPU 图形进程发生重置或当前显存不足，导致 3D 渲染上下文丢失。等待 GPU 恢复后点击重试即可重新加载。": {
+    "en-US": "The GPU graphics process is reset or there is currently insufficient video memory, causing the 3D rendering context to be lost. Wait for the GPU to recover and click Retry to reload.",
+    "es-ES": "El proceso de gráficos de la GPU se restablece o actualmente no hay suficiente memoria de video, lo que provoca que se pierda el contexto de representación 3D. Espere a que la GPU se recupere y haga clic en Reintentar para recargar.",
+    "ar-EG": "تتم إعادة تعيين عملية رسومات GPU أو أن ذاكرة الفيديو غير كافية حاليًا، مما يتسبب في فقدان سياق العرض ثلاثي الأبعاد. انتظر حتى يتعافى GPU وانقر فوق \"إعادة المحاولة\" لإعادة التحميل.",
+    "pt-PT": "O processo gráfico da GPU foi reiniciado ou não há memória de vídeo suficiente no momento, fazendo com que o contexto de renderização 3D seja perdido. Aguarde a recuperação da GPU e clique em Tentar novamente para recarregar.",
+    "ru-RU": "Графический процесс графического процессора сброшен или в данный момент недостаточно видеопамяти, что приводит к потере контекста 3D-рендеринга. Подождите, пока графический процессор восстановится, и нажмите «Повторить», чтобы перезагрузить компьютер.",
+    "ja-JP": "GPU グラフィックス プロセスがリセットされているか、現在ビデオ メモリが不足しているため、3D レンダリング コンテキストが失われます。 GPU が回復するまで待ち、[再試行] をクリックしてリロードします。",
+    "de-DE": "Der GPU-Grafikprozess wird zurückgesetzt oder es ist derzeit nicht genügend Videospeicher vorhanden, wodurch der 3D-Rendering-Kontext verloren geht. Warten Sie, bis sich die GPU erholt hat, und klicken Sie zum erneuten Laden auf „Wiederholen“.",
+    "fr-FR": "Le processus graphique du GPU est réinitialisé ou la mémoire vidéo est actuellement insuffisante, entraînant la perte du contexte de rendu 3D. Attendez que le GPU récupère et cliquez sur Réessayer pour recharger.",
+    "ko-KR": "GPU 그래픽 프로세스가 재설정되거나 현재 비디오 메모리가 부족하여 3D 렌더링 컨텍스트가 손실됩니다. GPU가 복구될 때까지 기다린 후 Retry를 클릭하여 다시 로드하세요.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(2097-2165)"],
+    "$id": 35230
+  },
+  "无法创建 WebGL 3D 渲染环境": {
+    "en-US": "Unable to create WebGL 3D rendering environment",
+    "es-ES": "No se puede crear un entorno de renderizado 3D WebGL",
+    "ar-EG": "غير قادر على إنشاء بيئة عرض WebGL 3D",
+    "pt-PT": "Não é possível criar o ambiente de renderização 3D WebGL",
+    "ru-RU": "Невозможно создать среду 3D-рендеринга WebGL.",
+    "ja-JP": "WebGL 3D レンダリング環境を作成できません",
+    "de-DE": "Die WebGL-3D-Rendering-Umgebung kann nicht erstellt werden",
+    "fr-FR": "Impossible de créer un environnement de rendu 3D WebGL",
+    "ko-KR": "WebGL 3D 렌더링 환경을 만들 수 없습니다",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(2298-2320)"],
+    "$id": 35231
+  },
+  "当前无法初始化 WebGL 图形上下文，通常由系统显存/内存不足、GPU 进程异常重启或显卡驱动未启用硬件加速引起。请释放资源后重试。": {
+    "en-US": "The WebGL graphics context cannot currently be initialized, usually caused by insufficient system video memory/memory, an abnormal restart of the GPU process, or the graphics driver not enabling hardware acceleration. Please release the resources and try again.",
+    "es-ES": "El contexto de gráficos WebGL no se puede inicializar actualmente, generalmente debido a una memoria/memoria de video del sistema insuficiente, un reinicio anormal del proceso de GPU o el controlador de gráficos no permite la aceleración de hardware. Libere los recursos e inténtelo de nuevo.",
+    "ar-EG": "لا يمكن حاليًا تهيئة سياق رسومات WebGL، ويحدث ذلك عادةً بسبب عدم كفاية ذاكرة/ذاكرة فيديو النظام، أو إعادة تشغيل غير طبيعية لعملية GPU، أو عدم تمكين برنامج تشغيل الرسومات لتسريع الأجهزة. يرجى تحرير الموارد والمحاولة مرة أخرى.",
+    "pt-PT": "O contexto gráfico WebGL não pode ser inicializado no momento, geralmente causado por memória/memória de vídeo do sistema insuficiente, uma reinicialização anormal do processo GPU ou o driver gráfico não habilitando a aceleração de hardware. Por favor, libere os recursos e tente novamente.",
+    "ru-RU": "Графический контекст WebGL в настоящее время не может быть инициализирован, обычно это происходит из-за недостаточного количества системной видеопамяти/памяти, ненормального перезапуска процесса графического процессора или графического драйвера, не поддерживающего аппаратное ускорение. Пожалуйста, освободите ресурсы и повторите попытку.",
+    "ja-JP": "WebGL グラフィックス コンテキストは現在初期化できません。通常、システム ビデオ メモリの不足、GPU プロセスの異常な再起動、またはグラフィックス ドライバーがハードウェア アクセラレーションを有効にしていないことが原因です。リソースを解放して再試行してください。",
+    "de-DE": "Der WebGL-Grafikkontext kann derzeit nicht initialisiert werden. Dies liegt in der Regel an unzureichendem System-Videospeicher, einem abnormalen Neustart des GPU-Prozesses oder daran, dass der Grafiktreiber die Hardwarebeschleunigung nicht aktiviert. Bitte geben Sie die Ressourcen frei und versuchen Sie es erneut.",
+    "fr-FR": "Le contexte graphique WebGL ne peut actuellement pas être initialisé, généralement en raison d'une mémoire vidéo système insuffisante, d'un redémarrage anormal du processus GPU ou d'un pilote graphique n'activant pas l'accélération matérielle. Veuillez libérer les ressources et réessayer.",
+    "ko-KR": "WebGL 그래픽 컨텍스트를 현재 초기화할 수 없습니다. 일반적으로 시스템 비디오 메모리/메모리 부족, GPU 프로세스의 비정상적인 재시작 또는 하드웨어 가속을 활성화하지 않는 그래픽 드라이버로 인해 발생합니다. 리소스를 해제하고 다시 시도하십시오.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(2337-2417)"],
+    "$id": 35232
+  },
+  "预览加载失败": {
+    "en-US": "Preview failed to load",
+    "es-ES": "No se pudo cargar la vista previa",
+    "ar-EG": "فشل تحميل المعاينة",
+    "pt-PT": "Falha ao carregar a visualização",
+    "ru-RU": "Не удалось загрузить предварительный просмотр",
+    "ja-JP": "プレビューの読み込みに失敗しました",
+    "de-DE": "Die Vorschau konnte nicht geladen werden",
+    "fr-FR": "L'aperçu n'a pas pu être chargé",
+    "ko-KR": "미리보기를 로드하지 못했습니다.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(2514-2524)"],
+    "$id": 35233,
+    "$reviewed": {
+      "ar-EG": "a5c74940",
+      "de-DE": "a1fdf6db",
+      "en-US": "43b0b289",
+      "es-ES": "974c9dd1",
+      "fr-FR": "b694fc81",
+      "ko-KR": "bd94da51",
+      "pt-PT": "c11c1779",
+      "ru-RU": "d0dff7b0"
+    }
+  },
+  "无法加载预览，请检查文件格式或重试。": {
+    "en-US": "Unable to load preview, please check the file format or try again.",
+    "es-ES": "No se puede cargar la vista previa. Verifique el formato del archivo o inténtelo nuevamente.",
+    "ar-EG": "تعذر تحميل المعاينة، يرجى التحقق من تنسيق الملف أو المحاولة مرة أخرى.",
+    "pt-PT": "Não foi possível carregar a visualização. Verifique o formato do arquivo ou tente novamente.",
+    "ru-RU": "Невозможно загрузить предварительный просмотр. Проверьте формат файла или повторите попытку.",
+    "ja-JP": "プレビューを読み込めません。ファイル形式を確認するか、もう一度試してください。",
+    "de-DE": "Die Vorschau konnte nicht geladen werden. Bitte überprüfen Sie das Dateiformat oder versuchen Sie es erneut.",
+    "fr-FR": "Impossible de charger l'aperçu, veuillez vérifier le format du fichier ou réessayer.",
+    "ko-KR": "미리보기를 로드할 수 없습니다. 파일 형식을 확인하거나 다시 시도해 주세요.",
+    "$files": ["src/renderer/lib/webgl-error-utils.ts(2549-2571)"],
+    "$id": 35234,
+    "$reviewed": {
+      "ar-EG": "3a1ace5d",
+      "de-DE": "5e01b165",
+      "en-US": "dd863679",
+      "es-ES": "4e59db1b",
+      "fr-FR": "6df3af9e",
+      "ko-KR": "5454b7de",
+      "pt-PT": "27033f8f",
+      "ru-RU": "842b6669"
     }
   }
 }

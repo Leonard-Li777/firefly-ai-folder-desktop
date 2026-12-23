@@ -34,6 +34,12 @@ import {
   EnvironmentVisibilityCoordinator,
   type EnvironmentVisibilityEnvelope
 } from '../modular-resource/environment-visibility'
+import {
+  TRANSLATION_PLUGIN_MODULE_ID,
+  getTranslationModelSetupService,
+  isTranslationModelInstalledSync,
+  resolveTranslationModelDir
+} from '../ai/translation-model-setup-service'
 
 const DB_READY_GATE_TIMEOUT_MS = 10_000
 
@@ -157,10 +163,41 @@ export function registerModularResourceIpcHandlers(
         await ensureModularResourceDbReady('list')
         const effectiveDevMode =
           typeof app !== 'undefined' && app.isPackaged ? false : devModeEnabled
-        return service.listModules({
+        const listFilter = {
           ...filter,
           includeDraft: filter?.includeDraft ?? effectiveDevMode
-        })
+        }
+        const modules = service.listModules(listFilter)
+
+        // 冷启动竞态兜底：若冷启动对账早于 firefly-ai-engine 上线导致通用离线翻译仍停留在 not_installed，
+        // 当引擎就绪且磁盘 4 个模型文件已完整落盘时，在列表查询时即时自愈为 active 并回填 install_path
+        const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+        const translationMod = modules.find(m => m.id === TRANSLATION_PLUGIN_MODULE_ID)
+        if (!isTestEnv && translationMod?.install_state === 'not_installed') {
+          try {
+            const modelsDir = await getTranslationModelSetupService().getModelsDir()
+            if (modelsDir && isTranslationModelInstalledSync(modelsDir)) {
+              const dao = (service as any).getDao?.()
+              if (dao?.modules) {
+                const expectedInstallPath = resolveTranslationModelDir(modelsDir)
+                dao.modules.upsertModuleSync({
+                  id: TRANSLATION_PLUGIN_MODULE_ID,
+                  install_path: expectedInstallPath
+                })
+                dao.modules.updateInstallStateSync(TRANSLATION_PLUGIN_MODULE_ID, 'active')
+                logger.info(
+                  LogCategory.MAIN,
+                  `[ModularResourceIPC] list 检测到通用离线翻译模型已落盘 (${expectedInstallPath})，即时自愈为 active`
+                )
+                return service.listModules(listFilter)
+              }
+            }
+          } catch {
+            // 引擎未就绪时静默跳过，保持原列表
+          }
+        }
+
+        return modules
       } catch (err: any) {
         // 启动时序竞态防御：首次运行/升级时窗口提前创建（main/index.ts:875），
         // 渲染进程可能在 databaseService.initialize() 完成前调用本接口。

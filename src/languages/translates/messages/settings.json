@@ -4235,7 +4235,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5689,7 +5688,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6479,7 +6477,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -9260,18 +9257,7 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2239-2246)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(964-971)"
     ],
-    "$id": 38632,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 38632
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -9800,7 +9786,7 @@
     "fr-FR": "Synthèse vocale et lecture à haute voix extrêmement rapides",
     "ko-KR": "매우 빠른 음성 합성 및 소리내어 읽기",
     "$files": [
-      "src/renderer/components/settings/SystemSettingsDialog.tsx(6211-6224)",
+      "src/renderer/components/settings/SystemSettingsDialog.tsx(6540-6553)",
       "src/renderer/components/settings/m5-tts-settings.tsx(10410-10423)"
     ],
     "$id": 31832,
@@ -12192,7 +12178,7 @@
     "de-DE": "Personalisiertes Stimmenklonen und Vorlesen",
     "fr-FR": "Clonage vocal personnalisé et lecture à haute voix",
     "ko-KR": "개인화된 음성 복제 및 소리내어 읽기",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6228-6242)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6557-6571)"],
     "$id": 31833,
     "$reviewed": {
       "ar-EG": "ded1a761",
@@ -12216,7 +12202,7 @@
     "de-DE": "51 voreingestellte Sounds, Standard-Sprechgeschwindigkeit und Verwaltung der Sprechersammlung",
     "fr-FR": "51 sons prédéfinis, vitesse de parole par défaut et gestion de la collection d'enceintes",
     "ko-KR": "51가지 사전 설정 사운드, 기본 말하기 속도 및 스피커 컬렉션 관리",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6291-6315)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6620-6644)"],
     "$id": 31436,
     "$reviewed": {
       "ar-EG": "20a0ac80",
@@ -12240,7 +12226,7 @@
     "de-DE": "Offline-Klangbibliothek für mehrere Lautsprecher, Klonen von Tönen und Sammlungsverwaltung",
     "fr-FR": "Bibliothèque de sons multi-haut-parleurs hors ligne, clonage de sons et gestion de collection",
     "ko-KR": "오프라인 다중 스피커 톤 라이브러리, 톤 복제 및 컬렉션 관리",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6333-6356)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6662-6685)"],
     "$id": 31437,
     "$reviewed": {
       "ar-EG": "da8dd319",
@@ -12264,7 +12250,7 @@
     "de-DE": "Globale Systemeinstellungen",
     "fr-FR": "Paramètres globaux du système",
     "ko-KR": "시스템 전역 설정",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(7576-7586)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(7905-7915)"],
     "$id": 38383,
     "$reviewed": {
       "ar-EG": "b8a59542",
@@ -12288,7 +12274,7 @@
     "de-DE": "Gemeinsame Umgebung, Schnittstellenstil, fortschrittliche KI-Engine und globale Ignorierregeln",
     "fr-FR": "Environnement commun, style d'interface, moteur d'IA avancé et règles d'ignorance globales",
     "ko-KR": "공통 환경, 인터페이스 스타일, 고급 AI 엔진 및 전역 무시 규칙",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(7719-7748)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(8048-8077)"],
     "$id": 23030,
     "$reviewed": {
       "ar-EG": "b9b1b1c7",
@@ -12312,7 +12298,7 @@
     "de-DE": "Die Einrichtungsüberprüfung ist fehlgeschlagen",
     "fr-FR": "Échec de la vérification de la configuration",
     "ko-KR": "설정 확인 실패",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(11141-11151)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(11470-11480)"],
     "$id": 23031,
     "$reviewed": {
       "ar-EG": "15314c58",
@@ -12854,7 +12840,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13382,7 +13367,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -20811,7 +20795,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -24639,7 +24622,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -30384,7 +30366,6 @@
       "en-US": "1796ce68",
       "es-ES": "ce2a9918",
       "fr-FR": "434a48b0",
-      "ja-JP": "0308fc3d",
       "ko-KR": "946bc46d",
       "pt-PT": "19860105",
       "ru-RU": "2d8fa6de"
@@ -30566,7 +30547,6 @@
       "en-US": "80ea156e",
       "es-ES": "bbaee1c0",
       "fr-FR": "56357abb",
-      "ja-JP": "28ff5ffe",
       "ko-KR": "15d7052c",
       "pt-PT": "b511db1a",
       "ru-RU": "a4dd2d7f"
@@ -31508,7 +31488,6 @@
       "en-US": "a97e1101",
       "es-ES": "cf347100",
       "fr-FR": "ca3a2e8b",
-      "ja-JP": "9a5a44b9",
       "ko-KR": "f55308a0",
       "pt-PT": "c953d5ff",
       "ru-RU": "ac16937d"

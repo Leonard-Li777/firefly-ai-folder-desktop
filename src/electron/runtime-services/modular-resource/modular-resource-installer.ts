@@ -160,6 +160,10 @@ import {
 import { DEFAULT_CATALOG_SEEDS } from '../system/catalog-seeds'
 import { emitRuntimeContextChange } from '../system/workspace-runtime-context-bus'
 import {
+  TRANSLATION_PLUGIN_MODULE_ID,
+  getTranslationModelSetupService
+} from '../ai/translation-model-setup-service'
+import {
   ModularResourceService,
   LEGACY_HEAL_MARKER_FILENAME,
   hasAnyReadyMarkerFile,
@@ -291,6 +295,105 @@ export async function mrInstallerInstallModule(
 
       const resourceSpecs = host.resolveModuleResourceSpecs(record)
       if (resourceSpecs.length === 0) {
+        // 通用离线翻译插件（HY-MT3-1.8B）：由桌面端直接从 ModelScope / HuggingFace 双源下载至 {modelsDir}/_translation/hy-mt3-1.8b
+        if (moduleId === TRANSLATION_PLUGIN_MODULE_ID) {
+          const previousState: ModuleInstallState =
+            record.install_state === 'downloading' ? 'not_installed' : record.install_state
+          dao.modules.updateInstallStateSync(moduleId, 'downloading')
+
+          let resolveFlight!: (view: BuiltinModuleView) => void
+          let rejectFlight!: (err: unknown) => void
+          const flightPromise = new Promise<BuiltinModuleView>((resolve, reject) => {
+            resolveFlight = resolve
+            rejectFlight = reject
+          })
+          flightPromise.catch(() => undefined)
+          const installAbortController = new AbortController()
+          const installToken = Symbol(`install:${moduleId}`)
+          const onExternalAbort = (): void => {
+            installAbortController.abort()
+          }
+          if (externalSignal) {
+            if (externalSignal.aborted) {
+              installAbortController.abort()
+            } else {
+              externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+            }
+          }
+          moduleInstallFlights.set(moduleId, {
+            token: installToken,
+            promise: flightPromise,
+            cancel: () => installAbortController.abort()
+          })
+
+          // 在全局拓扑锁外执行大文件双源下载与 SHA-256 校验，避免阻塞其他模块操作
+          void (async () => {
+            try {
+              const setupService = getTranslationModelSetupService()
+              const installed = await setupService.install({
+                signal: installAbortController.signal,
+                onProgress: p => {
+                  const event: ModuleDownloadProgressEvent = {
+                    moduleId,
+                    resourceId: p.currentFile,
+                    percentage: p.percentage,
+                    downloadedBytes: p.downloadedBytes,
+                    expectedBytes: p.totalBytes,
+                    speedBytesPerSec: p.speedBytesPerSec,
+                    isResumed: false,
+                    state: p.percentage >= 100 ? 'completed' : 'downloading'
+                  }
+                  host.liveProgress.set(moduleId, {
+                    percentage: p.percentage,
+                    speed_bytes_per_sec: p.speedBytesPerSec,
+                    is_resumed: false
+                  })
+                  onProgress?.(event)
+                }
+              })
+
+              const finalView = await host.topologyCoordinator.execute(async () => {
+                const liveDao: ModularResourceDao = host.getDao()
+                const cur = liveDao.modules.findByIdSync(moduleId)
+                if (!cur) {
+                  throw new Error(`未找到模块定义: ${moduleId}`)
+                }
+                liveDao.modules.upsertModuleSync({
+                  id: moduleId,
+                  install_path: installed.modelDir
+                })
+                liveDao.modules.updateInstallStateSync(moduleId, 'active')
+                host.liveProgress.delete(moduleId)
+                const updated = liveDao.modules.findByIdSync(moduleId) ?? cur
+                return host.buildModuleView(updated)
+              })
+              resolveFlight(finalView)
+            } catch (err) {
+              await host.topologyCoordinator
+                .execute(async () => {
+                  const liveDao: ModularResourceDao = host.getDao()
+                  const cur = liveDao.modules.findByIdSync(moduleId)
+                  if (cur && cur.install_state === 'downloading') {
+                    liveDao.modules.updateInstallStateSync(moduleId, previousState)
+                  }
+                  host.liveProgress.delete(moduleId)
+                })
+                .catch(() => {})
+              rejectFlight(err)
+            } finally {
+              if (externalSignal) {
+                externalSignal.removeEventListener('abort', onExternalAbort)
+              }
+              const currentFlight = moduleInstallFlights.get(moduleId)
+              if (currentFlight?.token === installToken) {
+                moduleInstallFlights.delete(moduleId)
+              }
+            }
+          })()
+
+          return { kind: 'reused', promise: flightPromise }
+        }
+
         // 无外部物理资产依赖的模块，按排他规则标记为 active 或 installed_inactive
         const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
         return { kind: 'immediate', view }
@@ -1351,6 +1454,20 @@ export async function mrInstallerUninstallModule(
     let omniStopped = false
     if (resourcesToDelete.length > 0 && record.backend_type !== 'utility_process') {
       omniStopped = await host.stopOmniProcessForUninstall()
+    }
+
+    // 通用离线翻译插件：清理 {modelsDir}/_translation/hy-mt3-1.8b 模型目录
+    if (moduleId === TRANSLATION_PLUGIN_MODULE_ID) {
+      await getTranslationModelSetupService()
+        .uninstall()
+        .catch(err => {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[ModularResource] 清理通用离线翻译模型目录失败: ${
+              err instanceof Error ? err.message : String(err)
+            }`
+          )
+        })
     }
 
     for (const res of resourcesToDelete) {
