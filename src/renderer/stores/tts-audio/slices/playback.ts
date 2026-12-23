@@ -205,6 +205,36 @@ export function createPlaybackSlice(set: TTSStoreSet, get: TTSStoreGet): Partial
       const chosenSpeed =
         options?.speed !== undefined ? options.speed : ((config as any)?.ttsSpeed ?? 1.0)
 
+      // 派生当前播放路径与初始兜底标题，并立即乐观切入 loading 状态，
+      // 确保 DirectoryHeader 上的全局 TTS 播放条在点击瞬间挂载显示，不被前置 IPC 延迟遮蔽
+      const activeFilePath = options?.filePath || null
+      let activeTitle = options?.title ? options.title.trim() : ''
+      if (!activeTitle) {
+        if (activeFilePath) {
+          activeTitle = activeFilePath.split(/[\\/]/).pop() || ''
+        } else if (text && text.trim()) {
+          activeTitle = text.trim().replace(/\s+/g, ' ')
+        }
+      }
+
+      set({
+        playingText: text,
+        playingTextId: targetTextId,
+        currentFilePath: activeFilePath,
+        currentTitle: activeTitle || null,
+        currentRealName: null,
+        status: 'loading',
+        currentSentenceIndex: 0,
+        totalSentences: 1,
+        currentSid: chosenSid,
+        currentVoiceId: chosenVoiceId,
+        speed: chosenSpeed,
+        currentCachePath: null,
+        errorMessage: null,
+        bufferedDuration: 0,
+        targetBufferDuration: TTS_BUFFER_WATERMARK.MIN_BUFFERED_DURATION_SEC
+      })
+
       // 文本清洗与分句切片：优先调用 Omni 原生词性与自然换气智能分句，异常时平滑回退本地纯标点分句
       const cleaned = cleanTextForTTS(text, { isLrc: options?.isLrc })
       let chunks: string[] = []
@@ -215,6 +245,7 @@ export function createPlaybackSlice(set: TTSStoreSet, get: TTSStoreGet): Partial
           chunks = splitTextIntoChunks(cleaned)
         }
       }
+      if (rt.activeSessionId !== thisSessionId) return
       if (!chunks || chunks.length === 0) {
         chunks = splitTextIntoChunks(cleaned)
       }
@@ -222,6 +253,8 @@ export function createPlaybackSlice(set: TTSStoreSet, get: TTSStoreGet): Partial
       if (chunks.length === 0) {
         set({
           status: 'idle',
+          playingText: '',
+          playingTextId: '',
           currentFilePath: null,
           currentTitle: null,
           currentRealName: null,
@@ -233,35 +266,22 @@ export function createPlaybackSlice(set: TTSStoreSet, get: TTSStoreGet): Partial
       rt.currentCleanedChunks = chunks
       rt.cachedChunksMap.clear()
 
-      // 派生当前播放标题与路径（优先 options.title，若有 filePath 并行预取 smart_name，降级取 basename）
-      const activeFilePath = options?.filePath || null
-      let activeTitle = options?.title ? options.title.trim() : ''
+      // 若未显式传入 options.title 且存在 filePath，并行预取智能文件名（与 getCachePath 并行汇合）
       let activeRealName: string | null = null
       let smartNamePromise: Promise<{ title: string; realName: string | null }> | null = null
-      if (!activeTitle) {
-        if (activeFilePath) {
-          // 先以物理文件名兜底
-          activeTitle = activeFilePath.split(/[\\/]/).pop() || ''
-          // 并行预取智能文件名（与下方 getCachePath IPC 并行发起，set() 前汇合原子上屏，
-          // 杜绝 fire-and-forget 回查在 set() 前 resolve 时被 currentFilePath 尚为 null 的守卫静默丢弃，
-          // 导致播放条永久显示物理 basename 的竞态缺陷）
-          if (window.electronAPI?.getFileAnalysisResult) {
-            smartNamePromise = window.electronAPI
-              .getFileAnalysisResult(activeFilePath)
-              .then(res => ({
-                // smart_name 优先作为展示名，未收录时降级物理文件名
-                title: res?.smartName?.trim() || activeTitle,
-                realName: res?.name || null
-              }))
-              .catch(err => {
-                // 显式上报降级原因，严禁静默吞异常（§2.9 禁止静默降级）
-                console.warn('[TTS] 预取智能文件名失败，降级物理文件名:', err)
-                return { title: activeTitle, realName: null }
-              })
-          }
-        } else if (text && text.trim()) {
-          activeTitle = text.trim().replace(/\s+/g, ' ')
-        }
+      if (!options?.title?.trim() && activeFilePath && window.electronAPI?.getFileAnalysisResult) {
+        smartNamePromise = window.electronAPI
+          .getFileAnalysisResult(activeFilePath)
+          .then(res => ({
+            // smart_name 优先作为展示名，未收录时降级物理文件名
+            title: res?.smartName?.trim() || activeTitle,
+            realName: res?.name || null
+          }))
+          .catch(err => {
+            // 显式上报降级原因，严禁静默吞异常（§2.9 禁止静默降级）
+            console.warn('[TTS] 预取智能文件名失败，降级物理文件名:', err)
+            return { title: activeTitle, realName: null }
+          })
       }
 
       // 解析发音人显示名称与本地磁盘缓存目标路径（传入 text，纯文本/试听例句变化时指纹实时变化）
@@ -309,6 +329,7 @@ export function createPlaybackSlice(set: TTSStoreSet, get: TTSStoreGet): Partial
 
       // 汇合智能文件名预取结果（与 getCachePath 并行发起，此处原子上屏）：
       // 会话守卫防止 await 期间切歌/停止后，本旧会话结果覆盖新会话标题
+      if (rt.activeSessionId !== thisSessionId) return
       if (smartNamePromise) {
         const smartResult = await smartNamePromise
         if (rt.activeSessionId !== thisSessionId) return

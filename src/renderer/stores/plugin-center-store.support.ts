@@ -499,7 +499,10 @@ export interface IModularResourceBridge {
   onCrash?: (callback: (event: any) => void) => () => void
 }
 
-export type PluginCenterFocusSlot = import('@firefly/types').ExternalApiPluginSlot | 'av_enhance'
+export type PluginCenterFocusSlot =
+  | import('@firefly/types').ExternalApiPluginSlot
+  | 'av_enhance'
+  | 'general'
 
 export interface PluginCenterState {
   isOverlayOpen: boolean

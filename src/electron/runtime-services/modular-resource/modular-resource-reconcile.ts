@@ -78,6 +78,12 @@ import {
 export type { PluginCapabilitySlot, SlotPolicy, BackendType, EmbeddingEpochRecord }
 import { PluginProcessManager, getPluginProcessManager } from '../system/plugin-process-manager'
 import {
+  TRANSLATION_PLUGIN_MODULE_ID,
+  getTranslationModelSetupService,
+  isTranslationModelInstalledSync,
+  resolveTranslationModelDir
+} from '../ai/translation-model-setup-service'
+import {
   TombstoneGCService,
   tombstoneGCService,
   OfflinePackageService,
@@ -523,6 +529,71 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
     // WeMM 影音深度增强槽位（与 WEMM_MEDIA_ENHANCE_SLOT_SPECS 单一事实源 1:1 对齐）
     // 由 AvEnhanceSetupService 独立对账，无 module_resource_downloads 绑定记录，严禁在此误重置。
     if (wemmManagedModuleIds.has(mod.id)) {
+      continue
+    }
+    // 通用离线翻译插件（HY-MT3-1.8B）：独立存放于 {modelsDir}/_translation/hy-mt3-1.8b，无 module_resource_downloads 绑定记录
+    if (mod.id === TRANSLATION_PLUGIN_MODULE_ID) {
+      if (
+        mod.install_state === 'downloading' &&
+        (host.backgroundInstallQueue.includes(mod.id) ||
+          host.activeInstallingModuleId === mod.id ||
+          getModuleInstallFlights(host).has(mod.id))
+      ) {
+        continue
+      }
+
+      let modelsDir = mod.install_path ? path.dirname(path.dirname(mod.install_path)) : ''
+      let hasAuthoritativeDir = Boolean(modelsDir)
+      const isTestEnvForTranslation = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+      if (!isTestEnvForTranslation && (!modelsDir || !isTranslationModelInstalledSync(modelsDir))) {
+        try {
+          const { engineBridgeService } = await import('../engine-bridge')
+          const profileRes = await engineBridgeService.fetchWemmProfile()
+          if (profileRes?.ok && profileRes.data?.modelsDir) {
+            hasAuthoritativeDir = true
+            if (isTranslationModelInstalledSync(profileRes.data.modelsDir)) {
+              modelsDir = profileRes.data.modelsDir
+            }
+          } else {
+            const fallbackDir = await getTranslationModelSetupService().getModelsDir()
+            if (fallbackDir && isTranslationModelInstalledSync(fallbackDir)) {
+              modelsDir = fallbackDir
+              hasAuthoritativeDir = true
+            }
+          }
+        } catch {
+          // 引擎冷启动尚未就绪时忽略查询失败，避免误把已安装模块重置为 not_installed
+        }
+      }
+
+      const installedOnDisk = Boolean(modelsDir && isTranslationModelInstalledSync(modelsDir))
+      if (installedOnDisk) {
+        const expectedInstallPath = resolveTranslationModelDir(modelsDir)
+        if (mod.install_path !== expectedInstallPath) {
+          dao.modules.upsertModuleSync({
+            id: mod.id,
+            install_path: expectedInstallPath
+          })
+        }
+        // 磁盘 4 个核心文件与字节数均完整匹配：若 DB 因历史冷启动竞态停留在 not_installed / downloading，自动自愈为 active
+        if (mod.install_state === 'not_installed' || mod.install_state === 'downloading') {
+          dao.modules.updateInstallStateSync(mod.id, 'active')
+          logger.info(
+            LogCategory.SYSTEM,
+            `[ModularResource] 检测到通用离线翻译模型已完整落盘 (${expectedInstallPath})，自动自愈模块状态为 active`
+          )
+        }
+      } else if (mod.install_state === 'active' || mod.install_state === 'installed_inactive') {
+        // 仅在拿到权威目录（已有 install_path 或引擎已返回真实 modelsDir）且确认缺失时才重置，
+        // 杜绝冷启动阶段引擎尚未上线导致误将已安装翻译插件重置为 not_installed
+        if (hasAuthoritativeDir) {
+          dao.modules.updateInstallStateSync(mod.id, 'not_installed')
+          resetModules.push(mod.id)
+        }
+      } else if (mod.install_state === 'downloading') {
+        dao.modules.updateInstallStateSync(mod.id, 'not_installed')
+        resetModules.push(mod.id)
+      }
       continue
     }
     if (

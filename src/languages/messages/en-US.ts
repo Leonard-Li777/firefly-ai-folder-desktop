@@ -471,8 +471,6 @@ export default {
   '3868': 'Pending',
   '3884': 'Clear pending',
   '3888': 'An error occurred in the application',
-  '3889':
-    "We're sorry, the application encountered an error. Please try refreshing the page or restarting the application.",
   '3890': 'Error details',
   '3891': 'Refresh page',
   '3893': 'Local',
@@ -1972,8 +1970,6 @@ export default {
   '10220': 'Open settings',
   '10221': 'Supported formats',
   '10223': 'Unable to load file preview, please check file permissions or format.',
-  '10225': 'Unable to load preview, please check the file format or try again.',
-  '10226': 'Preview failed to load',
   '10228': 'File analysis queue',
   '10231': 'Smart filename extension confirmation',
   '10232':
@@ -11182,8 +11178,40 @@ export default {
     'Directly handwrite or paste the folder outline you want, preview it in real time on the right, and quickly put the files into the corresponding directories.',
   '35165':
     'Directly apply the preset folder structure of the currently bound workflow, skip the planning step, and quickly enter fine-tuning and classification.',
+  '35227': 'The 3D rendering engine is temporarily unavailable',
+  '35228':
+    'System video memory or memory shortage causes the GPU graphics process to restart abnormally, and WebGL rendering is temporarily limited. Please wait for a moment or release part of the video memory/memory and click Retry. You can also restart the application to recover immediately.',
+  '35229': '3D graphics context has been interrupted',
+  '35230':
+    'The GPU graphics process is reset or there is currently insufficient video memory, causing the 3D rendering context to be lost. Wait for the GPU to recover and click Retry to reload.',
+  '35231': 'Unable to create WebGL 3D rendering environment',
+  '35232':
+    'The WebGL graphics context cannot currently be initialized, usually caused by insufficient system video memory/memory, an abnormal restart of the GPU process, or the graphics driver not enabling hardware acceleration. Please release the resources and try again.',
+  '35233': 'Preview failed to load',
+  '35234': 'Unable to load preview, please check the file format or try again.',
+  '35235':
+    '[Automatically convert recordings and videos to text] Understand the speech content in videos and recordings and extract original subtitles. You can directly search for "who said a certain sentence." Lightweight and efficient, it can run smoothly on an ordinary computer.',
+  '35236': 'Universal offline translation',
+  '35237':
+    '[Bilingual subtitles for videos and multi-language translation of documents] Built-in local offline translation model supports watching bilingual subtitles while playing foreign language videos and multi-language translation of documents. It is recommended to have 16GB of memory and a core or independent graphics card to obtain a real-time bilingual experience; an ordinary computer can also perform offline translation in the background.',
+  '35238':
+    'Recommended 16GB memory · Core display / independent display can translate in real time',
+  '35239': 'Current area',
+  '35240': '{panel}Loading failed',
+  '35241': 'Interface module loading failed',
+  '35242':
+    "The system's available memory or virtual memory is insufficient, or the local resource service is temporarily busy, causing the interface module to fail to complete loading.",
+  '35243':
+    'Close background programs that occupy high memory (or exit repeatedly opened application instances) to free up system memory',
+  '35244': 'Click "Retry" below to reload the module without restarting the entire application.',
+  '35245':
+    'If it still cannot be loaded after trying again, please click "Refresh Page" or restart the application.',
+  '35246': '{panel}cannot be displayed due to insufficient system resources.',
   '35247': 'Failed to restart service. Please try again later.',
   '35248': 'Please sign in to your account before purchasing items',
+  '35249': 'Insufficient system resources',
+  '35251':
+    'The current system memory or video memory margin is low, resulting in limited interface rendering or media decoding.',
   '35252': 'Yunxi',
   '35253': 'Yunye',
   '35254': 'Donald Trump',
@@ -11296,6 +11324,46 @@ export default {
   '35368': 'Switch to online account sign-in',
   '35369': 'Sign in later',
   '35370': 'Activate with enterprise offline license key',
+  '35371':
+    'After closing some software that takes up a lot of memory or video memory, click "Retry"',
+  '35372':
+    'If the preview screen or hardware acceleration is still abnormal, please restart the application to resume GPU rendering.',
+  '35373': '{panel}Exception occurred',
+  '35374':
+    '{panel}An unexpected error occurred during rendering, and other functional areas are not affected.',
+  '35375': 'An unexpected error was encountered while applying rendering.',
+  '35376': 'Click "Retry" to try to restore the current interface',
+  '35377':
+    'If the problem occurs repeatedly, you can click "Refresh Page" or restart the application, and expand the "Error Details" troubleshooting',
+  '35378': 'Suggested solutions',
+  '35379': 'The current environment does not support offline translation interface.',
+  '35380':
+    'Translation failed, please confirm that the local AI engine has been started and try again',
+  '35381': 'Translation failed, please try again later',
+  '35382': 'Translate current text',
+  '35383': 'Text translation',
+  '35384': 'Target language',
+  '35385':
+    'The "Universal Offline Translation" plug-in has not been installed. Once installed, text and subtitles can be translated locally offline.',
+  '35387':
+    'The text exceeds the maximum single supported length of the current model ({max} words). Only the first {max} words are translated. More translations and incremental translations are not supported at the moment.',
+  '35388': 'Calling local translation model...',
+  '35390': 'Copy translation',
+  '35393': 'Recognizing and translating subtitles in real time...',
+  '35394': 'Turn off real-time bilingual subtitles',
+  '35395': 'Enable real-time bilingual subtitles',
+  '35396': 'Retry rendering',
+  '35397': 'Show subtitles',
+  '35398': 'Expand two lines of subtitles',
+  '35399': 'Close subtitles',
+  '35400': 'Translation',
+  '35401': 'Pronunciation language',
+  '35402': 'Automatic',
+  '35408': 'Spanish',
+  '35411': 'Subtitle font size',
+  '35412': 'Small',
+  '35413': 'Medium',
+  '35414': 'Big',
   '35498': 'Old plugin directory cleaned up, freeing {size} of space',
   '35586': 'Exit and cancel migration',
   '35587': 'Keep Running',
@@ -13631,9 +13699,7 @@ export default {
   '38594': '[Work Title]_[Volume Chapter]',
   '38595': '[Supplier or project]_[Document type]',
   '38596': '[Document name]_[Owner]',
-  '38597':
-    '[Automatic conversion of recording and video to text] Understand the content of the speech in the video and recording and extract subtitles, you can directly search for “who said a certain sentence”.It consumes more computing power, and a computer with 8GB of ram can be used.',
-  '38598': 'More computing power consumption · computer memory 8GB or more',
+  '38599': 'More computing power consumption · computer memory 8GB or more',
   '38600': 'Open the installation package to complete the update',
   '38601':
     'There is an optional plug-in that is not installed. Later, go to the "Plug-in Center" and click "Download and Install" to make up for it.',
@@ -14937,7 +15003,6 @@ export default {
   '40909': 'Switch video timeline',
   '40911': 'Label Timeline',
   '40912': 'Label timeline display mode',
-  '40913': 'Toggle expanded subtitle lines',
   '40917': 'There are no subtitles in the current time period',
   '40918': 'Follow',
   '40919': 'Full text',
@@ -15195,9 +15260,6 @@ export default {
     'The initialization of the application core service failed, please check the local data directory and restart the application.',
   '41328':
     'The initialization of some extended functions has not been completed and has been automatically skipped. It can be restored after restarting the application.',
-  '41329': 'Video playback AI bilingual subtitles',
-  '41330':
-    '[Watch bilingual subtitles while playing foreign language videos] Automatically recognize speech and generate bilingual subtitles when playing foreign language videos. Pure local offline processing, making watching classes and dramas hassle-free. An ordinary computer can run it.',
   '41331': 'Video screen analysis is not completely completed, you can try again',
   '41332': 'Audio and video encoding is not supported or the file is damaged',
   '41333': 'File reading exception, please check disk connection or permissions',
@@ -15240,6 +15302,7 @@ export default {
   '41377': 'Content filtering',
   '41379':
     'The reading service is currently unavailable, please restart the application and try again',
+  '41380': 'Video playback AI bilingual subtitles',
   '41381':
     'Automatically recognize speech and generate bilingual subtitles when playing foreign language videos, making watching classes and dramas hassle-free',
   '41382':

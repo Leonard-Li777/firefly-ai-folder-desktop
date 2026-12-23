@@ -1216,6 +1216,20 @@ declare global {
         onStreamEnded: (callback: (payload: any) => void) => () => void
         onBusyRejected: (callback: (payload: any) => void) => () => void
       }
+      // 通用离线文本翻译（HY-MT3-1.8B）
+      translation?: {
+        translateText: (req: { text: string; targetLang?: string; locale?: string }) => Promise<{
+          success: boolean
+          translatedText?: string
+          targetLang: string
+          truncated: boolean
+          originalChars: number
+          inputChars: number
+          maxChars: number
+          errorCode?: string
+          error?: string
+        }>
+      }
       modularResource?: import('../../renderer/stores/plugin-center-store').IModularResourceBridge
       database?: {
         resetAnalysisDatabase?: () => Promise<void>

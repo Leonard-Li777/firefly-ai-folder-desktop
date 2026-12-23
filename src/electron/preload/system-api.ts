@@ -183,6 +183,25 @@ export const systemApi = {
     }
   },
 
+  // 通用离线文本翻译（HY-MT3-1.8B）
+  translation: {
+    translateText: (req: {
+      text: string
+      targetLang?: string
+      locale?: string
+    }): Promise<{
+      success: boolean
+      translatedText?: string
+      targetLang: string
+      truncated: boolean
+      originalChars: number
+      inputChars: number
+      maxChars: number
+      errorCode?: string
+      error?: string
+    }> => ipcRenderer.invoke('translation:translate-text', req)
+  },
+
   externalApi: {
     getStatus: (): Promise<ExternalApiStatusDTO> => ipcRenderer.invoke('external-api:get-status'),
     setDesired: (enabled: boolean): Promise<ExternalApiSetDesiredResult> =>

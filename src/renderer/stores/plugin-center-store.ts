@@ -31,6 +31,8 @@ let avEnhanceSubGeneration = 0
 let envVisibilitySubRefCount = 0
 let envVisibilityUnsubscribe: (() => void) | null = null
 let loadModulesSeq = 0
+let envVisibilityInflight: Promise<EnvironmentVisibilityEnvelope | null> | null = null
+let loadModulesInflight: { key: string; promise: Promise<PluginModuleItem[]> } | null = null
 
 export type AvEnhanceSetupId = 'av_embed' | 'av_video'
 
@@ -236,15 +238,28 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
   loadEnvironmentVisibility: async () => {
     const bridge = getModularResourceBridge()
     if (!bridge || typeof bridge.getEnvironmentVisibility !== 'function') return null
-    try {
-      const envelope = await bridge.getEnvironmentVisibility()
-      if (envelope) {
-        get().applyVisibilityEnvelope(envelope)
-        return envelope
+    if (envVisibilityInflight) {
+      return envVisibilityInflight
+    }
+    const run = (async () => {
+      try {
+        const envelope = await bridge.getEnvironmentVisibility()
+        if (envelope) {
+          get().applyVisibilityEnvelope(envelope)
+          return envelope
+        }
+        return null
+      } catch {
+        return null
       }
-      return null
-    } catch {
-      return null
+    })()
+    envVisibilityInflight = run
+    try {
+      return await run
+    } finally {
+      if (envVisibilityInflight === run) {
+        envVisibilityInflight = null
+      }
     }
   },
 
@@ -329,71 +344,87 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
     if (!bridge || typeof bridge.list !== 'function') {
       return get().modules
     }
+    const scope = get().scope
+    const includeDraft = get().isDeveloperMode
+    const requestKey = `${scope}:${includeDraft ? '1' : '0'}`
+    if (loadModulesInflight && loadModulesInflight.key === requestKey) {
+      return loadModulesInflight.promise
+    }
     const reqSeq = ++loadModulesSeq
     set({ isLoading: true })
-    try {
-      const filter = {
-        scope: get().scope,
-        includeDraft: get().isDeveloperMode
-      }
-      const list = await bridge.list(filter)
-      if (reqSeq !== loadModulesSeq) {
+    const run = (async () => {
+      try {
+        const filter = {
+          scope,
+          includeDraft
+        }
+        const list = await bridge.list(filter)
+        if (reqSeq !== loadModulesSeq) {
+          return get().modules
+        }
+        if (Array.isArray(list)) {
+          const prevById = new Map(get().modules.map(m => [m.id, m]))
+          const normalized = list.map(raw => {
+            const item = normalizeRemoteModuleItem(raw)
+            const avSetupId = AV_ENHANCE_DAO_TO_SETUP_ID[item.id]
+            const liveAv = avSetupId ? avEnhanceLiveStates[avSetupId] : undefined
+            // 仅在活跃下载/安装期或待重启清理期叠加实时快照；终态/空闲态以最新 DAO 权威记录为准并清理旧缓存
+            if (avSetupId && liveAv) {
+              if (
+                (liveAv.phase && AV_ENHANCE_ACTIVE_SETUP_PHASES.has(liveAv.phase)) ||
+                liveAv.hasPendingDelete
+              ) {
+                return applyAvEnhanceSnapshotToModule(item, liveAv)
+              }
+              delete avEnhanceLiveStates[avSetupId]
+            }
+            // 防止 loadModules 刷新期间因 DAO 尚未落盘实时字节而将下载中百分比瞬间回退为 0%
+            const prev = prevById.get(item.id)
+            if (
+              item.install_state === 'downloading' &&
+              prev?.install_state === 'downloading' &&
+              (prev.download_progress?.percentage ?? 0) > (item.download_progress?.percentage ?? 0)
+            ) {
+              return { ...item, download_progress: prev.download_progress }
+            }
+            return item
+          })
+          // 若当前为 scope === 'installed' 等过滤视图，仍保留处于活跃下载期的 AvEnhance 条目供 Footer 显示进度
+          for (const [setupId, liveAv] of Object.entries(avEnhanceLiveStates) as [
+            AvEnhanceSetupId,
+            AvEnhanceLiveSnapshot | undefined
+          ][]) {
+            if (!liveAv?.phase || !AV_ENHANCE_ACTIVE_SETUP_PHASES.has(liveAv.phase)) continue
+            const daoId = AV_ENHANCE_SETUP_TO_DAO_ID[setupId]
+            if (!normalized.some(m => m.id === daoId)) {
+              const fallback = prevById.get(daoId) ?? getInitialPlugins().find(m => m.id === daoId)
+              if (fallback) {
+                normalized.push(applyAvEnhanceSnapshotToModule(fallback, liveAv))
+              }
+            }
+          }
+          set({ modules: normalized, isLoading: false })
+          get()
+            .checkPendingTombstones()
+            .catch(() => undefined)
+          return normalized
+        }
+        set({ isLoading: false })
+        return get().modules
+      } catch {
+        if (reqSeq === loadModulesSeq) {
+          set({ isLoading: false })
+        }
         return get().modules
       }
-      if (Array.isArray(list)) {
-        const prevById = new Map(get().modules.map(m => [m.id, m]))
-        const normalized = list.map(raw => {
-          const item = normalizeRemoteModuleItem(raw)
-          const avSetupId = AV_ENHANCE_DAO_TO_SETUP_ID[item.id]
-          const liveAv = avSetupId ? avEnhanceLiveStates[avSetupId] : undefined
-          // 仅在活跃下载/安装期或待重启清理期叠加实时快照；终态/空闲态以最新 DAO 权威记录为准并清理旧缓存
-          if (avSetupId && liveAv) {
-            if (
-              (liveAv.phase && AV_ENHANCE_ACTIVE_SETUP_PHASES.has(liveAv.phase)) ||
-              liveAv.hasPendingDelete
-            ) {
-              return applyAvEnhanceSnapshotToModule(item, liveAv)
-            }
-            delete avEnhanceLiveStates[avSetupId]
-          }
-          // 防止 loadModules 刷新期间因 DAO 尚未落盘实时字节而将下载中百分比瞬间回退为 0%
-          const prev = prevById.get(item.id)
-          if (
-            item.install_state === 'downloading' &&
-            prev?.install_state === 'downloading' &&
-            (prev.download_progress?.percentage ?? 0) > (item.download_progress?.percentage ?? 0)
-          ) {
-            return { ...item, download_progress: prev.download_progress }
-          }
-          return item
-        })
-        // 若当前为 scope === 'installed' 等过滤视图，仍保留处于活跃下载期的 AvEnhance 条目供 Footer 显示进度
-        for (const [setupId, liveAv] of Object.entries(avEnhanceLiveStates) as [
-          AvEnhanceSetupId,
-          AvEnhanceLiveSnapshot | undefined
-        ][]) {
-          if (!liveAv?.phase || !AV_ENHANCE_ACTIVE_SETUP_PHASES.has(liveAv.phase)) continue
-          const daoId = AV_ENHANCE_SETUP_TO_DAO_ID[setupId]
-          if (!normalized.some(m => m.id === daoId)) {
-            const fallback = prevById.get(daoId) ?? getInitialPlugins().find(m => m.id === daoId)
-            if (fallback) {
-              normalized.push(applyAvEnhanceSnapshotToModule(fallback, liveAv))
-            }
-          }
-        }
-        set({ modules: normalized, isLoading: false })
-        get()
-          .checkPendingTombstones()
-          .catch(() => undefined)
-        return normalized
+    })()
+    loadModulesInflight = { key: requestKey, promise: run }
+    try {
+      return await run
+    } finally {
+      if (loadModulesInflight?.promise === run) {
+        loadModulesInflight = null
       }
-      set({ isLoading: false })
-      return get().modules
-    } catch {
-      if (reqSeq === loadModulesSeq) {
-        set({ isLoading: false })
-      }
-      return get().modules
     }
   },
 

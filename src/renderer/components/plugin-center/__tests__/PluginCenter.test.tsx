@@ -251,14 +251,14 @@ describe('PluginCenterOverlay (弹层交互、失焦保护与配置挂载)', () 
     expect(screen.getByText(/压缩包透视/)).toBeInTheDocument()
   })
 
-  it('点击高级 AI 引擎配置按钮时挂载 AIEngineConfigSettings', () => {
+  it('点击高级 AI 引擎配置按钮时挂载 AIEngineConfigSettings', async () => {
     act(() => {
       usePluginCenterStore.getState().openOverlay()
       usePluginCenterStore.getState().setConfiguringModuleId('engine_classic_light')
     })
 
     render(<PluginCenterOverlay />)
-    expect(screen.getByTestId('mock-ai-engine-settings')).toBeInTheDocument()
+    expect(await screen.findByTestId('mock-ai-engine-settings')).toBeInTheDocument()
     expect(screen.getByText('返回')).toBeInTheDocument()
 
     // 点击返回
@@ -266,14 +266,14 @@ describe('PluginCenterOverlay (弹层交互、失焦保护与配置挂载)', () 
     expect(usePluginCenterStore.getState().configuringModuleId).toBeNull()
   })
 
-  it('点击离线 TTS 配置按钮时挂载 TTSSettings', () => {
+  it('点击离线 TTS 配置按钮时挂载 TTSSettings', async () => {
     act(() => {
       usePluginCenterStore.getState().openOverlay()
       usePluginCenterStore.getState().setConfiguringModuleId('tts_moss_onnx')
     })
 
     render(<PluginCenterOverlay />)
-    expect(screen.getByTestId('mock-tts-settings')).toBeInTheDocument()
+    expect(await screen.findByTestId('mock-tts-settings')).toBeInTheDocument()
   })
 
   it('点击其他支持 schema 的插件配置按钮时展示自定义 JSON 配置插槽', async () => {

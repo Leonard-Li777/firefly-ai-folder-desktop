@@ -1021,4 +1021,141 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       playSpy.mockRestore()
     }
   })
+
+  it('starts realtime bilingual subtitle session when plugin is active, renders patched cues, and toggles via CC button', async () => {
+    let patchListener: ((event: any) => void) | null = null
+    const startSession = vi.fn().mockResolvedValue({
+      sessionId: 'rt-sub-1',
+      sessionEpoch: 1,
+      sourceKey: 'src-key-1',
+      executionMode: 'MODE_A',
+      modelReadiness: 'ready',
+      cachedCues: [],
+      needsUserPromptForQueue: false
+    })
+    const stopSession = vi.fn().mockResolvedValue({ stopped: true })
+    const seek = vi.fn().mockResolvedValue({ sessionEpoch: 2 })
+    const onCuePatch = vi.fn().mockImplementation((cb: (event: any) => void) => {
+      patchListener = cb
+      return () => {
+        patchListener = null
+      }
+    })
+
+    ;(window as any).electronAPI.getVideoStage3SummaryByFilePath = vi.fn().mockResolvedValue(null)
+    ;(window as any).electronAPI.modularResource = {
+      list: vi
+        .fn()
+        .mockResolvedValue([{ id: 'video_ai_bilingual_subtitle', install_state: 'active' }])
+    }
+    ;(window as any).electronAPI.subtitle = {
+      startSession,
+      stopSession,
+      seek,
+      onCuePatch,
+      enqueueImmediate: vi.fn().mockResolvedValue({}),
+      enqueueBackground: vi.fn().mockResolvedValue({}),
+      setAutoBgExtract: vi.fn().mockResolvedValue({})
+    }
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      render(
+        <FilePreview
+          filePath={'D:\\videos\\realtime-demo.mp4'}
+          fileName="realtime-demo.mp4"
+          extension=".mp4"
+          currentTime={5}
+          isPrivate={false}
+        />
+      )
+
+      // 自动启动实时双语字幕会话（目标语跟随界面语言 zh-CN）
+      await waitFor(() => {
+        expect(startSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            filePath: 'D:\\videos\\realtime-demo.mp4',
+            bilingualMode: true,
+            tgtLang: 'zh-CN'
+          })
+        )
+      })
+
+      // 即使无 Stage3 数据，加载态也展示实时字幕跟随条
+      await waitFor(() => {
+        expect(screen.getByTestId('video-follow-subtitle-bar')).toBeTruthy()
+      })
+
+      // 收到后端实时 patch 后渲染双语字幕（译文 + 原文）
+      act(() => {
+        patchListener?.({
+          sourceKey: 'src-key-1',
+          tgtLang: 'zh',
+          sessionEpoch: 1,
+          cues: [
+            {
+              cueId: 'cue-1',
+              startMs: 3000,
+              endMs: 8000,
+              srcText: 'Realtime subtitles are working now',
+              tgtText: '实时双语字幕已生效',
+              sourceLanguage: 'en',
+              isFinal: true
+            }
+          ]
+        })
+      })
+
+      await waitFor(() => {
+        const subtitleText = screen.getByTestId('video-follow-subtitle-text').textContent ?? ''
+        expect(subtitleText).toContain('实时双语字幕已生效')
+        expect(subtitleText).not.toMatch(/\[\d{2}:\d{2}\]/)
+        expect(screen.getByTestId('video-follow-subtitle-original').textContent).toContain(
+          'Realtime subtitles are working now'
+        )
+      })
+
+      // Hover 浮层控件栏默认隐藏不占位，且按钮图标随状态切换
+      const controlsOverlay = screen.getByTestId('video-follow-subtitle-controls')
+      expect(controlsOverlay.className).toContain('absolute')
+      expect(controlsOverlay.className).toContain('opacity-0')
+      expect(controlsOverlay.className).toContain('group-hover:opacity-100')
+
+      const toggleBtn = screen.getByTestId('video-follow-subtitle-toggle')
+      expect(toggleBtn.getAttribute('data-toggle-icon')).toBe('subtitles')
+      fireEvent.click(toggleBtn)
+      expect(toggleBtn.getAttribute('data-toggle-icon')).toBe('closed_caption')
+      fireEvent.click(toggleBtn)
+      expect(toggleBtn.getAttribute('data-toggle-icon')).toBe('subtitles_off')
+      fireEvent.click(toggleBtn)
+      expect(toggleBtn.getAttribute('data-toggle-icon')).toBe('subtitles')
+
+      const fontSelect = screen.getByTestId('video-follow-subtitle-font-size') as HTMLSelectElement
+      expect(fontSelect.value).toBe('md')
+      fireEvent.change(fontSelect, { target: { value: 'lg' } })
+      expect(screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-font-size')).toBe(
+        'lg'
+      )
+      fireEvent.change(fontSelect, { target: { value: 'sm' } })
+      expect(screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-font-size')).toBe(
+        'sm'
+      )
+
+      const ccBtn = screen.getByTestId('video-realtime-subtitle-toggle')
+      expect(ccBtn.getAttribute('data-subtitle-active')).toBe('true')
+      fireEvent.click(ccBtn)
+
+      await waitFor(() => {
+        expect(stopSession).toHaveBeenCalledWith({ sessionId: 'rt-sub-1' })
+        expect(ccBtn.getAttribute('data-subtitle-active')).toBe('false')
+      })
+    } finally {
+      delete (window as any).electronAPI.subtitle
+      delete (window as any).electronAPI.modularResource
+      playSpy.mockRestore()
+    }
+  })
 })

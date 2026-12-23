@@ -27,6 +27,10 @@ import { GlobalTTSPlaybackBar } from './GlobalTTSPlaybackBar'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { useWorkspaceRuntimeContext } from '../../stores/workspace-runtime-context-store'
 import { prefetchWorkspaceSettingsDialog } from '../../lib/workspace-settings-prefetch'
+import {
+  prefetchPluginCenterOverlay,
+  prefetchSystemSettingsDialog
+} from '../../lib/plugin-and-system-settings-prefetch'
 import { computeLocalEffectiveConfig } from '../../lib/workspace-policy/workspace-ai-client'
 import { LayoutActionSlot, LayoutSwitcherButtons, PAGE_IDS, PageId } from './layout-switcher'
 import NewsTicker from './header/NewsTicker'
@@ -589,6 +593,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 data-no-drag
                 data-testid="plugin-center-toggle-btn"
                 data-plugin-center-toggle="true"
+                onMouseEnter={prefetchPluginCenterOverlay}
+                onFocus={prefetchPluginCenterOverlay}
                 onClick={() => {
                   if (!isPluginCenterOpen) {
                     clearGlobalSearch()
@@ -622,6 +628,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 type="button"
                 data-no-drag
                 data-testid="header-settings-btn"
+                onMouseEnter={prefetchSystemSettingsDialog}
+                onFocus={prefetchSystemSettingsDialog}
                 onClick={() => useSettingsStore.getState().openSettings()}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                 className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"

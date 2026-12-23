@@ -24,6 +24,7 @@ import {
   DEFAULT_FAVORITE_VOICE_IDS
 } from '../../constants/tts-voices'
 import { getLocalizedVoiceDisplayName } from '../../constants/tts-voice-i18n'
+import { QuickTranslateButton } from './QuickTranslatePopover'
 
 export interface TTSActionGroupProps {
   /** 待朗读文本内容 */
@@ -46,6 +47,8 @@ export interface TTSActionGroupProps {
   className?: string
   /** 是否使用微型紧凑模式 */
   compact?: boolean
+  /** 是否在 TTS 按钮组前显示快速翻译图标按钮（默认开启；翻译小窗内部关闭以避免递归嵌套） */
+  showTranslate?: boolean
 }
 
 const SPEED_OPTIONS = [0.75, 1.0, 1.25, 1.5, 2.0]
@@ -60,7 +63,8 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
   title,
   isLrc = false,
   className,
-  compact = false
+  compact = false,
+  showTranslate = true
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
   // 从设置中心统一订阅配置，确保与设置面板收藏列表修改实时同步
@@ -206,24 +210,49 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
   if (!ttsEnabled) {
     return null
   }
+  const translatedBaseTitle = title?.trim() || (filePath ? filePath.split(/[\\/]/).pop() : '')
+  const translatedTitle = translatedBaseTitle ? `${translatedBaseTitle} (${t('译文')})` : undefined
+
+  const translateButtonNode = showTranslate ? (
+    <QuickTranslateButton
+      text={text}
+      compact={compact}
+      renderTtsControls={(translatedText, targetLang) => (
+        <TTSActionGroup
+          text={translatedText}
+          textId={`${textId}-translated-${targetLang}`}
+          fieldName={
+            fieldName ? `${fieldName}_translated_${targetLang}` : `translated_${targetLang}`
+          }
+          defaultFileName={defaultFileName ? `${defaultFileName}_${targetLang}` : undefined}
+          title={translatedTitle}
+          compact={compact}
+          showTranslate={false}
+        />
+      )}
+    />
+  ) : null
+
   if (!hasActiveTTS) {
     return (
-      <div
-        data-testid="tts-action-placeholder"
-        title={t('语音播放待安装或启动，请在插件中心开启')}
-        className={cn(
-          'inline-flex items-center gap-1 select-none cursor-default',
-          compact ? 'px-1.5 py-0.5' : 'px-2 py-1',
-          className
-        )}
-      >
-        <MaterialIcon
-          icon="volume_off"
-          className="text-[13px] text-muted-foreground/70 flex-shrink-0"
-        />
-        <span className="text-[10px] text-muted-foreground/70 whitespace-nowrap">
-          {t('语音播放待安装/启动')}
-        </span>
+      <div className={cn('inline-flex items-center gap-1.5 select-none', className)}>
+        {translateButtonNode}
+        <div
+          data-testid="tts-action-placeholder"
+          title={t('语音播放待安装或启动，请在插件中心开启')}
+          className={cn(
+            'inline-flex items-center gap-1 select-none cursor-default',
+            compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
+          )}
+        >
+          <MaterialIcon
+            icon="volume_off"
+            className="text-[13px] text-muted-foreground/70 flex-shrink-0"
+          />
+          <span className="text-[10px] text-muted-foreground/70 whitespace-nowrap">
+            {t('语音播放待安装/启动')}
+          </span>
+        </div>
       </div>
     )
   }
@@ -284,7 +313,8 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
   }
 
   return (
-    <div className={cn('relative inline-flex items-center select-none', className)}>
+    <div className={cn('relative inline-flex items-center gap-1.5 select-none', className)}>
+      {translateButtonNode}
       {/* 5段式操作胶囊 */}
       <div className="inline-flex items-center rounded-md border border-border/80 bg-background/90 shadow-2xs backdrop-blur-xs text-xs divide-x divide-border/60 hover:border-border transition-colors">
         {/* 1. 播放/暂停控制按钮 */}

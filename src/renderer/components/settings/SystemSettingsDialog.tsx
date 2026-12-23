@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react'
+import React, { Suspense, useState, memo } from 'react'
 import { AlertCircle, X } from 'lucide-react'
 import {
   AlertDialog,
@@ -38,7 +38,9 @@ export function resolveDynamicPluginSettingsTabs(
   modules: ReadonlyArray<{
     id: string
     install_state?: string
-    contributes?: { settings?: PluginSettingsContribution | ReadonlyArray<PluginSettingsContribution> }
+    contributes?: {
+      settings?: PluginSettingsContribution | ReadonlyArray<PluginSettingsContribution>
+    }
   }>
 ): DynamicPluginSettingsTab[] {
   const result: DynamicPluginSettingsTab[] = []
@@ -108,6 +110,14 @@ const ICON_MAP: Record<string, string> = {
   hard_drive: '💾'
 }
 
+const SystemSettingsTabSkeleton: React.FC = () => (
+  <div className="p-6 space-y-4 animate-pulse" aria-busy="true">
+    <div className="h-5 w-36 rounded bg-muted/70" />
+    <div className="h-24 w-full rounded-xl bg-muted/50" />
+    <div className="h-24 w-full rounded-xl bg-muted/40" />
+  </div>
+)
+
 /**
  * 系统设置独立对话框 (SystemSettingsDialog)
  * 严格限定为界面/显示、开启高级AI引擎、离线TTS、系统忽略规则 4 项
@@ -123,7 +133,7 @@ export const SystemSettingsDialog: React.FC = () => {
 
   const [showLanguageChangeDialog, setShowLanguageChangeDialog] = useState(false)
   const [visitedCategories, setVisitedCategories] = useState<Set<SettingsCategory>>(
-    () => new Set([SettingsCategory.INTERFACE])
+    () => new Set([currentCategory || SettingsCategory.INTERFACE])
   )
 
   // 记录访问过的分类以 Keep-Alive 保活
@@ -305,7 +315,9 @@ export const SystemSettingsDialog: React.FC = () => {
                     key={category}
                     className={`h-full w-full overflow-y-auto ${isActive ? 'block' : 'hidden'}`}
                   >
-                    <Component isActive={isActive} />
+                    <Suspense fallback={<SystemSettingsTabSkeleton />}>
+                      <Component isActive={isActive} />
+                    </Suspense>
                   </div>
                 )
               })}
