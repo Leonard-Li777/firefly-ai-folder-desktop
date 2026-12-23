@@ -1,6 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback, useId, useSyncExternalStore } from 'react'
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useContext,
+  useId,
+  useSyncExternalStore
+} from 'react'
 import { createPortal } from 'react-dom'
-import { useLocation } from 'react-router-dom'
+import { UNSAFE_LocationContext } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import { useViewVisible } from '../../lib/view-visibility'
 import { useSearchStore } from '../../stores/search-store'
@@ -34,6 +42,12 @@ function emitTooltipDismissChange(id: string): void {
 /** 判断指定 ID 的持久提示是否已持久化关闭 */
 export function isTooltipDismissed(id: string): boolean {
   return memoryDismissedIds.has(id) || readStorageDismissed(id)
+}
+
+/** 安全读取当前路由路径（在非 Router 上下文如独立单测中返回空字符串而不抛错） */
+export function useSafePathname(): string {
+  const locationContext = useContext(UNSAFE_LocationContext)
+  return locationContext?.location?.pathname ?? ''
 }
 
 /** 持久化关闭指定 ID 的提示，并同步通知同窗口内所有已挂载的同 ID 实例 */
@@ -119,9 +133,7 @@ interface PersistentTooltipBadgeProps extends PersistentTooltipBaseProps {
   dismissOnTriggerClick?: never // badge 模式强制显式用户交互目标消隐
 }
 
-export type PersistentTooltipProps =
-  | PersistentTooltipBubbleProps
-  | PersistentTooltipBadgeProps
+export type PersistentTooltipProps = PersistentTooltipBubbleProps | PersistentTooltipBadgeProps
 
 function isDisabledEventTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
@@ -172,7 +184,8 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
 
   const isViewVisible = useViewVisible()
   const isSearchOverlayOpen = useSearchStore(state => state.isSearchOverlayOpen)
-  const effectiveVisible = visible && isViewVisible && (!isSearchOverlayOpen || allowInSearchOverlay)
+  const effectiveVisible =
+    visible && isViewVisible && (!isSearchOverlayOpen || allowInSearchOverlay)
 
   const isDismissed = useTooltipDismissed(id)
   const badgeInstanceId = useId()
@@ -187,7 +200,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0, height: 0 })
   const triggerRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
-  const location = useLocation()
+  const pathname = useSafePathname()
 
   // 监听元素是否进入视口
   useEffect(() => {
@@ -232,7 +245,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
     if (!isPersistent) {
       setShow(false)
     }
-  }, [location.pathname, isPersistent])
+  }, [pathname, isPersistent])
 
   // 自动消失逻辑（badge 模式显式跳过，不分配任何自动消失定时器）
   useEffect(() => {
@@ -372,7 +385,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
       }
     }
     return undefined
-  }, [show, isIntersecting, isPersistent, isViewVisible, isSearchOverlayOpen, location.pathname])
+  }, [show, isIntersecting, isPersistent, isViewVisible, isSearchOverlayOpen, pathname])
 
   const dismissPermanently = () => {
     if (isTooltipDismissed(id)) return
@@ -463,7 +476,11 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
   // 如果坐标还没准备好，先不渲染 Portal，防止漂移到左上角
   if (width === 0 && height === 0) {
     return (
-      <div ref={triggerRef} className={cn('inline-flex', triggerClassName)} {...triggerEventHandlers}>
+      <div
+        ref={triggerRef}
+        className={cn('inline-flex', triggerClassName)}
+        {...triggerEventHandlers}
+      >
         {children}
       </div>
     )
@@ -515,11 +532,15 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
               data-badge-bouncing={isBouncing ? 'true' : 'false'}
               className={cn('fixed pointer-events-none select-none', zIndexClassName, className)}
             >
-              <div className={cn('relative inline-flex items-center justify-center', badgeBounceClass)}>
+              <div
+                className={cn('relative inline-flex items-center justify-center', badgeBounceClass)}
+              >
                 <div
                   className={cn(
                     'w-6 h-6 rounded-full border-2 border-primary bg-background/90 text-primary text-xs font-extrabold tabular-nums leading-none flex items-center justify-center shadow-md transition-shadow duration-200',
-                    isBouncing ? 'ring-4 ring-primary/35 shadow-primary/30' : 'ring-2 ring-primary/20'
+                    isBouncing
+                      ? 'ring-4 ring-primary/35 shadow-primary/30'
+                      : 'ring-2 ring-primary/20'
                   )}
                 >
                   {props.step}

@@ -23,6 +23,7 @@ import {
 } from '../../stores/external-inspect-store'
 import { notifyEnqueueResult } from '../../utils/enqueue-notifier'
 import { toast } from '../common/Toast'
+import { useSafePathname } from '../common/PersistentTooltip'
 import {
   enqueueWorkspaceRecoveryItems,
   fetchWorkspacePendingBackfillVideos,
@@ -122,7 +123,9 @@ export function AnalysisQueueContent({
   const consumeLocatedTarget = useAnalysisQueueStore(s => s.consumeLocatedTarget)
   const viewMode = useAnalysisQueueStore(s => s.viewMode)
   const setViewMode = useAnalysisQueueStore(s => s.setViewMode)
+  const isSplitOpen = useAnalysisQueueStore(s => s.isSplitOpen)
   const setIsSplitOpen = useAnalysisQueueStore(s => s.setIsSplitOpen)
+  const showModal = useAnalysisQueueStore(s => s.showModal)
   const setShowModal = useAnalysisQueueStore(s => s.setShowModal)
   const isSplitMinimized = useAnalysisQueueStore(s => s.isSplitMinimized)
   const setIsSplitMinimized = useAnalysisQueueStore(s => s.setIsSplitMinimized)
@@ -459,6 +462,10 @@ export function AnalysisQueueContent({
   }, [])
 
   const showYieldBanner = isVideoBackfillYielding && !isYieldBannerDismissed
+  const pathname = useSafePathname()
+  const showCloseOnboardingBadge =
+    pathname === '/analyzed-directory' &&
+    ((mode === 'split' && isSplitOpen && !isSplitMinimized) || (mode === 'modal' && showModal))
 
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
@@ -486,6 +493,7 @@ export function AnalysisQueueContent({
         onToggleMinimize={() => setIsSplitMinimized(!isSplitMinimized)}
         onClose={handleClose}
         onHeaderMouseDown={onHeaderMouseDown}
+        showCloseOnboardingBadge={showCloseOnboardingBadge}
       />
 
       {!isSplitMinimized && (

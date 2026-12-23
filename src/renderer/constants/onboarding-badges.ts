@@ -13,7 +13,7 @@ export interface OnboardingBadgeConfig {
 }
 
 /**
- * 全站 10 个核心页面共 18 处持久序号引导注册表（SSOT）
+ * 全站 10 个核心页面共 22 处持久序号引导注册表（SSOT）
  * - 统一收口 ID、固定流程序号、指向方向及叠层配置，防止跨页 ID 碰撞或步序漂移
  */
 export const ONBOARDING_BADGES = {
@@ -34,7 +34,7 @@ export const ONBOARDING_BADGES = {
     position: 'bottom'
   },
 
-  // 2. 已分析页面（4 处）
+  // 2. 已分析页面（6 处）
   ANALYZED_VIEW_SETTINGS_TRIGGER: {
     id: 'badge-analyzed-view-settings-trigger',
     step: 1,
@@ -56,6 +56,18 @@ export const ONBOARDING_BADGES = {
     id: 'badge-analyzed-header-search',
     step: 4,
     position: 'bottom'
+  },
+  ANALYZED_QUEUE_CLOSE: {
+    id: 'badge-analyzed-queue-close',
+    step: 4,
+    position: 'left',
+    zIndexClassName: 'z-[60]'
+  },
+  ANALYZED_QUEUE_FOOTER: {
+    id: 'badge-analyzed-queue-footer',
+    step: 5,
+    position: 'top',
+    zIndexClassName: 'z-[40]'
   },
 
   // 3. 搜索页面（1 处）
@@ -100,7 +112,12 @@ export const ONBOARDING_BADGES = {
     position: 'bottom'
   },
 
-  // 8. 整理页面 Done Stage（3 处）
+  // 8. 整理页面（Structure Stage 1 处 + Done Stage 3 处）
+  ORGANIZE_STRUCTURE_START_ORGANIZE: {
+    id: 'badge-organize-structure-start-organize',
+    step: 1,
+    position: 'bottom'
+  },
   ORGANIZE_DONE_THRESHOLD: {
     id: 'badge-organize-done-threshold',
     step: 1,
@@ -117,11 +134,16 @@ export const ONBOARDING_BADGES = {
     position: 'bottom'
   },
 
-  // 9. 虚拟目录页面（1 处）
+  // 9. 虚拟目录页面（2 处）
   VDIR_LIST_ITEM_MENU: {
     id: 'badge-vdir-list-item-menu',
     step: 1,
     position: 'right'
+  },
+  VDIR_HEADER_LAYOUT: {
+    id: 'badge-vdir-header-layout',
+    step: 2,
+    position: 'bottom'
   },
 
   // 10. 导出页面（1 处）
@@ -134,7 +156,7 @@ export const ONBOARDING_BADGES = {
 
 export type OnboardingBadgeKey = keyof typeof ONBOARDING_BADGES
 
-/** 重置全部 18 处序号引导的已读状态并通知同窗口重绘 */
+/** 重置全部 22 处序号引导的已读状态并通知同窗口重绘 */
 export function resetAllOnboardingBadges(): void {
   Object.values(ONBOARDING_BADGES).forEach(badge => {
     resetTooltipDismissed(badge.id)

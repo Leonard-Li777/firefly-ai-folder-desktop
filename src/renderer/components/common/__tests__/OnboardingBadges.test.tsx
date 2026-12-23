@@ -7,11 +7,19 @@ import { MemoryRouter } from 'react-router-dom'
 import { ONBOARDING_BADGES, resetAllOnboardingBadges } from '../../../constants/onboarding-badges'
 import { MiniViewDisplaySettingsPopover } from '../MiniViewDisplaySettingsPopover'
 import { VirtualDirectoryTabs } from '../../file-explorer/VirtualDirectory/components/VirtualDirectoryTabs'
+import { QueueTopBar } from '../../analysis/unified-queue/QueueTopBar'
+import { FooterQueueStatusButton } from '../FooterQueueStatusButton'
 import { useFileExplorerStore } from '../../../stores/app-store'
 import { useSearchStore } from '../../../stores/search-store'
+import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
 
 vi.mock('@app/languages', () => ({
+  default: { t: (str: string) => str },
   t: (str: string) => str
+}))
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({ t: (str: string) => str })
 }))
 
 class MockIntersectionObserver {
@@ -64,12 +72,12 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     vi.useRealTimers()
   })
 
-  it('ONBOARDING_BADGES 包含全部 18 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
+  it('ONBOARDING_BADGES 包含全部 22 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
     const entries = Object.values(ONBOARDING_BADGES)
-    expect(entries).toHaveLength(18)
+    expect(entries).toHaveLength(22)
 
     const idSet = new Set(entries.map(e => e.id))
-    expect(idSet.size).toBe(18)
+    expect(idSet.size).toBe(22)
 
     for (const entry of entries) {
       expect(Number.isInteger(entry.step)).toBe(true)
@@ -113,10 +121,14 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
 
     expect(screen.queryByTestId(`persistent-tooltip-badge-${triggerBadgeId}`)).toBeNull()
     expect(
-      screen.getByTestId(`persistent-tooltip-badge-${ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.id}`)
+      screen.getByTestId(
+        `persistent-tooltip-badge-${ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.id}`
+      )
     ).toBeTruthy()
     expect(
-      screen.getByTestId(`persistent-tooltip-badge-${ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.id}`)
+      screen.getByTestId(
+        `persistent-tooltip-badge-${ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.id}`
+      )
     ).toBeTruthy()
 
     // 验证弹层内列表分组功能正常（替代已移除的 FileGroupByButton）
@@ -155,5 +167,90 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     fireEvent.click(expandIcons[0].closest('button') as HTMLButtonElement)
     expect(screen.queryByTestId(`persistent-tooltip-badge-${badgeId}`)).toBeNull()
     expect(localStorage.getItem(`tooltip_dismissed_${badgeId}`)).toBe('true')
+  })
+
+  it('已分析页面分析队列关闭按钮(#4)点击关闭后，Footer 队列状态区块接力展示(#5)引导用户再展开', () => {
+    useAnalysisQueueStore.setState({
+      viewMode: 'split',
+      isSplitOpen: true,
+      isSplitMinimized: false,
+      showModal: false
+    })
+
+    const onToggleQueue = vi.fn(() => {
+      useAnalysisQueueStore.setState({ isSplitOpen: true })
+    })
+
+    const Harness = () => {
+      const isSplitOpen = useAnalysisQueueStore(s => s.isSplitOpen)
+      return (
+        <MemoryRouter initialEntries={['/analyzed-directory']}>
+          {isSplitOpen && (
+            <QueueTopBar
+              mode="split"
+              viewMode="split"
+              isSplitMinimized={false}
+              activeTab="main"
+              onSelectTab={vi.fn()}
+              workspaces={[]}
+              effectiveWorkspace={null}
+              tabBadges={{
+                main: { count: 0, running: false },
+                videos: { count: 0, running: false },
+                env: { count: 0, running: false },
+                av: { count: 0, running: false }
+              }}
+              onSelectWorkspace={vi.fn()}
+              onOpenEngineSettings={vi.fn()}
+              onToggleViewMode={vi.fn()}
+              onToggleMinimize={vi.fn()}
+              onClose={() => useAnalysisQueueStore.setState({ isSplitOpen: false })}
+              showCloseOnboardingBadge={true}
+            />
+          )}
+          <FooterQueueStatusButton
+            analyzing={null}
+            waiting={0}
+            isPaused={false}
+            runningWorkspace={null}
+            currentWorkspaceDirectory={null}
+            workspaceDirectories={[]}
+            resolveEffectiveAnalysisMode={() => 'simple'}
+            onToggleQueue={onToggleQueue}
+          />
+        </MemoryRouter>
+      )
+    }
+
+    render(<Harness />)
+
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+
+    const closeBadgeId = ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.id
+    const footerBadgeId = ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.id
+
+    // 1. 面板展开时：关闭按钮旁显示 #4，Footer 不显示 #5
+    expect(screen.getByTestId(`persistent-tooltip-badge-${closeBadgeId}`)).toBeTruthy()
+    expect(screen.queryByTestId(`persistent-tooltip-badge-${footerBadgeId}`)).toBeNull()
+
+    // 2. 点击关闭按钮关闭面板 -> #4 消失持久化，Footer 出现 #5
+    fireEvent.click(screen.getByTitle('关闭'))
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+
+    expect(screen.queryByTestId(`persistent-tooltip-badge-${closeBadgeId}`)).toBeNull()
+    expect(localStorage.getItem(`tooltip_dismissed_${closeBadgeId}`)).toBe('true')
+    expect(screen.getByTestId(`persistent-tooltip-badge-${footerBadgeId}`)).toBeTruthy()
+
+    // 3. 点击 Footer 队列状态按钮再展开 -> #5 消失持久化
+    const footerBtn = document.querySelector(
+      '[data-queue-anchor="footer-queue-status"]'
+    ) as HTMLElement
+    fireEvent.click(footerBtn)
+    expect(screen.queryByTestId(`persistent-tooltip-badge-${footerBadgeId}`)).toBeNull()
+    expect(localStorage.getItem(`tooltip_dismissed_${footerBadgeId}`)).toBe('true')
   })
 })
