@@ -7,6 +7,13 @@ const { handlers, mockGenerateWithMeta, mockWithComputeYieldLease } = vi.hoisted
 }))
 
 vi.mock('electron', () => ({
+  app: {
+    getPath: vi.fn(() => '/tmp')
+  },
+  powerMonitor: {
+    on: vi.fn(),
+    off: vi.fn()
+  },
   ipcMain: {
     handle: vi.fn((channel: string, handler: (...args: any[]) => Promise<any>) => {
       handlers.set(channel, handler)
@@ -14,10 +21,11 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../config/config-orchestrator', () => ({
+vi.mock('../../../config/config-orchestrator', () => ({
   ConfigOrchestrator: {
     getInstance: vi.fn(() => ({
-      getValue: vi.fn(() => undefined)
+      getValue: vi.fn(() => undefined),
+      onValueChange: vi.fn(() => () => {})
     }))
   }
 }))
@@ -32,7 +40,7 @@ vi.mock('@app/languages', () => ({
   }
 }))
 
-vi.mock('../state', () => ({
+vi.mock('../../state', () => ({
   virtualDirectoryService: {
     generateHACClusterSchemeWithMeta: mockGenerateWithMeta
   },
@@ -41,33 +49,36 @@ vi.mock('../state', () => ({
   }
 }))
 
-vi.mock('../../runtime-services/analysis-queue-service', () => ({
+vi.mock('../../../runtime-services/analysis-queue-service', () => ({
   analysisQueueService: {
     withComputeYieldLease: mockWithComputeYieldLease
   }
 }))
 
-vi.mock('../../runtime-services/database/database-service', () => ({
+vi.mock('../../../runtime-services/database/database-service', () => ({
   databaseService: {
     getWorkspaceDirectoryByPath: vi.fn(() => ({ id: 1 })),
     ensureInitialized: vi.fn()
   }
 }))
 
-vi.mock('../../runtime-services/user-tier/user-tier-service', () => ({
+vi.mock('../../../runtime-services/user-tier/user-tier-service', () => ({
   userTierService: {}
 }))
 
-vi.mock('../../runtime-services/filesystem/organize-vector-match-orchestrator', () => ({
+vi.mock('../../../runtime-services/filesystem/organize-vector-match-orchestrator', () => ({
   organizeVectorMatchOrchestrator: {}
 }))
 
-vi.mock('../../runtime-services/filesystem/virtual-directory-service/pan-cluster-persistence', () => ({
-  upsertUserClusterOverride: vi.fn()
-}))
+vi.mock(
+  '../../../runtime-services/filesystem/virtual-directory-service/pan-cluster-persistence',
+  () => ({
+    upsertUserClusterOverride: vi.fn()
+  })
+)
 
 vi.mock(
-  '../../runtime-services/filesystem/virtual-directory-service/tag-tree-query-dimension-tree',
+  '../../../runtime-services/filesystem/virtual-directory-service/tag-tree-query-dimension-tree',
   () => ({
     clearPanDimensionClusterCache: vi.fn()
   })
