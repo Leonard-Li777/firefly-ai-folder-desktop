@@ -96,7 +96,8 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
 function readCurrentEngineGateContext(): EngineGateContext | undefined {
   const storage = (globalThis as Record<string, unknown>).__fireflyEngineGateContextStorage as
-    AsyncLocalStorage<EngineGateContext> | undefined
+    | AsyncLocalStorage<EngineGateContext>
+    | undefined
   return storage?.getStore()
 }
 
@@ -684,6 +685,89 @@ describe('AnalysisOrchestratorWorker 全通道统一门控与 FileProcessor 收�
       const p = notifier.waitForStage2(2, () => false)
       notifier.notify(2, outcome2)
       await expect(p).resolves.toEqual(outcome2)
+    })
+  })
+
+  describe('GPU 让路钩子（有独显时 CPU 阶段继续、GPU 阶段暂停并等待恢复）', () => {
+    it('runParallel 在 GPU 让路期间持续推进所有文件 CPU 阶段，挂起 GPU 阶段且不降级，释放后恢复 GPU 推理', async () => {
+      const item1 = createItem(401)
+      const item2 = createItem(402)
+      itemMap.set(item1.id, item1)
+      itemMap.set(item2.id, item2)
+
+      let gpuYielded = true
+      let releaseWaiter: (() => void) | null = null
+      let activeGpuCalls = 0
+      const events: string[] = []
+
+      const gatedWorker = new AnalysisOrchestratorWorker(
+        () => queueManagerMock as any,
+        aiServiceManagerMock as any,
+        directoryProcessorMock as any,
+        fileProcessorMock as any,
+        (itemId, status, progress, error) => {
+          const it = itemMap.get(itemId)
+          if (it) {
+            it.status = status
+            it.progress = progress
+            it.error = error
+          }
+        },
+        {
+          waitForGpuYieldRelease: signal => {
+            if (!gpuYielded) return Promise.resolve()
+            return new Promise<void>((resolve, reject) => {
+              const onAbort = () =>
+                reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }))
+              signal.addEventListener('abort', onAbort, { once: true })
+              releaseWaiter = () => {
+                signal.removeEventListener('abort', onAbort)
+                resolve()
+              }
+            })
+          },
+          onGpuExecutionStart: () => {
+            activeGpuCalls += 1
+          },
+          onGpuExecutionEnd: () => {
+            activeGpuCalls -= 1
+          }
+        }
+      )
+
+      fileProcessorMock.processFile.mockImplementation(
+        async (it: AnalysisQueueItem, _signal: AbortSignal, phase: string) => {
+          events.push(`${phase}:${it.id}`)
+          if (phase === 'cpu') {
+            return { outcome: 'proceed', fingerprint: `fp-${it.id}`, cpuSkipped: false }
+          }
+          it.status = 'completed'
+          return { outcome: 'proceed' }
+        }
+      )
+      aiServiceManagerMock.acquireStage3Capability.mockResolvedValue({ granted: true })
+
+      const controller = new AbortController()
+      const runPromise = gatedWorker.runParallel([item1, item2], controller.signal, 30_000)
+
+      // 等待两项 CPU 阶段均完成
+      await vi.waitFor(() => {
+        expect(events).toEqual(['cpu:401', 'cpu:402'])
+      })
+      // GPU 阶段仍在挂起：未申请 Stage3、未降级 CPU-only
+      expect(aiServiceManagerMock.acquireStage3Capability).not.toHaveBeenCalled()
+      expect(fileProcessorMock.completeAsCpuOnly).not.toHaveBeenCalled()
+
+      // 释放 GPU 让路 -> 两项 GPU 阶段依次恢复执行并完成
+      gpuYielded = false
+      releaseWaiter?.()
+      await runPromise
+
+      expect(events).toEqual(['cpu:401', 'cpu:402', 'gpu:401', 'gpu:402'])
+      expect(fileProcessorMock.completeAsCpuOnly).not.toHaveBeenCalled()
+      expect(activeGpuCalls).toBe(0)
+      expect(item1.status).toBe('completed')
+      expect(item2.status).toBe('completed')
     })
   })
 })

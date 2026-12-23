@@ -60,6 +60,8 @@ import {
   type Stage3TimelineSummary
 } from './FilePreview/MediaPreviewSections'
 import { DesignCoverPreviewSection } from './FilePreview/DesignCoverPreviewSection'
+import { useRealtimeVideoSubtitles } from './FilePreview/useRealtimeVideoSubtitles'
+import { SubtitleModeCPrompt } from '../subtitles/SubtitleModeCPrompt'
 import { ErrorBoundary } from '../common/ErrorBoundary'
 
 // 6 类冷门专业格式预览组件按需懒加载，避免打开普通图片/PDF 时加载对应解析器
@@ -219,6 +221,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const matchedId = matchWorkspaceIdByPrefix(filePath, precomputedWorkspacePrefixes)
     return matchedId ?? currentWorkspaceDirectory?.id
   }, [filePath, precomputedWorkspacePrefixes, currentWorkspaceDirectory?.id])
+
+  const realtimeSubtitles = useRealtimeVideoSubtitles({
+    isVideo: category === FileCategory.VIDEO,
+    filePath,
+    workspaceId: effectiveWorkspaceId,
+    currentTimeSec: playbackTimeSec
+  })
   /** <video> 无法解码该视频格式（如 AVI/MKV）时置 true，改用静态抽帧缩图预览 */
   const [videoDecodeFailed, setVideoDecodeFailed] = useState(false)
   /** 进入降级瞬间从当前 <video> 快照的播放位置，绑定文件+切点键，避免跨文件串位与切点锁死 */
@@ -343,6 +352,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     } else {
       handleNativeSeek(targetSec)
     }
+    realtimeSubtitles.notifySeek(targetSec)
   }
 
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null)
@@ -663,6 +673,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   const handleSeeked = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     syncLivePlaybackTimeImmediate(e.currentTarget)
+    const sec = streamSessionRef.current ? logicalTimeRef.current : e.currentTarget.currentTime
+    realtimeSubtitles.notifySeek(sec)
   }
 
   const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
@@ -1418,22 +1430,58 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     onToggleMute={toggleStreamMute}
                     onVolumeChange={handleStreamVolumeChange}
                     onPlaybackRateChange={setMediaPlaybackRate}
+                    subtitleEnabled={realtimeSubtitles.subtitleEnabled}
+                    subtitleLoading={realtimeSubtitles.subtitleLoading}
+                    onToggleSubtitle={
+                      realtimeSubtitles.bridgeAvailable
+                        ? realtimeSubtitles.toggleSubtitleEnabled
+                        : undefined
+                    }
                     onToggleFullscreen={handleToggleStreamFullscreen}
                   />
                 </div>
               )}
 
-              {/* 进度条正下方跟随字幕条（默认折叠，支持单/双行展开，私有目录施加 ph-mask） */}
-              {hasStage3Segments && (
-                <VideoFollowSubtitleBar
-                  segments={sortedStage3Segments}
-                  activeIndex={activeStage3Index}
-                  currentTimeSec={playbackTimeSec}
-                  isPrivate={isPrivate}
-                  hasEffectiveAudio={avStage3Summary?.hasEffectiveAudio !== false}
-                  formatTimestamp={formatVideoTimestamp}
-                />
-              )}
+              {/* 进度条正下方跟随字幕条（固定高度常驻防抖动，默认显示「当前时段无字幕」，hover 浮层展示控件） */}
+              <VideoFollowSubtitleBar
+                segments={sortedStage3Segments}
+                activeIndex={activeStage3Index}
+                currentTimeSec={playbackTimeSec}
+                isPrivate={isPrivate}
+                hasEffectiveAudio={avStage3Summary?.hasEffectiveAudio !== false}
+                formatTimestamp={formatVideoTimestamp}
+                subtitleCues={
+                  realtimeSubtitles.subtitleEnabled ? realtimeSubtitles.subtitleCues : undefined
+                }
+                statusText={
+                  realtimeSubtitles.subtitleEnabled && realtimeSubtitles.subtitleLoading
+                    ? t('正在实时识别与翻译字幕...')
+                    : null
+                }
+                sourceLang={realtimeSubtitles.srcLang}
+                onSourceLangChange={
+                  realtimeSubtitles.bridgeAvailable ? realtimeSubtitles.setSrcLang : undefined
+                }
+              />
+
+              {/* 模型未就绪或算力受限切队列提示条 */}
+              {realtimeSubtitles.subtitleEnabled &&
+                !realtimeSubtitles.promptDismissed &&
+                (realtimeSubtitles.modelReadiness !== 'ready' ||
+                  realtimeSubtitles.needsUserPromptForQueue) && (
+                  <SubtitleModeCPrompt
+                    modelReadiness={realtimeSubtitles.modelReadiness}
+                    modelDownloadProgress={realtimeSubtitles.modelDownloadProgress}
+                    modeCReason={realtimeSubtitles.modeCReason}
+                    needsUserPromptForQueue={realtimeSubtitles.needsUserPromptForQueue}
+                    autoBgExtractEnabled={realtimeSubtitles.autoBgExtractEnabled}
+                    onEnqueueImmediate={realtimeSubtitles.handleEnqueueImmediate}
+                    onEnqueueBackground={realtimeSubtitles.handleEnqueueBackground}
+                    onDismiss={realtimeSubtitles.handleDismissPrompt}
+                    onToggleAutoBgExtract={realtimeSubtitles.handleToggleAutoBgExtract}
+                    onOpenModelSetup={realtimeSubtitles.handleOpenModelSetup}
+                  />
+                )}
 
               {/* 命中切片指示条与跳轴胶囊 */}
               {(hasHighlight || typeof currentTime === 'number') && (

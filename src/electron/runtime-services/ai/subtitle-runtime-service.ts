@@ -10,6 +10,12 @@
  */
 
 import * as fs from 'fs'
+import { logger, LogCategory } from '@firefly/shared'
+import {
+  TRANSLATION_HYMT3_RELATIVE_MODEL_ID,
+  getTranslationModelSetupService,
+  resolveInstalledTranslationModelPaths
+} from './translation-model-setup-service'
 import type {
   BilingualSubtitleCueView,
   ModeCReason,
@@ -74,7 +80,7 @@ export interface SubtitleRuntimeServiceDeps {
   defaultAsrModelId?: string
   defaultMtModelId?: string
   defaultProfileKey?: string
-  onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void
+  onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void | Promise<void>
   resolveOmniBaseUrl?: () => string | null | undefined
   resolveEngineBaseUrl?: () => string | null | undefined
   isUserPausedBackground?: () => boolean
@@ -126,6 +132,7 @@ export class SubtitleRuntimeService {
   private readonly deps: SubtitleRuntimeServiceDeps
   private readonly asrEngine: ISubtitleAsrEngine
   private readonly mtEngine: ISubtitleMtEngine
+  private readonly managedMtBrokerClient: AiEngineMtBrokerClient | null
   private readonly defaultAsrModelId: string
   private readonly defaultMtModelId: string
   private readonly defaultProfileKey: string
@@ -137,12 +144,19 @@ export class SubtitleRuntimeService {
 
   /** sessionId -> windowId 映射，供 webContents 销毁时精准自动 GC */
   private sessionWindowMap = new Map<string, number>()
+  private p0BrokerSlotHeld = false
+  private p0BrokerHeartbeatTimer: ReturnType<typeof setInterval> | null = null
+  private stopSessionSeq = 0
+  private p0PumpAbortController: AbortController | null = null
+  private p0AnchorPlaybackMs = 0
+  private p0AnchorWallMs = 0
+  private p0SessionDurationMs = 3_600_000
 
   constructor(deps: SubtitleRuntimeServiceDeps) {
     this.deps = deps
     this.dao = new SubtitleDao(deps.db, deps.now)
     this.defaultAsrModelId = deps.defaultAsrModelId ?? 'sensevoice-small'
-    this.defaultMtModelId = deps.defaultMtModelId ?? 'hy-mt3-1.8b'
+    this.defaultMtModelId = deps.defaultMtModelId ?? TRANSLATION_HYMT3_RELATIVE_MODEL_ID
     this.defaultProfileKey = deps.defaultProfileKey ?? 'default_hardware_profile'
 
     const savedProfile = this.dao.getLatestCapabilityProfile()
@@ -165,12 +179,14 @@ export class SubtitleRuntimeService {
         baseUrl: getOmniBaseUrl(),
         fetchImpl: createDynamicOriginFetch(getOmniBaseUrl, globalThis.fetch)
       })
-    this.mtEngine =
-      deps.mtEngine ??
-      new AiEngineMtBrokerClient({
-        baseUrl: getEngineBaseUrl(),
-        fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
-      })
+    const defaultMtClient = deps.mtEngine
+      ? null
+      : new AiEngineMtBrokerClient({
+          baseUrl: getEngineBaseUrl(),
+          fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
+        })
+    this.managedMtBrokerClient = defaultMtClient
+    this.mtEngine = deps.mtEngine ?? defaultMtClient!
 
     this.queue = new SubtitleExtractionQueue({
       dao: this.dao,
@@ -298,6 +314,159 @@ export class SubtitleRuntimeService {
     }
   }
 
+  private startP0BrokerHeartbeat(): void {
+    this.stopP0BrokerHeartbeat()
+    if (!this.managedMtBrokerClient) return
+    this.p0BrokerHeartbeatTimer = setInterval(() => {
+      if (!this.p0BrokerSlotHeld || !this.managedMtBrokerClient) {
+        this.stopP0BrokerHeartbeat()
+        return
+      }
+      void this.managedMtBrokerClient.heartbeatSlot('subtitle_p0_realtime').catch(err => {
+        logger.warn(LogCategory.MAIN, '[SubtitleRuntime] heartbeatSlot 失败:', err)
+      })
+    }, 30_000)
+  }
+
+  private stopP0BrokerHeartbeat(): void {
+    if (this.p0BrokerHeartbeatTimer !== null) {
+      clearInterval(this.p0BrokerHeartbeatTimer)
+      this.p0BrokerHeartbeatTimer = null
+    }
+  }
+
+  private async releaseP0BrokerSlotIfIdle(): Promise<void> {
+    if (!this.p0BrokerSlotHeld || this.p0Manager.isSubtitleForegroundActive()) return
+    this.p0BrokerSlotHeld = false
+    this.stopP0BrokerHeartbeat()
+    if (this.managedMtBrokerClient) {
+      await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(err => {
+        logger.warn(LogCategory.MAIN, '[SubtitleRuntime] releaseSlot 失败:', err)
+      })
+    }
+  }
+
+  private stopP0WindowPump(): void {
+    if (this.p0PumpAbortController) {
+      this.p0PumpAbortController.abort()
+      this.p0PumpAbortController = null
+    }
+  }
+
+  private startP0WindowPump(
+    sessionId: string,
+    sessionEpoch: number,
+    startPositionMs: number,
+    durationMs: number
+  ): void {
+    this.stopP0WindowPump()
+    const controller = new AbortController()
+    this.p0PumpAbortController = controller
+    const nowFn = this.deps.now ?? (() => Date.now())
+    this.p0AnchorPlaybackMs = Math.max(0, startPositionMs)
+    this.p0AnchorWallMs = nowFn()
+    this.p0SessionDurationMs = Math.max(15_000, durationMs)
+    void this.runP0WindowPumpLoop(
+      sessionId,
+      sessionEpoch,
+      this.p0AnchorPlaybackMs,
+      this.p0SessionDurationMs,
+      controller.signal
+    )
+  }
+
+  private async runP0WindowPumpLoop(
+    sessionId: string,
+    sessionEpoch: number,
+    startPositionMs: number,
+    durationMs: number,
+    signal: AbortSignal
+  ): Promise<void> {
+    const WINDOW_MS = 15_000
+    const IDLE_WAIT_MS = 500
+    const RETRY_DELAY_MS = 1_500
+    const MAX_CONSECUTIVE_EMPTY = 8
+    const nowFn = this.deps.now ?? (() => Date.now())
+
+    const sleepAbortable = (ms: number): Promise<void> =>
+      new Promise(resolve => {
+        if (signal.aborted) {
+          resolve()
+          return
+        }
+        const timer = setTimeout(() => {
+          signal.removeEventListener('abort', onAbort)
+          resolve()
+        }, ms)
+        const onAbort = () => {
+          clearTimeout(timer)
+          resolve()
+        }
+        signal.addEventListener('abort', onAbort, { once: true })
+      })
+
+    // 从当前播放点前 2 秒开始首窗，确保拖动进度条后立即识别当前句而非等待整段 15 秒前文
+    let cursorMs = Math.max(0, startPositionMs - 2_000)
+    let consecutiveErrors = 0
+    let consecutiveEmpty = 0
+
+    while (!signal.aborted && cursorMs < durationMs) {
+      const active = this.p0Manager.getActiveSessionInfo()
+      if (!active || active.sessionId !== sessionId || active.sessionEpoch !== sessionEpoch) {
+        break
+      }
+
+      const lookaheadMs = this.calibrator.getSnapshot().lookaheadSec * 1000
+      if (lookaheadMs <= 0) {
+        break
+      }
+
+      const estimatedPlayheadMs =
+        this.p0AnchorPlaybackMs + Math.max(0, nowFn() - this.p0AnchorWallMs)
+      if (cursorMs > estimatedPlayheadMs + lookaheadMs) {
+        await sleepAbortable(IDLE_WAIT_MS)
+        continue
+      }
+
+      const coreEndMs = Math.min(durationMs, cursorMs + WINDOW_MS)
+      try {
+        const res = await this.p0Manager.processWindow({
+          coreStartMs: cursorMs,
+          coreEndMs,
+          playbackPositionMs: estimatedPlayheadMs
+        })
+        if (signal.aborted || res.droppedStaleEpoch) {
+          break
+        }
+        consecutiveErrors = 0
+        if (res.finalCues.length === 0) {
+          consecutiveEmpty++
+        } else {
+          consecutiveEmpty = 0
+        }
+        cursorMs = coreEndMs
+        if (consecutiveEmpty >= MAX_CONSECUTIVE_EMPTY) {
+          break
+        }
+      } catch (err) {
+        if (signal.aborted) {
+          break
+        }
+        consecutiveErrors++
+        logger.warn(
+          LogCategory.MAIN,
+          `[SubtitleRuntime] P0 窗口泵送失败 (session=${sessionId}, cursorMs=${cursorMs}, consecutiveErrors=${consecutiveErrors}):`,
+          err
+        )
+        if (consecutiveErrors >= 3) {
+          cursorMs = coreEndMs
+          consecutiveErrors = 0
+        }
+        await sleepAbortable(RETRY_DELAY_MS)
+      }
+    }
+  }
+
   public async startSession(
     windowId: number,
     req: SubtitleStartSessionRequest
@@ -313,26 +482,160 @@ export class SubtitleRuntimeService {
     const existingTrack = this.dao.getTrack(sourceKey)
     const durationMs = this.deps.resolveVideoDurationMs
       ? await this.deps.resolveVideoDurationMs(req.filePath)
-      : 120_000
+      : 3_600_000
 
-    const result = await this.p0Manager.startSession({
-      windowId,
-      workspaceId: req.workspaceId,
-      fileFingerprint: req.fileFingerprint,
-      sourceKey,
-      filePath: req.filePath,
-      srcLang: existingTrack?.sourceLang ?? 'auto',
-      tgtLang: req.tgtLang,
-      durationMs,
-      startPositionMs: req.playheadMs ?? 0,
-      asrModelId: this.defaultAsrModelId,
-      mtModelId: this.defaultMtModelId,
-      autoBgExtractEnabled: this.autoBgExtractEnabled
-    })
+    const stopSeqBefore = this.stopSessionSeq
+
+    if (this.managedMtBrokerClient && req.bilingualMode) {
+      let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
+      try {
+        const modelsDir = await getTranslationModelSetupService().getModelsDir()
+        installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
+      } catch (err) {
+        logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 解析翻译模型路径失败:', err)
+        installedPaths = null
+      }
+
+      if (!installedPaths) {
+        const cachedCues = this.dao.getJoinedCuesForPlayback(sourceKey, req.tgtLang)
+        return {
+          sessionId: '',
+          sessionEpoch: this.p0Manager.getCurrentEpoch(),
+          sourceKey,
+          executionMode: 'MODE_C',
+          modeCReason: null,
+          modelReadiness: 'model_missing',
+          cacheState: cachedCues.length > 0 ? 'partial' : 'none',
+          cachedCues,
+          needsUserPromptForQueue: false
+        }
+      }
+
+      if (this.p0BrokerSlotHeld) {
+        // 防御性校验：若底层引擎已被外部切回通用模型或停止导致与租约失同步，先释放再重新切回 Hy-MT3
+        try {
+          const status = await this.managedMtBrokerClient.checkHealth(this.defaultMtModelId)
+          if (status.state !== 'ready') {
+            this.p0BrokerSlotHeld = false
+            this.stopP0BrokerHeartbeat()
+            await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(err => {
+              logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 失同步释放槽位失败:', err)
+            })
+          }
+        } catch (err) {
+          logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 校验翻译槽位健康状态失败:', err)
+          this.p0BrokerSlotHeld = false
+        }
+      }
+
+      if (!this.p0BrokerSlotHeld) {
+        // 先让后台分析队列让路暂停，避免切换至纯文本 Hy-MT3 后并发图片/视频帧请求触发 mmproj 缺失报错
+        await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
+        try {
+          await this.managedMtBrokerClient.acquireSlot({
+            targetModel: this.defaultMtModelId,
+            holder: 'subtitle_p0_realtime',
+            priority: 'foreground',
+            isTemporary: true,
+            leaseTtlSecs: 120,
+            launchProfile: {
+              profileName: 'subtitle_mt_hymt3',
+              parallel: 1,
+              ctxSize: 8192,
+              repeatPenalty: 1.05,
+              jinja: true,
+              chatTemplateFile: installedPaths.chatTemplatePath
+            }
+          })
+          this.p0BrokerSlotHeld = true
+          this.startP0BrokerHeartbeat()
+        } catch (err) {
+          // Broker 不可用或忙碌时交由 p0Manager.startSession 走既定降级路径
+          logger.warn(LogCategory.MAIN, '[SubtitleRuntime] acquireSlot 失败:', err)
+        }
+
+        // 若等待 acquireSlot 期间并发触发了 stopSession/handleWindowDestroyed，立即回收槽位与让路租约，避免泄漏
+        if (this.stopSessionSeq !== stopSeqBefore && !this.p0Manager.isSubtitleForegroundActive()) {
+          await this.releaseP0BrokerSlotIfIdle()
+          await this.deps.onForegroundStateChanged?.(false)
+          return {
+            sessionId: '',
+            sessionEpoch: this.p0Manager.getCurrentEpoch(),
+            sourceKey,
+            executionMode: 'MODE_C',
+            modeCReason: null,
+            modelReadiness: 'ready',
+            cacheState: 'none',
+            cachedCues: [],
+            needsUserPromptForQueue: false
+          }
+        }
+      }
+    }
+
+    let result: Awaited<ReturnType<P0RealtimeSessionManager['startSession']>>
+    try {
+      const resolvedSrcLang = await this.resolveSpokenLanguage(
+        req.filePath,
+        req.srcLang,
+        existingTrack?.sourceLang
+      )
+
+      // 二次守卫：覆盖 resolveSpokenLanguage (ffprobe) 异步期间、非双语或复用已有槽位分支的并发 stopSession/handleWindowDestroyed
+      if (this.stopSessionSeq !== stopSeqBefore && !this.p0Manager.isSubtitleForegroundActive()) {
+        await this.releaseP0BrokerSlotIfIdle()
+        await this.deps.onForegroundStateChanged?.(false)
+        return {
+          sessionId: '',
+          sessionEpoch: this.p0Manager.getCurrentEpoch(),
+          sourceKey,
+          executionMode: 'MODE_C',
+          modeCReason: null,
+          modelReadiness: 'ready',
+          cacheState: 'none',
+          cachedCues: [],
+          needsUserPromptForQueue: false
+        }
+      }
+
+      result = await this.p0Manager.startSession({
+        windowId,
+        workspaceId: req.workspaceId,
+        fileFingerprint: req.fileFingerprint,
+        sourceKey,
+        filePath: req.filePath,
+        srcLang: resolvedSrcLang,
+        tgtLang: req.tgtLang,
+        durationMs,
+        startPositionMs: req.playheadMs ?? 0,
+        asrModelId: this.defaultAsrModelId,
+        mtModelId: this.defaultMtModelId,
+        autoBgExtractEnabled: this.autoBgExtractEnabled
+      })
+    } catch (err) {
+      this.stopP0WindowPump()
+      await this.releaseP0BrokerSlotIfIdle()
+      if (!this.p0Manager.isSubtitleForegroundActive()) {
+        await this.deps.onForegroundStateChanged?.(false)
+      }
+      throw err
+    }
 
     this.sessionWindowMap.set(result.sessionId, windowId)
     if (this.p0Manager.isSubtitleForegroundActive()) {
-      this.deps.onForegroundStateChanged?.(true, req.workspaceId)
+      await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
+      if (result.executionMode !== 'MODE_C' && result.sessionId) {
+        this.startP0WindowPump(
+          result.sessionId,
+          result.sessionEpoch,
+          req.playheadMs ?? 0,
+          durationMs
+        )
+      }
+    } else {
+      this.stopP0WindowPump()
+      await this.releaseP0BrokerSlotIfIdle()
+      await this.deps.onForegroundStateChanged?.(false)
     }
 
     return {
@@ -350,11 +653,14 @@ export class SubtitleRuntimeService {
   }
 
   public async stopSession(req: SubtitleStopSessionRequest): Promise<{ success: boolean }> {
+    this.stopSessionSeq++
     const windowId = this.sessionWindowMap.get(req.sessionId)
     this.sessionWindowMap.delete(req.sessionId)
+    this.stopP0WindowPump()
     await this.p0Manager.stopSessionById(req.sessionId)
     if (!this.p0Manager.isSubtitleForegroundActive()) {
-      this.deps.onForegroundStateChanged?.(false)
+      await this.releaseP0BrokerSlotIfIdle()
+      await this.deps.onForegroundStateChanged?.(false)
     }
     void windowId
     return { success: true }
@@ -362,22 +668,60 @@ export class SubtitleRuntimeService {
 
   /** `webContents` 销毁时自动回收对应的 P0 会话与租约 */
   public async handleWindowDestroyed(windowId: number): Promise<void> {
+    this.stopSessionSeq++
     for (const [sid, wid] of this.sessionWindowMap.entries()) {
       if (wid === windowId) {
         this.sessionWindowMap.delete(sid)
       }
     }
+    this.stopP0WindowPump()
     await this.p0Manager.stopSessionByWindow(windowId)
     if (!this.p0Manager.isSubtitleForegroundActive()) {
-      this.deps.onForegroundStateChanged?.(false)
+      await this.releaseP0BrokerSlotIfIdle()
+      await this.deps.onForegroundStateChanged?.(false)
     }
   }
 
   public seek(req: SubtitleSeekRequest): SubtitleSeekResponse {
+    this.stopP0WindowPump()
     const nextEpoch = this.p0Manager.seek(req.sessionId, req.positionMs)
+    if (nextEpoch !== null && this.p0Manager.isSubtitleForegroundActive()) {
+      // 超长影片（>60 分钟）回退默认时长时，确保 seek 位置之后至少还有可泵送窗口
+      this.p0SessionDurationMs = Math.max(this.p0SessionDurationMs, req.positionMs + 600_000)
+      this.startP0WindowPump(req.sessionId, nextEpoch, req.positionMs, this.p0SessionDurationMs)
+    }
     return {
       sessionEpoch: nextEpoch ?? this.p0Manager.getCurrentEpoch()
     }
+  }
+
+  private async resolveSpokenLanguage(
+    filePath: string,
+    requestedSrcLang?: string,
+    existingTrackLang?: string | null
+  ): Promise<string> {
+    const explicit = normalizeSpokenLanguageCode(requestedSrcLang)
+    if (explicit) return explicit
+
+    const cached = normalizeSpokenLanguageCode(existingTrackLang)
+    if (cached) return cached
+
+    // 尝试从容器音频轨 metadata（ffprobe tags.language）解析发音语种（如 fra -> fr）
+    if (this.deps.tier0Runner) {
+      try {
+        const probe = await this.deps.tier0Runner.probe(filePath)
+        const audioStreams = probe.streams.filter(s => s.codec_type === 'audio')
+        for (const stream of audioStreams) {
+          const detected = normalizeSpokenLanguageCode(stream.tags?.language)
+          if (detected) return detected
+        }
+      } catch (err) {
+        // 探测失败时记录告警并回退路径特征与 auto
+        logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 探测音频轨语种失败，回退路径推断:', err)
+      }
+    }
+
+    return inferSpokenLanguageFromPath(filePath) ?? 'auto'
   }
 
   public editCue(req: SubtitleEditCueRequest): SubtitleEditCueResponse {
@@ -555,6 +899,87 @@ export class SubtitleRuntimeService {
   public getJoinedCues(sourceKey: string, tgtLang: string): BilingualSubtitleCueView[] {
     return this.dao.getJoinedCuesForPlayback(sourceKey, tgtLang)
   }
+}
+
+const SPOKEN_LANG_ISO_MAP: Record<string, string> = {
+  fra: 'fr',
+  fre: 'fr',
+  french: 'fr',
+  francais: 'fr',
+  français: 'fr',
+  spa: 'es',
+  spanish: 'es',
+  espanol: 'es',
+  español: 'es',
+  deu: 'de',
+  ger: 'de',
+  german: 'de',
+  deutsch: 'de',
+  zho: 'zh',
+  chi: 'zh',
+  chinese: 'zh',
+  eng: 'en',
+  english: 'en',
+  jpn: 'ja',
+  japanese: 'ja',
+  kor: 'ko',
+  korean: 'ko',
+  rus: 'ru',
+  russian: 'ru',
+  ita: 'it',
+  italian: 'it',
+  por: 'pt',
+  portuguese: 'pt',
+  ara: 'ar',
+  arabic: 'ar',
+  nld: 'nl',
+  dut: 'nl',
+  dutch: 'nl',
+  pol: 'pl',
+  polish: 'pl',
+  ukr: 'uk',
+  ukrainian: 'uk',
+  yue: 'yue',
+  cantonese: 'yue'
+}
+
+export function normalizeSpokenLanguageCode(raw?: string | null): string | null {
+  if (!raw) return null
+  const lower = raw.trim().toLowerCase().replace(/_/g, '-')
+  if (
+    !lower ||
+    lower === 'auto' ||
+    lower === 'und' ||
+    lower === 'unknown' ||
+    lower === 'mul' ||
+    lower === 'zxx'
+  ) {
+    return null
+  }
+  if (lower === 'zh-hk' || lower === 'zh-yue' || lower === 'yue' || lower === 'cantonese') {
+    return 'yue'
+  }
+  const primary = lower.split('-')[0] || lower
+  return SPOKEN_LANG_ISO_MAP[primary] ?? primary
+}
+
+export function inferSpokenLanguageFromPath(filePath: string): string | null {
+  const normalized = filePath.replace(/\\/g, '/')
+  // 仅匹配明确的音轨/配音语种标识，避免把“中英双字”等字幕标记误判为发音语种
+  const patterns: Array<[RegExp, string]> = [
+    [/(?:^|[\s._\-[(/])(french|fran[cç]ais|法语|法音)(?:$|[\s._\-)\]/])/i, 'fr'],
+    [/(?:^|[\s._\-[(/])(spanish|espa[nñ]ol|西班牙语|西语)(?:$|[\s._\-)\]/])/i, 'es'],
+    [/(?:^|[\s._\-[(/])(german|deutsch|德语|德音)(?:$|[\s._\-)\]/])/i, 'de'],
+    [/(?:^|[\s._\-[(/])(japanese|日本語|日语|日音)(?:$|[\s._\-)\]/])/i, 'ja'],
+    [/(?:^|[\s._\-[(/])(korean|한국어|韩语|韩音)(?:$|[\s._\-)\]/])/i, 'ko'],
+    [/(?:^|[\s._\-[(/])(russian|русский|俄语|俄音)(?:$|[\s._\-)\]/])/i, 'ru'],
+    [/(?:^|[\s._\-[(/])(italian|italiano|意大利语)(?:$|[\s._\-)\]/])/i, 'it'],
+    [/(?:^|[\s._\-[(/])(cantonese|粤语|粵語)(?:$|[\s._\-)\]/])/i, 'yue']
+  ]
+  for (const [re, code] of patterns) {
+    if (re.test(normalized)) return code
+  }
+  return null
 }
 
 let singletonSubtitleRuntimeService: SubtitleRuntimeService | null = null

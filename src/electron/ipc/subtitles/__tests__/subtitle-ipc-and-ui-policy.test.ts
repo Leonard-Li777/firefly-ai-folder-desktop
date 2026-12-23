@@ -417,4 +417,44 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
       )
     }
   })
+
+  it('startSession 启动后自动泵送窗口并推送双语 cue-patch，stopSession 后立即停止', async () => {
+    const patches: Array<{ windowId: number; cueCount: number; firstTgt: string }> = []
+    const svc = new SubtitleRuntimeService({
+      db,
+      asrEngine: new MockAsrEngine({ detectedLang: 'en', delayMs: 5 }),
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      resolveVideoDurationMs: async () => 20_000,
+      broadcaster: {
+        sendCuePatch: (windowId, event) => {
+          patches.push({
+            windowId,
+            cueCount: event.cues.length,
+            firstTgt: event.cues[0]?.tgtText ?? ''
+          })
+        },
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      }
+    })
+
+    const res = await svc.startSession(99, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_auto_pump',
+      filePath: 'D:\\auto-pump.mp4',
+      tgtLang: 'zh-CN',
+      bilingualMode: true,
+      playheadMs: 0
+    })
+    expect(res.sessionId).toBeTruthy()
+
+    await new Promise(r => setTimeout(r, 80))
+    expect(patches.length).toBeGreaterThan(0)
+    expect(patches[0].windowId).toBe(99)
+    expect(patches[0].cueCount).toBeGreaterThan(0)
+    expect(patches[0].firstTgt).toContain('[zh-CN]')
+
+    await svc.stopSession({ sessionId: res.sessionId })
+    expect(svc.isSubtitleForegroundActive()).toBe(false)
+  })
 })
