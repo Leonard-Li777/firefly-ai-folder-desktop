@@ -7,6 +7,8 @@ import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-st
 import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-store'
 import { getStageLabel } from '@/renderer/components/analysis/AnalysisQueueContent'
 import { LogCategory, logger, resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import { PersistentTooltip, useSafePathname, useTooltipDismissed } from './PersistentTooltip'
+import { ONBOARDING_BADGES } from '@/renderer/constants/onboarding-badges'
 
 /** Footer 分析队列状态按钮 DOM 锚点属性（供分栏开关飞入/飞出动画定位） */
 export const FOOTER_QUEUE_ANCHOR_ATTR = 'footer-queue-status'
@@ -124,6 +126,14 @@ export function FooterQueueStatusButton({
 }: FooterQueueStatusButtonProps) {
   const { t } = useVoerkaI18n(i18nScope)
   const isQueueAnalyzing = analyzing !== null
+  const queueViewMode = useAnalysisQueueStore(s => s.viewMode)
+  const isQueueSplitOpen = useAnalysisQueueStore(s => s.isSplitOpen)
+  const isQueueModalOpen = useAnalysisQueueStore(s => s.showModal)
+  const isQueuePanelExpanded = (queueViewMode === 'split' && isQueueSplitOpen) || isQueueModalOpen
+  const isQueueCloseDismissed = useTooltipDismissed(ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.id)
+  const pathname = useSafePathname()
+  const showQueueFooterOnboardingBadge =
+    pathname === '/analyzed-directory' && isQueueCloseDismissed && !isQueuePanelExpanded
 
   const [displayedProgress, setDisplayedProgress] = useState(0)
   const [animScale, setAnimScale] = useState(0)
@@ -628,254 +638,263 @@ export function FooterQueueStatusButton({
             : t('查看分析队列 - {count} 个文件等待中', { count: waiting })
 
   return (
-    <button
-      data-queue-anchor={FOOTER_QUEUE_ANCHOR_ATTR}
-      data-anchor-pulse={anchorPulse ?? undefined}
-      className={`relative overflow-hidden rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-all duration-300 border shadow-xs flex items-center group ${
-        anchorPulse
-          ? 'border-primary/70 bg-primary/15 dark:bg-primary/20 ring-2 ring-primary/60 scale-[1.04] shadow-[0_0_14px_rgba(59,130,246,0.35)]'
-          : 'border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-primary/40 dark:border-border/40 dark:bg-card/40 dark:hover:bg-muted/40'
-      }`}
-      onClick={handleQueueButtonClick}
-      onDoubleClick={handleQueueButtonDoubleClick}
-      title={`${queueTooltip} · ${t('双击关闭队列')}`}
+    <PersistentTooltip
+      mode="badge"
+      id={ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.id}
+      step={ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.step}
+      position={ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.position}
+      zIndexClassName={ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.zIndexClassName}
+      visible={showQueueFooterOnboardingBadge}
     >
-      {/* 背景进度条层：主队列自适应进度条 / 独立视频补全进度条（互不干扰） */}
-      {!isPaused && displayItem ? (
-        <div
-          className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
-          style={{
-            transform: `scaleX(${animScale})`,
-            transformOrigin: 'left',
-            transition: !enableTransition
-              ? 'none'
-              : displayedProgress >= 100
-                ? 'transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1)'
-                : displayItem.stage === 1
-                  ? 'transform 0.15s ease-out'
-                  : displayItem.stage === 2
-                    ? globalAnalysisMode === 'simple' || globalAnalysisMode === 'sample'
-                      ? 'transform 3.5s cubic-bezier(0.08, 0.82, 0.17, 1)'
-                      : 'transform 5.0s cubic-bezier(0.05, 0.7, 0.15, 1)'
-                    : displayItem.stage === 3
-                      ? 'transform 3.5s cubic-bezier(0.08, 0.82, 0.17, 1)'
-                      : 'transform 5.5s cubic-bezier(0.08, 0.82, 0.17, 1)'
-          }}
-        >
-          {/* 进度底色：自适应明暗的双色渐变 */}
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/15 via-sky-500/20 to-blue-600/20 dark:from-blue-600/25 dark:via-indigo-500/30 dark:to-sky-400/30" />
-
-          {/* AI 思考中流光扫描动效 */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(186,230,253,0.3) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
-              backgroundSize: '800px 100%',
-              animation: 'shimmer 2.4s infinite ease-in-out'
-            }}
-          />
-
-          {/* 头部先导光标线 */}
-          <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-sky-400/50 via-sky-400/90 to-sky-400/50 dark:from-sky-300/60 dark:via-white/90 dark:to-sky-300/60 shadow-[0_0_6px_rgba(56,189,248,0.5)]" />
-        </div>
-      ) : backfillCurrent ? (
-        <div
-          data-testid="footer-video-backfill-bar"
-          className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
-          style={{
-            transform: `scaleX(${backfillScale})`,
-            transformOrigin: 'left',
-            transition: backfillTransition
-              ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
-              : 'none'
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/15 via-sky-500/20 to-cyan-600/20 dark:from-cyan-600/25 dark:via-sky-500/30 dark:to-cyan-400/30" />
-          <div
-            className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(165,243,252,0.3) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
-              backgroundSize: '800px 100%',
-              animation: 'shimmer 2.4s infinite ease-in-out'
-            }}
-          />
-          <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400/50 via-cyan-400/90 to-cyan-400/50" />
-        </div>
-      ) : avEnhanceActive ? (
-        <div
-          data-testid="footer-av-enhance-bar"
-          data-stage={avEnhanceStage}
-          className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
-          style={{
-            transform: `scaleX(${avEnhanceScale})`,
-            transformOrigin: 'left',
-            transition: avEnhanceTransition
-              ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
-              : 'none'
-          }}
-        >
-          <div
-            className={`absolute inset-0 bg-gradient-to-r ${
-              isAvStage2
-                ? 'from-violet-500/15 via-violet-500/22 to-violet-600/22 dark:from-violet-500/25 dark:via-violet-400/30 dark:to-violet-400/32'
-                : 'from-sky-500/15 via-sky-500/22 to-sky-600/22 dark:from-sky-500/25 dark:via-sky-400/30 dark:to-sky-400/32'
-            }`}
-          />
-          <div
-            className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
-            style={{
-              backgroundImage: isAvStage2
-                ? 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(221,214,254,0.34) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)'
-                : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(186,230,253,0.32) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
-              backgroundSize: '800px 100%',
-              animation: 'shimmer 2.4s infinite ease-in-out'
-            }}
-          />
-          <div
-            className={`absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b ${
-              isAvStage2
-                ? 'from-violet-400/50 via-violet-400/90 to-violet-400/50 dark:from-violet-300/60 dark:via-violet-200/90 dark:to-violet-300/60'
-                : 'from-sky-400/50 via-sky-400/90 to-sky-400/50 dark:from-sky-300/60 dark:via-sky-200/90 dark:to-sky-300/60'
-            }`}
-          />
-        </div>
-      ) : null}
-
-      {/* 前景文字内容 */}
-      <span className="relative z-10 text-foreground dark:text-foreground flex items-center gap-1.5">
-        {/* 状态指示小圆点 */}
-        <span
-          className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
-            !isPaused && (displayItem || activeQueueRunning || lifecyclePhase === 'warming_up')
-              ? 'bg-blue-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(59,130,246,0.6)]'
-              : backfillCurrent
-                ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.6)]'
-                : avEnhanceActive
-                  ? isAvStage2
-                    ? 'bg-violet-500 dark:bg-violet-400 animate-pulse shadow-[0_0_6px_rgba(139,92,246,0.6)]'
-                    : 'bg-sky-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(14,165,233,0.6)]'
-                  : 'bg-muted-foreground/40'
-          }`}
-        />
-
+      <button
+        data-queue-anchor={FOOTER_QUEUE_ANCHOR_ATTR}
+        data-anchor-pulse={anchorPulse ?? undefined}
+        className={`relative overflow-hidden rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-all duration-300 border shadow-xs flex items-center group ${
+          anchorPulse
+            ? 'border-primary/70 bg-primary/15 dark:bg-primary/20 ring-2 ring-primary/60 scale-[1.04] shadow-[0_0_14px_rgba(59,130,246,0.35)]'
+            : 'border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-primary/40 dark:border-border/40 dark:bg-card/40 dark:hover:bg-muted/40'
+        }`}
+        onClick={handleQueueButtonClick}
+        onDoubleClick={handleQueueButtonDoubleClick}
+        title={`${queueTooltip} · ${t('双击关闭队列')}`}
+      >
+        {/* 背景进度条层：主队列自适应进度条 / 独立视频补全进度条（互不干扰） */}
         {!isPaused && displayItem ? (
-          <>
-            <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight">
-              {getStageLabel('analyzing', displayItem.stage)}:
-            </span>
-            <span className="max-w-[220px] truncate text-foreground/90 font-medium">
-              {displayItem.workspaceName ? `【${displayItem.workspaceName}】` : ''}
-              {displayedMainFileName}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {t('等待: {count}', { count: waiting })}
-            </span>
-          </>
-        ) : !isPaused && !isQueueAnalyzing && lifecyclePhase === 'warming_up' ? (
-          <>
-            <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight animate-pulse">
-              {warmupHintCode === 'loading_models'
-                ? t('正在加载识别模型，首次准备稍慢…')
-                : t('正在准备分析引擎，完成后自动开始')}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {t('等待: {count}', { count: waiting })}
-            </span>
-          </>
-        ) : activeQueueRunning ? (
-          <>
-            <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight animate-pulse">
-              {t('分析中')}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {t('等待: {count}', { count: waiting })}
-            </span>
-          </>
+          <div
+            className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
+            style={{
+              transform: `scaleX(${animScale})`,
+              transformOrigin: 'left',
+              transition: !enableTransition
+                ? 'none'
+                : displayedProgress >= 100
+                  ? 'transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1)'
+                  : displayItem.stage === 1
+                    ? 'transform 0.15s ease-out'
+                    : displayItem.stage === 2
+                      ? globalAnalysisMode === 'simple' || globalAnalysisMode === 'sample'
+                        ? 'transform 3.5s cubic-bezier(0.08, 0.82, 0.17, 1)'
+                        : 'transform 5.0s cubic-bezier(0.05, 0.7, 0.15, 1)'
+                      : displayItem.stage === 3
+                        ? 'transform 3.5s cubic-bezier(0.08, 0.82, 0.17, 1)'
+                        : 'transform 5.5s cubic-bezier(0.08, 0.82, 0.17, 1)'
+            }}
+          >
+            {/* 进度底色：自适应明暗的双色渐变 */}
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/15 via-sky-500/20 to-blue-600/20 dark:from-blue-600/25 dark:via-indigo-500/30 dark:to-sky-400/30" />
+
+            {/* AI 思考中流光扫描动效 */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(186,230,253,0.3) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
+                backgroundSize: '800px 100%',
+                animation: 'shimmer 2.4s infinite ease-in-out'
+              }}
+            />
+
+            {/* 头部先导光标线 */}
+            <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-sky-400/50 via-sky-400/90 to-sky-400/50 dark:from-sky-300/60 dark:via-white/90 dark:to-sky-300/60 shadow-[0_0_6px_rgba(56,189,248,0.5)]" />
+          </div>
         ) : backfillCurrent ? (
-          <>
-            <span className="text-cyan-600 dark:text-cyan-400 font-semibold tracking-tight">
-              {t('视频补全')} ({backfillCurrent.completedSlices}/{backfillCurrent.targetSlices}):
-            </span>
-            <span className="max-w-[220px] truncate text-foreground/90 font-medium">
-              {backfillWorkspaceName ? `【${backfillWorkspaceName}】` : ''}
-              {displayedBackfillFileName}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {t('待补: {count}', { count: videoBackfill?.pendingVideoCount ?? 0 })}
-            </span>
-          </>
-        ) : avEnhanceCurrent ? (
-          <>
-            <span
-              className={`font-semibold tracking-tight ${
-                isAvStage2
-                  ? 'text-violet-700 dark:text-violet-300'
-                  : 'text-sky-700 dark:text-sky-300'
-              }`}
-            >
-              {isAvStage2
-                ? avEnhanceCurrent.totalChunks > 0
-                  ? `${t('视频理解')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`
-                  : `${t('视频理解')}:`
-                : `${t('音画增强')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`}
-            </span>
-            <span className="max-w-[220px] truncate text-foreground/90 font-medium">
-              {avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}
-              {displayedAvFileName}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {t('待增强: {count}', { count: avEnhance?.pendingCount ?? 0 })}
-            </span>
-          </>
+          <div
+            data-testid="footer-video-backfill-bar"
+            className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
+            style={{
+              transform: `scaleX(${backfillScale})`,
+              transformOrigin: 'left',
+              transition: backfillTransition
+                ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'none'
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/15 via-sky-500/20 to-cyan-600/20 dark:from-cyan-600/25 dark:via-sky-500/30 dark:to-cyan-400/30" />
+            <div
+              className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(165,243,252,0.3) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
+                backgroundSize: '800px 100%',
+                animation: 'shimmer 2.4s infinite ease-in-out'
+              }}
+            />
+            <div className="absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400/50 via-cyan-400/90 to-cyan-400/50" />
+          </div>
         ) : avEnhanceActive ? (
-          <>
-            <span
-              className={`font-semibold tracking-tight animate-pulse ${
+          <div
+            data-testid="footer-av-enhance-bar"
+            data-stage={avEnhanceStage}
+            className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
+            style={{
+              transform: `scaleX(${avEnhanceScale})`,
+              transformOrigin: 'left',
+              transition: avEnhanceTransition
+                ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'none'
+            }}
+          >
+            <div
+              className={`absolute inset-0 bg-gradient-to-r ${
                 isAvStage2
-                  ? 'text-violet-700 dark:text-violet-300'
-                  : 'text-sky-700 dark:text-sky-300'
+                  ? 'from-violet-500/15 via-violet-500/22 to-violet-600/22 dark:from-violet-500/25 dark:via-violet-400/30 dark:to-violet-400/32'
+                  : 'from-sky-500/15 via-sky-500/22 to-sky-600/22 dark:from-sky-500/25 dark:via-sky-400/30 dark:to-sky-400/32'
               }`}
-            >
-              {isAvStage2 ? t('视频理解中') : t('音画增强中')}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {t('待增强: {count}', { count: avEnhance?.pendingCount ?? 0 })}
-            </span>
-          </>
-        ) : isPaused ? (
-          <span className="text-yellow-500 font-medium">{t('队列暂停')}</span>
-        ) : (
-          <>
-            <span className="text-muted-foreground font-medium">{t('空闲')}</span>
-            <span className="text-muted-foreground/40">·</span>
-            <span
-              className="text-muted-foreground font-normal"
-              title={
+            />
+            <div
+              className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-80"
+              style={{
+                backgroundImage: isAvStage2
+                  ? 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(221,214,254,0.34) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)'
+                  : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 35%, rgba(186,230,253,0.32) 50%, rgba(255,255,255,0.2) 65%, transparent 100%)',
+                backgroundSize: '800px 100%',
+                animation: 'shimmer 2.4s infinite ease-in-out'
+              }}
+            />
+            <div
+              className={`absolute top-0 right-0 bottom-0 w-[2px] bg-gradient-to-b ${
+                isAvStage2
+                  ? 'from-violet-400/50 via-violet-400/90 to-violet-400/50 dark:from-violet-300/60 dark:via-violet-200/90 dark:to-violet-300/60'
+                  : 'from-sky-400/50 via-sky-400/90 to-sky-400/50 dark:from-sky-300/60 dark:via-sky-200/90 dark:to-sky-300/60'
+              }`}
+            />
+          </div>
+        ) : null}
+
+        {/* 前景文字内容 */}
+        <span className="relative z-10 text-foreground dark:text-foreground flex items-center gap-1.5">
+          {/* 状态指示小圆点 */}
+          <span
+            className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
+              !isPaused && (displayItem || activeQueueRunning || lifecyclePhase === 'warming_up')
+                ? 'bg-blue-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(59,130,246,0.6)]'
+                : backfillCurrent
+                  ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.6)]'
+                  : avEnhanceActive
+                    ? isAvStage2
+                      ? 'bg-violet-500 dark:bg-violet-400 animate-pulse shadow-[0_0_6px_rgba(139,92,246,0.6)]'
+                      : 'bg-sky-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(14,165,233,0.6)]'
+                    : 'bg-muted-foreground/40'
+            }`}
+          />
+
+          {!isPaused && displayItem ? (
+            <>
+              <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight">
+                {getStageLabel('analyzing', displayItem.stage)}:
+              </span>
+              <span className="max-w-[220px] truncate text-foreground/90 font-medium">
+                {displayItem.workspaceName ? `【${displayItem.workspaceName}】` : ''}
+                {displayedMainFileName}
+              </span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground font-normal">
+                {t('等待: {count}', { count: waiting })}
+              </span>
+            </>
+          ) : !isPaused && !isQueueAnalyzing && lifecyclePhase === 'warming_up' ? (
+            <>
+              <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight animate-pulse">
+                {warmupHintCode === 'loading_models'
+                  ? t('正在加载识别模型，首次准备稍慢…')
+                  : t('正在准备分析引擎，完成后自动开始')}
+              </span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground font-normal">
+                {t('等待: {count}', { count: waiting })}
+              </span>
+            </>
+          ) : activeQueueRunning ? (
+            <>
+              <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight animate-pulse">
+                {t('分析中')}
+              </span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground font-normal">
+                {t('等待: {count}', { count: waiting })}
+              </span>
+            </>
+          ) : backfillCurrent ? (
+            <>
+              <span className="text-cyan-600 dark:text-cyan-400 font-semibold tracking-tight">
+                {t('视频补全')} ({backfillCurrent.completedSlices}/{backfillCurrent.targetSlices}):
+              </span>
+              <span className="max-w-[220px] truncate text-foreground/90 font-medium">
+                {backfillWorkspaceName ? `【${backfillWorkspaceName}】` : ''}
+                {displayedBackfillFileName}
+              </span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground font-normal">
+                {t('待补: {count}', { count: videoBackfill?.pendingVideoCount ?? 0 })}
+              </span>
+            </>
+          ) : avEnhanceCurrent ? (
+            <>
+              <span
+                className={`font-semibold tracking-tight ${
+                  isAvStage2
+                    ? 'text-violet-700 dark:text-violet-300'
+                    : 'text-sky-700 dark:text-sky-300'
+                }`}
+              >
+                {isAvStage2
+                  ? avEnhanceCurrent.totalChunks > 0
+                    ? `${t('视频理解')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`
+                    : `${t('视频理解')}:`
+                  : `${t('音画增强')} (${avEnhanceCurrent.completedChunks}/${avEnhanceCurrent.totalChunks}):`}
+              </span>
+              <span className="max-w-[220px] truncate text-foreground/90 font-medium">
+                {avEnhanceWorkspaceName ? `【${avEnhanceWorkspaceName}】` : ''}
+                {displayedAvFileName}
+              </span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground font-normal">
+                {t('待增强: {count}', { count: avEnhance?.pendingCount ?? 0 })}
+              </span>
+            </>
+          ) : avEnhanceActive ? (
+            <>
+              <span
+                className={`font-semibold tracking-tight animate-pulse ${
+                  isAvStage2
+                    ? 'text-violet-700 dark:text-violet-300'
+                    : 'text-sky-700 dark:text-sky-300'
+                }`}
+              >
+                {isAvStage2 ? t('视频理解中') : t('音画增强中')}
+              </span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground font-normal">
+                {t('待增强: {count}', { count: avEnhance?.pendingCount ?? 0 })}
+              </span>
+            </>
+          ) : isPaused ? (
+            <span className="text-yellow-500 font-medium">{t('队列暂停')}</span>
+          ) : (
+            <>
+              <span className="text-muted-foreground font-medium">{t('空闲')}</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span
+                className="text-muted-foreground font-normal"
+                title={
+                  videoBackfill?.pauseReason === 'visual_breaker'
+                    ? t('画面识别组件暂未就绪，后台补全已暂停')
+                    : videoBackfill?.userPaused
+                      ? t('已手动暂停后台补全')
+                      : undefined
+                }
+              >
+                {(videoBackfill?.pendingVideoCount ?? 0) > 0 &&
                 videoBackfill?.pauseReason === 'visual_breaker'
-                  ? t('画面识别组件暂未就绪，后台补全已暂停')
-                  : videoBackfill?.userPaused
-                    ? t('已手动暂停后台补全')
-                    : undefined
-              }
-            >
-              {(videoBackfill?.pendingVideoCount ?? 0) > 0 &&
-              videoBackfill?.pauseReason === 'visual_breaker'
-                ? t('识别组件未就绪: {count}', { count: videoBackfill.pendingVideoCount })
-                : videoBackfill?.userPaused && (videoBackfill?.pendingVideoCount ?? 0) > 0
-                  ? t('待补已暂停: {count}', { count: videoBackfill.pendingVideoCount })
-                  : t('等待: {count}', { count: waiting })}
-            </span>
-          </>
-        )}
-      </span>
-    </button>
+                  ? t('识别组件未就绪: {count}', { count: videoBackfill.pendingVideoCount })
+                  : videoBackfill?.userPaused && (videoBackfill?.pendingVideoCount ?? 0) > 0
+                    ? t('待补已暂停: {count}', { count: videoBackfill.pendingVideoCount })
+                    : t('等待: {count}', { count: waiting })}
+              </span>
+            </>
+          )}
+        </span>
+      </button>
+    </PersistentTooltip>
   )
 }

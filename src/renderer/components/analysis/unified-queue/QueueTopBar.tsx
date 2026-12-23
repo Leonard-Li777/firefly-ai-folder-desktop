@@ -6,6 +6,8 @@ import { cn } from '../../../lib/utils'
 import { ChevronDown, ExternalLink, Folder, Minus, PanelBottom, Square, X } from 'lucide-react'
 import type { QueueTabId } from '../../../stores/analysis-queue-store'
 import { getWorkspaceSwapPref } from './queue-display-helpers'
+import { PersistentTooltip } from '../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../constants/onboarding-badges'
 
 export interface QueueTabBadgeState {
   count: number
@@ -29,6 +31,8 @@ export interface QueueTopBarProps {
   onToggleMinimize: () => void
   onClose: () => void
   onHeaderMouseDown?: (e: React.MouseEvent) => void
+  /** 是否在关闭按钮旁展示已分析页面的队列关闭引导徽标 */
+  showCloseOnboardingBadge?: boolean
 }
 
 function summarizePath(p?: string): string {
@@ -57,7 +61,8 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
   onToggleViewMode,
   onToggleMinimize,
   onClose,
-  onHeaderMouseDown
+  onHeaderMouseDown,
+  showCloseOnboardingBadge = false
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null)
@@ -357,14 +362,23 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
             )}
           </button>
         )}
-        <button
-          type="button"
-          className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
-          onClick={onClose}
-          title={t('关闭')}
+        <PersistentTooltip
+          mode="badge"
+          id={ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.id}
+          step={ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.step}
+          position={ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.position}
+          zIndexClassName={ONBOARDING_BADGES.ANALYZED_QUEUE_CLOSE.zIndexClassName}
+          visible={showCloseOnboardingBadge}
         >
-          <X className="w-4 h-4" />
-        </button>
+          <button
+            type="button"
+            className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+            onClick={onClose}
+            title={t('关闭')}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </PersistentTooltip>
       </div>
     </div>
   )

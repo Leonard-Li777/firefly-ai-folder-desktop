@@ -736,15 +736,23 @@ export const Organize: React.FC = () => {
                 >
                   {isSavedVDirOrganize ? t('本页面自动保存') : t('本页面自动保存草稿')}
                 </span>
-                <Button
-                  size="sm"
-                  onClick={handleStartOrganize}
-                  className="rounded-xl text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 transition-all hover:scale-[1.01] active:scale-[0.98] h-8 shrink-0"
-                  title={t('开始整理')}
+                <PersistentTooltip
+                  mode="badge"
+                  id={ONBOARDING_BADGES.ORGANIZE_STRUCTURE_START_ORGANIZE.id}
+                  step={ONBOARDING_BADGES.ORGANIZE_STRUCTURE_START_ORGANIZE.step}
+                  position={ONBOARDING_BADGES.ORGANIZE_STRUCTURE_START_ORGANIZE.position}
+                  triggerClassName="shrink-0"
                 >
-                  <MaterialIcon icon="play_circle" className="text-sm shrink-0" />
-                  <span className="truncate">{t('开始整理')}</span>
-                </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleStartOrganize}
+                    className="rounded-xl text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 transition-all hover:scale-[1.01] active:scale-[0.98] h-8 shrink-0"
+                    title={t('开始整理')}
+                  >
+                    <MaterialIcon icon="play_circle" className="text-sm shrink-0" />
+                    <span className="truncate">{t('开始整理')}</span>
+                  </Button>
+                </PersistentTooltip>
               </div>
             )}
 

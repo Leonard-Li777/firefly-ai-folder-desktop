@@ -1262,165 +1262,167 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               visible={currentPath === '/analyzed-directory'}
             >
               <div className="relative flex items-center group w-full">
-              <span className="absolute left-3 pointer-events-none z-10 inline-flex items-center">
-                <MaterialIcon
-                  icon="search"
-                  className={cn(
-                    'text-[17px] transition-colors duration-200',
-                    localSearchInput
-                      ? 'text-primary'
-                      : 'text-muted-foreground/80 group-hover:text-foreground'
-                  )}
-                />
-              </span>
-              <input
-                ref={searchInputRef}
-                data-testid="global-search-input"
-                type="text"
-                value={localSearchInput}
-                onFocus={() => {
-                  setShowHistoryPopover(true)
-                  setActiveSuggestionIndex(-1)
-                }}
-                onChange={e => {
-                  const val = e.target.value
-                  setLocalSearchInput(val)
-                  setShowHistoryPopover(true)
-                  setActiveSuggestionIndex(-1)
-                  const isNativeComposing =
-                    (e.nativeEvent as any)?.isComposing ?? isComposingRef.current
-                  if (!isNativeComposing) {
-                    if (val.trim() && usePluginCenterStore.getState().isOverlayOpen) {
-                      usePluginCenterStore.getState().closeOverlay()
+                <span className="absolute left-3 pointer-events-none z-10 inline-flex items-center">
+                  <MaterialIcon
+                    icon="search"
+                    className={cn(
+                      'text-[17px] transition-colors duration-200',
+                      localSearchInput
+                        ? 'text-primary'
+                        : 'text-muted-foreground/80 group-hover:text-foreground'
+                    )}
+                  />
+                </span>
+                <input
+                  ref={searchInputRef}
+                  data-testid="global-search-input"
+                  type="text"
+                  value={localSearchInput}
+                  onFocus={() => {
+                    setShowHistoryPopover(true)
+                    setActiveSuggestionIndex(-1)
+                  }}
+                  onChange={e => {
+                    const val = e.target.value
+                    setLocalSearchInput(val)
+                    setShowHistoryPopover(true)
+                    setActiveSuggestionIndex(-1)
+                    const isNativeComposing =
+                      (e.nativeEvent as any)?.isComposing ?? isComposingRef.current
+                    if (!isNativeComposing) {
+                      if (val.trim() && usePluginCenterStore.getState().isOverlayOpen) {
+                        usePluginCenterStore.getState().closeOverlay()
+                      }
+                      setGlobalSearchKeyword(val)
+                      onSearch?.(val)
                     }
-                    setGlobalSearchKeyword(val)
-                    onSearch?.(val)
-                  }
-                }}
-                onKeyDown={e => {
-                  if (showHistoryPopover && historySuggestions.length > 0) {
-                    if (e.key === 'ArrowDown') {
-                      e.preventDefault()
-                      setActiveSuggestionIndex(prev =>
-                        prev < historySuggestions.length - 1 ? prev + 1 : 0
-                      )
-                      return
+                  }}
+                  onKeyDown={e => {
+                    if (showHistoryPopover && historySuggestions.length > 0) {
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault()
+                        setActiveSuggestionIndex(prev =>
+                          prev < historySuggestions.length - 1 ? prev + 1 : 0
+                        )
+                        return
+                      }
+                      if (e.key === 'ArrowUp') {
+                        e.preventDefault()
+                        setActiveSuggestionIndex(prev =>
+                          prev > 0 ? prev - 1 : historySuggestions.length - 1
+                        )
+                        return
+                      }
+                      if (e.key === 'Enter' && activeSuggestionIndex >= 0) {
+                        e.preventDefault()
+                        const chosen = historySuggestions[activeSuggestionIndex]
+                        setLocalSearchInput(chosen)
+                        setGlobalSearchKeyword(chosen)
+                        addSearchHistory(chosen, 'global')
+                        onSearch?.(chosen)
+                        setShowHistoryPopover(false)
+                        setActiveSuggestionIndex(-1)
+                        return
+                      }
                     }
-                    if (e.key === 'ArrowUp') {
+
+                    if (e.key === 'Enter') {
+                      // 若处于输入法组词中，交由 compositionend 处理，避免截断拼音
+                      if ((e.nativeEvent as any)?.isComposing || isComposingRef.current) {
+                        return
+                      }
                       e.preventDefault()
-                      setActiveSuggestionIndex(prev =>
-                        prev > 0 ? prev - 1 : historySuggestions.length - 1
-                      )
-                      return
-                    }
-                    if (e.key === 'Enter' && activeSuggestionIndex >= 0) {
-                      e.preventDefault()
-                      const chosen = historySuggestions[activeSuggestionIndex]
-                      setLocalSearchInput(chosen)
-                      setGlobalSearchKeyword(chosen)
-                      addSearchHistory(chosen, 'global')
-                      onSearch?.(chosen)
+                      const finalKeyword = (
+                        searchInputRef.current?.value ?? localSearchInput
+                      ).trim()
+                      if (finalKeyword) {
+                        setLocalSearchInput(finalKeyword)
+                        setGlobalSearchKeyword(finalKeyword)
+                        addSearchHistory(finalKeyword, 'global')
+                        onSearch?.(finalKeyword)
+                      }
                       setShowHistoryPopover(false)
                       setActiveSuggestionIndex(-1)
                       return
                     }
-                  }
 
-                  if (e.key === 'Enter') {
-                    // 若处于输入法组词中，交由 compositionend 处理，避免截断拼音
-                    if ((e.nativeEvent as any)?.isComposing || isComposingRef.current) {
-                      return
+                    if (e.key === 'Escape') {
+                      e.preventDefault()
+                      setShowHistoryPopover(false)
+                      setActiveSuggestionIndex(-1)
+                      setLocalSearchInput('')
+                      clearGlobalSearch()
+                      searchInputRef.current?.blur()
                     }
-                    e.preventDefault()
-                    const finalKeyword = (searchInputRef.current?.value ?? localSearchInput).trim()
-                    if (finalKeyword) {
-                      setLocalSearchInput(finalKeyword)
-                      setGlobalSearchKeyword(finalKeyword)
-                      addSearchHistory(finalKeyword, 'global')
-                      onSearch?.(finalKeyword)
-                    }
-                    setShowHistoryPopover(false)
-                    setActiveSuggestionIndex(-1)
-                    return
-                  }
-
-                  if (e.key === 'Escape') {
-                    e.preventDefault()
-                    setShowHistoryPopover(false)
-                    setActiveSuggestionIndex(-1)
-                    setLocalSearchInput('')
-                    clearGlobalSearch()
-                    searchInputRef.current?.blur()
-                  }
-                }}
-                onCompositionStart={() => {
-                  isComposingRef.current = true
-                }}
-                onCompositionEnd={e => {
-                  isComposingRef.current = false
-                  // 健壮获取上屏文本：优先 DOM 真实值，兜底 event 目标值
-                  const val =
-                    searchInputRef.current?.value ??
-                    (e.target as HTMLInputElement)?.value ??
-                    e.currentTarget.value
-                  setLocalSearchInput(val)
-                  setGlobalSearchKeyword(val)
-                  onSearch?.(val)
-                }}
-                onBlur={() => {
-                  if (isComposingRef.current) {
+                  }}
+                  onCompositionStart={() => {
+                    isComposingRef.current = true
+                  }}
+                  onCompositionEnd={e => {
                     isComposingRef.current = false
-                    const val = searchInputRef.current?.value ?? localSearchInput
+                    // 健壮获取上屏文本：优先 DOM 真实值，兜底 event 目标值
+                    const val =
+                      searchInputRef.current?.value ??
+                      (e.target as HTMLInputElement)?.value ??
+                      e.currentTarget.value
                     setLocalSearchInput(val)
                     setGlobalSearchKeyword(val)
                     onSearch?.(val)
-                  }
-                }}
-                placeholder={t('自然语言搜索文件...')}
-                className={cn(
-                  'w-full h-9 rounded-full pl-8.5 text-xs transition-all duration-200 ease-out select-text',
-                  localSearchInput ? 'pr-26' : 'pr-16',
-                  // 亮色用纯白表面 + 实色描边 + 分层阴影，从 Hub 灰带上浮起；
-                  // 暗色令牌沿用原有的半透明底与透明边，不改变暗色观感
-                  'bg-[var(--surface-field)] border border-[var(--surface-field-border)] surface-elev-1',
-                  // 默认即有可见边框；聚焦或已输入搜索文本时再切换为主色高亮
-                  'text-foreground placeholder:text-muted-foreground/90 dark:placeholder:text-muted-foreground/60',
-                  'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60 focus:shadow-md',
-                  // 已有搜索文本时常亮高亮（与聚焦态同款），便于一眼识别当前处于搜索状态
-                  localSearchInput.trim().length > 0 &&
-                    'border-primary/60 ring-2 ring-primary/20 shadow-md'
-                )}
-                title={t('全域混合搜索（支持未分析与已分析文件）')}
-              />
-              {localSearchInput ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLocalSearchInput('')
-                    clearGlobalSearch()
-                    setShowHistoryPopover(false)
-                    setActiveSuggestionIndex(-1)
-                    searchInputRef.current?.focus()
                   }}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 h-6 px-2 rounded-full flex items-center gap-1 bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] font-medium transition-all duration-150 cursor-pointer border border-border/50 hover:border-border active:scale-95 z-10 shadow-2xs"
-                  title={t('退出搜索 (ESC)')}
-                >
-                  <MaterialIcon icon="close" className="text-xs shrink-0" />
-                  <span className="hidden sm:inline leading-none whitespace-nowrap">
-                    {t('退出搜索')}
+                  onBlur={() => {
+                    if (isComposingRef.current) {
+                      isComposingRef.current = false
+                      const val = searchInputRef.current?.value ?? localSearchInput
+                      setLocalSearchInput(val)
+                      setGlobalSearchKeyword(val)
+                      onSearch?.(val)
+                    }
+                  }}
+                  placeholder={t('自然语言搜索文件...')}
+                  className={cn(
+                    'w-full h-9 rounded-full pl-8.5 text-xs transition-all duration-200 ease-out select-text',
+                    localSearchInput ? 'pr-26' : 'pr-16',
+                    // 亮色用纯白表面 + 实色描边 + 分层阴影，从 Hub 灰带上浮起；
+                    // 暗色令牌沿用原有的半透明底与透明边，不改变暗色观感
+                    'bg-[var(--surface-field)] border border-[var(--surface-field-border)] surface-elev-1',
+                    // 默认即有可见边框；聚焦或已输入搜索文本时再切换为主色高亮
+                    'text-foreground placeholder:text-muted-foreground/90 dark:placeholder:text-muted-foreground/60',
+                    'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60 focus:shadow-md',
+                    // 已有搜索文本时常亮高亮（与聚焦态同款），便于一眼识别当前处于搜索状态
+                    localSearchInput.trim().length > 0 &&
+                      'border-primary/60 ring-2 ring-primary/20 shadow-md'
+                  )}
+                  title={t('全域混合搜索（支持未分析与已分析文件）')}
+                />
+                {localSearchInput ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocalSearchInput('')
+                      clearGlobalSearch()
+                      setShowHistoryPopover(false)
+                      setActiveSuggestionIndex(-1)
+                      searchInputRef.current?.focus()
+                    }}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 h-6 px-2 rounded-full flex items-center gap-1 bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] font-medium transition-all duration-150 cursor-pointer border border-border/50 hover:border-border active:scale-95 z-10 shadow-2xs"
+                    title={t('退出搜索 (ESC)')}
+                  >
+                    <MaterialIcon icon="close" className="text-xs shrink-0" />
+                    <span className="hidden sm:inline leading-none whitespace-nowrap">
+                      {t('退出搜索')}
+                    </span>
+                    <kbd className="text-[9px] font-mono leading-none text-muted-foreground/80 bg-background/80 dark:bg-black/30 px-1 py-0.5 rounded border border-border/40 ml-0.5 shrink-0">
+                      ESC
+                    </kbd>
+                  </button>
+                ) : (
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none hidden sm:inline-flex z-10">
+                    <kbd className="text-[10px] font-mono text-muted-foreground/70 dark:text-muted-foreground/40 bg-muted/70 dark:bg-white/[0.06] px-1.5 py-0.5 rounded border border-border/60 dark:border-border/30 select-none">
+                      Ctrl F
+                    </kbd>
                   </span>
-                  <kbd className="text-[9px] font-mono leading-none text-muted-foreground/80 bg-background/80 dark:bg-black/30 px-1 py-0.5 rounded border border-border/40 ml-0.5 shrink-0">
-                    ESC
-                  </kbd>
-                </button>
-              ) : (
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none hidden sm:inline-flex z-10">
-                  <kbd className="text-[10px] font-mono text-muted-foreground/70 dark:text-muted-foreground/40 bg-muted/70 dark:bg-white/[0.06] px-1.5 py-0.5 rounded border border-border/60 dark:border-border/30 select-none">
-                    Ctrl F
-                  </kbd>
-                </span>
-              )}
-            </div>
+                )}
+              </div>
             </PersistentTooltip>
 
             {/* 轻量搜索历史气泡 */}
@@ -1492,17 +1494,26 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           </div>
 
           {/* 恒定布局操作槽位与切换按钮组 (ISS-01/AC-1) */}
-          <LayoutActionSlot className="shrink-0 ml-1 sm:ml-2">
-            <LayoutSwitcherButtons
-              layoutPageId={
-                isSearchOverlayOpen
-                  ? PAGE_IDS.SEARCH_OVERLAY
-                  : currentPath === '/virtual-directory/export'
-                    ? ''
-                    : layoutPageId || ''
-              }
-            />
-          </LayoutActionSlot>
+          <PersistentTooltip
+            mode="badge"
+            id={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.id}
+            step={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.step}
+            position={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.position}
+            triggerClassName="shrink-0 ml-1 sm:ml-2"
+            visible={currentPath === '/virtual-directory'}
+          >
+            <LayoutActionSlot>
+              <LayoutSwitcherButtons
+                layoutPageId={
+                  isSearchOverlayOpen
+                    ? PAGE_IDS.SEARCH_OVERLAY
+                    : currentPath === '/virtual-directory/export'
+                      ? ''
+                      : layoutPageId || ''
+                }
+              />
+            </LayoutActionSlot>
+          </PersistentTooltip>
         </div>
 
         {/* 算力争抢横幅（处于 DirectoryHeader 底边）：仅在界面卡顿且分析队列在跑时出现 */}
