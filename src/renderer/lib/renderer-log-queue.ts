@@ -23,11 +23,13 @@ export const LOG_ORIGIN_ICONS: Record<string, string> = {
 const FORWARD_FULL_HEADER_PATTERN =
   /^\[\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?\s+#\d+\]\s*\[[^\]]+\]\s*\[(?:DEBUG|INFO|WARN|ERROR|LOG|FATAL)\]\s*/i
 const FORWARD_TIME_SEQ_HEADER_PATTERN = /^\[\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?\s+#\d+\]\s*/
-const WINDOWS_PATH_PATTERN = /(?<![A-Za-z0-9_:/\\])[A-Za-z]:[\\/][^\s"'<>|,;)\]]+/g
-const UNC_PATH_PATTERN = /(?<![A-Za-z0-9_:])\\\\[^\\/\s]+\\[^\s"'<>|,;)\]]+/g
+const WINDOWS_PATH_PATTERN = /(?<![A-Za-z0-9_:/\\])[A-Za-z]:[\\/][^\s"'<>|,;:)\]。，；：）】》]+/g
+const UNC_PATH_PATTERN =
+  /(?<![A-Za-z0-9_:])\\\\[^\\/\s:。，；：）】》]+\\[^\s"'<>|,;:)\]。，；：）】》]+/g
 const UNIX_PATH_PATTERN =
-  /(?<![A-Za-z0-9_:/])\/[^/\s"'<>|,;)\]]+\/[^/\s"'<>|,;)\]]+\/[^\s"'<>|,;)\]]+/g
-const COMPACTED_PATH_PATTERN = /(?<![A-Za-z0-9_:/\\])\.\.\.\/[^\s"'<>|,;)\]]+/g
+  /(?<![A-Za-z0-9_:/])\/[^/\s"'<>|,;:)\]。，；：）】》]+\/[^/\s"'<>|,;:)\]。，；：）】》]+\/[^\s"'<>|,;:)\]。，；：）】》]+/g
+const COMPACTED_PATH_PATTERN = /(?<![A-Za-z0-9_:/\\])\.\.\.\/[^\s"'<>|,;:)\]。，；：）】》]+/g
+const REPEAT_SUMMARY_SUFFIX_PATTERN = /\s*\(重复\s+\d+\s+次\)$/
 const UUID_PATTERN = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
 const ELAPSED_MS_PATTERN = /\b\d+(?:\.\d+)?\s*ms\b/gi
 const HEX_TOKEN_PATTERN =
@@ -67,6 +69,7 @@ export function buildErrorFingerprint(category: string | undefined, message: str
   }
 
   const normalizedBody = body
+    .replace(REPEAT_SUMMARY_SUFFIX_PATTERN, '')
     .replace(WINDOWS_PATH_PATTERN, '<path>')
     .replace(UNC_PATH_PATTERN, '<path>')
     .replace(UNIX_PATH_PATTERN, '<path>')

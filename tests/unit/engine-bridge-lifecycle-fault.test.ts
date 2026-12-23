@@ -89,7 +89,7 @@ describe('EngineBridge 引擎生命周期故障结构化直采 (AC-7 Desktop)', 
       status: 'error',
       active_backend: 'NVIDIA(cuda134)',
       current_model: 'C:\\Users\\张三\\私密项目\\qwen3-8b.gguf',
-      vram_mb: 8192,
+      vram_usage_mb: 8192,
       last_error_code: 'CUDA_OOM',
       last_stderr_tail:
         `llama_load failed at C:\\Users\\张三\\私密项目\\合同.pdf api_key=sk-secret987654321 ` +

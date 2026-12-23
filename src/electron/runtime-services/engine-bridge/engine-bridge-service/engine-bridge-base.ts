@@ -378,12 +378,16 @@ export abstract class EngineBridgeBase {
         : sanitizedStderr
 
     const vramMb =
-      typeof this.lastRawStatus?.vram_mb === 'number' && Number.isFinite(this.lastRawStatus.vram_mb)
-        ? this.lastRawStatus.vram_mb
-        : typeof this.lastRawStatus?.gpu_mem_mb === 'number' &&
-            Number.isFinite(this.lastRawStatus.gpu_mem_mb)
-          ? this.lastRawStatus.gpu_mem_mb
-          : null
+      typeof this.lastRawStatus?.vram_usage_mb === 'number' &&
+      Number.isFinite(this.lastRawStatus.vram_usage_mb)
+        ? this.lastRawStatus.vram_usage_mb
+        : typeof this.lastRawStatus?.vram_mb === 'number' &&
+            Number.isFinite(this.lastRawStatus.vram_mb)
+          ? this.lastRawStatus.vram_mb
+          : typeof this.lastRawStatus?.gpu_mem_mb === 'number' &&
+              Number.isFinite(this.lastRawStatus.gpu_mem_mb)
+            ? this.lastRawStatus.gpu_mem_mb
+            : null
 
     const payload: EngineLifecycleFaultPayload = {
       fault_code: faultCode,
@@ -396,7 +400,10 @@ export abstract class EngineBridgeBase {
       session_id: loggingService.getCurrentSessionId()
     }
 
-    if (this.faultDedupMap.size >= ENGINE_FAULT_DEDUP_MAX_KEYS && !this.faultDedupMap.has(fingerprint)) {
+    if (
+      this.faultDedupMap.size >= ENGINE_FAULT_DEDUP_MAX_KEYS &&
+      !this.faultDedupMap.has(fingerprint)
+    ) {
       const oldestKey = this.faultDedupMap.keys().next().value
       if (oldestKey !== undefined) {
         this.faultDedupMap.delete(oldestKey)

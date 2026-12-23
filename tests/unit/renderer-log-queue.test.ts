@@ -107,9 +107,9 @@ describe('Ticket 03: 渲染进程 app_log 错误指纹去重配额与高频刷�
         'ENGINE_BRIDGE',
         '[19:01:05.000 #0022] [ENGINE_BRIDGE] [ERROR] POST http://127.0.0.1:38400/api/perceive failed in 250ms'
       )
-      expect(
-        tracker.tryConsume(retryFp, baseNow + ERROR_FINGERPRINT_DEDUP_WINDOW_MS + 1000)
-      ).toBe(true)
+      expect(tracker.tryConsume(retryFp, baseNow + ERROR_FINGERPRINT_DEDUP_WINDOW_MS + 1000)).toBe(
+        true
+      )
       expect(tracker.getState().count).toBe(3)
 
       // 填满剩余 47 条不同指纹至 50 条硬上限
@@ -259,9 +259,9 @@ describe('Ticket 03: 渲染进程 app_log 错误指纹去重配额与高频刷�
 
       // 两条同模板 ERROR 仅触发 1 次 app_log 上报
       expect(captured).toHaveLength(1)
-      expect(formatForwardedConsoleLine({ category: 'MAIN', message: 'hello', origin: 'backend' })).toBe(
-        '⚙️[MAIN] hello'
-      )
+      expect(
+        formatForwardedConsoleLine({ category: 'MAIN', message: 'hello', origin: 'backend' })
+      ).toBe('⚙️[MAIN] hello')
     })
 
     it('静态守卫：renderer.tsx 已接入 dispatchForwardedLogItem 且 RealDirectory.tsx 生产态高频刷新日志已降级为 logger.debug', () => {
@@ -279,6 +279,31 @@ describe('Ticket 03: 渲染进程 app_log 错误指纹去重配额与高频刷�
       expect(realDirSrc).toMatch(
         /typeof __IS_PROD__ !== 'undefined' && __IS_PROD__[\s\S]*?logger\.debug\(LogCategory\.RENDERER,\s*'目录内容已刷新:'/
       )
+    })
+
+    it('跨泳道接缝：路径紧跟中文标点/冒号时不吞掉末尾死因，且 (重复 N 次) 摘要与首条 ERROR 共享指纹', () => {
+      const fp1 = buildErrorFingerprint(
+        'ANALYSIS',
+        '[21:58:15.100 #101] [ANALYSIS] [ERROR] 分析失败 .../私*目/合*同.pdf，权限不足'
+      )
+      const fp2 = buildErrorFingerprint(
+        'ANALYSIS',
+        '[21:58:16.200 #102] [ANALYSIS] [ERROR] 分析失败 .../私*目/合*同.pdf，文件不存在'
+      )
+      const fp3 = buildErrorFingerprint(
+        'ANALYSIS',
+        '[21:58:35.300 #103] [ANALYSIS] [ERROR] 分析失败 .../私*目/合*同.pdf，权限不足 (重复 7 次)'
+      )
+      const fpColon = buildErrorFingerprint(
+        'ANALYSIS',
+        '[21:58:17.300 #104] [ANALYSIS] [ERROR] 读取 C:\\Users\\张三\\私密项目\\合同.pdf:磁盘满'
+      )
+
+      expect(fp1).not.toBe(fp2)
+      expect(fp1).toContain('，权限不足')
+      expect(fp2).toContain('，文件不存在')
+      expect(fp1).toBe(fp3)
+      expect(fpColon).toContain(':磁盘满')
     })
   })
 })

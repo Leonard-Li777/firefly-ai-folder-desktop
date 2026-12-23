@@ -31,6 +31,8 @@ export interface Tier2EngineStatus {
   /** 当前加载的多模态投影器路径（引擎侧可选上报） */
   active_mmproj?: string | null
   loaded_models?: string[]
+  /** 引擎实际显存占用 MB（EngineStatus.vram_usage_mb，见 firefly-ai-engine engine/mod.rs） */
+  vram_usage_mb?: number | null
   vram_mb?: number
   gpu_mem_mb?: number
   /**
@@ -180,8 +182,5 @@ export interface EngineBridgeServiceOptions {
   /** 是否禁用进程级生命周期钩子注册（避免单测多实例污染全局 app/process 监听） */
   disableLifecycleHooks?: boolean
   /** 引擎生命周期故障上报回调测试接缝（缺省默认绑定 `postHogMain.capture`） */
-  onLifecycleFault?: (
-    event: 'engine_lifecycle_fault',
-    payload: EngineLifecycleFaultPayload
-  ) => void
+  onLifecycleFault?: (event: 'engine_lifecycle_fault', payload: EngineLifecycleFaultPayload) => void
 }
