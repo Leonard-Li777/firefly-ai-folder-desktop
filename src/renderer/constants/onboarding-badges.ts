@@ -13,7 +13,7 @@ export interface OnboardingBadgeConfig {
 }
 
 /**
- * 全站 10 个核心页面共 22 处持久序号引导注册表（SSOT）
+ * 全站 10 个核心页面共 24 处持久序号引导注册表（SSOT）
  * - 统一收口 ID、固定流程序号、指向方向及叠层配置，防止跨页 ID 碰撞或步序漂移
  */
 export const ONBOARDING_BADGES = {
@@ -34,7 +34,7 @@ export const ONBOARDING_BADGES = {
     position: 'bottom'
   },
 
-  // 2. 已分析页面（6 处）
+  // 2. 已分析页面（8 处）
   ANALYZED_VIEW_SETTINGS_TRIGGER: {
     id: 'badge-analyzed-view-settings-trigger',
     step: 1,
@@ -68,6 +68,16 @@ export const ONBOARDING_BADGES = {
     id: 'badge-analyzed-header-search',
     step: 6,
     position: 'bottom'
+  },
+  ANALYZED_METRICS_SUMMARY_TAB: {
+    id: 'badge-analyzed-metrics-summary-tab',
+    step: 7,
+    position: 'top'
+  },
+  ANALYZED_METRICS_SUMMARY_TTS: {
+    id: 'badge-analyzed-metrics-summary-tts',
+    step: 8,
+    position: 'left'
   },
 
   // 3. 搜索页面（1 处）
@@ -156,7 +166,7 @@ export const ONBOARDING_BADGES = {
 
 export type OnboardingBadgeKey = keyof typeof ONBOARDING_BADGES
 
-/** 重置全部 22 处序号引导的已读状态并通知同窗口重绘 */
+/** 重置全部 24 处序号引导的已读状态并通知同窗口重绘 */
 export function resetAllOnboardingBadges(): void {
   Object.values(ONBOARDING_BADGES).forEach(badge => {
     resetTooltipDismissed(badge.id)
