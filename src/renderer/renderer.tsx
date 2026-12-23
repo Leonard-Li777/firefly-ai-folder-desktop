@@ -42,7 +42,11 @@ import { VoerkaI18nProvider } from '@voerkai18n/react'
 
 import { PostHogProvider } from '@posthog/react'
 import posthog, { initPostHog } from './lib/posthog'
-import { BoundedLogQueue, DailyErrorQuotaTracker } from './lib/renderer-log-queue'
+import {
+  BoundedLogQueue,
+  DailyErrorQuotaTracker,
+  dispatchForwardedLogItem
+} from './lib/renderer-log-queue'
 
 // 初始化 PostHog
 initPostHog()
@@ -98,13 +102,7 @@ window.addEventListener('unhandledrejection', event => {
   })
 })
 
-// 日志来源图标映射：后端使用 ⚙️，前端使用 🖥️
-const LOG_ORIGIN_ICONS: Record<string, string> = {
-  backend: '⚙️',
-  frontend: '🖥️'
-}
-
-// PostHog 结构化日志直采与每日配额熔断管理 (≤50条/天，内存缓存 + 异步落盘)
+// PostHog 结构化日志直采与每日配额熔断管理 (≤50条/天 + 60s 错误指纹去重，内存缓存 + 异步落盘)
 const dailyErrorQuota = new DailyErrorQuotaTracker()
 
 // 调度队列：分帧摊平处理，硬上限 1,000 条防后台最小化或日志风暴下内存无界增长
@@ -112,34 +110,17 @@ const logQueue = new BoundedLogQueue(1000)
 let isProcessingQueue = false
 
 const processLogItem = (payload: any) => {
-  const { category, level, message, origin, origin_ts, trace_id } = payload
-  const icon = LOG_ORIGIN_ICONS[origin] || '🖥️'
-  const dynamicConsole = window.console as any
-
-  // 出口白名单：严格仅限 info / warn / error，杜绝 console.trace
-  const safeLevel = level === 'error' ? 'error' : level === 'warn' ? 'warn' : 'info'
-  const consoleMethod = dynamicConsole[safeLevel] || dynamicConsole['log'] || console.log
-
-  // 严格单参数纯文本调用，消灭 rrweb 深克隆大对象
-  const formattedLine = message.startsWith('[') ? message : `${icon}[${category}] ${message}`
-  consoleMethod(formattedLine)
-
-  // 致命 ERROR 结构化直采上报（受单日 50 条硬配额保护）
-  if (level === 'error') {
-    if (dailyErrorQuota.tryConsume()) {
+  dispatchForwardedLogItem(payload, {
+    consoleObj: window.console,
+    quotaTracker: dailyErrorQuota,
+    onCaptureError: eventPayload => {
       import('./lib/posthog')
         .then(({ captureEvent }) => {
-          captureEvent('app_log', {
-            log_level: 'error',
-            category,
-            message: formattedLine,
-            origin_ts: origin_ts || Date.now(),
-            trace_id
-          })
+          captureEvent('app_log', eventPayload)
         })
         .catch(() => {})
     }
-  }
+  })
 }
 
 const scheduleProcessQueue = () => {

@@ -467,10 +467,17 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
         hasReportedFirstListRef.current = true
         reportRendererStartupMarkAfterPaint('renderer:first-list-painted')
       }
-      logger.info(LogCategory.RENDERER, '已更新store', {
-        storeFilesCount: useFileExplorerStore.getState().files.length,
-        storeDirectoriesCount: useFileExplorerStore.getState().directories.length
-      })
+      if (typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) {
+        logger.debug(LogCategory.RENDERER, '已更新store', {
+          storeFilesCount: useFileExplorerStore.getState().files.length,
+          storeDirectoriesCount: useFileExplorerStore.getState().directories.length
+        })
+      } else {
+        logger.info(LogCategory.RENDERER, '已更新store', {
+          storeFilesCount: useFileExplorerStore.getState().files.length,
+          storeDirectoriesCount: useFileExplorerStore.getState().directories.length
+        })
+      }
     } catch (error) {
       logger.error(LogCategory.RENDERER, '读取目录失败:', error)
       let rawMessage = error instanceof Error ? error.message : String(error)
@@ -870,7 +877,11 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
       const { files, directories } = await window.electronAPI!.readDirectory(currentPath)
       useFileExplorerStore.getState().setFiles(files)
       useFileExplorerStore.getState().setDirectories(directories)
-      logger.info(LogCategory.RENDERER, '目录内容已刷新:', currentPath)
+      if (typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) {
+        logger.debug(LogCategory.RENDERER, '目录内容已刷新:', currentPath)
+      } else {
+        logger.info(LogCategory.RENDERER, '目录内容已刷新:', currentPath)
+      }
 
       // 如果一个项目当前在详情面板中被选中，同样更新它的数据
       // 这是为了确保在分析完成后，详情面板的缩略图也能刷新
