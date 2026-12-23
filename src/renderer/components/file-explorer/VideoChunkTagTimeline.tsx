@@ -3,6 +3,8 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
 import { LogCategory, logger, shouldCurateCoalescedTag } from '@firefly/shared'
 import { cn } from '../../lib/utils'
+import { PersistentTooltip, useSafePathname } from '../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 
 export type VideoTimelineViewMode = 'curated' | 'timeline' | 'chunks'
 
@@ -288,6 +290,8 @@ interface VideoChunkTagTimelineProps {
   hideTitle?: boolean
   /** Tab 切换模式下由外层注入的一级 Tab 导航，与右侧二级分段器同行合体 */
   headerLeading?: React.ReactNode
+  /** 当前面板在 Tab 切换模式下是否处于可见激活态（非 Tab 模式默认 true） */
+  isPanelActive?: boolean
 }
 
 /**
@@ -307,9 +311,12 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   style,
   onTagsVisibilityChange,
   hideTitle = false,
-  headerLeading
+  headerLeading,
+  isPanelActive = true
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const pathname = useSafePathname()
+  const isAnalyzedDirectory = pathname === '/analyzed-directory'
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
   const [viewMode, setViewMode] = useState<VideoTimelineViewMode>('timeline')
   const [preferredCuratedSelection, setPreferredCuratedSelection] = useState<{
@@ -607,7 +614,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
         >
           {modeTabs.map(tab => {
             const active = viewMode === tab.id
-            return (
+            const tabButton = (
               <button
                 key={tab.id}
                 type="button"
@@ -625,6 +632,23 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
                 {tab.label}
               </button>
             )
+
+            if (tab.id === 'chunks') {
+              return (
+                <PersistentTooltip
+                  key={tab.id}
+                  mode="badge"
+                  id={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_ALL_TAGS.id}
+                  step={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_ALL_TAGS.step}
+                  position={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_ALL_TAGS.position}
+                  visible={isAnalyzedDirectory && isPanelActive}
+                >
+                  {tabButton}
+                </PersistentTooltip>
+              )
+            }
+
+            return tabButton
           })}
         </div>
       </div>

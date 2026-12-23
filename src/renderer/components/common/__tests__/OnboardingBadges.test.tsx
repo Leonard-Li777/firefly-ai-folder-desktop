@@ -10,6 +10,11 @@ import { VirtualDirectoryTabs } from '../../file-explorer/VirtualDirectory/compo
 import { QueueTopBar } from '../../analysis/unified-queue/QueueTopBar'
 import { FooterQueueStatusButton } from '../FooterQueueStatusButton'
 import { AnalysisTabs } from '../../file-explorer/FileDetailsPanel/tabs/AnalysisTabs'
+import {
+  VideoMultimodalBox,
+  VideoTimelinePrimaryTabs
+} from '../../file-explorer/FilePreview/MediaPreviewSections'
+import { VideoChunkTagTimeline } from '../../file-explorer/VideoChunkTagTimeline'
 import { useFileExplorerStore } from '../../../stores/app-store'
 import { useSearchStore } from '../../../stores/search-store'
 import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
@@ -74,14 +79,14 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     vi.useRealTimers()
   })
 
-  it('ONBOARDING_BADGES 包含全部 24 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
+  it('ONBOARDING_BADGES 包含全部 28 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
     const entries = Object.values(ONBOARDING_BADGES)
-    expect(entries).toHaveLength(24)
+    expect(entries).toHaveLength(28)
 
     const idSet = new Set(entries.map(e => e.id))
-    expect(idSet.size).toBe(24)
+    expect(idSet.size).toBe(28)
 
-    // 已分析页面 8 处步序严格连续且不重复（1~8）
+    // 已分析页面 12 处步序严格连续且不重复（1~12）
     expect([
       ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_TRIGGER.step,
       ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.step,
@@ -90,8 +95,12 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
       ONBOARDING_BADGES.ANALYZED_QUEUE_FOOTER.step,
       ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.step,
       ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TAB.step,
-      ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.step
-    ]).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+      ONBOARDING_BADGES.ANALYZED_METRICS_SUMMARY_TTS.step,
+      ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_TAGS_TAB.step,
+      ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_ALL_TAGS.step,
+      ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_AV_TAB.step,
+      ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_FULLTEXT.step
+    ]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
 
     for (const entry of entries) {
       expect(Number.isInteger(entry.step)).toBe(true)
@@ -316,5 +325,132 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     expect(screen.queryByTestId(`persistent-tooltip-badge-${summaryTabBadgeId}`)).toBeNull()
     expect(localStorage.getItem(`tooltip_dismissed_${summaryTabBadgeId}`)).toBe('true')
     expect(screen.getByTestId(`persistent-tooltip-badge-${summaryTtsBadgeId}`)).toBeTruthy()
+  })
+
+  it('视频时间轴在 Tab 模式下展示 9/10/11/12，非 Tab 模式下仅展示全部标签(10)与全文(12)且不展示 9/11', async () => {
+    const prevElectronApi = (window as any).electronAPI
+    ;(window as any).electronAPI = {
+      ...(prevElectronApi || {}),
+      getVideoChunkTagsByFilePath: vi.fn().mockResolvedValue([
+        {
+          tagCode: 'omw.1001.n',
+          tagName: '海滩',
+          viaParentCode: null,
+          frequency: 2,
+          maxConfidence: 0.92,
+          firstStartSec: 0,
+          timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 10, confidence: 0.92 }]
+        }
+      ])
+    }
+
+    const stage3Summary = {
+      hasEffectiveAudio: true,
+      segments: [
+        {
+          startSec: 0,
+          endSec: 10,
+          summary: '海边日落镜头',
+          speechText: '欢迎来到海边'
+        }
+      ]
+    }
+
+    const tagsTabId = ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_TAGS_TAB.id
+    const allTagsId = ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_ALL_TAGS.id
+    const avTabId = ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_AV_TAB.id
+    const fulltextId = ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_FULLTEXT.id
+
+    try {
+      // A. Tab 模式：默认激活内容时间轴，显示 #9(标签时间轴)、#11(内容时间轴)、#12(全文)，#10 随标签面板隐藏
+      const TabbedHarness = () => {
+        const [activeTab, setActiveTab] = React.useState<'av' | 'tags'>('av')
+        const primaryTabs = (
+          <VideoTimelinePrimaryTabs activeTab={activeTab} onSelectTab={setActiveTab} />
+        )
+        return (
+          <MemoryRouter initialEntries={['/analyzed-directory']}>
+            <VideoChunkTagTimeline
+              filePath="D:\\video\\clip.mp4"
+              formatTimestamp={s => `00:${String(s).padStart(2, '0')}`}
+              onJumpToTime={vi.fn()}
+              hideTitle={true}
+              headerLeading={activeTab === 'tags' ? primaryTabs : undefined}
+              isPanelActive={activeTab === 'tags'}
+            />
+            <VideoMultimodalBox
+              avStage3Summary={stage3Summary}
+              currentTimeSec={2}
+              isPrivate={false}
+              isSideBySide={true}
+              verticalMultimodalMaxHeight={240}
+              hideTitle={true}
+              headerLeading={activeTab === 'av' ? primaryTabs : undefined}
+              isPanelActive={activeTab === 'av'}
+            />
+          </MemoryRouter>
+        )
+      }
+
+      const { unmount } = render(<TabbedHarness />)
+      await act(async () => {
+        await Promise.resolve()
+        vi.advanceTimersByTime(600)
+      })
+
+      expect(screen.getByTestId(`persistent-tooltip-badge-${tagsTabId}`)).toBeTruthy()
+      expect(screen.getByTestId(`persistent-tooltip-badge-${avTabId}`)).toBeTruthy()
+      expect(screen.getByTestId(`persistent-tooltip-badge-${fulltextId}`)).toBeTruthy()
+      expect(screen.queryByTestId(`persistent-tooltip-badge-${allTagsId}`)).toBeNull()
+
+      // 点击「标签时间轴」(#9) -> #9 消失并切入标签面板，右侧「全部标签」(#10) 显示
+      fireEvent.click(screen.getByTestId('video-timelines-tab-tags'))
+      act(() => {
+        vi.advanceTimersByTime(600)
+      })
+
+      expect(screen.queryByTestId(`persistent-tooltip-badge-${tagsTabId}`)).toBeNull()
+      expect(screen.getByTestId(`persistent-tooltip-badge-${allTagsId}`)).toBeTruthy()
+      expect(screen.queryByTestId(`persistent-tooltip-badge-${fulltextId}`)).toBeNull()
+
+      unmount()
+
+      // B. 非 Tab 模式：重置持久化后，不渲染一级 Tab 栏，仅展示 #10(全部标签) 与 #12(全文)，绝不展示 #9 / #11
+      resetAllOnboardingBadges()
+      render(
+        <MemoryRouter initialEntries={['/analyzed-directory']}>
+          <VideoChunkTagTimeline
+            filePath="D:\\video\\clip.mp4"
+            formatTimestamp={s => `00:${String(s).padStart(2, '0')}`}
+            onJumpToTime={vi.fn()}
+            hideTitle={false}
+            isPanelActive={true}
+          />
+          <VideoMultimodalBox
+            avStage3Summary={stage3Summary}
+            currentTimeSec={2}
+            isPrivate={false}
+            isSideBySide={false}
+            verticalMultimodalMaxHeight={240}
+            hideTitle={false}
+            isPanelActive={true}
+          />
+        </MemoryRouter>
+      )
+
+      await act(async () => {
+        await Promise.resolve()
+      })
+      act(() => {
+        vi.advanceTimersByTime(600)
+      })
+
+      expect(screen.queryByTestId(`persistent-tooltip-badge-${tagsTabId}`)).toBeNull()
+      expect(screen.queryByTestId(`persistent-tooltip-badge-${avTabId}`)).toBeNull()
+      expect(screen.getByTestId(`persistent-tooltip-badge-${allTagsId}`)).toBeTruthy()
+      expect(screen.getByTestId(`persistent-tooltip-badge-${fulltextId}`)).toBeTruthy()
+    } finally {
+      ;(window as any).electronAPI = prevElectronApi
+    }
   })
 })

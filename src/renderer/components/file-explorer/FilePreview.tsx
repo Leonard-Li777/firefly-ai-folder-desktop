@@ -1516,6 +1516,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                         ? primaryTimelineTabs
                         : undefined
                     }
+                    isPanelActive={!isTabbedTimelines || activeTimelineTab === 'tags'}
                     className={cn(
                       timelineCardClasses,
                       isTabbedTimelines && activeTimelineTab !== 'tags' && 'hidden'
@@ -1546,6 +1547,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                           ? primaryTimelineTabs
                           : undefined
                       }
+                      isPanelActive={!isTabbedTimelines || activeTimelineTab === 'av'}
                       className={cn(
                         !isTabbedTimelines && hasVideoChunkTags && hasStage3Segments && 'pt-2',
                         isTabbedTimelines && activeTimelineTab !== 'av' && 'hidden'
