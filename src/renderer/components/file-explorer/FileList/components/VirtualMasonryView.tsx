@@ -12,6 +12,8 @@ import {
 } from '@pro/perf/virtual-masonry-engine'
 import { computeWaterfallLayout } from '@pro/perf/file-list-layout-math'
 import { PageId } from '../../../../constants/page-ids'
+import type { OnboardingBadgeConfig } from '../../../../constants/onboarding-badges'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
 import { FileType } from '../types'
 import { GridCellInner } from './GridCell'
 
@@ -50,6 +52,7 @@ export interface VirtualMasonryViewProps {
   /** 视口上下预渲染缓冲区（px），默认 DEFAULT_MASONRY_OVERSCAN */
   overscan?: number
   renderEmptyState: (loadingText: string) => React.ReactNode
+  firstItemGuideBadge?: OnboardingBadgeConfig
 }
 
 export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
@@ -82,7 +85,8 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     onScroll,
     masonryLayoutRef,
     overscan = DEFAULT_MASONRY_OVERSCAN,
-    renderEmptyState
+    renderEmptyState,
+    firstItemGuideBadge
   }) => {
     const [scrollTop, setScrollTop] = useState(0)
 
@@ -346,6 +350,43 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
               )
               const safeItemName = item.name || t('未知文件')
 
+              const cardContent = (
+                <GridCellInner
+                  item={item}
+                  index={entry.index}
+                  isSelected={isSelected}
+                  isActive={isActive}
+                  isDirectory={isDirectory}
+                  fileItem={fileItem}
+                  showThumbnail={showThumbnail}
+                  safeItemName={safeItemName}
+                  showsmartName={showsmartName}
+                  swapFileNameDisplay={swapFileNameDisplay}
+                  gridShowFullFileName={gridShowFullFileName}
+                  refreshKey={refreshKey}
+                  workspaceDirectoryPath={workspaceDirectoryPath}
+                  getFileIcon={getFileIcon}
+                  formatFileSize={formatFileSize}
+                  normalizeForCache={normalizeForCache}
+                  onItemClick={onItemClick}
+                  onContextMenu={onContextMenu}
+                  onDirectoryChange={onDirectoryChange}
+                  onFileSelect={onFileSelect}
+                  onFileDoubleClick={onFileDoubleClick}
+                  getSelectedFiles={getSelectedFiles}
+                  getAllFilesInDirectory={getAllFilesInDirectory}
+                  selectedFiles={selectedFiles}
+                  itemPath={itemPath}
+                  isPathEqual={isPathEqual}
+                  viewMode="waterfall"
+                  selectionEnabled={selectionEnabled}
+                  pageId={pageId}
+                  columnWidth={entry.width}
+                />
+              )
+
+              const guideBadge = entry.index === 0 ? firstItemGuideBadge : undefined
+
               return (
                 <div
                   key={entry.key}
@@ -358,38 +399,21 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
                     width: entry.width
                   }}
                 >
-                  <GridCellInner
-                    item={item}
-                    index={entry.index}
-                    isSelected={isSelected}
-                    isActive={isActive}
-                    isDirectory={isDirectory}
-                    fileItem={fileItem}
-                    showThumbnail={showThumbnail}
-                    safeItemName={safeItemName}
-                    showsmartName={showsmartName}
-                    swapFileNameDisplay={swapFileNameDisplay}
-                    gridShowFullFileName={gridShowFullFileName}
-                    refreshKey={refreshKey}
-                    workspaceDirectoryPath={workspaceDirectoryPath}
-                    getFileIcon={getFileIcon}
-                    formatFileSize={formatFileSize}
-                    normalizeForCache={normalizeForCache}
-                    onItemClick={onItemClick}
-                    onContextMenu={onContextMenu}
-                    onDirectoryChange={onDirectoryChange}
-                    onFileSelect={onFileSelect}
-                    onFileDoubleClick={onFileDoubleClick}
-                    getSelectedFiles={getSelectedFiles}
-                    getAllFilesInDirectory={getAllFilesInDirectory}
-                    selectedFiles={selectedFiles}
-                    itemPath={itemPath}
-                    isPathEqual={isPathEqual}
-                    viewMode="waterfall"
-                    selectionEnabled={selectionEnabled}
-                    pageId={pageId}
-                    columnWidth={entry.width}
-                  />
+                  {guideBadge ? (
+                    <PersistentTooltip
+                      mode="badge"
+                      id={guideBadge.id}
+                      step={guideBadge.step}
+                      position={guideBadge.position}
+                      zIndexClassName={guideBadge.zIndexClassName}
+                      allowInSearchOverlay={guideBadge.allowInSearchOverlay}
+                      triggerClassName="w-full"
+                    >
+                      {cardContent}
+                    </PersistentTooltip>
+                  ) : (
+                    cardContent
+                  )}
                 </div>
               )
             })}

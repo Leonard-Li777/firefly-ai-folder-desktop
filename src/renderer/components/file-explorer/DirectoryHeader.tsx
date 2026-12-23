@@ -16,6 +16,8 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAnalyzedDirectoryStore } from '../../stores/analyzed-directory-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { Stepper, Step } from '../common/Stepper'
+import { PersistentTooltip } from '../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 import { Button } from '../ui/button'
 
 import { PaymentFlowDialog } from '../tier/PaymentFlowDialog'
@@ -1252,7 +1254,15 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             className="relative flex items-center flex-1 min-w-[120px] sm:min-w-[160px] md:min-w-[200px] max-w-2xl ml-auto z-[95]"
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
           >
-            <div className="relative flex items-center group w-full">
+            <PersistentTooltip
+              mode="badge"
+              id={ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.id}
+              step={ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.step}
+              position={ONBOARDING_BADGES.ANALYZED_HEADER_SEARCH.position}
+              triggerClassName="w-full"
+              visible={currentPath === '/analyzed-directory'}
+            >
+              <div className="relative flex items-center group w-full">
               <span className="absolute left-3 pointer-events-none z-10 inline-flex items-center">
                 <MaterialIcon
                   icon="search"
@@ -1412,6 +1422,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 </span>
               )}
             </div>
+            </PersistentTooltip>
 
             {/* 轻量搜索历史气泡 */}
             {showHistoryPopover && historySuggestions.length > 0 && (

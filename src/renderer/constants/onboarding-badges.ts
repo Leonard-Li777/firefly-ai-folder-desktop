@@ -1,0 +1,142 @@
+import {
+  resetTooltipDismissed,
+  type PersistentTooltipPosition
+} from '../components/common/PersistentTooltip'
+
+/** 单个序号引导徽标配置 */
+export interface OnboardingBadgeConfig {
+  readonly id: string
+  readonly step: number
+  readonly position: PersistentTooltipPosition
+  readonly zIndexClassName?: string
+  readonly allowInSearchOverlay?: boolean
+}
+
+/**
+ * 全站 10 个核心页面共 18 处持久序号引导注册表（SSOT）
+ * - 统一收口 ID、固定流程序号、指向方向及叠层配置，防止跨页 ID 碰撞或步序漂移
+ */
+export const ONBOARDING_BADGES = {
+  // 1. 真实目录页（3 处）
+  REAL_DIR_AI_FILL: {
+    id: 'badge-real-dir-ai-fill',
+    step: 1,
+    position: 'left'
+  },
+  REAL_DIR_SELECT_ALL: {
+    id: 'badge-real-dir-select-all',
+    step: 2,
+    position: 'bottom'
+  },
+  REAL_DIR_BATCH_ANALYZE: {
+    id: 'badge-real-dir-batch-analyze',
+    step: 3,
+    position: 'bottom'
+  },
+
+  // 2. 已分析页面（4 处）
+  ANALYZED_VIEW_SETTINGS_TRIGGER: {
+    id: 'badge-analyzed-view-settings-trigger',
+    step: 1,
+    position: 'bottom'
+  },
+  ANALYZED_VIEW_SETTINGS_SCALE: {
+    id: 'badge-analyzed-view-settings-scale',
+    step: 2,
+    position: 'left',
+    zIndexClassName: 'z-[10000]'
+  },
+  ANALYZED_VIEW_SETTINGS_GROUP: {
+    id: 'badge-analyzed-view-settings-group',
+    step: 3,
+    position: 'left',
+    zIndexClassName: 'z-[10000]'
+  },
+  ANALYZED_HEADER_SEARCH: {
+    id: 'badge-analyzed-header-search',
+    step: 4,
+    position: 'bottom'
+  },
+
+  // 3. 搜索页面（1 处）
+  SEARCH_SIMILARITY_SLIDER: {
+    id: 'badge-search-similarity-slider',
+    step: 1,
+    position: 'bottom',
+    zIndexClassName: 'z-[40]',
+    allowInSearchOverlay: true
+  },
+
+  // 4. 批量更名页面（1 处）
+  BATCH_RENAME_POOL_ALL: {
+    id: 'badge-batch-rename-pool-all',
+    step: 1,
+    position: 'top'
+  },
+
+  // 5. 批量标签页面（1 处）
+  BATCH_TAG_FIRST_FILE: {
+    id: 'badge-batch-tag-first-file',
+    step: 1,
+    position: 'bottom'
+  },
+
+  // 6. 批量清理页面（1 处）
+  BATCH_DUPLICATE_SIMILARITY: {
+    id: 'badge-batch-duplicate-similarity',
+    step: 1,
+    position: 'top'
+  },
+
+  // 7. 智能聚类页面（2 处）
+  SMART_CLUSTER_SIMILARITY: {
+    id: 'badge-smart-cluster-similarity',
+    step: 1,
+    position: 'top'
+  },
+  SMART_CLUSTER_SAVE_VDIR: {
+    id: 'badge-smart-cluster-save-vdir',
+    step: 2,
+    position: 'bottom'
+  },
+
+  // 8. 整理页面 Done Stage（3 处）
+  ORGANIZE_DONE_THRESHOLD: {
+    id: 'badge-organize-done-threshold',
+    step: 1,
+    position: 'top'
+  },
+  ORGANIZE_DONE_DEEP_RESCUE: {
+    id: 'badge-organize-done-deep-rescue',
+    step: 2,
+    position: 'top'
+  },
+  ORGANIZE_DONE_SAVE_VDIR: {
+    id: 'badge-organize-done-save-vdir',
+    step: 3,
+    position: 'bottom'
+  },
+
+  // 9. 虚拟目录页面（1 处）
+  VDIR_LIST_ITEM_MENU: {
+    id: 'badge-vdir-list-item-menu',
+    step: 1,
+    position: 'right'
+  },
+
+  // 10. 导出页面（1 处）
+  EXPORT_DIMENSION_TAB: {
+    id: 'badge-export-dimension-tab',
+    step: 1,
+    position: 'bottom'
+  }
+} as const satisfies Record<string, OnboardingBadgeConfig>
+
+export type OnboardingBadgeKey = keyof typeof ONBOARDING_BADGES
+
+/** 重置全部 18 处序号引导的已读状态并通知同窗口重绘 */
+export function resetAllOnboardingBadges(): void {
+  Object.values(ONBOARDING_BADGES).forEach(badge => {
+    resetTooltipDismissed(badge.id)
+  })
+}

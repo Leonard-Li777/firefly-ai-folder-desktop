@@ -61,7 +61,7 @@ export function ModeSelectView({
 
         {/* 模式选择网格 */}
         <div className="space-y-6">
-          {/* ==================== 分组 1：新建整理方案（2 大醒目主推 + 3 项更多方式） ==================== */}
+          {/* ==================== 分组 1：新建整理方案（3 大醒目主推 + 2~3 项次选方式） ==================== */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 px-0.5 min-w-0">
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 shrink-0 max-w-full">
@@ -70,62 +70,76 @@ export function ModeSelectView({
               </span>
               <h3
                 className="text-xs font-bold text-foreground/80 truncate min-w-0"
-                title={t('开箱即用，无需配置外部模型，适合绝大多数整理场景')}
+                title={t('三种主流整理方式，按使用习惯随心选，开箱即用')}
               >
-                {t('开箱即用，无需配置外部模型，适合绝大多数整理场景')}
+                {t('三种主流整理方式，按使用习惯随心选，开箱即用')}
               </h3>
             </div>
 
-            {/* 0. 工作流预置目录树 (当前工作目录绑定工作流时专属置顶横幅 · 翡翠绿) */}
-            {Boolean(boundWorkflow) && (
+            {/* 核心三主推网格：外部AI生成目录结构 + 身份蓝图 + 智能聚类 */}
+            <div
+              data-testid="recommended-modes-grid"
+              className="grid grid-cols-1 md:grid-cols-3 gap-4"
+            >
+              {/* 1. 外部AI生成目录结构 (醒目主推 · 青色) */}
               <div
-                data-testid="mode-card-workflow-preset"
+                data-testid="mode-card-external-ai"
                 role="button"
                 tabIndex={0}
-                onClick={() => onSelectMode('workflow-preset')}
-                onKeyDown={handleCardKeyDown(() => onSelectMode('workflow-preset'))}
-                className="group relative cursor-pointer rounded-xl p-4 border-2 bg-card/90 backdrop-blur-xs border-emerald-500/40 hover:border-emerald-500/80 hover:bg-emerald-500/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 transition-all duration-200 flex items-center justify-between gap-4 select-none overflow-hidden"
+                onClick={() => onSelectMode('external-ai')}
+                onKeyDown={handleCardKeyDown(() => onSelectMode('external-ai'))}
+                className="group relative cursor-pointer rounded-2xl p-5 border-2 bg-card/95 backdrop-blur-xs border-cyan-500/45 hover:border-cyan-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/70 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden shadow-sm"
               >
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center border transition-all duration-200 bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
-                    <MaterialIcon icon="account_tree" className="text-xl" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <h4 className="text-sm font-bold text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
-                        {t('工作流预置目录树')}
-                      </h4>
-                      <span
-                        title={boundWorkflow?.name || t('已绑定工作流')}
-                        className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 shadow-2xs min-w-0 max-w-full"
-                      >
-                        <MaterialIcon
-                          icon="link"
-                          className="text-[11px] text-emerald-500 shrink-0"
-                        />
-                        <span className="truncate">{boundWorkflow?.name || t('已绑定工作流')}</span>
-                      </span>
+                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/12 via-teal-500/5 to-transparent opacity-75 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
+                <div className="relative space-y-3 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center border transition-all duration-200 bg-gradient-to-br from-cyan-500/20 to-teal-500/15 border-cyan-500/35 text-cyan-600 dark:text-cyan-400 group-hover:from-cyan-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-md group-hover:scale-105 shrink-0">
+                      <MaterialIcon icon="travel_explore" className="text-2xl" />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+                    <span
+                      title={t('推荐 · 零硬件门槛')}
+                      className="text-[11px] font-bold text-white bg-gradient-to-r from-cyan-500 to-teal-500 px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1 min-w-0 max-w-full"
+                    >
+                      <MaterialIcon icon="open_in_browser" className="text-xs shrink-0" />
+                      <span className="truncate">{t('推荐 · 零硬件门槛')}</span>
+                    </span>
+                  </div>
+
+                  <div className="min-w-0">
+                    <h4 className="block text-base font-extrabold text-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors min-w-0 break-words">
+                      {t('外部AI生成目录结构')}
+                    </h4>
+                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-3 leading-relaxed">
                       {t(
-                        '直接填入当前绑定的工作流预置目录结构，跳过方案推导，直接进入目录结构微调。'
+                        '一键复制文件清单交给豆包、ChatGPT 或 Kimi 规划目录，复制结果回来秒速导入归类。'
                       )}
                     </p>
                   </div>
                 </div>
-                <MaterialIcon
-                  icon="arrow_forward"
-                  className="text-base text-emerald-600/70 dark:text-emerald-400/70 shrink-0 group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-all"
-                />
-              </div>
-            )}
 
-            {/* 核心双主推网格：身份蓝图 + 智能聚类 */}
-            <div
-              data-testid="recommended-modes-grid"
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
-              {/* 1. 身份蓝图 (醒目主推 · 琥珀金) */}
+                <div className="relative pt-3.5 mt-4 border-t border-cyan-500/15 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[11px] font-medium min-w-0 max-w-full">
+                      <MaterialIcon icon="devices" className="text-xs shrink-0" />
+                      <span className="truncate">{t('不挑电脑配置')}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[11px] font-medium min-w-0 max-w-full">
+                      <MaterialIcon icon="smart_toy" className="text-xs shrink-0" />
+                      <span className="truncate">{t('支持主流 AI')}</span>
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-0.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 shrink-0">
+                    <span>{t('立即开始')}</span>
+                    <MaterialIcon
+                      icon="arrow_forward"
+                      className="text-sm group-hover:translate-x-0.5 transition-transform shrink-0"
+                    />
+                  </span>
+                </div>
+              </div>
+
+              {/* 2. 身份蓝图 (醒目主推 · 琥珀金) */}
               <div
                 data-testid="mode-card-identity-blueprint"
                 role="button"
@@ -154,7 +168,7 @@ export function ModeSelectView({
                     <h4 className="block text-base font-extrabold text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors min-w-0 break-words">
                       {t('身份蓝图')}
                     </h4>
-                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-3 leading-relaxed">
                       {t(
                         '按职业与生活角色挑选成熟目录模板，一键套用清晰规范的文件夹结构，省心好用。'
                       )}
@@ -183,7 +197,7 @@ export function ModeSelectView({
                 </div>
               </div>
 
-              {/* 2. 智能聚类 (醒目主推 · 科技蓝) */}
+              {/* 3. 智能聚类 (醒目主推 · 科技蓝) */}
               <div
                 data-testid="mode-card-smart-clustering"
                 role="button"
@@ -212,9 +226,9 @@ export function ModeSelectView({
                     <h4 className="block text-base font-extrabold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors min-w-0 break-words">
                       {t('智能聚类')}
                     </h4>
-                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-3 leading-relaxed">
                       {t(
-                        '自动发现文件之间的相似主题，几秒钟理出清晰文件夹，还支持一句话指定分类方向并随手微调。'
+                        '自动发现文件之间的相似主题，几秒钟理出清晰文件夹，还支持一句话指定方向并随时微调。'
                       )}
                     </p>
                   </div>
@@ -242,7 +256,7 @@ export function ModeSelectView({
               </div>
             </div>
 
-            {/* 次级整理方式：外部AI + 由文件推导目录树 + 自定义目录树 */}
+            {/* 次级整理方式：由文件推导目录树 + 自定义目录树 + 工作流预置目录树（条件） */}
             <div className="space-y-2.5 pt-1">
               <div className="flex flex-wrap items-center gap-2 px-0.5 min-w-0">
                 <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1 shrink-0 max-w-full">
@@ -251,51 +265,22 @@ export function ModeSelectView({
                 </span>
                 <span
                   className="text-[11px] text-muted-foreground/75 truncate min-w-0"
-                  title={t('按需选用外部 AI、本地大模型或自定义目录大纲')}
+                  title={t('需要自动对比多套方案、套用工作流或手写目录时可选用')}
                 >
-                  {t('按需选用外部 AI、本地大模型或自定义目录大纲')}
+                  {t('需要自动对比多套方案、套用工作流或手写目录时可选用')}
                 </span>
               </div>
 
               <div
                 data-testid="other-modes-grid"
-                className="grid grid-cols-1 md:grid-cols-3 gap-3.5"
+                className={cn(
+                  'grid grid-cols-1 gap-3.5',
+                  boundWorkflow ? 'md:grid-cols-3' : 'md:grid-cols-2'
+                )}
               >
-                {/* 3. 外部AI生成目录结构 (借力外部AI · 青色) */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelectMode('external-ai')}
-                  onKeyDown={handleCardKeyDown(() => onSelectMode('external-ai'))}
-                  className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-cyan-500/60 hover:bg-cyan-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
-                >
-                  <div className="space-y-2.5 min-w-0">
-                    <div className="flex items-center justify-between gap-2 min-w-0">
-                      <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-cyan-500/10 border-cyan-500/20 text-cyan-600 dark:text-cyan-400 group-hover:bg-gradient-to-br group-hover:from-cyan-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
-                        <MaterialIcon icon="travel_explore" className="text-lg" />
-                      </div>
-                      <span
-                        title={t('借力外部AI')}
-                        className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20 flex items-center gap-1 min-w-0 max-w-full"
-                      >
-                        <MaterialIcon icon="open_in_browser" className="text-[11px] shrink-0" />
-                        <span className="truncate">{t('借力外部AI')}</span>
-                      </span>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-bold text-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors flex items-center gap-1.5">
-                        {t('外部AI生成目录结构')}
-                      </h4>
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t('一键复制当前文件画像提示词至豆包/ChatGPT/Kimi规划目录，支持极速导入。')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
                 {/* 4. 由文件推导目录树 (高级 AI · 紫色) */}
                 <div
+                  data-testid="mode-card-fine-organize"
                   role="button"
                   tabIndex={isAdvancedAiEnabled ? 0 : -1}
                   aria-disabled={!isAdvancedAiEnabled}
@@ -367,7 +352,7 @@ export function ModeSelectView({
                         {t('由文件推导目录树')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t('由本地或云端大模型直接为你规划 3 套完整文件夹方案，一步到位对比选用。')}
+                        {t('由本地或云端大模型分析文件内容，一次生成 3 套完整文件夹方案，对比后直接选用。')}
                       </p>
                       {isAdvancedAiEnabled && (
                         <p
@@ -386,6 +371,7 @@ export function ModeSelectView({
 
                 {/* 5. 自定义目录树 (灵活自由 · 翡翠绿) */}
                 <div
+                  data-testid="mode-card-custom-tree"
                   role="button"
                   tabIndex={0}
                   onClick={() => onSelectMode('custom-tree')}
@@ -411,11 +397,54 @@ export function ModeSelectView({
                         {t('自定义目录树')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t('直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。')}
+                        {t('直接手写或粘贴你想要的文件夹大纲，右侧实时预览，快速把文件归入对应目录。')}
                       </p>
                     </div>
                   </div>
                 </div>
+
+                {/* 6. 工作流预置目录树 (当前工作目录绑定工作流时展示 · 翡翠绿) */}
+                {Boolean(boundWorkflow) && (
+                  <div
+                    data-testid="mode-card-workflow-preset"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onSelectMode('workflow-preset')}
+                    onKeyDown={handleCardKeyDown(() => onSelectMode('workflow-preset'))}
+                    className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-emerald-500/40 hover:border-emerald-500/70 hover:bg-emerald-500/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
+                  >
+                    <div className="space-y-2.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
+                          <MaterialIcon icon="account_tree" className="text-lg" />
+                        </div>
+                        <span
+                          title={boundWorkflow?.name || t('已绑定工作流')}
+                          className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 shadow-2xs min-w-0 max-w-full"
+                        >
+                          <MaterialIcon
+                            icon="link"
+                            className="text-[11px] text-emerald-500 shrink-0"
+                          />
+                          <span className="truncate">
+                            {boundWorkflow?.name || t('已绑定工作流')}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-bold text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                          {t('工作流预置目录树')}
+                        </h4>
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+                          {t(
+                            '直接套用当前绑定工作流的预置文件夹结构，跳过规划步骤，快速进入微调与归类。'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

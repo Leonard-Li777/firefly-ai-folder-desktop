@@ -91,7 +91,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     pageId,
     forceShowAllFields = false,
     gridCardWidth = 200,
-    groupBy: propGroupBy
+    groupBy: propGroupBy,
+    firstItemGuideBadge
   } = props
 
   const [isFirstRenderComplete, setIsFirstRenderComplete] = useState(false)
@@ -699,7 +700,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     effectiveSearchListWidth,
     searchKeyword: effectiveSearchKeyword,
     searchTokens: storeSearchTokens,
-    isFreeTier
+    isFreeTier,
+    firstItemGuideBadge
   })
 
   const persistColumnWidths = useCallback(
@@ -1144,6 +1146,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           onScroll={handleScroll}
           masonryLayoutRef={masonryLayoutRef}
           renderEmptyState={renderEmptyState}
+          firstItemGuideBadge={firstItemGuideBadge}
         />
 
         <FileAdmissionNoticeBar

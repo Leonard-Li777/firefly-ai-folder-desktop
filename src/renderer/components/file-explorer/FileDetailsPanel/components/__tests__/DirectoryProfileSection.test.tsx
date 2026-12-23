@@ -55,19 +55,25 @@ vi.mock('../../../../common/Toast', () => ({
 vi.mock('../../../../common/PersistentTooltip', () => ({
   PersistentTooltip: ({
     id,
+    mode,
+    step,
     content,
     duration,
     children
   }: {
     id: string
-    content: string
+    mode?: 'bubble' | 'badge'
+    step?: number
+    content?: string
     duration?: number
     children: React.ReactNode
   }) => (
     <div
       data-testid={`persistent-tooltip-${id}`}
+      data-mode={mode ?? 'bubble'}
+      data-step={step !== undefined ? String(step) : undefined}
       data-content={content}
-      data-duration={String(duration)}
+      data-duration={duration !== undefined ? String(duration) : undefined}
     >
       {children}
     </div>

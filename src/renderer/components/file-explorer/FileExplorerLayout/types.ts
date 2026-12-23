@@ -1,6 +1,7 @@
 import React from 'react'
 import { FileItem, DirectoryItem } from '@firefly/types'
 import { PageId } from '../../../constants/page-ids'
+import type { OnboardingBadgeConfig } from '../../../constants/onboarding-badges'
 import type { FileListViewMode } from '../FileList/types'
 
 export type ViewMode = FileListViewMode
@@ -38,6 +39,8 @@ export interface FileExplorerLayoutProps {
   activeItem?: FileItem | DirectoryItem | null
   /** 关联页面标识 (用于 SplitPreviewPanel 状态隔离与布局切换) */
   pageId?: PageId
+  /** 首条文件项的新手引导序号配置（仅 index === 0 挂载） */
+  firstItemGuideBadge?: OnboardingBadgeConfig
   /** 属性面板在业务上不可用（如 VirtualDirectory 未选中目录时） */
   isDetailsUnavailable?: boolean
   /** 文件选中回调 */

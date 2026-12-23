@@ -11,6 +11,8 @@ import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { submitWorkspacePolicyMutation } from '../../lib/workspace-policy/workspace-ai-client'
 import { Check, Sparkles, FileText } from 'lucide-react'
 import type { FileListViewMode, StickyGroupMode } from '../file-explorer/FileList/types'
+import { PersistentTooltip } from './PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 
 /** 可展示的视图模式：含搜索临时态 search-list（弹窗内仍只提供 4 种常驻模式） */
 type ViewMode = FileListViewMode
@@ -25,6 +27,7 @@ interface MiniViewDisplaySettingsPopoverProps {
   step?: number
   defaultValue?: number
   className?: string
+  enableOnboardingBadges?: boolean
 }
 
 export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPopoverProps> =
@@ -38,7 +41,8 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
       max = 400,
       step = 1,
       defaultValue = 120,
-      className = ''
+      className = '',
+      enableOnboardingBadges = false
     }) => {
       const [isOpen, setIsOpen] = useState(false)
       const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
@@ -342,27 +346,36 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
 
       return (
         <div className={`relative inline-flex items-center ${className}`}>
-          <Button
-            ref={buttonRef}
-            variant="ghost"
-            size="sm"
-            className={`h-8 w-8 p-0 text-foreground dark:text-foreground hover:bg-accent dark:hover:bg-accent ${
-              isOpen ? 'bg-accent text-accent-foreground' : ''
-            }`}
-            onClick={togglePopover}
-            title={t('视图与显示设置')}
+          <PersistentTooltip
+            mode="badge"
+            id={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_TRIGGER.id}
+            step={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_TRIGGER.step}
+            position={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_TRIGGER.position}
+            triggerClassName="shrink-0"
+            visible={enableOnboardingBadges && !isOpen}
           >
-            <MaterialIcon
-              icon={
-                viewMode === 'list' || viewMode === 'search-list'
-                  ? 'view_list'
-                  : viewMode === 'grid'
-                    ? 'grid_view'
-                    : 'dashboard'
-              }
-              className="text-lg"
-            />
-          </Button>
+            <Button
+              ref={buttonRef}
+              variant="ghost"
+              size="sm"
+              className={`h-8 w-8 p-0 text-foreground dark:text-foreground hover:bg-accent dark:hover:bg-accent ${
+                isOpen ? 'bg-accent text-accent-foreground' : ''
+              }`}
+              onClick={togglePopover}
+              title={t('视图与显示设置')}
+            >
+              <MaterialIcon
+                icon={
+                  viewMode === 'list' || viewMode === 'search-list'
+                    ? 'view_list'
+                    : viewMode === 'grid'
+                      ? 'grid_view'
+                      : 'dashboard'
+                }
+                className="text-lg"
+              />
+            </Button>
+          </PersistentTooltip>
 
           {isOpen &&
             createPortal(
@@ -418,7 +431,16 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                 </div>
 
                 {/* 2. 缩放尺寸滑条 (生动的刻度视觉表现与通俗文案) */}
-                <div className="space-y-1.5 pt-1 border-t border-border/50">
+                <PersistentTooltip
+                  mode="badge"
+                  id={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.id}
+                  step={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.step}
+                  position={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.position}
+                  zIndexClassName={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_SCALE.zIndexClassName}
+                  triggerClassName="flex w-full"
+                  visible={enableOnboardingBadges && isOpen}
+                >
+                  <div className="w-full space-y-1.5 pt-1 border-t border-border/50">
                   <div className="flex items-center justify-between px-0.5">
                     <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {sizeTitle}
@@ -501,6 +523,7 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                     </div>
                   </div>
                 </div>
+                </PersistentTooltip>
 
                 {/* 3. 主要文件名显示 (智能文件名 vs 真实文件名 主副互换) */}
                 <div className="space-y-1.5 pt-1 border-t border-border/50">
@@ -567,47 +590,57 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
 
                 {/* 3.5 列表吸顶分组 (Phase 3 Sticky Groups，瀑布流不适用) */}
                 {viewMode !== 'waterfall' && (
-                  <div className="space-y-1.5 pt-1 border-t border-border/50">
-                    <div className="flex items-center justify-between gap-1 px-0.5">
-                      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider i18n-wrap-text">
-                        {t('列表分组')}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground/70 i18n-wrap-text">
-                        {t('吸顶折叠')}
-                      </span>
+                  <PersistentTooltip
+                    mode="badge"
+                    id={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.id}
+                    step={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.step}
+                    position={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.position}
+                    zIndexClassName={ONBOARDING_BADGES.ANALYZED_VIEW_SETTINGS_GROUP.zIndexClassName}
+                    triggerClassName="flex w-full"
+                    visible={enableOnboardingBadges && isOpen}
+                  >
+                    <div className="w-full space-y-1.5 pt-1 border-t border-border/50">
+                      <div className="flex items-center justify-between gap-1 px-0.5">
+                        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider i18n-wrap-text">
+                          {t('列表分组')}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground/70 i18n-wrap-text">
+                          {t('吸顶折叠')}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {(
+                          [
+                            { value: 'none', label: t('不分组') },
+                            { value: 'date', label: t('修改时间') },
+                            { value: 'analyzed-date', label: t('分析时间') },
+                            { value: 'file-type', label: t('文件类型') },
+                            { value: 'analysis-status', label: t('分析状态') },
+                            { value: 'ai-topic', label: t('AI 主题') },
+                            { value: 'smart-cluster', label: t('聚类分组') }
+                          ] as Array<{ value: StickyGroupMode; label: string }>
+                        ).map(opt => {
+                          const isSelected = groupBy === opt.value
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              data-testid={`group-mode-option-${opt.value}`}
+                              onClick={() => setGroupBy(opt.value)}
+                              className={cn(
+                                'px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-all',
+                                isSelected
+                                  ? 'border-primary/60 bg-primary/10 text-primary font-semibold'
+                                  : 'border-border/60 bg-background/50 hover:bg-accent/40 text-muted-foreground'
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-1">
-                      {(
-                        [
-                          { value: 'none', label: t('不分组') },
-                          { value: 'date', label: t('修改时间') },
-                          { value: 'analyzed-date', label: t('分析时间') },
-                          { value: 'file-type', label: t('文件类型') },
-                          { value: 'analysis-status', label: t('分析状态') },
-                          { value: 'ai-topic', label: t('AI 主题') },
-                          { value: 'smart-cluster', label: t('聚类分组') }
-                        ] as Array<{ value: StickyGroupMode; label: string }>
-                      ).map(opt => {
-                        const isSelected = groupBy === opt.value
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            data-testid={`group-mode-option-${opt.value}`}
-                            onClick={() => setGroupBy(opt.value)}
-                            className={cn(
-                              'px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-all',
-                              isSelected
-                                ? 'border-primary/60 bg-primary/10 text-primary font-semibold'
-                                : 'border-border/60 bg-background/50 hover:bg-accent/40 text-muted-foreground'
-                            )}
-                          >
-                            {opt.label}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
+                  </PersistentTooltip>
                 )}
 
                 {/* 4. 开关设置项 */}

@@ -14,6 +14,8 @@ import {
 } from '@firefly/types'
 import { DimensionTreeSidebar } from '../../DimensionTreeSidebar'
 import { useKeyboardNavigation, findParentDirectoryForFile } from '../hooks/useKeyboardNavigation'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 
 export interface VirtualDirectorySidebarProps {
   virtualDirectories: VirtualDirectoryType[]
@@ -158,22 +160,31 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
           >
             {t('文件目录')}
           </button>
-          <button
-            data-testid="vdir-tab-dimensions"
-            title={t('分类维度')}
-            onClick={() => {
-              setVdirSidebarTab('dimensions')
-              onClearVirtualSelection(null)
-            }}
-            className={cn(
-              'flex-1 min-w-0 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] truncate i18n-truncate',
-              vdirSidebarTab === 'dimensions'
-                ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
+          <PersistentTooltip
+            mode="badge"
+            id={ONBOARDING_BADGES.EXPORT_DIMENSION_TAB.id}
+            step={ONBOARDING_BADGES.EXPORT_DIMENSION_TAB.step}
+            position={ONBOARDING_BADGES.EXPORT_DIMENSION_TAB.position}
+            triggerClassName="flex-1 min-w-0 h-full"
+            visible={isExportMode}
           >
-            {t('分类维度')}
-          </button>
+            <button
+              data-testid="vdir-tab-dimensions"
+              title={t('分类维度')}
+              onClick={() => {
+                setVdirSidebarTab('dimensions')
+                onClearVirtualSelection(null)
+              }}
+              className={cn(
+                'w-full min-w-0 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] truncate i18n-truncate',
+                vdirSidebarTab === 'dimensions'
+                  ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t('分类维度')}
+            </button>
+          </PersistentTooltip>
         </div>
 
         {vdirSidebarTab === 'dimensions' && !isExportMode && (

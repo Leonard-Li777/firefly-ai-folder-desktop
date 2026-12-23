@@ -6,6 +6,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { PersistentTooltip } from '../PersistentTooltip'
 import { ViewVisibilityContext } from '../../../lib/view-visibility'
+import { useSearchStore } from '../../../stores/search-store'
 
 vi.mock('@app/languages', () => ({
   t: (str: string) => str
@@ -244,5 +245,273 @@ describe('PersistentTooltip 持久提示行为锁', () => {
       vi.advanceTimersByTime(600)
     })
     expect(screen.getByText('请优先配置，影响文件分析质量')).toBeTruthy()
+  })
+})
+
+describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    localStorage.clear()
+    useSearchStore.setState({ isSearchOverlayOpen: false })
+    ;(globalThis as unknown as Record<string, unknown>).IntersectionObserver =
+      MockIntersectionObserver
+    ;(globalThis as unknown as Record<string, unknown>).ResizeObserver = MockResizeObserver
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      left: 200,
+      width: 80,
+      height: 32,
+      right: 280,
+      bottom: 132,
+      x: 200,
+      y: 100,
+      toJSON: () => ({})
+    })
+  })
+
+  afterEach(() => {
+    useSearchStore.setState({ isSearchOverlayOpen: false })
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  it('渲染圆形镂空序号、无文案气泡与「知道了」按钮、不遮挡点击且不自动消失', () => {
+    render(
+      <MemoryRouter>
+        <PersistentTooltip
+          id="badge_render_test"
+          mode="badge"
+          step={1}
+          position="top"
+          visible={true}
+          delay={150}
+        >
+          <button type="button">AI帮你填写</button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+
+    const badge = screen.getByTestId('persistent-tooltip-badge-badge_render_test')
+    expect(badge.textContent).toContain('1')
+    expect(badge.getAttribute('aria-hidden')).toBe('true')
+    expect(badge.className).toContain('pointer-events-none')
+    expect(screen.queryByText('知道了')).toBeNull()
+
+    // 经过 60s 不会自动消失
+    act(() => {
+      vi.advanceTimersByTime(60000)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_render_test')).toBeTruthy()
+  })
+
+  it('被动 focus 与禁用态目标交互不会误消失；显式点击幂等消失并持久化', () => {
+    const onDismiss = vi.fn()
+    const onTargetClick = vi.fn()
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <PersistentTooltip
+          id="badge_interaction_test"
+          mode="badge"
+          step={2}
+          visible={true}
+          delay={0}
+          onDismiss={onDismiss}
+        >
+          <button type="button" disabled onClick={onTargetClick}>
+            批量分析
+          </button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_interaction_test')).toBeTruthy()
+
+    const btn = screen.getByRole('button', { name: '批量分析' })
+    // 被动 focus 不触发消失
+    fireEvent.focus(btn)
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_interaction_test')).toBeTruthy()
+    // 禁用态点击不触发消失
+    fireEvent.click(btn)
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_interaction_test')).toBeTruthy()
+    expect(onDismiss).not.toHaveBeenCalled()
+
+    // 启用按钮后点击，幂等消失并写入 localStorage
+    rerender(
+      <MemoryRouter>
+        <PersistentTooltip
+          id="badge_interaction_test"
+          mode="badge"
+          step={2}
+          visible={true}
+          delay={0}
+          onDismiss={onDismiss}
+        >
+          <button type="button" onClick={onTargetClick}>
+            批量分析
+          </button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    const enabledBtn = screen.getByRole('button', { name: '批量分析' })
+    fireEvent.click(enabledBtn)
+    expect(onTargetClick).toHaveBeenCalledTimes(1)
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_interaction_test')).toBeNull()
+    expect(localStorage.getItem('tooltip_dismissed_badge_interaction_test')).toBe('true')
+
+    // 再次点击不会重复触发 onDismiss
+    fireEvent.click(enabledBtn)
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('支持滑块 pointerDown、键盘 Enter 激活与输入框 input 触发消失', () => {
+    const onSliderDismiss = vi.fn()
+    const onKeyDismiss = vi.fn()
+    const onInputDismiss = vi.fn()
+
+    render(
+      <MemoryRouter>
+        <PersistentTooltip
+          id="badge_slider_test"
+          mode="badge"
+          step={1}
+          visible={true}
+          delay={0}
+          onDismiss={onSliderDismiss}
+        >
+          <input type="range" aria-label="匹配度" defaultValue={50} />
+        </PersistentTooltip>
+        <PersistentTooltip
+          id="badge_key_test"
+          mode="badge"
+          step={2}
+          visible={true}
+          delay={0}
+          onDismiss={onKeyDismiss}
+        >
+          <button type="button">保存</button>
+        </PersistentTooltip>
+        <PersistentTooltip
+          id="badge_input_test"
+          mode="badge"
+          step={3}
+          visible={true}
+          delay={0}
+          onDismiss={onInputDismiss}
+        >
+          <input type="text" aria-label="搜索" />
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+
+    // 滑块 pointerDown 消失
+    fireEvent.pointerDown(screen.getByLabelText('匹配度'))
+    expect(onSliderDismiss).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_slider_test')).toBeNull()
+
+    // 键盘 Enter 消失
+    fireEvent.keyDown(screen.getByRole('button', { name: '保存' }), { key: 'Enter' })
+    expect(onKeyDismiss).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_key_test')).toBeNull()
+
+    // 输入框 input 消失
+    fireEvent.input(screen.getByLabelText('搜索'), { target: { value: 'abc' } })
+    expect(onInputDismiss).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_input_test')).toBeNull()
+  })
+
+  it('全局搜索浮层开启时自动抑制页面级徽标，allowInSearchOverlay=true 仍正常展示', () => {
+    render(
+      <MemoryRouter>
+        <PersistentTooltip id="badge_page_level" mode="badge" step={1} visible={true} delay={0}>
+          <button type="button">页面按钮</button>
+        </PersistentTooltip>
+        <PersistentTooltip
+          id="badge_search_overlay"
+          mode="badge"
+          step={1}
+          visible={true}
+          delay={0}
+          allowInSearchOverlay={true}
+        >
+          <input type="range" aria-label="搜索匹配度" defaultValue={60} />
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_page_level')).toBeTruthy()
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_search_overlay')).toBeTruthy()
+
+    // 打开全局搜索浮层
+    act(() => {
+      useSearchStore.setState({ isSearchOverlayOpen: true })
+    })
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_page_level')).toBeNull()
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_search_overlay')).toBeTruthy()
+    // 未误写入 dismissed
+    expect(localStorage.getItem('tooltip_dismissed_badge_page_level')).toBeNull()
+  })
+
+  it('动态切换 id（不带 key）时按新 id 读取已读状态，且 localStorage 异常时降级内存态不崩溃', () => {
+    localStorage.setItem('tooltip_dismissed_badge_id_b', 'true')
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <PersistentTooltip id="badge_id_a" mode="badge" step={1} visible={true} delay={0}>
+          <button type="button">目标</button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_id_a')).toBeTruthy()
+
+    // 切换到已读 id_b
+    rerender(
+      <MemoryRouter>
+        <PersistentTooltip id="badge_id_b" mode="badge" step={2} visible={true} delay={0}>
+          <button type="button">目标</button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_id_b')).toBeNull()
+
+    // 切回未读 id_c 并模拟 localStorage.setItem 抛错
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    rerender(
+      <MemoryRouter>
+        <PersistentTooltip id="badge_id_c" mode="badge" step={3} visible={true} delay={0}>
+          <button type="button">目标</button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_id_c')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '目标' }))
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_id_c')).toBeNull()
+    setItemSpy.mockRestore()
   })
 })

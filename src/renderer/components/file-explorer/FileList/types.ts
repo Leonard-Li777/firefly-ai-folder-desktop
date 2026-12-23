@@ -1,5 +1,6 @@
 import { FileItem as BaseFileType, DirectoryItem, AnalysisStatus } from '@firefly/types'
 import { PageId } from '../../../constants/page-ids'
+import type { OnboardingBadgeConfig } from '../../../constants/onboarding-badges'
 
 /** FileList 支持的视图模式；search-list 为搜索临时态，清空关键词后恢复原模式 */
 export type FileListViewMode = 'list' | 'grid' | 'waterfall' | 'search-list'
@@ -164,6 +165,8 @@ export interface FileListProps {
   gridCardWidth?: number
   /** 显式指定分组模式（缺省订阅 useFileExplorerStore.groupBy） */
   groupBy?: StickyGroupMode
+  /** 首条文件项的新手引导序号配置（仅 index === 0 挂载） */
+  firstItemGuideBadge?: OnboardingBadgeConfig
 }
 
 export interface ListItemData {
@@ -208,4 +211,5 @@ export interface ListItemData {
   searchKeyword?: string
   searchTokens?: string[]
   isFreeTier?: boolean
+  firstItemGuideBadge?: OnboardingBadgeConfig
 }

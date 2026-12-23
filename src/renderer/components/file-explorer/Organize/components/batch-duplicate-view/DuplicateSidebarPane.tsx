@@ -2,6 +2,8 @@ import React, { useMemo } from 'react'
 import { DuplicateGroup } from '@firefly/types'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../../lib/utils'
+import { PersistentTooltip } from '../../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../../constants/onboarding-badges'
 import { Button } from '../../../../ui/button'
 import { Badge } from '../../../../ui/badge'
 import { Checkbox } from '../../../../ui/checkbox'
@@ -118,17 +120,25 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
               {minSimilarity.toFixed(1)}
             </span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={10}
-            step={0.1}
-            value={minSimilarity}
-            onChange={e => onMinSimilarityChange(Number(e.target.value))}
-            onMouseUp={() => onTriggerScan(minSimilarity)}
-            onTouchEnd={() => onTriggerScan(minSimilarity)}
-            className="w-full h-1.5 bg-muted-foreground/25 dark:bg-muted-foreground/30 rounded-lg appearance-none cursor-pointer accent-primary hover:accent-primary/80 transition-colors"
-          />
+          <PersistentTooltip
+            mode="badge"
+            id={ONBOARDING_BADGES.BATCH_DUPLICATE_SIMILARITY.id}
+            step={ONBOARDING_BADGES.BATCH_DUPLICATE_SIMILARITY.step}
+            position={ONBOARDING_BADGES.BATCH_DUPLICATE_SIMILARITY.position}
+            triggerClassName="w-full"
+          >
+            <input
+              type="range"
+              min={0}
+              max={10}
+              step={0.1}
+              value={minSimilarity}
+              onChange={e => onMinSimilarityChange(Number(e.target.value))}
+              onMouseUp={() => onTriggerScan(minSimilarity)}
+              onTouchEnd={() => onTriggerScan(minSimilarity)}
+              className="w-full h-1.5 bg-muted-foreground/25 dark:bg-muted-foreground/30 rounded-lg appearance-none cursor-pointer accent-primary hover:accent-primary/80 transition-colors"
+            />
+          </PersistentTooltip>
           <div className="flex flex-wrap gap-1">
             {[
               { label: t('容差'), val: 0.0, tip: t('最大容差') },

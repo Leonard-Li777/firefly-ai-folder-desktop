@@ -4,6 +4,8 @@ import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { VirtualDirectory } from '@firefly/types'
 import { useNavigate } from 'react-router-dom'
+import { PersistentTooltip, useTooltipDismissed } from '../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 
 interface VirtualDirectoryTabsProps {
   virtualDirectories: VirtualDirectory[]
@@ -35,6 +37,13 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
   const navigate = useNavigate()
   const [activeTabMenu, setActiveTabMenu] = useState<number | null>(null)
   const [tabMenuPosition, setTabMenuPosition] = useState<{ top: number; left: number } | null>(null)
+  const isMenuBadgeDismissed = useTooltipDismissed(ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.id)
+  const targetBadgeVdId =
+    virtualDirectories.length > 0
+      ? virtualDirectories.some(v => v.id === selectedId)
+        ? selectedId
+        : virtualDirectories[0]?.id ?? null
+      : null
 
   return (
     <div className="flex flex-col h-full border-r border-[var(--surface-band-border)] bg-[var(--surface-rail)] overflow-y-auto no-scrollbar">
@@ -111,28 +120,53 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
                     </div>
                   )}
                 </div>
-                {!sidebarCollapsed && (
-                  <button
-                    className={cn(
-                      'absolute right-3 top-1/2 -translate-y-1/2 p-1 pb-0 text-foreground rounded-md bg-muted hover:bg-background shrink-0 hover:border hover:border-foreground/50 transition-opacity duration-200 z-20',
-                      activeTabMenu === vd.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                    )}
-                    onClick={e => {
-                      e.stopPropagation()
-                      const rect = e.currentTarget.getBoundingClientRect()
-                      setTabMenuPosition({
-                        top: rect.bottom + 4,
-                        left: rect.right - 192
-                      })
-                      setActiveTabMenu(activeTabMenu === vd.id ? null : vd.id)
-                    }}
-                  >
-                    <MaterialIcon
-                      icon="expand_more"
-                      className="text-base text-muted-foreground hover:text-foreground"
-                    />
-                  </button>
-                )}
+                {!sidebarCollapsed &&
+                  (() => {
+                    const isBadgeTarget = targetBadgeVdId === vd.id
+                    const showBadgeAnchor = isBadgeTarget && !isMenuBadgeDismissed
+                    const menuButton = (
+                      <button
+                        className={cn(
+                          'p-1 pb-0 text-foreground rounded-md bg-muted hover:bg-background shrink-0 hover:border hover:border-foreground/50 transition-opacity duration-200',
+                          !isBadgeTarget && 'absolute right-3 top-1/2 -translate-y-1/2 z-20',
+                          activeTabMenu === vd.id || showBadgeAnchor
+                            ? 'opacity-100'
+                            : 'opacity-0 group-hover:opacity-100'
+                        )}
+                        onClick={e => {
+                          e.stopPropagation()
+                          const rect = e.currentTarget.getBoundingClientRect()
+                          setTabMenuPosition({
+                            top: rect.bottom + 4,
+                            left: rect.right - 192
+                          })
+                          setActiveTabMenu(activeTabMenu === vd.id ? null : vd.id)
+                        }}
+                      >
+                        <MaterialIcon
+                          icon="expand_more"
+                          className="text-base text-muted-foreground hover:text-foreground"
+                        />
+                      </button>
+                    )
+
+                    if (isBadgeTarget) {
+                      return (
+                        <PersistentTooltip
+                          mode="badge"
+                          id={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.id}
+                          step={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.step}
+                          position={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.position}
+                          triggerClassName="absolute right-3 top-1/2 -translate-y-1/2 z-20 shrink-0"
+                          visible={virtualDirectories.length > 0 && !sidebarCollapsed}
+                        >
+                          {menuButton}
+                        </PersistentTooltip>
+                      )
+                    }
+
+                    return menuButton
+                  })()}
               </div>
 
               {/* Tab Dropdown Menu */}

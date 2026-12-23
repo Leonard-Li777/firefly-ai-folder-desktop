@@ -20,7 +20,8 @@ import {
 } from '@firefly/shared'
 import { SEARCH_LIST_ROW_HEIGHT } from '../FileList/components/SearchListCard'
 import { MiniViewDisplaySettingsPopover } from '../../common/MiniViewDisplaySettingsPopover'
-import { FileGroupByButton } from '../../common/FileGroupByButton'
+import { PersistentTooltip } from '../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../constants/onboarding-badges'
 import { Slider } from '../../ui/slider'
 import type { SliderAccent } from '../../ui/slider'
 
@@ -1074,18 +1075,31 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                       {t('匹配度')}
                     </span>
                     <div className="relative flex items-center w-32 sm:w-40">
-                      <Slider
-                        data-testid="search-similarity-slider"
-                        data-zone={similarityZone}
-                        min={MIN_SIMILARITY_PCT}
-                        max={MAX_SIMILARITY_PCT}
-                        step={1}
-                        value={similarityThresholdPct}
-                        aria-label={t('匹配度')}
-                        onChange={handleSimilarityChange}
-                        trackFill={{ type: 'gradient', gradient: SIMILARITY_TRACK_GRADIENT }}
-                        accent={similarityAccent}
-                      />
+                      <PersistentTooltip
+                        mode="badge"
+                        id={ONBOARDING_BADGES.SEARCH_SIMILARITY_SLIDER.id}
+                        step={ONBOARDING_BADGES.SEARCH_SIMILARITY_SLIDER.step}
+                        position={ONBOARDING_BADGES.SEARCH_SIMILARITY_SLIDER.position}
+                        zIndexClassName={ONBOARDING_BADGES.SEARCH_SIMILARITY_SLIDER.zIndexClassName}
+                        allowInSearchOverlay={
+                          ONBOARDING_BADGES.SEARCH_SIMILARITY_SLIDER.allowInSearchOverlay
+                        }
+                        triggerClassName="inline-flex items-center w-full"
+                        visible={isSearchActive}
+                      >
+                        <Slider
+                          data-testid="search-similarity-slider"
+                          data-zone={similarityZone}
+                          min={MIN_SIMILARITY_PCT}
+                          max={MAX_SIMILARITY_PCT}
+                          step={1}
+                          value={similarityThresholdPct}
+                          aria-label={t('匹配度')}
+                          onChange={handleSimilarityChange}
+                          trackFill={{ type: 'gradient', gradient: SIMILARITY_TRACK_GRADIENT }}
+                          accent={similarityAccent}
+                        />
+                      </PersistentTooltip>
                     </div>
                     <span
                       data-testid="search-similarity-value"
@@ -1117,7 +1131,6 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                       </button>
                     )}
                   </div>
-                  <FileGroupByButton viewMode={layoutContext.viewMode} />
                   <MiniViewDisplaySettingsPopover
                     viewMode={layoutContext.viewMode}
                     onViewModeChange={newMode => {

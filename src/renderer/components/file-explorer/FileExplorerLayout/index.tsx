@@ -123,6 +123,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
   showsmartName,
   swapFileNameDisplay: propSwapFileNameDisplay,
   showAnalysisStatus,
+  firstItemGuideBadge,
   getSelectedFiles: externalGetSelectedFiles,
   className,
   id
@@ -765,6 +766,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                         swapFileNameDisplay={swapFileNameDisplay}
                         gridShowFullFileName={gridShowFullFileName}
                         showAnalysisStatus={showAnalysisStatus}
+                        firstItemGuideBadge={firstItemGuideBadge}
                       />
                       {/* 已有列表数据但正在切换筛选/刷新时的轻遮罩：保留旧列表防跳动，同时拦截误点击；流式搜索 non-blocking 模式严禁渲染 */}
                       {isLoading && loadingMode !== 'non-blocking' && (

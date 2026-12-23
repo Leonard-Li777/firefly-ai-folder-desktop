@@ -21,6 +21,7 @@ import { FileList } from '../FileList'
 import { FileExplorerLayout } from '../FileExplorerLayout'
 import { CustomTreeView, CustomTreeViewHandle } from './components/CustomTreeView'
 import { PersistentTooltip } from '../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../constants/onboarding-badges'
 import { CardSizePopover } from '../../common/CardSizePopover'
 import { MiniViewDisplaySettingsPopover } from '../../common/MiniViewDisplaySettingsPopover'
 import i18nScope, { t } from '@app/languages'
@@ -635,13 +636,12 @@ export const Organize: React.FC = () => {
 
             {stage === 'smart-clustering' && (
               <PersistentTooltip
-                id="organize_save_virtual_dir_hint"
-                content={t('满意可以保存为虚拟目录，支持随时导出')}
+                mode="badge"
+                id={ONBOARDING_BADGES.SMART_CLUSTER_SAVE_VDIR.id}
+                step={ONBOARDING_BADGES.SMART_CLUSTER_SAVE_VDIR.step}
+                position={ONBOARDING_BADGES.SMART_CLUSTER_SAVE_VDIR.position}
+                triggerClassName="shrink-0"
                 visible={smartClusterSaveState.canSave}
-                position="bottom"
-                delay={600}
-                duration={0}
-                dismissOnTriggerClick
               >
                 <Button
                   size="sm"
@@ -825,12 +825,10 @@ export const Organize: React.FC = () => {
 
             {stage === 'done' && !isSavedVDirOrganize && (
               <PersistentTooltip
-                id="organize_save_virtual_dir_hint"
-                content={t('满意可以保存为虚拟目录，支持随时导出')}
-                position="bottom"
-                delay={600}
-                duration={0}
-                dismissOnTriggerClick
+                mode="badge"
+                id={ONBOARDING_BADGES.ORGANIZE_DONE_SAVE_VDIR.id}
+                step={ONBOARDING_BADGES.ORGANIZE_DONE_SAVE_VDIR.step}
+                position={ONBOARDING_BADGES.ORGANIZE_DONE_SAVE_VDIR.position}
                 triggerClassName="shrink min-w-0 max-w-[180px] sm:max-w-[220px]"
               >
                 <Button
@@ -972,6 +970,7 @@ export const Organize: React.FC = () => {
                     viewMode={viewMode}
                     onViewModeChange={setViewMode}
                     showFilteredBadge={showFilteredBadge}
+                    enableFirstFileGuideBadge={stage === 'batch-tag'}
                   />
                 )
               },

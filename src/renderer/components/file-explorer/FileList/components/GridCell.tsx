@@ -10,6 +10,7 @@ import { SystemFileIcon } from '../../../common/SystemFileIcon'
 import { resolveThumbnailUrl } from './thumbnail-url-utils'
 import { handleNativeFileDragStart } from './native-drag-utils'
 import { useFileItemActions } from '../hooks/useFileItemActions'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
 
 interface GridCellInnerProps {
   item: any
@@ -555,6 +556,12 @@ const gridCellAreEqual = (prevProps: GridCellProps, nextProps: GridCellProps): b
   if (prevData.gridShowFullFileName !== nextData.gridShowFullFileName) return false
   if (prevData.columnWidth !== nextData.columnWidth) return false
   if (prevData.selectionEnabled !== nextData.selectionEnabled) return false
+  if (
+    (prevIndex === 0 || nextIndex === 0) &&
+    prevData.firstItemGuideBadge !== nextData.firstItemGuideBadge
+  ) {
+    return false
+  }
 
   return true
 }
@@ -638,40 +645,60 @@ export const GridCell = React.memo((props: GridCellProps) => {
     height: typeof style?.height === 'number' ? style.height - gapY : style?.height || '100%'
   }
 
+  const cellContent = (
+    <GridCellInner
+      item={item}
+      index={index}
+      isSelected={isSelected}
+      isActive={isActive}
+      isDirectory={isDirectory}
+      fileItem={fileItem}
+      showThumbnail={showThumbnail}
+      safeItemName={safeItemName}
+      showsmartName={showsmartName}
+      swapFileNameDisplay={swapFileNameDisplay}
+      gridShowFullFileName={gridShowFullFileName}
+      refreshKey={refreshKey}
+      workspaceDirectoryPath={workspaceDirectoryPath}
+      getFileIcon={getFileIcon}
+      formatFileSize={formatFileSize}
+      normalizeForCache={normalizeForCache}
+      onItemClick={onItemClick}
+      onContextMenu={onContextMenu}
+      onDirectoryChange={onDirectoryChange}
+      onFileSelect={onFileSelect}
+      onFileDoubleClick={onFileDoubleClick}
+      getSelectedFiles={getSelectedFiles}
+      getAllFilesInDirectory={getAllFilesInDirectory}
+      selectedFiles={selectedFiles}
+      itemPath={itemPath}
+      isPathEqual={isPathEqual}
+      viewMode={data.viewMode || 'grid'}
+      selectionEnabled={selectionEnabled}
+      pageId={pageId}
+      columnWidth={data.columnWidth}
+    />
+  )
+
+  const guideBadge = index === 0 ? data.firstItemGuideBadge : undefined
+
   return (
     <div style={itemStyle}>
-      <GridCellInner
-        item={item}
-        index={index}
-        isSelected={isSelected}
-        isActive={isActive}
-        isDirectory={isDirectory}
-        fileItem={fileItem}
-        showThumbnail={showThumbnail}
-        safeItemName={safeItemName}
-        showsmartName={showsmartName}
-        swapFileNameDisplay={swapFileNameDisplay}
-        gridShowFullFileName={gridShowFullFileName}
-        refreshKey={refreshKey}
-        workspaceDirectoryPath={workspaceDirectoryPath}
-        getFileIcon={getFileIcon}
-        formatFileSize={formatFileSize}
-        normalizeForCache={normalizeForCache}
-        onItemClick={onItemClick}
-        onContextMenu={onContextMenu}
-        onDirectoryChange={onDirectoryChange}
-        onFileSelect={onFileSelect}
-        onFileDoubleClick={onFileDoubleClick}
-        getSelectedFiles={getSelectedFiles}
-        getAllFilesInDirectory={getAllFilesInDirectory}
-        selectedFiles={selectedFiles}
-        itemPath={itemPath}
-        isPathEqual={isPathEqual}
-        viewMode={data.viewMode || 'grid'}
-        selectionEnabled={selectionEnabled}
-        pageId={pageId}
-        columnWidth={data.columnWidth}
-      />
+      {guideBadge ? (
+        <PersistentTooltip
+          mode="badge"
+          id={guideBadge.id}
+          step={guideBadge.step}
+          position={guideBadge.position}
+          zIndexClassName={guideBadge.zIndexClassName}
+          allowInSearchOverlay={guideBadge.allowInSearchOverlay}
+          triggerClassName="w-full h-full"
+        >
+          {cellContent}
+        </PersistentTooltip>
+      ) : (
+        cellContent
+      )}
     </div>
   )
 }, gridCellAreEqual)

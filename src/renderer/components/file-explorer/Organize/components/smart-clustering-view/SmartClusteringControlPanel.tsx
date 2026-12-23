@@ -2,6 +2,8 @@ import React from 'react'
 import { MaterialIcon, cn } from '../../../../../lib/utils'
 import { Button } from '../../../../ui/button'
 import { Slider } from '../../../../ui/slider'
+import { PersistentTooltip } from '../../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../../constants/onboarding-badges'
 import { Badge } from '../../../../ui/badge'
 import { Textarea } from '../../../../ui/textarea'
 import { t } from '@app/languages'
@@ -225,14 +227,22 @@ export const SmartClusteringControlPanel: React.FC<SmartClusteringControlPanelPr
               {getSimilarityLabel(similarityThreshold)}
             </Badge>
           </div>
-          <Slider
-            min={0}
-            max={100}
-            step={5}
-            value={similarityThreshold}
-            disabled={isGenerating}
-            onChange={onSimilarityChange}
-          />
+          <PersistentTooltip
+            mode="badge"
+            id={ONBOARDING_BADGES.SMART_CLUSTER_SIMILARITY.id}
+            step={ONBOARDING_BADGES.SMART_CLUSTER_SIMILARITY.step}
+            position={ONBOARDING_BADGES.SMART_CLUSTER_SIMILARITY.position}
+            triggerClassName="w-full"
+          >
+            <Slider
+              min={0}
+              max={100}
+              step={5}
+              value={similarityThreshold}
+              disabled={isGenerating}
+              onChange={onSimilarityChange}
+            />
+          </PersistentTooltip>
           <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
             <span>0% ({t('松散')})</span>
             <span>60% ({t('标准')})</span>

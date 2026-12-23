@@ -1,14 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
-import { MaterialIcon, cn } from '../../lib/utils'
+import { cn } from '../../lib/utils'
 import { useViewVisible } from '../../lib/view-visibility'
+import { useSearchStore } from '../../stores/search-store'
 import { t } from '@app/languages'
 
 const tooltipDismissListeners = new Map<string, Set<() => void>>()
+/** 受限存储环境（localStorage 禁用/超配额）时的内存兜底集合 */
+const memoryDismissedIds = new Set<string>()
 
-/** 判断指定 ID 的持久提示是否已持久化关闭 */
-export function isTooltipDismissed(id: string): boolean {
+function readStorageDismissed(id: string): boolean {
   try {
     return localStorage.getItem(`tooltip_dismissed_${id}`) === 'true'
   } catch {
@@ -16,17 +18,39 @@ export function isTooltipDismissed(id: string): boolean {
   }
 }
 
-/** 持久化关闭指定 ID 的提示，并同步通知同窗口内所有已挂载的同 ID 实例 */
-export function dismissTooltipPermanently(id: string): void {
-  try {
-    localStorage.setItem(`tooltip_dismissed_${id}`, 'true')
-  } catch {
-    // 忽略受限存储环境异常
-  }
+function emitTooltipDismissChange(id: string): void {
   const listeners = tooltipDismissListeners.get(id)
   if (listeners) {
     listeners.forEach(fn => fn())
   }
+}
+
+/** 判断指定 ID 的持久提示是否已持久化关闭 */
+export function isTooltipDismissed(id: string): boolean {
+  return memoryDismissedIds.has(id) || readStorageDismissed(id)
+}
+
+/** 持久化关闭指定 ID 的提示，并同步通知同窗口内所有已挂载的同 ID 实例 */
+export function dismissTooltipPermanently(id: string): void {
+  try {
+    localStorage.setItem(`tooltip_dismissed_${id}`, 'true')
+    memoryDismissedIds.delete(id)
+  } catch {
+    // 存储异常时自动降级到内存集合，保障同会话零崩溃且不反复弹出
+    memoryDismissedIds.add(id)
+  }
+  emitTooltipDismissChange(id)
+}
+
+/** 重置指定 ID 的持久化已读状态，并通知同窗口内所有订阅实例重绘 */
+export function resetTooltipDismissed(id: string): void {
+  memoryDismissedIds.delete(id)
+  try {
+    localStorage.removeItem(`tooltip_dismissed_${id}`)
+  } catch {
+    // 忽略受限存储环境异常
+  }
+  emitTooltipDismissChange(id)
 }
 
 function subscribeTooltipDismiss(id: string, listener: () => void): () => void {
@@ -44,42 +68,107 @@ function subscribeTooltipDismiss(id: string, listener: () => void): () => void {
   }
 }
 
-interface PersistentTooltipProps {
+/** 基于 useSyncExternalStore 的响应式已读状态订阅（含 localStorage 异常内存降级） */
+export function useTooltipDismissed(id: string): boolean {
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => subscribeTooltipDismiss(id, onStoreChange),
+    [id]
+  )
+  return useSyncExternalStore(
+    subscribe,
+    () => isTooltipDismissed(id),
+    () => false
+  )
+}
+
+export type PersistentTooltipPosition = 'top' | 'bottom' | 'left' | 'right'
+
+interface PersistentTooltipBaseProps {
   id: string // 用于 localStorage 的 key
-  content: string
   className?: string
   triggerClassName?: string
+  zIndexClassName?: string // 默认 'z-[30]'；GlobalSearchOverlay 内 'z-[40]'；MiniViewDisplaySettingsPopover 内 'z-[10000]'
+  allowInSearchOverlay?: boolean // 默认 false；true 时允许在 GlobalSearchOverlay 打开期间渲染
   visible?: boolean // 外部控制显示
   onClose?: () => void
-  position?: 'top' | 'bottom' | 'left' | 'right'
+  onDismiss?: () => void // 持久化消隐时触发（幂等，仅触发一次）
+  position?: PersistentTooltipPosition
   children: React.ReactNode
   delay?: number // 延迟显示时间
+}
+
+interface PersistentTooltipBubbleProps extends PersistentTooltipBaseProps {
+  mode?: 'bubble'
+  content: string
+  step?: never
   duration?: number // 自动消失时长(ms)，设置为 0 或 Infinity 表示无限时长显示，默认为 10000ms
   dismissOnTriggerClick?: boolean // 点击触发目标元素时是否同步视为已读并持久化关闭
 }
 
+interface PersistentTooltipBadgeProps extends PersistentTooltipBaseProps {
+  mode: 'badge'
+  step: number // 序号数字（1, 2, 3, ...）
+  content?: never // 编译期强制与文案气泡互斥
+  duration?: never // badge 模式强制常驻，不分配自动消失定时器
+  dismissOnTriggerClick?: never // badge 模式强制显式用户交互目标消隐
+}
+
+export type PersistentTooltipProps =
+  | PersistentTooltipBubbleProps
+  | PersistentTooltipBadgeProps
+
+function isDisabledEventTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  if (!el || typeof el.closest !== 'function') return false
+  return Boolean(el.closest(':disabled, [aria-disabled="true"]'))
+}
+
+function isInteractiveSliderOrInputTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  if (!el || typeof el.closest !== 'function') return false
+  return Boolean(el.closest('input[type="range"], [role="slider"], input, textarea'))
+}
+
+const BADGE_ACTIVATION_KEYS = new Set([
+  'Enter',
+  ' ',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown'
+])
+
 /**
- * 持久化提示组件
- * 用户点击关闭后，状态会记录在 localStorage 中，下次不再显示
+ * 持久化提示组件（双模式互斥）
+ * - mode="bubble"（默认）：文案气泡 + 「知道了」按钮
+ * - mode="badge"：圆形镂空序号徽标 + 指向箭头 + 缓动弹动动效，无文案气泡与「知道了」按钮，直至用户真实交互目标控件才持久化消失
  * 使用 React Portal 确保提示框置于顶层，不受父容器 clip 或 z-index 影响
  */
-export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
-  id,
-  content,
-  className,
-  triggerClassName,
-  visible = true,
-  onClose,
-  position = 'bottom',
-  children,
-  delay = 500,
-  duration = 10000,
-  dismissOnTriggerClick = false
-}) => {
-  const isPersistent = duration === 0 || duration === Infinity
+export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
+  const {
+    id,
+    className,
+    triggerClassName,
+    zIndexClassName = 'z-[30]',
+    allowInSearchOverlay = false,
+    visible = true,
+    onClose,
+    onDismiss,
+    position = 'bottom',
+    children,
+    delay = 500
+  } = props
+
+  const isBadgeMode = props.mode === 'badge'
+  const duration = isBadgeMode ? Infinity : (props.duration ?? 10000)
+  const dismissOnTriggerClick = isBadgeMode ? true : (props.dismissOnTriggerClick ?? false)
+  const isPersistent = isBadgeMode || duration === 0 || duration === Infinity
+
   const isViewVisible = useViewVisible()
-  const effectiveVisible = visible && isViewVisible
-  const [isDismissed, setIsDismissed] = useState(true)
+  const isSearchOverlayOpen = useSearchStore(state => state.isSearchOverlayOpen)
+  const effectiveVisible = visible && isViewVisible && (!isSearchOverlayOpen || allowInSearchOverlay)
+
+  const isDismissed = useTooltipDismissed(id)
   const [isClient, setIsClient] = useState(false)
   const [show, setShow] = useState(false)
   const [isIntersecting, setIsIntersecting] = useState(false)
@@ -111,21 +200,11 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
     return () => observer.disconnect()
   }, [])
 
-  // 订阅同窗口跨实例的持久关闭事件（解决 KeepAlive / 多入口共享同 id 不同步问题）
-  useEffect(() => {
-    return subscribeTooltipDismiss(id, () => {
-      setIsDismissed(true)
-      setShow(false)
-    })
-  }, [id])
-
   useEffect(() => {
     setIsClient(true)
-    const dismissed = isTooltipDismissed(id)
-    setIsDismissed(dismissed)
 
     // 只有当未被关闭、外部及所属 KeepAlive 视图均可见、且元素在视口中时，才开始计时显示
-    if (!dismissed && effectiveVisible && isIntersecting) {
+    if (!isDismissed && effectiveVisible && isIntersecting) {
       const timer = setTimeout(() => {
         setShow(true)
       }, delay)
@@ -134,18 +213,18 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
       setShow(false)
     }
     return undefined
-  }, [id, effectiveVisible, delay, isIntersecting])
+  }, [id, isDismissed, effectiveVisible, delay, isIntersecting])
 
-  // 路由切换时仅隐藏自动消失类提示；持久提示（duration=0/Infinity）需由用户主动关闭
+  // 路由切换时仅隐藏自动消失类提示；持久提示（duration=0/Infinity 或 badge 模式）需由用户主动关闭
   useEffect(() => {
     if (!isPersistent) {
       setShow(false)
     }
   }, [location.pathname, isPersistent])
 
-  // 自动消失逻辑
+  // 自动消失逻辑（badge 模式显式跳过，不分配任何自动消失定时器）
   useEffect(() => {
-    if (show && duration > 0 && duration !== Infinity) {
+    if (!isBadgeMode && show && duration > 0 && duration !== Infinity) {
       const timer = setTimeout(() => {
         setShow(false)
         onClose?.()
@@ -153,9 +232,9 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
       return () => clearTimeout(timer)
     }
     return undefined
-  }, [show, onClose, duration])
+  }, [isBadgeMode, show, onClose, duration])
 
-  // 计算位置
+  // 计算位置（覆盖动画稳定帧与父容器/页面布局平移）
   useEffect(() => {
     const updatePosition = () => {
       if (!triggerRef.current) return
@@ -192,29 +271,43 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
 
     if (show && triggerRef.current) {
       updatePosition()
+      const rafId = window.requestAnimationFrame(updatePosition)
+      // 覆盖 Popover duration-150 进场缩放动画后的稳定位置重测
+      const settleTimer = window.setTimeout(updatePosition, 160)
 
       window.addEventListener('resize', updatePosition)
       // 使用 capture: true 确保捕获所有层级的滚动
       window.addEventListener('scroll', updatePosition, true)
 
-      // 额外监听布局变化
+      // 同时观察目标元素、父容器与 document.body，覆盖侧栏折叠/同行按钮显隐引发的纯 x/y 平移
       const observer =
         typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null
-      observer?.observe(triggerRef.current)
+      if (observer) {
+        observer.observe(triggerRef.current)
+        if (triggerRef.current.parentElement) {
+          observer.observe(triggerRef.current.parentElement)
+        }
+        if (document.body) {
+          observer.observe(document.body)
+        }
+      }
 
       return () => {
+        window.cancelAnimationFrame(rafId)
+        window.clearTimeout(settleTimer)
         window.removeEventListener('resize', updatePosition)
         window.removeEventListener('scroll', updatePosition, true)
         observer?.disconnect()
       }
     }
     return undefined
-  }, [show, isIntersecting, isPersistent, isViewVisible, location.pathname])
+  }, [show, isIntersecting, isPersistent, isViewVisible, isSearchOverlayOpen, location.pathname])
 
   const dismissPermanently = () => {
+    if (isTooltipDismissed(id)) return
     dismissTooltipPermanently(id)
-    setIsDismissed(true)
     setShow(false)
+    onDismiss?.()
     onClose?.()
   }
 
@@ -224,10 +317,36 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
     dismissPermanently()
   }
 
-  // 点击触发目标元素时同步持久化关闭（忽略 Tooltip 浮层内部点击，避免误触正文关闭或重复回调）
+  const canHandleTriggerInteraction = (target: EventTarget | null): boolean => {
+    if (isDismissed || !effectiveVisible) return false
+    if (tooltipRef.current && tooltipRef.current.contains(target as Node)) return false
+    if (isDisabledEventTarget(target)) return false
+    return true
+  }
+
+  // 点击触发目标元素时同步持久化关闭（忽略 Tooltip 浮层内部点击与禁用态点击）
   const handleTriggerClickCapture = (e: React.MouseEvent) => {
-    if (!dismissOnTriggerClick || isDismissed || !effectiveVisible) return
-    if (tooltipRef.current && tooltipRef.current.contains(e.target as Node)) return
+    if (!dismissOnTriggerClick || !canHandleTriggerInteraction(e.target)) return
+    dismissPermanently()
+  }
+
+  // badge 模式：仅滑块与输入框在 pointerDown 时立即消隐，避免按钮按下后拖出取消误消隐
+  const handleTriggerPointerDownCapture = (e: React.PointerEvent) => {
+    if (!isBadgeMode || !canHandleTriggerInteraction(e.target)) return
+    if (!isInteractiveSliderOrInputTarget(e.target)) return
+    dismissPermanently()
+  }
+
+  // badge 模式：仅激活键与滑块方向键触发消隐，严禁被动 Tab/focus 路过消隐
+  const handleTriggerKeyDownCapture = (e: React.KeyboardEvent) => {
+    if (!isBadgeMode || !canHandleTriggerInteraction(e.target)) return
+    if (!BADGE_ACTIVATION_KEYS.has(e.key)) return
+    dismissPermanently()
+  }
+
+  // badge 模式：搜索框输入或滑块数值变化时消隐
+  const handleTriggerInputCapture = (e: React.FormEvent) => {
+    if (!isBadgeMode || !canHandleTriggerInteraction(e.target)) return
     dismissPermanently()
   }
 
@@ -241,82 +360,122 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
 
   const { top, left, width, height } = coords
 
-  // 如果坐标还没准备好，先不渲染，防止漂移到左上角
+  const triggerEventHandlers = {
+    onClickCapture: handleTriggerClickCapture,
+    onPointerDownCapture: isBadgeMode ? handleTriggerPointerDownCapture : undefined,
+    onKeyDownCapture: isBadgeMode ? handleTriggerKeyDownCapture : undefined,
+    onInputCapture: isBadgeMode ? handleTriggerInputCapture : undefined
+  }
+
+  // 如果坐标还没准备好，先不渲染 Portal，防止漂移到左上角
   if (width === 0 && height === 0) {
     return (
-      <div
-        ref={triggerRef}
-        className={cn('inline-flex', triggerClassName)}
-        onClickCapture={handleTriggerClickCapture}
-      >
+      <div ref={triggerRef} className={cn('inline-flex', triggerClassName)} {...triggerEventHandlers}>
         {children}
       </div>
     )
   }
 
-  const positionStyles: Record<string, React.CSSProperties> = {
+  const offsetPx = isBadgeMode ? 8 : 10
+  const positionStyles: Record<PersistentTooltipPosition, React.CSSProperties> = {
     top: {
-      bottom: `calc(100% - ${top}px + 10px)`,
+      bottom: `calc(100% - ${top}px + ${offsetPx}px)`,
       left: `${left + width / 2}px`,
       transform: 'translateX(-50%)'
     },
     bottom: {
-      top: `${top + height + 10}px`,
+      top: `${top + height + offsetPx}px`,
       left: `${left + width / 2}px`,
       transform: 'translateX(-50%)'
     },
     left: {
       top: `${top + height / 2}px`,
-      right: `calc(100% - ${left}px + 10px)`,
+      right: `calc(100% - ${left}px + ${offsetPx}px)`,
       transform: 'translateY(-50%)'
     },
     right: {
       top: `${top + height / 2}px`,
-      left: `${left + width + 10}px`,
+      left: `${left + width + offsetPx}px`,
       transform: 'translateY(-50%)'
     }
   }
 
+  const badgeBounceClass =
+    position === 'left'
+      ? 'persistent-tooltip-badge-bounce-left'
+      : position === 'right'
+        ? 'persistent-tooltip-badge-bounce-right'
+        : 'persistent-tooltip-badge-bounce-y'
+
   return (
-    <div
-      ref={triggerRef}
-      className={cn('inline-flex', triggerClassName)}
-      onClickCapture={handleTriggerClickCapture}
-    >
+    <div ref={triggerRef} className={cn('inline-flex', triggerClassName)} {...triggerEventHandlers}>
       {children}
       {show &&
         createPortal(
-          <div
-            ref={tooltipRef}
-            style={positionStyles[position]}
-            className={cn(
-              'fixed z-[30] p-3 bg-linear-to-br from-primary to-primary/80 text-primary-foreground text-xs rounded-lg shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)] border border-primary/20 animate-in fade-in zoom-in-95 duration-300 max-w-[240px] backdrop-blur-sm pointer-events-auto',
-              className
-            )}
-          >
-            <div className="flex flex-col gap-2">
-              <div className="leading-relaxed font-medium">{content}</div>
-              <div className="flex justify-end">
-                <button
-                  onClick={handleDismiss}
-                  className="text-[10px] font-semibold text-primary-foreground hover:bg-white/20 px-2 py-0.5 rounded-sm transition-all duration-200 active:scale-95 cursor-pointer"
-                >
-                  {t('知道了')}
-                </button>
+          isBadgeMode ? (
+            <div
+              ref={tooltipRef}
+              style={positionStyles[position]}
+              aria-hidden="true"
+              data-testid={`persistent-tooltip-badge-${id}`}
+              data-tooltip-id={id}
+              data-tooltip-step={props.step}
+              className={cn('fixed pointer-events-none select-none', zIndexClassName, className)}
+            >
+              <div className={cn('relative inline-flex items-center justify-center', badgeBounceClass)}>
+                <div className="w-6 h-6 rounded-full border-2 border-primary bg-background/90 text-primary text-xs font-extrabold tabular-nums leading-none flex items-center justify-center shadow-md ring-2 ring-primary/20">
+                  {props.step}
+                </div>
+                {/* 指向目标控件的三角形箭头 */}
+                <span
+                  className={cn(
+                    'absolute w-0 h-0',
+                    position === 'top' &&
+                      '-bottom-[6px] left-1/2 -translate-x-1/2 border-x-[5px] border-x-transparent border-t-[6px] border-t-primary',
+                    position === 'bottom' &&
+                      '-top-[6px] left-1/2 -translate-x-1/2 border-x-[5px] border-x-transparent border-b-[6px] border-b-primary',
+                    position === 'left' &&
+                      '-right-[6px] top-1/2 -translate-y-1/2 border-y-[5px] border-y-transparent border-l-[6px] border-l-primary',
+                    position === 'right' &&
+                      '-left-[6px] top-1/2 -translate-y-1/2 border-y-[5px] border-y-transparent border-r-[6px] border-r-primary'
+                  )}
+                />
               </div>
             </div>
-
-            {/* 小箭头 */}
+          ) : (
             <div
+              ref={tooltipRef}
+              style={positionStyles[position]}
               className={cn(
-                'absolute w-2.5 h-2.5 bg-primary rotate-45',
-                position === 'top' && 'bottom-[-5px] left-1/2 -translate-x-1/2',
-                position === 'bottom' && 'top-[-5px] left-1/2 -translate-x-1/2',
-                position === 'left' && 'right-[-5px] top-1/2 -translate-y-1/2',
-                position === 'right' && 'left-[-5px] top-1/2 -translate-y-1/2'
+                'fixed p-3 bg-linear-to-br from-primary to-primary/80 text-primary-foreground text-xs rounded-lg shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)] border border-primary/20 animate-in fade-in zoom-in-95 duration-300 max-w-[240px] backdrop-blur-sm pointer-events-auto',
+                zIndexClassName,
+                className
               )}
-            />
-          </div>,
+            >
+              <div className="flex flex-col gap-2">
+                <div className="leading-relaxed font-medium">{props.content}</div>
+                <div className="flex justify-end">
+                  <button
+                    onClick={handleDismiss}
+                    className="text-[10px] font-semibold text-primary-foreground hover:bg-white/20 px-2 py-0.5 rounded-sm transition-all duration-200 active:scale-95 cursor-pointer"
+                  >
+                    {t('知道了')}
+                  </button>
+                </div>
+              </div>
+
+              {/* 小箭头 */}
+              <div
+                className={cn(
+                  'absolute w-2.5 h-2.5 bg-primary rotate-45',
+                  position === 'top' && 'bottom-[-5px] left-1/2 -translate-x-1/2',
+                  position === 'bottom' && 'top-[-5px] left-1/2 -translate-x-1/2',
+                  position === 'left' && 'right-[-5px] top-1/2 -translate-y-1/2',
+                  position === 'right' && 'left-[-5px] top-1/2 -translate-y-1/2'
+                )}
+              />
+            </div>
+          ),
           document.body
         )}
     </div>
