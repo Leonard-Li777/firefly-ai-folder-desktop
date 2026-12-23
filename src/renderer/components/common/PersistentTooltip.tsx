@@ -246,8 +246,11 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
     return undefined
   }, [isBadgeMode, show, onClose, duration])
 
-  // 计算位置（覆盖动画稳定帧与父容器/页面布局平移）
+  // 计算位置（覆盖动画稳定帧、祖先容器尺寸变化与同级元素显隐引发的纯 x/y 位移）
   useEffect(() => {
+    let pendingRafId: number | null = null
+    let pendingSettleTimer: number | null = null
+
     const updatePosition = () => {
       if (!triggerRef.current) return
       const rect = triggerRef.current.getBoundingClientRect()
@@ -268,48 +271,104 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
           setShow(false)
         } else {
           // 持久提示在元素暂时不可见时仅收起定位，待元素恢复可见后自动重新显示
-          setCoords({ top: 0, left: 0, width: 0, height: 0 })
+          setCoords(prev =>
+            prev.top === 0 && prev.left === 0 && prev.width === 0 && prev.height === 0
+              ? prev
+              : { top: 0, left: 0, width: 0, height: 0 }
+          )
         }
         return
       }
 
-      setCoords({
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height
-      })
+      setCoords(prev =>
+        Math.abs(prev.top - rect.top) < 0.5 &&
+        Math.abs(prev.left - rect.left) < 0.5 &&
+        Math.abs(prev.width - rect.width) < 0.5 &&
+        Math.abs(prev.height - rect.height) < 0.5
+          ? prev
+          : {
+              top: rect.top,
+              left: rect.left,
+              width: rect.width,
+              height: rect.height
+            }
+      )
+    }
+
+    const scheduleUpdatePosition = () => {
+      if (pendingRafId === null) {
+        pendingRafId = window.requestAnimationFrame(() => {
+          pendingRafId = null
+          updatePosition()
+        })
+      }
+      if (pendingSettleTimer !== null) {
+        window.clearTimeout(pendingSettleTimer)
+      }
+      // 覆盖 CSS 过渡动画（如侧栏/卡片折叠 duration-200）结束后的稳定坐标
+      pendingSettleTimer = window.setTimeout(() => {
+        pendingSettleTimer = null
+        updatePosition()
+      }, 220)
     }
 
     if (show && triggerRef.current) {
       updatePosition()
-      const rafId = window.requestAnimationFrame(updatePosition)
+      const initRafId = window.requestAnimationFrame(updatePosition)
       // 覆盖 Popover duration-150 进场缩放动画后的稳定位置重测
-      const settleTimer = window.setTimeout(updatePosition, 160)
+      const initSettleTimer = window.setTimeout(updatePosition, 160)
 
-      window.addEventListener('resize', updatePosition)
+      window.addEventListener('resize', scheduleUpdatePosition)
       // 使用 capture: true 确保捕获所有层级的滚动
-      window.addEventListener('scroll', updatePosition, true)
+      window.addEventListener('scroll', scheduleUpdatePosition, true)
 
-      // 同时观察目标元素、父容器与 document.body，覆盖侧栏折叠/同行按钮显隐引发的纯 x/y 平移
-      const observer =
-        typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null
-      if (observer) {
-        observer.observe(triggerRef.current)
-        if (triggerRef.current.parentElement) {
-          observer.observe(triggerRef.current.parentElement)
-        }
-        if (document.body) {
-          observer.observe(document.body)
+      // 沿祖先链观察全部父容器（直至 document.body），覆盖任意上层容器高度/宽度变化
+      const resizeObserver =
+        typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleUpdatePosition) : null
+      if (resizeObserver) {
+        let node: HTMLElement | null = triggerRef.current
+        while (node) {
+          resizeObserver.observe(node)
+          if (node === document.body) break
+          node = node.parentElement
         }
       }
 
+      // 观察页面 DOM 显隐与结构变更（如全选文件时同级面板/卡片折叠隐藏导致的纯 y 轴上移）
+      const mutationObserver =
+        typeof MutationObserver !== 'undefined' && document.body
+          ? new MutationObserver(mutations => {
+              const hasExternalMutation = mutations.some(m => {
+                if (tooltipRef.current && tooltipRef.current.contains(m.target)) {
+                  return false
+                }
+                return true
+              })
+              if (hasExternalMutation) {
+                scheduleUpdatePosition()
+              }
+            })
+          : null
+      mutationObserver?.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden']
+      })
+
       return () => {
-        window.cancelAnimationFrame(rafId)
-        window.clearTimeout(settleTimer)
-        window.removeEventListener('resize', updatePosition)
-        window.removeEventListener('scroll', updatePosition, true)
-        observer?.disconnect()
+        window.cancelAnimationFrame(initRafId)
+        window.clearTimeout(initSettleTimer)
+        if (pendingRafId !== null) {
+          window.cancelAnimationFrame(pendingRafId)
+        }
+        if (pendingSettleTimer !== null) {
+          window.clearTimeout(pendingSettleTimer)
+        }
+        window.removeEventListener('resize', scheduleUpdatePosition)
+        window.removeEventListener('scroll', scheduleUpdatePosition, true)
+        resizeObserver?.disconnect()
+        mutationObserver?.disconnect()
       }
     }
     return undefined

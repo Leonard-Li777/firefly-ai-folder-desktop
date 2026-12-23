@@ -574,4 +574,66 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
     expect(remainingBadge.getAttribute('data-badge-bouncing')).toBe('true')
     expect(remainingBadge.innerHTML).toContain('persistent-tooltip-badge-hop-bottom-loop')
   })
+
+  it('同级元素被隐藏导致目标按钮纯 y 轴位移时，badge 立即重新测量并跟随到位', () => {
+    let currentTop = 260
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
+      top: currentTop,
+      left: 300,
+      width: 96,
+      height: 28,
+      right: 396,
+      bottom: currentTop + 28,
+      x: 300,
+      y: currentTop,
+      toJSON: () => ({})
+    }))
+
+    const TestPanel: React.FC<{ showUpperBanner: boolean }> = ({ showUpperBanner }) => (
+      <div>
+        {showUpperBanner && <div data-testid="upper-banner">上方占位卡片</div>}
+        <PersistentTooltip
+          id="badge_layout_shift"
+          mode="badge"
+          step={1}
+          position="left"
+          visible={true}
+          delay={0}
+        >
+          <button type="button">AI帮你填写</button>
+        </PersistentTooltip>
+      </div>
+    )
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <TestPanel showUpperBanner={true} />
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+
+    const badge = screen.getByTestId('persistent-tooltip-badge-badge_layout_shift')
+    // left 定位：top = rect.top + rect.height / 2 = 260 + 14 = 274px
+    expect(badge.style.top).toBe('274px')
+
+    // 模拟全选后上方卡片隐藏，目标按钮整体上移 100px
+    currentTop = 160
+    rerender(
+      <MemoryRouter>
+        <TestPanel showUpperBanner={false} />
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+
+    // badge 应自动跟随上移至 160 + 14 = 174px
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_layout_shift').style.top).toBe(
+      '174px'
+    )
+  })
 })
