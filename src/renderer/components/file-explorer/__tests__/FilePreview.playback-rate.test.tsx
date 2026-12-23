@@ -7,6 +7,7 @@ import { FilePreview } from '../FilePreview'
 import { PreviewOverlay } from '../PreviewOverlay'
 import { PreviewToolbar } from '../PreviewToolbar'
 import { StreamVideoControls } from '../StreamVideoControls'
+import { mergeSubtitleCueRanges } from '../FilePreview/useRealtimeVideoSubtitles'
 import {
   usePreviewOverlayStore,
   MEDIA_PLAYBACK_RATE_STORAGE_KEY,
@@ -692,6 +693,197 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       warnSpy.mockRestore()
+      unmount()
+    }
+  })
+
+  it('handles ArrowLeft/ArrowRight (±10s) during playback, blocks outer list hijack, and prevents 0.1s slider micro-seek', () => {
+    const outerKeyDown = vi.fn()
+    const { container, unmount } = render(
+      <div onKeyDown={outerKeyDown}>
+        <input data-testid="external-search-input" type="text" />
+        <FilePreview
+          filePath="D:\\videos\\keyboard-seek.mp4"
+          fileName="keyboard-seek.mp4"
+          extension=".mp4"
+        />
+      </div>
+    )
+    try {
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      Object.defineProperty(video, 'duration', { configurable: true, value: 120 })
+      video.currentTime = 30
+      fireEvent.loadedMetadata(video)
+      fireEvent.play(video)
+
+      // 1) 播放态下全局按右箭头：快进 10s、唤出控件、阻止传播到外层列表
+      const rightEvt = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true
+      })
+      act(() => {
+        window.dispatchEvent(rightEvt)
+      })
+      expect(video.currentTime).toBe(40)
+      expect(rightEvt.defaultPrevented).toBe(true)
+      expect(outerKeyDown).not.toHaveBeenCalled()
+      expect(screen.getByTestId('video-controls-bar').getAttribute('data-visible')).toBe('true')
+
+      // 2) 焦点在进度条滑块上按左箭头：快退 10s（而非原生 step=0.1s 微调）
+      const progressSlider = screen.getByTestId('video-progress-slider') as HTMLInputElement
+      progressSlider.focus()
+      const leftEvt = new KeyboardEvent('keydown', {
+        key: 'ArrowLeft',
+        bubbles: true,
+        cancelable: true
+      })
+      act(() => {
+        progressSlider.dispatchEvent(leftEvt)
+      })
+      expect(video.currentTime).toBe(30)
+      expect(leftEvt.defaultPrevented).toBe(true)
+
+      // 3) 焦点在普通文本输入框时，绝不劫持左右方向键
+      const textInput = screen.getByTestId('external-search-input') as HTMLInputElement
+      textInput.focus()
+      const inputRightEvt = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true
+      })
+      act(() => {
+        textInput.dispatchEvent(inputRightEvt)
+      })
+      expect(video.currentTime).toBe(30)
+      expect(inputRightEvt.defaultPrevented).toBe(false)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('sets crossOrigin="anonymous" on soft-decode video and seeks ±10s via ArrowRight without micro-seek reload', async () => {
+    const prepareVideoStream = vi.fn().mockResolvedValue({
+      success: true,
+      streamId: 'stream-kb-1',
+      streamUrl: 'http://127.0.0.1:45678/stream/kb1?t=0',
+      durationSec: 120,
+      actualStartSec: 0
+    })
+    const seekVideoStream = vi.fn().mockResolvedValue({
+      success: true,
+      streamId: 'stream-kb-1',
+      streamUrl: 'http://127.0.0.1:45678/stream/kb1?t=10',
+      durationSec: 120,
+      actualStartSec: 10
+    })
+    const releaseVideoStream = vi.fn().mockResolvedValue({ success: true })
+
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      utils: {
+        ...((window as any).electronAPI?.utils ?? {}),
+        prepareVideoStream,
+        seekVideoStream,
+        releaseVideoStream
+      }
+    }
+
+    const { container, unmount } = render(
+      <FilePreview
+        filePath="D:\\videos\\soft-decode-kb.avi"
+        fileName="soft-decode-kb.avi"
+        extension=".avi"
+      />
+    )
+    try {
+      const nativeVideo = container.querySelector('video') as HTMLVideoElement
+      fireEvent.error(nativeVideo)
+
+      await waitFor(() => {
+        const streamVideo = container.querySelector('video') as HTMLVideoElement
+        expect(streamVideo?.getAttribute('src')).toContain('stream/kb1?t=0')
+      })
+
+      const streamVideo = container.querySelector('video') as HTMLVideoElement
+      // 必须携带 crossOrigin="anonymous" 以配合服务端 CORS 解除 canvas 污染，确保 Seek 截帧 poster 生效
+      expect(streamVideo.getAttribute('crossorigin')).toBe('anonymous')
+
+      fireEvent.loadedData(streamVideo)
+      fireEvent.play(streamVideo)
+
+      act(() => {
+        window.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+        )
+      })
+
+      await waitFor(() => {
+        expect(seekVideoStream).toHaveBeenCalledWith('stream-kb-1', 10)
+      })
+    } finally {
+      unmount()
+    }
+  })
+
+  it('merges fetched subtitle cues into intervals and renders 2px segments in the middle of the progress bar', () => {
+    // 1) 合并相邻（<=3s）与重叠 cue，保留跳跃形成的多个独立区间
+    const merged = mergeSubtitleCueRanges([
+      { startMs: 0, endMs: 4000 },
+      { startMs: 5500, endMs: 10000 },
+      { startMs: 9000, endMs: 12000 },
+      { startMs: 40000, endMs: 60000 },
+      { startMs: 85000, endMs: 100000 }
+    ])
+    expect(merged).toEqual([
+      [0, 12],
+      [40, 60],
+      [85, 100]
+    ])
+
+    // 2) StreamVideoControls 在进度条中间渲染多段 2px 高线段
+    const { unmount } = render(
+      <StreamVideoControls
+        currentSec={10}
+        durationSec={100}
+        playing={true}
+        muted={false}
+        volume={1}
+        overlay
+        visible
+        subtitleRanges={merged}
+        onTogglePlay={vi.fn()}
+        onSeek={vi.fn()}
+        onToggleMute={vi.fn()}
+        onVolumeChange={vi.fn()}
+        onToggleFullscreen={vi.fn()}
+      />
+    )
+    try {
+      const rangesWrapper = screen.getByTestId('video-subtitle-ranges')
+      expect(rangesWrapper.className).toContain('inset-0')
+      expect(rangesWrapper.className).toContain('z-10')
+      expect(rangesWrapper.className).not.toContain('mix-blend-difference')
+
+      const thumb = screen.getByTestId('video-progress-thumb')
+      expect(thumb.className).toContain('z-20')
+
+      const segments = screen.getAllByTestId('video-subtitle-range-segment')
+      expect(segments).toHaveLength(3)
+      expect(segments[0].style.left).toBe('0%')
+      expect(segments[0].style.width).toBe('12%')
+      expect(segments[1].style.left).toBe('40%')
+      expect(segments[1].style.width).toBe('20%')
+      expect(segments[2].style.left).toBe('85%')
+      expect(segments[2].style.width).toBe('15%')
+      expect(segments[0].className).toContain('inset-y-0')
+      expect(segments[0].className).toContain('bg-emerald-400/65')
+      expect(segments[0].className).not.toContain('ring-1')
+
+      const legend = screen.getByTestId('video-subtitle-range-legend')
+      expect(legend.textContent).toContain('字幕区间')
+    } finally {
       unmount()
     }
   })

@@ -123,8 +123,7 @@ export function buildVideoFilter(meta: VideoProbeMeta): string {
   let preSquare = ''
   const sar = parsePositiveRatio(meta.sampleAspectRatio)
   const darFromMeta = parsePositiveRatio(meta.displayAspectRatio)
-  const hasDims =
-    meta.width !== null && meta.height !== null && meta.width > 0 && meta.height > 0
+  const hasDims = meta.width !== null && meta.height !== null && meta.width > 0 && meta.height > 0
 
   let targetDar: RationalTime | null = null
   if (sar && sar.num !== sar.den) {
@@ -144,7 +143,7 @@ export function buildVideoFilter(meta: VideoProbeMeta): string {
       targetDar = darFromMeta
     }
   } else if (!sar && !darFromMeta) {
-    logger.warn(LogCategory.MAIN, '[视频流] SAR/DAR 均不可用，按假设方形像素降级')
+    logger.debug(LogCategory.MAIN, '[视频流] SAR/DAR 均不可用，按假设方形像素降级')
   }
 
   if (targetDar) {

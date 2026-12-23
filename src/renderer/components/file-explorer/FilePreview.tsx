@@ -355,6 +355,89 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     realtimeSubtitles.notifySeek(targetSec)
   }
 
+  const videoKeyboardSeekRef = useRef({
+    streamLogicalTime,
+    playbackTimeSec,
+    videoDuration,
+    isVideoPlaying,
+    isStreamFullscreen,
+    handleUnifiedSeek,
+    revealControls: handleVideoContainerMouseMove
+  })
+  videoKeyboardSeekRef.current = {
+    streamLogicalTime,
+    playbackTimeSec,
+    videoDuration,
+    isVideoPlaying,
+    isStreamFullscreen,
+    handleUnifiedSeek,
+    revealControls: handleVideoContainerMouseMove
+  }
+
+  // 视频播放时统一接管左右方向键（±10s 快退/快进），防止事件冒泡到文件列表切换文件或触发进度条 0.1s 微调重拉流
+  useEffect(() => {
+    if (category !== FileCategory.VIDEO || videoDecodeFailed) return
+    const handleVideoKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+
+      const target = e.target instanceof HTMLElement ? e.target : null
+      if (target) {
+        const tag = target.tagName
+        if (tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return
+        if (tag === 'INPUT') {
+          const testId = target.getAttribute('data-testid')
+          if (testId !== 'video-progress-slider') return
+        }
+      }
+
+      const latest = videoKeyboardSeekRef.current
+      const activeEl = document.activeElement
+      const focusInsidePlayer = Boolean(
+        streamWrapperRef.current &&
+        ((activeEl instanceof Node && streamWrapperRef.current.contains(activeEl)) ||
+          (target instanceof Node && streamWrapperRef.current.contains(target)))
+      )
+      const isOverlayOpen = usePreviewOverlayStore.getState().isOpen
+      if (
+        !latest.isStreamFullscreen &&
+        !isOverlayOpen &&
+        !focusInsidePlayer &&
+        !latest.isVideoPlaying
+      ) {
+        return
+      }
+
+      const activeStream = streamSessionRef.current
+      const duration = activeStream
+        ? activeStream.durationSec
+        : videoRef.current &&
+            Number.isFinite(videoRef.current.duration) &&
+            videoRef.current.duration > 0
+          ? videoRef.current.duration
+          : latest.videoDuration > 0
+            ? latest.videoDuration
+            : null
+      if (typeof duration !== 'number' || !Number.isFinite(duration) || duration <= 0) return
+
+      const currentSec = activeStream
+        ? latest.streamLogicalTime
+        : videoRef.current && Number.isFinite(videoRef.current.currentTime)
+          ? videoRef.current.currentTime
+          : latest.playbackTimeSec
+      const delta = e.key === 'ArrowLeft' ? -10 : 10
+      const nextSec = Math.min(duration, Math.max(0, currentSec + delta))
+
+      e.preventDefault()
+      e.stopPropagation()
+      latest.handleUnifiedSeek(nextSec)
+      latest.revealControls()
+    }
+
+    window.addEventListener('keydown', handleVideoKeyDown, true)
+    return () => window.removeEventListener('keydown', handleVideoKeyDown, true)
+  }, [category, videoDecodeFailed])
+
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null)
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
     width: 0,
@@ -1267,12 +1350,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 /* 统一视频播放器容器：原生播放与软解流式播放共用一套隐藏原生控件 + hover fade 自定义播放条 + 全屏容器 */
                 <div
                   ref={streamWrapperRef}
+                  tabIndex={-1}
                   data-testid="video-player-container"
                   onMouseEnter={handleVideoContainerMouseEnter}
                   onMouseMove={handleVideoContainerMouseMove}
                   onMouseLeave={handleVideoContainerMouseLeave}
                   className={cn(
-                    'relative flex items-center justify-center overflow-hidden rounded bg-black/95',
+                    'relative flex items-center justify-center overflow-hidden rounded bg-black/95 outline-none',
                     isStreamFullscreen
                       ? 'w-full h-full max-w-none max-h-none rounded-none bg-black'
                       : mediaFitMode === 'fit-width'
@@ -1288,6 +1372,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       key={`stream-video-${streamSession.streamId}`}
                       ref={videoRef}
                       src={streamSession.streamUrl}
+                      crossOrigin="anonymous"
                       poster={seekPlaceholder?.poster}
                       controls={false}
                       autoPlay
@@ -1317,7 +1402,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                         }
                         return Object.keys(style).length > 0 ? style : undefined
                       })()}
-                      onClick={handleUnifiedTogglePlay}
+                      onClick={() => {
+                        streamWrapperRef.current?.focus({ preventScroll: true })
+                        handleUnifiedTogglePlay()
+                      }}
                       onDoubleClick={handleToggleStreamFullscreen}
                       onLoadedMetadata={handleVideoLoadedMetadata}
                       onCanPlay={handleCanPlay}
@@ -1370,7 +1458,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                             ? { maxHeight: `${maxVerticalMediaHeight}px` }
                             : undefined
                       }
-                      onClick={handleUnifiedTogglePlay}
+                      onClick={() => {
+                        streamWrapperRef.current?.focus({ preventScroll: true })
+                        handleUnifiedTogglePlay()
+                      }}
                       onDoubleClick={handleToggleStreamFullscreen}
                       onLoadedMetadata={handleVideoLoadedMetadata}
                       onDurationChange={e => {
@@ -1405,6 +1496,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       {t('您的浏览器不支持视频播放')}
                     </video>
                   )}
+                  {streamSession && seekPlaceholder?.poster && (
+                    <img
+                      src={seekPlaceholder.poster}
+                      alt=""
+                      aria-hidden="true"
+                      data-testid="stream-seek-poster-overlay"
+                      className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain"
+                    />
+                  )}
                   <StreamVideoControls
                     currentSec={streamSession ? streamLogicalTime : playbackTimeSec}
                     durationSec={
@@ -1419,6 +1519,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     volume={mediaVolume}
                     playbackRate={mediaPlaybackRate}
                     highlightRange={highlightRange}
+                    subtitleRanges={
+                      realtimeSubtitles.subtitleEnabled
+                        ? realtimeSubtitles.subtitleCoveredRanges
+                        : undefined
+                    }
                     fullscreen={isStreamFullscreen}
                     isSoftDecode={Boolean(streamSession)}
                     seekStepSec={10}

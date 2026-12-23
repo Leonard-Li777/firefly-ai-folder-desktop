@@ -457,4 +457,54 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
     await svc.stopSession({ sessionId: res.sessionId })
     expect(svc.isSubtitleForegroundActive()).toBe(false)
   })
+
+  it('快速切换视频时旧会话 stopSession 不会中断已在途的新视频 startSession', async () => {
+    let resolveDurationB: ((ms: number) => void) | null = null
+    const svc = new SubtitleRuntimeService({
+      db,
+      asrEngine: new MockAsrEngine({ detectedLang: 'en', delayMs: 5 }),
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      resolveVideoDurationMs: async filePath => {
+        if (filePath.includes('video-b')) {
+          return new Promise<number>(resolve => {
+            resolveDurationB = resolve
+          })
+        }
+        return 30_000
+      }
+    })
+
+    // 1. 启动视频 A
+    const sessionA = await svc.startSession(7, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_video_a',
+      filePath: 'D:\\video-a.mp4',
+      tgtLang: 'zh-CN',
+      bilingualMode: true,
+      playheadMs: 0
+    })
+    expect(svc.isSubtitleForegroundActive()).toBe(true)
+
+    // 2. 启动视频 B（异步挂起在 resolveVideoDurationMs），同时旧组件清理触发 stopSession(A)
+    const startBPromise = svc.startSession(7, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_video_b',
+      filePath: 'D:\\video-b.mp4',
+      tgtLang: 'zh-CN',
+      bilingualMode: true,
+      playheadMs: 0
+    })
+    await new Promise(r => setTimeout(r, 10))
+    await svc.stopSession({ sessionId: sessionA.sessionId })
+
+    // 3. 放行视频 B：B 不应被旧 stopSession(A) 误杀，应成为活跃会话
+    resolveDurationB?.(45_000)
+    const sessionB = await startBPromise
+    expect(sessionB.sessionId).toBeTruthy()
+    expect(sessionB.sessionId).not.toBe(sessionA.sessionId)
+    expect(svc.isSubtitleForegroundActive()).toBe(true)
+
+    await svc.stopSession({ sessionId: sessionB.sessionId })
+    expect(svc.isSubtitleForegroundActive()).toBe(false)
+  })
 })
