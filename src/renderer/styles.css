@@ -531,3 +531,130 @@ html:lang(fr) :where(label.form-label) {
 .tts-bar-pulse-highlight {
   animation: tts-bar-pulse 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
+
+/* ==========================================================================
+   持久引导序号徽标：音符顺序跳动动效（多徽标按序轮跳，单徽标节律循环）
+   ========================================================================== */
+@keyframes persistent-badge-hop-top {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  16% {
+    transform: translateY(2px) scale(1.08, 0.92);
+  }
+  42% {
+    transform: translateY(-9px) scale(0.95, 1.08);
+  }
+  68% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  84% {
+    transform: translateY(-3.5px) scale(0.99, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes persistent-badge-hop-bottom {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  16% {
+    transform: translateY(-2px) scale(1.08, 0.92);
+  }
+  42% {
+    transform: translateY(9px) scale(0.95, 1.08);
+  }
+  68% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  84% {
+    transform: translateY(3.5px) scale(0.99, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes persistent-badge-hop-left {
+  0% {
+    transform: translateX(0) scale(1, 1);
+  }
+  16% {
+    transform: translateX(2px) scale(0.92, 1.08);
+  }
+  42% {
+    transform: translateX(-9px) scale(1.08, 0.95);
+  }
+  68% {
+    transform: translateX(0) scale(0.95, 1.05);
+  }
+  84% {
+    transform: translateX(-3.5px) scale(1.02, 0.99);
+  }
+  100% {
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
+@keyframes persistent-badge-hop-right {
+  0% {
+    transform: translateX(0) scale(1, 1);
+  }
+  16% {
+    transform: translateX(-2px) scale(0.92, 1.08);
+  }
+  42% {
+    transform: translateX(9px) scale(1.08, 0.95);
+  }
+  68% {
+    transform: translateX(0) scale(0.95, 1.05);
+  }
+  84% {
+    transform: translateX(3.5px) scale(1.02, 0.99);
+  }
+  100% {
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
+.persistent-tooltip-badge-hop-top-turn {
+  will-change: transform;
+  animation: persistent-badge-hop-top 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both !important;
+}
+
+.persistent-tooltip-badge-hop-bottom-turn {
+  will-change: transform;
+  animation: persistent-badge-hop-bottom 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both !important;
+}
+
+.persistent-tooltip-badge-hop-left-turn {
+  will-change: transform;
+  animation: persistent-badge-hop-left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both !important;
+}
+
+.persistent-tooltip-badge-hop-right-turn {
+  will-change: transform;
+  animation: persistent-badge-hop-right 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both !important;
+}
+
+.persistent-tooltip-badge-hop-top-loop {
+  will-change: transform;
+  animation: persistent-badge-hop-top 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) infinite !important;
+}
+
+.persistent-tooltip-badge-hop-bottom-loop {
+  will-change: transform;
+  animation: persistent-badge-hop-bottom 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) infinite !important;
+}
+
+.persistent-tooltip-badge-hop-left-loop {
+  will-change: transform;
+  animation: persistent-badge-hop-left 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) infinite !important;
+}
+
+.persistent-tooltip-badge-hop-right-loop {
+  will-change: transform;
+  animation: persistent-badge-hop-right 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) infinite !important;
+}
