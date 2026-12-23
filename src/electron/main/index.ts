@@ -752,16 +752,8 @@ ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', as
       import('./ipc-handlers/region')
     ])
       .then(async ([{ regionDetectionService }, { regionIpcController }]) => {
-        const before = resolveAppRegionState()
         await regionDetectionService.probe()
-        const after = resolveAppRegionState()
-        if (
-          after.hasAppEnvProbeConflict !== before.hasAppEnvProbeConflict ||
-          after.suggestedRegion !== before.suggestedRegion ||
-          after.canSwitchInAuth !== before.canSwitchInAuth
-        ) {
-          regionIpcController.broadcastRegionState()
-        }
+        regionIpcController.broadcastIfChanged()
       })
       .catch(err => {
         logger.warn(LogCategory.MAIN, '[RegionProbe] LANGUAGE_CONFIRMED 后台首探异常:', err)

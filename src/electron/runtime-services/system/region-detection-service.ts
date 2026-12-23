@@ -430,7 +430,7 @@ export class RegionDetectionService {
       setLatestRegionProbeResult(result, probeSeq)
       logger.info(
         LogCategory.SYSTEM,
-        `[RegionProbe][DEV-SIM step=${stepIdx + 1}/${sim.probeSequence.length}] online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, cnTimedOut=${cnTimedOut}, intlTimedOut=${intlTimedOut}, tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}`
+        `[RegionProbe][DEV-SIM step=${stepIdx + 1}/${sim.probeSequence.length}] tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}, online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, cnTimedOut=${cnTimedOut}, intlTimedOut=${intlTimedOut}`
       )
       return result
     }
@@ -480,7 +480,7 @@ export class RegionDetectionService {
 
       logger.info(
         LogCategory.SYSTEM,
-        `[RegionProbe] 并发探测完成: online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, cnTimedOut=${Boolean(result.cnTimedOut)}, intlTimedOut=${Boolean(result.intlTimedOut)}, cnHitHost=${cnOutcome.hitHost || 'none'}, intlHitHost=${intlOutcome.hitHost || 'none'}, tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}, timeoutOccurred=${result.timeoutOccurred}`
+        `[RegionProbe] 并发探测完成: tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}, online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, cnTimedOut=${Boolean(result.cnTimedOut)}, intlTimedOut=${Boolean(result.intlTimedOut)}, cnHitHost=${cnOutcome.hitHost || 'none'}, intlHitHost=${intlOutcome.hitHost || 'none'}, timeoutOccurred=${result.timeoutOccurred}`
       )
 
       return result

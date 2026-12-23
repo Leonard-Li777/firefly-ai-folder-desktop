@@ -643,4 +643,42 @@ describe('useRegionAuthSwitcher (未确权态显式锁定 & Ticket 04 五项实�
       unmount()
     }
   })
+
+  it('AC-2: 零 region:stateChanged 事件时，打开弹窗的 probe({ force: true }) 通过返回 state 兜底露出双区 Tab 且不翻转 selectedRegion', async () => {
+    const initial = createRegionState({
+      activeRegion: 'intl',
+      pendingAuthRegion: null,
+      confirmed: true,
+      source: 'app_env_file',
+      activationEstablished: false,
+      canSwitchInAuth: false,
+      hasAppEnvProbeConflict: false,
+      suggestedRegion: 'intl'
+    })
+    installRegionBridge(initial)
+    const probeMock = (window as any).electronAPI.region.probe as ReturnType<typeof vi.fn>
+    probeMock.mockResolvedValue({
+      ok: true,
+      result: { online: true, suggestedRegion: 'cn' },
+      state: {
+        ...initial,
+        canSwitchInAuth: true,
+        hasAppEnvProbeConflict: true,
+        suggestedRegion: 'cn'
+      }
+    })
+
+    // 注意：全程不调用 emitState，完全验证 probe() 返回 state 写回兜底链路
+    const { result } = renderHook(() =>
+      useRegionAuthSwitcher({ open: true, logPrefix: '[AC2StateWriteback]' })
+    )
+
+    await waitFor(() => {
+      expect(probeMock).toHaveBeenCalledWith({ force: true })
+      expect(result.current.canShowRegionTabs).toBe(true)
+      expect(result.current.showConflictNotice).toBe(true)
+    })
+    // 严守 ADR-0062：不静默翻转已渲染的 selectedRegion
+    expect(result.current.selectedRegion).toBe('intl')
+  })
 })

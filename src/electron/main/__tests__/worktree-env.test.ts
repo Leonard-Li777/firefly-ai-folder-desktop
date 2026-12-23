@@ -46,6 +46,7 @@ import {
   evaluateAppEnvProbeConflict,
   allocateProbeSeq,
   setLatestRegionProbeResult,
+  registerRegionProbeUpdatedListener,
   resolveDefaultLanguageForRegion,
   setPendingAuthRegion,
   resolveAuthTargetRegion,
@@ -1022,5 +1023,109 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
     expect(peerDirectState.hasAppEnvProbeConflict).toBe(true)
     expect(peerDirectState.canSwitchInAuth).toBe(true)
     expect(peerDirectState.suggestedRegion).toBe('cn')
+  })
+
+  it('registerRegionProbeUpdatedListener：接受新探针结果时通知、快照安全、异常隔离且 _resetCachedInfoForTesting 仅清探针监听器', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const calls: string[] = []
+      let unsubSelf: (() => void) | null = null
+
+      unsubSelf = registerRegionProbeUpdatedListener(() => {
+        calls.push('listener-1')
+        unsubSelf?.()
+      })
+      registerRegionProbeUpdatedListener(() => {
+        calls.push('listener-2-throws')
+        throw new Error('boom')
+      })
+      const unsub3 = registerRegionProbeUpdatedListener(() => {
+        calls.push('listener-3')
+      })
+
+      const seq1 = allocateProbeSeq()
+      const seq2 = allocateProbeSeq()
+
+      // seq2 先写入 -> 3 个监听器均应按快照顺序执行，listener-2 抛错不阻塞 listener-3
+      setLatestRegionProbeResult(
+        {
+          online: true,
+          cnReachable: true,
+          intlReachable: true,
+          timezoneRegion: 'cn',
+          rawTimeZone: 'Asia/Shanghai',
+          suggestedRegion: 'cn',
+          probedAt: Date.now()
+        },
+        seq2
+      )
+      expect(calls).toEqual(['listener-1', 'listener-2-throws', 'listener-3'])
+      expect(warnSpy).toHaveBeenCalledTimes(1)
+
+      // 过期 seq1 被拒绝 -> 不得触发监听器
+      calls.length = 0
+      setLatestRegionProbeResult(
+        {
+          online: true,
+          cnReachable: false,
+          intlReachable: true,
+          timezoneRegion: 'intl',
+          rawTimeZone: 'UTC',
+          suggestedRegion: 'intl',
+          probedAt: Date.now()
+        },
+        seq1
+      )
+      expect(calls).toEqual([])
+
+      // listener-1 已在首次回调中自退订；再次写入 seq3 仅触发 listener-2 和 listener-3
+      const seq3 = allocateProbeSeq()
+      setLatestRegionProbeResult(
+        {
+          online: true,
+          cnReachable: true,
+          intlReachable: false,
+          timezoneRegion: 'cn',
+          rawTimeZone: 'Asia/Shanghai',
+          suggestedRegion: 'cn',
+          probedAt: Date.now()
+        },
+        seq3
+      )
+      expect(calls).toEqual(['listener-2-throws', 'listener-3'])
+      unsub3()
+    } finally {
+      warnSpy.mockRestore()
+    }
+
+    // 独立模块实例验证：_resetCachedInfoForTesting() 清空 probe 监听器，但绝不清空 activationEstablishedReader，且不污染主模块状态
+    vi.resetModules()
+    try {
+      const isolated = await import('../worktree-env')
+      const readerSpy = vi.fn(() => false)
+      isolated.registerActivationEstablishedReader(readerSpy)
+      const afterResetListener = vi.fn()
+      isolated.registerRegionProbeUpdatedListener(afterResetListener)
+
+      isolated._resetCachedInfoForTesting()
+      const seq4 = isolated.allocateProbeSeq()
+      isolated.setLatestRegionProbeResult(
+        {
+          online: true,
+          cnReachable: true,
+          intlReachable: true,
+          timezoneRegion: 'cn',
+          rawTimeZone: 'Asia/Shanghai',
+          suggestedRegion: 'cn',
+          probedAt: Date.now()
+        },
+        seq4
+      )
+      expect(afterResetListener).not.toHaveBeenCalled()
+      expect(isolated.resolveAppRegionState().activationEstablished).toBe(false)
+      expect(readerSpy).toHaveBeenCalled()
+    } finally {
+      vi.resetModules()
+    }
   })
 })

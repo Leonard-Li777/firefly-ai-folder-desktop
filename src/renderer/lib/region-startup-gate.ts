@@ -7,7 +7,11 @@
  */
 
 import { useSyncExternalStore } from 'react'
-import type { AppRegion } from './app-region'
+import {
+  applyAppRegionStateSnapshot,
+  type AppRegion,
+  type AppRegionStateSnapshot
+} from './app-region'
 
 export interface RendererProbeOutcome {
   online: boolean
@@ -43,7 +47,13 @@ export function getInFlightRegionProbe(): Promise<RendererProbeOutcome> | null {
  */
 export function runSharedRegionProbe(
   probeFn: () => Promise<
-    { ok: boolean; result?: { online: boolean; suggestedRegion?: AppRegion } } | null | undefined
+    | {
+        ok: boolean
+        result?: { online: boolean; suggestedRegion?: AppRegion }
+        state?: Partial<AppRegionStateSnapshot>
+      }
+    | null
+    | undefined
   >,
   options?: {
     timeoutMs?: number
@@ -60,6 +70,11 @@ export function runSharedRegionProbe(
   const onSettled = options?.onSettled
   const promise = probeRegionWithTimeout(probeFn, {
     timeoutMs: options?.timeoutMs,
+    onStateSnapshot: state => {
+      if (myGen === latestProbeGeneration) {
+        applyAppRegionStateSnapshot(state)
+      }
+    },
     onSettled: onSettled
       ? outcome => {
           if (myGen === latestProbeGeneration) {
@@ -133,10 +148,17 @@ export function _resetInFlightRegionProbeForTesting(): void {
  */
 export function probeRegionWithTimeout(
   probeFn: () => Promise<
-    { ok: boolean; result?: { online: boolean; suggestedRegion?: AppRegion } } | null | undefined
+    | {
+        ok: boolean
+        result?: { online: boolean; suggestedRegion?: AppRegion }
+        state?: Partial<AppRegionStateSnapshot>
+      }
+    | null
+    | undefined
   >,
   options?: {
     timeoutMs?: number
+    onStateSnapshot?: (state: Partial<AppRegionStateSnapshot>) => void
     onSettled?: (outcome: RendererProbeOutcome) => void
   }
 ): Promise<RendererProbeOutcome> {
@@ -159,6 +181,9 @@ export function probeRegionWithTimeout(
       .then(() => probeFn())
       .then(res => {
         if (settled) return
+        if (res?.ok && res.state) {
+          options?.onStateSnapshot?.(res.state)
+        }
         if (res?.ok && res.result) {
           finish({
             online: Boolean(res.result.online),
