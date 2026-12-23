@@ -12,6 +12,7 @@ import { UNSAFE_LocationContext } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import { useViewVisible } from '../../lib/view-visibility'
 import { useSearchStore } from '../../stores/search-store'
+import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { t } from '@app/languages'
 import {
   registerActiveBadge,
@@ -109,6 +110,7 @@ interface PersistentTooltipBaseProps {
   triggerClassName?: string
   zIndexClassName?: string // 默认 'z-[30]'；GlobalSearchOverlay 内 'z-[40]'；MiniViewDisplaySettingsPopover 内 'z-[10000]'
   allowInSearchOverlay?: boolean // 默认 false；true 时允许在 GlobalSearchOverlay 打开期间渲染
+  allowInPluginCenter?: boolean // 默认 false；true 时允许在 PluginCenterOverlay 打开期间渲染
   visible?: boolean // 外部控制显示
   onClose?: () => void
   onDismiss?: () => void // 持久化消隐时触发（幂等，仅触发一次）
@@ -169,6 +171,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
     triggerClassName,
     zIndexClassName = 'z-[30]',
     allowInSearchOverlay = false,
+    allowInPluginCenter = false,
     visible = true,
     onClose,
     onDismiss,
@@ -184,8 +187,12 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
 
   const isViewVisible = useViewVisible()
   const isSearchOverlayOpen = useSearchStore(state => state.isSearchOverlayOpen)
+  const isPluginCenterOpen = usePluginCenterStore(state => state.isOverlayOpen)
   const effectiveVisible =
-    visible && isViewVisible && (!isSearchOverlayOpen || allowInSearchOverlay)
+    visible &&
+    isViewVisible &&
+    (!isSearchOverlayOpen || allowInSearchOverlay) &&
+    (!isPluginCenterOpen || allowInPluginCenter)
 
   const isDismissed = useTooltipDismissed(id)
   const badgeInstanceId = useId()
@@ -385,7 +392,15 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
       }
     }
     return undefined
-  }, [show, isIntersecting, isPersistent, isViewVisible, isSearchOverlayOpen, pathname])
+  }, [
+    show,
+    isIntersecting,
+    isPersistent,
+    isViewVisible,
+    isSearchOverlayOpen,
+    isPluginCenterOpen,
+    pathname
+  ])
 
   const dismissPermanently = () => {
     if (isTooltipDismissed(id)) return
