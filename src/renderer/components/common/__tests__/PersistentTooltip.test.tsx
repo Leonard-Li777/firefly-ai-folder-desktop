@@ -8,6 +8,7 @@ import { PersistentTooltip } from '../PersistentTooltip'
 import { BADGE_BOUNCE_SLOT_MS, resetBadgeBounceScheduler } from '../badge-bounce-scheduler'
 import { ViewVisibilityContext } from '../../../lib/view-visibility'
 import { useSearchStore } from '../../../stores/search-store'
+import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 
 vi.mock('@app/languages', () => ({
   t: (str: string) => str
@@ -255,6 +256,7 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
     localStorage.clear()
     resetBadgeBounceScheduler()
     useSearchStore.setState({ isSearchOverlayOpen: false })
+    usePluginCenterStore.setState({ isOverlayOpen: false })
     ;(globalThis as unknown as Record<string, unknown>).IntersectionObserver =
       MockIntersectionObserver
     ;(globalThis as unknown as Record<string, unknown>).ResizeObserver = MockResizeObserver
@@ -274,6 +276,7 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
   afterEach(() => {
     resetBadgeBounceScheduler()
     useSearchStore.setState({ isSearchOverlayOpen: false })
+    usePluginCenterStore.setState({ isOverlayOpen: false })
     vi.restoreAllMocks()
     vi.useRealTimers()
   })
@@ -471,6 +474,49 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
     expect(localStorage.getItem('tooltip_dismissed_badge_page_level')).toBeNull()
   })
 
+  it('插件中心覆盖层开启时自动抑制底部页面徽标不穿透，关闭后恢复展示且不误写已读', () => {
+    render(
+      <MemoryRouter>
+        <PersistentTooltip id="badge_under_plugin" mode="badge" step={1} visible={true} delay={0}>
+          <button type="button">底部页面按钮</button>
+        </PersistentTooltip>
+        <PersistentTooltip
+          id="badge_in_plugin"
+          mode="badge"
+          step={1}
+          visible={true}
+          delay={0}
+          allowInPluginCenter={true}
+        >
+          <button type="button">插件中心内按钮</button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_under_plugin')).toBeTruthy()
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_in_plugin')).toBeTruthy()
+
+    // 打开插件中心：底部页面徽标立即隐藏，不穿透显示在插件中心上
+    act(() => {
+      usePluginCenterStore.setState({ isOverlayOpen: true })
+    })
+    expect(screen.queryByTestId('persistent-tooltip-badge-badge_under_plugin')).toBeNull()
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_in_plugin')).toBeTruthy()
+    expect(localStorage.getItem('tooltip_dismissed_badge_under_plugin')).toBeNull()
+
+    // 关闭插件中心：底部页面徽标重新展示
+    act(() => {
+      usePluginCenterStore.setState({ isOverlayOpen: false })
+    })
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByTestId('persistent-tooltip-badge-badge_under_plugin')).toBeTruthy()
+  })
+
   it('动态切换 id（不带 key）时按新 id 读取已读状态，且 localStorage 异常时降级内存态不崩溃', () => {
     localStorage.setItem('tooltip_dismissed_badge_id_b', 'true')
 
@@ -522,13 +568,34 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
     // 故意乱序渲染（3, 1, 2），验证仍严格按 step 1 -> 2 -> 3 顺序跳动
     render(
       <MemoryRouter>
-        <PersistentTooltip id="seq_3" mode="badge" step={3} position="bottom" visible={true} delay={0}>
+        <PersistentTooltip
+          id="seq_3"
+          mode="badge"
+          step={3}
+          position="bottom"
+          visible={true}
+          delay={0}
+        >
           <button type="button">步骤三</button>
         </PersistentTooltip>
-        <PersistentTooltip id="seq_1" mode="badge" step={1} position="left" visible={true} delay={0}>
+        <PersistentTooltip
+          id="seq_1"
+          mode="badge"
+          step={1}
+          position="left"
+          visible={true}
+          delay={0}
+        >
           <button type="button">步骤一</button>
         </PersistentTooltip>
-        <PersistentTooltip id="seq_2" mode="badge" step={2} position="bottom" visible={true} delay={0}>
+        <PersistentTooltip
+          id="seq_2"
+          mode="badge"
+          step={2}
+          position="bottom"
+          visible={true}
+          delay={0}
+        >
           <button type="button">步骤二</button>
         </PersistentTooltip>
       </MemoryRouter>
