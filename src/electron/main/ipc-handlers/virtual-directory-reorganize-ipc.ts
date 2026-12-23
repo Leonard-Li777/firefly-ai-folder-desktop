@@ -49,9 +49,8 @@ export function registerVirtualDirectoryReorganizeIpc() {
 
       try {
         if (aiServiceMode === 'local' && options?.isRescue) {
-          const { engineBridgeService, matchesEngineTargetMode } = await import(
-            '../../runtime-services/engine-bridge'
-          )
+          const { engineBridgeService, matchesEngineTargetMode } =
+            await import('../../runtime-services/engine-bridge')
           const engineSnap = engineBridgeService.getSnapshot()
           const isLocalLanguageReady =
             engineSnap.connected &&

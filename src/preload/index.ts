@@ -9,6 +9,28 @@ import { ipcRenderer } from 'electron'
 import type {
   AvEnhanceItem,
   ResolvedWeMMConfig,
+  SubtitleCapabilitySummaryResponse,
+  SubtitleControlQueueRequest,
+  SubtitleControlQueueResponse,
+  SubtitleCuePatchEvent,
+  SubtitleEditCueRequest,
+  SubtitleEditCueResponse,
+  SubtitleEnqueueBackgroundRequest,
+  SubtitleEnqueueImmediateRequest,
+  SubtitleJobProgressEvent,
+  SubtitleJobRemovedEvent,
+  SubtitleListQueueRequest,
+  SubtitleListQueueResponse,
+  SubtitleModelReadiness,
+  SubtitleProbeTracksRequest,
+  SubtitleProbeTracksResponse,
+  SubtitleSeekRequest,
+  SubtitleSeekResponse,
+  SubtitleSetAutoBgExtractRequest,
+  SubtitleStartSessionRequest,
+  SubtitleStartSessionResponse,
+  SubtitleStopSessionRequest,
+  VideoSubtitleJobRecord,
   WeMMExecutionMode,
   WeMMIpcErrorCode
 } from '@firefly/types'
@@ -301,6 +323,80 @@ export const avEnhancePreloadBridge: IAvEnhanceBridge = {
     ipcRenderer.on('av-enhance:setup-state', handler as any)
     return () => {
       ipcRenderer.removeListener('av-enhance:setup-state', handler as any)
+    }
+  }
+}
+
+export interface ISubtitleBridge {
+  probeTracks: (req: SubtitleProbeTracksRequest) => Promise<SubtitleProbeTracksResponse>
+  startSession: (
+    req: SubtitleStartSessionRequest
+  ) => Promise<SubtitleStartSessionResponse | { cancelled: true; error: string }>
+  stopSession: (req: SubtitleStopSessionRequest) => Promise<{ success: boolean }>
+  seek: (req: SubtitleSeekRequest) => Promise<SubtitleSeekResponse>
+  editCue: (req: SubtitleEditCueRequest) => Promise<SubtitleEditCueResponse>
+  enqueueImmediate: (
+    req: SubtitleEnqueueImmediateRequest
+  ) => Promise<
+    | { job: VideoSubtitleJobRecord; created: boolean; promoted: boolean }
+    | { blockedReason: SubtitleModelReadiness }
+  >
+  enqueueBackground: (
+    req: SubtitleEnqueueBackgroundRequest
+  ) => Promise<{ jobs: VideoSubtitleJobRecord[]; blockedReason?: SubtitleModelReadiness }>
+  listQueue: (req: SubtitleListQueueRequest) => Promise<SubtitleListQueueResponse>
+  controlQueue: (req: SubtitleControlQueueRequest) => Promise<SubtitleControlQueueResponse>
+  getCapability: () => Promise<SubtitleCapabilitySummaryResponse>
+  setAutoBgExtract: (req: SubtitleSetAutoBgExtractRequest) => Promise<{
+    success: boolean
+    autoBgExtractEnabled: boolean
+    onlyWhenIdle: boolean
+    onlyOnAcPower: boolean
+    defaultTargetLang: string
+  }>
+  onCuePatch: (callback: (event: SubtitleCuePatchEvent) => void) => () => void
+  onJobProgress: (callback: (event: SubtitleJobProgressEvent) => void) => () => void
+  onJobRemoved: (callback: (event: SubtitleJobRemovedEvent) => void) => () => void
+}
+
+export const subtitlePreloadBridge: ISubtitleBridge = {
+  probeTracks: (req: SubtitleProbeTracksRequest) =>
+    ipcRenderer.invoke('subtitle:probe-tracks', req),
+  startSession: (req: SubtitleStartSessionRequest) =>
+    ipcRenderer.invoke('subtitle:start-session', req),
+  stopSession: (req: SubtitleStopSessionRequest) =>
+    ipcRenderer.invoke('subtitle:stop-session', req),
+  seek: (req: SubtitleSeekRequest) => ipcRenderer.invoke('subtitle:seek', req),
+  editCue: (req: SubtitleEditCueRequest) => ipcRenderer.invoke('subtitle:edit-cue', req),
+  enqueueImmediate: (req: SubtitleEnqueueImmediateRequest) =>
+    ipcRenderer.invoke('subtitle:enqueue-immediate', req),
+  enqueueBackground: (req: SubtitleEnqueueBackgroundRequest) =>
+    ipcRenderer.invoke('subtitle:enqueue-background', req),
+  listQueue: (req: SubtitleListQueueRequest) => ipcRenderer.invoke('subtitle:list-queue', req),
+  controlQueue: (req: SubtitleControlQueueRequest) =>
+    ipcRenderer.invoke('subtitle:control-queue', req),
+  getCapability: () => ipcRenderer.invoke('subtitle:get-capability'),
+  setAutoBgExtract: (req: SubtitleSetAutoBgExtractRequest) =>
+    ipcRenderer.invoke('subtitle:set-auto-bg-extract', req),
+  onCuePatch: (callback: (event: SubtitleCuePatchEvent) => void) => {
+    const handler = (_event: unknown, payload: SubtitleCuePatchEvent) => callback(payload)
+    ipcRenderer.on('subtitle:cue-patch', handler as any)
+    return () => {
+      ipcRenderer.removeListener('subtitle:cue-patch', handler as any)
+    }
+  },
+  onJobProgress: (callback: (event: SubtitleJobProgressEvent) => void) => {
+    const handler = (_event: unknown, payload: SubtitleJobProgressEvent) => callback(payload)
+    ipcRenderer.on('subtitle:job-progress', handler as any)
+    return () => {
+      ipcRenderer.removeListener('subtitle:job-progress', handler as any)
+    }
+  },
+  onJobRemoved: (callback: (event: SubtitleJobRemovedEvent) => void) => {
+    const handler = (_event: unknown, payload: SubtitleJobRemovedEvent) => callback(payload)
+    ipcRenderer.on('subtitle:job-removed', handler as any)
+    return () => {
+      ipcRenderer.removeListener('subtitle:job-removed', handler as any)
     }
   }
 }

@@ -193,6 +193,28 @@ export async function startDatabaseRuntimeWatchers(options?: {
   }
 
   try {
+    const [
+      { initSubtitleRuntimeService },
+      { createElectronSubtitleBroadcaster },
+      { omniService },
+      { engineBridgeService }
+    ] = await Promise.all([
+      import('../../runtime-services/ai/subtitle-runtime-service'),
+      import('../../ipc/subtitles'),
+      import('../../runtime-services/system/omni-service'),
+      import('../../runtime-services/engine-bridge')
+    ])
+    initSubtitleRuntimeService({
+      db: databaseService.db,
+      broadcaster: createElectronSubtitleBroadcaster(),
+      resolveOmniBaseUrl: () => omniService.getBaseUrl(),
+      resolveEngineBaseUrl: () => engineBridgeService.getBaseUrl()
+    })
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[Initialization] 初始化 SubtitleRuntimeService 异常:', err)
+  }
+
+  try {
     const { tombstoneGCService } =
       await import('../../runtime-services/modular-resource/tombstone-gc')
     const persistenceFile = path.join(

@@ -690,11 +690,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
 
     // 必须放行发起 IPC 由主进程自动拉起，严禁前端提前拦截
     expect(reorganizeSpy).toHaveBeenCalledTimes(1)
-    expect(toast.loading).toHaveBeenCalledWith(
-      '正在启动：萤核AI引擎',
-      0,
-      'rescue-engine-starting'
-    )
+    expect(toast.loading).toHaveBeenCalledWith('正在启动：萤核AI引擎', 0, 'rescue-engine-starting')
     expect(toast.dismiss).toHaveBeenCalledWith('rescue-engine-starting')
     expect(useOrganizeStore.getState().hasRescueFailed).toBe(false)
     expect(toast.warning).toHaveBeenCalledWith(
@@ -718,12 +714,16 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
 
   it('本地萤核AI引擎离线时点击自动找补且主进程自动拉起成功，应先提示正在启动、收到进度后关闭提示并顺利完成找补', async () => {
     const reorganizeSpy = vi.fn(async () => {
-      mockIpcRenderer.emit('virtual-directory/reorganize-progress', {}, {
-        currentStep: 1,
-        totalSteps: 1,
-        message: '正在整理第 1 批',
-        isRescue: true
-      })
+      mockIpcRenderer.emit(
+        'virtual-directory/reorganize-progress',
+        {},
+        {
+          currentStep: 1,
+          totalSteps: 1,
+          message: '正在整理第 1 批',
+          isRescue: true
+        }
+      )
       return {
         success: true,
         rescueDelta: [{ fileId: '10', dirPath: '技术资料', reason: '匹配成功' }]
@@ -778,11 +778,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     })
 
     expect(reorganizeSpy).toHaveBeenCalledTimes(1)
-    expect(toast.loading).toHaveBeenCalledWith(
-      '正在启动：萤核AI引擎',
-      0,
-      'rescue-engine-starting'
-    )
+    expect(toast.loading).toHaveBeenCalledWith('正在启动：萤核AI引擎', 0, 'rescue-engine-starting')
     expect(toast.dismiss).toHaveBeenCalledWith('rescue-engine-starting')
     expect(toast.warning).not.toHaveBeenCalled()
     expect(useOrganizeStore.getState().rescuePinnedFileMap.get('10')).toEqual(['技术资料'])
@@ -839,11 +835,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
       await Promise.resolve()
     })
 
-    expect(toast.loading).toHaveBeenCalledWith(
-      '正在启动：萤核AI引擎',
-      0,
-      'rescue-engine-starting'
-    )
+    expect(toast.loading).toHaveBeenCalledWith('正在启动：萤核AI引擎', 0, 'rescue-engine-starting')
 
     await act(async () => {
       await result.current.handleStopRescue()

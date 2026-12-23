@@ -75,9 +75,46 @@ export interface SubtitleRuntimeServiceDeps {
   defaultMtModelId?: string
   defaultProfileKey?: string
   onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void
+  resolveOmniBaseUrl?: () => string | null | undefined
+  resolveEngineBaseUrl?: () => string | null | undefined
   isUserPausedBackground?: () => boolean
   isPowerBlocked?: () => boolean
   now?: () => number
+}
+
+const FALLBACK_OMNI_BASE_URL = 'http://127.0.0.1:8765'
+const FALLBACK_ENGINE_BASE_URL = 'http://127.0.0.1:18765'
+
+function safeResolveUrl(
+  resolver: (() => string | null | undefined) | undefined,
+  fallback: string
+): string {
+  try {
+    const url = resolver?.()
+    if (typeof url === 'string' && url.trim().length > 0) {
+      return url.replace(/\/+$/, '')
+    }
+  } catch {
+    // 服务发现未就绪时回退本地默认地址
+  }
+  return fallback
+}
+
+function createDynamicOriginFetch(getBaseUrl: () => string, baseFetch: typeof fetch): typeof fetch {
+  return ((input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    if (typeof input === 'string') {
+      try {
+        const parsed = new URL(input)
+        const liveOrigin = new URL(getBaseUrl()).origin
+        if (parsed.origin !== liveOrigin) {
+          return baseFetch(`${liveOrigin}${parsed.pathname}${parsed.search}`, init)
+        }
+      } catch {
+        // 保持原始 URL
+      }
+    }
+    return baseFetch(input, init)
+  }) as typeof fetch
 }
 
 export class SubtitleRuntimeService {
@@ -118,9 +155,22 @@ export class SubtitleRuntimeService {
       this.calibrator.forceModeC(savedProfile.modeCReason)
     }
 
-    this.asrEngine = deps.asrEngine ?? new OmniAsrHttpClient({ baseUrl: 'http://127.0.0.1:8765' })
+    const getOmniBaseUrl = () => safeResolveUrl(deps.resolveOmniBaseUrl, FALLBACK_OMNI_BASE_URL)
+    const getEngineBaseUrl = () =>
+      safeResolveUrl(deps.resolveEngineBaseUrl, FALLBACK_ENGINE_BASE_URL)
+
+    this.asrEngine =
+      deps.asrEngine ??
+      new OmniAsrHttpClient({
+        baseUrl: getOmniBaseUrl(),
+        fetchImpl: createDynamicOriginFetch(getOmniBaseUrl, globalThis.fetch)
+      })
     this.mtEngine =
-      deps.mtEngine ?? new AiEngineMtBrokerClient({ baseUrl: 'http://127.0.0.1:18765' })
+      deps.mtEngine ??
+      new AiEngineMtBrokerClient({
+        baseUrl: getEngineBaseUrl(),
+        fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
+      })
 
     this.queue = new SubtitleExtractionQueue({
       dao: this.dao,
@@ -517,27 +567,5 @@ export function initSubtitleRuntimeService(
 }
 
 export function getSubtitleRuntimeService(): SubtitleRuntimeService | null {
-  if (singletonSubtitleRuntimeService) {
-    return singletonSubtitleRuntimeService
-  }
-  // 生产主进程懒初始化：数据库就绪后自动挂载实库与 BrowserWindow 推送广播器
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { databaseService } = require('../database') as {
-      databaseService?: { db?: SubtitleDatabaseLike | null }
-    }
-    const db = databaseService?.db ?? null
-    if (!db) return null
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { createElectronSubtitleBroadcaster } = require('../../ipc/subtitles') as {
-      createElectronSubtitleBroadcaster?: () => SubtitlePushBroadcaster
-    }
-    singletonSubtitleRuntimeService = new SubtitleRuntimeService({
-      db,
-      broadcaster: createElectronSubtitleBroadcaster?.()
-    })
-    return singletonSubtitleRuntimeService
-  } catch {
-    return null
-  }
+  return singletonSubtitleRuntimeService
 }

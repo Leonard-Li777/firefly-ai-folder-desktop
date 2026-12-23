@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
 import Database from 'better-sqlite3'
@@ -275,6 +275,119 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
     expect(enLines.length).toBe(2)
     expect(enLines[0].length).toBeLessThanOrEqual(42)
     expect(enLines[1].length).toBeLessThanOrEqual(42)
+  })
+
+  it('destroyed webContents 在 subtitle:start-session 中提前退出，不调用 startSession 且不泄露租约', async () => {
+    const arbiter = new FakeVramArbiter()
+    const svc = new SubtitleRuntimeService({
+      db,
+      asrEngine: new MockAsrEngine({ detectedLang: 'en' }),
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      vramArbiter: arbiter
+    })
+    const startSpy = vi.spyOn(svc, 'startSession')
+
+    const { handlers, ipc } = createFakeIpc()
+    const reg = registerSubtitleIPCHandlers({ ipc, getService: () => svc })
+
+    const deadWin = createFakeSender(99)
+    deadWin.destroy()
+
+    const res = await handlers.get('subtitle:start-session')!(
+      { sender: deadWin.sender },
+      {
+        workspaceId: 1,
+        fileFingerprint: 'fp_dead',
+        filePath: 'D:\\dead.mp4',
+        tgtLang: 'zh-CN',
+        bilingualMode: true,
+        playheadMs: 0
+      }
+    )
+
+    expect(res).toEqual({ cancelled: true, error: 'SENDER_DESTROYED' })
+    expect(startSpy).not.toHaveBeenCalled()
+    expect(svc.isSubtitleForegroundActive()).toBe(false)
+    expect(arbiter.getActiveHolder()).toBeNull()
+    reg.unregister()
+  })
+
+  it('跨窗口越权 stop-session / seek 被拒绝，且非法入参被运行时校验拦截', async () => {
+    const arbiter = new FakeVramArbiter()
+    const svc = new SubtitleRuntimeService({
+      db,
+      asrEngine: new MockAsrEngine({ detectedLang: 'en' }),
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      vramArbiter: arbiter
+    })
+
+    const { handlers, ipc } = createFakeIpc()
+    const reg = registerSubtitleIPCHandlers({ ipc, getService: () => svc })
+
+    const winA = createFakeSender(101)
+    const winB = createFakeSender(202)
+
+    const startRes = await handlers.get('subtitle:start-session')!(
+      { sender: winA.sender },
+      {
+        workspaceId: 1,
+        fileFingerprint: 'fp_own',
+        filePath: 'D:\\own.mp4',
+        tgtLang: 'zh-CN',
+        bilingualMode: true,
+        playheadMs: 0
+      }
+    )
+
+    // 跨窗口 seek / stop 被拒绝
+    await expect(
+      handlers.get('subtitle:seek')!(
+        { sender: winB.sender },
+        { sessionId: startRes.sessionId, positionMs: 5_000 }
+      )
+    ).rejects.toThrow(/Unauthorized/)
+
+    await expect(
+      handlers.get('subtitle:stop-session')!(
+        { sender: winB.sender },
+        { sessionId: startRes.sessionId }
+      )
+    ).rejects.toThrow(/Unauthorized/)
+
+    // 原窗口正常 stop
+    const stopRes = await handlers.get('subtitle:stop-session')!(
+      { sender: winA.sender },
+      { sessionId: startRes.sessionId }
+    )
+    expect(stopRes).toEqual({ success: true })
+
+    // 非法 payload 校验拦截
+    await expect(
+      handlers.get('subtitle:probe-tracks')!(
+        { sender: winA.sender },
+        { workspaceId: 1, fileFingerprint: '', filePath: 'D:\\x.mp4' }
+      )
+    ).rejects.toThrow(/fileFingerprint/)
+
+    await expect(
+      handlers.get('subtitle:seek')!(
+        { sender: winA.sender },
+        { sessionId: 'sid_1', positionMs: Number.NaN }
+      )
+    ).rejects.toThrow(/positionMs/)
+
+    await expect(
+      handlers.get('subtitle:set-auto-bg-extract')!({ sender: winA.sender }, { enabled: 'yes' })
+    ).rejects.toThrow(/enabled/)
+
+    await expect(
+      handlers.get('subtitle:control-queue')!(
+        { sender: winA.sender },
+        { action: 'pause', applyToAll: false, jobId: '' }
+      )
+    ).rejects.toThrow(/jobId/)
+
+    reg.unregister()
   })
 
   it('前端文案与 i18n 静态审计: 零工程黑话、零动态 t() 入参', () => {

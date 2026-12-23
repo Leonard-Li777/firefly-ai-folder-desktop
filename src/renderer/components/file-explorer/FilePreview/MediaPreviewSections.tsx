@@ -858,7 +858,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           {display ? (
             showOriginalLine && expandedLines === 2 ? (
               <div className="space-y-0.5">
-                <div className="line-clamp-1">
+                <div className="line-clamp-2">
                   <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
                     [{formatTimestamp(display.timestampSec)}]
                   </span>
@@ -866,7 +866,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
                 </div>
                 <div
                   data-testid="video-follow-subtitle-original"
-                  className="line-clamp-1 text-[11px] font-normal text-muted-foreground"
+                  className="line-clamp-2 text-[11px] font-normal text-muted-foreground"
                 >
                   {display.originalText}
                 </div>

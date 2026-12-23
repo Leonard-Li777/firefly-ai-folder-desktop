@@ -567,8 +567,9 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
                 })
               )
             }
-            const remLen = extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
-              .length
+            const remLen = extractCleanUnclassifiedFiles(
+              useOrganizeStore.getState().finalTree
+            ).length
             return {
               rescuedCount: roundAppliedFiles.size,
               remainingCount: remLen,
@@ -672,9 +673,7 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             const prevCount = autoRescueAttemptCountsRef.current.get(fid) || 0
             // 若本轮目录树零变化且模型显式返回 dirId="NONE"，提前收敛排除避免空转；否则计数 +1（满 3 轮排除）
             const nextCount =
-              !treeChanged && declinedSet.has(fid)
-                ? MAX_AUTO_RESCUE_FILE_ATTEMPTS
-                : prevCount + 1
+              !treeChanged && declinedSet.has(fid) ? MAX_AUTO_RESCUE_FILE_ATTEMPTS : prevCount + 1
             autoRescueAttemptCountsRef.current.set(fid, nextCount)
           }
         }
