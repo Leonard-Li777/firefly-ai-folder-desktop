@@ -557,7 +557,7 @@ const gridCellAreEqual = (prevProps: GridCellProps, nextProps: GridCellProps): b
   if (prevData.columnWidth !== nextData.columnWidth) return false
   if (prevData.selectionEnabled !== nextData.selectionEnabled) return false
   if (
-    (prevIndex === 0 || nextIndex === 0) &&
+    (prevIndex === 0 || index === 0) &&
     prevData.firstItemGuideBadge !== nextData.firstItemGuideBadge
   ) {
     return false
