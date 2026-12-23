@@ -35,6 +35,7 @@ import {
   cascadeDeleteCentroidPath,
   cascadeRenameCentroidPath
 } from '@pro/smart-clustering/virtual-directory-centroid-service'
+import type { SmartClusteringSchemeOutcome } from '@pro/smart-clustering/smart-clustering-orchestrator'
 import { ClusteringMode } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
@@ -1105,6 +1106,42 @@ export class VirtualDirectoryService {
     // 功能开关降级：向量数据源迁移期间禁用，避免无向量时恒降级返回 null
     if (!HAC_FEATURE_FLAGS.ENABLE_HAC_CLUSTERING) return null
     return this._aiSchemeGenerator!.generateHACClusterScheme(
+      workspaceId,
+      selectedFileIds,
+      userPrompt,
+      options
+    )
+  }
+
+  /**
+   * 旁路结构化返回版本（Spec §3.4.4）：
+   * 透传失败原因、断点续算标记与文档级进度，供 IPC 层向 UI 输出零黑话状态。
+   */
+  async generateHACClusterSchemeWithMeta(
+    workspaceId: number,
+    selectedFileIds?: number[],
+    userPrompt?: string,
+    options?: {
+      distanceThreshold?: number
+      maxLeafSize?: number
+      maxDepth?: number
+      maxRootDirectories?: number
+      maxSubdirectories?: number
+      similarityThreshold?: number
+      embeddingProfile?: string
+      embeddingDim?: number
+      clusteringMode?: ClusteringMode
+      constraints?: {
+        mustLink: Array<[string, string]>
+        cannotLink: Array<[string, string]>
+      }
+    }
+  ): Promise<SmartClusteringSchemeOutcome> {
+    this.ensureInitialized()
+    if (!HAC_FEATURE_FLAGS.ENABLE_HAC_CLUSTERING) {
+      return { ok: false, failureReason: 'engine_error', resumable: false }
+    }
+    return this._aiSchemeGenerator!.generateHACClusterSchemeWithMeta(
       workspaceId,
       selectedFileIds,
       userPrompt,

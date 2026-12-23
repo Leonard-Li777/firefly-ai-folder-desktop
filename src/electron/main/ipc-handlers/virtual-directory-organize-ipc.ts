@@ -23,6 +23,38 @@ import {
   buildAggregateCanonicalVector,
   buildExtensionCounts
 } from './virtual-directory-export-helpers'
+import type {
+  SmartClusteringFailureReason,
+  SmartClusteringJitProgress
+} from '@pro/smart-clustering/smart-clustering-orchestrator'
+
+/**
+ * 将智能聚类失败原因映射为面向终端用户的零黑话大白话摘要（Spec §3.5 / AGENTS.md §2.16）
+ */
+function resolveSmartClusterFailureSummary(
+  failureReason: SmartClusteringFailureReason,
+  jitProgress?: SmartClusteringJitProgress
+): string {
+  switch (failureReason) {
+    case 'jit_partial_timeout':
+      if (jitProgress) {
+        return t(
+          '已完成前 {completed}/{total} 个文件的准备工作，点击下方按钮将接着剩余 {remaining} 个文件继续整理，无需从头等待。',
+          jitProgress
+        )
+      }
+      return t('本批文件较多，尚未全部整理完，点击「继续生成」可接着上批进度继续。')
+    case 'client_timeout':
+      return t('已完成的部分准备工作已临时保留，点击「继续生成」可接着上批进度继续。')
+    case 'insufficient_files':
+      return t(
+        '当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。'
+      )
+    case 'engine_error':
+    default:
+      return t('智能整理服务暂时忙碌，请稍后点击重新生成。')
+  }
+}
 
 /**
  * 注册已分析目录（`analyzed-directory/*`）与真实目录整理（`organize-real-directory/*`）相关 IPC 处理器。
@@ -526,28 +558,41 @@ export function registerVirtualDirectoryOrganizeIpc() {
         )
       }
 
-      const scheme = await analysisQueueService.withComputeYieldLease('smart-cluster-hac', () =>
-        virtualDirectoryService.generateHACClusterScheme(wsId, params.fileIds, params.prompt, {
-          distanceThreshold: params.distanceThreshold,
-          maxLeafSize: params.maxLeafSize,
-          maxDepth: params.maxDepth,
-          maxRootDirectories: params.maxRootDirectories,
-          maxSubdirectories: params.maxSubdirectories,
-          similarityThreshold: params.similarityThreshold,
-          clusteringMode: params.clusteringMode,
-          constraints: params.constraints
-        })
+      const outcome = await analysisQueueService.withComputeYieldLease('smart-cluster-hac', () =>
+        virtualDirectoryService.generateHACClusterSchemeWithMeta(
+          wsId,
+          params.fileIds,
+          params.prompt,
+          {
+            distanceThreshold: params.distanceThreshold,
+            maxLeafSize: params.maxLeafSize,
+            maxDepth: params.maxDepth,
+            maxRootDirectories: params.maxRootDirectories,
+            maxSubdirectories: params.maxSubdirectories,
+            similarityThreshold: params.similarityThreshold,
+            clusteringMode: params.clusteringMode,
+            constraints: params.constraints
+          }
+        )
       )
 
-      if (!scheme) {
+      if (!outcome || !outcome.ok) {
+        const failureReason: SmartClusteringFailureReason =
+          outcome && !outcome.ok ? outcome.failureReason : 'engine_error'
+        const resumable = outcome && !outcome.ok ? Boolean(outcome.resumable) : false
+        const jitProgress = outcome && !outcome.ok ? outcome.jitProgress : undefined
         return {
           success: false,
-          summary: t('智能聚类执行失败或有效向量文件数不足'),
+          summary: resolveSmartClusterFailureSummary(failureReason, jitProgress),
+          failureReason,
+          resumable,
+          jitProgress,
           directories: [],
           durationMs: Date.now() - startTime
         }
       }
 
+      const scheme = outcome.scheme
       return {
         success: true,
         summary: scheme.summary,

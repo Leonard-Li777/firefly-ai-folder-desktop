@@ -16,7 +16,11 @@ import {
 } from './smart-clustering-view/smart-clustering-helpers'
 import { useSmartClusteringTreeEdits } from './smart-clustering-view/useSmartClusteringTreeEdits'
 import { SmartClusteringControlPanel } from './smart-clustering-view/SmartClusteringControlPanel'
-import { SmartClusteringTreePanel } from './smart-clustering-view/SmartClusteringTreePanel'
+import {
+  SmartClusteringTreePanel,
+  type SmartClusteringFailureReason,
+  type SmartClusteringJitProgress
+} from './smart-clustering-view/SmartClusteringTreePanel'
 
 export type { ClusteringMode }
 export { computeAdaptiveClusteringParams }
@@ -87,6 +91,11 @@ const SmartClusteringViewInner = (
   const [summary, setSummary] = useState<string>('')
   const [durationMs, setDurationMs] = useState<number>(0)
   const [errorMsg, setErrorMsg] = useState<string>('')
+  const [failureReason, setFailureReason] = useState<SmartClusteringFailureReason | undefined>(
+    undefined
+  )
+  const [resumable, setResumable] = useState<boolean>(false)
+  const [jitProgress, setJitProgress] = useState<SmartClusteringJitProgress | undefined>(undefined)
   const [isSaving, setIsSaving] = useState<boolean>(false)
   const [autoRouteNewFiles, setAutoRouteNewFiles] = useState<boolean>(false)
   const [intentConfig, setIntentConfig] = useState<Record<string, unknown> | null>(null)
@@ -198,6 +207,13 @@ const SmartClusteringViewInner = (
     setMaxSubdirectories
   })
 
+  const clearFailureState = useCallback(() => {
+    setErrorMsg('')
+    setFailureReason(undefined)
+    setResumable(false)
+    setJitProgress(undefined)
+  }, [])
+
   // 执行聚类请求核心函数
   const executeClustering = useCallback(
     async (
@@ -216,7 +232,7 @@ const SmartClusteringViewInner = (
     ) => {
       const requestId = ++currentRequestIdRef.current
       setIsGenerating(true)
-      setErrorMsg('')
+      clearFailureState()
       try {
         const {
           workspaceId: wsId,
@@ -250,7 +266,11 @@ const SmartClusteringViewInner = (
         }
 
         if (!res || !res.success) {
-          setErrorMsg(res?.summary || t('智能聚类执行失败或有效向量文件数不足'))
+          const nextReason: SmartClusteringFailureReason = res?.failureReason ?? 'engine_error'
+          setFailureReason(nextReason)
+          setResumable(Boolean(res?.resumable))
+          setJitProgress(res?.jitProgress)
+          setErrorMsg(res?.summary || t('智能整理服务暂时忙碌，请稍后点击重新生成。'))
           setTree([])
           setSummary('')
           setDurationMs(0)
@@ -302,6 +322,7 @@ const SmartClusteringViewInner = (
             lastCommittedParamsRef.current.maxDepth = clamped
           }
 
+          clearFailureState()
           setTree(mergedTree)
           setSummary(res.summary || '')
           setDurationMs(res.durationMs || 0)
@@ -310,7 +331,11 @@ const SmartClusteringViewInner = (
         }
       } catch (err: any) {
         if (requestId === currentRequestIdRef.current) {
-          setErrorMsg(err?.message || t('智能聚类调用异常'))
+          console.warn('[SmartClusteringView] 智能整理调用异常:', err)
+          setFailureReason('engine_error')
+          setResumable(false)
+          setJitProgress(undefined)
+          setErrorMsg(t('智能整理服务暂时忙碌，请稍后点击重新生成。'))
         }
       } finally {
         if (requestId === currentRequestIdRef.current) {
@@ -319,6 +344,7 @@ const SmartClusteringViewInner = (
       }
     },
     [
+      clearFailureState,
       hasEditCustomizations,
       userAddedDirsRef,
       userDeletedDirsRef,
@@ -329,15 +355,25 @@ const SmartClusteringViewInner = (
 
   // 首启自动生成基准聚类（仅按工作区维度守卫；后台分析队列逐个完成文件导致的 fileIds 增量变化不自动触发整树重聚类）
   const workspaceKey = `${workspaceId ?? ''}::${workspaceDirectoryPath ?? ''}`
+  const fileIdsResetKey = Array.isArray(fileIds) ? fileIds.join(',') : ''
   const lastInitializedKeyRef = React.useRef<string | null>(null)
+  const lastFileIdsResetKeyRef = React.useRef<string>(fileIdsResetKey)
   const hadFilesOnInitRef = React.useRef<boolean>(false)
   const hasFileIds = !Array.isArray(fileIds) || fileIds.length > 0
+
+  useEffect(() => {
+    if (lastFileIdsResetKeyRef.current !== fileIdsResetKey) {
+      lastFileIdsResetKeyRef.current = fileIdsResetKey
+      clearFailureState()
+    }
+  }, [fileIdsResetKey, clearFailureState])
 
   useEffect(() => {
     const isWorkspaceChanged = lastInitializedKeyRef.current !== workspaceKey
     const isFirstFilesArrival = !isWorkspaceChanged && !hadFilesOnInitRef.current && hasFileIds
 
     if (isWorkspaceChanged || isFirstFilesArrival) {
+      clearFailureState()
       lastInitializedKeyRef.current = workspaceKey
       hadFilesOnInitRef.current = hasFileIds
       const initCount = paramsRef.current.fileIds?.length || 0
@@ -372,7 +408,7 @@ const SmartClusteringViewInner = (
         clusteringMode: 'balanced'
       })
     }
-  }, [workspaceKey, hasFileIds, executeClustering])
+  }, [workspaceKey, hasFileIds, executeClustering, clearFailureState])
 
   // 聚类参数防抖联动 (400ms)（全自动静默融合模式：无需拦截 isTreeDirty）
   useEffect(() => {
@@ -565,6 +601,9 @@ const SmartClusteringViewInner = (
         hasPinnedFiles={userMovedFilesRef.current.size > 0}
         canUndoPolish={Boolean(prePolishNames)}
         errorMsg={errorMsg}
+        failureReason={failureReason}
+        resumable={resumable}
+        jitProgress={jitProgress}
         qualityGuidanceHint={qualityGuidanceHint}
         previewFile={activePreviewFile}
         fallbackFiles={fallbackFiles}
@@ -573,7 +612,7 @@ const SmartClusteringViewInner = (
         onReclusterWithPreferences={handleReclusterWithPreferences}
         onUndoPolish={handleUndoPolish}
         onPolishDirectoryNames={handlePolishDirectoryNames}
-        onRetryClustering={() => executeClustering('')}
+        onRetryClustering={() => executeClustering(prompt)}
         onRenameNode={handleRenameNode}
         onDeleteNode={handleDeleteNode}
         onAddSubdir={handleAddSubdir}

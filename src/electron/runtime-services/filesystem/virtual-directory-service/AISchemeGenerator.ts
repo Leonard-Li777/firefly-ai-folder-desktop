@@ -10,7 +10,8 @@ import {
 import { FileSemanticRepresentationService } from '../file-semantic-representation-service'
 import {
   SmartClusteringOrchestrator,
-  type SmartClusteringOptions
+  type SmartClusteringOptions,
+  type SmartClusteringSchemeOutcome
 } from '@pro/smart-clustering/smart-clustering-orchestrator'
 import { saveCentroidsForVirtualDirectory } from '@pro/smart-clustering/virtual-directory-centroid-service'
 import { omniClient } from '../../../services/omni-client'
@@ -167,6 +168,24 @@ export class AISchemeGenerator {
     options?: SmartClusteringOptions & { clusteringMode?: ClusteringMode }
   ): Promise<AIDirectoryStructure | null> {
     return this.getSmartClusteringOrchestrator().generateScheme(
+      workspaceId,
+      selectedFileIds,
+      userPrompt,
+      options
+    )
+  }
+
+  /**
+   * 旁路结构化返回版本（Spec §3.4.4）：
+   * 透传失败原因、是否支持断点续算及文档级进度，不破坏既有 generateHACClusterScheme 签名。
+   */
+  async generateHACClusterSchemeWithMeta(
+    workspaceId: number,
+    selectedFileIds?: number[],
+    userPrompt?: string,
+    options?: SmartClusteringOptions & { clusteringMode?: ClusteringMode }
+  ): Promise<SmartClusteringSchemeOutcome> {
+    return this.getSmartClusteringOrchestrator().generateSchemeWithMeta(
       workspaceId,
       selectedFileIds,
       userPrompt,

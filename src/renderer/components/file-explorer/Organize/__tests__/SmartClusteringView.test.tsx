@@ -877,4 +877,147 @@ describe('SmartClusteringView Component', () => {
       })
     )
   })
+
+  it('Ticket 04: jit_partial_timeout 渲染大白话进度与「继续生成」，点击续算保留原 prompt 且全链路零黑话', async () => {
+    const forbiddenJargonRe = /向量|JIT|嵌入|缓存|Token|ONNX|IPC|profile/i
+
+    mockSmartClusterHac
+      .mockResolvedValueOnce({
+        success: true,
+        directories: sampleNodes,
+        durationMs: 100,
+        summary: '初始完成'
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        failureReason: 'jit_partial_timeout',
+        resumable: true,
+        jitProgress: { completed: 412, total: 618, remaining: 206 },
+        summary:
+          '已完成前 412/618 个文件的准备工作，点击下方按钮将接着剩余 206 个文件继续整理，无需从头等待。',
+        directories: [],
+        durationMs: 80000
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        directories: sampleNodes,
+        durationMs: 500,
+        summary: '续算完成'
+      })
+
+    const { container } = render(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('2026年度财务')).toBeInTheDocument()
+    })
+
+    // 点击示例词注入原 prompt 并触发可续算部分超时
+    fireEvent.click(screen.getByText('按年份与财务类型归类'))
+
+    await waitFor(() => {
+      expect(screen.getByText('本批文件较多，尚未全部整理完')).toBeInTheDocument()
+    })
+    expect(
+      screen.getByText(
+        '已完成前 412/618 个文件的准备工作，点击下方按钮将接着剩余 206 个文件继续整理，无需从头等待。'
+      )
+    ).toBeInTheDocument()
+    const resumeBtn = screen.getByRole('button', { name: '继续生成' })
+    expect(resumeBtn).toBeInTheDocument()
+    expect(container.textContent || '').not.toMatch(forbiddenJargonRe)
+
+    // 点击「继续生成」必须保留原 prompt，不得重置为空串
+    fireEvent.click(resumeBtn)
+    await waitFor(() => {
+      expect(screen.getByText('2026年度财务')).toBeInTheDocument()
+    })
+    expect(mockSmartClusterHac).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        prompt: '按年份与财务类型归类'
+      })
+    )
+    expect(screen.queryByText('本批文件较多，尚未全部整理完')).not.toBeInTheDocument()
+  })
+
+  it('Ticket 04: 区分客户端超时态、文件不足态与服务忙碌态，并在切工作区/新请求时清空旧续算态', async () => {
+    const forbiddenJargonRe = /向量|JIT|嵌入|缓存|Token|ONNX|IPC|profile/i
+
+    mockSmartClusterHac
+      .mockResolvedValueOnce({
+        success: false,
+        failureReason: 'client_timeout',
+        resumable: true,
+        summary: '已完成的部分准备工作已临时保留，点击「继续生成」可接着上批进度继续。',
+        directories: [],
+        durationMs: 95000
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        failureReason: 'insufficient_files',
+        resumable: false,
+        summary:
+          '当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。',
+        directories: [],
+        durationMs: 12
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        failureReason: 'engine_error',
+        resumable: false,
+        summary: '智能整理服务暂时忙碌，请稍后点击重新生成。',
+        directories: [],
+        durationMs: 25
+      })
+
+    const { container, rerender } = render(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[1, 2]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    // 1. 客户端超时态
+    await waitFor(() => {
+      expect(screen.getByText('本次整理耗时较长，已暂停等待')).toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: '继续生成' })).toBeInTheDocument()
+    expect(container.textContent || '').not.toMatch(forbiddenJargonRe)
+
+    // 2. 切换工作区触发新请求 -> 进入 insufficient_files 态，旧续算态被清空
+    rerender(
+      <SmartClusteringView
+        workspaceId={2}
+        workspaceDirectoryPath="/test/workspace-2"
+        fileIds={[3]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('未能生成整理方案')).toBeInTheDocument()
+    })
+    expect(
+      screen.getByText(
+        '当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。'
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '重新生成' })).toBeInTheDocument()
+    expect(screen.queryByText('本次整理耗时较长，已暂停等待')).not.toBeInTheDocument()
+    expect(container.textContent || '').not.toMatch(forbiddenJargonRe)
+
+    // 3. 点击重新生成 -> engine_error 态
+    fireEvent.click(screen.getByRole('button', { name: '重新生成' }))
+    await waitFor(() => {
+      expect(screen.getByText('智能整理服务暂时忙碌，请稍后点击重新生成。')).toBeInTheDocument()
+    })
+    expect(container.textContent || '').not.toMatch(forbiddenJargonRe)
+  })
 })

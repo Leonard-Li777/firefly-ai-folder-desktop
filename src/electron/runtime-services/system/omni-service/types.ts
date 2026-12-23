@@ -532,6 +532,12 @@ export interface OmniClusterGroup {
   topReasons?: string[]
 }
 
+export interface OmniClusterJitProgress {
+  completed: number
+  total: number
+  remaining: number
+}
+
 export interface OmniClusterTreeResult {
   clusters: OmniClusterGroup[]
   unclassifiedFiles?: string[]
@@ -584,6 +590,12 @@ export type OmniClusterResponse =
       cacheHit?: boolean
       /** V3 §3.1：携带 cacheKey 走快路径但缓存已失效/被驱逐时返回 true，通知 Desktop 透明回退全量请求 */
       cacheMiss?: boolean
+      /** JIT 软预算超时或客户端硬超时结构化原因 */
+      reason?: 'jit_partial_timeout' | 'client_timeout' | string
+      /** 服务端软预算部分完成标记（已算分块均已写入 JIT 缓存，支持断点续算） */
+      partialTimeout?: boolean
+      /** 断点续算文档级进度 */
+      jitProgress?: OmniClusterJitProgress
       error: string
     }
 

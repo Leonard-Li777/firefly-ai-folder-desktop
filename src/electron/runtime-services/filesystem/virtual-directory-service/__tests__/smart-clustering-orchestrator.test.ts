@@ -5,10 +5,14 @@ import { DIMENSION_CODES } from '@firefly/shared'
 import { FileSemanticRepresentationService } from '../../file-semantic-representation-service'
 import {
   SmartClusteringOrchestrator,
+  computeClusterTimeouts,
   detectIncludeAttributeKeywords,
   resolveFallbackCategoryLabel
 } from '@pro/smart-clustering/smart-clustering-orchestrator'
 import { omniService } from '../../../system/omni-service'
+import { omniAiClusterDocuments } from '../../../system/omni-service/omni-service-ai-client'
+import { omniClient } from '../../../../services/omni-client'
+import { logger } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../../config/config-orchestrator'
 
 function createTestDb(): Database.Database {
@@ -278,5 +282,172 @@ describe('SmartClusteringOrchestrator V3 P0 (T0-T3)', () => {
     expect(totalFiles).toBe(3)
     expect(allNames).toContain('摄影')
     expect(allNames).toContain('UI UX')
+  })
+
+  it('Ticket 03: computeClusterTimeouts scales clientTimeoutMs and keeps jitBudgetMs <= clientTimeoutMs - 15s (618 docs -> 95s / 80s)', () => {
+    expect(computeClusterTimeouts(10)).toEqual({
+      clientTimeoutMs: 45_000,
+      jitBudgetMs: 30_000
+    })
+    expect(computeClusterTimeouts(618)).toEqual({
+      clientTimeoutMs: 95_000,
+      jitBudgetMs: 80_000
+    })
+    expect(computeClusterTimeouts(2000)).toEqual({
+      clientTimeoutMs: 120_000,
+      jitBudgetMs: 105_000
+    })
+    for (const count of [0, 2, 50, 300, 618, 1200]) {
+      const { clientTimeoutMs, jitBudgetMs } = computeClusterTimeouts(count)
+      expect(jitBudgetMs).toBeLessThanOrEqual(clientTimeoutMs - 15_000)
+    }
+  })
+
+  it('Ticket 03: inlineCanonicalVectorsForMismatchedSlots passes { includeVectors: false } to omniClient.getVectors', async () => {
+    for (let i = 1; i <= 3; i++) {
+      db.prepare(
+        `INSERT INTO workspace_files (id, workspace_id, file_fingerprint, path, name, is_analyzed)
+         VALUES (?, 10, ?, ?, ?, 1)`
+      ).run(i, `fp-g-${i}`, `/p/g-${i}.jpg`, `G_${i}.jpg`)
+      db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES (?, ?)`).run(
+        `fp-g-${i}`,
+        `G_${i}.jpg`
+      )
+      db.prepare(`INSERT INTO file_contents (file_fingerprint) VALUES (?)`).run(`fp-g-${i}`)
+    }
+
+    const getVectorsSpy = vi
+      .spyOn(omniClient, 'getVectors')
+      .mockResolvedValueOnce({ vectors: [] } as any)
+    const clusterSpy = vi.spyOn(omniService, 'clusterDocuments').mockResolvedValueOnce({
+      success: true,
+      result: {
+        clusters: [
+          {
+            fingerprints: ['fp-g-1', 'fp-g-2', 'fp-g-3'],
+            folderName: '测试目录',
+            path: ['测试目录']
+          }
+        ],
+        unclassifiedFiles: [],
+        durationMs: 15
+      }
+    })
+
+    const orchestrator = new SmartClusteringOrchestrator({ db })
+    const outcome = await orchestrator.generateSchemeWithMeta(10, undefined, undefined, {
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 512
+    })
+
+    expect(outcome.ok).toBe(true)
+    expect(getVectorsSpy).toHaveBeenCalledWith(['fp-g-1', 'fp-g-2', 'fp-g-3'], 512, 5000, {
+      includeVectors: false
+    })
+    expect(clusterSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jitBudgetMs: 30_000
+      }),
+      45_000
+    )
+  })
+
+  it('Ticket 03: generateSchemeWithMeta propagates jit_partial_timeout / client_timeout while generateScheme stays null-compatible', async () => {
+    for (let i = 1; i <= 3; i++) {
+      db.prepare(
+        `INSERT INTO workspace_files (id, workspace_id, file_fingerprint, path, name, is_analyzed)
+         VALUES (?, 10, ?, ?, ?, 1)`
+      ).run(i, `fp-p-${i}`, `/p/p-${i}.txt`, `P_${i}.txt`)
+      db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES (?, ?)`).run(
+        `fp-p-${i}`,
+        `P_${i}.txt`
+      )
+      db.prepare(`INSERT INTO file_contents (file_fingerprint) VALUES (?)`).run(`fp-p-${i}`)
+    }
+
+    const clusterSpy = vi
+      .spyOn(omniService, 'clusterDocuments')
+      .mockResolvedValueOnce({
+        success: false,
+        reason: 'jit_partial_timeout',
+        partialTimeout: true,
+        jitProgress: { completed: 412, total: 618, remaining: 206 },
+        error: 'JIT_PARTIAL_TIMEOUT'
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        reason: 'client_timeout',
+        error: 'CLUSTER_CLIENT_TIMEOUT'
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        reason: 'jit_partial_timeout',
+        partialTimeout: true,
+        jitProgress: { completed: 412, total: 618, remaining: 206 },
+        error: 'JIT_PARTIAL_TIMEOUT'
+      })
+
+    const orchestrator = new SmartClusteringOrchestrator({ db })
+
+    const partialOutcome = await orchestrator.generateSchemeWithMeta(10)
+    expect(partialOutcome).toEqual({
+      ok: false,
+      failureReason: 'jit_partial_timeout',
+      resumable: true,
+      jitProgress: { completed: 412, total: 618, remaining: 206 }
+    })
+
+    const timeoutOutcome = await orchestrator.generateSchemeWithMeta(10)
+    expect(timeoutOutcome).toEqual({
+      ok: false,
+      failureReason: 'client_timeout',
+      resumable: true
+    })
+
+    const legacyNull = await orchestrator.generateScheme(10)
+    expect(legacyNull).toBeNull()
+    expect(clusterSpy).toHaveBeenCalledTimes(3)
+  })
+
+  it('Ticket 03: omniAiClusterDocuments logs logger.warn and returns client_timeout on TimeoutError', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const timeoutErr = new Error('The operation was aborted due to timeout')
+    timeoutErr.name = 'TimeoutError'
+
+    const fakeHost = {
+      baseUrl: 'http://127.0.0.1:38201',
+      isReady: () => true,
+      ensureRunning: vi.fn().mockResolvedValue(undefined),
+      omniFetch: vi.fn().mockRejectedValue(timeoutErr)
+    }
+
+    const res = await omniAiClusterDocuments(
+      fakeHost,
+      {
+        documents: [{ fingerprint: 'fp-1', embedding: [], keywords: [] }],
+        jitBudgetMs: 80_000
+      },
+      95_000
+    )
+
+    expect(res).toEqual({
+      success: false,
+      reason: 'client_timeout',
+      error: 'CLUSTER_CLIENT_TIMEOUT'
+    })
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining('timeoutMs=95000'),
+      expect.anything()
+    )
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining('docCount=1'),
+      expect.anything()
+    )
+
+    // 确认 jitBudgetMs 已写入请求体
+    const fetchInit = fakeHost.omniFetch.mock.calls[0][1]
+    expect(JSON.parse(fetchInit.body)).toMatchObject({ jitBudgetMs: 80_000 })
   })
 })
