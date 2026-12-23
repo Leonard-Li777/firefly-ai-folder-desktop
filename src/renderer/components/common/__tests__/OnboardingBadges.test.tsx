@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { ONBOARDING_BADGES, resetAllOnboardingBadges } from '../../../constants/onboarding-badges'
 import { MiniViewDisplaySettingsPopover } from '../MiniViewDisplaySettingsPopover'
 import { VirtualDirectoryTabs } from '../../file-explorer/VirtualDirectory/components/VirtualDirectoryTabs'
-import { useFileExplorerStore } from '../../../stores/file-explorer-store'
+import { useFileExplorerStore } from '../../../stores/app-store'
 import { useSearchStore } from '../../../stores/search-store'
 
 vi.mock('@app/languages', () => ({
@@ -41,8 +41,6 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     localStorage.clear()
     useSearchStore.setState({ isSearchOverlayOpen: false })
     useFileExplorerStore.setState({
-      viewMode: 'grid',
-      gridScale: 1,
       groupBy: 'none'
     })
     ;(globalThis as unknown as Record<string, unknown>).IntersectionObserver =
@@ -89,12 +87,18 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
   it('MiniViewDisplaySettingsPopover 在 enableOnboardingBadges=true 时依次展示触发器(1)、缩放(2)、分组(3)徽标且分组功能可用', () => {
     render(
       <MemoryRouter>
-        <MiniViewDisplaySettingsPopover enableOnboardingBadges={true} />
+        <MiniViewDisplaySettingsPopover
+          viewMode="grid"
+          onViewModeChange={vi.fn()}
+          value={200}
+          onChange={vi.fn()}
+          enableOnboardingBadges={true}
+        />
       </MemoryRouter>
     )
 
     act(() => {
-      vi.advanceTimersByTime(300)
+      vi.advanceTimersByTime(600)
     })
 
     // 1. 触发按钮展示徽标 #1
@@ -104,7 +108,7 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     // 点击触发按钮打开弹层 -> 徽标 #1 消失，弹层内出现徽标 #2 与 #3
     fireEvent.click(screen.getByRole('button'))
     act(() => {
-      vi.advanceTimersByTime(300)
+      vi.advanceTimersByTime(600)
     })
 
     expect(screen.queryByTestId(`persistent-tooltip-badge-${triggerBadgeId}`)).toBeNull()
@@ -116,8 +120,8 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     ).toBeTruthy()
 
     // 验证弹层内列表分组功能正常（替代已移除的 FileGroupByButton）
-    fireEvent.click(screen.getByText('类型'))
-    expect(useFileExplorerStore.getState().groupBy).toBe('type')
+    fireEvent.click(screen.getByTestId('group-mode-option-file-type'))
+    expect(useFileExplorerStore.getState().groupBy).toBe('file-type')
   })
 
   it('VirtualDirectoryTabs 在选中/首条虚拟目录右侧操作按钮上稳定挂载序号 #1，点击打开菜单后徽标消失', () => {
@@ -140,7 +144,7 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     )
 
     act(() => {
-      vi.advanceTimersByTime(300)
+      vi.advanceTimersByTime(600)
     })
 
     const badgeId = ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.id

@@ -16,7 +16,6 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAnalyzedDirectoryStore } from '../../stores/analyzed-directory-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { Stepper, Step } from '../common/Stepper'
-import { PersistentTooltip } from '../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 import { Button } from '../ui/button'
 
