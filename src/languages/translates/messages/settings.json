@@ -9786,7 +9786,7 @@
     "fr-FR": "Synthèse vocale et lecture à haute voix extrêmement rapides",
     "ko-KR": "매우 빠른 음성 합성 및 소리내어 읽기",
     "$files": [
-      "src/renderer/components/settings/SystemSettingsDialog.tsx(6540-6553)",
+      "src/renderer/components/settings/SystemSettingsDialog.tsx(6550-6563)",
       "src/renderer/components/settings/m5-tts-settings.tsx(10410-10423)"
     ],
     "$id": 31832,
@@ -12178,7 +12178,7 @@
     "de-DE": "Personalisiertes Stimmenklonen und Vorlesen",
     "fr-FR": "Clonage vocal personnalisé et lecture à haute voix",
     "ko-KR": "개인화된 음성 복제 및 소리내어 읽기",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6557-6571)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6567-6581)"],
     "$id": 31833,
     "$reviewed": {
       "ar-EG": "ded1a761",
@@ -12202,7 +12202,7 @@
     "de-DE": "51 voreingestellte Sounds, Standard-Sprechgeschwindigkeit und Verwaltung der Sprechersammlung",
     "fr-FR": "51 sons prédéfinis, vitesse de parole par défaut et gestion de la collection d'enceintes",
     "ko-KR": "51가지 사전 설정 사운드, 기본 말하기 속도 및 스피커 컬렉션 관리",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6620-6644)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6630-6654)"],
     "$id": 31436,
     "$reviewed": {
       "ar-EG": "20a0ac80",
@@ -12226,7 +12226,7 @@
     "de-DE": "Offline-Klangbibliothek für mehrere Lautsprecher, Klonen von Tönen und Sammlungsverwaltung",
     "fr-FR": "Bibliothèque de sons multi-haut-parleurs hors ligne, clonage de sons et gestion de collection",
     "ko-KR": "오프라인 다중 스피커 톤 라이브러리, 톤 복제 및 컬렉션 관리",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6662-6685)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(6672-6695)"],
     "$id": 31437,
     "$reviewed": {
       "ar-EG": "da8dd319",
@@ -12250,7 +12250,7 @@
     "de-DE": "Globale Systemeinstellungen",
     "fr-FR": "Paramètres globaux du système",
     "ko-KR": "시스템 전역 설정",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(7905-7915)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(7915-7925)"],
     "$id": 38383,
     "$reviewed": {
       "ar-EG": "b8a59542",
@@ -12274,7 +12274,7 @@
     "de-DE": "Gemeinsame Umgebung, Schnittstellenstil, fortschrittliche KI-Engine und globale Ignorierregeln",
     "fr-FR": "Environnement commun, style d'interface, moteur d'IA avancé et règles d'ignorance globales",
     "ko-KR": "공통 환경, 인터페이스 스타일, 고급 AI 엔진 및 전역 무시 규칙",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(8048-8077)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(8058-8087)"],
     "$id": 23030,
     "$reviewed": {
       "ar-EG": "b9b1b1c7",
@@ -12298,7 +12298,7 @@
     "de-DE": "Die Einrichtungsüberprüfung ist fehlgeschlagen",
     "fr-FR": "Échec de la vérification de la configuration",
     "ko-KR": "설정 확인 실패",
-    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(11470-11480)"],
+    "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(11480-11490)"],
     "$id": 23031,
     "$reviewed": {
       "ar-EG": "15314c58",

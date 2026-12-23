@@ -846,7 +846,7 @@
       "src/renderer/components/common/FooterNoticeBanner.tsx(4848-4854)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(11813-11819)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(11846-11852)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(14891-14897)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(14895-14901)"
     ],
     "$id": 39465,
     "$reviewed": {
@@ -1198,7 +1198,7 @@
     "$files": [
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(20585-20591)",
       "src/renderer/components/common/ErrorBoundary.tsx(4419-4425)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(18619-18625)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(18623-18629)"
     ],
     "$id": 3892,
     "$reviewed": {
@@ -1524,7 +1524,7 @@
     "de-DE": "{panel}Laden fehlgeschlagen",
     "fr-FR": "{panel}Échec du chargement",
     "ko-KR": "{panel}로드 실패",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1427-1442)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1435-1450)"],
     "$id": 35240
   },
   "界面模块加载失败": {
@@ -1537,7 +1537,7 @@
     "de-DE": "Das Laden des Schnittstellenmoduls ist fehlgeschlagen",
     "fr-FR": "Le chargement du module d'interface a échoué",
     "ko-KR": "인터페이스 모듈 로딩 실패",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1469-1481)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1477-1489)"],
     "$id": 35241
   },
   "系统可用内存或虚拟内存不足，或本地资源服务暂时繁忙，导致界面模块未能完成加载。": {
@@ -1550,7 +1550,7 @@
     "de-DE": "Der verfügbare oder virtuelle Speicher des Systems reicht nicht aus oder der lokale Ressourcendienst ist vorübergehend ausgelastet, was dazu führt, dass das Schnittstellenmodul nicht vollständig geladen werden kann.",
     "fr-FR": "La mémoire disponible ou la mémoire virtuelle du système est insuffisante, ou le service de ressources local est temporairement occupé, ce qui empêche le module d'interface de terminer le chargement.",
     "ko-KR": "시스템의 사용 가능한 메모리 또는 가상 메모리가 부족하거나 로컬 리소스 서비스가 일시적으로 사용 중이어서 인터페이스 모듈 로드가 완료되지 않습니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1498-1550)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1506-1549)"],
     "$id": 35242
   },
   "关闭占用内存较高的后台程序（或退出重复打开的应用实例）以释放系统内存": {
@@ -1563,7 +1563,7 @@
     "de-DE": "Schließen Sie Hintergrundprogramme, die viel Speicher belegen (oder beenden Sie wiederholt geöffnete Anwendungsinstanzen), um Systemspeicher freizugeben",
     "fr-FR": "Fermez les programmes en arrière-plan qui occupent beaucoup de mémoire (ou quittez les instances d'application ouvertes à plusieurs reprises) pour libérer de la mémoire système.",
     "ko-KR": "높은 메모리를 차지하는 백그라운드 프로그램을 닫거나 반복적으로 열려 있는 애플리케이션 인스턴스를 종료하여 시스템 메모리를 확보합니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1587-1625)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1579-1617)"],
     "$id": 35243
   },
   "点击下方「重试」重新加载该模块，无需重启整个应用": {
@@ -1576,7 +1576,7 @@
     "de-DE": "Klicken Sie unten auf „Wiederholen“, um das Modul neu zu laden, ohne die gesamte Anwendung neu zu starten.",
     "fr-FR": "Cliquez sur \"Réessayer\" ci-dessous pour recharger le module sans redémarrer l'intégralité de l'application.",
     "ko-KR": "전체 애플리케이션을 다시 시작하지 않고 모듈을 다시 로드하려면 아래의 '다시 시도'를 클릭하세요.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1636-1664)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1628-1656)"],
     "$id": 35244
   },
   "若重试后仍无法加载，请点击「刷新页面」或重启应用": {
@@ -1589,7 +1589,7 @@
     "de-DE": "Wenn es nach einem erneuten Versuch immer noch nicht geladen werden kann, klicken Sie bitte auf „Seite aktualisieren“ oder starten Sie die Anwendung neu.",
     "fr-FR": "S'il ne peut toujours pas être chargé après avoir réessayé, veuillez cliquer sur « Actualiser la page » ou redémarrer l'application.",
     "ko-KR": "다시 시도한 후에도 여전히 로드할 수 없는 경우 \"페이지 새로 고침\"을 클릭하거나 애플리케이션을 다시 시작하십시오.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1675-1703)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1667-1695)"],
     "$id": 35245
   },
   "{panel}因系统资源不足无法显示": {
@@ -1602,7 +1602,7 @@
     "de-DE": "{panel}kann aufgrund unzureichender Systemressourcen nicht angezeigt werden.",
     "fr-FR": "{panel}ne peut pas être affiché en raison de ressources système insuffisantes.",
     "ko-KR": "{panel}시스템 리소스가 부족하여 표시할 수 없습니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1877-1899)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1887-1909)"],
     "$id": 35246
   },
   "系统资源不足": {
@@ -1615,7 +1615,7 @@
     "de-DE": "Unzureichende Systemressourcen",
     "fr-FR": "Ressources système insuffisantes",
     "ko-KR": "시스템 리소스가 부족함",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1926-1936)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1946-1956)"],
     "$id": 35249
   },
   "当前系统内存或显存余量偏低，导致界面渲染或媒体解码受限。": {
@@ -1628,7 +1628,7 @@
     "de-DE": "Die aktuelle Systemspeicher- oder Videospeicherreserve ist niedrig, was zu einer eingeschränkten Schnittstellenwiedergabe oder Mediendekodierung führt.",
     "fr-FR": "La marge actuelle de la mémoire système ou de la mémoire vidéo est faible, ce qui entraîne un rendu d'interface ou un décodage multimédia limité.",
     "ko-KR": "현재 시스템 메모리나 비디오 메모리 마진이 낮아 인터페이스 렌더링이나 미디어 디코딩이 제한됩니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(1953-1985)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(1973-2005)"],
     "$id": 35251
   },
   "关闭部分占用高内存或显存的软件后，点击「重试」": {
@@ -1641,7 +1641,7 @@
     "de-DE": "Klicken Sie nach dem Schließen einer Software, die viel Speicher oder Videospeicher beansprucht, auf „Wiederholen“.",
     "fr-FR": "Après avoir fermé certains logiciels qui occupent beaucoup de mémoire ou de mémoire vidéo, cliquez sur « Réessayer »",
     "ko-KR": "메모리나 비디오 메모리를 많이 차지하는 일부 소프트웨어를 닫은 후 \"다시 시도\"를 클릭하세요.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2015-2042)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2035-2062)"],
     "$id": 35371
   },
   "如预览画面或硬件加速仍异常，请重启应用以恢复 GPU 渲染": {
@@ -1654,7 +1654,7 @@
     "de-DE": "Wenn der Vorschaubildschirm oder die Hardwarebeschleunigung immer noch nicht normal ist, starten Sie bitte die Anwendung neu, um das GPU-Rendering fortzusetzen.",
     "fr-FR": "Si l'écran d'aperçu ou l'accélération matérielle sont toujours anormaux, veuillez redémarrer l'application pour reprendre le rendu GPU.",
     "ko-KR": "미리보기 화면이나 하드웨어 가속이 여전히 비정상적인 경우 애플리케이션을 다시 시작하여 GPU 렌더링을 재개하세요.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2053-2086)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2073-2106)"],
     "$id": 35372
   },
   "{panel}出现异常": {
@@ -1667,7 +1667,7 @@
     "de-DE": "{panel}Ausnahme aufgetreten",
     "fr-FR": "{panel}Une exception s'est produite",
     "ko-KR": "{panel}예외가 발생했습니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2181-2196)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2201-2216)"],
     "$id": 35373
   },
   "应用出现错误": {
@@ -1680,7 +1680,7 @@
     "de-DE": "Anwendung ist auf einen Fehler gestoßen",
     "fr-FR": "L'application a rencontré une erreur",
     "ko-KR": "앱에서 오류가 발생했습니다",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2223-2233)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2243-2253)"],
     "$id": 3888,
     "$reviewed": {
       "ar-EG": "ec2ef432",
@@ -1704,7 +1704,7 @@
     "de-DE": "{panel}Beim Rendern ist ein unerwarteter Fehler aufgetreten und andere Funktionsbereiche sind nicht betroffen.",
     "fr-FR": "{panel}Une erreur inattendue s'est produite lors du rendu et les autres zones fonctionnelles ne sont pas affectées.",
     "ko-KR": "{panel}렌더링 중에 예기치 않은 오류가 발생했으며 다른 기능 영역은 영향을 받지 않습니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2282-2314)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2302-2334)"],
     "$id": 35374
   },
   "应用渲染时遇到意外错误。": {
@@ -1717,7 +1717,7 @@
     "de-DE": "Beim Anwenden des Renderings ist ein unerwarteter Fehler aufgetreten.",
     "fr-FR": "Une erreur inattendue s'est produite lors de l'application du rendu.",
     "ko-KR": "렌더링을 적용하는 동안 예상치 못한 오류가 발생했습니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2349-2365)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2369-2385)"],
     "$id": 35375
   },
   "点击「重试」尝试恢复当前界面": {
@@ -1730,7 +1730,7 @@
     "de-DE": "Klicken Sie auf „Wiederholen“, um zu versuchen, die aktuelle Schnittstelle wiederherzustellen",
     "fr-FR": "Cliquez sur \"Réessayer\" pour essayer de restaurer l'interface actuelle",
     "ko-KR": "현재 인터페이스를 복원하려면 \"다시 시도\"를 클릭하세요.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2391-2409)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2411-2429)"],
     "$id": 35376
   },
   "如问题反复出现，可点击「刷新页面」或重启应用，并展开「错误详情」排查": {
@@ -1743,7 +1743,7 @@
     "de-DE": "Wenn das Problem wiederholt auftritt, können Sie auf „Seite aktualisieren“ klicken oder die Anwendung neu starten und die Fehlerbehebung unter „Fehlerdetails“ erweitern",
     "fr-FR": "Si le problème se produit à plusieurs reprises, vous pouvez cliquer sur « Actualiser la page » ou redémarrer l'application et développer le dépannage « Détails de l'erreur ».",
     "ko-KR": "문제가 반복적으로 발생하는 경우 \"페이지 새로 고침\"을 클릭하거나 응용 프로그램을 다시 시작하고 \"오류 세부 정보\" 문제 해결을 확장할 수 있습니다.",
-    "$files": ["src/renderer/components/common/error-diagnosis.ts(2418-2456)"],
+    "$files": ["src/renderer/components/common/error-diagnosis.ts(2438-2476)"],
     "$id": 35377
   },
   "建议解决办法": {
@@ -7655,8 +7655,8 @@
     "fr-FR": "Traduire le texte actuel",
     "ko-KR": "현재 텍스트 번역",
     "$files": [
-      "src/renderer/components/common/QuickTranslatePopover.tsx(11873-11883)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(11906-11916)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(11877-11887)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(11910-11920)"
     ],
     "$id": 35382
   },
@@ -7671,8 +7671,8 @@
     "fr-FR": "Traduction de texte",
     "ko-KR": "텍스트 번역",
     "$files": [
-      "src/renderer/components/common/QuickTranslatePopover.tsx(12664-12672)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(13832-13840)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(12668-12676)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(13836-13844)"
     ],
     "$id": 35383
   },
@@ -7686,7 +7686,7 @@
     "de-DE": "Zielsprache",
     "fr-FR": "Langue cible",
     "ko-KR": "대상 언어",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(14225-14233)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(14229-14237)"],
     "$id": 35384
   },
   "尚未安装「通用离线翻译」插件，安装后即可在本地离线翻译文本与字幕。": {
@@ -7699,7 +7699,7 @@
     "de-DE": "Das Plug-in „Universal Offline Translation“ wurde nicht installiert. Nach der Installation können Texte und Untertitel lokal offline übersetzt werden.",
     "fr-FR": "Le plug-in \"Universal Offline Translation\" n'est pas installé. Une fois installés, le texte et les sous-titres peuvent être traduits localement hors ligne.",
     "ko-KR": "\"Universal Offline Translation\" 플러그인이 설치되지 않았습니다. 일단 설치되면 텍스트와 자막을 로컬에서 오프라인으로 번역할 수 있습니다.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(15909-15946)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(15913-15950)"],
     "$id": 35385
   },
   "前往插件中心安装": {
@@ -7712,7 +7712,7 @@
     "de-DE": "Gehen Sie zur Installation zum Plug-in-Center",
     "fr-FR": "Accédez au centre de plug-ins pour installer",
     "ko-KR": "플러그인 센터에 가서 설치하세요",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(16477-16489)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(16481-16493)"],
     "$id": 35386,
     "$reviewed": {
       "ar-EG": "4f1a4579",
@@ -7735,7 +7735,7 @@
     "de-DE": "Der Text überschreitet die maximal unterstützte Einzellänge des aktuellen Modells ({max} Wörter). Nur die ersten {max} Wörter werden übersetzt. Weitere Übersetzungen und inkrementelle Übersetzungen werden derzeit nicht unterstützt.",
     "fr-FR": "Le texte dépasse la longueur maximale prise en charge par le modèle actuel ({max} mots). Seuls les {max} premiers mots sont traduits. Les traductions supplémentaires et les traductions incrémentielles ne sont pas prises en charge pour le moment.",
     "ko-KR": "텍스트가 현재 모델에서 지원되는 최대 단일 길이({max} 단어)를 초과합니다. 처음 {max} 단어만 번역됩니다. 현재 추가 번역 및 증분 번역은 지원되지 않습니다.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17060-17144)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17064-17148)"],
     "$id": 35387
   },
   "正在调用本地翻译模型...": {
@@ -7748,7 +7748,7 @@
     "de-DE": "Aufruf des lokalen Übersetzungsmodells...",
     "fr-FR": "Appel du modèle de traduction local...",
     "ko-KR": "로컬 번역 모델을 호출하는 중...",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17784-17801)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17788-17805)"],
     "$id": 35388
   },
   "已复制": {
@@ -7761,7 +7761,7 @@
     "de-DE": "Kopiert",
     "fr-FR": "Copié",
     "ko-KR": "복사됨",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19858-19865)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19862-19869)"],
     "$id": 35389,
     "$reviewed": {
       "ar-EG": "3208784f",
@@ -7785,7 +7785,7 @@
     "de-DE": "Übersetzung kopieren",
     "fr-FR": "Copier la traduction",
     "ko-KR": "번역 복사",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19869-19877)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19873-19881)"],
     "$id": 35390
   },
   "开通当前虚拟目录访问权限": {

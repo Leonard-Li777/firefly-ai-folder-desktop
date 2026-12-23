@@ -11364,6 +11364,7 @@ export default {
   '35412': 'Small',
   '35413': 'Medium',
   '35414': 'Big',
+  '35477': 'Subtitle interval',
   '35498': 'Old plugin directory cleaned up, freeing {size} of space',
   '35586': 'Exit and cancel migration',
   '35587': 'Keep Running',
