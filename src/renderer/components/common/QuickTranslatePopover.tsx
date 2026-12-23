@@ -28,9 +28,9 @@ const VIEWPORT_MARGIN = 12
 const ANCHOR_GAP = 10
 
 const TARGET_LANG_OPTIONS = [
-  { code: 'zh-CN', label: '简体中文' },
+  { code: 'zh-CN', label: '简体中文' }, // i18n-ignore
   { code: 'en', label: 'English' },
-  { code: 'ja', label: '日本語' },
+  { code: 'ja', label: '日本語' }, // i18n-ignore
   { code: 'ko', label: '한국어' },
   { code: 'fr', label: 'Français' },
   { code: 'de', label: 'Deutsch' },
