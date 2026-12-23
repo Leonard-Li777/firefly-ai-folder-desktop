@@ -40,120 +40,120 @@
   },
   "engines": {
     "firefly-omni": {
-      "version": "v0.1.19",
+      "version": "v0.1.20",
       "platforms": {
         "win32-x64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.19-win32-x64.zip",
-              "size": 49768463,
+              "name": "firefly-omni-v0.1.20-win32-x64.zip",
+              "size": 49758735,
               "platform": "win32",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.19-win32-x64.zip"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.20-win32-x64.zip"
             }
           ]
         },
         "linux-arm64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.19-linux-arm64.tar.gz",
-              "size": 50927285,
+              "name": "firefly-omni-v0.1.20-linux-arm64.tar.gz",
+              "size": 50907646,
               "platform": "linux",
               "arch": "arm64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.19-linux-arm64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.20-linux-arm64.tar.gz"
             }
           ]
         },
         "linux-x64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.19-linux-x64.tar.gz",
-              "size": 52036557,
+              "name": "firefly-omni-v0.1.20-linux-x64.tar.gz",
+              "size": 52049384,
               "platform": "linux",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.19-linux-x64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.20-linux-x64.tar.gz"
             }
           ]
         },
         "darwin-arm64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.19-darwin-arm64.tar.gz",
-              "size": 63885225,
+              "name": "firefly-omni-v0.1.20-darwin-arm64.tar.gz",
+              "size": 63911884,
               "platform": "darwin",
               "arch": "arm64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.19-darwin-arm64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.20-darwin-arm64.tar.gz"
             }
           ]
         },
         "darwin-x64": {
           "files": [
             {
-              "name": "firefly-omni-v0.1.19-darwin-x64.tar.gz",
-              "size": 67971062,
+              "name": "firefly-omni-v0.1.20-darwin-x64.tar.gz",
+              "size": 67996728,
               "platform": "darwin",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.19-darwin-x64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.20-darwin-x64.tar.gz"
             }
           ]
         }
       }
     },
     "firefly-ai-engine": {
-      "version": "v1.0.15",
+      "version": "v1.0.16",
       "platforms": {
         "win32-x64": {
           "files": [
             {
-              "name": "firefly-ai-engine-v1.0.15-win32-x64.zip",
-              "size": 10316152,
+              "name": "firefly-ai-engine-v1.0.16-win32-x64.zip",
+              "size": 10372073,
               "platform": "win32",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.15-win32-x64.zip"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.16-win32-x64.zip"
             }
           ]
         },
         "linux-x64": {
           "files": [
             {
-              "name": "firefly-ai-engine-v1.0.15-linux-x64.tar.gz",
-              "size": 22426067,
+              "name": "firefly-ai-engine-v1.0.16-linux-x64.tar.gz",
+              "size": 22490194,
               "platform": "linux",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.15-linux-x64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.16-linux-x64.tar.gz"
             }
           ]
         },
         "darwin-arm64": {
           "files": [
             {
-              "name": "firefly-ai-engine-v1.0.15-darwin-arm64.tar.gz",
-              "size": 8082174,
+              "name": "firefly-ai-engine-v1.0.16-darwin-arm64.tar.gz",
+              "size": 8139068,
               "platform": "darwin",
               "arch": "arm64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.15-darwin-arm64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.16-darwin-arm64.tar.gz"
             }
           ]
         },
         "darwin-x64": {
           "files": [
             {
-              "name": "firefly-ai-engine-v1.0.15-darwin-x64.tar.gz",
-              "size": 8708327,
+              "name": "firefly-ai-engine-v1.0.16-darwin-x64.tar.gz",
+              "size": 8768779,
               "platform": "darwin",
               "arch": "x64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.15-darwin-x64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.16-darwin-x64.tar.gz"
             }
           ]
         },
         "linux-arm64": {
           "files": [
             {
-              "name": "firefly-ai-engine-v1.0.15-linux-arm64.tar.gz",
-              "size": 21673730,
+              "name": "firefly-ai-engine-v1.0.16-linux-arm64.tar.gz",
+              "size": 21737292,
               "platform": "linux",
               "arch": "arm64",
-              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.15-linux-arm64.tar.gz"
+              "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.16-linux-arm64.tar.gz"
             }
           ]
         }
