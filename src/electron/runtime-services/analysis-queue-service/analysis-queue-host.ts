@@ -29,7 +29,10 @@ import { omniClient } from '../../services/omni-client'
 import { resolveWorkspaceEffectiveConfig } from '../system/workspace-analysis-context'
 import { userTierService } from '../user-tier/user-tier-service'
 import type { AIServiceManager } from './ai-service-manager'
-import { AnalysisOrchestratorWorker } from './analysis-orchestrator-worker'
+import {
+  AnalysisOrchestratorWorker,
+  type AnalysisOrchestratorGpuYieldHooks
+} from './analysis-orchestrator-worker'
 import type { AnalysisStatsCollector } from './analysis-stats-collector'
 import type { BatchPlanSession } from './analysis-warmup-barrier'
 import type { AnalysisWriteDispatcher } from './analysis-write-dispatcher'
@@ -434,6 +437,7 @@ export function createAnalysisProcessorsBundle(deps: {
   pause: (options?: { byUser?: boolean; byQuota?: boolean }) => Promise<void>
   addItems: (inputs: EnqueueInput[], forceReanalyze?: boolean) => Promise<void>
   reinitFromAdapters: (adapters: any) => void
+  gpuYieldHooks?: AnalysisOrchestratorGpuYieldHooks
 }): {
   directoryProcessor: DirectoryProcessor
   fileProcessor: FileProcessor
@@ -466,7 +470,8 @@ export function createAnalysisProcessorsBundle(deps: {
     directoryProcessor,
     fileProcessor,
     (itemId, status, progress, error, extra) =>
-      deps.writeDispatcher.updateItemStatus(itemId, status, progress, error, extra)
+      deps.writeDispatcher.updateItemStatus(itemId, status, progress, error, extra),
+    deps.gpuYieldHooks
   )
 
   return { directoryProcessor, fileProcessor, orchestratorWorker }

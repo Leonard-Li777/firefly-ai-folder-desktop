@@ -31,6 +31,7 @@ import { createCoreEngineAdapters } from '../../adapters'
 import { databaseService } from '../database/database-service'
 import { setWriterLeaseHandshake } from '../database/database-service/writer-lease-seam'
 import { moduleHibernationCoordinator } from '../hibernation/module-hibernation-coordinator'
+import { engineBridgeService, type EngineBridgeSnapshot } from '../engine-bridge'
 import { AIServiceManager } from './ai-service-manager'
 import { AnalysisStatsCollector } from './analysis-stats-collector'
 import type { DirectoryProcessor } from './directory-processor'
@@ -101,6 +102,51 @@ import * as queueSnapshots from './analysis-queue-snapshots'
  * 分析队列服务类
  * 整合所有模块,实现完整的文件分析队列处理
  */
+export type ComputeYieldScope = 'all' | 'gpu-only' | 'auto-by-gpu'
+
+export interface ComputeYieldLeaseOptions {
+  /**
+   * 让路范围：
+   * - 'all'（默认）：暂停整个后台分析队列（CPU + GPU 均暂停）
+   * - 'gpu-only'：仅暂停后台分析队列 GPU/AI 阶段（Stage 3~4），CPU 阶段（Stage 2）继续运行
+   * - 'auto-by-gpu'：检测到独立显卡时采用 'gpu-only'（CPU 继续、GPU 暂停），无独立显卡（核显/纯 CPU）时采用 'all' 以让出 CPU
+   */
+  scope?: ComputeYieldScope
+  /** 'gpu-only' 模式下等待当前在途 GPU 推理排空的超时毫秒数（默认 15000ms） */
+  gpuDrainTimeoutMs?: number
+}
+
+/**
+ * 基于引擎硬件快照判定当前宿主是否拥有独立显卡（非核显/非共享显存/非纯 CPU）。
+ * 无法判定时保守返回 false（按无独显处理，暂停 CPU+GPU 防止争抢 CPU）。
+ */
+export function hasDiscreteGpuFromEngineSnapshot(
+  snap: EngineBridgeSnapshot | null | undefined
+): boolean {
+  if (!snap) return false
+  const raw = snap.raw as Record<string, any> | null | undefined
+  const hw = raw?.hardware && typeof raw.hardware === 'object' ? raw.hardware : null
+
+  if (hw) {
+    if (hw.is_integrated === true) return false
+    if (hw.is_integrated === false) {
+      const totalVramGb = typeof hw.total_vram_gb === 'number' ? hw.total_vram_gb : null
+      if (totalVramGb !== null) return totalVramGb > 0.5
+      const bestTier = typeof hw.best_tier === 'string' ? hw.best_tier.toLowerCase() : ''
+      return bestTier.length > 0 && bestTier !== 'cpu'
+    }
+  }
+
+  if (snap.metrics) {
+    if (snap.metrics.isSharedMemory) return false
+    return snap.metrics.totalVramBytes > 0.5 * 1024 ** 3
+  }
+
+  const backend = typeof snap.backend === 'string' ? snap.backend.toLowerCase() : ''
+  if (!backend || backend === 'cpu') return false
+  return backend.startsWith('cuda') || backend.startsWith('rocm')
+}
+
 export class AnalysisQueueService {
   private queueManager!: QueueManager
   private fileProcessorService!: FileProcessorService
@@ -171,6 +217,14 @@ export class AnalysisQueueService {
   /** 正在执行的系统让路暂停 Promise，用于串行化并发租约申请，避免 TOCTOU */
   private computeYieldPausePromise: Promise<void> | null = null
   private computeYieldLeaseSeq = 0
+  /** 仅暂停 GPU/AI 阶段的算力让路租约表（CPU 阶段可继续运行） */
+  private gpuYieldLeases = new Map<string, string>()
+  /** 挂起等待 GPU 让路释放的唤醒回调集合 */
+  private gpuYieldReleaseWaiters = new Set<() => void>()
+  /** 当前在途 GPU 推理执行计数（用于 gpu-only 租约申请时排空当前文件推理） */
+  private activeGpuExecutionCount = 0
+  /** 等待在途 GPU 推理排空的唤醒回调集合 */
+  private gpuDrainWaiters = new Set<() => void>()
   private lifecyclePhase: QueueLifecyclePhase = 'idle'
   private warmupHintCode: WarmupHintCode | undefined = undefined
   private backoffMs = 50
@@ -377,7 +431,12 @@ export class AnalysisQueueService {
       addItems: async (inputs, forceReanalyze) => {
         await this.addItems(inputs, forceReanalyze)
       },
-      reinitFromAdapters: adapters => this.reinitFromAdapters(adapters)
+      reinitFromAdapters: adapters => this.reinitFromAdapters(adapters),
+      gpuYieldHooks: {
+        waitForGpuYieldRelease: signal => this.waitForGpuYieldRelease(signal),
+        onGpuExecutionStart: () => this.onGpuExecutionStart(),
+        onGpuExecutionEnd: () => this.onGpuExecutionEnd()
+      }
     })
     this.directoryProcessor = processors.directoryProcessor
     this.fileProcessor = processors.fileProcessor
@@ -1009,7 +1068,7 @@ export class AnalysisQueueService {
         )
 
         // OD-2 正交兼容：local 并行模式下不阻塞 Stage 1/2 栅栏，后台与冷启/CPU 预热并发推进
-        if (isParallel && aiServiceMode === 'local') {
+        if (isParallel && aiServiceMode === 'local' && !this.isGpuYielded()) {
           this.aiServiceManager.preheatLocalEngineNonBlocking(analysisMode)
         }
 
@@ -1052,6 +1111,7 @@ export class AnalysisQueueService {
             },
             acquireAsrLease: () => moduleHibernationCoordinator.acquireAsrActiveLease(),
             acquireStage3Capability: async (mode, sig) => {
+              await this.waitForGpuYieldRelease(sig)
               const lease = await this.aiServiceManager.acquireStage3Capability(mode, sig, {
                 silentToast: true
               })
@@ -1442,8 +1502,72 @@ export class AnalysisQueueService {
       this.running ||
       this.isProcessingLoopActive ||
       this.runningWorkspaceStack.length > 0 ||
-      this.computeYieldLeases.size > 0
+      this.computeYieldLeases.size > 0 ||
+      this.gpuYieldLeases.size > 0
     )
+  }
+
+  /** 当前是否处于仅暂停 GPU/AI 阶段的算力让路态（CPU 阶段可继续运行） */
+  public isGpuYielded(): boolean {
+    return this.gpuYieldLeases.size > 0
+  }
+
+  /** 判定当前宿主是否具备独立显卡 */
+  public hasDiscreteGpu(): boolean {
+    return hasDiscreteGpuFromEngineSnapshot(engineBridgeService?.getSnapshot?.())
+  }
+
+  private waitForGpuYieldRelease(signal: AbortSignal): Promise<void> {
+    if (signal.aborted) {
+      return Promise.reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }))
+    }
+    if (this.gpuYieldLeases.size === 0) {
+      return Promise.resolve()
+    }
+    return new Promise<void>((resolve, reject) => {
+      const onRelease = () => {
+        signal.removeEventListener('abort', onAbort)
+        this.gpuYieldReleaseWaiters.delete(onRelease)
+        resolve()
+      }
+      const onAbort = () => {
+        this.gpuYieldReleaseWaiters.delete(onRelease)
+        reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }))
+      }
+      this.gpuYieldReleaseWaiters.add(onRelease)
+      signal.addEventListener('abort', onAbort, { once: true })
+    })
+  }
+
+  private onGpuExecutionStart(): void {
+    this.activeGpuExecutionCount += 1
+  }
+
+  private onGpuExecutionEnd(): void {
+    this.activeGpuExecutionCount = Math.max(0, this.activeGpuExecutionCount - 1)
+    if (this.activeGpuExecutionCount === 0 && this.gpuDrainWaiters.size > 0) {
+      const waiters = Array.from(this.gpuDrainWaiters)
+      this.gpuDrainWaiters.clear()
+      for (const wake of waiters) wake()
+    }
+  }
+
+  private waitForActiveGpuDrain(timeoutMs = 15000): Promise<void> {
+    if (this.activeGpuExecutionCount <= 0) {
+      return Promise.resolve()
+    }
+    return new Promise<void>(resolve => {
+      let settled = false
+      const finish = () => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        this.gpuDrainWaiters.delete(finish)
+        resolve()
+      }
+      const timer = setTimeout(finish, Math.max(50, timeoutMs))
+      this.gpuDrainWaiters.add(finish)
+    })
   }
 
   /**
@@ -1459,11 +1583,49 @@ export class AnalysisQueueService {
   }
 
   /**
-   * 为智能聚类 / 文件自动归类申请算力让路租约（支持并发/嵌套引用计数）：
-   * - 若分析队列正在运行，则以非用户方式暂停全队列并记录原运行栈，同时阻断后台补全抢占；
-   * - 返回幂等释放函数，当最后一个租约释放且用户未显式暂停/接管时自动恢复原分析队列。
+   * 为高优前台任务（智能聚类 / 自动归类 / 实时字幕 / 文本翻译）申请算力让路租约（支持并发/嵌套引用计数）：
+   * - `scope: 'all'`（默认）：若分析队列正在运行，则暂停全队列（CPU + GPU）并在释放后自动恢复；
+   * - `scope: 'gpu-only'`：仅暂停 GPU/AI 阶段（Stage 3~4）并排空当前在途 GPU 推理，CPU 阶段（Stage 2）继续运行；
+   * - `scope: 'auto-by-gpu'`：检测到独立显卡时走 `'gpu-only'`，无独立显卡（核显/纯 CPU）时走 `'all'` 以让出 CPU。
    */
-  public async acquireComputeYieldLease(reason: string): Promise<() => void> {
+  public async acquireComputeYieldLease(
+    reason: string,
+    options?: ComputeYieldLeaseOptions
+  ): Promise<() => void> {
+    const requestedScope: ComputeYieldScope = options?.scope ?? 'all'
+    const effectiveScope: 'all' | 'gpu-only' =
+      requestedScope === 'auto-by-gpu'
+        ? this.hasDiscreteGpu()
+          ? 'gpu-only'
+          : 'all'
+        : requestedScope
+
+    if (effectiveScope === 'gpu-only') {
+      const leaseId = `gpu-yield-${++this.computeYieldLeaseSeq}:${reason}`
+      const isFirstGpuLease = this.gpuYieldLeases.size === 0
+      this.gpuYieldLeases.set(leaseId, reason)
+
+      if (isFirstGpuLease) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 为前台任务 (${reason}) 暂停 GPU/AI 阶段，CPU 阶段继续运行，完成后将自动恢复`
+        )
+        if (this.videoSegmentBackfillWorker.isRunning()) {
+          idleBackfillCoordinator.onPauseStateChanged(true, this.lastActiveWorkspaceId)
+          this.videoSegmentBackfillWorker.requestSafeBoundaryYield()
+        }
+      }
+
+      await this.waitForActiveGpuDrain(options?.gpuDrainTimeoutMs ?? 15000)
+
+      let released = false
+      return () => {
+        if (released) return
+        released = true
+        this.releaseGpuYieldLease(leaseId)
+      }
+    }
+
     const leaseId = `yield-${++this.computeYieldLeaseSeq}:${reason}`
     this.computeYieldLeases.set(leaseId, reason)
 
@@ -1477,7 +1639,7 @@ export class AnalysisQueueService {
         this.computeYieldDeferredStartAll = false
         logger.info(
           LogCategory.ANALYSIS_QUEUE,
-          `[分析队列] 为高优归类/聚类 (${reason}) 自动暂停后台分析队列，完成后将自动恢复 (savedStack=[${this.computeYieldSavedStack.join(',')}])`
+          `[分析队列] 为高优任务 (${reason}) 自动暂停后台分析队列（含 CPU 与 GPU 阶段），完成后将自动恢复 (savedStack=[${this.computeYieldSavedStack.join(',')}])`
         )
         const pausePromise = this.pause(undefined, { bySystemYield: true }).finally(() => {
           if (this.computeYieldPausePromise === pausePromise) {
@@ -1505,6 +1667,30 @@ export class AnalysisQueueService {
       if (released) return
       released = true
       this.releaseComputeYieldLease(leaseId)
+    }
+  }
+
+  private releaseGpuYieldLease(leaseId: string): void {
+    if (!this.gpuYieldLeases.delete(leaseId)) return
+    if (this.gpuYieldLeases.size > 0) return
+
+    logger.info(
+      LogCategory.ANALYSIS_QUEUE,
+      '[分析队列] 前台任务已完成，自动恢复后台分析队列 GPU/AI 阶段'
+    )
+    const waiters = Array.from(this.gpuYieldReleaseWaiters)
+    this.gpuYieldReleaseWaiters.clear()
+    for (const wake of waiters) wake()
+
+    if (
+      this.computeYieldLeases.size === 0 &&
+      !this.userPaused &&
+      !this.systemQuotaPaused &&
+      !this.running &&
+      !this.isProcessingLoopActive &&
+      this.runningWorkspaceStack.length === 0
+    ) {
+      idleBackfillCoordinator.onPauseStateChanged(false, this.lastActiveWorkspaceId)
     }
   }
 
@@ -1560,10 +1746,14 @@ export class AnalysisQueueService {
   }
 
   /**
-   * 以算力让路租约包裹高优归类/聚类异步任务（try/finally 保证异常或中断时必定释放并恢复队列）。
+   * 以算力让路租约包裹高优异步任务（try/finally 保证异常或中断时必定释放并恢复队列）。
    */
-  public async withComputeYieldLease<T>(reason: string, task: () => Promise<T>): Promise<T> {
-    const release = await this.acquireComputeYieldLease(reason)
+  public async withComputeYieldLease<T>(
+    reason: string,
+    task: () => Promise<T>,
+    options?: ComputeYieldLeaseOptions
+  ): Promise<T> {
+    const release = await this.acquireComputeYieldLease(reason, options)
     try {
       return await task()
     } finally {
@@ -1613,11 +1803,17 @@ export class AnalysisQueueService {
     this.computeYieldSavedStack = null
     this.computeYieldDeferredStartAll = false
     this.computeYieldPausePromise = null
+    this.gpuYieldLeases.clear()
+    this.activeGpuExecutionCount = 0
     panClusterPrecomputeScheduler.cancelAll()
     if (this.currentAbortController) {
       this.currentAbortController.abort()
       this.currentAbortController = null
     }
+    for (const wake of Array.from(this.gpuYieldReleaseWaiters)) wake()
+    this.gpuYieldReleaseWaiters.clear()
+    for (const wake of Array.from(this.gpuDrainWaiters)) wake()
+    this.gpuDrainWaiters.clear()
     const unsub = this.canonicalMaintenanceUnsubscribe
     this.canonicalMaintenanceUnsubscribe = undefined
     await disposeAnalysisQueueResources({

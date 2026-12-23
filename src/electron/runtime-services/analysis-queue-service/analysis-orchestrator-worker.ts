@@ -62,6 +62,15 @@ function resolveHasInstalledAiEngine(): boolean {
   return true
 }
 
+export interface AnalysisOrchestratorGpuYieldHooks {
+  /** 若当前持有 GPU 让路租约，则挂起等待直至释放；若 signal 中止则抛出 AbortError */
+  waitForGpuYieldRelease: (signal: AbortSignal) => Promise<void>
+  /** 通知进入单次 GPU 阶段推理执行（供 GPU 让路申请方排空在途推理） */
+  onGpuExecutionStart?: () => void
+  /** 通知离开单次 GPU 阶段推理执行 */
+  onGpuExecutionEnd?: () => void
+}
+
 export class AnalysisOrchestratorWorker {
   /** 并行模式双通道正在处理的队列项引用计数（防 OrphanWatchdog 误杀长耗时在跑项） */
   private activeItemCounts = new Map<number, number>()
@@ -83,7 +92,8 @@ export class AnalysisOrchestratorWorker {
       progress: number,
       error?: string,
       extra?: AnalysisItemStatusExtra
-    ) => void
+    ) => void,
+    private gpuYieldHooks?: AnalysisOrchestratorGpuYieldHooks
   ) {}
 
   /** 判断指定队列项是否处于并行双通道执行中或 CPU→GPU 交接等待窗口 */
@@ -128,14 +138,23 @@ export class AnalysisOrchestratorWorker {
    * 统一包装助手：首次 GPU 推理与 Catch 瞬态重试共用，
    * 确保所有批处理 GPU 推理 100% 运行在 `intent: 'batch'` ALS 门控上下文中。
    */
-  private executeGpuPhaseInBatchContext(
+  private async executeGpuPhaseInBatchContext(
     item: AnalysisQueueItem,
     signal: AbortSignal,
     cpuSkipped: boolean
   ): Promise<void> {
-    return runWithEngineGateContext({ intent: 'batch', signal }, () =>
-      this.fileProcessor.processFile(item, signal, 'gpu', cpuSkipped)
-    )
+    // 二次屏障：防止 acquireStage3Capability 异步空窗期间前台刚获取 gpu-only 租约导致 TOCTOU 穿透
+    if (this.gpuYieldHooks) {
+      await this.gpuYieldHooks.waitForGpuYieldRelease(signal)
+    }
+    this.gpuYieldHooks?.onGpuExecutionStart?.()
+    try {
+      await runWithEngineGateContext({ intent: 'batch', signal }, () =>
+        this.fileProcessor.processFile(item, signal, 'gpu', cpuSkipped)
+      )
+    } finally {
+      this.gpuYieldHooks?.onGpuExecutionEnd?.()
+    }
   }
 
   /**
@@ -157,6 +176,19 @@ export class AnalysisOrchestratorWorker {
     // 等待期 UI 进度活跃提示（注：OrphanWatchdog 阈值为 10 分钟且过滤 !isItemActive(id)，
     // 本项受 markActive 保护不会被看门狗误回收；写入 50% 可防前端进度条停滞）
     this.updateItemStatus(item.id, 'analyzing', 50, undefined, { analysisStage: 2 })
+
+    // 若前台任务（如实时字幕/文本翻译）持有 GPU 让路租约，则在此挂起等待释放，不降级为 CPU-only
+    if (this.gpuYieldHooks) {
+      try {
+        await this.gpuYieldHooks.waitForGpuYieldRelease(signal)
+      } catch (err) {
+        if (isAbortErrorLike(err, signal)) {
+          this.updateItemStatus(item.id, 'pending', 0)
+          return 'aborted'
+        }
+        throw err
+      }
+    }
 
     let lease: Stage3CapabilityLease
     try {
@@ -212,6 +244,17 @@ export class AnalysisOrchestratorWorker {
       if (isTransientInfraError(err)) {
         const isStoppedError = isEngineServiceStoppedError(err)
         // 严禁先置 pending(0) 防止与调度主循环竞态双跑：保持 analyzing 原地重仲裁
+        if (this.gpuYieldHooks) {
+          try {
+            await this.gpuYieldHooks.waitForGpuYieldRelease(signal)
+          } catch (abortErr) {
+            if (isAbortErrorLike(abortErr, signal)) {
+              this.updateItemStatus(item.id, 'pending', 0)
+              return 'aborted'
+            }
+            throw abortErr
+          }
+        }
         let retryLease: Stage3CapabilityLease
         try {
           retryLease = isStoppedError

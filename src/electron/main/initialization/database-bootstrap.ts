@@ -204,11 +204,34 @@ export async function startDatabaseRuntimeWatchers(options?: {
       import('../../runtime-services/system/omni-service'),
       import('../../runtime-services/engine-bridge')
     ])
+    let releaseSubtitleYieldLease: (() => void) | null = null
     initSubtitleRuntimeService({
       db: databaseService.db,
       broadcaster: createElectronSubtitleBroadcaster(),
       resolveOmniBaseUrl: () => omniService.getBaseUrl(),
-      resolveEngineBaseUrl: () => engineBridgeService.getBaseUrl()
+      resolveEngineBaseUrl: () => engineBridgeService.getBaseUrl(),
+      onForegroundStateChanged: async active => {
+        if (active) {
+          if (!releaseSubtitleYieldLease) {
+            try {
+              releaseSubtitleYieldLease = await analysisQueueService.acquireComputeYieldLease(
+                'subtitle-p0-realtime',
+                { scope: 'auto-by-gpu' }
+              )
+            } catch (err) {
+              logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 申请分析队列让路租约失败:', err)
+            }
+          }
+        } else if (releaseSubtitleYieldLease) {
+          const release = releaseSubtitleYieldLease
+          releaseSubtitleYieldLease = null
+          try {
+            release()
+          } catch (err) {
+            logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 释放分析队列让路租约失败:', err)
+          }
+        }
+      }
     })
   } catch (err) {
     logger.warn(LogCategory.MAIN, '[Initialization] 初始化 SubtitleRuntimeService 异常:', err)

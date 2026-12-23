@@ -34,7 +34,7 @@ vi.mock('@app/languages', () => ({
   t: (s: string) => s
 }))
 
-import { AnalysisQueueService } from '../analysis-queue-service'
+import { AnalysisQueueService, hasDiscreteGpuFromEngineSnapshot } from '../analysis-queue-service'
 
 describe('AnalysisQueueService: 高优归类/聚类算力让路租约 (computeYieldLease)', () => {
   let service: AnalysisQueueService
@@ -236,5 +236,123 @@ describe('AnalysisQueueService: 高优归类/聚类算力让路租约 (computeYi
     expect(service.isAutoYieldedForOrganize()).toBe(false)
     expect(internal.computeYieldLeases.size).toBe(0)
     expect(internal.computeYieldSavedStack).toBeNull()
+  })
+
+  it('hasDiscreteGpuFromEngineSnapshot 精准区分独立显卡与核显/共享显存/纯 CPU', () => {
+    expect(hasDiscreteGpuFromEngineSnapshot(null)).toBe(false)
+    expect(hasDiscreteGpuFromEngineSnapshot(undefined)).toBe(false)
+    expect(
+      hasDiscreteGpuFromEngineSnapshot({
+        backend: 'cuda',
+        raw: {
+          hardware: {
+            gpu_name: 'NVIDIA GeForce RTX 3060',
+            total_vram_gb: 11.8,
+            is_integrated: false,
+            best_tier: 'cuda'
+          }
+        }
+      } as any)
+    ).toBe(true)
+    expect(
+      hasDiscreteGpuFromEngineSnapshot({
+        backend: 'vulkan',
+        raw: {
+          hardware: {
+            gpu_name: 'Intel UHD Graphics',
+            total_vram_gb: 4,
+            is_integrated: true,
+            best_tier: 'vulkan'
+          }
+        }
+      } as any)
+    ).toBe(false)
+    expect(
+      hasDiscreteGpuFromEngineSnapshot({
+        backend: 'metal',
+        metrics: { isSharedMemory: true, totalVramBytes: 16 * 1024 ** 3 }
+      } as any)
+    ).toBe(false)
+    expect(
+      hasDiscreteGpuFromEngineSnapshot({
+        backend: 'vulkan',
+        metrics: { isSharedMemory: false, totalVramBytes: 8 * 1024 ** 3 }
+      } as any)
+    ).toBe(true)
+    expect(hasDiscreteGpuFromEngineSnapshot({ backend: 'cpu', raw: null } as any)).toBe(false)
+    expect(hasDiscreteGpuFromEngineSnapshot({ backend: 'cuda134', raw: null } as any)).toBe(true)
+  })
+
+  it('scope=auto-by-gpu 在有独立显卡时仅暂停 GPU 阶段，不暂停主队列（CPU 阶段可继续）且排空在途 GPU 推理', async () => {
+    const internal = service as any
+    internal.running = true
+    internal.runningWorkspaceStack = [42]
+    vi.spyOn(service, 'hasDiscreteGpu').mockReturnValue(true)
+    const pauseSpy = vi.spyOn(service, 'pause')
+
+    // 模拟 1 个在途 GPU 推理
+    internal.onGpuExecutionStart()
+
+    let acquireResolved = false
+    const acquirePromise = service
+      .acquireComputeYieldLease('subtitle-p0-realtime', {
+        scope: 'auto-by-gpu',
+        gpuDrainTimeoutMs: 5000
+      })
+      .then(rel => {
+        acquireResolved = true
+        return rel
+      })
+
+    // GPU 让路标志应立即生效，但因在途 GPU 尚未结束，acquire 需等待排空
+    await Promise.resolve()
+    expect(service.isGpuYielded()).toBe(true)
+    expect(acquireResolved).toBe(false)
+    expect(pauseSpy).not.toHaveBeenCalled()
+    expect(internal.running).toBe(true)
+    expect(internal.runningWorkspaceStack).toEqual([42])
+
+    // 结束在途 GPU 推理 -> acquire 立即完成
+    internal.onGpuExecutionEnd()
+    const release = await acquirePromise
+    expect(acquireResolved).toBe(true)
+    expect(service.isGpuYielded()).toBe(true)
+
+    // 挂起中的 GPU 等待者应在 release 后被唤醒
+    const ctrl = new AbortController()
+    let waiterWoken = false
+    const waitPromise = internal.waitForGpuYieldRelease(ctrl.signal).then(() => {
+      waiterWoken = true
+    })
+    await Promise.resolve()
+    expect(waiterWoken).toBe(false)
+
+    release()
+    await waitPromise
+    expect(waiterWoken).toBe(true)
+    expect(service.isGpuYielded()).toBe(false)
+  })
+
+  it('scope=auto-by-gpu 在无独立显卡时回退全队列暂停（CPU + GPU 均暂停），释放后自动恢复', async () => {
+    const internal = service as any
+    internal.running = true
+    internal.runningWorkspaceStack = [88]
+    vi.spyOn(service, 'hasDiscreteGpu').mockReturnValue(false)
+    vi.spyOn(service, 'hasPendingItems').mockReturnValue(true)
+    const startSpy = vi.spyOn(service, 'start').mockResolvedValue(undefined)
+
+    const release = await service.acquireComputeYieldLease('subtitle-p0-realtime', {
+      scope: 'auto-by-gpu'
+    })
+
+    expect(service.isGpuYielded()).toBe(false)
+    expect(internal.running).toBe(false)
+    expect(internal.runningWorkspaceStack).toEqual([])
+    expect(service.isAutoYieldedForOrganize()).toBe(true)
+
+    release()
+    expect(service.isAutoYieldedForOrganize()).toBe(false)
+    expect(startSpy).toHaveBeenCalledTimes(1)
+    expect(startSpy).toHaveBeenCalledWith(88)
   })
 })

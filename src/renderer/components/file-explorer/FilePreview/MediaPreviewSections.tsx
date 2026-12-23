@@ -677,6 +677,12 @@ export interface VideoFollowSubtitleBarProps {
   showBilingual?: boolean
   defaultShowBilingual?: boolean
   onShowBilingualChange?: (show: boolean) => void
+  /** 无匹配字幕时显示的实时识别状态提示（如正在识别翻译中） */
+  statusText?: string | null
+  /** 当前发音语种（'auto' | 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'es' | 'de' | 'ru'） */
+  sourceLang?: string
+  /** 切换发音语种回调 */
+  onSourceLangChange?: (lang: string) => void
 }
 
 /**
@@ -687,26 +693,69 @@ export interface VideoFollowSubtitleBarProps {
  * - activeIndex === -1（空隙/末段后）不显示过期字幕
  * - 私有目录严格施加 ph-mask
  */
+const SUBTITLE_FONT_SIZE_STORAGE_KEY = 'firefly_video_subtitle_font_size'
+
+export type SubtitleFontSize = 'sm' | 'md' | 'lg'
+
+const SUBTITLE_FONT_SIZE_CLASSES: Record<
+  SubtitleFontSize,
+  { containerHeight: string; primary: string; secondary: string }
+> = {
+  sm: { containerHeight: 'h-12', primary: 'text-xs leading-4', secondary: 'text-[11px] leading-4' },
+  md: { containerHeight: 'h-[52px]', primary: 'text-sm leading-5', secondary: 'text-xs leading-4' },
+  lg: {
+    containerHeight: 'h-[60px]',
+    primary: 'text-base leading-6',
+    secondary: 'text-sm leading-5'
+  }
+}
+
+function readStoredSubtitleFontSize(): SubtitleFontSize {
+  try {
+    const raw = window.localStorage.getItem(SUBTITLE_FONT_SIZE_STORAGE_KEY)
+    if (raw === 'sm' || raw === 'md' || raw === 'lg') return raw
+  } catch {
+    // 忽略受限环境下的 localStorage 异常
+  }
+  return 'md'
+}
+
 export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   segments,
   activeIndex,
   currentTimeSec,
   isPrivate,
   hasEffectiveAudio,
-  formatTimestamp = defaultFormatSec,
   subtitleCues,
   expandedLines: controlledExpandedLines,
   defaultExpandedLines = 1,
   onExpandedLinesChange,
   showBilingual: controlledShowBilingual,
   defaultShowBilingual = true,
-  onShowBilingualChange
+  onShowBilingualChange,
+  statusText,
+  sourceLang = 'auto',
+  onSourceLangChange
 }) => {
   const [internalExpandedLines, setInternalExpandedLines] = React.useState<0 | 1 | 2>(
     defaultExpandedLines
   )
   const [internalShowBilingual, setInternalShowBilingual] =
     React.useState<boolean>(defaultShowBilingual)
+  const [fontSize, setFontSize] = React.useState<SubtitleFontSize>(readStoredSubtitleFontSize)
+
+  const handleFontSizeChange = React.useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    const next = e.target.value
+    if (next !== 'sm' && next !== 'md' && next !== 'lg') return
+    setFontSize(next)
+    try {
+      window.localStorage.setItem(SUBTITLE_FONT_SIZE_STORAGE_KEY, next)
+    } catch {
+      // 忽略持久化异常
+    }
+  }, [])
+
+  const fontClasses = SUBTITLE_FONT_SIZE_CLASSES[fontSize]
 
   const expandedLines = controlledExpandedLines ?? internalExpandedLines
   const showBilingual = controlledShowBilingual ?? internalShowBilingual
@@ -755,8 +804,6 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
     )
   }, [bridgedSubtitleCues, segments])
 
-  if (segments.length === 0 && bridgedSubtitleCues.length === 0) return null
-
   const activeSeg = activeIndex >= 0 && activeIndex < segments.length ? segments[activeIndex] : null
   let display: FollowSubtitleDisplay | null = null
 
@@ -803,100 +850,152 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
       ? `${display.text}\n${display.originalText}`
       : display?.text
 
+  const controlBtnBase =
+    'h-6 px-1.5 rounded inline-flex items-center justify-center gap-1 text-[11px] border transition-colors cursor-pointer select-none'
+  const controlBtnInactive =
+    'bg-transparent text-muted-foreground border-transparent hover:bg-muted/80 hover:text-foreground'
+  const controlBtnActive =
+    'bg-primary/12 text-primary border-primary/25 hover:bg-primary/20 font-medium'
+  const toggleIcon =
+    expandedLines === 0 ? 'subtitles_off' : expandedLines === 2 ? 'closed_caption' : 'subtitles'
+  const toggleTitle =
+    expandedLines === 0 ? t('显示字幕') : expandedLines === 1 ? t('展开两行字幕') : t('关闭字幕')
+
   return (
     <div
       data-testid="video-follow-subtitle-bar"
       data-expanded-lines={expandedLines}
       data-display-mode={display?.mode ?? 'empty'}
+      data-font-size={fontSize}
       className={cn(
-        'w-full max-w-2xl shrink-0 px-2.5 py-1.5 bg-muted/45 rounded-md border border-border/50 text-xs flex items-start gap-2',
+        'group relative w-full max-w-2xl shrink-0 px-3 py-1.5 bg-muted/45 rounded-md border border-border/50 flex items-center overflow-hidden',
+        fontClasses.containerHeight,
         isPrivate && 'ph-mask'
       )}
     >
-      <div className="shrink-0 inline-flex items-center gap-1.5 pt-0.5">
+      {/* Hover 浮层控件栏：默认隐藏不占位，悬停或聚焦时浮于字幕区块之上 */}
+      <div
+        data-testid="video-follow-subtitle-controls"
+        className={cn(
+          'absolute right-1.5 top-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1 px-1 py-0.5 rounded-md',
+          'bg-background/90 backdrop-blur-sm border border-border/70 shadow-sm',
+          'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity duration-150'
+        )}
+      >
         <button
           type="button"
           data-testid="video-follow-subtitle-toggle"
+          data-toggle-icon={toggleIcon}
           onClick={handleCycleExpandedLines}
-          className="inline-flex items-center text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-          title={t('切换跟随字幕展开行数')}
-          aria-label={t('切换跟随字幕展开行数')}
+          className={cn(controlBtnBase, expandedLines > 0 ? controlBtnActive : controlBtnInactive)}
+          title={toggleTitle}
+          aria-label={toggleTitle}
         >
-          <MaterialIcon icon="subtitles" className="text-[13px]" />
+          <MaterialIcon icon={toggleIcon} className="text-[14px]" />
         </button>
         {hasBilingualCues && expandedLines > 0 && (
           <button
             type="button"
             data-testid="video-follow-subtitle-bilingual-toggle"
             data-bilingual-active={showBilingual ? 'true' : 'false'}
+            data-bilingual-icon={showBilingual ? 'translate' : 'short_text'}
             onClick={handleToggleBilingual}
-            className={cn(
-              'px-1 py-0.2 rounded text-[10px] border transition-colors cursor-pointer',
-              showBilingual
-                ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30 font-medium'
-                : 'bg-transparent text-muted-foreground border-border/60 hover:text-foreground'
-            )}
+            className={cn(controlBtnBase, showBilingual ? controlBtnActive : controlBtnInactive)}
             title={showBilingual ? t('点击仅显示译文字幕') : t('点击显示双语对照字幕')}
           >
-            {t('双语')}
+            <MaterialIcon
+              icon={showBilingual ? 'translate' : 'short_text'}
+              className="text-[14px]"
+            />
+            <span>{showBilingual ? t('双语') : t('译文')}</span>
           </button>
         )}
+        {expandedLines > 0 && onSourceLangChange && (
+          <label className={cn(controlBtnBase, controlBtnInactive, 'pr-1')} title={t('发音语言')}>
+            <MaterialIcon icon="record_voice_over" className="text-[14px] pointer-events-none" />
+            <select
+              data-testid="video-follow-subtitle-source-lang"
+              value={sourceLang}
+              onChange={e => onSourceLangChange(e.target.value)}
+              aria-label={t('发音语言')}
+              className="bg-transparent text-[11px] text-current focus:outline-none cursor-pointer"
+            >
+              <option value="auto">{t('自动')}</option>
+              <option value="zh">{t('中文')}</option>
+              <option value="en">{t('英语')}</option>
+              <option value="ja">{t('日语')}</option>
+              <option value="ko">{t('韩语')}</option>
+              <option value="fr">{t('法语')}</option>
+              <option value="es">{t('西语')}</option>
+              <option value="de">{t('德语')}</option>
+              <option value="ru">{t('俄语')}</option>
+            </select>
+          </label>
+        )}
+        {expandedLines > 0 && (
+          <label
+            className={cn(controlBtnBase, controlBtnInactive, 'pr-1')}
+            title={t('字幕字体大小')}
+          >
+            <MaterialIcon icon="format_size" className="text-[14px] pointer-events-none" />
+            <select
+              data-testid="video-follow-subtitle-font-size"
+              value={fontSize}
+              onChange={handleFontSizeChange}
+              aria-label={t('字幕字体大小')}
+              className="bg-transparent text-[11px] text-current focus:outline-none cursor-pointer"
+            >
+              <option value="sm">{t('小')}</option>
+              <option value="md">{t('中')}</option>
+              <option value="lg">{t('大')}</option>
+            </select>
+          </label>
+        )}
       </div>
+
       {expandedLines > 0 ? (
         <div
           data-testid="video-follow-subtitle-text"
           title={subtitleTooltip}
           className={cn(
-            'flex-1 min-w-0 leading-snug whitespace-pre-line',
+            'w-full h-full min-w-0 flex flex-col justify-center whitespace-pre-line overflow-hidden',
+            fontClasses.primary,
             display?.mode === 'subtitle' ? 'text-foreground font-medium' : 'text-foreground/85',
-            showOriginalLine && expandedLines === 2
-              ? ''
-              : expandedLines === 1
-                ? 'line-clamp-1'
-                : 'line-clamp-2',
             isPrivate && 'ph-mask'
           )}
         >
           {display ? (
-            showOriginalLine && expandedLines === 2 ? (
+            showOriginalLine && display.originalText ? (
               <div className="space-y-0.5">
-                <div className="line-clamp-2">
-                  <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
-                    [{formatTimestamp(display.timestampSec)}]
-                  </span>
+                <div className="line-clamp-1">
                   <span>{display.text}</span>
                 </div>
                 <div
                   data-testid="video-follow-subtitle-original"
-                  className="line-clamp-2 text-[11px] font-normal text-muted-foreground"
+                  className={cn(
+                    'line-clamp-1',
+                    fontClasses.secondary,
+                    'font-normal text-muted-foreground'
+                  )}
                 >
                   {display.originalText}
                 </div>
               </div>
             ) : (
-              <>
-                <span className="font-mono text-[10px] text-primary mr-1.5 tabular-nums">
-                  [{formatTimestamp(display.timestampSec)}]
-                </span>
+              <div className={expandedLines === 2 ? 'line-clamp-2' : 'line-clamp-1'}>
                 <span>{display.text}</span>
-                {showOriginalLine && display.originalText && (
-                  <span
-                    data-testid="video-follow-subtitle-original"
-                    className="ml-1.5 font-normal text-[11px] text-muted-foreground"
-                  >
-                    · {display.originalText}
-                  </span>
-                )}
-              </>
+              </div>
             )
           ) : (
-            <span className="text-muted-foreground/60">{t('当前时段无字幕')}</span>
+            <div className="line-clamp-1 text-muted-foreground/60">
+              {statusText || t('当前时段无字幕')}
+            </div>
           )}
         </div>
       ) : (
-        <span className="text-[11px] text-muted-foreground/60 pt-0.5 select-none">
+        <div className="w-full h-full flex items-center text-xs text-muted-foreground/60 select-none">
           {t('已隐藏，点击展开')}
-        </span>
+        </div>
       )}
     </div>
   )

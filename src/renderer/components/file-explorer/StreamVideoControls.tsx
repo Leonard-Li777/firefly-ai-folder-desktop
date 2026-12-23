@@ -123,6 +123,10 @@ interface StreamVideoControlsProps {
   onToggleMute: () => void
   onVolumeChange: (volume: number) => void
   onPlaybackRateChange?: (rate: number) => void
+  /** 实时双语字幕开关状态与切换回调 */
+  subtitleEnabled?: boolean
+  subtitleLoading?: boolean
+  onToggleSubtitle?: () => void
   onToggleFullscreen: () => void
 }
 
@@ -146,6 +150,9 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
   onToggleMute,
   onVolumeChange,
   onPlaybackRateChange,
+  subtitleEnabled = false,
+  subtitleLoading = false,
+  onToggleSubtitle,
   onToggleFullscreen
 }) => {
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false)
@@ -417,6 +424,29 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
                 </div>
               )}
             </div>
+          )}
+          {onToggleSubtitle && (
+            <button
+              type="button"
+              data-testid="video-realtime-subtitle-toggle"
+              data-subtitle-active={subtitleEnabled ? 'true' : 'false'}
+              aria-pressed={subtitleEnabled}
+              aria-label={subtitleEnabled ? t('关闭实时双语字幕') : t('开启实时双语字幕')}
+              title={subtitleEnabled ? t('关闭实时双语字幕') : t('开启实时双语字幕')}
+              onClick={onToggleSubtitle}
+              className={cn(
+                iconBtnClass,
+                subtitleEnabled &&
+                  (overlay
+                    ? 'text-primary bg-white/15 hover:bg-white/25'
+                    : 'text-primary bg-primary/15 hover:bg-primary/20')
+              )}
+            >
+              <MaterialIcon
+                icon={subtitleLoading && subtitleEnabled ? 'hourglass_top' : 'closed_caption'}
+                className={cn('text-base', subtitleLoading && subtitleEnabled && 'animate-pulse')}
+              />
+            </button>
           )}
           <button
             type="button"
