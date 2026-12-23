@@ -172,6 +172,12 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     })
 
     if (!decision.heal) {
+      if (decision.reason === 'exhausted') {
+        this.reportLifecycleFault(
+          'crash_heal_exhausted',
+          exitCode !== null ? `exit_code_${exitCode}` : 'crash_heal_exhausted'
+        )
+      }
       logger.debug(
         LogCategory.SYSTEM,
         `[EngineBridge] 引擎退出后不自愈（${decision.reason}，code=${exitCode}）`
@@ -223,17 +229,25 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
         shouldRun
       })
       if (!freshDecision.heal) {
-        logger.debug(
-          LogCategory.SYSTEM,
-          `[EngineBridge] 崩溃自愈取消（${freshDecision.reason}，code=${exitCode}）`
-        )
+        if (freshDecision.reason === 'exhausted') {
+          this.reportLifecycleFault('crash_heal_exhausted', exitCode !== null ? `exit_code_${exitCode}` : 'crash_heal_exhausted')
+        }
+        logger.debug(LogCategory.SYSTEM, `[EngineBridge] 崩溃自愈取消（${freshDecision.reason}，code=${exitCode}）`)
         return
       }
       this.autoHealAttempts = freshDecision.nextAttempts
+      this.reportLifecycleFault('crash_heal_triggered', exitCode !== null ? `exit_code_${exitCode}` : 'crash_heal_triggered')
       const ok = await this.ensureRunning({ force: true })
       if (ok) {
         logger.info(LogCategory.SYSTEM, '[EngineBridge] 崩溃自愈成功，引擎已重新拉起')
       } else {
+        if (this.autoHealAttempts >= CRASH_HEAL_MAX_ATTEMPTS) {
+          // 挂载点 3b：自愈失败且配额耗尽直采
+          this.reportLifecycleFault(
+            'crash_heal_exhausted',
+            exitCode !== null ? `exit_code_${exitCode}` : 'crash_heal_exhausted'
+          )
+        }
         logger.warn(
           LogCategory.SYSTEM,
           '[EngineBridge] 崩溃自愈失败，本次不再重试；分析队列按既有失败路径处理（CPU 阶段产物不受影响）'

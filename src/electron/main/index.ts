@@ -20,6 +20,15 @@ import {
 } from '@pro/perf/ipc-counter'
 import * as fs from 'node:fs'
 import fixPath from 'fix-path'
+import {
+  getLogForwardBudget,
+  shouldMuteForwardInfo,
+  formatForwardMessage,
+  LogForwardDeduplicator,
+  LOG_FLUSH_POLL_INTERVAL_MS,
+  LOG_THROTTLE_SUMMARY_INTERVAL_MS,
+  type SuppressedLogSummary
+} from '../services/log-forward-policy'
 
 // 精确记录静态 import 图求值结束时刻（ESM import 会提升至模块体前求值，W0-02 §9）
 mark('mod:imports:evaluated')
@@ -203,8 +212,12 @@ if (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__) {
   assertE2ESandboxOrThrow(process.env)
 }
 
+/** 退出前清理日志转发定时巡检与最终冲刷钩子（避免提前退出路径触碰模块下方 let 变量的 TDZ） */
+let flushForwardLogsBeforeExitHook: (() => void) | null = null
+
 /** 退出路径专用：在 app.exit / process.exit 前同步刷出剩余日志缓冲（IO-07 / INV-6） */
 function flushLogsBeforeExit(): void {
+  flushForwardLogsBeforeExitHook?.()
   loggingService.flushSync()
 }
 
@@ -504,10 +517,11 @@ import { omniClient } from '../services/omni-client'
 import { LanguageCode } from '@firefly/types'
 
 // =================================================================
-// 日志处理逻辑 (含脱水单行化、时间戳对齐与全局令牌桶)
+// 日志处理逻辑 (四层分级治理：静音过滤、20s 滑动窗口去重、分级截断与全局令牌桶)
 // =================================================================
 let logBatch: any[] = []
 let logThrottleTimer: NodeJS.Timeout | null = null
+const logForwardDeduplicator = new LogForwardDeduplicator()
 
 // 全局令牌桶：每秒 10 个 token，最大突发 30
 let tokenBucket = 30
@@ -515,6 +529,7 @@ const TOKEN_MAX = 30
 const TOKEN_REFILL_RATE = 10 // 每秒恢复 10 个
 let lastRefillTime = Date.now()
 let droppedInfoCount = 0
+let lastThrottleSummaryAt = Date.now()
 
 const refillTokens = () => {
   const now = Date.now()
@@ -539,16 +554,131 @@ const flushLogs = () => {
   })
 }
 
+const formatLogPrefix = (originTs: number, seq: number): string => {
+  const d = new Date(originTs)
+  const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}.${String(d.getMilliseconds()).padStart(3, '0')}`
+  const seqStr = `#${String(seq).padStart(4, '0')}`
+  return `[${timeStr} ${seqStr}]`
+}
+
+const scheduleOrFlushBatch = (isUrgent: boolean) => {
+  if (isUrgent || logBatch.length >= 30) {
+    if (logThrottleTimer) {
+      clearTimeout(logThrottleTimer)
+      logThrottleTimer = null
+    }
+    flushLogs()
+  } else if (!logThrottleTimer) {
+    logThrottleTimer = setTimeout(flushLogs, 50)
+    logThrottleTimer.unref?.()
+  }
+}
+
+const enqueueSuppressedSummaries = (
+  summaries: readonly SuppressedLogSummary[],
+  originTs: number,
+  currentSession: string | null
+) => {
+  if (summaries.length === 0) return
+  let hasUrgent = false
+  for (const summary of summaries) {
+    const seq = loggingService.getLogSequence()
+    const prefix = formatLogPrefix(originTs, seq)
+    const singleLineMessage = `${prefix} [${summary.category}] [${summary.level.toUpperCase()}] ${summary.sampleMessage} (重复 ${summary.count} 次)`
+    logBatch.push({
+      category: summary.category,
+      level: summary.level,
+      message: singleLineMessage,
+      origin: 'backend',
+      origin_ts: originTs,
+      trace_id: undefined,
+      session_id: currentSession
+    })
+    if (summary.level === 'warn' || summary.level === 'error') {
+      hasUrgent = true
+    }
+  }
+  scheduleOrFlushBatch(hasUrgent)
+}
+
+const enqueueThrottleSummaryIfNeeded = (
+  now: number,
+  currentSession: string | null,
+  force: boolean
+) => {
+  if (
+    droppedInfoCount > 0 &&
+    (force || now - lastThrottleSummaryAt >= LOG_THROTTLE_SUMMARY_INTERVAL_MS)
+  ) {
+    const dropped = droppedInfoCount
+    droppedInfoCount = 0
+    lastThrottleSummaryAt = now
+    const seq = loggingService.getLogSequence()
+    const prefix = formatLogPrefix(now, seq)
+    logBatch.push({
+      category: LogCategory.MAIN,
+      level: 'info',
+      message: `${prefix} [${LogCategory.MAIN}] [INFO] [LogThrottle] 最近 30s 因令牌桶限流跳过 ${dropped} 条高频 INFO 日志（完整日志已落盘 app.log）`,
+      origin: 'backend',
+      origin_ts: now,
+      trace_id: undefined,
+      session_id: currentSession
+    })
+    if (!force) {
+      scheduleOrFlushBatch(false)
+    }
+  } else if (droppedInfoCount === 0) {
+    lastThrottleSummaryAt = now
+  }
+}
+
+const runPeriodicLogForwardPoll = (now: number = Date.now()) => {
+  const currentSession = loggingService.getCurrentSessionId()
+  const expiredSummaries = logForwardDeduplicator.flushExpired(now)
+  if (expiredSummaries.length > 0) {
+    enqueueSuppressedSummaries(expiredSummaries, now, currentSession)
+  }
+  enqueueThrottleSummaryIfNeeded(now, currentSession, false)
+}
+
+let logForwardPollTimer: NodeJS.Timeout | null = setInterval(() => {
+  runPeriodicLogForwardPoll(Date.now())
+}, LOG_FLUSH_POLL_INTERVAL_MS)
+logForwardPollTimer.unref?.()
+
+// 退出清理接入既有 before-quit / flushLogsBeforeExit() 编排（严禁挂在 will-quit）
+flushForwardLogsBeforeExitHook = () => {
+  if (logForwardPollTimer) {
+    clearInterval(logForwardPollTimer)
+    logForwardPollTimer = null
+  }
+  if (logThrottleTimer) {
+    clearTimeout(logThrottleTimer)
+    logThrottleTimer = null
+  }
+  const now = Date.now()
+  const currentSession = loggingService.getCurrentSessionId()
+  const remainingSummaries = logForwardDeduplicator.flushExpired(Number.POSITIVE_INFINITY)
+  if (remainingSummaries.length > 0) {
+    enqueueSuppressedSummaries(remainingSummaries, now, currentSession)
+  }
+  enqueueThrottleSummaryIfNeeded(now, currentSession, true)
+  flushLogs()
+}
+
 logger.on(
   'log',
   ({ category, level, args }: { category: LogCategory; level: string; args: any[] }) => {
     const originTs = Date.now()
     const seq = loggingService.getLogSequence()
     const currentSession = loggingService.getCurrentSessionId()
+    const isDev = process.env.NODE_ENV === 'development'
+    const objBudget = getLogForwardBudget(level).maxObjectChars
 
-    // 提取消息与结构化摘要
+    // 提取消息与结构化摘要（本地重轨全量无损，轻轨按级别对象预算软截断）
     let foundStack: string | undefined
-    const parts: string[] = []
+    const localParts: string[] = []
+    const forwardParts: string[] = []
     let extractedTraceId: string | undefined
     let extractedCode: string | undefined
 
@@ -556,9 +686,13 @@ logger.on(
       if (typeof arg === 'object' && arg !== null) {
         if (arg instanceof Error) {
           foundStack = arg.stack
-          parts.push(`${arg.name}: ${arg.message}`)
+          const errStr = `${arg.name}: ${arg.message}`
+          localParts.push(errStr)
+          forwardParts.push(errStr)
         } else if (arg instanceof Date) {
-          parts.push(arg.toISOString())
+          const iso = arg.toISOString()
+          localParts.push(iso)
+          forwardParts.push(iso)
         } else {
           // 提取可能带有的 trace_id / code 诊断字段
           if (arg.trace_id || arg.traceId || arg.trace) {
@@ -569,59 +703,51 @@ logger.on(
           }
           try {
             const rawJson = JSON.stringify(arg)
-            // 开发模式：不截断，原样输出完整 JSON；生产/E2E 保留 80 字符软截断
-            const isDev = process.env.NODE_ENV === 'development'
-            parts.push(!isDev && rawJson.length > 80 ? rawJson.slice(0, 80) + '...' : rawJson)
+            localParts.push(rawJson)
+            // 开发模式：不截断，原样输出完整 JSON；生产/E2E 按级别预算软截断（INFO 80 / WARN 160 / ERROR 240）
+            forwardParts.push(
+              !isDev && rawJson.length > objBudget ? rawJson.slice(0, objBudget) + '...' : rawJson
+            )
           } catch {
-            parts.push('[Object]')
+            localParts.push('[Object]')
+            forwardParts.push('[Object]')
           }
         }
       } else {
-        parts.push(String(arg))
+        const str = String(arg)
+        localParts.push(str)
+        forwardParts.push(str)
       }
     }
 
-    const rawMessage = parts.join(' ')
+    const localRawMessage = localParts.join(' ')
+    const forwardRawMessage = forwardParts.join(' ')
+
+    // 重轨：本地持久化保持 100% 原样写入 app.log（零噪音过滤、零路径压缩、零截断）
+    switch (level) {
+      case 'info':
+        loggingService.info(category, localRawMessage)
+        break
+      case 'warn':
+        loggingService.warn(category, localRawMessage)
+        break
+      case 'error':
+        if (category === LogCategory.ERROR) return
+        loggingService.error(category, localRawMessage, undefined, foundStack)
+        break
+      case 'debug':
+        loggingService.debug(category, localRawMessage)
+        break
+      default:
+        loggingService.info(category, localRawMessage)
+    }
 
     const isDebugOrE2E =
       process.env.IS_E2E_TEST === 'true' ||
       process.env.LOG_LEVEL?.toLowerCase().includes('debug') ||
       process.env.LOG_LEVEL?.toLowerCase().includes('all')
 
-    if (!isDebugOrE2E) {
-      if (category === LogCategory.HTTP_CLIENT) {
-        if (level === 'debug') return
-        if (level === 'info') {
-          const upperMsg = rawMessage.toUpperCase()
-          if (upperMsg.includes('[DEBUG]') || upperMsg.includes('[INFO]')) return
-        }
-      }
-
-      if (category === LogCategory.ANALYSIS_QUEUE) {
-        if ((level === 'debug' || level === 'info') && rawMessage.includes('发送状态更新')) return
-      }
-    }
-
-    // 本地持久化保持原样写入 app.log
-    switch (level) {
-      case 'info':
-        loggingService.info(category, rawMessage)
-        break
-      case 'warn':
-        loggingService.warn(category, rawMessage)
-        break
-      case 'error':
-        if (category === LogCategory.ERROR) return
-        loggingService.error(category, rawMessage, undefined, foundStack)
-        break
-      case 'debug':
-        loggingService.debug(category, rawMessage)
-        break
-      default:
-        loggingService.info(category, rawMessage)
-    }
-
-    // 向渲染进程轻轨派发：严格单行纯文本、零 Object、白名单保留
+    // 轻轨：向渲染进程派发（严格单行纯文本、零 Object、四层治理流水线）
     if (category !== LogCategory.RENDERER) {
       const isUrgent = level === 'warn' || level === 'error'
 
@@ -630,7 +756,36 @@ logger.on(
         return
       }
 
-      // INFO 级别受全局令牌桶流控
+      // Layer 1: 高频噪音静音过滤（单一真相源，仅作用于 INFO；WARN/ERROR 永不静音）
+      if (!isDebugOrE2E && shouldMuteForwardInfo(category, level, localRawMessage)) {
+        return
+      }
+
+      const metaParts: string[] = []
+      if (extractedCode) metaParts.push(`code=${extractedCode}`)
+      if (extractedTraceId) metaParts.push(`trace=${extractedTraceId}`)
+      const metaSuffix = metaParts.length > 0 ? ` (${metaParts.join(', ')})` : ''
+
+      // Layer 3: 路径压缩并同步分段脱敏 + 分级截断 + metaSuffix 比例封顶
+      const formattedBody = formatForwardMessage({
+        level,
+        rawMessage: forwardRawMessage,
+        metaSuffix,
+        isDev
+      })
+
+      // Layer 2: 20s 滑动窗口同模板去重（被抑制且无到期摘要时直接 return，绝不触发空 flushLogs）
+      if (!isDebugOrE2E && (level === 'info' || level === 'warn' || level === 'error')) {
+        const decision = logForwardDeduplicator.evaluate(category, level, formattedBody, originTs)
+        if (decision.suppressedSummaries.length > 0) {
+          enqueueSuppressedSummaries(decision.suppressedSummaries, originTs, currentSession)
+        }
+        if (decision.action === 'suppress') {
+          return
+        }
+      }
+
+      // Layer 4: INFO 级别受全局令牌桶流控（丢弃计数由 10s 巡检在 30s 窗口末汇总补发）
       if (!isDebugOrE2E && level === 'info') {
         refillTokens()
         if (tokenBucket >= 1) {
@@ -641,30 +796,8 @@ logger.on(
         }
       }
 
-      // 构造绝对时间戳与单调序号前缀: [HH:mm:ss.SSS #0001]
-      const d = new Date(originTs)
-      const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}.${String(d.getMilliseconds()).padStart(3, '0')}`
-      const seqStr = `#${String(seq).padStart(4, '0')}`
-
-      // 组装格式化单行纯文本（生产/E2E 软截断 ≤200 字符；开发模式不截断，保留完整消息与换行）
-      const isDevMsg = process.env.NODE_ENV === 'development'
-      let cleanMsg: string
-      if (isDevMsg) {
-        // 开发模式：不截断长度，仅把换行折叠成空格避免破坏单行展示
-        cleanMsg = rawMessage.replace(/[\r\n]+/g, ' ')
-      } else {
-        cleanMsg = rawMessage.replace(/[\r\n]+/g, ' ')
-        if (cleanMsg.length > 120) {
-          cleanMsg = cleanMsg.slice(0, 120) + '...'
-        }
-      }
-
-      const metaParts: string[] = []
-      if (extractedCode) metaParts.push(`code=${extractedCode}`)
-      if (extractedTraceId) metaParts.push(`trace=${extractedTraceId}`)
-      const metaSuffix = metaParts.length > 0 ? ` (${metaParts.join(', ')})` : ''
-
-      const singleLineMessage = `[${timeStr} ${seqStr}] [${category}] [${level.toUpperCase()}] ${cleanMsg}${metaSuffix}`
+      const prefix = formatLogPrefix(originTs, seq)
+      const singleLineMessage = `${prefix} [${category}] [${level.toUpperCase()}] ${formattedBody}`
 
       logBatch.push({
         category,
@@ -677,15 +810,7 @@ logger.on(
       })
 
       // WARN/ERROR 前沿紧急冲刷；普通批次 50ms 窗口防抖合并
-      if (isUrgent || logBatch.length >= 30) {
-        if (logThrottleTimer) {
-          clearTimeout(logThrottleTimer)
-          logThrottleTimer = null
-        }
-        flushLogs()
-      } else if (!logThrottleTimer) {
-        logThrottleTimer = setTimeout(flushLogs, 50)
-      }
+      scheduleOrFlushBatch(isUrgent)
     }
   }
 )

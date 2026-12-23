@@ -1368,6 +1368,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
             this.engineMissingAt = Date.now()
             this.setLastError(errMsg)
             this.broadcastStatus()
+            // 挂载点 2a：startService 命中 no_engine_installed 时直采 engine_lifecycle_fault（60s 去重）
+            this.reportLifecycleFault('no_engine_installed', 'no_engine_installed', body.error)
           } else {
             logger.debug(
               LogCategory.SYSTEM,
@@ -1403,6 +1405,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           if (targetMode) {
             if (reqEpochs[targetMode] === this.modelCacheEpoch[targetMode]) {
               this.modelMissingAt[targetMode] = Date.now()
+              // 挂载点 2b：startService 命中 no_model_installed 时直采 engine_lifecycle_fault（60s 去重）
+              this.reportLifecycleFault('no_model_installed', 'no_model_installed', body.error)
               logger.info(
                 LogCategory.SYSTEM,
                 `[EngineBridge] ${targetMode} 模式未找到可用模型，进入缺模型冷却窗口: ${body.error || 'no_model_installed'}`

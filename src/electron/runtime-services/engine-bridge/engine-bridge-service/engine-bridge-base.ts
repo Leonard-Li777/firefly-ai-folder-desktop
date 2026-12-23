@@ -37,6 +37,9 @@ import { EngineModelCatalogResolver } from '../engine-model-catalog-resolver'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { engineHotUpdateService } from '../../system/engine-hot-update-service'
+import { loggingService } from '../../system/logging-service'
+import { postHogMain } from '../../../services/posthog-service'
+import { compactPathsForForward, sanitizeForTelemetry } from '../../../services/log-forward-policy'
 import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
 import {
   TIER2_ENGINE_PORT,
@@ -50,12 +53,27 @@ import {
   ENGINE_BIN_DIR_NAME,
   DEV_BINARY_WATCH_INTERVAL_MS
 } from './constants'
-import type { Tier2EngineStatus, EngineBridgeSnapshot, EngineBridgeServiceOptions } from './types'
+import type {
+  Tier2EngineStatus,
+  EngineBridgeSnapshot,
+  EngineBridgeServiceOptions,
+  EngineLifecycleFaultCode,
+  EngineLifecycleFaultPayload
+} from './types'
 import {
   WemmFooterProjection,
   type RuntimeSlotFooterPayload,
   type WemmProfileHydrationInput
 } from './wemm-footer-projection'
+
+/** 引擎生命周期故障上报 60s 同指纹去重窗口（Spec §3.4） */
+export const ENGINE_FAULT_DEDUP_WINDOW_MS = 60_000
+/** 引擎生命周期故障上报主进程本地自然日硬配额上限（Spec §3.4） */
+export const ENGINE_FAULT_DAILY_LIMIT = 30
+/** 引擎生命周期故障 stderr_tail 字符截断上限 */
+export const ENGINE_FAULT_STDERR_MAX_CHARS = 300
+/** 故障去重表容量上限 */
+const ENGINE_FAULT_DEDUP_MAX_KEYS = 128
 
 export abstract class EngineBridgeBase {
   protected lastSpawnedExePath: string | null = null
@@ -285,6 +303,121 @@ export abstract class EngineBridgeBase {
   protected readonly engineToken: string = crypto.randomBytes(32).toString('hex')
   /** 单一权威 SSE Footer 运行态投影模块（由 EngineBridgeService 内部持有，零独立单例） */
   protected readonly wemmFooterProjection: WemmFooterProjection
+  /** 引擎生命周期故障结构化直采回调（测试可注入，默认绑定 postHogMain.capture） */
+  protected readonly onLifecycleFault?: (
+    event: 'engine_lifecycle_fault',
+    payload: EngineLifecycleFaultPayload
+  ) => void
+  /** `(fault_code, error_code, backend)` 60s 滑动窗口去重表 */
+  private readonly faultDedupMap = new Map<string, number>()
+  /** 主进程纯内存态本地自然日配额日期（YYYY-MM-DD） */
+  private faultDailyDate = ''
+  /** 当前本地自然日已上报 `engine_lifecycle_fault` 次数 */
+  private faultDailyCount = 0
+
+  /** 格式化本地自然日键（YYYY-MM-DD） */
+  private formatLocalDateKey(now: number): string {
+    const d = new Date(now)
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${y}-${m}-${day}`
+  }
+
+  /**
+   * 统一引擎生命周期故障结构化直采入口（Spec §2.2 & §3.4）：
+   * - 按 `(fault_code, error_code, backend)` 执行 60s 滑动窗口去重；
+   * - 受主进程纯内存本地自然日配额硬上限 `ENGINE_FAULT_DAILY_LIMIT = 30` 保护；
+   * - 显式读取 `loggingService.getRunId()` 与 `loggingService.getCurrentSessionId()`；
+   * - `model_id` 经 `compactPathsForForward` 剥离绝对路径，`stderr_tail` 经 `sanitizeForTelemetry` 全环境脱敏并截断至 ≤ 300 字符。
+   */
+  protected reportLifecycleFault(
+    faultCode: EngineLifecycleFaultCode,
+    errorCode?: string | null,
+    stderrTail?: string | null
+  ): boolean {
+    const now = Date.now()
+    const today = this.formatLocalDateKey(now)
+    if (today !== this.faultDailyDate) {
+      this.faultDailyDate = today
+      this.faultDailyCount = 0
+      this.faultDedupMap.clear()
+    }
+
+    const backend = this.lastRawStatus?.active_backend || this.lastRawStatus?.backend || 'unknown'
+    const resolvedErrorCode =
+      (typeof errorCode === 'string' && errorCode.trim()) ||
+      (typeof this.lastRawStatus?.last_error_code === 'string' &&
+        this.lastRawStatus.last_error_code.trim()) ||
+      (typeof this.lastErrorCode === 'string' && this.lastErrorCode.trim()) ||
+      faultCode
+
+    const fingerprint = JSON.stringify([faultCode, resolvedErrorCode, backend])
+    const lastSentAt = this.faultDedupMap.get(fingerprint)
+    const elapsed = lastSentAt !== undefined ? now - lastSentAt : -1
+    if (lastSentAt !== undefined && elapsed >= 0 && elapsed < ENGINE_FAULT_DEDUP_WINDOW_MS) {
+      return false
+    }
+
+    if (this.faultDailyCount >= ENGINE_FAULT_DAILY_LIMIT) {
+      return false
+    }
+
+    const rawModelId =
+      this.lastRawStatus?.current_model || this.lastRawStatus?.model || this.lastKnownModel || ''
+    const modelId = rawModelId ? compactPathsForForward(rawModelId) : ''
+
+    const rawStderr =
+      (typeof stderrTail === 'string' && stderrTail.trim()
+        ? stderrTail
+        : this.lastRawStatus?.last_stderr_tail) || ''
+    const sanitizedStderr = rawStderr ? sanitizeForTelemetry(rawStderr) : ''
+    const stderrTailCapped =
+      sanitizedStderr.length > ENGINE_FAULT_STDERR_MAX_CHARS
+        ? Array.from(sanitizedStderr).slice(0, ENGINE_FAULT_STDERR_MAX_CHARS).join('')
+        : sanitizedStderr
+
+    const vramMb =
+      typeof this.lastRawStatus?.vram_mb === 'number' && Number.isFinite(this.lastRawStatus.vram_mb)
+        ? this.lastRawStatus.vram_mb
+        : typeof this.lastRawStatus?.gpu_mem_mb === 'number' &&
+            Number.isFinite(this.lastRawStatus.gpu_mem_mb)
+          ? this.lastRawStatus.gpu_mem_mb
+          : null
+
+    const payload: EngineLifecycleFaultPayload = {
+      fault_code: faultCode,
+      backend,
+      model_id: modelId,
+      error_code: resolvedErrorCode,
+      stderr_tail: stderrTailCapped,
+      vram_mb: vramMb,
+      run_id: loggingService.getRunId(),
+      session_id: loggingService.getCurrentSessionId()
+    }
+
+    if (this.faultDedupMap.size >= ENGINE_FAULT_DEDUP_MAX_KEYS && !this.faultDedupMap.has(fingerprint)) {
+      const oldestKey = this.faultDedupMap.keys().next().value
+      if (oldestKey !== undefined) {
+        this.faultDedupMap.delete(oldestKey)
+      }
+    }
+    this.faultDedupMap.delete(fingerprint)
+    this.faultDedupMap.set(fingerprint, now)
+    this.faultDailyCount += 1
+
+    try {
+      if (this.onLifecycleFault) {
+        this.onLifecycleFault('engine_lifecycle_fault', payload)
+      } else {
+        postHogMain.capture('engine_lifecycle_fault', payload)
+      }
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[EngineBridge] 上报 engine_lifecycle_fault 失败:', err)
+    }
+
+    return true
+  }
 
   /** 仅供主进程内部调用构造 X-Firefly-Engine-Token 请求头 */
   public getEngineAuthHeaders(): Record<string, string> {
@@ -390,6 +523,7 @@ export abstract class EngineBridgeBase {
 
   protected constructor(options?: EngineBridgeServiceOptions) {
     this.userDataPath = this.resolveUserDataPath(options?.userDataPath)
+    this.onLifecycleFault = options?.onLifecycleFault
     this.wemmFooterProjection = new WemmFooterProjection({
       onBroadcast: payload => {
         this.broadcastRuntimeSlotFooterState(payload)
