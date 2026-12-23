@@ -85,7 +85,7 @@
       "src/renderer/components/common/CardSizePopover.tsx(3791-3797)",
       "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9972-9978)",
       "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8152-8158)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(17428-17434)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18622-18628)"
     ],
     "$id": 7974,
     "$reviewed": {
@@ -112,7 +112,7 @@
     "ko-KR": "축소",
     "$files": [
       "src/renderer/components/common/CardSizePopover.tsx(4222-4228)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(18201-18207)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(19395-19401)"
     ],
     "$id": 7975,
     "$reviewed": {
@@ -139,7 +139,7 @@
     "ko-KR": "확대",
     "$files": [
       "src/renderer/components/common/CardSizePopover.tsx(5111-5117)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(19805-19811)"
+      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20999-21005)"
     ],
     "$id": 7976,
     "$reviewed": {
@@ -1595,249 +1595,6 @@
       "ru-RU": "30278b05"
     }
   },
-  "不分组": {
-    "en-US": "Ungrouped",
-    "es-ES": "Sin agrupar",
-    "ar-EG": "بدون تجميع",
-    "pt-PT": "Sem agrupamento",
-    "ru-RU": "Без группировки",
-    "ja-JP": "グループ化しない",
-    "de-DE": "Nicht gruppieren",
-    "fr-FR": "Aucun regroupement",
-    "ko-KR": "그룹화 안 함",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2656-2663)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24823-24830)"
-    ],
-    "$id": 40103,
-    "$reviewed": {
-      "ar-EG": "fa510b9d",
-      "de-DE": "67a4c937",
-      "en-US": "a7746fee",
-      "es-ES": "646ac104",
-      "fr-FR": "7596103e",
-      "ja-JP": "aed194ac",
-      "ko-KR": "292b5041",
-      "pt-PT": "ffd45f6e",
-      "ru-RU": "22ea7002"
-    }
-  },
-  "修改时间": {
-    "en-US": "Modification Time",
-    "es-ES": "Tiempo de modificación",
-    "ar-EG": "وقت التعديل",
-    "pt-PT": "Hora da modificação",
-    "ru-RU": "время модификации",
-    "ja-JP": "更新日時",
-    "de-DE": "Änderungszeit",
-    "fr-FR": "Heure de modification",
-    "ko-KR": "수정 시간",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2698-2706)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24885-24893)"
-    ],
-    "$id": 40104,
-    "$reviewed": {
-      "ar-EG": "b60ec9cc",
-      "de-DE": "73b42c3e",
-      "en-US": "8811111a",
-      "es-ES": "068587da",
-      "fr-FR": "75d4a490",
-      "ja-JP": "504d4c11",
-      "ko-KR": "2dbc35a4",
-      "pt-PT": "edfd20d9",
-      "ru-RU": "78e523fd"
-    }
-  },
-  "分析时间": {
-    "en-US": "Analysis Time",
-    "es-ES": "Tiempo de análisis",
-    "ar-EG": "وقت التحليل",
-    "pt-PT": "Tempo de análise",
-    "ru-RU": "Время анализа",
-    "ja-JP": "分析時間",
-    "de-DE": "Analysezeit",
-    "fr-FR": "Temps d'analyse",
-    "ko-KR": "분석 시간",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2750-2758)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24957-24965)"
-    ],
-    "$id": 40105,
-    "$reviewed": {
-      "ar-EG": "7a46bf3a",
-      "de-DE": "61a9c1b1",
-      "en-US": "94b240d4",
-      "es-ES": "fe7c1566",
-      "fr-FR": "d86a8af0",
-      "ja-JP": "21f534df",
-      "ko-KR": "27ef1878",
-      "pt-PT": "de20a20b",
-      "ru-RU": "2f7a94d5"
-    }
-  },
-  "文件类型": {
-    "en-US": "File type",
-    "es-ES": "Tipo de archivo",
-    "ar-EG": "نوع الملف",
-    "pt-PT": "Tipo de arquivo",
-    "ru-RU": "Тип файла",
-    "ja-JP": "ファイルタイプ",
-    "de-DE": "Dateityp",
-    "fr-FR": "Type de fichier",
-    "ko-KR": "파일 형식",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2798-2806)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25025-25033)"
-    ],
-    "$id": 40106,
-    "$reviewed": {
-      "ar-EG": "a05e1b06",
-      "de-DE": "62d872cf",
-      "en-US": "7072340b",
-      "es-ES": "fe7856ad",
-      "fr-FR": "58a0c10e",
-      "ja-JP": "f51296fe",
-      "ko-KR": "37e7fb6b",
-      "pt-PT": "4019a719",
-      "ru-RU": "31e483b2"
-    }
-  },
-  "分析状态": {
-    "en-US": "Analysis status",
-    "es-ES": "Estado de análisis",
-    "ar-EG": "حالة التحليل",
-    "pt-PT": "Estado de análise",
-    "ru-RU": "Состояние анализа",
-    "ja-JP": "分析ステータス",
-    "de-DE": "Analysestatus",
-    "fr-FR": "Statut d'analyse",
-    "ko-KR": "분석 상태",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2852-2860)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25099-25107)"
-    ],
-    "$id": 40107,
-    "$reviewed": {
-      "ar-EG": "71ffdf24",
-      "de-DE": "803e01e1",
-      "en-US": "3d0661fa",
-      "es-ES": "2664d5a0",
-      "fr-FR": "3fb72e57",
-      "ja-JP": "f93b43c5",
-      "ko-KR": "01ebd034",
-      "pt-PT": "af58130e",
-      "ru-RU": "dcb74033"
-    }
-  },
-  "AI 主题": {
-    "en-US": "AI Topic",
-    "es-ES": "Tema de IA",
-    "ar-EG": "موضوع الذكاء الاصطناعي",
-    "pt-PT": "Tópico de IA",
-    "ru-RU": "Тема ИИ",
-    "ja-JP": "AI トピック",
-    "de-DE": "KI-Thema",
-    "fr-FR": "Thème IA",
-    "ko-KR": "AI 주제",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2899-2908)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25166-25175)"
-    ],
-    "$id": 40108,
-    "$reviewed": {
-      "ar-EG": "e8cb0e1e",
-      "de-DE": "021d0d24",
-      "en-US": "f5f3e2c9",
-      "es-ES": "9a1f97a4",
-      "fr-FR": "004ebdd6",
-      "ja-JP": "735c6c23",
-      "ko-KR": "67a633de",
-      "pt-PT": "1f63ccae",
-      "ru-RU": "98ec24db"
-    }
-  },
-  "聚类分组": {
-    "en-US": "Cluster grouping",
-    "es-ES": "Agrupación por clústeres",
-    "ar-EG": "التجميع العنقودي",
-    "pt-PT": "Agrupamento por clusters",
-    "ru-RU": "Кластерная группировка",
-    "ja-JP": "クラスターグループ化",
-    "de-DE": "Cluster-Gruppierung",
-    "fr-FR": "Regroupement par clusters",
-    "ko-KR": "클러스터 그룹화",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(2952-2960)",
-      "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(25239-25247)"
-    ],
-    "$id": 40109,
-    "$reviewed": {
-      "ar-EG": "a967b902",
-      "de-DE": "830de548",
-      "en-US": "79bda8df",
-      "es-ES": "d7986027",
-      "fr-FR": "f20dee16",
-      "ja-JP": "a80f787a",
-      "ko-KR": "93dc60fe",
-      "pt-PT": "3a92fc25",
-      "ru-RU": "20fde43c"
-    }
-  },
-  "列表吸顶分组": {
-    "en-US": "Sticky group headers",
-    "es-ES": "Encabezados de grupo fijos",
-    "ar-EG": "رؤوس المجموعات المثبتة",
-    "pt-PT": "Cabeçalhos de grupo fixos",
-    "ru-RU": "Закреплённые заголовки групп",
-    "ja-JP": "固定グループヘッダー",
-    "de-DE": "Fixierte Gruppenköpfe",
-    "fr-FR": "En-têtes de groupe épinglés",
-    "ko-KR": "고정 그룹 헤더",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(3339-3349)",
-      "src/renderer/components/common/FileGroupByButton.tsx(4627-4637)"
-    ],
-    "$id": 40110,
-    "$reviewed": {
-      "ar-EG": "dbba91d8",
-      "de-DE": "02e7bacb",
-      "en-US": "1f794509",
-      "es-ES": "d8f07333",
-      "fr-FR": "befe7c55",
-      "ja-JP": "895082ff",
-      "ko-KR": "583b7730",
-      "pt-PT": "a0495ff5",
-      "ru-RU": "7a417c1f"
-    }
-  },
-  "分组": {
-    "en-US": "Group",
-    "es-ES": "Grupo",
-    "ar-EG": "مجموعة",
-    "pt-PT": "Grupo",
-    "ru-RU": "Группа",
-    "ja-JP": "グループ",
-    "de-DE": "Gruppe",
-    "fr-FR": "Groupe",
-    "ko-KR": "그룹",
-    "$files": [
-      "src/renderer/components/common/FileGroupByButton.tsx(3870-3876)",
-      "src/renderer/components/common/FileGroupByButton.tsx(3905-3911)"
-    ],
-    "$id": 40111,
-    "$reviewed": {
-      "ar-EG": "2b9d0957",
-      "de-DE": "f4e8075c",
-      "en-US": "171a0606",
-      "es-ES": "dd18fd86",
-      "fr-FR": "1026d22e",
-      "ja-JP": "7769eea4",
-      "ko-KR": "32280569",
-      "pt-PT": "dd18fd86",
-      "ru-RU": "ae8ad7b5"
-    }
-  },
   "...": {
     "en-US": "...",
     "es-ES": "...",
@@ -1852,7 +1609,18 @@
       "src/renderer/components/common/Footer.tsx(39618-39625)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -3871,6 +3639,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -4131,7 +3900,7 @@
     "ko-KR": "확인",
     "$files": [
       "src/renderer/components/common/FooterNoticeBanner.tsx(4584-4591)",
-      "src/renderer/components/common/PersistentTooltip.tsx(8779-8786)"
+      "src/renderer/components/common/PersistentTooltip.tsx(15488-15495)"
     ],
     "$id": 4631,
     "$reviewed": {
@@ -5061,6 +4830,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -6179,7 +5949,7 @@
     "de-DE": "Listenansicht",
     "fr-FR": "Vue en liste",
     "ko-KR": "목록 보기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(6767-6775)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(6966-6974)"],
     "$id": 11405,
     "$reviewed": {
       "ar-EG": "8f71dce7",
@@ -6203,7 +5973,7 @@
     "de-DE": "Rasteransicht",
     "fr-FR": "Vue en grille",
     "ko-KR": "그리드 보기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(9266-9274)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(9465-9473)"],
     "$id": 11406,
     "$reviewed": {
       "ar-EG": "10ccb468",
@@ -6227,7 +5997,7 @@
     "de-DE": "Masonry-Ansicht",
     "fr-FR": "Vue mosaïque",
     "ko-KR": "메이슨리 보기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(10696-10705)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(10895-10904)"],
     "$id": 11407,
     "$reviewed": {
       "ar-EG": "315a0473",
@@ -6251,7 +6021,7 @@
     "de-DE": "Listenzeilenhöhe und -größe",
     "fr-FR": "Hauteur et taille des lignes de liste",
     "ko-KR": "행 높이 및 크기 나열",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(12876-12886)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(13075-13085)"],
     "$id": 11408,
     "$reviewed": {
       "ar-EG": "ce1437a7",
@@ -6275,7 +6045,7 @@
     "de-DE": "Karten-Zoom-Größe",
     "fr-FR": "Taille du zoom de la carte",
     "ko-KR": "카드 줌 크기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(12890-12900)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(13089-13099)"],
     "$id": 11409,
     "$reviewed": {
       "ar-EG": "73c269b0",
@@ -6299,7 +6069,7 @@
     "de-DE": "Ansichts- und Anzeigeeinstellungen",
     "fr-FR": "Paramètres d'affichage et de vue",
     "ko-KR": "뷰 및 표시 설정",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(13336-13347)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(13938-13949)"],
     "$id": 7999,
     "$reviewed": {
       "ar-EG": "08a7d12a",
@@ -6323,7 +6093,7 @@
     "de-DE": "Ansichtsmodus",
     "fr-FR": "Mode d'affichage",
     "ko-KR": "뷰 모드",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(14576-14584)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(15233-15241)"],
     "$id": 8000,
     "$reviewed": {
       "ar-EG": "fb6a3c1f",
@@ -6347,7 +6117,7 @@
     "de-DE": "Smaller",
     "fr-FR": "Plus petit",
     "ko-KR": "더 작은",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20173-20179)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21367-21373)"],
     "$id": 11410,
     "$reviewed": {
       "ar-EG": "9833447f",
@@ -6371,7 +6141,7 @@
     "de-DE": "Standard",
     "fr-FR": "Défaut",
     "ko-KR": "기본",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20627-20633)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21821-21827)"],
     "$id": 11411,
     "$reviewed": {
       "ar-EG": "b9024e69",
@@ -6395,7 +6165,7 @@
     "de-DE": "Zweitgrößte",
     "fr-FR": "Plus grand",
     "ko-KR": "더 큰",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(20695-20701)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21889-21895)"],
     "$id": 11412,
     "$reviewed": {
       "ar-EG": "7930619e",
@@ -6419,7 +6189,7 @@
     "de-DE": "Anzeige des primären und sekundären Dateinamens",
     "fr-FR": "Affichage du nom de fichier principal et secondaire",
     "ko-KR": "기본 및 보조 파일 이름 표시",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21164-21175)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22395-22406)"],
     "$id": 11413,
     "$reviewed": {
       "ar-EG": "c2d64fb2",
@@ -6443,7 +6213,7 @@
     "de-DE": "Tauschen Sie primäre und sekundäre Positionen",
     "fr-FR": "Permuter les positions primaires et secondaires",
     "ko-KR": "기본 및 보조 위치 교환",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21320-21330)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22551-22561)"],
     "$id": 11414,
     "$reviewed": {
       "ar-EG": "83513f49",
@@ -6467,7 +6237,7 @@
     "de-DE": "Intelligenter Name Meister",
     "fr-FR": "Maître de nom intelligent",
     "ko-KR": "스마트 이름 마스터",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21563-21572)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22794-22803)"],
     "$id": 11415,
     "$reviewed": {
       "ar-EG": "e6875736",
@@ -6491,7 +6261,7 @@
     "de-DE": "Echter Name: Hilfskraft",
     "fr-FR": "Vrai nom: auxiliaire",
     "ko-KR": "실제 이름:보조",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21645-21654)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22876-22885)"],
     "$id": 11416,
     "$reviewed": {
       "ar-EG": "9c8ad5b5",
@@ -6515,7 +6285,7 @@
     "de-DE": "Der wahre Name ist der Herr",
     "fr-FR": "Le vrai nom est le seigneur",
     "ko-KR": "진짜 이름은 주님",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21773-21782)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(23004-23013)"],
     "$id": 11417,
     "$reviewed": {
       "ar-EG": "8c4e38b9",
@@ -6539,7 +6309,7 @@
     "de-DE": "Intelligenter Name Hilfs",
     "fr-FR": "Auxiliaire de nom intelligent",
     "ko-KR": "스마트 이름 보조",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21855-21864)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(23086-23095)"],
     "$id": 11418,
     "$reviewed": {
       "ar-EG": "4b21678c",
@@ -6563,7 +6333,7 @@
     "de-DE": "Listengruppierung",
     "fr-FR": "Regroupement de listes",
     "ko-KR": "목록 그룹화",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24436-24444)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26228-26236)"],
     "$id": 40126,
     "$reviewed": {
       "ar-EG": "5e2431a8",
@@ -6587,7 +6357,7 @@
     "de-DE": "Fixierte Köpfe einklappen",
     "fr-FR": "Repli des en-têtes épinglés",
     "ko-KR": "고정 헤더 접기",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(24595-24603)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26393-26401)"],
     "$id": 40127,
     "$reviewed": {
       "ar-EG": "b63c574c",
@@ -6601,6 +6371,174 @@
       "ru-RU": "9f87e0f0"
     }
   },
+  "不分组": {
+    "en-US": "Ungrouped",
+    "es-ES": "Sin agrupar",
+    "ar-EG": "بدون تجميع",
+    "pt-PT": "Sem agrupamento",
+    "ru-RU": "Без группировки",
+    "ja-JP": "グループ化しない",
+    "de-DE": "Nicht gruppieren",
+    "fr-FR": "Aucun regroupement",
+    "ko-KR": "그룹화 안 함",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26633-26640)"],
+    "$id": 40103,
+    "$reviewed": {
+      "ar-EG": "fa510b9d",
+      "de-DE": "67a4c937",
+      "en-US": "a7746fee",
+      "es-ES": "646ac104",
+      "fr-FR": "7596103e",
+      "ja-JP": "aed194ac",
+      "ko-KR": "292b5041",
+      "pt-PT": "ffd45f6e",
+      "ru-RU": "22ea7002"
+    }
+  },
+  "修改时间": {
+    "en-US": "Modification Time",
+    "es-ES": "Tiempo de modificación",
+    "ar-EG": "وقت التعديل",
+    "pt-PT": "Hora da modificação",
+    "ru-RU": "время модификации",
+    "ja-JP": "更新日時",
+    "de-DE": "Änderungszeit",
+    "fr-FR": "Heure de modification",
+    "ko-KR": "수정 시간",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26697-26705)"],
+    "$id": 40104,
+    "$reviewed": {
+      "ar-EG": "b60ec9cc",
+      "de-DE": "73b42c3e",
+      "en-US": "8811111a",
+      "es-ES": "068587da",
+      "fr-FR": "75d4a490",
+      "ja-JP": "504d4c11",
+      "ko-KR": "2dbc35a4",
+      "pt-PT": "edfd20d9",
+      "ru-RU": "78e523fd"
+    }
+  },
+  "分析时间": {
+    "en-US": "Analysis Time",
+    "es-ES": "Tiempo de análisis",
+    "ar-EG": "وقت التحليل",
+    "pt-PT": "Tempo de análise",
+    "ru-RU": "Время анализа",
+    "ja-JP": "分析時間",
+    "de-DE": "Analysezeit",
+    "fr-FR": "Temps d'analyse",
+    "ko-KR": "분석 시간",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26771-26779)"],
+    "$id": 40105,
+    "$reviewed": {
+      "ar-EG": "7a46bf3a",
+      "de-DE": "61a9c1b1",
+      "en-US": "94b240d4",
+      "es-ES": "fe7c1566",
+      "fr-FR": "d86a8af0",
+      "ja-JP": "21f534df",
+      "ko-KR": "27ef1878",
+      "pt-PT": "de20a20b",
+      "ru-RU": "2f7a94d5"
+    }
+  },
+  "文件类型": {
+    "en-US": "File type",
+    "es-ES": "Tipo de archivo",
+    "ar-EG": "نوع الملف",
+    "pt-PT": "Tipo de arquivo",
+    "ru-RU": "Тип файла",
+    "ja-JP": "ファイルタイプ",
+    "de-DE": "Dateityp",
+    "fr-FR": "Type de fichier",
+    "ko-KR": "파일 형식",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26841-26849)"],
+    "$id": 40106,
+    "$reviewed": {
+      "ar-EG": "a05e1b06",
+      "de-DE": "62d872cf",
+      "en-US": "7072340b",
+      "es-ES": "fe7856ad",
+      "fr-FR": "58a0c10e",
+      "ja-JP": "f51296fe",
+      "ko-KR": "37e7fb6b",
+      "pt-PT": "4019a719",
+      "ru-RU": "31e483b2"
+    }
+  },
+  "分析状态": {
+    "en-US": "Analysis status",
+    "es-ES": "Estado de análisis",
+    "ar-EG": "حالة التحليل",
+    "pt-PT": "Estado de análise",
+    "ru-RU": "Состояние анализа",
+    "ja-JP": "分析ステータス",
+    "de-DE": "Analysestatus",
+    "fr-FR": "Statut d'analyse",
+    "ko-KR": "분석 상태",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26917-26925)"],
+    "$id": 40107,
+    "$reviewed": {
+      "ar-EG": "71ffdf24",
+      "de-DE": "803e01e1",
+      "en-US": "3d0661fa",
+      "es-ES": "2664d5a0",
+      "fr-FR": "3fb72e57",
+      "ja-JP": "f93b43c5",
+      "ko-KR": "01ebd034",
+      "pt-PT": "af58130e",
+      "ru-RU": "dcb74033"
+    }
+  },
+  "AI 主题": {
+    "en-US": "AI Topic",
+    "es-ES": "Tema de IA",
+    "ar-EG": "موضوع الذكاء الاصطناعي",
+    "pt-PT": "Tópico de IA",
+    "ru-RU": "Тема ИИ",
+    "ja-JP": "AI トピック",
+    "de-DE": "KI-Thema",
+    "fr-FR": "Thème IA",
+    "ko-KR": "AI 주제",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26986-26995)"],
+    "$id": 40108,
+    "$reviewed": {
+      "ar-EG": "e8cb0e1e",
+      "de-DE": "021d0d24",
+      "en-US": "f5f3e2c9",
+      "es-ES": "9a1f97a4",
+      "fr-FR": "004ebdd6",
+      "ja-JP": "735c6c23",
+      "ko-KR": "67a633de",
+      "pt-PT": "1f63ccae",
+      "ru-RU": "98ec24db"
+    }
+  },
+  "聚类分组": {
+    "en-US": "Cluster grouping",
+    "es-ES": "Agrupación por clústeres",
+    "ar-EG": "التجميع العنقودي",
+    "pt-PT": "Agrupamento por clusters",
+    "ru-RU": "Кластерная группировка",
+    "ja-JP": "クラスターグループ化",
+    "de-DE": "Cluster-Gruppierung",
+    "fr-FR": "Regroupement par clusters",
+    "ko-KR": "클러스터 그룹화",
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(27061-27069)"],
+    "$id": 40109,
+    "$reviewed": {
+      "ar-EG": "a967b902",
+      "de-DE": "830de548",
+      "en-US": "79bda8df",
+      "es-ES": "d7986027",
+      "fr-FR": "f20dee16",
+      "ja-JP": "a80f787a",
+      "ko-KR": "93dc60fe",
+      "pt-PT": "3a92fc25",
+      "ru-RU": "20fde43c"
+    }
+  },
   "显示完整文件名": {
     "en-US": "Show Full Filename",
     "es-ES": "Mostrar nombre de archivo completo",
@@ -6611,7 +6549,7 @@
     "de-DE": "Vollen Dateinamen anzeigen",
     "fr-FR": "Afficher le nom de fichier complet",
     "ko-KR": "전체 파일명 표시",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(26714-26725)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(28619-28630)"],
     "$id": 8005,
     "$reviewed": {
       "ar-EG": "ae249889",
@@ -6635,7 +6573,7 @@
     "de-DE": "Fehlende Dateien anzeigen",
     "fr-FR": "Afficher les fichiers manquants",
     "ko-KR": "누락된 파일 표시",
-    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(27224-27234)"],
+    "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(29129-29139)"],
     "$id": 8006,
     "$reviewed": {
       "ar-EG": "bccb0f55",

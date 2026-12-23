@@ -738,7 +738,6 @@ export default {
   '4600': 'Por favor, seleccione su idioma preferido para continuar',
   '4616':
     'Cambie el modo de organización en el árbol de directorios de pestañas en el lado izquierdo de la página del directorio virtual, marque la pestaña y haga clic en el botón Exportar directorio virtual para personalizar la estructura del directorio que necesita sin afectar la estructura de archivos del directorio real.',
-  '4617': 'Buscar',
   '4620': 'Océano azul',
   '4621': 'Aurora púrpura',
   '4622': 'Verde menta',
@@ -1773,19 +1772,11 @@ export default {
   '9609': 'Solo texto',
   '9613': 'Multimodal',
   '9620': 'Sin censura',
-  '9622':
-    'La versión cuantificada original de Google, que admite análisis de texto, imágenes y audio.',
   '9625': 'El ingles es mejor',
   '9628': 'Sin restricciones',
   '9657': 'El chino es mejor',
   '9662': 'Grandes parámetros',
-  '9664': 'Versión decensurada especializada APEX, cuantificación I-Mini optimizada.',
-  '9668':
-    'Versión cuantificada QAT multimodal unificada, la arquitectura MoE ahorra extremadamente memoria de video, admite análisis de texto, imágenes y audio.',
-  '9669': 'Cuantificación QAT',
   '9670': 'Memoria de vídeo muy pequeña',
-  '9672':
-    'Con todas sus capacidades, además de la tecnología MTP para mayor velocidad, es, con diferencia, el mejor modelo para elegir.',
   '9681': 'Alta precisión',
   '9684':
     'La interfaz oficial proporcionada por OpenAI admite modelos de alto rendimiento como GPT-4o.',
@@ -2378,8 +2369,6 @@ export default {
   '11192': 'Muy similar',
   '11193': 'Preciso',
   '11194': 'El contenido es exactamente el mismo.',
-  '11195':
-    'La versión oficial de cuantificación dinámica UD de unsloth, con una pérdida de calidad extremadamente baja, admite análisis de texto e imágenes y requiere una memoria de video más grande.',
   '11197': 'Reglas de retención recomendadas:',
   '11198': '★ La resolución más alta primero (recomendación multimodal)',
   '11199': '★ Se le da prioridad a la mejor puntuación de calidad de IA',
@@ -2452,7 +2441,6 @@ export default {
   '11292': 'Corrección',
   '11293': 'Ejecute {action} en los archivos seleccionados en este grupo',
   '11295': 'Comprueba este archivo',
-  '11297': 'Modelo multimodal Ornith 1.5, admite análisis de texto e imágenes.',
   '11298': 'Reconocimiento de imágenes',
   '11299': 'Excepción del servicio de IA',
   '11302': 'Haga clic para ver los detalles del error del servicio de IA',
@@ -2512,8 +2500,6 @@ export default {
   '11372':
     'Se utiliza transcodificación de codificación AV1/HEVC de alta eficiencia energética para comprimir el vídeo; tras la optimización, se guardará una copia ligera de alta definición en el directorio .VirtualDirectory/.video_optimizer, conservando el archivo original completamente.',
   '11374': 'Fallo al ejecutar el procesamiento por lotes',
-  '11379':
-    'No hay suficiente memoria de video,y si desea clasificar los archivos correctamente, debe elegirme. El único inconveniente es que solo admite texto.',
   '11381': 'Error al generar el prompt, por favor inténtalo de nuevo',
   '11386': 'Más fuerte',
   '11391':
@@ -2721,8 +2707,6 @@ export default {
   '11640': '{loaded} / Total {total} de archivos cargados',
   '11641': 'Página {current} / {total}',
   '11642': '{count} Archivos seleccionados',
-  '11647':
-    'Si tienes poca VRAM y aun así quieres clasificar archivos con precisión, elige esta versión sin restricciones (Abliterated).',
   '14746': 'Mejor adaptación de memoria gráfica.',
   '15923':
     'Faltan archivos de modelo principales del complemento. Vuelva a descargar o reparar el complemento e inténtelo de nuevo.',
@@ -2732,11 +2716,8 @@ export default {
     'La autocomprobación del motor de IA local falló. Haga clic en Reintentar; si sigue fallando, vuelva al paso anterior para probar otro método de instalación o reinicie la aplicación.',
   '19344': 'Violencia terrorista',
   '19345': 'Insultos',
-  '19376':
-    'Versión desbloqueada de Qwen3.8-27B; la cuantización de pesos P mantiene una mayor precisión en los tensores clave, permite el jailbreak y es compatible con el análisis de imagen.',
   '19377': 'Faltan parámetros del backend objetivo',
   '19378': 'Cambiar al motor de CPU',
-  '19415': 'Incrustaciones',
   '19416': 'Comprobación del motor de IA completada',
   '19418': 'Selección del motor aplicable, configuración en la nube y modo de razonamiento',
   '19419': 'Ver en el motor',
@@ -3237,8 +3218,6 @@ export default {
     'No se ha llevado a cabo un análisis en profundidad de IA, presione el nombre del archivo',
   '20143': 'Tamaño pequeño',
   '20144': 'Mejor',
-  '20145': 'Versión sin censura de MiniCPM5 1B: tamaño ultracompacto, solo análisis de texto.',
-  '20146': 'La versión MiniCPM5 1B jailbreak solo admite análisis de texto.',
   '20147': 'Profundidad de jerarquía',
   '20149': 'Análisis de diseño AnyDoc',
   '20150': 'Extracción de contenido de texto',
@@ -3394,10 +3373,6 @@ export default {
     'Alternar vista de depuración en modo de desarrollo (muestra cuellos de botella de cola larga en modelos y operadores de nivel inferior)',
   '20393': 'Modo',
   '20403': 'Incrustación de alta precisión',
-  '20404':
-    'Modelo de incrustación de texto Qwen3 8B, características densas de 4096 dimensiones, admite coincidencia semántica de etiquetas y texto de alta precisión.',
-  '20405': 'Incrustación de texto',
-  '20406': '4096 dimensiones',
   '20481': 'Resumen',
   '20482': 'Cuerpo principal',
   '20494': 'Clasificación de contenido sexual',
@@ -3729,23 +3704,17 @@ export default {
     'No se recuperó ninguna plantilla de directorio coincidente, intente cambiar su identidad o ingrese una palabra de aviso',
   '21511': 'Agrupación inteligente',
   '21519': 'Plan de identidad',
-  '21527': 'Excepción de llamada de agrupamiento inteligente',
   '21531': 'Organizar intención o tema (opcional)',
   '21534': 'El análisis de agrupamiento está en marcha...',
   '21535': 'Regenerar clústeres',
   '21536': 'Ejemplos destacados (haga clic en un botón para completar)',
   '21538': 'Generar árbol de directorio de resultados',
   '21539': 'Guardar como directorio virtual',
-  '21541': 'No se generó ningún clúster válido',
-  '21542': 'Reintentar la agrupación en clústeres',
   '21543': 'No hay datos de catálogo, haga clic a la izquierda para regenerar el clúster',
   '21547': 'Selección de modo',
   '21548': 'Puesta a punto del catálogo',
-  '21549': 'Clasificación automática',
   '21550': 'Cálculo de la puntuación del coseno de la trayectoria...',
   '21551': 'Se está generando el árbol de directorios de remodelación...',
-  '21555':
-    'MiniCPM-V 4.7 1B versión multimodal de visión sin censura: admite análisis de texto e imágenes y puede usar el modelo borrador DSpark para acelerar la inferencia.',
   '21556':
     'Biblioteca de sonido de varios altavoces sin conexión, velocidad de habla predeterminada y gestión de colecciones',
   '21557': 'El audio se está sintetizando y se cambiará automáticamente después de la síntesis',
@@ -3755,8 +3724,6 @@ export default {
   '21561': 'La síntesis de voz no pudo generar audio válido, inténtelo de nuevo más tarde',
   '21562': 'El servicio de síntesis de voz es anormal, inténtelo de nuevo más tarde',
   '21563': 'Falta el ID del espacio de trabajo',
-  '21564':
-    'Error en la ejecución de la agrupación inteligente en clústeres o el número de archivos vectoriales válidos es insuficiente',
   '21566': 'Chino',
   '21567': 'El entorno actual no admite el cuadro de diálogo de selección de archivos locales',
   '21568': 'Fichero de audio',
@@ -3892,8 +3859,6 @@ export default {
   '21830': 'Siguiente paso: ajustar la estructura del directorio',
   '21832':
     'Elija la ruta adecuada según las características del archivo y los requisitos de la organización, y cree de manera eficiente un sistema de directorio claro y ordenado.',
-  '21834':
-    'Copie las palabras del retrato del archivo actual al directorio de planificación Doubao/ChatGPT/Kimi con un solo clic, lo que permite una importación extremadamente rápida.',
   '21838': 'Flexibilidad y libertad',
   '21840':
     'La desfragmentación incremental se utiliza para agregar nuevos archivos a directorios virtuales existentes. Su espacio de trabajo actual no ha guardado ningún directorio virtual. Seleccione el modo de organización apropiado desde arriba para completar y guardar los directorios virtuales.',
@@ -3958,7 +3923,6 @@ export default {
   '21920': 'Agrupación y clasificación inteligentes',
   '21921':
     'El directorio de trabajo se eliminó, pero el directorio de caché .VirtualDirectory no se pudo eliminar (puede estar ocupado), elimínelo manualmente más tarde.',
-  '21922': 'Aproveche la IA externa',
   '21923': 'La IA externa genera una estructura de directorio',
   '21924':
     'No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.',
@@ -4226,8 +4190,6 @@ export default {
     'No se agregó ningún archivo nuevo (es posible que el archivo ya esté en la cola o analizado)',
   '22920': 'Firefly Oficial',
   '22921': 'Reconocimiento de imágenes de jailbreak',
-  '22922':
-    'LFM3-VL 2B es un modelo multimodal optimizado con jailbreak que es liviano y admite una comprensión visual y de texto profunda.',
   '22923': 'Rendimiento de alto costo',
   '22924':
     'El espacio de trabajo actual no tiene ninguna política de IA configurada y el análisis está en pausa. Primero complete la configuración del espacio de trabajo.',
@@ -8907,8 +8869,6 @@ export default {
   '28183': 'muerto viviente',
   '28184': 'Zongzi',
   '28185': 'casa de fieras',
-  '28297':
-    'MNN-Pocket 0.3B es un modelo ultraligero con un uso de memoria y memoria de gráficos extremadamente bajo y admite una rápida comprensión y generación de texto.',
   '28302': 'Configuración del motor de búsqueda',
   '28303': 'Motor generativo',
   '28304': 'Palabras generativas',
@@ -10337,8 +10297,6 @@ export default {
   '31566':
     'El número máximo de directorios que se permite mostrar cuando la misma semántica de archivo coincide con varios directorios al mismo tiempo',
   '31567': 'Árbol de directorios preestablecidos de flujo de trabajo',
-  '31568':
-    'Complete directamente la estructura de directorio preestablecida del flujo de trabajo vinculada actualmente, omita la derivación de la solución y vaya directamente al ajuste de la estructura del directorio.',
   '31569':
     'Es necesario instalar o activar la reproducción de voz. Habilítela en el centro de complementos.',
   '31570': 'Reproducción de voz para instalar/iniciar',
@@ -11141,6 +11099,38 @@ export default {
     'El análisis de archivos en segundo plano se suspendió temporalmente y la potencia informática se utilizará primero para la clasificación actual y se reanudará automáticamente una vez finalizado.',
   '34816':
     'Se detecta que se está ejecutando un análisis de archivos en segundo plano. Se recomienda pausar el análisis de archivos y ceder potencia informática a la clasificación de archivos para reducir la espera o las fallas.',
+  '34918':
+    'Es muy pequeño y muy inteligente. Puede leer imágenes, leer documentos, reconocer capturas de pantalla y tablas con mucha precisión y puede ejecutarse fácilmente incluso en computadoras antiguas.',
+  '34919':
+    'El modelo de visualización de imágenes más compacto, se descarga rápidamente, no ocupa espacio y se puede abrir en segundos incluso en computadoras antiguas. Es un modelo clásico.',
+  '34920':
+    'Tiene una gran capacidad para comprender textos y no tiene tabúes. La versión delgada ahorra más memoria de video, pero es un poco menos inteligente que la versión estándar.',
+  '34921':
+    'Su capacidad para comprender y clasificar textos es excelente y no tiene tabúes sobre el contenido. El único inconveniente es que no puede mirar fotografías.',
+  '34922':
+    'Su capacidad para comprender y clasificar palabras es excelente y es rápido y preciso al nombrar y resumir. Su único defecto es que no puede leer imágenes.',
+  '34923':
+    'Si no tienes suficiente memoria de video y deseas ordenar archivos con precisión, ¡soy la elección correcta! No hay tabúes ni selección de contenidos. El único inconveniente es que no puedes mirar las fotos.',
+  '34924':
+    'Es el más pequeño del campo y muy rápido. Se puede ejecutar en cualquier computadora en segundos y es adecuado para la descripción de texto más simple.',
+  '34925':
+    'Es de tamaño pequeño y de velocidad rápida. Es muy poderoso para ver imágenes y leer texto. No tiene tabúes y puede ayudarte a organizar cualquier imagen.',
+  '34926':
+    'Si no tienes suficiente memoria de video y deseas ordenar archivos con precisión, ¡soy la elección correcta! Mi comprensión china es particularmente buena. El único inconveniente es que no puedo leer imágenes.',
+  '34927':
+    'Si no tienes suficiente memoria de video y deseas ordenar archivos con precisión, ¡soy la elección correcta! El chino es bueno y no tiene tabúes. El único inconveniente es que no puedo leer imágenes.',
+  '34928':
+    'Es ultrapequeño y tiene menos de 1G, rápido y no tiene tabúes. Es adecuado para computadoras antiguas para hacer descripciones de texto simples.',
+  '34929':
+    'Con un cuerpo súper pequeño de menos de 1G, primero usaré mi cerebro antes de responder, y no hay tabúes. El único inconveniente es que no puedo mirar fotos.',
+  '34930':
+    'Un todoterreno creado por Google que puede leer y comprender textos, imágenes y grabaciones y es especialmente eficaz con materiales en inglés.',
+  '34931':
+    'Un maestro en la lectura de imágenes con un cuerpo pequeño, puede identificar con precisión el texto en las imágenes y no hay tabúes. También puede usar el paquete de velocidad para hacerlo más rápido.',
+  '34932':
+    'La versión integral insignia de Google domina textos, imágenes y grabaciones y no tiene tabúes. Requiere mayor memoria de la tarjeta gráfica.',
+  '34933':
+    'Un pequeño cañón de acero versátil que ahorra memoria de vídeo y puede procesar texto, imágenes y grabaciones. Es muy rápido y los materiales en inglés son más fáciles de usar.',
   '34934':
     'El archivo del complemento puede estar manipulado o la versión clave no coincide, descárguelo de la fuente oficial',
   '34935': 'Agrupación de caracteres de álbumes de fotos y reconocimiento facial',
@@ -11154,6 +11144,7 @@ export default {
   '34941':
     '[Dos formas de ayudarlo a abrir archivos cifrados] ① Tenga una contraseña: recuerde la contraseña de su paquete comprimido/Oficina de manera uniforme, y no necesita ingresarla manualmente la próxima vez que la descomprima; ② Olvidé la contraseña: Use tecnología de descifrado profesional y eficiente para recuperarla automáticamente localmente en su computadora.  , Todo el proceso no está en la nube y los archivos no se filtran.',
   '34942': 'Requisitos de configuración bajos * La computadora ordinaria puede funcionar',
+  '34943': 'Guardar memoria de vídeo',
   '34947': 'Aproximadamente {size} memoria liberada',
   '34948': 'Todos los módulos hibernables ya están en estado de ahorro de energía.',
   '34950': 'Reintentar exitosamente',
@@ -11163,6 +11154,8 @@ export default {
   '34954': '🌿 Ahorro de energía · {count} módulos han estado inactivos',
   '34955': '⚡ Corriendo',
   '34956': 'Gestión de la memoria del sistema y del consumo de energía.',
+  '34957':
+    'Texto, imágenes y grabaciones funcionan, y también viene con aceleración y eficiencia integradas. La velocidad y la tranquilidad son actualmente la primera opción.',
   '34959': 'Corriendo en la memoria',
   '34960':
     'Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.',
@@ -11197,8 +11190,6 @@ export default {
   '34979':
     'Centrarse en la legibilidad, la claridad estructural y el valor de referencia de los documentos técnicos y las instrucciones de configuración.',
   '34980': 'Priorice el proyecto, la pila de tecnología, el uso del módulo y el tipo de entorno.',
-  '34981':
-    'Haga clic en «Análisis por lotes» para que la IA analice y organice sus archivos automáticamente',
   '34983': 'No se pudo guardar el prompt personalizado',
   '34984':
     'Este paso no está habilitado en el modo de análisis de directorio actual. Entrará en vigor automáticamente después de cambiar al modo de análisis correspondiente.',
@@ -11222,6 +11213,65 @@ export default {
     'Se han mostrado {shown} / {total} etiquetas (puede buscar y localizar directamente las etiquetas restantes)',
   '34998': 'Ampliar más (+{count})',
   '34999': 'Expandir todo ({count})',
+  '35000':
+    'El modelo pequeño de código abierto de China ocupa el puesto número 1. Admite análisis de texto e imágenes y requiere una gran cantidad de memoria de video.',
+  '35001':
+    'Es una herramienta de primer nivel para expertos en visualización de imágenes y escritura. El efecto es casi sin pérdidas y no existen tabúes. El único requisito es que la memoria de la tarjeta gráfica sea grande.',
+  '35002': 'Alta velocidad',
+  '35003': 'Fuerte',
+  '35004': 'Lento',
+  '35005':
+    'Ornith 1.5 puede brindarle nombres de archivos inteligentes súper satisfactorios. El único inconveniente es que es relativamente lento.',
+  '35006':
+    'Diseñado para una búsqueda precisa de archivos y una clasificación automática, la búsqueda de contenido y etiquetado similares es precisa y estable (no se utiliza para nombrar nombres en el chat).',
+  '35007': 'Buscar',
+  '35008': 'Clasificación automática',
+  '35009':
+    'Se ha completado la preparación de los primeros archivos {completed}/{total}. Haga clic en el botón a continuación para continuar organizando los {remaining} archivos restantes sin tener que esperar desde el principio.',
+  '35010':
+    'Hay muchos documentos en este lote y aún no se han resuelto todos. Haga clic en "Continuar generación" para continuar el progreso del lote anterior.',
+  '35011':
+    'Se ha conservado temporalmente parte de los trabajos de preparación ya finalizados. Haga clic en "Continuar generación" para continuar con el lote de progreso anterior.',
+  '35012':
+    'La cantidad de archivos analizados actualmente es insuficiente y no se puede realizar la agrupación automática en este momento. Espere a que se complete el análisis del archivo o agregue los archivos seleccionados e inténtelo nuevamente.',
+  '35013':
+    'El servicio de organización inteligente está temporalmente ocupado; haga clic para regenerarlo más tarde.',
+  '35014': 'Arranque: motor Firefly AI',
+  '35015': 'Se detuvo la recuperación',
+  '35016':
+    'El motor Firefly AI no pudo arrancar. Inícielo manualmente o verifique el estado del motor. También puedes cambiar a inteligencia en la nube en la configuración.',
+  '35017': 'Seleccione primero una ruta de carpeta válida',
+  '35018':
+    'El nombre de la carpeta contiene caracteres especiales no admitidos o termina con un punto; cambie la carpeta',
+  '35019':
+    'No se pueden seleccionar subcarpetas o carpetas superiores del directorio de complementos actual; elija otra ubicación.',
+  '35020':
+    'El formato de la ruta de la carpeta es incorrecto; seleccione nuevamente una carpeta local válida.',
+  '35021':
+    'La ruta de la carpeta no es válida; elija nuevamente una carpeta normal en el disco local.',
+  '35022': 'Esperar',
+  '35023': 'Generando',
+  '35027':
+    'No se puede encontrar el archivo de vídeo original. Confirme que el archivo no se ha eliminado.',
+  '35028':
+    'El vídeo no contiene una pista de audio utilizable y no puede extraer subtítulos de voz.',
+  '35029':
+    'El componente de traducción local está dañado. Repare el componente e inténtelo de nuevo.',
+  '35030':
+    'Al componente de traducción local le faltan archivos de soporte. Complételos e inténtelo nuevamente.',
+  '35031': 'La voz o el idioma de destino de este video no son compatibles actualmente',
+  '35032':
+    'Los recursos informáticos actuales están ocupados y lo intentarán automáticamente más tarde.',
+  '35033':
+    'Memoria disponible insuficiente; cierre algunos programas ocupados e inténtelo de nuevo',
+  '35034':
+    'La extracción expiró o se interrumpió temporalmente. Puedes volver a intentarlo más tarde.',
+  '35035': 'Extracción de subtítulos de vídeo',
+  '35036': 'Total de {count} elementos',
+  '35037': 'Actualmente no existe ninguna tarea de extracción de subtítulos de vídeo.',
+  '35038': 'Priorizar el procesamiento',
+  '35039': 'Saltar en la fila',
+  '35042': 'Revisado manualmente',
   '35043': 'No se pudo añadir a la cola de análisis',
   '35045': 'Descargando la nueva versión v{version} en segundo plano',
   '35046': 'Descargando la nueva versión en segundo plano',
@@ -11253,18 +11303,75 @@ export default {
   '35067':
     'Admite operación fuera de línea: la versión empresarial admite una implementación fuera de línea completa en una intranet pura para cumplir con escenarios de cumplimiento de alta seguridad.',
   '35068': 'Agradecimientos de código abierto',
+  '35069': 'Subtítulos del texto original y ajuste de la traducción.',
   '35070':
     'Gracias a los siguientes destacados proyectos y comunidades de código abierto por sus continuas contribuciones (extractos de algunas dependencias principales):',
   '35071':
     'La lista completa de dependencias y las declaraciones de licencia se rigen por el archivo package.json del repositorio fuente y la licencia de cada proyecto.',
+  '35072': 'El texto original ha sido actualizado. Se recomienda revisar la traducción.',
+  '35074': 'Subtítulos originales',
+  '35075': 'Subtítulos traducidos',
+  '35077': 'El componente de traducción de subtítulos se está descargando',
+  '35078':
+    'Los subtítulos bilingües se activarán automáticamente una vez que se complete la descarga, espere.',
   '35079': 'Abrir este clip en un reproductor externo',
   '35080': '¿El análisis va demasiado lento? Cambiar configuración del motor',
+  '35081': 'Excepción del archivo del componente de traducción de subtítulos',
+  '35082':
+    'Se detecta que el componente de traducción local está dañado y necesita ser reparado antes de que se puedan generar los subtítulos.',
+  '35083': 'Ir al componente de reparación',
+  '35084': 'Al componente de traducción de subtítulos le faltan los archivos necesarios',
+  '35085':
+    'Algunos archivos de respaldo aún no están listos. Complete los componentes antes de habilitar los subtítulos bilingües.',
+  '35086': 'Ir al componente de finalización',
+  '35087': 'El componente de traducción de subtítulos aún no se ha instalado',
+  '35088':
+    'Después de instalar el componente de traducción local, puede generar subtítulos bilingües para videos.',
+  '35089': 'Ir a descargar componentes',
+  '35090':
+    'El equipo actual está ocupado, se recomienda extraer los subtítulos bilingües sin conexión.',
   '35091': 'Motor generativo no instalado',
   '35092': 'Motor generativo sin configurar',
   '35093': 'Motor generativo no iniciado',
+  '35094':
+    'El dispositivo actual no admite traducción simultánea durante la transmisión. En su lugar, se recomienda poner los subtítulos en cola.',
+  '35095':
+    'Una vez completada la extracción inicial, reproduzca el video nuevamente para mostrar los subtítulos bilingües completos sin problemas y sin esperar.',
+  '35096': 'Únase a la cola y recoja ahora',
+  '35097': 'Recuperar más tarde cuando esté libre',
   '35098': 'Instalar ahora',
+  '35099': 'Aún no extrayendo',
+  '35100':
+    'Cuando encuentres vídeos de este tipo en el futuro, los subtítulos se extraerán automáticamente cuando estén gratuitos.',
   '35102':
     'Se detectó una anomalía en los datos locales y se creó una copia de seguridad; es posible que deba volver a sincronizar algunos datos.',
+  '35103': 'Hay muchos documentos en este lote y aún no se han resuelto todos.',
+  '35104': 'Esta clasificación lleva mucho tiempo y se ha detenido.',
+  '35105': 'No se puede generar el plan de acabado',
+  '35109': 'Continuar generando',
+  '35111':
+    'El motor Firefly AI aún no ha instalado un modelo de lenguaje. Descargue primero el modelo o cambie a inteligencia en la nube en la configuración.',
+  '35113':
+    'El motor Firefly AI carece de componentes en funcionamiento. Abra el motor para completar la instalación o cambie a inteligencia en la nube en la configuración.',
+  '35114':
+    'Se agotó el tiempo de inicio del motor Firefly AI. Inicie el motor manualmente e inténtelo nuevamente, o cambie a inteligencia en la nube en la configuración.',
+  '35156':
+    'Tres métodos de organización convencionales, elija según sus hábitos de uso, listos para usar nada más sacarlos de la caja.',
+  '35157': 'Recomendado · Umbral de hardware cero',
+  '35158':
+    'Copie la lista de archivos con un clic y envíela a Doubao, ChatGPT o Kimi para planificar el directorio, y los resultados copiados se podrán importar y categorizar en segundos.',
+  '35159': 'No elijas la configuración de tu computadora',
+  '35160': 'Apoyar la IA convencional',
+  '35161':
+    'Descubra automáticamente temas similares entre archivos, clasifique carpetas claras en unos segundos y también admita especificar instrucciones en una oración y realizar ajustes en cualquier momento.',
+  '35162':
+    'Se puede utilizar cuando necesite comparar automáticamente varios planes, aplicar flujos de trabajo o directorios escritos a mano.',
+  '35163':
+    'El modelo grande local o en la nube analiza el contenido del archivo y genera 3 conjuntos completos de planes de carpetas a la vez, que se pueden seleccionar directamente después de la comparación.',
+  '35164':
+    'Escriba a mano o pegue directamente el esquema de la carpeta que desee, obtenga una vista previa en tiempo real a la derecha y coloque rápidamente los archivos en los directorios correspondientes.',
+  '35165':
+    'Aplique directamente la estructura de carpetas preestablecida del flujo de trabajo vinculado actualmente, omita el paso de planificación e ingrese rápidamente al ajuste y la clasificación.',
   '35247': 'Error al reintentar el inicio. Inténtelo de nuevo más tarde.',
   '35248': 'Debe iniciar sesión en su cuenta antes de comprar artículos',
   '35252': 'Yunxi',
@@ -11761,7 +11868,6 @@ export default {
   '35934': 'Resumen del contenido',
   '35935': 'Extensión de formato',
   '35936': 'Etiquetas semánticas',
-  '35937': 'Configúralo primero; afecta directamente la calidad del análisis de archivos',
   '35938': 'Rellenar con IA',
   '35939': 'El componente no tiene salida de uso',
   '35940': 'Falta el componente del motor de búsqueda',
@@ -11770,10 +11876,6 @@ export default {
   '35942': 'Abrir directorio de componentes',
   '35943': 'Entendido',
   '35971': 'Compacto',
-  '35972': 'MiniCPM5-15B-A2.5B, modelo de texto superior, versión ligera cuantizada en Q3.',
-  '35973': 'MiniCPM5-15B-A2.5B sin restricciones, el modelo de texto más potente.',
-  '35974': 'MiniCPM5-15B-A2.5B, el modelo de texto más potente.',
-  '35975': 'Destaca en inglés',
   '35976':
     'Se copiaron el resumen anonimizado del directorio y las instrucciones de personalización',
   '35984': 'Resultados generados y vista previa',
@@ -12877,8 +12979,6 @@ export default {
   '37356': 'El complemento opcional se ha instalado, haga clic para ver el centro de complementos',
   '37357': 'El complemento está instalado',
   '37359': 'Haga clic para saltar al momento en que aparece esta pantalla',
-  '37369':
-    'El motor generativo no está disponible actualmente. Primero habilite el motor generativo (motor de IA de Firefly o motor de IA en la nube) en la configuración.',
   '37370': 'Primero habilite el motor de IA generativa',
   '37371':
     'Configure el interruptor predeterminado de identificación de unidad mínima y la instrucción para los directorios no vinculados a flujos de trabajo. Los directorios vinculados a flujos de trabajo utilizarán los ajustes preestablecidos del flujo de trabajo de forma predeterminada y se pueden anular individualmente según sea necesario.',
@@ -13016,8 +13116,6 @@ export default {
   '37641': 'Videos de demostración',
   '37642': '03-Archivos de entrega de proyecto',
   '37643': 'Paquetes compartidos en grupo',
-  '37644':
-    'Qwen3.5-0.8B es el modelo de reconocimiento de imágenes más pequeño, un modelo clásico.',
   '37645':
     'Se detectó una gran coincidencia con la estructura del directorio y los archivos característicos; se emparejó con precisión y se excluyeron automáticamente los fragmentos de caché internos',
   '37647': 'Se compró con éxito 1 asiento de dispositivo permanente adicional',
@@ -14071,8 +14169,6 @@ export default {
   '39193':
     'No se pudo completar la configuración del componente. Verifique la conexión de red o el registro de interceptación del software de seguridad y haga clic en Reintentar.',
   '39194': 'Plan recomendado',
-  '39195':
-    'Listo para usar desde el primer momento, no es necesario configurar modelos externos, adecuado para la mayoría de los escenarios de organización',
   '39196': 'Recomendado · Plantillas de roles',
   '39197':
     'Seleccione plantillas de directorio maduras basadas en roles profesionales y vitales, y aplique una estructura de carpetas clara y estandarizada con un solo clic, para que sea fácil de usar y sin preocupaciones.',
@@ -14080,15 +14176,9 @@ export default {
   '39199': 'Estructura clara y sin complicaciones',
   '39200': 'Empezar ahora',
   '39201': 'Recomendado · Clasificación en segundos',
-  '39202':
-    'Descubra automáticamente temas similares entre archivos, clasifique carpetas claras en unos segundos y también admita especificar la dirección de clasificación en una oración y ajustarla a voluntad.',
   '39203': 'Clasificación automática en segundos',
   '39204': 'Admite orientación de una frase',
   '39205': 'Más formas de organizar',
-  '39206':
-    'Utiliza IA externa, modelos locales o un esquema de directorios personalizado según necesites',
-  '39207':
-    'Escriba o pegue directamente a mano el esquema del directorio, obtenga una vista previa de la estructura en tiempo real a la derecha y coloque rápidamente los archivos en las carpetas designadas.',
   '39210':
     '[Beneficios gratuitos para el usuario] Desbloquee análisis básicos de videos de hasta 3 horas de duración y genere fácilmente etiquetas de línea de tiempo en pantalla y resúmenes en varios idiomas para películas, clases en línea y grabaciones de pantalla',
   '39214':
@@ -14107,8 +14197,6 @@ export default {
     'Se detecta que su red y zona horaria actuales son más adecuadas para utilizar la versión de China continental. Si descarga el paquete de instalación incorrecto, puede cambiar directamente a la cuenta de la versión de China continental para iniciar sesión arriba.',
   '39230':
     'Se detecta que el entorno de red actual no coincide con el área de la versión actual. Puede cambiar la versión anterior e iniciar sesión nuevamente.',
-  '39231':
-    'El modelo grande local o en la nube planifica directamente para usted tres conjuntos completos de soluciones de carpetas, y puede compararlos y seleccionarlos en un solo paso.',
   '39240': 'Error interno del servicio',
   '39241': 'Dossier completo de organización de bodas',
   '39242':
@@ -14447,8 +14535,6 @@ export default {
     'Al motor de IA local le faltan componentes de ejecución necesarios. Reinstale o repare el motor.',
   '39717':
     'El procesador actual no es compatible con la versión del motor seleccionado. El sistema intentará cambiar a un motor compatible.',
-  '39718':
-    'Modelo multimodal ligero en dispositivo LFM3-VL-2B (1,21 GB en total), compatible con comprensión de texto, imagen y vídeo y razonamiento paso a paso; destaca en OCR de documentos y reconocimiento de gráficos e interfaces, contexto de 128K.',
   '39720': 'Doubao',
   '39721': 'Conexión directa nacional, respuesta rápida',
   '39722': 'Razonamiento profundo, estructura clara',
@@ -14659,8 +14745,6 @@ export default {
   '40103': 'Sin agrupar',
   '40108': 'Tema de IA',
   '40109': 'Agrupación por clústeres',
-  '40110': 'Encabezados de grupo fijos',
-  '40111': 'Grupo',
   '40112': 'Completado de vídeo largo',
   '40113': '{count} vídeos',
   '40114': 'Otros pendientes',

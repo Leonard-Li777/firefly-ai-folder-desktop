@@ -742,7 +742,6 @@ export default {
   '4600': 'Bitte wählen Sie Ihre bevorzugte Sprache, um fortzufahren',
   '4616':
     'Wechseln Sie den Organisationsmodus in der Registerkarte „Verzeichnisbaum“ auf der linken Seite der virtuellen Verzeichnisseite, überprüfen Sie die Registerkarte und klicken Sie auf die Schaltfläche „Virtuelles Verzeichnis exportieren“, um die gewünschte Verzeichnisstruktur anzupassen, ohne die Dateistruktur des realen Verzeichnisses zu beeinträchtigen.',
-  '4617': 'Suchen',
   '4620': 'Ozeanblau',
   '4621': 'Aurora lila',
   '4622': 'Mintgrün',
@@ -1788,19 +1787,11 @@ export default {
   '9609': 'Nur Text',
   '9613': 'Multimodal',
   '9620': 'Unzensiert',
-  '9622':
-    'Die ursprüngliche quantifizierte Version von Google, die Text-, Bild- und Audioanalyse unterstützt.',
   '9625': 'Englisch ist besser',
   '9628': 'Uneingeschränkt',
   '9657': 'Chinesisch ist besser',
   '9662': 'Große Parameter',
-  '9664': 'Auf APEX spezialisierte, dezensierte Version, optimierte I-Mini-Quantisierung.',
-  '9668':
-    'Die einheitliche multimodale QAT-Quantifizierungsversion, die MoE-Architektur spart extrem Videospeicher und unterstützt Text-, Bild- und Audioanalyse.',
-  '9669': 'QAT-Quantifizierung',
   '9670': 'Sehr kleiner Videospeicher',
-  '9672':
-    'Mit allen Funktionen und der MTP-Technologie für Geschwindigkeit ist es bei weitem das beste Modell, das Sie wählen können.',
   '9681': 'Hohe Präzision',
   '9684':
     'Die von OpenAI bereitgestellte offizielle Schnittstelle unterstützt Hochleistungsmodelle wie GPT-4o.',
@@ -2395,8 +2386,6 @@ export default {
   '11192': 'Sehr ähnlich',
   '11193': 'Genau',
   '11194': 'Der Inhalt ist genau derselbe',
-  '11195':
-    'Die offizielle Version der dynamischen UD-Quantisierung von unsloth mit extrem geringem Qualitätsverlust unterstützt Text- und Bildanalyse und erfordert einen größeren Videospeicher.',
   '11197': 'Empfohlene Aufbewahrungsregeln:',
   '11198': '★ Höchste Auflösung zuerst (multimodale Empfehlung)',
   '11199': '★ Beste KI-Qualitätsbewertung mit Priorität',
@@ -2470,7 +2459,6 @@ export default {
   '11292': 'Korrektur',
   '11293': 'Führen Sie {action} für die in dieser Gruppe ausgewählten Dateien aus',
   '11295': 'Überprüfen Sie diese Datei',
-  '11297': 'Ornith 1.5 Multimodales Modell, unterstützt Text- und Bildanalyse.',
   '11298': 'Bilderkennung',
   '11299': 'AI-Dienstanomalie',
   '11302': 'Klicken Sie hier, um Details zu AI-Dienstfehlern anzuzeigen',
@@ -2528,8 +2516,6 @@ export default {
   '11372':
     'Videos werden mittels AV1/HEVC-Hochleistungs-Codierung transcodiert und komprimiert. Nach der Optimierung wird eine hochauflösende, schlanke Kopie im Verzeichnis .VirtualDirectory/.video_optimizer gespeichert, während die Originaldatei vollständig erhalten bleibt.',
   '11374': 'Die Batch-Verarbeitung ist fehlgeschlagen.',
-  '11379':
-    'Es ist nicht genügend Videospeicher vorhanden, und wenn Sie Dateien richtig klassifizieren möchten, müssen Sie mich auswählen. Der einzige Nachteil ist, dass es nur Text unterstützt.',
   '11381': 'Die Eingabeaufforderung konnte nicht generiert werden, bitte erneut versuchen.',
   '11386': 'Am stärksten',
   '11391':
@@ -2737,8 +2723,6 @@ export default {
   '11640': 'Geladene {loaded} / Gesamtzahl {total} Dateien',
   '11641': 'Seite {current} / {total}',
   '11642': 'Ausgewählte {count} Dateien',
-  '11647':
-    'Wenig VRAM, aber dennoch präzise Dateiklassifizierung gewünscht? Wählen Sie diese uneingeschränkte Version (Abliterated).',
   '14746': 'Beste Grafikspeicheranpassung',
   '15923':
     'Kernmodelldateien des Plugins fehlen. Bitte laden Sie das Plugin erneut herunter oder reparieren Sie es und versuchen Sie es erneut.',
@@ -2748,11 +2732,8 @@ export default {
     'Die Selbstprüfung der lokalen KI-Engine ist fehlgeschlagen. Klicken Sie auf Erneut versuchen; schlägt dies weiterhin fehl, gehen Sie zurück, wählen Sie eine andere Installationsmethode oder starten Sie die App neu.',
   '19344': 'Gewalt und Terrorismus',
   '19345': 'Beleidigungen',
-  '19376':
-    'Qwen3.8-27B stark zensurloser Version, P-Reihe-Quantifizierung behält höhere Genauigkeit in kritischen Tensoren, durchbringt Sicherheitskontrollen und unterstützt Bildanalyse.',
   '19377': 'Ziel-Backend-Parameter fehlen',
   '19378': 'Zum CPU-Engine wechseln',
-  '19415': 'Embeddings',
   '19416': 'AI-Engine-Prüfung abgeschlossen',
   '19418': 'Effektive Engine-Auswahl, Cloud-Konfiguration und Denkmodus',
   '19419': 'In der Engine anzeigen',
@@ -3248,8 +3229,6 @@ export default {
   '20126': 'AI eingehende Analyse wurde nicht durchgeführt, drücken Sie den Dateinamen',
   '20143': 'Kleine Größe',
   '20144': 'Besser',
-  '20145': 'Unzensierte Version von MiniCPM5 1B — extrem kompakt, nur für Textanalyse.',
-  '20146': 'Die Jailbreak-Version von MiniCPM5 1B unterstützt nur die Textanalyse.',
   '20147': 'Hierarchietiefe',
   '20149': 'AnyDoc Layout Analysis',
   '20150': 'Extraktion des Textinhalts',
@@ -3406,10 +3385,6 @@ export default {
     'Debug-Ansicht im Entwicklungsmodus umschalten (zeigt long-tail-Engpässe in Bottom-Up-Modellen und Operatoren)',
   '20393': 'Modus',
   '20403': 'Hochpräzises Einbetten',
-  '20404':
-    'Das Qwen3 8B-Texteinbettungsmodell mit 4096-dimensionalen dichten Merkmalen unterstützt hochpräzisen Text- und Beschriftungssemantikabgleich.',
-  '20405': 'Texteinbettung',
-  '20406': '4096 Abmessungen',
   '20481': 'Zusammenfassung',
   '20482': 'Text',
   '20494': 'Altersfreigabe für Pornografie',
@@ -3741,23 +3716,17 @@ export default {
     'Es wurde keine passende Verzeichnisvorlage gefunden. Bitte versuchen Sie, Ihre Identität zu ändern oder geben Sie ein Eingabeaufforderungswort ein',
   '21511': 'Intelligentes Clustering',
   '21519': 'Identitäts-Blaupause',
-  '21527': 'Intelligente Clustering-Anrufausnahme',
   '21531': 'Absicht oder Thema organisieren (optional)',
   '21534': 'Clusteranalyse ist im Gange...',
   '21535': 'Cluster neu generieren',
   '21536': 'Ausgewählte Beispiele (klicken Sie zum Ausfüllen auf eine Schaltfläche)',
   '21538': 'Ergebnisverzeichnisbaum generieren',
   '21539': 'Als virtuelles Verzeichnis speichern',
-  '21541': 'Es wurde kein gültiger Cluster generiert',
-  '21542': 'Clustering wiederholen',
   '21543': 'Es gibt keine Katalogdaten, bitte klicken Sie links, um den Cluster neu zu generieren',
   '21547': 'Modus-Auswahl',
   '21548': 'Katalog-Feinabstimmung',
-  '21549': 'Automatische Klassifizierung',
   '21550': 'Berechnung des Pfadkosinuswerts...',
   '21551': 'Der Verzeichnisbaum zum Umformen wird generiert...',
-  '21555':
-    'Unzensierte multimodale Vision-Version von MiniCPM-V 4.7 1B: unterstützt Text- und Bildanalyse sowie das DSpark-Entwurfsmodell zur Inferenzbeschleunigung.',
   '21556':
     'Offline-Soundbibliothek mit mehreren Lautsprechern, Standardsprachrate und Sammlungsverwaltung',
   '21557': 'Audio wird synthetisiert und nach der Synthese automatisch umgeschaltet',
@@ -3768,8 +3737,6 @@ export default {
     'Sprachsynthese konnte kein gültiges Audio generieren, bitte versuchen Sie es später erneut',
   '21562': 'Der Sprachsynthesedienst ist abnormal, bitte versuchen Sie es später erneut',
   '21563': 'Fehlende Arbeitsbereich-ID',
-  '21564':
-    'Die Ausführung des intelligenten Clusters ist fehlgeschlagen oder die Anzahl der gültigen Vektordateien ist unzureichend',
   '21566': 'Chinesisch',
   '21567': 'Die aktuelle Umgebung unterstützt das Dialogfeld zur lokalen Dateiauswahl nicht',
   '21568': 'Audiodatei',
@@ -3905,8 +3872,6 @@ export default {
   '21830': 'Nächster Schritt: Feinabstimmung der Verzeichnisstruktur',
   '21832':
     'Wählen Sie den geeigneten Pfad basierend auf Dateimerkmalen und Organisationsanforderungen und erstellen Sie effizient ein klares und geordnetes Verzeichnissystem.',
-  '21834':
-    'Kopieren Sie die Eingabeaufforderungswörter des aktuellen Dateiporträts mit einem Klick in das Planungsverzeichnis Doubao/ChatGPT/Kimi, was einen extrem schnellen Import unterstützt.',
   '21838': 'Flexibilität und Freiheit',
   '21840':
     'Die inkrementelle Defragmentierung wird verwendet, um neue Dateien an vorhandene virtuelle Verzeichnisse anzuhängen. Ihr aktueller Arbeitsbereich hat keine virtuellen Verzeichnisse gespeichert. Bitte wählen Sie oben den entsprechenden Organisationsmodus aus, um die virtuellen Verzeichnisse zu vervollständigen und zu speichern.',
@@ -3971,7 +3936,6 @@ export default {
   '21920': 'Intelligentes Clustering und Sortieren',
   '21921':
     'Das Arbeitsverzeichnis wurde entfernt, aber das Cache-Verzeichnis .VirtualDirectory konnte nicht gelöscht werden (möglicherweise belegt). Bitte löschen Sie es später manuell.',
-  '21922': 'Nutzen Sie externe KI',
   '21923': 'Externe KI generiert Verzeichnisstruktur',
   '21924':
     'Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet',
@@ -4238,8 +4202,6 @@ export default {
     'Keine neue Datei hinzugefügt (die Datei befindet sich möglicherweise bereits in der Warteschlange oder wurde analysiert)',
   '22920': 'Firefly Offiziell',
   '22921': 'Jailbreak-Bilderkennung',
-  '22922':
-    'LFM3-VL 2B ist ein fein abgestimmtes multimodales Modell mit Jailbreak, das leichtgewichtig ist und ein tiefes Bild- und Textverständnis unterstützt.',
   '22923': 'Hohe Kostenleistung',
   '22924':
     'Für den aktuellen Arbeitsbereich ist keine KI-Richtlinie konfiguriert und die Analyse ist angehalten. Bitte schließen Sie zunächst die Arbeitsbereichskonfiguration ab.',
@@ -8926,8 +8888,6 @@ export default {
   '28183': 'Untoter',
   '28184': 'Zongzi',
   '28185': 'Menagerie',
-  '28297':
-    'MNN-Pocket 0.3B ist ein ultraleichtes Modell mit extrem geringer Speicher- und Grafikspeichernutzung und unterstützt schnelles Textverständnis und -generierung.',
   '28302': 'Suchmaschinenkonfiguration',
   '28303': 'Generative Engine',
   '28304': 'Generative Aufforderungswörter',
@@ -10344,8 +10304,6 @@ export default {
   '31566':
     'Die maximal zulässige Anzahl von Verzeichnissen, die angezeigt werden dürfen, wenn dieselbe Dateisemantik gleichzeitig mit mehreren Verzeichnissen übereinstimmt',
   '31567': 'Workflow-voreingestellter Verzeichnisbaum',
-  '31568':
-    'Füllen Sie direkt die aktuell gebundene Workflow-Voreinstellungsverzeichnisstruktur aus, überspringen Sie die Lösungsableitung und gehen Sie direkt zur Feinabstimmung der Verzeichnisstruktur über.',
   '31569':
     'Die Sprachwiedergabe muss installiert oder aktiviert sein, bitte aktivieren Sie sie im Plug-in-Center',
   '31570': 'Sprachwiedergabe muss installiert/gestartet werden',
@@ -11153,6 +11111,38 @@ export default {
     'Die Dateianalyse im Hintergrund wurde vorübergehend ausgesetzt. Die Rechenleistung wird zunächst für die aktuelle Klassifizierung verwendet und nach Abschluss automatisch wieder aufgenommen.',
   '34816':
     'Es wurde festgestellt, dass die Dateianalyse im Hintergrund ausgeführt wird. Es wird empfohlen, die Dateianalyse anzuhalten und die Rechenleistung der Dateiklassifizierung zu überlassen, um Wartezeiten oder Fehler zu reduzieren.',
+  '34918':
+    'Es ist sehr klein und sehr intelligent. Es kann Bilder lesen, Dokumente lesen, Screenshots und Tabellen sehr genau erkennen und ist auch auf alten Computern problemlos lauffähig.',
+  '34919':
+    'Das kompakteste Bildanzeigemodell lässt sich schnell herunterladen, nimmt keinen Platz ein und kann selbst auf alten Computern in Sekundenschnelle geöffnet werden. Es ist ein klassisches Modell.',
+  '34920':
+    'Es verfügt über ein ausgeprägtes Textverständnis und kennt keine Tabus. Die schlanke Version spart mehr Videospeicher, ist aber etwas weniger intelligent als die Standardversion.',
+  '34921':
+    'Seine Fähigkeit, Texte zu verstehen und einzuordnen, ist erstklassig und er kennt keine inhaltlichen Tabus. Der einzige Nachteil ist, dass er keine Bilder anschauen kann.',
+  '34922':
+    'Seine Fähigkeit, Wörter zu verstehen und einzuordnen, ist erstklassig, und er ist schnell und genau beim Benennen und Zusammenfassen. Sein einziges Manko ist, dass er Bilder nicht lesen kann.',
+  '34923':
+    'Wenn Sie nicht über genügend Videospeicher verfügen und Dateien sorgfältig sortieren möchten, bin ich die richtige Wahl! Es gibt keine Tabus und keine inhaltliche Auswahl. Der einzige Nachteil ist, dass man sich die Bilder nicht ansehen kann.',
+  '34924':
+    'Es ist das kleinste auf dem Gebiet und sehr schnell. Es ist in Sekundenschnelle auf jedem Computer lauffähig und eignet sich für einfachste Textbeschreibungen.',
+  '34925':
+    'Es ist klein und schnell. Es ist sehr leistungsstark beim Betrachten von Bildern und Lesen von Texten. Es kennt keine Tabus und kann Ihnen bei der Organisation aller Bilder helfen.',
+  '34926':
+    'Wenn Sie nicht über genügend Videospeicher verfügen und Dateien sorgfältig sortieren möchten, bin ich die richtige Wahl! Meine Chinesischkenntnisse sind besonders gut. Der einzige Nachteil ist, dass ich Bilder nicht lesen kann.',
+  '34927':
+    'Wenn Sie nicht über genügend Videospeicher verfügen und Dateien sorgfältig sortieren möchten, bin ich die richtige Wahl! Chinesisch ist gut und kennt keine Tabus. Der einzige Nachteil ist, dass ich Bilder nicht lesen kann.',
+  '34928':
+    'Es ist ultraklein und weniger als 1G, schnell und kennt keine Tabus. Es ist für alte Computer geeignet, einfache Textbeschreibungen zu erstellen.',
+  '34929':
+    'Bei einem superkleinen Körper von weniger als 1 G verwende ich zuerst mein Gehirn, bevor ich antworte, und es gibt keine Tabus. Der einzige Nachteil ist, dass ich keine Bilder anschauen kann.',
+  '34930':
+    'Als Allrounder von Google kann er Texte, Bilder und Aufzeichnungen lesen und verstehen und eignet sich besonders gut für englische Materialien.',
+  '34931':
+    'Er ist ein Meister im Lesen von Bildern mit einem kleinen Körper, er kann den Text auf den Bildern genau identifizieren und es gibt keine Tabus. Er kann auch das Speed Pack nutzen, um es schneller zu machen.',
+  '34932':
+    'Googles Flaggschiff-Allround-Version beherrscht Texte, Bilder und Aufnahmen und kennt keine Tabus. Es erfordert einen größeren Grafikkartenspeicher.',
+  '34933':
+    'Eine rundum kleine Stahlkanone, die Videospeicher spart und Texte, Bilder und Aufnahmen verarbeiten kann. Es ist sehr schnell und englische Materialien sind einfacher zu verwenden.',
   '34934':
     'Die Plug-In-Datei ist möglicherweise manipuliert oder die Schlüsselversion stimmt nicht überein. Bitte laden Sie sie von der offiziellen Quelle herunter',
   '34935': 'Gesichtserkennung und Clustering von Fotoalbum-Charakteren',
@@ -11166,6 +11156,7 @@ export default {
   '34941':
     '[Zwei Möglichkeiten zum Öffnen verschlüsselter Dateien] ① Haben Sie ein Passwort: Merken Sie sich Ihr komprimiertes Paket- / Office-Passwort einheitlich, und Sie müssen es beim nächsten Entpacken nicht manuell eingeben. ② Passwort vergessen: Verwenden Sie eine professionelle und effiziente Cracking-Technologie, um es automatisch lokal auf Ihrem Computer abzurufen. , Der gesamte Prozess befindet sich nicht in der Cloud und die Dateien sind nicht durchgesickert.',
   '34942': 'Geringe Konfigurationsanforderungen * Gewöhnlicher Computer kann ausgeführt werden',
+  '34943': 'Videospeicher sparen',
   '34947': 'Ungefähr {size} Speicher freigegeben',
   '34948': 'Alle schlaffähigen Module befinden sich bereits im Energiesparzustand',
   '34950': 'Wiederholung erfolgreich',
@@ -11175,6 +11166,8 @@ export default {
   '34954': '🌿 Energieeinsparung · {count} Module waren inaktiv',
   '34955': '⚡ Laufen',
   '34956': 'Verwaltung des Systemspeichers und des Energieverbrauchs',
+  '34957':
+    'Text, Bilder und Aufzeichnungen funktionieren alle und es verfügt außerdem über integrierte Beschleunigung und Effizienz. Schnelligkeit und Sorgenfreiheit stehen derzeit an erster Stelle.',
   '34959': 'Läuft im Speicher',
   '34960':
     'Konzentrieren Sie sich auf Bildschärfe, Bildkomposition sowie Licht- und Schattenverhältnisse und ignorieren Sie Bilder mit geringer Qualität, wie zum Beispiel Screenshots.',
@@ -11209,8 +11202,6 @@ export default {
     'Konzentrieren Sie sich auf die Lesbarkeit, strukturelle Klarheit und den Referenzwert technischer Dokumente und Konfigurationsanweisungen',
   '34980':
     'Priorisieren Sie das Projekt, den Technologie-Stack, die Modulnutzung und den Umgebungstyp',
-  '34981':
-    'Klicken Sie auf „Stapelanalyse“, damit die KI Ihre Dateien automatisch analysiert und organisiert',
   '34983': 'Benutzerdefinierter Prompt konnte nicht gespeichert werden',
   '34984':
     'Dieser Schritt ist im aktuellen Verzeichnisanalysemodus nicht aktiviert. Er wird automatisch wirksam, sobald Sie in den entsprechenden Analysemodus wechseln.',
@@ -11234,6 +11225,65 @@ export default {
     '{shown} / {total}-Tags wurden angezeigt (Sie können die verbleibenden Tags direkt suchen und finden)',
   '34998': 'Mehr erweitern (+{count})',
   '34999': 'Alles erweitern ({count})',
+  '35000':
+    'Chinas kleines Open-Source-Modell steht auf Platz 1. Es unterstützt die Text- und Bildanalyse und erfordert viel Videospeicher.',
+  '35001':
+    'Es ist ein erstklassiges Tool für Experten im Betrachten von Bildern und Schreiben. Der Effekt ist nahezu verlustfrei und es gibt keine Tabus. Die einzige Voraussetzung ist, dass der Grafikkartenspeicher groß sein muss.',
+  '35002': 'Hohe Geschwindigkeit',
+  '35003': 'Stark',
+  '35004': 'Langsam',
+  '35005':
+    'Ornith 1.5 kann Ihnen äußerst zufriedenstellende intelligente Dateinamen geben. Der einzige Nachteil ist, dass es relativ langsam ist.',
+  '35006':
+    'Entwickelt für eine genaue Dateisuche und automatische Klassifizierung, ist das Auffinden ähnlicher Inhalte und das Markieren präzise und stabil (wird nicht für die Benennung von Chats verwendet).',
+  '35007': 'Suchen',
+  '35008': 'Automatische Klassifizierung',
+  '35009':
+    'Die Vorbereitung der ersten {completed}/{total}-Dateien ist abgeschlossen. Klicken Sie auf die Schaltfläche unten, um mit der Organisation der verbleibenden {remaining}-Dateien fortzufahren, ohne von Anfang an warten zu müssen.',
+  '35010':
+    'Dieser Stapel enthält viele Dokumente und es wurden noch nicht alle aussortiert. Klicken Sie auf „Generierung fortsetzen“, um den Fortschritt des vorherigen Stapels fortzusetzen.',
+  '35011':
+    'Ein Teil der abgeschlossenen Vorbereitungsarbeiten wurde vorübergehend beibehalten. Klicken Sie auf „Generierung fortsetzen“, um mit dem vorherigen Fortschrittsstapel fortzufahren.',
+  '35012':
+    'Die Anzahl der derzeit analysierten Dateien reicht nicht aus und eine automatische Gruppierung kann derzeit nicht durchgeführt werden. Bitte warten Sie, bis die Dateianalyse abgeschlossen ist, oder fügen Sie ausgewählte Dateien hinzu und versuchen Sie es erneut.',
+  '35013':
+    'Der Smart Organization-Dienst ist vorübergehend ausgelastet. Bitte klicken Sie, um ihn später neu zu starten.',
+  '35014': 'Start: Firefly AI-Engine',
+  '35015': 'Nachtrag gestoppt',
+  '35016':
+    'Der Firefly-KI-Motor konnte nicht gestartet werden. Bitte starten Sie es manuell oder überprüfen Sie den Motorstatus. Sie können in den Einstellungen auch auf Cloud Intelligence umstellen.',
+  '35017': 'Bitte wählen Sie zunächst einen gültigen Ordnerpfad aus',
+  '35018':
+    'Der Ordnername enthält nicht unterstützte Sonderzeichen oder endet mit einem Punkt. Bitte ändern Sie den Ordner',
+  '35019':
+    'Unterordner oder übergeordnete Ordner des aktuellen Plug-in-Verzeichnisses können nicht ausgewählt werden. Bitte wählen Sie einen anderen Speicherort.',
+  '35020':
+    'Das Format des Ordnerpfads ist falsch. Bitte wählen Sie erneut einen gültigen lokalen Ordner aus.',
+  '35021':
+    'Der Ordnerpfad ist ungültig. Bitte wählen Sie erneut einen normalen Ordner auf der lokalen Festplatte.',
+  '35022': 'Warten',
+  '35023': 'Generieren',
+  '35027':
+    'Die ursprüngliche Videodatei konnte nicht gefunden werden. Bitte bestätigen Sie, dass die Datei nicht entfernt wurde',
+  '35028':
+    'Das Video enthält keine verwendbare Audiospur und kann keine Sprachuntertitel extrahieren',
+  '35029':
+    'Die lokale Übersetzungskomponente ist beschädigt. Bitte reparieren Sie die Komponente und versuchen Sie es erneut.',
+  '35030':
+    'Der lokalen Übersetzungskomponente fehlen unterstützende Dateien. Bitte vervollständigen Sie diese und versuchen Sie es erneut.',
+  '35031': 'Die Stimme oder Zielsprache dieses Videos wird derzeit nicht unterstützt',
+  '35032':
+    'Die aktuellen Rechenressourcen sind ausgelastet und versuchen es später automatisch erneut.',
+  '35033':
+    'Nicht genügend verfügbarer Speicher. Bitte schließen Sie einige belegte Programme und versuchen Sie es erneut',
+  '35034':
+    'Die Extraktion ist abgelaufen oder wurde vorübergehend unterbrochen. Sie können es später noch einmal versuchen.',
+  '35035': 'Extraktion von Video-Untertiteln',
+  '35036': 'Insgesamt {count} Artikel',
+  '35037': 'Derzeit gibt es keine Aufgabe zum Extrahieren von Video-Untertiteln',
+  '35038': 'Priorisieren Sie die Verarbeitung',
+  '35039': 'Springen Sie in die Reihe',
+  '35042': 'Manuell verfeinert',
   '35043': 'Hinzufügen zur Analyse-Warteschlange fehlgeschlagen',
   '35045': 'Neue Version v{version} wird im Hintergrund heruntergeladen',
   '35046': 'Neue Version wird im Hintergrund heruntergeladen',
@@ -11266,18 +11316,75 @@ export default {
   '35067':
     'Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen',
   '35068': 'Danksagungen für Open Source',
+  '35069': 'Untertitel-Originaltext und Feinabstimmung der Übersetzung',
   '35070':
     'Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):',
   '35071':
     'Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.',
+  '35072': 'Der Originaltext wurde aktualisiert. Es wird empfohlen, die Übersetzung zu überprüfen.',
+  '35074': 'Originaluntertitel',
+  '35075': 'Übersetzte Untertitel',
+  '35077': 'Die Untertitelübersetzungskomponente wird heruntergeladen',
+  '35078':
+    'Zweisprachige Untertitel werden nach Abschluss des Downloads automatisch aktiviert. Bitte warten Sie.',
   '35079': 'Diesen Clip in einem externen Player öffnen',
   '35080': 'Analyse zu langsam? Engine-Einstellungen wechseln',
+  '35081': 'Ausnahme bei der Untertitelübersetzungskomponentendatei',
+  '35082':
+    'Es wurde festgestellt, dass die lokale Übersetzungskomponente beschädigt ist und repariert werden muss, bevor Untertitel generiert werden können.',
+  '35083': 'Gehen Sie zur Komponente reparieren',
+  '35084': 'In der Untertitelübersetzungskomponente fehlen die erforderlichen Dateien',
+  '35085':
+    'Einige unterstützende Dateien sind noch nicht fertig. Bitte vervollständigen Sie die Komponenten, bevor Sie zweisprachige Untertitel aktivieren.',
+  '35086': 'Gehen Sie zur Abschlusskomponente',
+  '35087': 'Die Untertitelübersetzungskomponente wurde noch nicht installiert',
+  '35088':
+    'Nach der Installation der lokalen Übersetzungskomponente können Sie zweisprachige Untertitel für Videos generieren.',
+  '35089': 'Gehen Sie zum Herunterladen von Komponenten',
+  '35090':
+    'Da die aktuelle Ausrüstung ausgelastet ist, wird empfohlen, zweisprachige Untertitel stattdessen offline zu extrahieren.',
   '35091': 'Generative Engine nicht installiert',
   '35092': 'Generative Engine muss konfiguriert werden',
   '35093': 'Generative Engine nicht gestartet',
+  '35094':
+    'Das aktuelle Gerät unterstützt keine Simultanübersetzung während der Übertragung. Es wird empfohlen, stattdessen Untertitel in die Warteschlange zu stellen.',
+  '35095':
+    'Nachdem die frühe Extraktion abgeschlossen ist, spielen Sie das Video erneut ab, um die vollständigen zweisprachigen Untertitel reibungslos und ohne Wartezeit anzuzeigen.',
+  '35096': 'Stellen Sie sich in die Warteschlange und holen Sie jetzt ab',
+  '35097': 'Später abrufen, wenn verfügbar',
   '35098': 'Jetzt installieren',
+  '35099': 'Noch nicht extrahiert',
+  '35100':
+    'Wenn Sie in Zukunft auf solche Videos stoßen, werden die Untertitel automatisch extrahiert, sofern sie kostenlos sind.',
   '35102':
     'Lokale Datenanomalie erkannt und gesichert; einige Daten müssen möglicherweise erneut synchronisiert werden.',
+  '35103': 'Dieser Stapel enthält viele Dokumente, die noch nicht alle aussortiert wurden.',
+  '35104': 'Diese Sortierung dauert lange und wurde pausiert.',
+  '35105': 'Der Endbearbeitungsplan kann nicht erstellt werden',
+  '35109': 'Weiter generieren',
+  '35111':
+    'Die Firefly AI-Engine hat noch kein Sprachmodell installiert. Bitte laden Sie zuerst das Modell herunter oder wechseln Sie in den Einstellungen zu Cloud Intelligence.',
+  '35113':
+    'Der Firefly AI-Engine fehlen laufende Komponenten. Bitte öffnen Sie die Engine, um die Installation abzuschließen, oder wechseln Sie in den Einstellungen zu Cloud Intelligence.',
+  '35114':
+    'Beim Starten der Firefly-KI-Engine ist eine Zeitüberschreitung aufgetreten. Bitte starten Sie die Engine manuell und versuchen Sie es erneut, oder wechseln Sie in den Einstellungen zu Cloud Intelligence.',
+  '35156':
+    'Drei gängige Organisationsmethoden, die Sie je nach Ihren Nutzungsgewohnheiten auswählen können und die sofort einsatzbereit sind',
+  '35157': 'Empfohlen · Null-Hardware-Schwellenwert',
+  '35158':
+    'Kopieren Sie die Dateiliste mit einem Klick und senden Sie sie an Doubao, ChatGPT oder Kimi, um das Verzeichnis zu planen. Die kopierten Ergebnisse können in Sekundenschnelle importiert und kategorisiert werden.',
+  '35159': 'Wählen Sie nicht Ihre Computerkonfiguration aus',
+  '35160': 'Unterstützen Sie Mainstream-KI',
+  '35161':
+    'Erkennen Sie automatisch ähnliche Themen in Dateien, sortieren Sie übersichtliche Ordner in wenigen Sekunden und unterstützen Sie außerdem die Angabe von Anweisungen in einem Satz und die Feinabstimmung jederzeit.',
+  '35162':
+    'Es kann verwendet werden, wenn Sie mehrere Pläne automatisch vergleichen, Arbeitsabläufe anwenden oder handschriftliche Verzeichnisse erstellen müssen.',
+  '35163':
+    'Das lokale oder Cloud-Großmodell analysiert den Dateiinhalt und generiert auf einmal 3 vollständige Sätze von Ordnerplänen, die nach dem Vergleich direkt ausgewählt werden können.',
+  '35164':
+    'Schreiben Sie die gewünschte Ordnergliederung direkt per Hand oder fügen Sie sie ein, zeigen Sie sie rechts in Echtzeit an und legen Sie die Dateien schnell in den entsprechenden Verzeichnissen ab.',
+  '35165':
+    'Wenden Sie direkt die voreingestellte Ordnerstruktur des aktuell gebundenen Workflows an, überspringen Sie den Planungsschritt und geben Sie schnell die Feinabstimmung und Klassifizierung ein.',
   '35247': 'Erneuter Start fehlgeschlagen. Bitte versuchen Sie es später erneut.',
   '35248': 'Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen',
   '35252': 'Yunxi',
@@ -11791,7 +11898,6 @@ export default {
   '35934': 'Inhaltszusammenfassung',
   '35935': 'Dateierweiterung',
   '35936': 'Semantische Tags',
-  '35937': 'Vorab konfigurieren – beeinflusst die Qualität der Dateianalyse',
   '35938': 'Mit KI ausfüllen',
   '35939': 'Die Komponente hat keine Verwendungsausgabe',
   '35940': 'Suchmaschinenkomponente fehlt',
@@ -11800,10 +11906,6 @@ export default {
   '35942': 'Komponentenverzeichnis öffnen',
   '35943': 'Verstanden',
   '35971': 'Schlank',
-  '35972': 'MiniCPM5-15B-A2.5B stärkstes Textmodell, abgespeckte Q3-quantisierte Version.',
-  '35973': 'MiniCPM5-15B-A2.5B unzensiert, stärkstes Textmodell.',
-  '35974': 'MiniCPM5-15B-A2.5B, stärkstes Textmodell.',
-  '35975': 'Stark in Englisch',
   '35976': 'Bereinigte Verzeichnisübersicht und Anpassungsanweisungen kopiert',
   '35984': 'Generierte Ergebnisse & Vorschau',
   '35985': 'Verzeichnisregeln werden mit der aktuellen Engine generiert…',
@@ -12908,8 +13010,6 @@ export default {
     'Das optionale Plug-in wurde installiert. Klicken Sie hier, um das Plug-in-Center anzuzeigen',
   '37357': 'Plug-in ist installiert',
   '37359': 'Klicken Sie, um zu dem Zeitpunkt zu springen, an dem dieser Bildschirm angezeigt wird',
-  '37369':
-    'Die generative Engine ist derzeit nicht verfügbar. Bitte aktivieren Sie zunächst die generative Engine (Firefly AI Engine oder Cloud AI Engine) in den Einstellungen.',
   '37370': 'Bitte aktivieren Sie zuerst die generative KI-Engine',
   '37371':
     'Konfigurieren Sie den Standardschalter für die minimale Einheitenidentifikation und den Prompt für Verzeichnisse, die nicht an Workflows gebunden sind. Verzeichnisse, die an Workflows gebunden sind, verwenden standardmäßig die Workflow-Voreinstellungen und können bei Bedarf einzeln überschrieben werden.',
@@ -13047,7 +13147,6 @@ export default {
   '37641': 'Demovideos',
   '37642': '03-Projektlieferungs-Archive',
   '37643': 'In Gruppen geteilte Pakete',
-  '37644': 'Qwen3.5-0.8B ist das kleinste Bilderkennungsmodell, ein klassisches Modell.',
   '37645':
     'Hohe Übereinstimmung mit der Verzeichnisstruktur und charakteristischen Dateien erkannt; präzise zugeordnet und interne Cache-Fragmente automatisch ausgeschlossen',
   '37647': '1 zusätzlicher permanenter Geräteplatz wurde erfolgreich erworben',
@@ -14107,8 +14206,6 @@ export default {
   '39193':
     'Die Komponentenkonfiguration konnte nicht abgeschlossen werden. Bitte überprüfen Sie die Netzwerkverbindung oder das Blockierungsprotokoll der Sicherheitssoftware und klicken Sie auf „Wiederholen“.',
   '39194': 'Empfohlener Plan',
-  '39195':
-    'Sofort einsatzbereit, keine Konfiguration externer Modelle erforderlich, geeignet für die meisten Organisationsszenarien',
   '39196': 'Empfohlen · Rollenvorlagen',
   '39197':
     'Wählen Sie ausgereifte Verzeichnisvorlagen basierend auf Karriere- und Lebensrollen aus und wenden Sie mit einem Klick eine klare und standardisierte Ordnerstruktur an, sodass die Verwendung problemlos und einfach ist.',
@@ -14116,15 +14213,9 @@ export default {
   '39199': 'Klare, standardisierte Struktur',
   '39200': 'Beginnen Sie jetzt',
   '39201': 'Empfohlen · Klassifizierung in Sekunden',
-  '39202':
-    'Erkennen Sie automatisch ähnliche Themen zwischen Dateien, sortieren Sie übersichtliche Ordner in wenigen Sekunden und unterstützen Sie außerdem die Angabe der Klassifizierungsrichtung in einem Satz und deren Feinabstimmung nach Belieben.',
   '39203': 'Automatische Klassifizierung in Sekunden',
   '39204': 'Unterstützen Sie die Ein-Satz-Anleitung',
   '39205': 'Mehr Möglichkeiten zur Organisation',
-  '39206':
-    'Nutzen Sie je nach Bedarf externe KI, lokale große Modelle oder eine benutzerdefinierte Verzeichnisstruktur',
-  '39207':
-    'Schreiben Sie die Verzeichnisgliederung direkt von Hand oder fügen Sie sie ein, sehen Sie sich rechts in Echtzeit eine Vorschau der Struktur an und legen Sie Dateien schnell in den angegebenen Ordnern ab.',
   '39210':
     '[Kostenlose Benutzervorteile] Schalten Sie die grundlegende Analyse von Videos mit einer Länge von bis zu 3 Stunden frei und erstellen Sie ganz einfach Bildschirm-Timeline-Beschriftungen und mehrsprachige Zusammenfassungen für Filme, Online-Kurse und Bildschirmaufzeichnungen',
   '39214':
@@ -14143,8 +14234,6 @@ export default {
     'Es wurde festgestellt, dass Ihr aktuelles Netzwerk und Ihre Zeitzone besser für die Verwendung der Version für Festlandchina geeignet sind. Wenn Sie das falsche Installationspaket herunterladen, können Sie oben direkt zum Konto der Festland-China-Version wechseln und sich anmelden.',
   '39230':
     'Es wurde festgestellt, dass die aktuelle Netzwerkumgebung nicht mit dem aktuellen Versionsbereich übereinstimmt. Sie können oben die Version wechseln und sich erneut anmelden.',
-  '39231':
-    'Drei komplette Sets an Ordnerlösungen werden direkt vom lokalen oder Cloud-Großmodell für Sie geplant und können in einem Schritt verglichen und ausgewählt werden.',
   '39240': 'Interner Dienstfehler',
   '39241': 'Vollständige Unterlagen zur Hochzeitsplanung',
   '39242':
@@ -14487,8 +14576,6 @@ export default {
     'Der lokalen KI-Engine fehlen erforderliche Laufzeitkomponenten. Bitte installieren oder reparieren Sie die Engine neu.',
   '39717':
     'Der aktuelle Prozessor unterstützt die ausgewählte Engine-Version nicht. Das System wird versuchen, auf eine kompatible Engine umzuschalten.',
-  '39718':
-    'LFM3-VL-2B leichtes lokales multimodales Modell (insgesamt 1,21 GB), unterstützt Text-, Bild- und Videoverständnis sowie schrittweises Denken und Schlussfolgern; stark bei Dokumenten-OCR, Diagramm- und UI-Erkennung, 128K-Kontext.',
   '39720': 'Doubao',
   '39721': 'Inländische Direktverbindung, schnelle Reaktion',
   '39722': 'Tiefgehendes Denken, klare Struktur',
@@ -14700,8 +14787,6 @@ export default {
   '40103': 'Nicht gruppieren',
   '40108': 'KI-Thema',
   '40109': 'Cluster-Gruppierung',
-  '40110': 'Fixierte Gruppenköpfe',
-  '40111': 'Gruppe',
   '40112': 'Langvideo-Nachanalyse',
   '40113': '{count} Videos',
   '40114': 'Weitere ausstehend',

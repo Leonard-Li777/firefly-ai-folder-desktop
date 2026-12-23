@@ -255,20 +255,17 @@ export class LlmGatewayService implements ILlmGatewayService {
   private lastPushedSignature: string | null = null
   /** 引擎桥接订阅是否已接线（构造期一次性） */
   private statusPushWired = false
+  private engineBridgeStatusWired = false
   /** 最近一次映射出的本地底座运行态（仅真实跃迁时递增 contextEpoch） */
   private lastLocalRuntime: GenerativeEngineRuntimeState['local'] | null = null
   /** 最近一次观测到的引擎桥接 setupState（用于模型/后端安装态跃迁时实时刷新 WorkspaceRuntimeContext） */
   private lastLocalSetupState: EngineBridgeSnapshot['setupState'] | null = null
 
   /**
-   * 接线状态推送源（构造期调用一次）：
-   * 1. 订阅引擎桥接快照广播：本地底座真实运行态或 setupState 跃迁时推送网关快照，
-   *    并 emit 运行时上下文变更（供 WorkspaceRuntimeContextService 重算生效模式）；
-   * 2. 订阅运行时上下文总线的模块态变更（module_*）：CPU 安装探测缓存失效并推送。
+   * 接线引擎桥接状态推送（支持 TDZ 兜底延迟到微任务补接，避免循环依赖导致永久失联）
    */
-  private wireStatusPush(): void {
-    if (this.statusPushWired) return
-    this.statusPushWired = true
+  private wireEngineBridgeStatusPush(allowDefer: boolean): void {
+    if (this.engineBridgeStatusWired) return
     try {
       engineBridgeService.subscribe(snapshot => {
         const mapped = this.mapBridgeSnapshotToLocalRuntime(snapshot)
@@ -286,9 +283,26 @@ export class LlmGatewayService implements ILlmGatewayService {
           )
         }
       })
+      this.engineBridgeStatusWired = true
     } catch (err) {
+      if (allowDefer && err instanceof ReferenceError) {
+        queueMicrotask(() => this.wireEngineBridgeStatusPush(false))
+        return
+      }
       logger.warn(LogCategory.SYSTEM, '[LlmGateway] 订阅引擎桥接状态推送失败:', err)
     }
+  }
+
+  /**
+   * 接线状态推送源（构造期调用一次）：
+   * 1. 订阅引擎桥接快照广播：本地底座真实运行态或 setupState 跃迁时推送网关快照，
+   *    并 emit 运行时上下文变更（供 WorkspaceRuntimeContextService 重算生效模式）；
+   * 2. 订阅运行时上下文总线的模块态变更（module_*）：CPU 安装探测缓存失效并推送。
+   */
+  private wireStatusPush(): void {
+    if (this.statusPushWired) return
+    this.statusPushWired = true
+    this.wireEngineBridgeStatusPush(true)
     subscribeRuntimeContextChange(reason => {
       if (reason.startsWith('module_')) {
         this.invalidateCpuProbeCache()

@@ -397,7 +397,7 @@
       "src/electron/main/ipc-handlers/ai-service.ts(16677-16692)",
       "src/electron/main/ipc-handlers/ai-service.ts(18515-18530)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1322-1337)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2605-2620)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(4997-5012)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(7538-7553)"
     ],
     "$id": 7900,
@@ -450,8 +450,8 @@
     "$files": [
       "src/electron/main/ipc-handlers/ai-service.ts(19240-19261)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1728-1749)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3022-3043)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3367-3388)"
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(5438-5459)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(5995-6016)"
     ],
     "$id": 10179,
     "$reviewed": {
@@ -923,6 +923,126 @@
       "ru-RU": "d243950b"
     }
   },
+  "已完成前 {completed}/{total} 个文件的准备工作，点击下方按钮将接着剩余 {remaining} 个文件继续整理，无需从头等待。": {
+    "en-US": "The preparation of the first {completed}/{total} files has been completed. Click the button below to continue organizing the remaining {remaining} files without waiting from the beginning.",
+    "es-ES": "Se ha completado la preparación de los primeros archivos {completed}/{total}. Haga clic en el botón a continuación para continuar organizando los {remaining} archivos restantes sin tener que esperar desde el principio.",
+    "ar-EG": "تم الانتهاء من إعداد ملفات {completed}/{total} الأولى. انقر فوق الزر أدناه لمواصلة تنظيم ملفات {remaining} المتبقية دون الانتظار من البداية.",
+    "pt-PT": "A preparação dos primeiros ficheiros {completed}/{total} foi concluída. Clique no botão abaixo para continuar organizando os ficheiros {remaining} restantes sem esperar desde o início.",
+    "ru-RU": "Подготовка первых файлов {completed}/{total} завершена. Нажмите кнопку ниже, чтобы продолжить организацию оставшихся файлов {remaining}, не дожидаясь начала.",
+    "ja-JP": "最初の {completed}/{total} ファイルの準備が完了しました。下のボタンをクリックすると、最初から待たずに残りの {remaining} ファイルの整理を続けることができます。",
+    "de-DE": "Die Vorbereitung der ersten {completed}/{total}-Dateien ist abgeschlossen. Klicken Sie auf die Schaltfläche unten, um mit der Organisation der verbleibenden {remaining}-Dateien fortzufahren, ohne von Anfang an warten zu müssen.",
+    "fr-FR": "La préparation des premiers fichiers {completed}/{total} est terminée. Cliquez sur le bouton ci-dessous pour continuer à organiser les {remaining} fichiers restants sans attendre depuis le début.",
+    "ko-KR": "첫 번째 {completed}/{total} 파일 준비가 완료되었습니다. 처음부터 기다리지 않고 나머지 {remaining} 파일을 계속 구성하려면 아래 버튼을 클릭하세요.",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(1743-1831)"],
+    "$id": 35009,
+    "$reviewed": {
+      "ar-EG": "c01d355a",
+      "de-DE": "0ef043b6",
+      "en-US": "8a199c07",
+      "es-ES": "e058d839",
+      "fr-FR": "da685330",
+      "ja-JP": "0cfddb8c",
+      "ko-KR": "e417f2d6",
+      "pt-PT": "854ef265",
+      "ru-RU": "7447ac3a"
+    }
+  },
+  "本批文件较多，尚未全部整理完，点击「继续生成」可接着上批进度继续。": {
+    "en-US": "This batch has many files and is not finished yet. Click \"Continue generating\" to resume from where the last batch stopped.",
+    "es-ES": "Hay muchos documentos en este lote y aún no se han resuelto todos. Haga clic en \"Continuar generación\" para continuar el progreso del lote anterior.",
+    "ar-EG": "هناك العديد من المستندات في هذه الدفعة ولم يتم فرزها كلها بعد. انقر فوق \"متابعة الإنشاء\" لمواصلة تقدم الدفعة السابقة.",
+    "pt-PT": "Há muitos documentos neste lote e nem todos foram resolvidos ainda. Clique em “Continuar geração” para continuar o progresso do lote anterior.",
+    "ru-RU": "В этой пачке много документов и не все еще разобраны. Нажмите «Продолжить генерацию», чтобы продолжить работу над предыдущим пакетом.",
+    "ja-JP": "このバッチには多くの文書が含まれており、まだすべてが整理されていません。 [生成を続行] をクリックして、前のバッチの進行を続行します。",
+    "de-DE": "Dieser Stapel enthält viele Dokumente und es wurden noch nicht alle aussortiert. Klicken Sie auf „Generierung fortsetzen“, um den Fortschritt des vorherigen Stapels fortzusetzen.",
+    "fr-FR": "Il y a de nombreux documents dans ce lot et tous n'ont pas encore été triés. Cliquez sur \"Continuer la génération\" pour continuer la progression du lot précédent.",
+    "ko-KR": "이 배치에는 많은 문서가 있지만 아직 모두 정리되지 않았습니다. 이전 배치의 진행을 계속하려면 \"계속 생성\"을 클릭하십시오.",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(1886-1923)"],
+    "$id": 35010,
+    "$reviewed": {
+      "ar-EG": "50dbaecd",
+      "de-DE": "12328860",
+      "en-US": "5e21f974",
+      "es-ES": "51345d75",
+      "fr-FR": "f41ca112",
+      "ja-JP": "51ad18a6",
+      "ko-KR": "bc0e57dd",
+      "pt-PT": "4bdf40e0",
+      "ru-RU": "ef0fa1ae"
+    }
+  },
+  "已完成的部分准备工作已临时保留，点击「继续生成」可接着上批进度继续。": {
+    "en-US": "Part of the completed preparation work has been temporarily retained. Click \"Continue Generation\" to continue with the previous batch of progress.",
+    "es-ES": "Se ha conservado temporalmente parte de los trabajos de preparación ya finalizados. Haga clic en \"Continuar generación\" para continuar con el lote de progreso anterior.",
+    "ar-EG": "تم الاحتفاظ مؤقتًا بجزء من الأعمال التحضيرية المكتملة. انقر فوق \"متابعة الإنشاء\" لمتابعة مجموعة التقدم السابقة.",
+    "pt-PT": "Parte do trabalho de preparação concluído foi temporariamente retido. Clique em “Continuar geração” para continuar com o lote anterior de progresso.",
+    "ru-RU": "Часть завершенных подготовительных работ временно сохранена. Нажмите «Продолжить генерацию», чтобы продолжить предыдущий этап работы.",
+    "ja-JP": "完了した準備作業の一部は一時的に保管されています。 「生成を続行」をクリックして、前のバッチの進行状況を続行します。",
+    "de-DE": "Ein Teil der abgeschlossenen Vorbereitungsarbeiten wurde vorübergehend beibehalten. Klicken Sie auf „Generierung fortsetzen“, um mit dem vorherigen Fortschrittsstapel fortzufahren.",
+    "fr-FR": "Une partie des travaux de préparation achevés a été provisoirement conservée. Cliquez sur \"Continuer la génération\" pour continuer avec le lot de progression précédent.",
+    "ko-KR": "완료된 준비 작업의 일부가 일시적으로 보관되었습니다. 이전 배치 진행을 계속하려면 \"계속 생성\"을 클릭하세요.",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(1965-2003)"],
+    "$id": 35011,
+    "$reviewed": {
+      "ar-EG": "8b386c1d",
+      "de-DE": "36a4e01a",
+      "en-US": "091dba97",
+      "es-ES": "1952b7eb",
+      "fr-FR": "912109bd",
+      "ja-JP": "40975e87",
+      "ko-KR": "18f44acc",
+      "pt-PT": "8b8378d6",
+      "ru-RU": "3be6f44e"
+    }
+  },
+  "当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。": {
+    "en-US": "The number of files currently analyzed is insufficient and automatic grouping cannot be performed at the moment. Please wait for the file analysis to be completed or add selected files and try again.",
+    "es-ES": "La cantidad de archivos analizados actualmente es insuficiente y no se puede realizar la agrupación automática en este momento. Espere a que se complete el análisis del archivo o agregue los archivos seleccionados e inténtelo nuevamente.",
+    "ar-EG": "عدد الملفات التي تم تحليلها حاليًا غير كافٍ ولا يمكن إجراء التجميع التلقائي في الوقت الحالي. يرجى الانتظار حتى يكتمل تحليل الملف أو إضافة الملفات المحددة والمحاولة مرة أخرى.",
+    "pt-PT": "O número de ficheiros atualmente analisados é insuficiente e o agrupamento automático não pode ser realizado no momento. Aguarde a conclusão da análise do ficheiro ou adicione os ficheiros selecionados e tente novamente.",
+    "ru-RU": "Количество проанализированных в настоящее время файлов недостаточно, и автоматическая группировка в данный момент не может быть выполнена. Пожалуйста, дождитесь завершения анализа файлов или добавьте выбранные файлы и повторите попытку.",
+    "ja-JP": "現在分析されているファイルの数が不足しているため、自動グループ化を実行できません。ファイル分析が完了するまで待つか、選択したファイルを追加して再試行してください。",
+    "de-DE": "Die Anzahl der derzeit analysierten Dateien reicht nicht aus und eine automatische Gruppierung kann derzeit nicht durchgeführt werden. Bitte warten Sie, bis die Dateianalyse abgeschlossen ist, oder fügen Sie ausgewählte Dateien hinzu und versuchen Sie es erneut.",
+    "fr-FR": "Le nombre de fichiers actuellement analysés est insuffisant et le regroupement automatique ne peut pas être effectué pour le moment. Veuillez attendre que l'analyse des fichiers soit terminée ou ajouter les fichiers sélectionnés et réessayer.",
+    "ko-KR": "현재 분석 중인 파일 수가 부족하여 현재 자동 그룹화를 수행할 수 없습니다. 파일 분석이 완료될 때까지 기다리거나 선택한 파일을 추가하고 다시 시도하십시오.",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(2049-2104)"],
+    "$id": 35012,
+    "$reviewed": {
+      "ar-EG": "37926b9d",
+      "de-DE": "169003f7",
+      "en-US": "8b11e63f",
+      "es-ES": "1dc39e76",
+      "fr-FR": "c39acdcf",
+      "ja-JP": "e06e4892",
+      "ko-KR": "fd7d626a",
+      "pt-PT": "4404483f",
+      "ru-RU": "ae1de969"
+    }
+  },
+  "智能整理服务暂时忙碌，请稍后点击重新生成。": {
+    "en-US": "The smart organization service is temporarily busy, please click to regenerate later.",
+    "es-ES": "El servicio de organización inteligente está temporalmente ocupado; haga clic para regenerarlo más tarde.",
+    "ar-EG": "خدمة المؤسسة الذكية مشغولة مؤقتًا، يرجى النقر لإعادة الإنشاء لاحقًا.",
+    "pt-PT": "O serviço de organização inteligente está temporariamente ocupado. Clique para regenerar mais tarde.",
+    "ru-RU": "Служба умной организации временно занята. Нажмите, чтобы восстановить ее позже.",
+    "ja-JP": "スマート オーガニゼーション サービスは一時的にビジー状態です。クリックして後で再生成してください。",
+    "de-DE": "Der Smart Organization-Dienst ist vorübergehend ausgelastet. Bitte klicken Sie, um ihn später neu zu starten.",
+    "fr-FR": "Le service d'organisation intelligente est temporairement occupé, veuillez cliquer pour le régénérer plus tard.",
+    "ko-KR": "스마트 정리 서비스가 일시적으로 사용 중입니다. 나중에 다시 생성하려면 클릭하세요.",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(2164-2189)"],
+    "$id": 35013,
+    "$reviewed": {
+      "ar-EG": "fdb58a0a",
+      "de-DE": "4feccab2",
+      "en-US": "f75b44f1",
+      "es-ES": "3990f9b1",
+      "fr-FR": "fea23c0c",
+      "ja-JP": "e0d05f77",
+      "ko-KR": "cd87524c",
+      "pt-PT": "460bb9fb",
+      "ru-RU": "63b3aa37"
+    }
+  },
   "虚拟目录服务未初始化": {
     "en-US": "Virtual directory service not initialized",
     "es-ES": "Servicio de directorio virtual no inicializado",
@@ -934,20 +1054,20 @@
     "fr-FR": "Service d'annuaire virtuel non initialisé",
     "ko-KR": "가상 디렉터리 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19418-19432)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(2163-2177)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(4744-4758)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(4979-4993)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(5255-5269)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(5568-5582)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(5870-5884)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6172-6186)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6427-6441)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6676-6690)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6941-6955)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7289-7303)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7599-7613)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7832-7846)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20322-20336)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(3067-3081)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(5648-5662)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(5883-5897)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6159-6173)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6472-6486)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6774-6788)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7076-7090)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7331-7345)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7580-7594)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7845-7859)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8193-8207)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8503-8517)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8736-8750)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(10201-10215)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(10823-10837)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(11416-11430)",
@@ -977,7 +1097,7 @@
     "de-DE": "Kein Arbeitsverzeichnis festgelegt",
     "fr-FR": "Aucun répertoire de travail défini",
     "ko-KR": "작업 디렉터리가 설정되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8012-8023)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8916-8927)"],
     "$id": 7679,
     "$reviewed": {
       "ar-EG": "41c8940c",
@@ -1002,15 +1122,15 @@
     "fr-FR": "Assembler un service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스 대조가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10901-10917)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11220-11236)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11520-11536)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11840-11856)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12176-12192)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12575-12591)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12942-12958)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8423-8439)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(9685-9701)"
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10589-10605)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11805-11821)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12124-12140)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12424-12440)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12744-12760)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(13080-13096)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(13479-13495)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(13846-13862)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(9327-9343)"
     ],
     "$id": 10186,
     "$reviewed": {
@@ -1036,8 +1156,8 @@
     "fr-FR": "Pas assez de grains de feu",
     "ko-KR": "Firecores이 부족해요",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10555-10563)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(9114-9122)"
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10018-10026)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11459-11467)"
     ],
     "$id": 10184,
     "$reviewed": {
@@ -1062,7 +1182,7 @@
     "de-DE": "Fehlende Arbeitsbereich-ID",
     "fr-FR": "ID d'espace de travail manquant",
     "ko-KR": "누락 된 작업 공간 아이디",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19742-19754)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20646-20658)"],
     "$id": 21563,
     "$reviewed": {
       "ar-EG": "435deec7",
@@ -1074,30 +1194,6 @@
       "ko-KR": "2f49ff30",
       "pt-PT": "ea273950",
       "ru-RU": "5e12f8cd"
-    }
-  },
-  "智能聚类执行失败或有效向量文件数不足": {
-    "en-US": "Intelligent clustering execution failed or the number of valid vector files is insufficient",
-    "es-ES": "Error en la ejecución de la agrupación inteligente en clústeres o el número de archivos vectoriales válidos es insuficiente",
-    "ar-EG": "فشل تنفيذ التجميع الذكي أو أن عدد ملفات المتجهات الصالحة غير كاف",
-    "pt-PT": "Falha na execução do agrupamento inteligente ou o número de ficheiros vetoriais válidos é insuficiente",
-    "ru-RU": "Сбой при выполнении интеллектуальной кластеризации или недостаточное количество допустимых векторных файлов",
-    "ja-JP": "インテリジェントクラスタリングの実行に失敗したか、有効なベクターファイルの数が不足しています",
-    "de-DE": "Die Ausführung des intelligenten Clusters ist fehlgeschlagen oder die Anzahl der gültigen Vektordateien ist unzureichend",
-    "fr-FR": "L'exécution du clustering intelligent a échoué ou le nombre de fichiers vectoriels valides est insuffisant",
-    "ko-KR": "지능형 클러스터링 실행 실패 또는 유효한 벡터 파일 수가 부족합니다",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(21274-21296)"],
-    "$id": 21564,
-    "$reviewed": {
-      "ar-EG": "d8d7b378",
-      "de-DE": "42d39105",
-      "en-US": "2d46143f",
-      "es-ES": "d6cc30ba",
-      "fr-FR": "359403d3",
-      "ja-JP": "fef3234b",
-      "ko-KR": "d74066e1",
-      "pt-PT": "133bc8fc",
-      "ru-RU": "eedce6df"
     }
   },
   "请先在设置中开启智能整理服务，再使用深度找补功能": {
@@ -1148,28 +1244,80 @@
       "ru-RU": "650d07f5"
     }
   },
-  "生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）": {
-    "en-US": "The generative engine is currently unavailable. Please enable the generative engine (Firefly AI engine or cloud AI engine) in the settings first.",
-    "es-ES": "El motor generativo no está disponible actualmente. Primero habilite el motor generativo (motor de IA de Firefly o motor de IA en la nube) en la configuración.",
-    "ar-EG": "المحرك التوليدي غير متوفر حاليًا. يرجى تمكين المحرك التوليدي (محرك Firefly AI أو محرك الذكاء الاصطناعي السحابي) في الإعدادات أولاً.",
-    "pt-PT": "O motor generativo não está disponível de momento. Ative primeiro o motor generativo (motor Firefly AI ou motor de IA na nuvem) nas definições.",
-    "ru-RU": "Генеративный движок в настоящее время недоступен. Сначала включите генеративный движок (движок Firefly AI или облачный движок AI) в настройках.",
-    "ja-JP": "生成エンジンは現在利用できません。最初に設定で生成エンジン (Firefly AI エンジンまたはクラウド AI エンジン) を有効にしてください。",
-    "de-DE": "Die generative Engine ist derzeit nicht verfügbar. Bitte aktivieren Sie zunächst die generative Engine (Firefly AI Engine oder Cloud AI Engine) in den Einstellungen.",
-    "fr-FR": "Le moteur génératif est actuellement indisponible. Veuillez d'abord activer le moteur génératif (moteur Firefly AI ou moteur d'IA cloud) dans les paramètres.",
-    "ko-KR": "현재 생성 엔진을 사용할 수 없습니다. 먼저 설정에서 생성 엔진(Firefly AI 엔진 또는 클라우드 AI 엔진)을 활성화하십시오.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2249-2292)"],
-    "$id": 37369,
+  "正在启动：萤核AI引擎": {
+    "en-US": "Starting: Firefly AI Engine",
+    "es-ES": "Arranque: motor Firefly AI",
+    "ar-EG": "البداية: محرك Firefly AI",
+    "pt-PT": "Iniciando: motor Firefly AI",
+    "ru-RU": "Начало: AI-движок Инхэ",
+    "ja-JP": "開始：Firefly AIエンジン",
+    "de-DE": "Start: Firefly AI-Engine",
+    "fr-FR": "Démarrage : moteur Firefly AI",
+    "ko-KR": "시작 : Firefly AI 엔진",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2586-2601)"],
+    "$id": 35014,
     "$reviewed": {
-      "ar-EG": "f6e9d13e",
-      "de-DE": "03b5232c",
-      "en-US": "9b36f292",
-      "es-ES": "d6f163cb",
-      "fr-FR": "397aa63a",
-      "ja-JP": "5e21b2d7",
-      "ko-KR": "672c437c",
-      "pt-PT": "84ab9929",
-      "ru-RU": "d4abcd5c"
+      "ar-EG": "fece3fe4",
+      "de-DE": "ceb02840",
+      "en-US": "a663b0f4",
+      "es-ES": "fad589a1",
+      "fr-FR": "7d4d3da1",
+      "ja-JP": "796580c7",
+      "ko-KR": "67499795",
+      "pt-PT": "12c68eef",
+      "ru-RU": "e0dc665a"
+    }
+  },
+  "已停止找补": {
+    "en-US": "Stopped backfilling",
+    "es-ES": "Se detuvo la recuperación",
+    "ar-EG": "تم إيقاف الاستكمال",
+    "pt-PT": "Preenchimento interrompido",
+    "ru-RU": "Дополнение остановлено",
+    "ja-JP": "補完を停止しました",
+    "de-DE": "Nachtrag gestoppt",
+    "fr-FR": "Rattrapage arrêté",
+    "ko-KR": "보완을 중지했습니다",
+    "$files": [
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3475-3484)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(4103-4112)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(5642-5651)"
+    ],
+    "$id": 35015,
+    "$reviewed": {
+      "ar-EG": "a8c18dd2",
+      "de-DE": "6e032d0d",
+      "en-US": "10d65d09",
+      "es-ES": "b7ab7a68",
+      "fr-FR": "c80cea99",
+      "ja-JP": "d752230a",
+      "ko-KR": "75ef71a0",
+      "pt-PT": "84d7f176",
+      "ru-RU": "573453d7"
+    }
+  },
+  "萤核AI引擎启动失败，请手动启动或检查引擎状态，也可在设置中切换为云端智能": {
+    "en-US": "Firefly AI Engine failed to start. Start it manually or check its status, or switch to Cloud AI in Settings.",
+    "es-ES": "El motor Firefly AI no pudo arrancar. Inícielo manualmente o verifique el estado del motor. También puedes cambiar a inteligencia en la nube en la configuración.",
+    "ar-EG": "فشل محرك Firefly AI في التشغيل. يرجى تشغيله يدويًا أو التحقق من حالة المحرك. يمكنك أيضًا التبديل إلى الذكاء السحابي في الإعدادات.",
+    "pt-PT": "O motor Firefly AI falhou ao iniciar. Inicie-o manualmente ou verifique o estado do motor. Você também pode mudar para inteligência em nuvem nas configurações.",
+    "ru-RU": "Двигатель Firefly AI не запустился. Пожалуйста, запустите его вручную или проверьте состояние двигателя. Вы также можете переключиться на облачный интеллект в настройках.",
+    "ja-JP": "Firefly AI エンジンが起動できませんでした。手動で始動するか、エンジンの状態を確認してください。設定でクラウド インテリジェンスに切り替えることもできます。",
+    "de-DE": "Der Firefly-KI-Motor konnte nicht gestartet werden. Bitte starten Sie es manuell oder überprüfen Sie den Motorstatus. Sie können in den Einstellungen auch auf Cloud Intelligence umstellen.",
+    "fr-FR": "Le moteur Firefly AI n'a pas réussi à démarrer. Veuillez le démarrer manuellement ou vérifier l'état du moteur. Vous pouvez également passer à l'intelligence cloud dans les paramètres.",
+    "ko-KR": "Firefly AI 엔진이 시동되지 않았습니다. 수동으로 시동을 걸거나 엔진 상태를 확인해주세요. 설정에서 클라우드 인텔리전스로 전환할 수도 있습니다.",
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(4567-4627)"],
+    "$id": 35016,
+    "$reviewed": {
+      "ar-EG": "e59922ef",
+      "de-DE": "fe4c594e",
+      "en-US": "ebf0085d",
+      "es-ES": "0333113b",
+      "fr-FR": "fa995a21",
+      "ja-JP": "56fef6a5",
+      "ko-KR": "555aa4cb",
+      "pt-PT": "f3eb652d",
+      "ru-RU": "1ac4b755"
     }
   },
   "虚拟目录不存在": {

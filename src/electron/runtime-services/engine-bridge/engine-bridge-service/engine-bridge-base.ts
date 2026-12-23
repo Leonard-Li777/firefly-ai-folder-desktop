@@ -38,7 +38,6 @@ import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { engineHotUpdateService } from '../../system/engine-hot-update-service'
 import { loggingService } from '../../system/logging-service'
-import { postHogMain } from '../../../services/posthog-service'
 import { compactPathsForForward, sanitizeForTelemetry } from '../../../services/log-forward-policy'
 import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
 import {
@@ -417,7 +416,14 @@ export abstract class EngineBridgeBase {
       if (this.onLifecycleFault) {
         this.onLifecycleFault('engine_lifecycle_fault', payload)
       } else {
-        postHogMain.capture('engine_lifecycle_fault', payload)
+        // 延迟动态导入 postHogMain，切断 engine-bridge-base -> posthog-service -> user-tier -> database 静态循环依赖
+        void import('../../../services/posthog-service')
+          .then(({ postHogMain }) => {
+            postHogMain.capture('engine_lifecycle_fault', payload)
+          })
+          .catch(err => {
+            logger.warn(LogCategory.SYSTEM, '[EngineBridge] 上报 engine_lifecycle_fault 失败:', err)
+          })
       }
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[EngineBridge] 上报 engine_lifecycle_fault 失败:', err)

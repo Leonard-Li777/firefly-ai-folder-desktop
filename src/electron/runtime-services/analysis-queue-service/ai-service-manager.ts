@@ -145,6 +145,8 @@ export class AIServiceManager {
   private static readonly PROXY_DESYNC_THRESHOLD = 3
   private static readonly PROXY_DESYNC_COOLDOWN_MS = 15_000
 
+  private disposed = false
+
   constructor(
     private getAIService: () => ILlamaIndexAIService | undefined,
     private isRunning: () => boolean,
@@ -157,33 +159,54 @@ export class AIServiceManager {
       action?: any
     ) => Promise<void>
   ) {
-    // 初始化观测到的本地引擎状态基线
-    const initialSnap = engineBridgeService?.getSnapshot?.()
-    this.lastObservedLocalStatus = initialSnap?.raw?.status
-    this.localProxyDesync.instanceId = extractInstanceId(initialSnap)
+    this.wireEngineBridgeSubscriptions(true)
+  }
 
-    // 单向订阅 EngineBridgeService 共享体失败终态：统一写入 local 通道冷却 Latch
-    if (typeof engineBridgeService?.onEnsureFailed === 'function') {
-      this.unsubEnsureFailed = engineBridgeService.onEnsureFailed(
-        (mode, res: EnsureReadyResult) => {
-          if (mode !== 'language' || res.ok) return
-          const reason = res.code || res.error || 'engine_start_failed'
-          const permanent = PERMANENT_FAILURE_CODES.has(reason)
-          const snap = engineBridgeService?.getSnapshot?.()
-          const instanceId =
-            typeof snap?.raw?.instance_id === 'string' && snap.raw.instance_id.length > 0
-              ? snap.raw.instance_id
-              : undefined
-          this.markStartupFailure('local', reason, { permanent, instanceId })
-        }
-      )
-    }
+  /**
+   * 接线 EngineBridgeService 初始快照与状态/失败终态订阅。
+   * 正常路径同步完成；若遭遇循环依赖 TDZ（ReferenceError），延迟到微任务补接，避免构造期崩溃阻断模块加载。
+   */
+  private wireEngineBridgeSubscriptions(allowDefer: boolean): void {
+    if (this.disposed) return
+    try {
+      // 初始化观测到的本地引擎状态基线
+      const initialSnap = engineBridgeService?.getSnapshot?.()
+      this.lastObservedLocalStatus = initialSnap?.raw?.status
+      this.localProxyDesync.instanceId = extractInstanceId(initialSnap)
 
-    // 订阅 SSE 状态推送：维护 lastObservedLocalStatus 并实现事件驱动即时清零冷却
-    if (typeof engineBridgeService?.subscribe === 'function') {
-      this.unsubBridgeStatus = engineBridgeService.subscribe(snap => {
-        this.handleBridgeSnapshot(snap)
-      })
+      // 单向订阅 EngineBridgeService 共享体失败终态：统一写入 local 通道冷却 Latch
+      if (typeof engineBridgeService?.onEnsureFailed === 'function') {
+        this.unsubEnsureFailed = engineBridgeService.onEnsureFailed(
+          (mode, res: EnsureReadyResult) => {
+            if (mode !== 'language' || res.ok) return
+            const reason = res.code || res.error || 'engine_start_failed'
+            const permanent = PERMANENT_FAILURE_CODES.has(reason)
+            const snap = engineBridgeService?.getSnapshot?.()
+            const instanceId =
+              typeof snap?.raw?.instance_id === 'string' && snap.raw.instance_id.length > 0
+                ? snap.raw.instance_id
+                : undefined
+            this.markStartupFailure('local', reason, { permanent, instanceId })
+          }
+        )
+      }
+
+      // 订阅 SSE 状态推送：维护 lastObservedLocalStatus 并实现事件驱动即时清零冷却
+      if (typeof engineBridgeService?.subscribe === 'function') {
+        this.unsubBridgeStatus = engineBridgeService.subscribe(snap => {
+          this.handleBridgeSnapshot(snap)
+        })
+      }
+    } catch (err) {
+      if (allowDefer && err instanceof ReferenceError) {
+        queueMicrotask(() => this.wireEngineBridgeSubscriptions(false))
+        return
+      }
+      if (!allowDefer) {
+        logger.warn(LogCategory.SYSTEM, '[AIServiceManager] 延迟订阅引擎桥接状态失败:', err)
+        return
+      }
+      throw err
     }
   }
 
@@ -191,6 +214,7 @@ export class AIServiceManager {
    * 释放引擎桥接订阅监听（主要用于销毁或单测隔离）
    */
   dispose(): void {
+    this.disposed = true
     if (this.unsubEnsureFailed) {
       this.unsubEnsureFailed()
       this.unsubEnsureFailed = undefined
@@ -693,7 +717,11 @@ export class AIServiceManager {
               if (activeLatch?.reason === 'engine_proxy_desync') {
                 this.lastObservedLocalStatus = afterStatus
                 this.recordDegradeLog('local', activeLatch)
-                return { granted: false, reason: activeLatch.reason, terminalKind: 'tier1_fallback' }
+                return {
+                  granted: false,
+                  reason: activeLatch.reason,
+                  terminalKind: 'tier1_fallback'
+                }
               }
             }
             this.lastObservedLocalStatus = afterStatus
@@ -853,10 +881,13 @@ export class AIServiceManager {
         ? Promise.race([
             probePromise,
             new Promise<null>(resolve => {
-              budgetTimer = setTimeout(() => {
-                timedOut = true
-                resolve(null)
-              }, Math.max(1, totalBudgetMs))
+              budgetTimer = setTimeout(
+                () => {
+                  timedOut = true
+                  resolve(null)
+                },
+                Math.max(1, totalBudgetMs)
+              )
             })
           ])
         : probePromise

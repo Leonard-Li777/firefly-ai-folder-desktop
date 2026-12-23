@@ -1205,7 +1205,7 @@
     "de-DE": "Es wurde als neuer Installationsordner festgelegt. Alle zukünftig installierten Plug-Ins werden hier platziert, ohne dass die Software neu gestartet werden muss.",
     "fr-FR": "Il a été défini comme nouveau dossier d'installation. Tous les plug-ins installés à l'avenir seront placés ici sans redémarrer le logiciel.",
     "ko-KR": "새로운 설치 폴더로 설정되었습니다. 앞으로 설치되는 모든 플러그인은 소프트웨어를 다시 시작하지 않고도 여기에 배치됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9352-9387)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9391-9426)"],
     "$id": 31619,
     "$reviewed": {
       "ar-EG": "b03eb702",
@@ -1229,7 +1229,7 @@
     "de-DE": "KI-Modelle und Plug-Ins sind groß. Bitte stellen Sie sicher, dass auf der ausgewählten Festplatte genügend freier Speicherplatz vorhanden ist. Es wird empfohlen, mindestens 10 GB zu reservieren; Es wird automatisch abgefangen, wenn nicht genügend Platz vorhanden ist.",
     "fr-FR": "Les modèles et plug-ins d’IA sont de grande taille. Veuillez vous assurer que le disque sélectionné dispose de suffisamment d'espace libre. Il est recommandé de réserver au moins 10 Go ; il sera automatiquement intercepté en cas de manque d'espace.",
     "ko-KR": "AI 모델과 플러그인은 크기가 큽니다. 선택한 디스크에 여유 공간이 충분한지 확인하세요. 최소 10GB를 예약하는 것이 좋습니다. 공간이 부족하면 자동으로 차단됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10405-10481)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10444-10520)"],
     "$id": 31738,
     "$reviewed": {
       "ar-EG": "4da724b9",
@@ -1253,7 +1253,7 @@
     "de-DE": "Es wird empfohlen, einen Ordner auf einem Solid State Drive (SSD) auszuwählen. Das Laden von Modellen und die Dateisuche werden deutlich schneller. Es können auch mechanische Festplatten verwendet werden, allerdings ist das erste Laden langsamer.",
     "fr-FR": "Il est recommandé de choisir un dossier sur un disque SSD (Solid State Drive). Le chargement du modèle et la recherche de fichiers seront nettement plus rapides. Des disques durs mécaniques peuvent également être utilisés, mais le premier chargement est plus lent.",
     "ko-KR": "SSD(Solid State Drive)의 폴더를 선택하는 것이 좋습니다. 모델 로딩 및 파일 검색 속도가 훨씬 빨라집니다. 기계식 하드 드라이브도 사용할 수 있지만 첫 번째 로딩 속도가 느립니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10750-10823)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10789-10862)"],
     "$id": 31739,
     "$reviewed": {
       "ar-EG": "a61f4cd0",
@@ -1277,7 +1277,7 @@
     "de-DE": "Bitte verwenden Sie einen rein englischen Pfad, enthalten Sie keine chinesischen Zeichen oder Leerzeichen und wählen Sie keinen Systemordner oder Festplattenstammverzeichnis aus.",
     "fr-FR": "Veuillez utiliser un chemin en anglais pur, ne pas contenir de caractères ou d'espaces chinois et ne pas sélectionner de dossier système ou de répertoire racine du disque.",
     "ko-KR": "순수 영문 경로를 사용하시고, 한자나 공백을 포함하지 마시고, 시스템 폴더나 디스크 루트 디렉터리를 선택하지 마세요.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(11104-11142)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(11143-11181)"],
     "$id": 31740,
     "$reviewed": {
       "ar-EG": "6deac0b6",
@@ -3328,6 +3328,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
