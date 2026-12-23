@@ -174,7 +174,7 @@ function getSlotDefinition(
         icon: '🧩',
         badgeText: t('多选并发 · 独立运行'),
         description: t('丰富的智能扩展小工具，可自由开启多款，辅助日常整理与分析。'),
-        order: 60
+        order: 49
       }
   }
 }
@@ -394,6 +394,24 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       }
       slotMap.get(slotKey)!.modules.push(mod)
     })
+
+    for (const [slotKey, group] of slotMap.entries()) {
+      group.modules.sort((a, b) => {
+        // 默认已实现插件排在前面，coming_soon 排在后面
+        const aComingSoon = a.availability === 'coming_soon' ? 1 : 0
+        const bComingSoon = b.availability === 'coming_soon' ? 1 : 0
+        if (aComingSoon !== bComingSoon) return aComingSoon - bComingSoon
+
+        // 在「智能工具与扩展技能」中将「通用离线翻译」置顶为第一个
+        if (slotKey === 'general') {
+          const aPinned = a.id === 'video_ai_bilingual_subtitle' ? 0 : 1
+          const bPinned = b.id === 'video_ai_bilingual_subtitle' ? 0 : 1
+          if (aPinned !== bPinned) return aPinned - bPinned
+        }
+
+        return 0
+      })
+    }
 
     return Array.from(slotMap.values()).sort((a, b) => a.definition.order - b.definition.order)
   }, [filteredModules, t])

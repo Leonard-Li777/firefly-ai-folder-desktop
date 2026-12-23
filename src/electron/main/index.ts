@@ -133,6 +133,10 @@ protocol.registerSchemesAsPrivileged([
 if (process.platform === 'linux') {
   app.commandLine.appendSwitch('no-sandbox')
 }
+
+// 桌面端使用受信任自有协议（ff-app:// / file://），关闭 Chromium 针对陌生网页的 3D API 域名级封禁，
+// 防止显存吃紧或 GPU 子进程偶发崩溃重启后，整个应用被连坐封禁 WebGL 数分钟导致 3D 预览持续失败。
+app.commandLine.appendSwitch('disable-domain-blocking-for-3d-apis')
 import * as path from 'node:path'
 import {
   logger,

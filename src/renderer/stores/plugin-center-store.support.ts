@@ -739,11 +739,11 @@ export function getInitialPlugins(): PluginModuleItem[] {
         }
       },
       description: t(
-        '【录音与视频自动转文字】听懂视频和录音里的说话内容并提取字幕，可以直接搜索“某句话是谁说的”。较耗算力，8GB 内存的电脑就能用。'
+        '【录音与视频自动转文字】听懂视频和录音里的说话内容并提取原文字幕，可以直接搜索“某句话是谁说的”。轻量高效，普通电脑即可流畅运行。'
       ),
       hardware_requirement: {
-        level: 'heavy',
-        text: t('较耗算力 · 电脑内存 8GB 或以上')
+        level: 'minimal',
+        text: t('配置要求低 · 普通电脑流畅运行')
       },
       icon: 'Mic'
     },
@@ -1067,25 +1067,26 @@ export function getInitialPlugins(): PluginModuleItem[] {
     },
     {
       id: 'video_ai_bilingual_subtitle',
-      name: t('视频播放 AI 双语字幕'),
-      version: '0.1.0',
-      category: 'media_enhance',
+      name: t('通用离线翻译'),
+      version: '1.0.0',
+      category: 'ai-engine',
       capability_slot: 'tool',
       slot_policy: 'multi_active',
+      backend_type: 'ai_engine',
       author_code: 'official',
       author_name: null,
-      availability: 'coming_soon',
+      availability: 'approved',
       delist_reason: null,
-      total_bytes: 0,
+      total_bytes: 1_358_125_916,
       install_state: 'not_installed',
       description: t(
-        '【外语视频边播边看双语字幕】播放外语视频时自动识别语音并生成双语字幕，纯本地离线处理，看课追剧无障碍。普通电脑即可运行。'
+        '【视频双语字幕与文档多语言翻译】内置本地离线翻译模型，支持外语视频边播边看双语字幕以及文档多语言翻译。推荐 16GB 内存及核显或独立显卡以获得实时双语体验；普通电脑也可后台离线翻译。'
       ),
       hardware_requirement: {
-        level: 'minimal',
-        text: t('配置要求低 · 普通电脑流畅运行')
+        level: 'recommended',
+        text: t('推荐 16GB 内存 · 核显/独显可实时翻译')
       },
-      icon: 'Subtitles'
+      icon: 'Languages'
     },
     {
       id: 'file_ai_cover',

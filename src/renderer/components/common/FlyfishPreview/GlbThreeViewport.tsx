@@ -13,6 +13,10 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { t } from '@app/languages'
 import { MaterialIcon } from '../../../lib/utils'
 import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  formatWebGLRenderErrorReason,
+  type WebGLRenderErrorInfo
+} from '../../../lib/webgl-error-utils'
 
 export interface GlbThreeViewportProps {
   buffer: ArrayBuffer
@@ -40,7 +44,8 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
 
   const [wireframe, setWireframe] = useState(false)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [errorInfo, setErrorInfo] = useState<WebGLRenderErrorInfo | null>(null)
+  const [retryNonce, setRetryNonce] = useState(0)
   const [stats, setStats] = useState<{ meshes: number; triangles: number } | null>(null)
 
   useEffect(() => {
@@ -66,10 +71,17 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
     camera.position.set(3, 2.2, 3)
     cameraRef.current = camera
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance'
-    })
+    let renderer: any
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      })
+    } catch (err) {
+      setStatus('error')
+      setErrorInfo(formatWebGLRenderErrorReason(err))
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(width, height)
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -77,6 +89,20 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
     renderer.toneMappingExposure = 1.1
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      cancelAnimationFrame(rafId)
+      setStatus('error')
+      setErrorInfo(formatWebGLRenderErrorReason('webglcontextlost'))
+    }
+    const onContextRestored = () => {
+      if (!disposed) {
+        setRetryNonce(n => n + 1)
+      }
+    }
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false)
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false)
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
@@ -109,7 +135,7 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
       ext.toLowerCase() === 'gltf' ? new TextDecoder('utf-8').decode(buffer) : buffer.slice(0)
 
     setStatus('loading')
-    setErrorMsg(null)
+    setErrorInfo(null)
 
     loader.parse(
       input,
@@ -119,7 +145,7 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
         const root = gltf.scene || gltf.scenes?.[0]
         if (!root) {
           setStatus('error')
-          setErrorMsg(t('模型中未包含可渲染场景'))
+          setErrorInfo(formatWebGLRenderErrorReason(t('模型中未包含可渲染场景')))
           return
         }
 
@@ -195,7 +221,11 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
       (err: unknown) => {
         if (disposed) return
         setStatus('error')
-        setErrorMsg(err instanceof Error ? err.message : String(err || t('GLB Draco 解码失败')))
+        setErrorInfo(
+          formatWebGLRenderErrorReason(
+            err instanceof Error ? err.message : String(err || t('GLB Draco 解码失败'))
+          )
+        )
       }
     )
 
@@ -222,6 +252,8 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
     return () => {
       disposed = true
       cancelAnimationFrame(rafId)
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored)
       resizeObserver.disconnect()
       controls.dispose()
       dracoLoader.dispose()
@@ -239,7 +271,7 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
       renderer.dispose()
       meshesRef.current = []
     }
-  }, [buffer, ext, dracoDecoderPath, theme])
+  }, [buffer, ext, dracoDecoderPath, theme, retryNonce])
 
   useEffect(() => {
     for (const mesh of meshesRef.current) {
@@ -308,10 +340,26 @@ export const GlbThreeViewport: React.FC<GlbThreeViewportProps> = ({
       )}
 
       {status === 'error' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-background/85 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-background/90 backdrop-blur-sm text-center">
           <MaterialIcon icon="error_outline" className="text-3xl text-destructive mb-2" />
-          <p className="text-sm font-medium text-foreground mb-1">{t('3D 模型解码失败')}</p>
-          <p className="text-xs text-muted-foreground max-w-md">{errorMsg}</p>
+          <p className="text-sm font-medium text-foreground mb-1.5">
+            {errorInfo?.isWebGL ? errorInfo.title : t('3D 模型解码失败')}
+          </p>
+          <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+            {errorInfo?.reason || t('无法加载预览，请检查文件格式或重试。')}
+          </p>
+          {errorInfo?.isWebGL && errorInfo.detail && (
+            <p className="mt-2 text-[11px] font-mono text-muted-foreground/75 max-w-md break-all">
+              {errorInfo.detail}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setRetryNonce(n => n + 1)}
+            className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+          >
+            {t('重试渲染')}
+          </button>
         </div>
       )}
     </div>
