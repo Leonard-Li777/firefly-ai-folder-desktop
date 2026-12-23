@@ -11,6 +11,8 @@ import { MaterialIcon, cn } from '../../../lib/utils'
 import { sanitizeStage3SummaryText } from '@firefly/shared'
 import { t } from '@app/languages'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
+import { PersistentTooltip, useSafePathname } from '../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../constants/onboarding-badges'
 import type { MediaFitMode } from '../../../stores/preview-overlay-store'
 import type { BilingualSubtitleCueView } from '@firefly/types'
 import {
@@ -916,6 +918,8 @@ export interface VideoMultimodalBoxProps {
   headerLeading?: React.ReactNode
   /** 外层附加样式（如 Tab 切换隐藏或顶部分隔线） */
   className?: string
+  /** 当前面板在 Tab 切换模式下是否处于可见激活态（非 Tab 模式默认 true） */
+  isPanelActive?: boolean
 }
 
 export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
@@ -929,8 +933,11 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
   verticalMultimodalMaxHeight,
   hideTitle = false,
   headerLeading,
-  className
+  className,
+  isPanelActive = true
 }) => {
+  const pathname = useSafePathname()
+  const isAnalyzedDirectory = pathname === '/analyzed-directory'
   const sortedSegments = React.useMemo(
     () => normalizeSortedStage3Segments(avStage3Summary),
     [avStage3Summary]
@@ -1034,20 +1041,28 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
             >
               {t('跟随')}
             </button>
-            <button
-              type="button"
-              data-testid="av-timeline-mode-transcript"
-              aria-pressed={viewMode === 'transcript'}
-              onClick={() => setViewMode('transcript')}
-              className={cn(
-                'px-2 py-0.5 rounded-[4px] transition-all cursor-pointer',
-                viewMode === 'transcript'
-                  ? 'bg-background text-foreground font-medium shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
+            <PersistentTooltip
+              mode="badge"
+              id={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_FULLTEXT.id}
+              step={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_FULLTEXT.step}
+              position={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_FULLTEXT.position}
+              visible={isAnalyzedDirectory && isPanelActive}
             >
-              {t('全文')}
-            </button>
+              <button
+                type="button"
+                data-testid="av-timeline-mode-transcript"
+                aria-pressed={viewMode === 'transcript'}
+                onClick={() => setViewMode('transcript')}
+                className={cn(
+                  'px-2 py-0.5 rounded-[4px] transition-all cursor-pointer',
+                  viewMode === 'transcript'
+                    ? 'bg-background text-foreground font-medium shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t('全文')}
+              </button>
+            </PersistentTooltip>
           </div>
           <div
             role="group"
@@ -1378,6 +1393,9 @@ export const VideoTimelinePrimaryTabs: React.FC<VideoTimelinePrimaryTabsProps> =
   activeTab,
   onSelectTab
 }) => {
+  const pathname = useSafePathname()
+  const isAnalyzedDirectory = pathname === '/analyzed-directory'
+
   return (
     <div
       role="tablist"
@@ -1385,44 +1403,60 @@ export const VideoTimelinePrimaryTabs: React.FC<VideoTimelinePrimaryTabsProps> =
       data-testid="video-timelines-tab-bar"
       className="inline-flex items-center gap-3.5 shrink-0 -mb-[7px]"
     >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={activeTab === 'av'}
-        data-testid="video-timelines-tab-av"
-        onClick={() => onSelectTab('av')}
-        className={cn(
-          'inline-flex items-center gap-1.5 pb-1.5 border-b-2 text-xs transition-colors cursor-pointer',
-          activeTab === 'av'
-            ? 'border-primary text-foreground font-semibold'
-            : 'border-transparent text-muted-foreground hover:text-foreground'
-        )}
+      <PersistentTooltip
+        mode="badge"
+        id={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_AV_TAB.id}
+        step={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_AV_TAB.step}
+        position={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_AV_TAB.position}
+        visible={isAnalyzedDirectory}
       >
-        <MaterialIcon
-          icon="movie_filter"
-          className={cn('text-[14px]', activeTab === 'av' ? 'text-violet-500' : 'opacity-70')}
-        />
-        <span>{t('内容时间轴')}</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={activeTab === 'tags'}
-        data-testid="video-timelines-tab-tags"
-        onClick={() => onSelectTab('tags')}
-        className={cn(
-          'inline-flex items-center gap-1.5 pb-1.5 border-b-2 text-xs transition-colors cursor-pointer',
-          activeTab === 'tags'
-            ? 'border-primary text-foreground font-semibold'
-            : 'border-transparent text-muted-foreground hover:text-foreground'
-        )}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'av'}
+          data-testid="video-timelines-tab-av"
+          onClick={() => onSelectTab('av')}
+          className={cn(
+            'inline-flex items-center gap-1.5 pb-1.5 border-b-2 text-xs transition-colors cursor-pointer',
+            activeTab === 'av'
+              ? 'border-primary text-foreground font-semibold'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <MaterialIcon
+            icon="movie_filter"
+            className={cn('text-[14px]', activeTab === 'av' ? 'text-violet-500' : 'opacity-70')}
+          />
+          <span>{t('内容时间轴')}</span>
+        </button>
+      </PersistentTooltip>
+      <PersistentTooltip
+        mode="badge"
+        id={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_TAGS_TAB.id}
+        step={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_TAGS_TAB.step}
+        position={ONBOARDING_BADGES.ANALYZED_VIDEO_TIMELINE_TAGS_TAB.position}
+        visible={isAnalyzedDirectory}
       >
-        <MaterialIcon
-          icon="local_offer"
-          className={cn('text-[14px]', activeTab === 'tags' ? 'text-primary' : 'opacity-70')}
-        />
-        <span>{t('标签时间轴')}</span>
-      </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'tags'}
+          data-testid="video-timelines-tab-tags"
+          onClick={() => onSelectTab('tags')}
+          className={cn(
+            'inline-flex items-center gap-1.5 pb-1.5 border-b-2 text-xs transition-colors cursor-pointer',
+            activeTab === 'tags'
+              ? 'border-primary text-foreground font-semibold'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <MaterialIcon
+            icon="local_offer"
+            className={cn('text-[14px]', activeTab === 'tags' ? 'text-primary' : 'opacity-70')}
+          />
+          <span>{t('标签时间轴')}</span>
+        </button>
+      </PersistentTooltip>
     </div>
   )
 }
