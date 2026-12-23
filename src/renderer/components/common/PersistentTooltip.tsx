@@ -1,10 +1,16 @@
-import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useId, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import { useViewVisible } from '../../lib/view-visibility'
 import { useSearchStore } from '../../stores/search-store'
 import { t } from '@app/languages'
+import {
+  registerActiveBadge,
+  unregisterActiveBadge,
+  subscribeBadgeBounce,
+  getBadgeBounceSnapshot
+} from './badge-bounce-scheduler'
 
 const tooltipDismissListeners = new Map<string, Set<() => void>>()
 /** 受限存储环境（localStorage 禁用/超配额）时的内存兜底集合 */
@@ -169,6 +175,12 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
   const effectiveVisible = visible && isViewVisible && (!isSearchOverlayOpen || allowInSearchOverlay)
 
   const isDismissed = useTooltipDismissed(id)
+  const badgeInstanceId = useId()
+  const bounceSnapshot = useSyncExternalStore(
+    subscribeBadgeBounce,
+    getBadgeBounceSnapshot,
+    getBadgeBounceSnapshot
+  )
   const [isClient, setIsClient] = useState(false)
   const [show, setShow] = useState(false)
   const [isIntersecting, setIsIntersecting] = useState(false)
@@ -350,6 +362,28 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
     dismissPermanently()
   }
 
+  const isBadgeActuallyRendered =
+    isBadgeMode &&
+    isClient &&
+    !isDismissed &&
+    effectiveVisible &&
+    show &&
+    (coords.width > 0 || coords.height > 0)
+
+  const badgeStep = isBadgeMode ? props.step : 0
+
+  // badge 模式可见时注册进全局顺序跳动调度器；关闭/隐藏/卸载时立即注销并跳过动画时间
+  useEffect(() => {
+    if (!isBadgeActuallyRendered) {
+      unregisterActiveBadge(badgeInstanceId)
+      return
+    }
+    registerActiveBadge(badgeInstanceId, id, badgeStep)
+    return () => {
+      unregisterActiveBadge(badgeInstanceId)
+    }
+  }, [isBadgeActuallyRendered, badgeInstanceId, id, badgeStep])
+
   if (!isClient || isDismissed || !effectiveVisible) {
     return (
       <div ref={triggerRef} className={cn('inline-flex', triggerClassName)}>
@@ -400,12 +434,11 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
     }
   }
 
-  const badgeBounceClass =
-    position === 'left'
-      ? 'persistent-tooltip-badge-bounce-left'
-      : position === 'right'
-        ? 'persistent-tooltip-badge-bounce-right'
-        : 'persistent-tooltip-badge-bounce-y'
+  const isBouncing = isBadgeMode && bounceSnapshot.activeInstanceId === badgeInstanceId
+  const bounceSuffix = bounceSnapshot.activeCount <= 1 ? 'loop' : 'turn'
+  const badgeBounceClass = isBouncing
+    ? `persistent-tooltip-badge-hop-${position}-${bounceSuffix}`
+    : undefined
 
   return (
     <div ref={triggerRef} className={cn('inline-flex', triggerClassName)} {...triggerEventHandlers}>
@@ -420,10 +453,16 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
               data-testid={`persistent-tooltip-badge-${id}`}
               data-tooltip-id={id}
               data-tooltip-step={props.step}
+              data-badge-bouncing={isBouncing ? 'true' : 'false'}
               className={cn('fixed pointer-events-none select-none', zIndexClassName, className)}
             >
               <div className={cn('relative inline-flex items-center justify-center', badgeBounceClass)}>
-                <div className="w-6 h-6 rounded-full border-2 border-primary bg-background/90 text-primary text-xs font-extrabold tabular-nums leading-none flex items-center justify-center shadow-md ring-2 ring-primary/20">
+                <div
+                  className={cn(
+                    'w-6 h-6 rounded-full border-2 border-primary bg-background/90 text-primary text-xs font-extrabold tabular-nums leading-none flex items-center justify-center shadow-md transition-shadow duration-200',
+                    isBouncing ? 'ring-4 ring-primary/35 shadow-primary/30' : 'ring-2 ring-primary/20'
+                  )}
+                >
                   {props.step}
                 </div>
                 {/* 指向目标控件的三角形箭头 */}

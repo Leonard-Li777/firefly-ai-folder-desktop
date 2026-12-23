@@ -5,6 +5,7 @@ import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { PersistentTooltip } from '../PersistentTooltip'
+import { BADGE_BOUNCE_SLOT_MS, resetBadgeBounceScheduler } from '../badge-bounce-scheduler'
 import { ViewVisibilityContext } from '../../../lib/view-visibility'
 import { useSearchStore } from '../../../stores/search-store'
 
@@ -252,6 +253,7 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
   beforeEach(() => {
     vi.useFakeTimers()
     localStorage.clear()
+    resetBadgeBounceScheduler()
     useSearchStore.setState({ isSearchOverlayOpen: false })
     ;(globalThis as unknown as Record<string, unknown>).IntersectionObserver =
       MockIntersectionObserver
@@ -270,6 +272,7 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
   })
 
   afterEach(() => {
+    resetBadgeBounceScheduler()
     useSearchStore.setState({ isSearchOverlayOpen: false })
     vi.restoreAllMocks()
     vi.useRealTimers()
@@ -513,5 +516,62 @@ describe('PersistentTooltip 互斥序号模式 (mode="badge") 行为锁', () => 
     fireEvent.click(screen.getByRole('button', { name: '目标' }))
     expect(screen.queryByTestId('persistent-tooltip-badge-badge_id_c')).toBeNull()
     setItemSpy.mockRestore()
+  })
+
+  it('多个徽标按 step 升序如音符依次跳动，关闭任意一个后立即跳过其动画时间不留空窗', () => {
+    // 故意乱序渲染（3, 1, 2），验证仍严格按 step 1 -> 2 -> 3 顺序跳动
+    render(
+      <MemoryRouter>
+        <PersistentTooltip id="seq_3" mode="badge" step={3} position="bottom" visible={true} delay={0}>
+          <button type="button">步骤三</button>
+        </PersistentTooltip>
+        <PersistentTooltip id="seq_1" mode="badge" step={1} position="left" visible={true} delay={0}>
+          <button type="button">步骤一</button>
+        </PersistentTooltip>
+        <PersistentTooltip id="seq_2" mode="badge" step={2} position="bottom" visible={true} delay={0}>
+          <button type="button">步骤二</button>
+        </PersistentTooltip>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+
+    const getBouncing = (id: string) =>
+      screen.getByTestId(`persistent-tooltip-badge-${id}`).getAttribute('data-badge-bouncing')
+
+    // 初始：step 1 跳动，其余静止
+    expect(getBouncing('seq_1')).toBe('true')
+    expect(getBouncing('seq_2')).toBe('false')
+    expect(getBouncing('seq_3')).toBe('false')
+
+    // 1 拍后：切到 step 2
+    act(() => {
+      vi.advanceTimersByTime(BADGE_BOUNCE_SLOT_MS)
+    })
+    expect(getBouncing('seq_1')).toBe('false')
+    expect(getBouncing('seq_2')).toBe('true')
+    expect(getBouncing('seq_3')).toBe('false')
+
+    // 关闭正在跳动的 step 2 -> 无需等待剩余时间，立即无缝切到 step 3
+    fireEvent.click(screen.getByRole('button', { name: '步骤二' }))
+    expect(screen.queryByTestId('persistent-tooltip-badge-seq_2')).toBeNull()
+    expect(getBouncing('seq_1')).toBe('false')
+    expect(getBouncing('seq_3')).toBe('true')
+
+    // 再过 1 拍：直接循环回 step 1（彻底跳过已关闭的 step 2）
+    act(() => {
+      vi.advanceTimersByTime(BADGE_BOUNCE_SLOT_MS)
+    })
+    expect(getBouncing('seq_1')).toBe('true')
+    expect(getBouncing('seq_3')).toBe('false')
+
+    // 再关闭 step 1 -> 仅剩 step 3，立刻切到 step 3 并进入单徽标持续循环跳动
+    fireEvent.click(screen.getByRole('button', { name: '步骤一' }))
+    expect(screen.queryByTestId('persistent-tooltip-badge-seq_1')).toBeNull()
+    const remainingBadge = screen.getByTestId('persistent-tooltip-badge-seq_3')
+    expect(remainingBadge.getAttribute('data-badge-bouncing')).toBe('true')
+    expect(remainingBadge.innerHTML).toContain('persistent-tooltip-badge-hop-bottom-loop')
   })
 })
