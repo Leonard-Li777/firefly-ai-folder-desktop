@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import {
-  _resetAppRegionStoreForTesting,
-  getAppRegionStateSnapshot
-} from '../app-region'
+import { _resetAppRegionStoreForTesting, getAppRegionStateSnapshot } from '../app-region'
 import {
   AUTH_SYNC_PROBE_WAIT_MS,
   RENDERER_PROBE_TIMEOUT_MS,
@@ -213,6 +210,7 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
       { timeoutMs: 4_000, force: true }
     )
 
+    await Promise.resolve()
     resolveFresh({
       ok: true,
       result: { online: true, suggestedRegion: 'cn' },
@@ -240,6 +238,7 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
         }),
       { timeoutMs: 100 }
     )
+    await Promise.resolve()
     vi.advanceTimersByTime(150)
     const timeoutOutcome = await pTimeout
     expect(timeoutOutcome.timedOut).toBe(true)
