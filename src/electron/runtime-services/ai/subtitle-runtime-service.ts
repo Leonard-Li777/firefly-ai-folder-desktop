@@ -590,7 +590,8 @@ export class SubtitleRuntimeService {
           err
         )
         const errMsg = err instanceof Error ? err.message : String(err)
-        const isBrokerDisrupted = /503\s+resource\s+pressure|not\s+ready\s+within/i.test(errMsg)
+        const isBrokerDisrupted =
+          /503\s+resource\s+pressure|not\s+ready\s+within|MT\s+HTTP\s+502|bad_gateway/i.test(errMsg)
         if (
           consecutiveErrors === 1 &&
           isBrokerDisrupted &&
@@ -599,12 +600,25 @@ export class SubtitleRuntimeService {
         ) {
           logger.warn(
             LogCategory.MAIN,
-            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 503，正在自动重新协商槽位（共存/方案 A）并恢复...'
+            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 502/503，正在自动重新协商槽位（共存/方案 A）并恢复...'
           )
+          const hadHeldSlot = this.p0BrokerSlotHeld
           this.p0CoexistMode = false
           this.p0BrokerSlotHeld = false
           this.p0BrokerSlotIsSuspendOnly = false
           this.stopP0BrokerHeartbeat()
+          if (hadHeldSlot) {
+            await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(relErr => {
+              logger.warn(
+                LogCategory.MAIN,
+                '[SubtitleRuntime] 自愈前释放旧独占租约失败（忽略继续重协商）:',
+                relErr
+              )
+            })
+            if (signal.aborted) {
+              break
+            }
+          }
           const recovered = await this.acquireP0BrokerSlot(
             false,
             this.p0ActiveWorkspaceId ?? 0,
