@@ -7,6 +7,7 @@ import { registerSafeIpcHandler } from './safe-ipc-handler'
 import { AIServiceStatus, StartupPhase } from '@firefly/types'
 import { globalLlamaIndexService } from '../state'
 import { getDevRegionSimulationConfig } from '../worktree-env'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import type { AppConfig, ConfigKey } from '@firefly/types'
 import {
   registerCloudModelConfigIPCHandlers,
@@ -25,6 +26,15 @@ export function registerConfigIPCHandlers() {
   })
 
   ipcMain.handle('startup/get-flags', async () => {
+    const cliForceConfigStage =
+      process.argv.includes('--force-config-stage') ||
+      process.env.FORCE_CONFIG_STAGE === '1' ||
+      process.env.FORCE_CONFIG_STAGE?.toLowerCase() === 'true'
+
+    if (isSearchFreeEdition()) {
+      return { forceConfigStage: cliForceConfigStage }
+    }
+
     // Tier 2 引擎（firefly-ai-engine）为独立应用：启动早期 snapshot.connected 依赖 lastRawStatus，
     // 此时尚未轮询，必须先做一次端口探活，再叠加「本地已部署（可执行文件存在）」判断；
     // 否则引擎已在 38400 运行但 exe 路径解析失败时会误判未部署并强制进入配置阶段。
@@ -58,11 +68,6 @@ export function registerConfigIPCHandlers() {
       logger.info(LogCategory.MAIN, '检测到 Tier 2 AI 引擎未部署，强制进入配置阶段')
     }
 
-    const cliForceConfigStage =
-      process.argv.includes('--force-config-stage') ||
-      process.env.FORCE_CONFIG_STAGE === '1' ||
-      process.env.FORCE_CONFIG_STAGE?.toLowerCase() === 'true'
-
     if (isTestEnvironment()) {
       return { forceConfigStage: false }
     }
@@ -82,7 +87,12 @@ export function registerConfigIPCHandlers() {
     async (_event, key: ConfigKey, value: unknown, options?: any) => {
       await ConfigOrchestrator.getInstance().updateValue(key, value, options)
 
-      if (key === 'IS_FIRST_RUN' && value === false && globalLlamaIndexService) {
+      if (
+        key === 'IS_FIRST_RUN' &&
+        value === false &&
+        globalLlamaIndexService &&
+        !isSearchFreeEdition()
+      ) {
         const currentPhase = globalLlamaIndexService.getCurrentPhaseState()
         if (currentPhase.currentPhase === StartupPhase.CONFIGURATION) {
           if (!currentPhase.isCompleted) {

@@ -1144,14 +1144,21 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
     if (shouldStop()) return
     if (globalLlamaIndexService) {
       try {
-        if (!globalLlamaIndexService.isInitialized()) {
+        if (isSearchFreeEdition()) {
+          logger.debug(
+            LogCategory.MAIN,
+            '萤核千寻（search_free）跳过 LlamaIndexAIService 初始化与语言模型健康检查'
+          )
+        } else if (!globalLlamaIndexService.isInitialized()) {
           if (shouldSkipAIServiceInTest()) {
             logger.debug(LogCategory.MAIN, '[Test] 集成测试环境跳过 AI 服务初始化')
           } else {
             await globalLlamaIndexService.initialize()
           }
+          logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
+        } else {
+          logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
         }
-        logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
       } catch (error) {
         const errCode = (error as any)?.code
         let targetError = ErrorNormalizer.normalize(
@@ -1633,6 +1640,58 @@ export async function initializeFullServices(): Promise<void> {
           await import('../runtime-services/system/modular-resource-service')
         modularResourceService.reconcileBuiltinModuleBindingsSync()
         await modularResourceService.reconcileOnStartup()
+        // 萤核千寻（search_free）无插件中心入口，启动期自动安装/激活基础原声字幕模型（asr_sensevoice_onnx）
+        if (
+          isSearchFreeEdition() &&
+          typeof modularResourceService.getActiveModuleBySlot === 'function' &&
+          !modularResourceService.getActiveModuleBySlot('voice_asr')
+        ) {
+          try {
+            const asrRecord =
+              typeof modularResourceService.getModule === 'function'
+                ? modularResourceService.getModule('asr_sensevoice_onnx')
+                : null
+            if (
+              asrRecord?.install_state === 'installed_inactive' &&
+              typeof modularResourceService.updateModuleState === 'function'
+            ) {
+              await modularResourceService.updateModuleState('asr_sensevoice_onnx', {
+                active: true
+              })
+              logger.info(
+                LogCategory.MAIN,
+                '[ModularResource] 萤核千寻启动期已自动激活内置语音识别模型 (asr_sensevoice_onnx)'
+              )
+            } else if (typeof modularResourceService.installModule === 'function') {
+              const installPromise = modularResourceService
+                .installModule('asr_sensevoice_onnx')
+                .then(() => {
+                  logger.info(
+                    LogCategory.MAIN,
+                    '[ModularResource] 萤核千寻启动期已完成内置语音识别模型安装与激活 (asr_sensevoice_onnx)'
+                  )
+                })
+                .catch(installErr => {
+                  logger.warn(
+                    LogCategory.MAIN,
+                    '[ModularResource] 萤核千寻自动准备语音识别模型失败（非致命）:',
+                    installErr
+                  )
+                })
+              // 本地预置包打捞通常在 1-2s 内完成，等待短窗口使其早于 Omni 拉起生效；若需远端下载则转后台不阻塞启动
+              await Promise.race([
+                installPromise,
+                new Promise<void>(resolve => setTimeout(resolve, 4000))
+              ])
+            }
+          } catch (asrBootErr) {
+            logger.warn(
+              LogCategory.MAIN,
+              '[ModularResource] 萤核千寻自动激活语音识别模型异常（非致命）:',
+              asrBootErr
+            )
+          }
+        }
         try {
           const { hydrateActivePluginPreviewers } =
             await import('../runtime-services/preview/plugin-previewer-bridge')
