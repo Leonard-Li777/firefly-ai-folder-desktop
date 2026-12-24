@@ -8,6 +8,7 @@ import {
 import { Cpu, Info } from 'lucide-react'
 import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import { HintBanner, HintBannerLink } from '../ui/hint-banner'
 import { useAnalysisQueueStore, type QueueTabId } from '../../stores/analysis-queue-store'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -502,18 +503,28 @@ export function AnalysisQueueContent({
           {running && !isCpuHintDismissed && !isCpuHintHidden && (
             <HintBanner
               icon={<Cpu className="w-3.5 h-3.5" />}
-              title={t(
-                '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
-              )}
+              title={
+                isSearchFreeEdition()
+                  ? t(
+                      '文件分析运行期间会持续占用 CPU，若搜索出现卡顿，可暂停分析队列把算力让给当前操作'
+                    )
+                  : t(
+                      '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
+                    )
+              }
               className="shrink-0 border-b border-amber-500/20"
               actions={
                 <HintBannerLink onClick={handleDismissCpuHint}>{t('知道了')}</HintBannerLink>
               }
               onClose={() => setIsCpuHintHidden(true)}
             >
-              {t(
-                '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
-              )}
+              {isSearchFreeEdition()
+                ? t(
+                    '文件分析运行期间会持续占用 CPU，若搜索出现卡顿，可暂停分析队列把算力让给当前操作'
+                  )
+                : t(
+                    '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
+                  )}
             </HintBanner>
           )}
 
