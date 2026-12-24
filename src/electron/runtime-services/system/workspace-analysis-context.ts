@@ -13,6 +13,7 @@ import {
   workspaceRuntimeContextService
 } from './workspace-runtime-context-service'
 import type { AnalysisMode } from '../../config/analysis-mode'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 /**
  * 主进程工作区运行时有效配置契约：
@@ -111,7 +112,9 @@ export async function resolveWorkspaceEffectiveConfig(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    hasInstalledAiEngine === false ? { ...baseRuntime, isGenerativeAiEnabled: false } : baseRuntime
+    isSearchFreeEdition() || hasInstalledAiEngine === false
+      ? { ...baseRuntime, isGenerativeAiEnabled: false }
+      : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
     readyConfig ?? buildUnboundFallbackInput(),
@@ -140,7 +143,8 @@ export function computeCapabilityFingerprintFromResolved(
 ): string {
   const ep = effectiveConfig.effectiveParams
   const resolvedProfile =
-    globalEmbeddingProfile ?? workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
+    globalEmbeddingProfile ??
+    workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
   return [
     ep.analysisMode,
     ep.ocrModelSize,
@@ -164,7 +168,8 @@ export function computeVisualCapabilityFingerprint(
 ): string {
   const ep = effectiveConfig.effectiveParams
   const resolvedProfile =
-    globalEmbeddingProfile ?? workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
+    globalEmbeddingProfile ??
+    workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
   return `v1:${ep.analysisMode}|${effectiveConfig.capabilities.videoVisualAnalysisEnabled}|${resolvedProfile}`
 }
 
@@ -221,7 +226,9 @@ export async function lockWorkspaceAnalysisContext(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    hasInstalledAiEngine === false ? { ...baseRuntime, isGenerativeAiEnabled: false } : baseRuntime
+    isSearchFreeEdition() || hasInstalledAiEngine === false
+      ? { ...baseRuntime, isGenerativeAiEnabled: false }
+      : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
     readyConfig ?? buildUnboundFallbackInput(),

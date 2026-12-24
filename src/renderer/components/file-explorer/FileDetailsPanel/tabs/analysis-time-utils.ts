@@ -8,6 +8,7 @@
  */
 
 import { MarkitdownBenchmark, Stage1Benchmark, getSubtaskMs } from '@firefly/types'
+import { isSearchFreeEdition } from '@shared/edition'
 
 /** 子任务执行流拓扑类型 */
 export type SubtaskExecutionType = 'sync' | 'async'
@@ -892,9 +893,10 @@ export function computeGroupedMetrics(
     })
   }
 
-  // 4. 阶段 3 与阶段 4 耗时 (串行阶段，独立于饼图并发分组，但计入总挂钟)
-  const stage3Ms = Number(phases['qualityScoring'] || phases['质量分析'] || 0) // i18n-disable-line
-  const stage4Ms = Number(phases['dimensionAnalysis'] || phases['维度分析'] || 0) // i18n-disable-line
+  // 4. 阶段 3 与阶段 4 耗时 (串行阶段，独立于饼图并发分组，但计入总挂钟；萤核千寻不展示 GPU 阶段)
+  const isSearchFree = isSearchFreeEdition()
+  const stage3Ms = isSearchFree ? 0 : Number(phases['qualityScoring'] || phases['质量分析'] || 0) // i18n-disable-line
+  const stage4Ms = isSearchFree ? 0 : Number(phases['dimensionAnalysis'] || phases['维度分析'] || 0) // i18n-disable-line
 
   const phasesSum = stage1TotalMs + stage2TotalMs + stage3Ms + stage4Ms
   const visibleTotalMs = phasesSum

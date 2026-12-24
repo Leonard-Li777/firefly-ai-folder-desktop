@@ -24,6 +24,7 @@
 
 import { ConfigOrchestrator } from './config-orchestrator'
 import { logger, LogCategory } from '@firefly/shared'
+import { isSearchFreeEdition } from '../../shared/edition'
 
 /** 分析模式（与 @firefly/types 的 ANALYSIS_MODE 保持一致） */
 export type AnalysisMode = 'simple' | 'quick_name' | 'full'
@@ -88,6 +89,11 @@ export function describeStage(stage: number | null | undefined): string {
  * @returns 归一化后的分析模式
  */
 export function resolveAnalysisMode(): AnalysisMode {
+  // 萤核千寻（search_free）仅使用检索式引擎（Stage 1 + Stage 2 CPU 通道），永不进入 GPU/生成式 AI 阶段
+  if (isSearchFreeEdition()) {
+    return 'simple'
+  }
+
   // PRD-0044 生效引擎 = 禁用（AI_SERVICE_MODE='disabled'）：
   // 语义为「只关闭高级AI引擎（萤核/云端）增强，分析回落到基础AI引擎（纯 CPU 通道）」，
   // 而非暂停全部分析。simple 模式（stage 2 完成）正是基础AI引擎通道的既有语义，
@@ -150,6 +156,9 @@ export function resolveEffectiveAnalysisMode(hasInstalledAiEngine?: boolean | nu
  * 仅 quick_name 与 full 会执行 AI 阶段；simple 模式在 CPU 提取完成后即视为结束。
  */
 export function isAiStageEnabled(mode: AnalysisMode = resolveAnalysisMode()): boolean {
+  if (isSearchFreeEdition()) {
+    return false
+  }
   return mode === 'full' || mode === 'quick_name'
 }
 

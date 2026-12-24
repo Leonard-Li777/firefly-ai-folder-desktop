@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { AnalysisQueueItem } from '@firefly/types/types'
 import type { QueueActionScope } from '@firefly/types'
 import { extractAnalysisElapsedMs } from '@firefly/shared'
+import { isSearchFreeEdition } from '@shared/edition'
 import { t } from '@app/languages'
 import { cn } from '../../../lib/utils'
 import { getUnitTypeLabel } from '../../file-explorer/FileList/utils'
@@ -82,8 +83,13 @@ const MainRowRenderer = React.memo(
             : 'idle'
     const pct = item.status === 'completed' ? 100 : rawPct
 
-    const completionStage =
-      data.analysisMode === 'quick_name' ? 3 : data.analysisMode === 'full' ? 4 : 2
+    const completionStage = isSearchFreeEdition()
+      ? 2
+      : data.analysisMode === 'quick_name'
+        ? 3
+        : data.analysisMode === 'full'
+          ? 4
+          : 2
     const statusBadge =
       item.status === 'failed' ? (
         <span className="text-xs px-1.5 py-0.5 rounded bg-rose-500/12 text-rose-600 dark:text-rose-400 font-medium">

@@ -209,6 +209,7 @@ export function AnalysisQueueContent({
   const rowSelectHandler = activeInspectPageId ? handleSelectQueueFile : undefined
 
   const analysisMode = useSettingsStore(s => {
+    if (isSearchFreeEdition()) return 'simple'
     const isAdvancedAi = (s.config?.aiServiceMode ?? 'local') !== 'disabled'
     if (!isAdvancedAi) return 'simple'
     return (s.getConfigValue<string>('ANALYSIS_MODE') as string) ?? 'full'
