@@ -981,34 +981,36 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
               {/* 右侧内容区：顶部工作目录列表（横向切换条） + Tab 内容 (Keep-Alive 保活) */}
               <div className="flex-1 flex flex-col overflow-hidden bg-background">
-                {/* 工作目录列表（横向标签栏，与左侧配置项互换位置） */}
-                <div className="flex-shrink-0 px-4 pt-2.5 border-b border-border/60 overflow-x-auto">
-                  <div className="flex items-center gap-1.5">
-                    {workspaceDirectories.map(ws => {
-                      const isActive = activeWorkspace?.id === ws.id
-                      return (
-                        <Button
-                          key={ws.id}
-                          variant="ghost"
-                          size="sm"
-                          title={ws.path}
-                          className={cn(
-                            'relative h-9 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-md rounded-b-none border-b-2 transition-all duration-200',
-                            isActive
-                              ? 'text-primary border-primary bg-primary/5'
-                              : 'text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/60'
-                          )}
-                          onClick={() => void handleWorkspaceChange(String(ws.id))}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <FolderOpen className="text-base shrink-0" />
-                            <span>{ws.name}</span>
-                          </div>
-                        </Button>
-                      )
-                    })}
+                {/* 工作目录列表（横向标签栏，萤核千寻单工作目录模式隐藏） */}
+                {!isSearchFree && (
+                  <div className="flex-shrink-0 px-4 pt-2.5 border-b border-border/60 overflow-x-auto">
+                    <div className="flex items-center gap-1.5">
+                      {workspaceDirectories.map(ws => {
+                        const isActive = activeWorkspace?.id === ws.id
+                        return (
+                          <Button
+                            key={ws.id}
+                            variant="ghost"
+                            size="sm"
+                            title={ws.path}
+                            className={cn(
+                              'relative h-9 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-md rounded-b-none border-b-2 transition-all duration-200',
+                              isActive
+                                ? 'text-primary border-primary bg-primary/5'
+                                : 'text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/60'
+                            )}
+                            onClick={() => void handleWorkspaceChange(String(ws.id))}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <FolderOpen className="text-base shrink-0" />
+                              <span>{ws.name}</span>
+                            </div>
+                          </Button>
+                        )
+                      })}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Tab 内容区 (Keep-Alive 保活 + Tab 级按需懒加载) */}
                 <div className="flex-1 flex flex-col overflow-hidden">
