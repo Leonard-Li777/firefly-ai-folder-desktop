@@ -17,6 +17,7 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { lockWorkspaceAnalysisContext } from '../../system/workspace-analysis-context'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import { isAiStageEnabled, type AnalysisMode } from '../../../config/analysis-mode'
+import { isSearchFreeEdition } from '../../../../shared/edition'
 import { databaseService } from '../../database/database-service'
 import { quotaChecker } from '../../user-tier/quota-checker-proxy'
 import { cloudAnalysisService } from '@firefly/server'
@@ -66,7 +67,9 @@ export async function runStage1IdentityAndCache(params: {
   throwIfAborted(signal)
 
   try {
-    moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+    if (!isSearchFreeEdition()) {
+      moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+    }
     moduleHibernationCoordinator.cancelIdleHibernation('analysis_suite')
   } catch (hibErr) {
     logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 通知休眠协调器置位失败:', hibErr)
@@ -178,7 +181,8 @@ export async function runStage1IdentityAndCache(params: {
           `SELECT is_analyzed, file_fingerprint FROM workspace_files WHERE workspace_id = ? AND path = ?`
         )
         .get(currentWorkspaceId, filePath) as
-        { is_analyzed?: number; file_fingerprint?: string } | undefined
+        | { is_analyzed?: number; file_fingerprint?: string }
+        | undefined
       alreadyAnalyzed = wfRow?.is_analyzed === 1
       existingFp = wfRow?.file_fingerprint
     } catch {

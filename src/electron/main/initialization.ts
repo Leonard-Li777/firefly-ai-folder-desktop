@@ -1047,11 +1047,13 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
     // 2. 外部 AI 引擎桥接、模型迁移与 LlamaIndexAIService.initialize()
     if (shouldStop()) return
     // 无条件绑定引擎桥接至休眠协调器，确保云端启动后运行期切回本地模式时仍具备休眠控制能力
-    try {
-      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
-    } catch (err) {
-      recordWarmupFailure(epoch, 'B', 'engineBridgeService.bindHibernation', err)
+    if (!isSearchFreeEdition()) {
+      try {
+        const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+        moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+      } catch (err) {
+        recordWarmupFailure(epoch, 'B', 'engineBridgeService.bindHibernation', err)
+      }
     }
 
     if (shouldStop()) return
