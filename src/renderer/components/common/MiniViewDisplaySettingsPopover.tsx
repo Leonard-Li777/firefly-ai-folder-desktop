@@ -152,30 +152,38 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
         if (!isOpen) return
 
         const handleClickOutside = (e: MouseEvent) => {
+          const target = e.target as Node | null
+          if (!target) return
           if (
             popoverRef.current &&
-            !popoverRef.current.contains(e.target as Node) &&
+            !popoverRef.current.contains(target) &&
             buttonRef.current &&
-            !buttonRef.current.contains(e.target as Node)
+            !buttonRef.current.contains(target)
           ) {
             setIsOpen(false)
           }
         }
 
-        const handleScrollOrResize = () => {
-          setIsOpen(false)
+        const handleKeyDown = (e: KeyboardEvent) => {
+          if (e.key === 'Escape') {
+            setIsOpen(false)
+          }
+        }
+
+        const handleResize = () => {
+          updatePosition()
         }
 
         document.addEventListener('mousedown', handleClickOutside)
-        window.addEventListener('resize', handleScrollOrResize)
-        window.addEventListener('scroll', handleScrollOrResize, true)
+        document.addEventListener('keydown', handleKeyDown)
+        window.addEventListener('resize', handleResize)
 
         return () => {
           document.removeEventListener('mousedown', handleClickOutside)
-          window.removeEventListener('resize', handleScrollOrResize)
-          window.removeEventListener('scroll', handleScrollOrResize, true)
+          document.removeEventListener('keydown', handleKeyDown)
+          window.removeEventListener('resize', handleResize)
         }
-      }, [isOpen])
+      }, [isOpen, updatePosition])
 
       // 视图模式定义（直观视觉微缩示意图）
       const viewModeOptions = [
@@ -381,6 +389,8 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
             createPortal(
               <div
                 ref={popoverRef}
+                onMouseDown={e => e.stopPropagation()}
+                onClick={e => e.stopPropagation()}
                 style={{
                   position: 'fixed',
                   top: `${coords.top}px`,
@@ -441,88 +451,88 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                   visible={enableOnboardingBadges && isOpen}
                 >
                   <div className="w-full space-y-1.5 pt-1 border-t border-border/50">
-                  <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      {sizeTitle}
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-muted text-foreground/80 border border-border/40 i18n-expand-fit">
-                        {gridCardWidth}px
+                    <div className="flex items-center justify-between px-0.5">
+                      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                        {sizeTitle}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => onGridCardWidthChange(effectiveDefault)}
-                        className="text-[11px] text-primary hover:underline cursor-pointer disabled:opacity-40 min-w-0 i18n-expand-fit"
-                        disabled={gridCardWidth === effectiveDefault}
-                      >
-                        {t('重置')}
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-muted text-foreground/80 border border-border/40 i18n-expand-fit">
+                          {gridCardWidth}px
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onGridCardWidthChange(effectiveDefault)}
+                          className="text-[11px] text-primary hover:underline cursor-pointer disabled:opacity-40 min-w-0 i18n-expand-fit"
+                          disabled={gridCardWidth === effectiveDefault}
+                        >
+                          {t('重置')}
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* 刻度滑块控制条 */}
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      {/* 缩小按钮与小图示 */}
-                      <button
-                        type="button"
-                        className="p-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer disabled:opacity-30 transition-colors shrink-0"
-                        disabled={gridCardWidth <= effectiveMin}
-                        onClick={() =>
-                          onGridCardWidthChange(Math.max(effectiveMin, gridCardWidth - 10))
-                        }
-                        title={t('缩小')}
-                      >
-                        <div className="w-2.5 h-2.5 rounded-[2px] border-2 border-current" />
-                      </button>
+                    {/* 刻度滑块控制条 */}
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        {/* 缩小按钮与小图示 */}
+                        <button
+                          type="button"
+                          className="p-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer disabled:opacity-30 transition-colors shrink-0"
+                          disabled={gridCardWidth <= effectiveMin}
+                          onClick={() =>
+                            onGridCardWidthChange(Math.max(effectiveMin, gridCardWidth - 10))
+                          }
+                          title={t('缩小')}
+                        >
+                          <div className="w-2.5 h-2.5 rounded-[2px] border-2 border-current" />
+                        </button>
 
-                      {/* 自定义带进度高亮的滑条轨道 */}
-                      <div className="relative flex-1 flex items-center h-4">
-                        <input
-                          type="range"
-                          min={effectiveMin}
-                          max={effectiveMax}
-                          step={step}
-                          value={gridCardWidth}
-                          onChange={e => onGridCardWidthChange(Number(e.target.value))}
-                          style={{
-                            background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${sliderPercentage}%, var(--secondary) ${sliderPercentage}%, var(--secondary) 100%)`
-                          }}
-                          className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-primary focus:outline-none transition-all"
-                        />
+                        {/* 自定义带进度高亮的滑条轨道 */}
+                        <div className="relative flex-1 flex items-center h-4">
+                          <input
+                            type="range"
+                            min={effectiveMin}
+                            max={effectiveMax}
+                            step={step}
+                            value={gridCardWidth}
+                            onChange={e => onGridCardWidthChange(Number(e.target.value))}
+                            style={{
+                              background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${sliderPercentage}%, var(--secondary) ${sliderPercentage}%, var(--secondary) 100%)`
+                            }}
+                            className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-primary focus:outline-none transition-all"
+                          />
+                        </div>
+
+                        {/* 放大按钮与大图示 */}
+                        <button
+                          type="button"
+                          className="p-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer disabled:opacity-30 transition-colors shrink-0"
+                          disabled={gridCardWidth >= effectiveMax}
+                          onClick={() =>
+                            onGridCardWidthChange(Math.min(effectiveMax, gridCardWidth + 10))
+                          }
+                          title={t('放大')}
+                        >
+                          <div className="w-3.5 h-3.5 rounded-[2px] border-2 border-current" />
+                        </button>
                       </div>
 
-                      {/* 放大按钮与大图示 */}
-                      <button
-                        type="button"
-                        className="p-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer disabled:opacity-30 transition-colors shrink-0"
-                        disabled={gridCardWidth >= effectiveMax}
-                        onClick={() =>
-                          onGridCardWidthChange(Math.min(effectiveMax, gridCardWidth + 10))
-                        }
-                        title={t('放大')}
-                      >
-                        <div className="w-3.5 h-3.5 rounded-[2px] border-2 border-current" />
-                      </button>
-                    </div>
-
-                    {/* 辅助刻度线与文字标签 */}
-                    <div className="flex justify-between px-5 text-[10px] text-muted-foreground/70 font-medium">
-                      <span>{t('更小')}</span>
-                      <span
-                        className={cn(
-                          'cursor-pointer hover:text-primary transition-colors',
-                          Math.abs(gridCardWidth - effectiveDefault) <= 5 &&
-                            'text-primary font-semibold'
-                        )}
-                        onClick={() => onGridCardWidthChange(effectiveDefault)}
-                      >
-                        {t('默认')}
-                      </span>
-                      <span>{t('更大')}</span>
+                      {/* 辅助刻度线与文字标签 */}
+                      <div className="flex justify-between px-5 text-[10px] text-muted-foreground/70 font-medium">
+                        <span>{t('更小')}</span>
+                        <span
+                          className={cn(
+                            'cursor-pointer hover:text-primary transition-colors',
+                            Math.abs(gridCardWidth - effectiveDefault) <= 5 &&
+                              'text-primary font-semibold'
+                          )}
+                          onClick={() => onGridCardWidthChange(effectiveDefault)}
+                        >
+                          {t('默认')}
+                        </span>
+                        <span>{t('更大')}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
                 </PersistentTooltip>
 
                 {/* 3. 主要文件名显示 (智能文件名 vs 真实文件名 主副互换) */}

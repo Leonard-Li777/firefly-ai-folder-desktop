@@ -307,14 +307,18 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
         className="flex flex-nowrap items-center gap-1 pb-1.5 shrink-0"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        <button
-          type="button"
-          onClick={onOpenEngineSettings}
-          className="px-2 py-1 rounded-md text-xs font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer whitespace-nowrap hidden md:inline-flex"
-        >
-          {t('分析太慢？切换引擎设置')}
-        </button>
-        <span className="w-px h-3.5 bg-border mx-0.5 hidden md:inline-block" />
+        {!isSearchFreeEdition() && (
+          <>
+            <button
+              type="button"
+              onClick={onOpenEngineSettings}
+              className="px-2 py-1 rounded-md text-xs font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer whitespace-nowrap hidden md:inline-flex"
+            >
+              {t('分析太慢？切换引擎设置')}
+            </button>
+            <span className="w-px h-3.5 bg-border mx-0.5 hidden md:inline-block" />
+          </>
+        )}
         <button
           type="button"
           onClick={onToggleViewMode}
