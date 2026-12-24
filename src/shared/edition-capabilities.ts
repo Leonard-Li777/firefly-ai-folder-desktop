@@ -88,7 +88,8 @@ export function isGlobalSettingAllowedInEdition(
 ): boolean {
   const isFree = edition ? edition === 'search_free' : isSearchFreeEdition()
   if (!isFree) return true
-  return (SEARCH_FREE_ALLOWED_GLOBAL_SETTINGS as readonly string[]).includes(categoryId)
+  const normalized = categoryId.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()
+  return (SEARCH_FREE_ALLOWED_GLOBAL_SETTINGS as readonly string[]).includes(normalized)
 }
 
 export function isWorkspaceTabAllowedInEdition(tabId: string, edition?: FireflyEdition): boolean {

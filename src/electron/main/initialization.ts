@@ -33,6 +33,7 @@ import { hardwareDetectionService } from '../runtime-services/system/hardware-de
 import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
 import { userTierService } from '../runtime-services/user-tier/user-tier-service'
 import { networkInterceptorService } from '../services/network-interceptor-service'
+import { isSearchFreeEdition } from '../../shared/edition'
 import { omniService, setOmniConfigValueProvider } from '../runtime-services/system/omni-service'
 import { invitationService } from '../runtime-services/invitation/invitation-service'
 import { modelMigrationService } from '../runtime-services/llama/model-migration-service'
@@ -626,14 +627,18 @@ export async function initializeMinimalServices(options?: {
     }
 
     try {
-      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
-      const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-      if (!isExternalEngineDisabledMode(initMode)) {
-        const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
-        mark(tier2Online ? 'engine:ready' : 'engine:failed')
-      } else {
+      if (isSearchFreeEdition()) {
         markEngineSkippedIfUnset()
+      } else {
+        const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+        moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+        const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+        if (!isExternalEngineDisabledMode(initMode)) {
+          const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
+          mark(tier2Online ? 'engine:ready' : 'engine:failed')
+        } else {
+          markEngineSkippedIfUnset()
+        }
       }
     } catch (bridgeError) {
       mark('engine:failed')
@@ -1051,7 +1056,13 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
 
     if (shouldStop()) return
     const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-    if (isExternalEngineDisabledMode(fullInitMode)) {
+    if (isSearchFreeEdition()) {
+      markEngineSkippedIfUnset()
+      logger.debug(
+        LogCategory.MAIN,
+        '萤核千寻（search_free）仅使用检索式引擎，跳过生成式引擎连接与拉起'
+      )
+    } else if (isExternalEngineDisabledMode(fullInitMode)) {
       markEngineSkippedIfUnset()
       logger.debug(LogCategory.MAIN, `当前为 ${fullInitMode} 模式，跳过本地 AI 引擎初始化`)
     } else if (shouldSkipAIServiceInTest()) {
