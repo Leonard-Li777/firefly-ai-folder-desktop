@@ -4,6 +4,7 @@ import { registerFileIPCHandlers } from './file'
 import { registerAIServiceIPCHandlers } from './ai-service'
 import { registerAnalysisQueueIPCHandlers } from './analysis-queue'
 import { registerVirtualDirectoryIPCHandlers } from './virtual-directory'
+import { registerDirectoryProfileReadIpc } from './virtual-directory-context-and-batch-ipc'
 import { registerHardwareIPCHandlers } from './hardware'
 import { registerWindowIPCHandlers } from './window'
 import { registerQueueWindowIPCHandlers } from './queue-window-ipc'
@@ -252,6 +253,9 @@ export async function setupIPCHandlers(): Promise<void> {
   registerAnalysisQueueIPCHandlers()
   if (!searchFree) {
     registerVirtualDirectoryIPCHandlers()
+  } else {
+    // 萤核千寻（search_free）跳过虚拟目录/批量整理 IPC，但保留物理目录只读画像与标签展示名查询
+    registerDirectoryProfileReadIpc()
   }
   registerHardwareIPCHandlers()
   registerWindowIPCHandlers()
