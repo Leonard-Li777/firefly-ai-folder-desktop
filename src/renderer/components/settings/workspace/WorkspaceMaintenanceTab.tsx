@@ -23,6 +23,7 @@ import { useAnalyzedDirectoryStore } from '../../../stores/analyzed-directory-st
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { toast, useToastStore } from '../../common/Toast'
 import { t } from '@app/languages'
+import { isSearchFreeEdition } from '@shared/edition'
 import {
   submitWorkspacePolicyMutation,
   getMutationErrorText
@@ -467,112 +468,114 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
           </div>
         </div>
 
-        {/* 绑定工作流与白名单快照保护：状态、说明、操作与快照全部收口于此（原独立卡片已合并至此） */}
-        <div className="pt-3 border-t border-border/40 space-y-2.5">
-          {/* 绑定信息（左：状态行 + 说明文字两行；右：操作按钮） */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 space-y-1">
-              {/* 状态行：已绑定工作流名 / 未绑定 */}
-              <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                <Sparkles className="w-3.5 h-3.5 shrink-0 text-primary" />
-                {workspace.bound_workflow_id ? (
-                  <>
-                    <span className="text-xs font-semibold text-foreground shrink-0">
-                      {t('已绑定工作流:')}
-                    </span>
-                    <span className="text-xs text-muted-foreground truncate">
-                      {boundWorkflow ? boundWorkflow.name : workspace.bound_workflow_id}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-xs text-muted-foreground">{t('未绑定工作流')}</span>
-                )}
+        {/* 绑定工作流与白名单快照保护：萤核千寻隐藏整块工作流绑定区域 */}
+        {!isSearchFreeEdition() && (
+          <div className="pt-3 border-t border-border/40 space-y-2.5">
+            {/* 绑定信息（左：状态行 + 说明文字两行；右：操作按钮） */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1">
+                {/* 状态行：已绑定工作流名 / 未绑定 */}
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-primary" />
+                  {workspace.bound_workflow_id ? (
+                    <>
+                      <span className="text-xs font-semibold text-foreground shrink-0">
+                        {t('已绑定工作流:')}
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate">
+                        {boundWorkflow ? boundWorkflow.name : workspace.bound_workflow_id}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">{t('未绑定工作流')}</span>
+                  )}
+                </div>
+                {/* 说明文字 */}
+                <p className="text-xs text-muted-foreground leading-relaxed pl-5">
+                  {workspace.bound_workflow_id
+                    ? t(
+                        '如果解除绑定，目录将恢复为通用模式，且自动保留包含规则快照防止非目标文件涌入。'
+                      )
+                    : t(
+                        '当前目录未绑定专属工作流。若存在包含规则快照，将继续生效，亦可随时清空恢复全量模式。'
+                      )}
+                </p>
               </div>
-              {/* 说明文字 */}
-              <p className="text-xs text-muted-foreground leading-relaxed pl-5">
-                {workspace.bound_workflow_id
-                  ? t(
-                      '如果解除绑定，目录将恢复为通用模式，且自动保留包含规则快照防止非目标文件涌入。'
-                    )
-                  : t(
-                      '当前目录未绑定专属工作流。若存在包含规则快照，将继续生效，亦可随时清空恢复全量模式。'
-                    )}
-              </p>
-            </div>
 
-            {/* 右侧操作按钮（上下两行）：解除工作流绑定 / 重新运行工作流向导 */}
-            <div className="flex flex-col items-end gap-2 shrink-0">
-              {Boolean(workspace.bound_workflow_id) && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isUnbinding}
-                  onClick={() => setShowUnbindDialog(true)}
-                  className="text-[11px] font-semibold h-7 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  {isUnbinding ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
-                  <span>{t('解除工作流绑定')}</span>
-                </Button>
-              )}
-              {workspace.bound_workflow_id ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onRerunWizard}
-                  className="text-[11px] font-semibold h-7 px-2.5"
-                  title={t('重绑工作流')}
-                >
-                  <span>{t('重绑工作流')}</span>
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onRerunWizard}
-                  className="text-[11px] font-semibold h-7 px-2.5 flex items-center gap-1"
-                >
-                  <Sparkles className="w-3 h-3" />
-                  <span>{t('前往绑定工作流')}</span>
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* 生效的包含扩展名 */}
-          {whitelistPatterns.length > 0 && (
-            <div className="pt-2 border-t border-border/40 text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-              <span className="font-medium text-foreground">{t('生效的包含扩展名:')}</span>
-              <div className="flex items-center gap-1 flex-wrap font-mono text-[10px]">
-                {whitelistPatterns.slice(0, 8).map(ext => (
-                  <span
-                    key={ext}
-                    className="px-1.5 py-0.5 rounded bg-muted/80 text-foreground border border-border/60"
+              {/* 右侧操作按钮（上下两行）：解除工作流绑定 / 重新运行工作流向导 */}
+              <div className="flex flex-col items-end gap-2 shrink-0">
+                {Boolean(workspace.bound_workflow_id) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isUnbinding}
+                    onClick={() => setShowUnbindDialog(true)}
+                    className="text-[11px] font-semibold h-7 px-2.5 text-muted-foreground hover:text-foreground"
                   >
-                    {ext}
-                  </span>
-                ))}
-                {whitelistPatterns.length > 8 && (
-                  <span className="text-muted-foreground">+{whitelistPatterns.length - 8}</span>
+                    {isUnbinding ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
+                    <span>{t('解除工作流绑定')}</span>
+                  </Button>
+                )}
+                {workspace.bound_workflow_id ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={onRerunWizard}
+                    className="text-[11px] font-semibold h-7 px-2.5"
+                    title={t('重绑工作流')}
+                  >
+                    <span>{t('重绑工作流')}</span>
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={onRerunWizard}
+                    className="text-[11px] font-semibold h-7 px-2.5 flex items-center gap-1"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>{t('前往绑定工作流')}</span>
+                  </Button>
                 )}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isClearingWhitelist}
-                onClick={() => setShowClearWhitelistDialog(true)}
-                className="text-[11px] font-semibold h-7 px-2.5 ml-auto border-amber-500/30 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 shrink-0"
-              >
-                {isClearingWhitelist ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
-                <span>{t('清空包含规则')}</span>
-              </Button>
             </div>
-          )}
-        </div>
+
+            {/* 生效的包含扩展名 */}
+            {whitelistPatterns.length > 0 && (
+              <div className="pt-2 border-t border-border/40 text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap">
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                <span className="font-medium text-foreground">{t('生效的包含扩展名:')}</span>
+                <div className="flex items-center gap-1 flex-wrap font-mono text-[10px]">
+                  {whitelistPatterns.slice(0, 8).map(ext => (
+                    <span
+                      key={ext}
+                      className="px-1.5 py-0.5 rounded bg-muted/80 text-foreground border border-border/60"
+                    >
+                      {ext}
+                    </span>
+                  ))}
+                  {whitelistPatterns.length > 8 && (
+                    <span className="text-muted-foreground">+{whitelistPatterns.length - 8}</span>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isClearingWhitelist}
+                  onClick={() => setShowClearWhitelistDialog(true)}
+                  className="text-[11px] font-semibold h-7 px-2.5 ml-auto border-amber-500/30 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 shrink-0"
+                >
+                  {isClearingWhitelist ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
+                  <span>{t('清空包含规则')}</span>
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* 2. 条目 1: 目录文件自动监听 (Switch 控件，解决用户核心诉求) */}
