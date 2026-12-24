@@ -17,7 +17,7 @@ import { createCoreEngineAdapters } from '../../adapters'
 import { NamingDSLEngine } from '../../runtime-services/filesystem/naming-dsl-engine'
 
 /**
- * 注册物理目录只读画像与标签展示名查询 IPC（萤核千寻 search_free 与完整版共用）。
+ * 注册物理目录画像、目录上下文分析与规则配置 IPC（萤核千寻 search_free 与完整版共用）。
  */
 export function registerDirectoryProfileReadIpc() {
   // 渲染进程按当前语言从 tag_aliases SSOT 批量反查受控 tag_code 展示名（供命名模板槽位本地化显示复用）
@@ -62,12 +62,7 @@ export function registerDirectoryProfileReadIpc() {
       return directoryProfileAggregator.filterDirectoryFilesByTag(query)
     }
   )
-}
 
-/**
- * 注册目录上下文、目录画像规则包、批量重命名、批量打标签及批量查重相关 IPC 处理器。
- */
-export function registerVirtualDirectoryContextAndBatchIpc() {
   ipcMain.handle('analyze-directory-context', async (event, dirPath: string, force?: boolean) => {
     if (globalLlamaIndexService?.isSwitchingService()) {
       logger.debug(LogCategory.MAIN, '[IPC] analyze-directory-context: 模型正在切换中，拒绝请求')
@@ -235,9 +230,6 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
     return await activeContextService.getEffectiveDirectoryConfig(dirPath)
   })
 
-  // 注册物理目录只读画像与标签查询 IPC
-  registerDirectoryProfileReadIpc()
-
   ipcMain.handle('apply-directory-naming-template-to-files', async (event, dirPath: string) => {
     let activeContextService = directoryContextService
     if (!activeContextService && globalLlamaIndexService) {
@@ -284,6 +276,13 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
       await import('../../runtime-services/filesystem/directory-policy-generator')
     return cancelDirectoryPolicyGeneration(signalId)
   })
+}
+
+/**
+ * 注册完整版目录上下文及批量整理（重命名/打标签/查重）相关 IPC 处理器。
+ */
+export function registerVirtualDirectoryContextAndBatchIpc() {
+  registerDirectoryProfileReadIpc()
 
   // ─── 批量重命名 IPC 处理程序 ─────────────────────────────────────────────
   ipcMain.handle('batch-rename:preview', async (event, template: string, files: any[]) => {
