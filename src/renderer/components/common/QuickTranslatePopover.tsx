@@ -16,6 +16,7 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { useSettingsStore } from '../../stores/settings-store'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 /** 与主进程 HY-MT3-1.8B (--ctx-size 8192) 单次翻译安全最大输入字符数保持一致 */
 export const QUICK_TRANSLATE_MAX_CHARS = 2000
@@ -360,6 +361,11 @@ export const QuickTranslateButton: React.FC<QuickTranslateButtonProps> = ({
     !isCheckingPlugin && (!hasActiveTranslationPlugin || backendPluginMissing)
   const isTranslationReady =
     !isCheckingPlugin && !showInstallGuide && !isLoading && Boolean(translatedText.trim())
+
+  // 萤核千寻（search_free）不承载离线翻译插件，全局隐藏翻译按钮与浮窗
+  if (isSearchFreeEdition()) {
+    return null
+  }
 
   return (
     <>

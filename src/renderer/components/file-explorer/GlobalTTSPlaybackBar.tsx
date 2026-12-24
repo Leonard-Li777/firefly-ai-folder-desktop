@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { t } from '@app/languages'
 import { useTTSAudioStore, getCurrentTTSChunks } from '../../stores/tts-audio-store'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 export interface GlobalTTSPlaybackBarProps {
   className?: string
@@ -63,8 +64,8 @@ export const GlobalTTSPlaybackBar: React.FC<GlobalTTSPlaybackBarProps> = ({ clas
     return []
   }, [isVisible, status, currentSentenceIndex])
 
-  // 严格状态门禁：无活跃朗读或处于错误/空闲/导出时，不占任何空间
-  if (!isVisible) {
+  // 严格状态门禁：萤核千寻（search_free）或无活跃朗读/处于错误/空闲/导出时，不占任何空间
+  if (isSearchFreeEdition() || !isVisible) {
     return null
   }
 
