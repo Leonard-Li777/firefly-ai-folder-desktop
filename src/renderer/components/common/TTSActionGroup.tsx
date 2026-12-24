@@ -25,6 +25,7 @@ import {
 } from '../../constants/tts-voices'
 import { getLocalizedVoiceDisplayName } from '../../constants/tts-voice-i18n'
 import { QuickTranslateButton } from './QuickTranslatePopover'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 export interface TTSActionGroupProps {
   /** 待朗读文本内容 */
@@ -206,8 +207,9 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
   //    （避免「已主动关闭」却提示「待安装」的语义冲突）。
   // 2) ttsEnabled 开启但插件未就绪（未安装或未激活）→ 呈现「待安装/启动」小字占位，
   //    让用户知晓此处有语音功能位，而非空白。
+  // 萤核千寻（search_free）无 TTS 语音与翻译功能，全局隐藏
   const ttsEnabled = (config as any)?.ttsEnabled ?? true
-  if (!ttsEnabled) {
+  if (isSearchFreeEdition() || !ttsEnabled) {
     return null
   }
   const translatedBaseTitle = title?.trim() || (filePath ? filePath.split(/[\\/]/).pop() : '')
