@@ -504,6 +504,7 @@ export class AnalysisQueueService {
     getVideoSegmentBackfillWorker: () => this.videoSegmentBackfillWorker,
     getWriteDispatcher: () => this.writeDispatcher,
     wakeVisualBreakerWaiter: () => this.wakeVisualBreakerWaiter(),
+    start: workspaceId => this.start(workspaceId),
     getSnapshot: workspaceId => this.getSnapshot(workspaceId),
     getQueueStatus: workspaceId => this.getQueueStatus(workspaceId)
   }
@@ -1019,7 +1020,28 @@ export class AnalysisQueueService {
             : pendingItems
 
         if (dispatchablePendingItems.length === 0) {
-          // 所有 pending 均为被视觉熔断或 409 退避冷却暂停的视觉文件：挂起休眠直到恢复/冷却到期/取消/新非视觉入队
+          if (breakerTripped) {
+            // 视觉模型缺失/不可用导致熔断且剩余 pending 均为视觉文件时，不要无限挂起在 running=true（会导致 UI 假死在「分析中 · 等待: N」）；
+            // 退出当前工作区的运行态，待视觉模型安装/恢复触发 onRecoveryWake 时再自动拉起队列。
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[分析队列] 工作空间 ${activeWorkspaceId} 剩余 ${pendingItems.length} 个待处理任务均为视觉文件，但视觉模型不可用已熔断，暂停等待模型恢复`
+            )
+            this.runningWorkspaceStack.pop()
+            if (this.runningWorkspaceStack.length > 0) {
+              this.writeDispatcher.emitUpdate()
+              continue
+            }
+            this.running = false
+            this.current = undefined
+            this.isProcessingLoopActive = false
+            this.lifecyclePhase = 'idle'
+            this.warmupHintCode = undefined
+            this.writeDispatcher.emitUpdate()
+            break
+          }
+
+          // 409 退避冷却（有明确到期时间）：挂起休眠直到恢复/冷却到期/取消/新非视觉入队
           await new Promise<void>(resolve => {
             let cooldownTimer: ReturnType<typeof setTimeout> | null = null
             const cleanupAndResolve = () => {
@@ -1038,7 +1060,7 @@ export class AnalysisQueueService {
               return
             }
             localController.signal.addEventListener('abort', onAbort, { once: true })
-            if (!breakerTripped && in409Cooldown && next409RetryAt !== null) {
+            if (in409Cooldown && next409RetryAt !== null) {
               const waitMs = Math.max(500, next409RetryAt - Date.now())
               cooldownTimer = setTimeout(() => {
                 this.wakeVisualBreakerWaiter()

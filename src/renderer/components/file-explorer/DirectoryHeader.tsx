@@ -1114,132 +1114,136 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                       </div>
                     )}
 
-                    {/* 添加新工作目录双卡片：顶部视觉分隔 + 虚线边框 + 显式「+ 添加」动作表达，避免与上方当前工作区设置混淆 */}
-                    <div className="pt-2 border-t border-border/50 space-y-2">
-                      {/* 区块小标题 */}
-                      <div className="px-0.5 flex items-center gap-1.5">
-                        <div className="flex items-center justify-center w-4 h-4 rounded-md bg-primary/15 dark:bg-primary/20">
-                          <MaterialIcon
-                            icon="create_new_folder"
-                            className="text-[11px] text-primary"
-                          />
+                    {/* 添加新工作目录双卡片：萤核千寻已有工作目录时整块隐藏（单目录配额），仅无目录时展示 */}
+                    {(!isSearchFree || workspaceDirectories.length === 0) && (
+                      <div className="pt-2 border-t border-border/50 space-y-2">
+                        {/* 区块小标题 */}
+                        <div className="px-0.5 flex items-center gap-1.5">
+                          <div className="flex items-center justify-center w-4 h-4 rounded-md bg-primary/15 dark:bg-primary/20">
+                            <MaterialIcon
+                              icon="create_new_folder"
+                              className="text-[11px] text-primary"
+                            />
+                          </div>
+                          <span className="text-[11px] font-bold text-foreground/80 tracking-wide">
+                            {t('添加新工作目录')}
+                          </span>
                         </div>
-                        <span className="text-[11px] font-bold text-foreground/80 tracking-wide">
-                          {t('添加新工作目录')}
-                        </span>
-                      </div>
 
-                      {/* 添加工作目录入口：萤核千寻展示美化后的单张大卡片按钮，完整版保留双卡片 */}
-                      {isSearchFree ? (
-                        <button
-                          type="button"
-                          data-testid="header-select-local-dir-btn"
-                          className="group relative w-full flex flex-col items-center justify-center gap-2 px-4 py-5 rounded-2xl border border-dashed border-primary/45 dark:border-primary/40 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent dark:from-primary/15 dark:via-primary/8 dark:to-transparent hover:border-primary/80 hover:from-primary/15 hover:via-primary/10 hover:shadow-md hover:shadow-primary/15 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer overflow-hidden text-center"
-                          onClick={() => {
-                            onAddWorkspaceDirectory('PRIVATE')
-                          }}
-                          title={t('选择本地文件夹')}
-                        >
-                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20 shadow-xs transition-transform duration-200 group-hover:scale-110">
-                            <MaterialIcon icon="create_new_folder" className="text-2xl" />
-                          </div>
-                          <div className="space-y-0.5">
-                            <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                              {t('选择本地文件夹')}
-                            </div>
-                            <div className="text-[11px] text-muted-foreground">
-                              {t('本地离线检索，选择目录即刻开始')}
-                            </div>
-                          </div>
-                        </button>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          {/* 添加极速目录卡片 */}
+                        {/* 添加工作目录入口：萤核千寻展示美化后的单张大卡片按钮，完整版保留双卡片 */}
+                        {isSearchFree ? (
                           <button
                             type="button"
-                            className={cn(
-                              'group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed transition-all duration-300 overflow-hidden',
-                              isEnterprise
-                                ? 'border-muted-foreground/20 text-muted-foreground/40 cursor-not-allowed opacity-40 bg-muted/20'
-                                : 'border-primary/40 dark:border-primary/35 text-primary cursor-pointer hover:border-primary/75 dark:hover:border-primary/60 hover:shadow-md hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-0.5 active:translate-y-0 bg-gradient-to-br from-primary/8 to-primary/3 dark:from-primary/10 dark:to-primary/5 hover:from-primary/14 hover:to-primary/6 dark:hover:from-primary/15 dark:hover:to-primary/8'
-                            )}
-                            onClick={() => {
-                              if (isEnterprise) return
-                              onAddWorkspaceDirectory('SPEEDY')
-                            }}
-                            title={
-                              isEnterprise ? t('企业版暂不支持极速目录') : t('创建极速目录（推荐）')
-                            }
-                            disabled={isEnterprise}
-                          >
-                            {/* 光晕背景 */}
-                            {!isEnterprise && (
-                              <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                            )}
-                            {/* 推荐角标 - 直接定位在button角落，依靠button的overflow-hidden裁切 */}
-                            {!isEnterprise && (
-                              <div className="absolute top-1 -right-3 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-[8px] font-black px-5 py-0.5 rotate-45 shadow-sm uppercase tracking-tighter pointer-events-none">
-                                ⭐
-                              </div>
-                            )}
-                            {/* 图标 + 右下角「+」新建徽标 */}
-                            <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/15 group-hover:bg-primary/20 dark:group-hover:bg-primary/25 transition-all duration-300 mb-2 group-hover:scale-105">
-                              <MaterialIcon
-                                icon="rocket_launch"
-                                className="text-lg text-primary group-hover:-rotate-12 transition-transform duration-500"
-                              />
-                              <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs ring-2 ring-background">
-                                <MaterialIcon icon="add" className="text-[11px] font-bold" />
-                              </span>
-                            </div>
-                            <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-primary dark:text-primary">
-                              <MaterialIcon icon="add" className="text-[13px]" />
-                              <span>{t('添加')}</span>
-                              <span>{t('极速目录')}</span>
-                            </span>
-                            <p
-                              className="text-[10px] opacity-75 dark:opacity-70 text-center mt-1 leading-tight relative z-10 text-primary/85 dark:text-primary/80 w-full truncate"
-                              title={t('共享分析数据，极速分析')}
-                            >
-                              {t('共享分析数据，极速分析')}
-                            </p>
-                          </button>
-                          {/* 添加私有目录卡片 */}
-                          <button
-                            type="button"
-                            className="group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed border-border/80 dark:border-border/60 cursor-pointer overflow-hidden transition-all duration-300 bg-gradient-to-br from-muted/40 to-muted/20 dark:from-muted/20 dark:to-muted/10 hover:border-violet-400/60 dark:hover:border-violet-500/50 hover:shadow-md hover:shadow-violet-500/8 dark:hover:shadow-violet-500/5 hover:-translate-y-0.5 active:translate-y-0 hover:from-violet-50/60 hover:to-violet-50/20 dark:hover:from-violet-900/15 dark:hover:to-violet-900/8"
+                            data-testid="header-select-local-dir-btn"
+                            className="group relative w-full flex flex-col items-center justify-center gap-2 px-4 py-5 rounded-2xl border border-dashed border-primary/45 dark:border-primary/40 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent dark:from-primary/15 dark:via-primary/8 dark:to-transparent hover:border-primary/80 hover:from-primary/15 hover:via-primary/10 hover:shadow-md hover:shadow-primary/15 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer overflow-hidden text-center"
                             onClick={() => {
                               onAddWorkspaceDirectory('PRIVATE')
                             }}
-                            title={t('创建私有目录')}
+                            title={t('选择本地文件夹')}
                           >
-                            {/* 光晕背景 */}
-                            <div className="absolute inset-0 bg-radial from-violet-500/8 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                            {/* 图标 + 右下角「+」新建徽标 */}
-                            <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-muted/60 dark:bg-muted/30 group-hover:bg-violet-100/70 dark:group-hover:bg-violet-900/25 transition-all duration-300 mb-2 group-hover:scale-105">
-                              <MaterialIcon
-                                icon="lock"
-                                className="text-lg text-muted-foreground group-hover:text-violet-500 dark:group-hover:text-violet-400 transition-colors duration-300"
-                              />
-                              <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-foreground/80 group-hover:bg-violet-600 text-background flex items-center justify-center shadow-xs ring-2 ring-background transition-colors">
-                                <MaterialIcon icon="add" className="text-[11px] font-bold" />
-                              </span>
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20 shadow-xs transition-transform duration-200 group-hover:scale-110">
+                              <MaterialIcon icon="create_new_folder" className="text-2xl" />
                             </div>
-                            <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-foreground/85 group-hover:text-foreground transition-colors duration-300">
-                              <MaterialIcon icon="add" className="text-[13px]" />
-                              <span>{t('添加')}</span>
-                              <span>{t('私有目录')}</span>
-                            </span>
-                            <p
-                              className="text-[10px] opacity-70 text-center mt-1 leading-tight relative z-10 text-muted-foreground group-hover:opacity-85 transition-opacity duration-300 w-full truncate"
-                              title={t('分析数据不上云，数据私密')}
-                            >
-                              {t('分析数据不上云，数据私密')}
-                            </p>
+                            <div className="space-y-0.5">
+                              <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                                {t('选择本地文件夹')}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground">
+                                {t('本地离线检索，选择目录即刻开始')}
+                              </div>
+                            </div>
                           </button>
-                        </div>
-                      )}
-                    </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2">
+                            {/* 添加极速目录卡片 */}
+                            <button
+                              type="button"
+                              className={cn(
+                                'group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed transition-all duration-300 overflow-hidden',
+                                isEnterprise
+                                  ? 'border-muted-foreground/20 text-muted-foreground/40 cursor-not-allowed opacity-40 bg-muted/20'
+                                  : 'border-primary/40 dark:border-primary/35 text-primary cursor-pointer hover:border-primary/75 dark:hover:border-primary/60 hover:shadow-md hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-0.5 active:translate-y-0 bg-gradient-to-br from-primary/8 to-primary/3 dark:from-primary/10 dark:to-primary/5 hover:from-primary/14 hover:to-primary/6 dark:hover:from-primary/15 dark:hover:to-primary/8'
+                              )}
+                              onClick={() => {
+                                if (isEnterprise) return
+                                onAddWorkspaceDirectory('SPEEDY')
+                              }}
+                              title={
+                                isEnterprise
+                                  ? t('企业版暂不支持极速目录')
+                                  : t('创建极速目录（推荐）')
+                              }
+                              disabled={isEnterprise}
+                            >
+                              {/* 光晕背景 */}
+                              {!isEnterprise && (
+                                <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                              )}
+                              {/* 推荐角标 - 直接定位在button角落，依靠button的overflow-hidden裁切 */}
+                              {!isEnterprise && (
+                                <div className="absolute top-1 -right-3 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-[8px] font-black px-5 py-0.5 rotate-45 shadow-sm uppercase tracking-tighter pointer-events-none">
+                                  ⭐
+                                </div>
+                              )}
+                              {/* 图标 + 右下角「+」新建徽标 */}
+                              <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/15 group-hover:bg-primary/20 dark:group-hover:bg-primary/25 transition-all duration-300 mb-2 group-hover:scale-105">
+                                <MaterialIcon
+                                  icon="rocket_launch"
+                                  className="text-lg text-primary group-hover:-rotate-12 transition-transform duration-500"
+                                />
+                                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs ring-2 ring-background">
+                                  <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                                </span>
+                              </div>
+                              <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-primary dark:text-primary">
+                                <MaterialIcon icon="add" className="text-[13px]" />
+                                <span>{t('添加')}</span>
+                                <span>{t('极速目录')}</span>
+                              </span>
+                              <p
+                                className="text-[10px] opacity-75 dark:opacity-70 text-center mt-1 leading-tight relative z-10 text-primary/85 dark:text-primary/80 w-full truncate"
+                                title={t('共享分析数据，极速分析')}
+                              >
+                                {t('共享分析数据，极速分析')}
+                              </p>
+                            </button>
+                            {/* 添加私有目录卡片 */}
+                            <button
+                              type="button"
+                              className="group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed border-border/80 dark:border-border/60 cursor-pointer overflow-hidden transition-all duration-300 bg-gradient-to-br from-muted/40 to-muted/20 dark:from-muted/20 dark:to-muted/10 hover:border-violet-400/60 dark:hover:border-violet-500/50 hover:shadow-md hover:shadow-violet-500/8 dark:hover:shadow-violet-500/5 hover:-translate-y-0.5 active:translate-y-0 hover:from-violet-50/60 hover:to-violet-50/20 dark:hover:from-violet-900/15 dark:hover:to-violet-900/8"
+                              onClick={() => {
+                                onAddWorkspaceDirectory('PRIVATE')
+                              }}
+                              title={t('创建私有目录')}
+                            >
+                              {/* 光晕背景 */}
+                              <div className="absolute inset-0 bg-radial from-violet-500/8 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                              {/* 图标 + 右下角「+」新建徽标 */}
+                              <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-muted/60 dark:bg-muted/30 group-hover:bg-violet-100/70 dark:group-hover:bg-violet-900/25 transition-all duration-300 mb-2 group-hover:scale-105">
+                                <MaterialIcon
+                                  icon="lock"
+                                  className="text-lg text-muted-foreground group-hover:text-violet-500 dark:group-hover:text-violet-400 transition-colors duration-300"
+                                />
+                                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-foreground/80 group-hover:bg-violet-600 text-background flex items-center justify-center shadow-xs ring-2 ring-background transition-colors">
+                                  <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                                </span>
+                              </div>
+                              <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-foreground/85 group-hover:text-foreground transition-colors duration-300">
+                                <MaterialIcon icon="add" className="text-[13px]" />
+                                <span>{t('添加')}</span>
+                                <span>{t('私有目录')}</span>
+                              </span>
+                              <p
+                                className="text-[10px] opacity-70 text-center mt-1 leading-tight relative z-10 text-muted-foreground group-hover:opacity-85 transition-opacity duration-300 w-full truncate"
+                                title={t('分析数据不上云，数据私密')}
+                              >
+                                {t('分析数据不上云，数据私密')}
+                              </p>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
