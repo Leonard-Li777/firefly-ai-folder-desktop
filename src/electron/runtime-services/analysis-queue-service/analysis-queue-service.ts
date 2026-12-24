@@ -447,8 +447,9 @@ export class AnalysisQueueService {
       this.writeDispatcher.notifyFrontend(
         'warning',
         t('AI 标签不可用'),
-        true,
-        'visual-tagger-unavailable'
+        false,
+        'visual-tagger-unavailable',
+        6000
       )
       this.writeDispatcher.emitUpdate()
     })
