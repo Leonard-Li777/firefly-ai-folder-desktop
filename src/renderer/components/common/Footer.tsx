@@ -19,6 +19,7 @@ import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore, type EngineSetupStateUI } from '@/renderer/stores/engine-store'
 import { useWemmRuntimeStore } from '@/renderer/stores/wemm-runtime-store'
 import { useHibernationStore } from '@/renderer/stores/hibernation-store'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import {
   clearEngineGuideDismissVariants,
   deriveEngineHibernationState,
@@ -134,7 +135,9 @@ export function Footer() {
   // 无需等待打开设置页，直接按 local 处理并静默纠偏配置，避免卡死在「[轻量CPU引擎] 已停止」且吞掉未启动引导。
   const isStaleUninstalledCpuMode =
     configuredMode === 'cpu' && llmSnapshot?.installation?.cpu === 'not_installed'
-  const isAdvancedAiEnabled = rawAiServiceMode !== 'disabled' && rawAiServiceMode !== 'none'
+  const isSearchFree = isSearchFreeEdition()
+  const isAdvancedAiEnabled =
+    !isSearchFree && rawAiServiceMode !== 'disabled' && rawAiServiceMode !== 'none'
   const currentAiServiceMode = isStaleUninstalledCpuMode ? 'local' : configuredMode
   const isCpuMode = !isStaleUninstalledCpuMode && currentAiServiceMode === 'cpu'
 
@@ -204,6 +207,9 @@ export function Footer() {
   const runtimeErrorObservedBySlot = useWemmRuntimeStore(s => s.errorObservedBySlot)
   const runtimeVisibilityTickMs = useWemmRuntimeStore(s => s.visibilityTickMs)
   useEffect(() => {
+    if (isSearchFree) {
+      return
+    }
     const unsubEngine = useEngineStore.getState().subscribe()
     const unsubRuntime = useWemmRuntimeStore.getState().subscribe()
     const unsubHibernation = useHibernationStore.getState().subscribe()
@@ -212,7 +218,7 @@ export function Footer() {
       unsubRuntime?.()
       unsubHibernation?.()
     }
-  }, [])
+  }, [isSearchFree])
   const engineOnline = engineSnapshot ? !!engineSnapshot.connected : null
 
   // 按子态记录「知道了」/ X 的 24 小时静默时间戳（覆盖引擎引导与高性能显卡推荐，条件解除后自动清零）
@@ -1391,8 +1397,9 @@ export function Footer() {
   //    杜绝在未开启云端/本地生成式模型时回落到 getFooterDisplay 误报「[云端] AI 分析进行中...」；
   // 3) 本地生成式引擎不可用（如未安装任何模型）或轻量CPU引擎未参与推理，但分析队列正在运行/预热时，
   //    同样归属检索式引擎（Omni）分析中。
-  const finalAiServiceInfo =
-    activeFooterSlot.kind === 'wemm_overlay'
+  const finalAiServiceInfo = isSearchFree
+    ? omniAiServiceInfo
+    : activeFooterSlot.kind === 'wemm_overlay'
       ? effectiveAiServiceInfo
       : (!isAdvancedAiEnabled && (isQueueActive || omniStatus !== null)) ||
           ((isLocalEngineNotAnalyzing || isCpuEngineNotAnalyzing) && isQueueActive)
@@ -1400,6 +1407,7 @@ export function Footer() {
         : effectiveAiServiceInfo
 
   const showLocalOffloadHint =
+    !isSearchFree &&
     activeFooterSlot.kind !== 'wemm_overlay' &&
     currentAiServiceMode === 'local' &&
     isAdvancedAiEnabled &&
@@ -1427,6 +1435,7 @@ export function Footer() {
   }, [wemmSearchStatusState?.status?.waveWorkspaceId, currentWorkspaceDirectory?.id])
 
   const activeFooterNoticeSlot = useMemo(() => {
+    if (isSearchFree) return null
     if (topAiNoticeBanner?.tone === 'error') return 'error' as const
     if (showSearchWemmWaveDegradedBanner) return 'wemm_wave_degraded' as const
     if (recoverableCount > 0 && currentWorkspaceDirectory?.id != null)
@@ -1434,6 +1443,7 @@ export function Footer() {
     if (topAiNoticeBanner) return 'ai_notice' as const
     return null
   }, [
+    isSearchFree,
     topAiNoticeBanner,
     showSearchWemmWaveDegradedBanner,
     recoverableCount,
@@ -1521,31 +1531,42 @@ export function Footer() {
               {/* min-w-0 允许内部文字单行省略截断 */}
               <div className="min-w-0 overflow-hidden">
                 <div className="flex items-center gap-2 min-w-0 overflow-hidden">
-                  <button
-                    className={`${
-                      finalAiServiceInfo.color
-                    } transition-all duration-200 hover:underline cursor-pointer text-xs text-left min-w-0 max-w-[min(480px,100%)] truncate i18n-truncate block`}
-                    onClick={() => {
-                      if (activeFooterSlot.kind === 'wemm_overlay') {
-                        if (activeFooterSlot.state === 'error' && activeFooterSlot.slotId) {
-                          useWemmRuntimeStore.getState().consumeSlotError(activeFooterSlot.slotId)
+                  {isSearchFree ? (
+                    <span
+                      className={`${finalAiServiceInfo.color} text-xs text-left min-w-0 max-w-[min(480px,100%)] truncate i18n-truncate block`}
+                      title={finalAiServiceInfo.text}
+                    >
+                      {finalAiServiceInfo.text}
+                    </span>
+                  ) : (
+                    <button
+                      className={`${
+                        finalAiServiceInfo.color
+                      } transition-all duration-200 hover:underline cursor-pointer text-xs text-left min-w-0 max-w-[min(480px,100%)] truncate i18n-truncate block`}
+                      onClick={() => {
+                        if (activeFooterSlot.kind === 'wemm_overlay') {
+                          if (activeFooterSlot.state === 'error' && activeFooterSlot.slotId) {
+                            useWemmRuntimeStore.getState().consumeSlotError(activeFooterSlot.slotId)
+                          }
+                          void openWorkspaceSettings({
+                            workspaceId: currentWorkspaceDirectory?.id,
+                            targetTab: 'pending_backfill:av_enhance'
+                          })
+                          return
                         }
-                        void openWorkspaceSettings({
-                          workspaceId: currentWorkspaceDirectory?.id,
-                          targetTab: 'pending_backfill:av_enhance'
-                        })
-                        return
-                      }
-                      openSettings(SettingsCategory.AI_ENGINE_CONFIG)
-                    }}
-                    title={finalAiServiceInfo.text}
-                  >
-                    {finalAiServiceInfo.text}
-                  </button>
-                  <FooterOffloadHintBadge
-                    isLocalMode={showLocalOffloadHint}
-                    engineSnapshot={engineSnapshot}
-                  />
+                        openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                      }}
+                      title={finalAiServiceInfo.text}
+                    >
+                      {finalAiServiceInfo.text}
+                    </button>
+                  )}
+                  {!isSearchFree && (
+                    <FooterOffloadHintBadge
+                      isLocalMode={showLocalOffloadHint}
+                      engineSnapshot={engineSnapshot}
+                    />
+                  )}
                 </div>
               </div>
             </div>
@@ -1571,52 +1592,56 @@ export function Footer() {
             onToggleQueue={toggleQueue}
           />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <FooterPendingBackfillTicker
-            currentWorkspace={currentWorkspaceDirectory}
-            runtimeSnapshot={runtimeSnapshot}
-            isQueueRunning={isQueueRunning}
-            onOpenPendingBackfill={targetTab => {
-              void openWorkspaceSettings({
-                workspaceId: currentWorkspaceDirectory?.id,
-                targetTab
-              })
-            }}
-          />
-          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <FooterWemmServiceTicker
-            currentWorkspace={currentWorkspaceDirectory}
-            onOpenPendingBackfill={() => {
-              void openWorkspaceSettings({
-                workspaceId: currentWorkspaceDirectory?.id,
-                targetTab: 'pending_backfill'
-              })
-            }}
-          />
-          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <FooterConfigTicker
-            currentWorkspace={currentWorkspaceDirectory}
-            runtimeSnapshot={runtimeSnapshot}
-            fallbackAnalysisMode={displayAnalysisMode}
-            onOpenConfigAudit={targetTab => {
-              void openWorkspaceSettings({
-                workspaceId: currentWorkspaceDirectory?.id,
-                targetTab
-              })
-            }}
-          />
-          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <EnergyTransparencyBadge />
-          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+          {!isSearchFree && (
+            <>
+              <FooterPendingBackfillTicker
+                currentWorkspace={currentWorkspaceDirectory}
+                runtimeSnapshot={runtimeSnapshot}
+                isQueueRunning={isQueueRunning}
+                onOpenPendingBackfill={targetTab => {
+                  void openWorkspaceSettings({
+                    workspaceId: currentWorkspaceDirectory?.id,
+                    targetTab
+                  })
+                }}
+              />
+              <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+              <FooterWemmServiceTicker
+                currentWorkspace={currentWorkspaceDirectory}
+                onOpenPendingBackfill={() => {
+                  void openWorkspaceSettings({
+                    workspaceId: currentWorkspaceDirectory?.id,
+                    targetTab: 'pending_backfill'
+                  })
+                }}
+              />
+              <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+              <FooterConfigTicker
+                currentWorkspace={currentWorkspaceDirectory}
+                runtimeSnapshot={runtimeSnapshot}
+                fallbackAnalysisMode={displayAnalysisMode}
+                onOpenConfigAudit={targetTab => {
+                  void openWorkspaceSettings({
+                    workspaceId: currentWorkspaceDirectory?.id,
+                    targetTab
+                  })
+                }}
+              />
+              <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+              <EnergyTransparencyBadge />
+              <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+            </>
+          )}
           <button
             type="button"
             data-testid="footer-version-button"
-            title={t('关于萤核')}
+            title={isSearchFree ? t('关于萤核千寻') : t('关于萤核')}
             onClick={() => setIsAboutOpen(true)}
             className="text-xs text-muted-foreground opacity-50 hover:opacity-100 hover:text-foreground transition-opacity pr-2 cursor-pointer"
           >
             v{__APP_VERSION__}
           </button>
-          <FooterPluginInstallStatus />
+          {!isSearchFree && <FooterPluginInstallStatus />}
           <FooterUpdateStatus nextVersion={nextVersion} activeRegion={regionState.activeRegion} />
         </div>
       </footer>

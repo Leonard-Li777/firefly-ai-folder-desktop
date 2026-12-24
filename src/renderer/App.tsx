@@ -1866,8 +1866,10 @@ const App: React.FC = () => {
     const handleVisibilityChange = () => {
       if (document.visibilityState !== 'visible') return
       void checkAIStatus()
-      // 极端断连窗口重同步：裸探活不计入熔断（EQ-6）
-      void useEngineStore.getState().load({ recordFailure: false })
+      // 极端断连窗口重同步：裸探活不计入熔断（EQ-6）；萤核千寻不连接生成式引擎
+      if (!isSearchFree) {
+        void useEngineStore.getState().load({ recordFailure: false })
+      }
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
 

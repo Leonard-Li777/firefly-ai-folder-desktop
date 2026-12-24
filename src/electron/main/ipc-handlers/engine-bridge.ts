@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { engineBridgeService } from '../../runtime-services/engine-bridge'
 import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 /**
  * 引擎桥接 IPC 处理器（Tier 2 监控面板 / 控制指令）
@@ -10,6 +11,9 @@ export function registerEngineBridgeIPCHandlers() {
   ipcMain.handle(
     'engine-bridge/get-status',
     async (_event, options?: { recordFailure?: boolean }) => {
+      if (isSearchFreeEdition()) {
+        return engineBridgeService.getSnapshot()
+      }
       // 若引擎正处于启动拉起流程中，避免瞬态探活失败清空状态并向前端广播离线，防止界面反复抖动
       if (engineBridgeService.isStartingNow()) {
         return engineBridgeService.getSnapshot()
@@ -35,6 +39,9 @@ export function registerEngineBridgeIPCHandlers() {
   })
 
   ipcMain.handle('engine-bridge/start', async () => {
+    if (isSearchFreeEdition()) {
+      return false
+    }
     logger.info(LogCategory.IPC, '[IPC] 收到启动 Tier 2 引擎请求')
     // force：用户显式点击启动，复位熔断器后放行拉起
     const ok = await engineBridgeService.ensureRunning({ force: true })
@@ -71,6 +78,9 @@ export function registerEngineBridgeIPCHandlers() {
 
   // PRD-0044：启动/停止引擎侧 AI 推理服务（不退出引擎应用）
   ipcMain.handle('engine-bridge/start-service', async () => {
+    if (isSearchFreeEdition()) {
+      return { ok: false, code: 'edition_disabled', error: t('当前版本仅使用本地检索式引擎') }
+    }
     logger.info(LogCategory.IPC, '[IPC] 收到启动 AI 服务请求')
     const result = await engineBridgeService.startService({ explicit: true })
     engineBridgeService.broadcastStatus()
