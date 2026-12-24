@@ -7,6 +7,7 @@ import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { SettingsCategory } from '@firefly/types'
+import { isSearchFreeEdition } from '../../../shared/edition'
 interface RestrictedFeatureOverlayProps {
   type: 'SPEEDY' | 'PRIVATE' | 'VDIR'
   targetName: string
@@ -27,6 +28,11 @@ export const RestrictedFeatureOverlay: React.FC<RestrictedFeatureOverlayProps> =
   const tierConstants = (config as any)?.TIER_CONSTANTS
   const [payingType, setPayingType] = useState<'ONCE' | 'SLOT' | null>(null)
   const openSettings = useSettingsStore(state => state.openSettings)
+
+  // 萤核千寻（search_free）无付费槽位/开通限制，绝不渲染遮罩（避免启动时闪现）
+  if (isSearchFreeEdition()) {
+    return null
+  }
 
   // 一次性消费费用及对应类型
   const onceCost =

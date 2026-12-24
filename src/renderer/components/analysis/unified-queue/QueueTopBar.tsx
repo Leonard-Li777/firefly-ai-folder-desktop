@@ -8,6 +8,7 @@ import type { QueueTabId } from '../../../stores/analysis-queue-store'
 import { getWorkspaceSwapPref } from './queue-display-helpers'
 import { PersistentTooltip } from '../../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../../constants/onboarding-badges'
+import { isSearchFreeEdition } from '../../../../shared/edition'
 
 export interface QueueTabBadgeState {
   count: number
@@ -282,17 +283,21 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
           </div>
         </div>
 
-        {/* 4 个嵌入式文件夹主 Tab */}
+        {/* 文件夹主 Tab：萤核千寻仅保留「新文件分析」，隐藏「长视频补全」「其它待补」「影音增强」 */}
         <div role="tablist" className="flex flex-nowrap items-end gap-1 shrink-0">
           {renderTab('main', t('新文件分析'))}
-          {renderTab('videos', t('长视频补全'))}
-          {renderTab('env', t('其它待补'))}
-          {renderTab(
-            'av',
-            t('影音增强'),
-            <span className="px-1 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 leading-none">
-              PRO
-            </span>
+          {!isSearchFreeEdition() && (
+            <>
+              {renderTab('videos', t('长视频补全'))}
+              {renderTab('env', t('其它待补'))}
+              {renderTab(
+                'av',
+                t('影音增强'),
+                <span className="px-1 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 leading-none">
+                  PRO
+                </span>
+              )}
+            </>
           )}
         </div>
       </div>

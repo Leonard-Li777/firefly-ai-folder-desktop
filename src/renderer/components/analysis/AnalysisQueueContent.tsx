@@ -528,8 +528,8 @@ export function AnalysisQueueContent({
             </HintBanner>
           )}
 
-          {/* 第二层：单行让路提示条（复用 HintBanner，可关闭） */}
-          {showYieldBanner && (
+          {/* 第二层：单行让路提示条（复用 HintBanner，可关闭；萤核千寻无长视频补全，隐藏） */}
+          {!isSearchFreeEdition() && showYieldBanner && (
             <HintBanner
               testId="queue-yield-banner"
               role="status"
