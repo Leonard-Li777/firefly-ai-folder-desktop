@@ -870,6 +870,10 @@ export default defineConfig(({ command, mode }) => {
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
+        __FIREFLY_EDITION__: JSON.stringify(
+          process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+        ),
+        __IS_SEARCH_FREE__: JSON.stringify(process.env.FIREFLY_EDITION === 'search_free'),
         __BUILD_CHANNEL__: JSON.stringify(
           isProd ? 'production' : mode === 'canary' || mode === 'staging' ? 'staging' : 'dev'
         ),
@@ -1103,6 +1107,10 @@ export default defineConfig(({ command, mode }) => {
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
+        __FIREFLY_EDITION__: JSON.stringify(
+          process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+        ),
+        __IS_SEARCH_FREE__: JSON.stringify(process.env.FIREFLY_EDITION === 'search_free'),
         __APP_VERSION__: JSON.stringify(pkg.version),
         __BUILD_LABEL__: JSON.stringify(__BUILD_LABEL__),
         // E2E DCE 门控（Spec §4.5）：与 main 保持一致，确保 preload 中的 __e2e_probe_bridge 在 build:prod 时被 DCE 剥离
@@ -1381,6 +1389,10 @@ export default defineConfig(({ command, mode }) => {
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
+        __FIREFLY_EDITION__: JSON.stringify(
+          process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+        ),
+        __IS_SEARCH_FREE__: JSON.stringify(process.env.FIREFLY_EDITION === 'search_free'),
         __BUILD_CHANNEL__: JSON.stringify(
           isProd ? 'production' : mode === 'canary' || mode === 'staging' ? 'staging' : 'dev'
         ),

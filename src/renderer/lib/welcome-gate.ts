@@ -61,13 +61,16 @@ export function resolveWelcomeGateState(params: {
   forceConfigStage?: boolean
   /** 仅开发环境区域仿真传入：语言确认后跳过插件装配门禁，直达主界面/登录流程 */
   skipPluginGate?: boolean
+  /** 萤核千寻（search_free）内置离线模型已就绪时跳过模型下载门禁 */
+  skipDownloadGate?: boolean
 }): WelcomeGateDecision {
   const {
     config,
     installedModules,
     ignoreFirstRunFlag = false,
     forceConfigStage = false,
-    skipPluginGate = false
+    skipPluginGate = false,
+    skipDownloadGate = false
   } = params
   const languageConfirmed = config.languageConfirmed ?? false
   const isFirstRun = config.isFirstRun ?? true
@@ -88,7 +91,7 @@ export function resolveWelcomeGateState(params: {
     }
   }
 
-  if (skipPluginGate) {
+  if (skipPluginGate || skipDownloadGate) {
     return { completed: true }
   }
 

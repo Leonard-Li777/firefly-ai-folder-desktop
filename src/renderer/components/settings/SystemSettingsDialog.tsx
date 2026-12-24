@@ -72,6 +72,8 @@ export function resolveDynamicPluginSettingsTabs(
   return result.sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id))
 }
 
+import { isGlobalSettingAllowedInEdition } from '@shared/edition-capabilities'
+
 const SYSTEM_CATEGORY_COMPONENTS: Array<{
   category: SettingsCategory
   Component: React.ComponentType<{ isActive?: boolean }>
@@ -98,7 +100,7 @@ const SYSTEM_CATEGORY_COMPONENTS: Array<{
     category: SettingsCategory.STORAGE_ENERGY,
     Component: SETTINGS_COMPONENT_MAP.storage_energy
   }
-]
+].filter(item => isGlobalSettingAllowedInEdition(String(item.category)))
 
 const ICON_MAP: Record<string, string> = {
   palette: '🎨',
