@@ -31,6 +31,297 @@ export interface ReshapeResult {
   unclassifiedCount: number
 }
 
+export interface ReshapeDirectoryCountsResult {
+  /** 各规范化目录路径的聚合文件数（含子目录汇总，与 VirtualDirectoryNode.fileCount 同口径） */
+  dirCounts: Record<string, number>
+  /** 未归类文件数 */
+  unclassifiedCount: number
+}
+
+interface SingleFileRoutingContext {
+  clampedY: number
+  clampedN: number
+  effectiveMargin: number
+  ambiguityConfidenceCeiling: number
+  fallbackToTop1IfEmpty: boolean
+  hasLivePath: (normalizedPath: string) => boolean
+  userPinnedFileMap?: Map<number | string, string[]>
+  rescuePinnedFileMap?: Map<string, string[]>
+  rawMatches: Record<number | string, FilePathMatchItem[]>
+}
+
+const MARGIN_EPSILON = 1e-9
+
+/**
+ * 单文件归属判定单一事实源：
+ * `reshapeDirectoryTree` 与 `computeReshapeDirectoryCounts` 共用同一函数，
+ * 确保大工作区滑块拖动期计数与松手终态重塑树 100% 同口径、零分叉。
+ */
+function resolveSingleFileRouting(
+  fileKey: string,
+  ctx: SingleFileRoutingContext
+): { matchedPaths: string[]; unclassifiedHits: number } {
+  const fileIdNum = Number(fileKey)
+  const fileIdStr = String(fileKey)
+
+  // 1. 检查是否被用户在 UI 上手动微调过（Pinned 锁定保护）
+  const pinnedPaths =
+    ctx.userPinnedFileMap?.get(fileKey) ||
+    (Number.isFinite(fileIdNum) ? ctx.userPinnedFileMap?.get(fileIdNum) : undefined) ||
+    ctx.userPinnedFileMap?.get(fileIdStr)
+
+  if (pinnedPaths && pinnedPaths.length > 0) {
+    const matchedPaths: string[] = []
+    let unclassifiedHits = 0
+    for (const p of pinnedPaths) {
+      const norm = normalizePathKey(p)
+      if (ctx.hasLivePath(norm)) {
+        matchedPaths.push(norm)
+      } else {
+        unclassifiedHits++
+      }
+    }
+    return { matchedPaths, unclassifiedHits }
+  }
+
+  // 2. 检查是否被 AI 找补归类保护（次优；若目标目录已被用户删除，自动回落至 rawMatches）
+  const rescuePaths =
+    ctx.rescuePinnedFileMap?.get(fileIdStr) ||
+    (Number.isFinite(fileIdNum) ? ctx.rescuePinnedFileMap?.get(String(fileIdNum)) : undefined)
+
+  if (rescuePaths && rescuePaths.length > 0) {
+    const matchedPaths: string[] = []
+    for (const p of rescuePaths) {
+      const norm = normalizePathKey(p)
+      if (ctx.hasLivePath(norm)) {
+        matchedPaths.push(norm)
+      }
+    }
+    if (matchedPaths.length > 0) {
+      return { matchedPaths, unclassifiedHits: 0 }
+    }
+  }
+
+  // 3. 获取该文件的候选路径余弦匹配得分
+  const matches: FilePathMatchItem[] =
+    ctx.rawMatches[fileKey] ||
+    (Number.isFinite(fileIdNum) ? ctx.rawMatches[fileIdNum] : undefined) ||
+    ctx.rawMatches[fileIdStr] ||
+    []
+
+  // 4. 在实时滑块阈值 clampedY 上执行叶子优先两阶段路由 + Smooth Margin Guard
+  const hasLeafMetadata = matches.some(m => m.isLeaf !== undefined)
+  const isAliveCandidate = (m: FilePathMatchItem): boolean =>
+    m.score > 0 && ctx.hasLivePath(normalizePathKey(m.path))
+
+  const isLowConfidenceAmbiguous = (
+    passedInStage: FilePathMatchItem[],
+    stageAliveCompetitors: FilePathMatchItem[]
+  ): boolean => {
+    if (ctx.clampedN !== 1 || ctx.fallbackToTop1IfEmpty || ctx.effectiveMargin <= 0) return false
+    if (passedInStage.length === 0) return false
+    if (stageAliveCompetitors.length < 2) return false
+    const sortedCompetitors = stageAliveCompetitors.slice().sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score
+      const depthA = normalizePathKey(a.path).split('/').length
+      const depthB = normalizePathKey(b.path).split('/').length
+      return depthB - depthA
+    })
+    const top1 = sortedCompetitors[0]
+    if (top1.score >= ctx.ambiguityConfidenceCeiling) return false
+    const norm1 = normalizePathKey(top1.path)
+    const top2 = sortedCompetitors.find(item => {
+      const norm2 = normalizePathKey(item.path)
+      return norm2 !== '' && !isAncestorOrDescendant(norm1, norm2)
+    })
+    if (!top2) return false
+    return top1.score - top2.score < ctx.effectiveMargin - MARGIN_EPSILON
+  }
+
+  let passed: FilePathMatchItem[]
+  let blockedByMarginGuard = false
+  if (hasLeafMetadata) {
+    const aliveLeaves = matches.filter(m => m.isLeaf !== false && isAliveCandidate(m))
+    const leafPassed = aliveLeaves.filter(m => m.score >= ctx.clampedY)
+    if (leafPassed.length > 0) {
+      if (isLowConfidenceAmbiguous(leafPassed, aliveLeaves)) {
+        passed = []
+        blockedByMarginGuard = true
+      } else {
+        passed = leafPassed
+      }
+    } else {
+      const aliveParents = matches.filter(m => m.isLeaf === false && isAliveCandidate(m))
+      const parentPassed = aliveParents.filter(m => m.score >= ctx.clampedY)
+      if (parentPassed.length > 0 && isLowConfidenceAmbiguous(parentPassed, aliveParents)) {
+        passed = []
+        blockedByMarginGuard = true
+      } else {
+        passed = parentPassed
+      }
+    }
+  } else {
+    const aliveAll = matches.filter(isAliveCandidate)
+    const allPassed = aliveAll.filter(m => m.score >= ctx.clampedY)
+    if (allPassed.length > 0 && isLowConfidenceAmbiguous(allPassed, aliveAll)) {
+      passed = []
+      blockedByMarginGuard = true
+    } else {
+      passed = allPassed
+    }
+  }
+
+  // 4.1 保底防御机制
+  if (
+    !blockedByMarginGuard &&
+    passed.length === 0 &&
+    ctx.fallbackToTop1IfEmpty &&
+    matches.length > 0
+  ) {
+    const sortedMatches = matches.slice().sort((a, b) => b.score - a.score)
+    if (sortedMatches[0] && sortedMatches[0].score >= 0.05) {
+      passed = [sortedMatches[0]]
+    }
+  }
+
+  if (passed.length === 0) {
+    return { matchedPaths: [], unclassifiedHits: 1 }
+  }
+
+  // 5. 祖先/子孙互斥去重后截取最多 n 个多归属候选路径
+  const dedupedPassed = deduplicateAncestorPaths(passed)
+  const topCandidates = dedupedPassed.slice(0, ctx.clampedN)
+
+  const matchedPaths: string[] = []
+  let unclassifiedHits = 0
+  for (const cp of topCandidates) {
+    const norm = normalizePathKey(cp.path)
+    if (ctx.hasLivePath(norm)) {
+      matchedPaths.push(norm)
+    } else {
+      unclassifiedHits++
+    }
+  }
+  return { matchedPaths, unclassifiedHits }
+}
+
+/**
+ * 轻量纯计数重塑函数（不深拷贝目录树、不分配 files 数组）：
+ * 供 DoneView 在 > 3,000 文件拖动滑块期间实时预览各目录文件数与未归类数量。
+ * 与 `reshapeDirectoryTree` 共用 `resolveSingleFileRouting` 单一事实源。
+ */
+export function computeReshapeDirectoryCounts(
+  options: ReshapeOptions
+): ReshapeDirectoryCountsResult {
+  const {
+    baseTreeOutline,
+    rawMatches = {},
+    filesMap = {},
+    y = 0.4,
+    n = 1,
+    userPinnedFileMap,
+    rescuePinnedFileMap,
+    preservedExistingFilesByPath,
+    fallbackToTop1IfEmpty = false,
+    ambiguityConfidenceCeiling = 0.58,
+    ambiguityMargin = 0.03
+  } = options
+
+  const clampedY = Math.max(0.05, Math.min(0.9, y))
+  const clampedN = Math.max(1, Math.min(5, Math.floor(n)))
+  const marginRamp = Math.max(0, Math.min(1, (clampedY - 0.2) / 0.2))
+  const effectiveMargin = ambiguityMargin > 0 ? ambiguityMargin * marginRamp : 0
+
+  const validPaths = new Set<string>()
+  const directCounts = new Map<string, number>()
+  const postOrderPaths: Array<{ path: string; parentPath: string }> = []
+
+  const indexOutline = (nodes: VirtualDirectoryNode[], parentPath = '') => {
+    if (!Array.isArray(nodes)) return
+    for (const node of nodes) {
+      if (!node || isUnclassifiedNodeName(node.name)) continue
+      const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name
+      const norm = normalizePathKey(currentPath)
+      validPaths.add(norm)
+      directCounts.set(norm, 0)
+      if (node.subdirectories && node.subdirectories.length > 0) {
+        indexOutline(node.subdirectories, currentPath)
+      }
+      postOrderPaths.push({
+        path: norm,
+        parentPath: parentPath ? normalizePathKey(parentPath) : ''
+      })
+    }
+  }
+  indexOutline(baseTreeOutline)
+
+  const seenKeysByPath = preservedExistingFilesByPath ? new Map<string, Set<string>>() : null
+  const addFileCount = (normPath: string, file: any) => {
+    if (seenKeysByPath) {
+      let seen = seenKeysByPath.get(normPath)
+      if (!seen) {
+        seen = new Set()
+        seenKeysByPath.set(normPath, seen)
+      }
+      const dedupKey = getFileDedupKey(file)
+      if (dedupKey && seen.has(dedupKey)) return
+      if (dedupKey) seen.add(dedupKey)
+    }
+    directCounts.set(normPath, (directCounts.get(normPath) || 0) + 1)
+  }
+
+  if (preservedExistingFilesByPath) {
+    for (const [rawDirPath, existingFiles] of Object.entries(preservedExistingFilesByPath)) {
+      if (!Array.isArray(existingFiles) || existingFiles.length === 0) continue
+      const norm = normalizePathKey(rawDirPath)
+      if (!validPaths.has(norm)) continue
+      for (const ef of existingFiles) {
+        addFileCount(norm, ef)
+      }
+    }
+  }
+
+  const routingCtx: SingleFileRoutingContext = {
+    clampedY,
+    clampedN,
+    effectiveMargin,
+    ambiguityConfidenceCeiling,
+    fallbackToTop1IfEmpty,
+    hasLivePath: norm => validPaths.has(norm),
+    userPinnedFileMap,
+    rescuePinnedFileMap,
+    rawMatches
+  }
+
+  let unclassifiedCount = 0
+  const allFileKeys = Object.keys(filesMap)
+  for (const fileKey of allFileKeys) {
+    const file = filesMap[fileKey]
+    if (!file) continue
+    const { matchedPaths, unclassifiedHits } = resolveSingleFileRouting(fileKey, routingCtx)
+    for (const norm of matchedPaths) {
+      addFileCount(norm, file)
+    }
+    unclassifiedCount += unclassifiedHits
+  }
+
+  // 自底向上汇总子目录计数，与 reshapeDirectoryTree 的 node.fileCount 完全一致
+  const dirCounts: Record<string, number> = {}
+  for (const { path: norm } of postOrderPaths) {
+    dirCounts[norm] = directCounts.get(norm) || 0
+  }
+  for (const { path: norm, parentPath } of postOrderPaths) {
+    if (parentPath && parentPath in dirCounts) {
+      dirCounts[parentPath] += dirCounts[norm]
+    }
+  }
+
+  return {
+    dirCounts,
+    unclassifiedCount
+  }
+}
+
 /**
  * 路径规范化函数（单一事实源收敛自 @firefly/shared::normalizeLogicalPath）。
  * 统一转为正斜杠并去除首尾空斜杠，仅用于虚拟目录逻辑路径 relative_path。
@@ -122,7 +413,6 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
   const clampedN = Math.max(1, Math.min(5, Math.floor(n)))
   const marginRamp = Math.max(0, Math.min(1, (clampedY - 0.2) / 0.2))
   const effectiveMargin = ambiguityMargin > 0 ? ambiguityMargin * marginRamp : 0
-  const MARGIN_EPSILON = 1e-9
 
   // 2. 深拷贝结构树（排除原有的未归类节点，清空所有 files）
   const cloneOutline = (nodes: VirtualDirectoryNode[], parentKey = ''): VirtualDirectoryNode[] => {
@@ -195,159 +485,32 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
     totalSize: 0
   }
 
-  // 5. 遍历待整理文件集合，根据打分与保护策略分派
+  // 5. 遍历待整理文件集合，共用 resolveSingleFileRouting 单一事实源分派
+  const routingCtx: SingleFileRoutingContext = {
+    clampedY,
+    clampedN,
+    effectiveMargin,
+    ambiguityConfidenceCeiling,
+    fallbackToTop1IfEmpty,
+    hasLivePath: norm => nodePathMap.has(norm),
+    userPinnedFileMap,
+    rescuePinnedFileMap,
+    rawMatches
+  }
   const allFileKeys = Object.keys(filesMap)
 
   for (const fileKey of allFileKeys) {
     const file = filesMap[fileKey]
     if (!file) continue
-
-    const fileIdNum = Number(fileKey)
-    const fileIdStr = String(fileKey)
-
-    // 5.1 检查是否被用户在 UI 上手动微调过（Pinned 锁定保护）
-    const pinnedPaths =
-      userPinnedFileMap?.get(fileKey) ||
-      (Number.isFinite(fileIdNum) ? userPinnedFileMap?.get(fileIdNum) : undefined) ||
-      userPinnedFileMap?.get(fileIdStr)
-
-    if (pinnedPaths && pinnedPaths.length > 0) {
-      for (const p of pinnedPaths) {
-        const targetNode = nodePathMap.get(normalizePathKey(p))
-        if (targetNode) {
-          pushUniqueFile(targetNode, file)
-        } else {
-          unclassifiedNode.files.push(file)
-        }
-      }
-      continue
-    }
-
-    // 5.1.5 检查是否被 AI 找补归类保护（次优；若目标目录已被用户删除，自动回落至 rawMatches）
-    const rescuePaths =
-      rescuePinnedFileMap?.get(fileIdStr) ||
-      (Number.isFinite(fileIdNum) ? rescuePinnedFileMap?.get(String(fileIdNum)) : undefined)
-
-    if (rescuePaths && rescuePaths.length > 0) {
-      let placed = false
-      for (const p of rescuePaths) {
-        const targetNode = nodePathMap.get(normalizePathKey(p))
-        if (targetNode) {
-          pushUniqueFile(targetNode, file)
-          placed = true
-        }
-      }
-      if (placed) {
-        continue
-      }
-    }
-
-    // 5.2 获取该文件的候选路径余弦匹配得分
-    const matches: FilePathMatchItem[] =
-      rawMatches[fileKey] ||
-      (Number.isFinite(fileIdNum) ? rawMatches[fileIdNum] : undefined) ||
-      rawMatches[fileIdStr] ||
-      []
-
-    // 5.3 在实时滑块阈值 clampedY 上执行叶子优先两阶段路由 + Smooth Margin Guard
-    const hasLeafMetadata = matches.some(m => m.isLeaf !== undefined)
-    const isAliveCandidate = (m: FilePathMatchItem): boolean =>
-      m.score > 0 && nodePathMap.has(normalizePathKey(m.path))
-
-    /**
-     * 低置信单归属平滑歧义判定：
-     * - 仅在 clampedN === 1 && !fallbackToTop1IfEmpty && effectiveMargin > 0 时生效；
-     * - 竞争集限定于同阶段存活目录（防已删目录作幽灵 top2），并排除与 top1 互为祖先/子孙的项。
-     */
-    const isLowConfidenceAmbiguous = (
-      passedInStage: FilePathMatchItem[],
-      stageAliveCompetitors: FilePathMatchItem[]
-    ): boolean => {
-      if (clampedN !== 1 || fallbackToTop1IfEmpty || effectiveMargin <= 0) return false
-      if (passedInStage.length === 0) return false
-      if (stageAliveCompetitors.length < 2) return false
-      // 与 deduplicateAncestorPaths 同口径排序：高分优先，同分时更深路径优先（防父节点抢占 top1 掩盖子目录间歧义）
-      const sortedCompetitors = stageAliveCompetitors.slice().sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score
-        const depthA = normalizePathKey(a.path).split('/').length
-        const depthB = normalizePathKey(b.path).split('/').length
-        return depthB - depthA
-      })
-      const top1 = sortedCompetitors[0]
-      if (top1.score >= ambiguityConfidenceCeiling) return false
-      const norm1 = normalizePathKey(top1.path)
-      const top2 = sortedCompetitors.find(item => {
-        const norm2 = normalizePathKey(item.path)
-        return norm2 !== '' && !isAncestorOrDescendant(norm1, norm2)
-      })
-      if (!top2) return false
-      return top1.score - top2.score < effectiveMargin - MARGIN_EPSILON
-    }
-
-    let passed: FilePathMatchItem[]
-    let blockedByMarginGuard = false
-    if (hasLeafMetadata) {
-      const aliveLeaves = matches.filter(m => m.isLeaf !== false && isAliveCandidate(m))
-      const leafPassed = aliveLeaves.filter(m => m.score >= clampedY)
-      if (leafPassed.length > 0) {
-        if (isLowConfidenceAmbiguous(leafPassed, aliveLeaves)) {
-          // Phase A 触发歧义拒识：直接短路落入未归类，严禁回退至 Phase B 父目录
-          passed = []
-          blockedByMarginGuard = true
-        } else {
-          passed = leafPassed
-        }
-      } else {
-        const aliveParents = matches.filter(m => m.isLeaf === false && isAliveCandidate(m))
-        const parentPassed = aliveParents.filter(m => m.score >= clampedY)
-        if (parentPassed.length > 0 && isLowConfidenceAmbiguous(parentPassed, aliveParents)) {
-          passed = []
-          blockedByMarginGuard = true
-        } else {
-          passed = parentPassed
-        }
-      }
-    } else {
-      const aliveAll = matches.filter(isAliveCandidate)
-      const allPassed = aliveAll.filter(m => m.score >= clampedY)
-      if (allPassed.length > 0 && isLowConfidenceAmbiguous(allPassed, aliveAll)) {
-        passed = []
-        blockedByMarginGuard = true
-      } else {
-        passed = allPassed
-      }
-    }
-
-    // 5.3.1 保底防御机制
-    if (
-      !blockedByMarginGuard &&
-      passed.length === 0 &&
-      fallbackToTop1IfEmpty &&
-      matches.length > 0
-    ) {
-      const sortedMatches = matches.slice().sort((a, b) => b.score - a.score)
-      if (sortedMatches[0] && sortedMatches[0].score >= 0.05) {
-        passed = [sortedMatches[0]]
-      }
-    }
-
-    if (passed.length === 0) {
-      unclassifiedNode.files.push(file)
-      continue
-    }
-
-    // 5.4 祖先/子孙互斥去重后截取最多 n 个多归属候选路径
-    const dedupedPassed = deduplicateAncestorPaths(passed)
-    const topCandidates = dedupedPassed.slice(0, clampedN)
-
-    // 5.5 精确规范化全路径挂载（绝不按单级目录名模糊回退）
-    for (const cp of topCandidates) {
-      const targetNode = nodePathMap.get(normalizePathKey(cp.path))
+    const { matchedPaths, unclassifiedHits } = resolveSingleFileRouting(fileKey, routingCtx)
+    for (const norm of matchedPaths) {
+      const targetNode = nodePathMap.get(norm)
       if (targetNode) {
         pushUniqueFile(targetNode, file)
-      } else {
-        unclassifiedNode.files.push(file)
       }
+    }
+    for (let i = 0; i < unclassifiedHits; i++) {
+      unclassifiedNode.files.push(file)
     }
   }
 

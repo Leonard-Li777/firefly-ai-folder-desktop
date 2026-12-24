@@ -170,4 +170,41 @@ describe('ModeSelectView 3+2/3 结构化网格与高级 AI 门禁', () => {
     fireEvent.click(screen.getByText('工作流预置目录树'))
     expect(mockOnSelectMode).toHaveBeenCalledWith('workflow-preset')
   })
+
+  it('文件数 <= 温和提示阈值（如 10,000）时，不得展示大规模整理提示横幅', () => {
+    render(
+      <ModeSelectView
+        onSelectMode={mockOnSelectMode}
+        totalFileCount={10000}
+        hintThreshold={10000}
+      />
+    )
+
+    expect(screen.queryByTestId('large-scale-organize-hint-banner')).toBeNull()
+  })
+
+  it('文件数 > 温和提示阈值（如 15,000）时，展示可关闭的非阻断温和提示横幅且不阻塞模式卡片点击', () => {
+    const onGoToFilter = vi.fn()
+    render(
+      <ModeSelectView
+        onSelectMode={mockOnSelectMode}
+        totalFileCount={15000}
+        hintThreshold={10000}
+        onGoToFilterFiles={onGoToFilter}
+      />
+    )
+
+    const banner = screen.getByTestId('large-scale-organize-hint-banner')
+    expect(banner.textContent).toContain(
+      '当前共 15,000 个文件，系统将自动分批整理，过程中可随时停止'
+    )
+
+    // 筛选链接可用
+    fireEvent.click(screen.getByText('前往筛选部分文件'))
+    expect(onGoToFilter).toHaveBeenCalledTimes(1)
+
+    // 模式卡片可正常点击，不被横幅阻断
+    fireEvent.click(screen.getByText('智能聚类'))
+    expect(mockOnSelectMode).toHaveBeenCalledWith('smart-clustering')
+  })
 })

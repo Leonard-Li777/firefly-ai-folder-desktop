@@ -8,15 +8,19 @@ import {
   DIMENSION_CODES,
   CONTROLLED_CONCEPT_DETAILS,
   getCanonicalConceptName,
-  normalizeLogicalPath
+  normalizeLogicalPath,
+  ORGANIZE_COSINE_CHUNK_SIZE
 } from '@firefly/shared'
 import {
   PathCosineService,
   buildDirectoryPrompt,
   type CalculateFilePathsCosineRequest,
   type CalculateFilePathsCosineResponse,
+  type CompactPathCandidateTuple,
   type FileMetaItem,
-  type MediaDomainKey
+  type FilePathScoreResult,
+  type MediaDomainKey,
+  type PathCandidateHit
 } from '@firefly/core-engine'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { buildPresetDirectoryConceptCodesMap } from '../../config/local-workflow-source'
@@ -146,6 +150,36 @@ export interface OrganizeVectorMatchDeps {
   getConfig?: () => ConfigOrchestrator
   getCosineService?: () => PathCosineService
   createSemanticService?: (db: Database.Database) => FileSemanticRepresentationService
+}
+
+/** 流式分批余弦匹配结构化进度事件 */
+export interface CosineStreamProgressEvent {
+  taskId: string
+  batchSeq: number
+  phase: 'prepare' | 'matching'
+  processedFiles: number
+  totalFiles: number
+}
+
+/** 分批流式执行控制选项（向后兼容旧版 execute(request, onProgress) 调用） */
+export interface OrganizeVectorMatchExecuteOptions {
+  taskId?: string
+  signal?: AbortSignal
+  waitIfPaused?: () => Promise<void>
+  onStreamProgress?: (progress: CosineStreamProgressEvent) => void
+  onChunkResult?: (chunk: {
+    batchSeq: number
+    fileIds: number[]
+    matches: Record<number, PathCandidateHit[]>
+    results: Record<number, FilePathScoreResult>
+  }) => void
+  chunkSize?: number
+  yieldIntervalFiles?: number
+  yieldIntervalMs?: number
+}
+
+function yieldEventLoopTurn(): Promise<void> {
+  return new Promise(resolve => setImmediate(resolve))
 }
 
 /**
@@ -564,12 +598,69 @@ export class OrganizeVectorMatchOrchestrator {
   }
 
   /**
-   * 执行端到端预设目录向量匹配编排
+   * 执行端到端预设目录向量匹配编排（只读流式分批，严禁在本方法内写 SQLite）
    */
   public async execute(
     request: CalculateFilePathsCosineRequest & { force?: boolean },
-    onProgress?: (currentStep: number, totalSteps: number, message: string) => void
+    onProgress?: (currentStep: number, totalSteps: number, message: string) => void,
+    options?: OrganizeVectorMatchExecuteOptions
   ): Promise<CalculateFilePathsCosineResponse> {
+    const startTime = Date.now()
+    const taskId = options?.taskId || request.taskId || `cosine-${startTime}`
+    const signal = options?.signal
+    const waitIfPaused = options?.waitIfPaused
+    const onStreamProgress = options?.onStreamProgress
+    const chunkSize = Math.max(1, options?.chunkSize ?? ORGANIZE_COSINE_CHUNK_SIZE)
+    const yieldIntervalFiles = Math.max(1, options?.yieldIntervalFiles ?? 64)
+    const yieldIntervalMs = Math.max(1, options?.yieldIntervalMs ?? 30)
+
+    const allFileIds = Array.isArray(request.fileIds) ? request.fileIds : []
+    const totalFiles = allFileIds.length
+    let batchSeq = 0
+
+    const emitProgress = (
+      phase: 'prepare' | 'matching',
+      processedFiles: number,
+      legacyMessage: string
+    ) => {
+      batchSeq += 1
+      onStreamProgress?.({
+        taskId,
+        batchSeq,
+        phase,
+        processedFiles,
+        totalFiles
+      })
+      onProgress?.(processedFiles, totalFiles, legacyMessage)
+    }
+
+    const buildCancelledResponse = (
+      processedFiles: number,
+      activeProfile?: string,
+      activeDim?: number
+    ): CalculateFilePathsCosineResponse => {
+      const base: CalculateFilePathsCosineResponse = {
+        results: {},
+        cancelled: true,
+        processedFiles,
+        totalFiles,
+        floorThreshold: request.floorThreshold ?? 0.25,
+        toleranceDelta: request.toleranceDelta ?? 0.05,
+        maxCandidates: request.maxCandidates ?? 5,
+        activeProfile,
+        activeDim,
+        durationMs: Date.now() - startTime
+      }
+      if (request.compact) {
+        base.compact = true
+        base.pathTable = []
+        base.compactMatches = {}
+      } else {
+        base.matches = {}
+      }
+      return base
+    }
+
     const config = this.getConfig()
     const rawProfile = config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
     const mrlDim = config.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
@@ -595,32 +686,27 @@ export class OrganizeVectorMatchOrchestrator {
       activeDim = 384
     }
 
+    // Phase 0：准备目录路径向量、目录质心融合与双语介质词典
+    if (signal?.aborted) {
+      return buildCancelledResponse(0, activeProfile, activeDim)
+    }
+    if (waitIfPaused) {
+      await waitIfPaused()
+      if (signal?.aborted) {
+        return buildCancelledResponse(0, activeProfile, activeDim)
+      }
+    }
+    emitProgress('prepare', 0, 'prepare')
+
     const paths = request.paths || request.candidatePaths || []
-    const injectedFileVectors: Record<number, number[]> = request.injectedFileVectors
-      ? { ...request.injectedFileVectors }
-      : {}
+    const baseInjectedFileVectors = request.injectedFileVectors || {}
     const injectedPathVectors: Record<string, number[]> = request.injectedPathVectors
       ? { ...request.injectedPathVectors }
       : {}
-    const injectedFileMeta: Record<number, FileMetaItem> = request.injectedFileMeta
-      ? { ...request.injectedFileMeta }
-      : {}
+    const baseInjectedFileMeta = request.injectedFileMeta || {}
 
     const db = this.getDb()
     const semanticService = this.createSemanticService(db)
-
-    // 阶段 1：全量 fileIds 轻量单次查库（严禁 JOIN file_contents 大 BLOB）
-    let fpByFileId = new Map<number, string>()
-    if (db && request.fileIds && request.fileIds.length > 0) {
-      const loaded = semanticService.batchLoadFileMetaAndFingerprints(request.fileIds, currentLang)
-      fpByFileId = loaded.fpByFileId
-      for (const [fIdStr, meta] of Object.entries(loaded.metaByFileId)) {
-        const fId = Number(fIdStr)
-        if (!injectedFileMeta[fId]) {
-          injectedFileMeta[fId] = meta
-        }
-      }
-    }
 
     // 物化预置模板受控概念锚点并合并至 templateKeywordsMap（#162 Pivot-Option A）
     // 提升至 Stage 2 try 外，确保 Stage 2 降级与 Stage 4 Factor 2 computeTagScore 均能消费物化词
@@ -631,11 +717,9 @@ export class OrganizeVectorMatchOrchestrator {
       request.templateKeywordsMap
     )
 
-    // 阶段 2：双有界 LRU + 分批 64 动态超时向量补齐
+    // Phase 0.1：目录路径向量（先查 pathVectorCache，未命中分批 64 动态超时调用 batchEmbedText）
     try {
       const omni = this.getOmni()
-
-      // 2.1 目录路径向量（先查 pathVectorCache，未命中分批 64 动态超时调用 batchEmbedText）
       const missingPathPrompts: { path: string; prompt: string; cacheKey: string }[] = []
       for (const p of paths) {
         if (injectedPathVectors[p]) continue
@@ -654,6 +738,15 @@ export class OrganizeVectorMatchOrchestrator {
       }
 
       for (let i = 0; i < missingPathPrompts.length; i += EMBED_BATCH_SIZE) {
+        if (signal?.aborted) {
+          return buildCancelledResponse(0, activeProfile, activeDim)
+        }
+        if (waitIfPaused) {
+          await waitIfPaused()
+          if (signal?.aborted) {
+            return buildCancelledResponse(0, activeProfile, activeDim)
+          }
+        }
         const slice = missingPathPrompts.slice(i, i + EMBED_BATCH_SIZE)
         const dynamicTimeoutMs = Math.min(30000, Math.max(8000, slice.length * 300))
         try {
@@ -676,42 +769,7 @@ export class OrganizeVectorMatchOrchestrator {
             `[OrganizeVectorMatchOrchestrator] 目录路径批量嵌入失败 (batchSize=${slice.length}, timeoutMs=${dynamicTimeoutMs}): ${pathErr?.message ?? pathErr}`
           )
         }
-      }
-
-      // 2.2 文件向量（先按 fp:profile:dim 查 fileVectorCache，仅未命中走只读 getSemanticEvidences）
-      const missedFileIds: number[] = []
-      for (const fId of request.fileIds) {
-        if (injectedFileVectors[fId]) continue
-        const fp = fpByFileId.get(fId)
-        if (fp) {
-          const cached = this.fileVectorCache.get(`${fp}:${activeProfile}:${activeDim}`)
-          if (cached && cached.length === activeDim) {
-            injectedFileVectors[fId] = cached
-            continue
-          }
-        }
-        missedFileIds.push(fId)
-      }
-
-      if (missedFileIds.length > 0) {
-        const evidences = await semanticService.getSemanticEvidences(missedFileIds, {
-          requireVector: true,
-          readOnly: true,
-          embeddingProfile: activeProfile,
-          embeddingDim: activeDim,
-          onProgress
-        })
-        for (const ev of evidences) {
-          if (ev.vector && (ev.vector.length === activeDim || isTestEnvironment())) {
-            injectedFileVectors[ev.fileId] = ev.vector
-            if (ev.fileFingerprint) {
-              this.fileVectorCache.set(
-                `${ev.fileFingerprint}:${activeProfile}:${activeDim}`,
-                ev.vector
-              )
-            }
-          }
-        }
+        await yieldEventLoopTurn()
       }
     } catch (err: any) {
       logger.warn(
@@ -720,7 +778,11 @@ export class OrganizeVectorMatchOrchestrator {
       )
     }
 
-    // 阶段 3：增量整理目录质心融合
+    if (signal?.aborted) {
+      return buildCancelledResponse(0, activeProfile, activeDim)
+    }
+
+    // Phase 0.2：增量整理目录质心融合
     let centroidFusedPaths = 0
     if (request.vdirId && paths.length > 0) {
       centroidFusedPaths = await this.fuseExistingDirectoryCentroids(
@@ -733,30 +795,272 @@ export class OrganizeVectorMatchOrchestrator {
       )
     }
 
-    // 阶段 4：权威受控码双语介质词典物化 + 核心余弦打分
+    if (signal?.aborted) {
+      return buildCancelledResponse(0, activeProfile, activeDim)
+    }
+
+    // Phase 0.3：权威受控码双语介质词典物化
     const domainKeywordsByMedia =
       request.domainKeywordsByMedia ?? this.buildBilingualMediaDomainKeywords(db, currentLang)
 
     const cosineProfileHint =
       activeProfile === 'gemma_unified' ? `gemma_${activeDim}` : 'classic_light'
 
-    const response = this.getCosineService().calculateFilePathsCosine({
-      ...request,
-      templateKeywordsMap: effectiveTemplateKeywordsMap,
-      aiProfile: cosineProfileHint as any,
-      injectedFileVectors,
-      injectedPathVectors,
-      injectedFileMeta,
-      domainKeywordsByMedia
-    })
-    response.activeProfile = activeProfile
-    response.activeDim = activeDim
+    const cosineService = this.getCosineService()
 
-    if (response.diagnostics) {
-      response.diagnostics.centroidFusedPaths = centroidFusedPaths
+    // 若无文件则直接跑一次空集打分并返回
+    if (totalFiles === 0) {
+      const emptyResp = cosineService.calculateFilePathsCosine({
+        ...request,
+        fileIds: [],
+        templateKeywordsMap: effectiveTemplateKeywordsMap,
+        aiProfile: cosineProfileHint as any,
+        injectedFileVectors: {},
+        injectedPathVectors,
+        injectedFileMeta: {},
+        domainKeywordsByMedia
+      })
+      emptyResp.activeProfile = activeProfile
+      emptyResp.activeDim = activeDim
+      emptyResp.processedFiles = 0
+      emptyResp.totalFiles = 0
+      if (emptyResp.diagnostics) {
+        emptyResp.diagnostics.centroidFusedPaths = centroidFusedPaths
+      }
+      if (request.compact) {
+        delete emptyResp.matches
+        emptyResp.compact = true
+        emptyResp.pathTable = []
+        emptyResp.compactMatches = {}
+      }
+      return emptyResp
     }
 
-    return response
+    // Phase 1：按 chunkSize (1,000) 流式切片，片内每 64 文件或 30ms 微让步，保持 O(Chunk) 峰值内存
+    const mergedResults: Record<number, FilePathScoreResult> = {}
+    const mergedMatches: Record<number, PathCandidateHit[]> = {}
+    const pathIndexMap = new Map<string, number>()
+    const pathTable: string[] = []
+    const compactMatches: Record<number, CompactPathCandidateTuple[]> = {}
+
+    const getOrAddPathIndex = (p: string): number => {
+      const existing = pathIndexMap.get(p)
+      if (existing !== undefined) return existing
+      const idx = pathTable.length
+      pathTable.push(p)
+      pathIndexMap.set(p, idx)
+      return idx
+    }
+
+    let floorThreshold = request.floorThreshold ?? 0.25
+    let toleranceDelta = request.toleranceDelta ?? 0.05
+    let maxCandidates = request.maxCandidates ?? 5
+    let totalVectorHitFiles = 0
+    let totalFallbackRuleOnlyFiles = 0
+    let totalLeafRoutedFiles = 0
+    let totalParentFallbackFiles = 0
+    let vectorHitPaths = 0
+    let siblingCenteredPaths: number | undefined
+    let processedFiles = 0
+
+    for (let chunkStart = 0; chunkStart < totalFiles; chunkStart += chunkSize) {
+      if (signal?.aborted) {
+        return buildCancelledResponse(processedFiles, activeProfile, activeDim)
+      }
+      if (waitIfPaused) {
+        await waitIfPaused()
+        if (signal?.aborted) {
+          return buildCancelledResponse(processedFiles, activeProfile, activeDim)
+        }
+      }
+
+      const chunkFileIds = allFileIds.slice(chunkStart, chunkStart + chunkSize)
+      const chunkFileMeta: Record<number, FileMetaItem> = {}
+      const chunkFileVectors: Record<number, number[]> = {}
+      let fpByFileId = new Map<number, string>()
+
+      // 1.1 本片轻量查库（不碰 file_contents 大 BLOB）
+      if (db && chunkFileIds.length > 0) {
+        const loaded = semanticService.batchLoadFileMetaAndFingerprints(chunkFileIds, currentLang)
+        fpByFileId = loaded.fpByFileId
+        for (const [fIdStr, meta] of Object.entries(loaded.metaByFileId)) {
+          const fId = Number(fIdStr)
+          chunkFileMeta[fId] = baseInjectedFileMeta[fId] ?? meta
+        }
+      }
+      for (const fId of chunkFileIds) {
+        if (baseInjectedFileMeta[fId] && !chunkFileMeta[fId]) {
+          chunkFileMeta[fId] = baseInjectedFileMeta[fId]
+        }
+      }
+
+      // 1.2 本片文件向量（先查 fileVectorCache，未命中走只读 getSemanticEvidences）
+      try {
+        const missedFileIds: number[] = []
+        for (const fId of chunkFileIds) {
+          if (baseInjectedFileVectors[fId]) {
+            chunkFileVectors[fId] = baseInjectedFileVectors[fId]
+            continue
+          }
+          const fp = fpByFileId.get(fId)
+          if (fp) {
+            const cached = this.fileVectorCache.get(`${fp}:${activeProfile}:${activeDim}`)
+            if (cached && cached.length === activeDim) {
+              chunkFileVectors[fId] = cached
+              continue
+            }
+          }
+          missedFileIds.push(fId)
+        }
+
+        if (missedFileIds.length > 0) {
+          const evidences = await semanticService.getSemanticEvidences(missedFileIds, {
+            requireVector: true,
+            readOnly: true,
+            embeddingProfile: activeProfile,
+            embeddingDim: activeDim,
+            signal,
+            onProgress
+          })
+          for (const ev of evidences) {
+            if (ev.vector && (ev.vector.length === activeDim || isTestEnvironment())) {
+              chunkFileVectors[ev.fileId] = ev.vector
+              if (ev.fileFingerprint) {
+                this.fileVectorCache.set(
+                  `${ev.fileFingerprint}:${activeProfile}:${activeDim}`,
+                  ev.vector
+                )
+              }
+            }
+          }
+        }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[OrganizeVectorMatchOrchestrator] 在线向量提取阶段异常，降级至规则打分: ${err?.message ?? err}`
+        )
+      }
+
+      if (signal?.aborted) {
+        return buildCancelledResponse(processedFiles, activeProfile, activeDim)
+      }
+
+      // 1.3 片内微让步打分（每 64 文件或 30ms 调用 yieldEventLoopTurn 并检查 signal.aborted）
+      const chunkResults: Record<number, FilePathScoreResult> = {}
+      const chunkMatches: Record<number, PathCandidateHit[]> = {}
+      let lastYieldTime = Date.now()
+
+      for (let subStart = 0; subStart < chunkFileIds.length; subStart += yieldIntervalFiles) {
+        if (signal?.aborted) {
+          return buildCancelledResponse(processedFiles, activeProfile, activeDim)
+        }
+        if (waitIfPaused) {
+          await waitIfPaused()
+          if (signal?.aborted) {
+            return buildCancelledResponse(processedFiles, activeProfile, activeDim)
+          }
+        }
+
+        const subIds = chunkFileIds.slice(subStart, subStart + yieldIntervalFiles)
+        const subResp = cosineService.calculateFilePathsCosine({
+          ...request,
+          fileIds: subIds,
+          templateKeywordsMap: effectiveTemplateKeywordsMap,
+          aiProfile: cosineProfileHint as any,
+          injectedFileVectors: chunkFileVectors,
+          injectedPathVectors,
+          injectedFileMeta: chunkFileMeta,
+          domainKeywordsByMedia
+        })
+
+        floorThreshold = subResp.floorThreshold
+        toleranceDelta = subResp.toleranceDelta
+        maxCandidates = subResp.maxCandidates
+
+        if (subResp.diagnostics) {
+          totalVectorHitFiles += subResp.diagnostics.vectorHitFiles
+          totalFallbackRuleOnlyFiles += subResp.diagnostics.fallbackRuleOnlyFiles
+          totalLeafRoutedFiles += subResp.diagnostics.leafRoutedFiles
+          totalParentFallbackFiles += subResp.diagnostics.parentFallbackFiles
+          vectorHitPaths = subResp.diagnostics.vectorHitPaths
+          if (subResp.diagnostics.siblingCenteredPaths !== undefined) {
+            siblingCenteredPaths = subResp.diagnostics.siblingCenteredPaths
+          }
+        }
+
+        for (const fId of subIds) {
+          const res = subResp.results[fId]
+          if (res) {
+            mergedResults[fId] = res
+            chunkResults[fId] = res
+          }
+          const hits = subResp.matches?.[fId] ?? []
+          chunkMatches[fId] = hits
+          if (request.compact) {
+            compactMatches[fId] = hits.map(hit => [
+              getOrAddPathIndex(hit.path),
+              hit.score,
+              hit.isLeaf ? 1 : 0
+            ])
+          } else {
+            mergedMatches[fId] = hits
+          }
+        }
+
+        processedFiles += subIds.length
+
+        const now = Date.now()
+        if (
+          subStart + yieldIntervalFiles < chunkFileIds.length ||
+          now - lastYieldTime >= yieldIntervalMs
+        ) {
+          await yieldEventLoopTurn()
+          lastYieldTime = Date.now()
+        }
+      }
+
+      emitProgress('matching', processedFiles, `matching:${processedFiles}/${totalFiles}`)
+      options?.onChunkResult?.({
+        batchSeq,
+        fileIds: chunkFileIds,
+        matches: chunkMatches,
+        results: chunkResults
+      })
+    }
+
+    const finalResponse: CalculateFilePathsCosineResponse = {
+      results: mergedResults,
+      floorThreshold,
+      toleranceDelta,
+      maxCandidates,
+      activeProfile,
+      activeDim,
+      processedFiles,
+      totalFiles,
+      durationMs: Date.now() - startTime,
+      diagnostics: {
+        totalFiles,
+        vectorHitFiles: totalVectorHitFiles,
+        fallbackRuleOnlyFiles: totalFallbackRuleOnlyFiles,
+        totalPaths: paths.length,
+        vectorHitPaths,
+        centroidFusedPaths,
+        leafRoutedFiles: totalLeafRoutedFiles,
+        parentFallbackFiles: totalParentFallbackFiles,
+        ...(siblingCenteredPaths !== undefined ? { siblingCenteredPaths } : {})
+      }
+    }
+
+    if (request.compact) {
+      // 紧凑协议：仅返回 pathTable + compactMatches，严格省略旧 matches 字段
+      finalResponse.compact = true
+      finalResponse.pathTable = pathTable
+      finalResponse.compactMatches = compactMatches
+    } else {
+      finalResponse.matches = mergedMatches
+    }
+
+    return finalResponse
   }
 }
 

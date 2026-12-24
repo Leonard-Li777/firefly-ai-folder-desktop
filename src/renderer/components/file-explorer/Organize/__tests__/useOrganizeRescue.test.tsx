@@ -916,4 +916,113 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     })
     expect(mockReorganize).toHaveBeenCalledTimes(1)
   })
+
+  it('Ticket 04: 2,500 未归类文件自动找补按 firstPassPool 分池调度，前 3 轮处理 1000 / 1000 / 500 且全程开启微簇', async () => {
+    const unclassified2500 = Array.from({ length: 2500 }, (_, idx) => ({
+      id: idx + 1,
+      fileId: idx + 1,
+      name: `file_${idx + 1}.txt`,
+      path: `/a/file_${idx + 1}.txt`
+    }))
+
+    mockReorganize.mockImplementation(async (_vdirId: number, payload: any) => {
+      const files = payload.files || []
+      return {
+        success: true,
+        rescueDelta: files.map((f: any) => ({
+          fileId: String(f.id),
+          dirPath: '技术资料'
+        }))
+      }
+    })
+
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [],
+          subdirectories: [],
+          fileCount: 0
+        },
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: unclassified2500,
+          subdirectories: [],
+          fileCount: unclassified2500.length
+        }
+      ],
+      draftTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [],
+          subdirectories: [],
+          fileCount: 0
+        }
+      ],
+      hasRescueFailed: false
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    await act(async () => {
+      await result.current.handleAutoRescue()
+    })
+
+    expect(mockReorganize).toHaveBeenCalledTimes(3)
+    expect(mockReorganize.mock.calls[0][1].files).toHaveLength(1000)
+    expect(mockReorganize.mock.calls[0][1].enableClusterRescue).toBe(true)
+    expect(mockReorganize.mock.calls[1][1].files).toHaveLength(1000)
+    expect(mockReorganize.mock.calls[1][1].enableClusterRescue).toBe(true)
+    expect(mockReorganize.mock.calls[2][1].files).toHaveLength(500)
+    expect(mockReorganize.mock.calls[2][1].enableClusterRescue).toBe(true)
+  })
+
+  it('Ticket 04: 自动找补连续 3 轮请求错误触发熔断并弹出温和提示', async () => {
+    ;(toast.info as any).mockClear()
+    mockReorganize.mockResolvedValue({
+      success: false,
+      status: 'ERROR',
+      message: 'mock failure'
+    })
+
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [],
+          subdirectories: [],
+          fileCount: 0
+        },
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: [{ ...rescueFile1 }],
+          subdirectories: [],
+          fileCount: 1
+        }
+      ],
+      draftTree: [],
+      hasRescueFailed: false
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    await act(async () => {
+      await result.current.handleAutoRescue()
+    })
+
+    expect(mockReorganize).toHaveBeenCalledTimes(3)
+    expect(toast.info).toHaveBeenCalledWith('部分文件未能自动归类，可手动调整')
+  })
 })

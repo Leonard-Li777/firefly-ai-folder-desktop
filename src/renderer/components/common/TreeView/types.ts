@@ -1,7 +1,7 @@
 import React from 'react'
 
 /** 目录树默认展开模式 */
-export type TreeExpandMode = 'expand-first' | 'collapse-all' | 'expand-all'
+export type TreeExpandMode = 'expand-first' | 'collapse-all' | 'expand-all' | 'collapse-leaves'
 
 export interface TreeViewProps<TNode> {
   nodes: TNode[]
@@ -37,6 +37,10 @@ export interface TreeViewProps<TNode> {
   className?: string
   levelIndent?: number
   rowHeight?: number
+  /** 是否显式启用虚拟滚动（默认 false 保持既有调用方零回归；严禁运行中动态切换） */
+  virtualized?: boolean
+  /** 虚拟滚动上下预渲染行数（默认 12） */
+  overscan?: number
 
   /** HTML5 原生 Drag and Drop 拖拽支持 */
   onDragStart?: (node: TNode, event: React.DragEvent) => void

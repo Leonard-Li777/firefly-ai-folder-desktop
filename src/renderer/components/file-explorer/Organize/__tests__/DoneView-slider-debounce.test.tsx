@@ -127,4 +127,117 @@ describe('useOrganizeStore 滑块落盘防抖控制器 (AC-9)', () => {
     unmount()
     expect(flushSpy).toHaveBeenCalledTimes(1)
   })
+
+  it('Ticket 04: >3,000 文件拖动滑块仅运行轻量计数（零树拷贝、零 IPC），松手 onValueCommit 才全量重塑并调用 commitVirtualDirectoryDelta，卸载调用 flushVirtualDirectory', async () => {
+    const { computeReshapeDirectoryCounts, reshapeDirectoryTree } =
+      await import('../utils/reshape-directory-tree')
+
+    const outline: any[] = [
+      {
+        name: '文档',
+        parent: null,
+        files: [],
+        subdirectories: [
+          {
+            name: '合同',
+            parent: '文档',
+            files: [],
+            subdirectories: [],
+            fileCount: 0,
+            totalSize: 0
+          }
+        ],
+        fileCount: 0,
+        totalSize: 0
+      }
+    ]
+
+    const filesMap: Record<number, any> = {}
+    const rawMatches: Record<number, any[]> = {}
+    for (let i = 1; i <= 3005; i++) {
+      filesMap[i] = { id: i, fileId: i, name: `f_${i}.pdf`, size: 10 }
+      rawMatches[i] = [{ path: '文档/合同', score: i <= 1500 ? 0.85 : 0.25, isLeaf: true }]
+    }
+
+    // 1. 验证 computeReshapeDirectoryCounts 与 reshapeDirectoryTree 100% 同口径
+    const counts = computeReshapeDirectoryCounts({
+      baseTreeOutline: outline,
+      rawMatches,
+      filesMap,
+      y: 0.5,
+      n: 1
+    })
+    const full = reshapeDirectoryTree({
+      baseTreeOutline: outline,
+      rawMatches,
+      filesMap,
+      y: 0.5,
+      n: 1
+    })
+    expect(counts.unclassifiedCount).toBe(full.unclassifiedCount)
+    expect(counts.dirCounts['文档/合同']).toBe(full.tree[0].subdirectories[0].fileCount)
+    expect(counts.dirCounts['文档']).toBe(full.tree[0].fileCount)
+
+    // 2. DoneView >3,000 文件滑块拖动不触发 commitVirtualDirectoryDelta，松手（pointerUp）触发
+    const commitVirtualDirectoryDelta = vi.fn().mockResolvedValue({ success: true })
+    const flushVirtualDirectory = vi.fn().mockResolvedValue({ success: true })
+    ;(window as any).electronAPI = {
+      virtualDirectory: {
+        syncIncrementalDirectoryTree: vi.fn().mockResolvedValue(undefined),
+        commitVirtualDirectoryDelta,
+        flushVirtualDirectory
+      }
+    }
+
+    useOrganizeStore.setState({
+      draftTree: outline,
+      finalTree: full.tree,
+      filesMap,
+      rawMatches,
+      thresholdScore: 0.4,
+      maxCandidatesPerFile: 1,
+      unmatchedCount: full.unclassifiedCount
+    })
+
+    const baseProps: any = {
+      draft: { name: '万级测试', strategy: '策略' },
+      tree: full.tree,
+      allWorkspaceFiles: [],
+      toOrganizeFiles: [],
+      currentVDir: { id: 99, name: '万级测试' },
+      unmatchedCount: full.unclassifiedCount,
+      hasRescueFailed: false,
+      isAutoRescuing: false,
+      options: { flattenToRoot: false, skipEmptyDirs: false, allowCreateNew: false },
+      setOptions: vi.fn(),
+      onBack: vi.fn(),
+      onSave: vi.fn(),
+      onReset: vi.fn(),
+      onRescueUnclassified: vi.fn(),
+      onPauseAutoRescue: vi.fn()
+    }
+
+    const { container, unmount } = render(<DoneView {...baseProps} />)
+    const sliders = container.querySelectorAll('input[type="range"]')
+    expect(sliders.length).toBeGreaterThanOrEqual(1)
+
+    // 拖动期（仅 change）：零 IPC 提交
+    fireEvent.change(sliders[0], { target: { value: '0.6' } })
+    expect(commitVirtualDirectoryDelta).not.toHaveBeenCalled()
+
+    // 松手提交（pointerUp）：触发全量重塑与 commitVirtualDirectoryDelta
+    fireEvent.pointerUp(sliders[0])
+    expect(commitVirtualDirectoryDelta).toHaveBeenCalledTimes(1)
+    expect(commitVirtualDirectoryDelta).toHaveBeenCalledWith(
+      expect.objectContaining({
+        virtualDirectoryId: 99,
+        files: expect.any(Array),
+        replaceFileIds: expect.any(Array)
+      })
+    )
+
+    // 卸载触发主进程 flushVirtualDirectory
+    unmount()
+    expect(flushVirtualDirectory).toHaveBeenCalledWith(99)
+  })
 })

@@ -31,6 +31,11 @@ import type {
   ClusteringMode,
   OmniClusterDocument,
   OmniClusterResponse,
+  OmniClusterSessionCreateRequest,
+  OmniClusterSessionCreateResponse,
+  OmniClusterSessionAppendRequest,
+  OmniClusterSessionAppendResponse,
+  OmniClusterSessionRunRequest,
   OmniHowNetDescribeResult,
   OmniTextAnalysisResult,
   InspectControlledTagItem,
@@ -48,6 +53,10 @@ import {
   omniAiGetEmbeddingProfile,
   omniAiDescribeHowNet,
   omniAiClusterDocuments,
+  omniAiCreateClusterSession,
+  omniAiAppendClusterSession,
+  omniAiRunClusterSession,
+  omniAiDeleteClusterSession,
   omniAiSearchHybrid,
   omniAiIndexDocuments,
   omniAiInspectAds,
@@ -1174,6 +1183,46 @@ export class OmniService extends OmniServiceBase {
     signal?: AbortSignal
   ): Promise<OmniClusterResponse | null> {
     return omniAiClusterDocuments(this, options, timeoutMs, skipEnsureRunning, signal)
+  }
+
+  /**
+   * 创建内存聚类预热会话: POST /api/search/cluster/session/create
+   */
+  public async createClusterSession(
+    options: OmniClusterSessionCreateRequest = {},
+    timeoutMs: number = 15000,
+    signal?: AbortSignal
+  ): Promise<OmniClusterSessionCreateResponse | null> {
+    return omniAiCreateClusterSession(this, options, timeoutMs, signal)
+  }
+
+  /**
+   * 追加并分批量化预热会话向量: POST /api/search/cluster/session/append
+   */
+  public async appendClusterSession(
+    options: OmniClusterSessionAppendRequest,
+    timeoutMs: number = 60000,
+    signal?: AbortSignal
+  ): Promise<OmniClusterSessionAppendResponse | null> {
+    return omniAiAppendClusterSession(this, options, timeoutMs, signal)
+  }
+
+  /**
+   * 执行预热会话 HAC 建树: POST /api/search/cluster/session/run
+   */
+  public async runClusterSession(
+    options: OmniClusterSessionRunRequest,
+    timeoutMs: number = 120000,
+    signal?: AbortSignal
+  ): Promise<OmniClusterResponse | null> {
+    return omniAiRunClusterSession(this, options, timeoutMs, signal)
+  }
+
+  /**
+   * 幂等销毁预热会话: DELETE /api/search/cluster/session/:id
+   */
+  public async deleteClusterSession(sessionId: string, timeoutMs: number = 5000): Promise<boolean> {
+    return omniAiDeleteClusterSession(this, sessionId, timeoutMs)
   }
 
   /**

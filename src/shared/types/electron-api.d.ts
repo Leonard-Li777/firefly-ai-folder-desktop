@@ -893,6 +893,17 @@ declare global {
         getSavedDirectories: (workspaceDirectoryPath?: string) => Promise<SavedVirtualDirectory[]>
         deleteDirectory: (id: string, workspaceDirectoryPath?: string) => Promise<void>
         renameDirectory: (id: string, newName: string) => Promise<void>
+        commitVirtualDirectoryDelta?: (payload: {
+          virtualDirectoryId: number
+          files: Array<{
+            fileId: number
+            relativePath: string
+            meta?: string | null
+            hasExplicitMeta?: boolean
+          }>
+          replaceFileIds?: number[]
+        }) => Promise<{ success: boolean }>
+        flushVirtualDirectory?: (virtualDirectoryId?: number) => Promise<{ success: boolean }>
         isFirst: (workspaceDirectoryPath?: string) => Promise<boolean>
         cleanup: (workspaceDirectoryPath: string) => Promise<void>
         getAnalyzedFilesCount: (workspaceDirectoryPath?: string) => Promise<number>
@@ -1008,6 +1019,28 @@ declare global {
         getAnalyzedCount: (workspaceDirectoryPath: string) => Promise<number>
         matchPerspectivesAndStructures: (request: any) => Promise<any>
         calculateFilePathsCosine: (request: any) => Promise<any>
+        pauseCosine?: (taskId: string) => Promise<{ success: boolean }>
+        resumeCosine?: (taskId: string) => Promise<{ success: boolean }>
+        cancelCosine?: (taskId: string) => Promise<{ success: boolean }>
+        cancelSmartCluster?: (taskId: string) => Promise<{ success: boolean }>
+        onCosineProgress?: (
+          callback: (progress: {
+            taskId: string
+            batchSeq: number
+            phase: 'prepare' | 'matching'
+            processedFiles: number
+            totalFiles: number
+          }) => void
+        ) => () => void
+        onSmartClusterProgress?: (
+          callback: (progress: {
+            taskId: string
+            batchSeq: number
+            phase: 'prewarm' | 'clustering'
+            completed: number
+            total: number
+          }) => void
+        ) => () => void
         smartClusterHac: (params: {
           workspaceId?: number
           workspaceDirectoryPath?: string
@@ -1047,6 +1080,28 @@ declare global {
         onProgressUpdate: (callback: (progress: OrganizeProgress) => void) => () => void
         onPlanProgress: (callback: (progress: OrganizeProgress) => void) => void
         removePlanProgressListener: () => void
+        pauseCosine?: (taskId: string) => Promise<{ success: boolean }>
+        resumeCosine?: (taskId: string) => Promise<{ success: boolean }>
+        cancelCosine?: (taskId: string) => Promise<{ success: boolean }>
+        cancelSmartCluster?: (taskId: string) => Promise<{ success: boolean }>
+        onCosineProgress?: (
+          callback: (progress: {
+            taskId: string
+            batchSeq: number
+            phase: 'prepare' | 'matching'
+            processedFiles: number
+            totalFiles: number
+          }) => void
+        ) => () => void
+        onSmartClusterProgress?: (
+          callback: (progress: {
+            taskId: string
+            batchSeq: number
+            phase: 'prewarm' | 'clustering'
+            completed: number
+            total: number
+          }) => void
+        ) => () => void
       }
 
       // 空文件夹清理
