@@ -1,4 +1,5 @@
 import { logger, LogCategory } from '@firefly/shared'
+import { isSearchFreeEdition } from '../../../../shared/edition'
 import { getRegisteredAvEnhanceRuntime } from '../../ai/av-enhance-runtime-registry'
 import { LeaseRegistry } from '../lease-registry'
 import { MemoryProbe, memoryProbe } from '../memory-probe'
@@ -285,6 +286,9 @@ export abstract class ModuleHibernationCoordinatorBase {
   }
 
   notifyModuleResident(targetId: string, residentBytes?: number): void {
+    if (isSearchFreeEdition() && targetId === 'firefly-ai-engine') {
+      return
+    }
     logger.debug(
       LogCategory.SYSTEM,
       `[HibernationDiag] notifyModuleResident 收到调用: targetId=${targetId}, residentBytes=${residentBytes ?? 'unknown'}`
