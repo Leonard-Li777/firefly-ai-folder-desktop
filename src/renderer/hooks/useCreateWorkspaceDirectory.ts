@@ -9,6 +9,7 @@ import { useFileExplorerStore } from '../stores/app-store'
 import { useSettingsStore } from '../stores/settings-store'
 import { useTierStore } from '../stores/tier-store'
 import { getAuthGateRuntime } from '../lib/region-startup-gate'
+import { isSearchFreeEdition } from '../../shared/edition'
 
 export type WorkspaceDirType = 'SPEEDY' | 'PRIVATE'
 
@@ -121,7 +122,7 @@ async function runFolderPickerAndPersist(
       options?.navigate?.('/real-directory')
     }
 
-    if (targetDir?.id) {
+    if (targetDir?.id && !isSearchFreeEdition()) {
       useSettingsStore.getState().openWorkspaceSettings({
         workspaceId: targetDir.id,
         targetTab: 'wizard'
@@ -195,21 +196,24 @@ export function useCreateWorkspaceDirectory(options?: CreateWorkspaceOptions) {
         return
       }
 
-      const runtime = getAuthGateRuntime()
-      if (runtime.hydrationFailed || !runtime.startupGateHydrated) {
-        return
-      }
-      if (runtime.session.mode !== 'idle') {
-        return
-      }
+      // 萤核千寻（search_free）无账号/授权门禁，直接弹出系统目录选择器
+      if (!isSearchFreeEdition()) {
+        const runtime = getAuthGateRuntime()
+        if (runtime.hydrationFailed || !runtime.startupGateHydrated) {
+          return
+        }
+        if (runtime.session.mode !== 'idle') {
+          return
+        }
 
-      // 探索态或未进入正式授权态：立即以缓存视图或 online 弹可关闭登录窗
-      if (runtime.isGuestPreviewAllowed || !runtime.isAuthorizedFormalState) {
-        runtime.openOptionalAuth(
-          { kind: 'create_workspace', dirType },
-          runtime.cachedProbeView ?? 'online'
-        )
-        return
+        // 探索态或未进入正式授权态：立即以缓存视图或 online 弹可关闭登录窗
+        if (runtime.isGuestPreviewAllowed || !runtime.isAuthorizedFormalState) {
+          runtime.openOptionalAuth(
+            { kind: 'create_workspace', dirType },
+            runtime.cachedProbeView ?? 'online'
+          )
+          return
+        }
       }
 
       createWorkspaceInFlight = true
