@@ -544,13 +544,16 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 {/* 同作者旗舰产品推荐：萤核智能文件夹 */}
                 <div className="rounded-xl border border-primary/25 bg-primary/[0.04] dark:bg-primary/[0.07] p-4 shadow-2xs space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <span className="w-6 h-6 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
                         <Sparkles className="w-3.5 h-3.5" />
                       </span>
                       <h3 className="text-xs sm:text-sm font-semibold text-foreground">
                         {t('同作者旗舰神器 · 萤核智能文件夹')}
                       </h3>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                        {t('开源免费')}
+                      </span>
                     </div>
                     <Button
                       type="button"
