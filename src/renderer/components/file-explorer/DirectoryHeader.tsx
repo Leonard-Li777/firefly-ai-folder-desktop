@@ -6,7 +6,7 @@ import { PersistentTooltip } from '../common/PersistentTooltip'
 import { observeElementResize } from '../common/SplitPane/resize-state'
 import { UserAvatarMenu } from '../tier/UserAvatarMenu'
 import { WorkspaceDirectory, parseWorkspaceConfig, SettingsCategory } from '@firefly/types'
-import { logoIcon } from '../ui/icon'
+import { logoIcon, alightLogoIcon } from '../ui/icon'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { useConfigStore } from '../../stores/config-store'
@@ -556,7 +556,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           {/* Left Side: Logo and Title */}
           <div className="flex items-center space-x-2 flex-shrink-0">
             <img
-              src={logoIcon}
+              src={isSearchFree ? alightLogoIcon : logoIcon}
               width={24}
               height={24}
               className="object-contain flex-shrink-0"
