@@ -11487,6 +11487,26 @@ export default {
   '35413': 'Médio',
   '35414': 'Grande',
   '35477': 'Intervalo de legenda',
+  '35479':
+    '[Legendas bilíngues on-line em tempo real] Suporta geração local em tempo real de legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros ou sem legendas, tornando o reconhecimento e a tradução do idioma mais precisos e rápidos; suporta coexistência inteligente de placas gráficas e recuperação automática de exceções, e os prompts do componente abaixo do player podem ser fechados a qualquer momento',
+  '35480':
+    '[Grande atualização de clustering e organização inteligentes] Página de seleção do modo de organização recentemente revisada, o clustering inteligente oferece suporte à continuação em lote de diretórios muito grandes e prompts de progresso claros; uma nova visualização embutida do arquivo de arrastar e soltar é adicionada à página de conclusão, e o mecanismo de IA é automaticamente encontrado para compensar o tempo com um clique, e a fila de análise cede automaticamente durante a organização sem competir pelo poder de computação',
+  '35481':
+    '[Orientação para iniciantes em todo o site está online] 28 novas orientações de número de série foram adicionadas a 10 páginas principais (abrangendo linha do tempo de vídeo, leitura resumida de voz, organização e transferência e layout de diretório virtual), usando exibição mutuamente exclusiva e lembretes de salto leve, e evitando e não bloqueando automaticamente ao abrir o centro de plug-in',
+  '35482':
+    '[Aprimoramento de áudio e vídeo e fila unificada] Atualize a fila de análise unificada com quatro guias. O aprimoramento de áudio e vídeo divide as filas duplas para iniciar de forma independente e exibe o progresso do segmento e o consumo de tempo em tempo real. Ele oferece suporte ao reparo automático e tolerante a falhas de fatias de vídeo danificadas. Clique duas vezes na barra de progresso da barra inferior para fechar rapidamente a fila.',
+  '35483':
+    '[As visualizações 3D e de modelos são mais confiáveis] Reparos abrangentes para problemas de erro de visualização de modelos 3D e arquitetônicos, adicionando motivos de falha claros e nova tentativa de entrada com um clique, e isolando exceções de visualização para evitar atrasos de interface causados ​​por reinicializações repetidas da placa gráfica.',
+  '35484':
+    '[Aceleração de inicialização e economia de energia ociosa] Otimize de forma abrangente a inicialização da interface principal, grande rolagem de diretório e velocidade de leitura e gravação de banco de dados, suspenda automaticamente quando ocioso para liberar recursos, reduzindo significativamente a ocupação em segundo plano',
+  '35485':
+    '[Percepção gráfica individual e facilidade de uso discreto] A coordenação inteligente da coexistência e análise gráfica abre caminho ao reproduzir legendas ou executar operações e otimiza a estabilidade do modo de espera e detecção de placas multi-gráficas. Computadores e dispositivos de baixo perfil sem placas gráficas independentes funcionam com mais facilidade.',
+  '35486':
+    '[Visualização mais limpa e pesquisa mais precisa] Feche o agrupamento da lista na janela pop-up de configuração de exibição de exibição e a barra de ferramentas será mais simples; melhorar de forma abrangente o peso de recuperação de nomes de arquivos reais na pesquisa global e otimizar a precisão da classificação do tipo de arquivo e da determinação de conteúdo confidencial',
+  '35487':
+    '[A substituição e o download do mecanismo são mais estáveis] Corrigidas falhas de atualização a quente do mecanismo e falhas parciais de inicialização, nova tentativa automática aprimorada de falhas temporárias de download, isolamento de reconhecimento de modelo e compatibilidade de pacote de instalação multiplataforma, além de tornar o diagnóstico de log mais preciso',
+  '35488':
+    '[Calibração abrangente da experiência multilíngue] Adicionadas instruções completas para 10 idiomas na Microsoft App Store, otimizou o cabeçalho da fila de análise e vários prompts de interface e corrigiu os detalhes de exibição da tradução e exibição do nome do idioma.',
   '35498': 'O diretório de plugins antigo foi limpo e foram libertados {size} de espaço',
   '35586': 'Sair e cancelar a migração',
   '35587': 'Manter em execução',
@@ -14147,10 +14167,6 @@ export default {
   '39203': 'Classificação automática em segundos',
   '39204': 'Suporte para orientação numa frase',
   '39205': 'Mais maneiras de organizar',
-  '39210':
-    '[Benefícios para utilizadores gratuitos] Desbloqueie a análise básica de vídeos até 3 horas e gere facilmente etiquetas de linha temporal visual e resumos multilingues para filmes, aulas online e gravações de ecrã.',
-  '39214':
-    '[Melhoria no início de sessão e códigos promocionais] O início de sessão da versão para a China continental foi simplificado num guia claro de 3 passos com código QR ampliado da conta oficial; adicionado resgate de códigos promocionais e de convite com entrega imediata da subscrição e de Firecores.',
   '39221': 'Modo lento (poupança de memória)',
   '39222':
     'A memória de vídeo disponível está limitada, pelo que o modelo está a funcionar em modo lento para poupar memória e a análise de cada ficheiro demorará mais do que o habitual. O sistema alargou automaticamente o tempo de espera. Para acelerar, pode mudar para um modelo mais leve na Gestão de modelos.',
@@ -15044,22 +15060,6 @@ export default {
     'Está disponível uma nova versão do componente de execução de melhoria de áudio e vídeo. A atualização não requer transferir novamente o modelo.',
   '40570': 'A atualizar…',
   '40571': 'Atualizar agora',
-  '40580':
-    '[Lançamento da Melhoria de Áudio e Vídeo] Nova compreensão profunda nativa de áudio e vídeo e pesquisa conjunta audiovisual, com alternância num clique na barra inferior e migração flexível do diretório de modelos. A versão gratuita permite experimentar os primeiros 60% de cada vídeo (até 5 minutos); os membros atualizados processam automaticamente o vídeo inteiro.',
-  '40581':
-    '[Agrupamento com cabeçalhos fixos e melhoria de vista] Foi adicionada uma barra de ferramentas de agrupamento num clique às páginas de Ficheiros e Pesquisa, com navegação por cabeçalhos fixos por data de modificação, data de análise, tipo de ficheiro, estado de análise, tema de IA e cluster. O esquema dos cartões de pesquisa está mais compacto e claro.',
-  '40582':
-    '[Melhoria de eficiência para designers] Adicionada pré-visualização HD e reconhecimento inteligente para 25 formatos profissionais de design, RAW de câmara, texturas e projetos 3D, corrigidos problemas de pré-visualização de modelos CAD e 3D, tornando grandes conjuntos de ficheiros de design fáceis de consultar e organizar por diretório.',
-  '40583':
-    '[Arranque instantâneo] Otimizámos o arranque, o deslocamento em diretórios grandes e o desempenho da análise para que a interface principal abra de imediato. Adicionámos preenchimento automático em inatividade para gerar pré-visualizações HD e análise profunda de vídeos e ficheiros de design antigos em segundo plano, com progresso em tempo real na barra inferior.',
-  '40584':
-    '[Organização mais simples] A página de modo de organização destaca «Identity Blueprint» e «Smart Clustering», otimiza a classificação de fornecedores externos de IA e o guia de diretórios em três passos, avança automaticamente após a conclusão da primeira análise e permite exportar diretórios virtuais a qualquer momento.',
-  '40585':
-    '[Melhor para PCs de menores recursos] Adapta automaticamente os tempos de espera da análise ao hardware, mostra dicas úteis na barra inferior quando o processamento é lento, recua em segurança se a aceleração por GPU falhar e corrige falhas da melhoria de áudio e vídeo em alguns processadores domésticos.',
-  '40586':
-    '[Nomeação e etiquetagem mais fiáveis] Padroniza extensões de ficheiros para evitar duplicações e substituições acidentais de nomes personalizados, limpa automaticamente extensões redundantes e etiquetas duplicadas, melhora a classificação de banda desenhada e código, refina a limpeza de etiquetas em chinês e inglês e melhora a identificação de localizações de fotos.',
-  '40587':
-    '[Transferências mais estáveis e traduções mais completas] Adicionado botão de atualização automática e janela do registo de alterações (clique no número de versão na barra inferior a qualquer momento), suporte para fontes de transferência alternativas, verificação de integridade e Microsoft Store, corrigidos falsos alertas de suspensão e calibradas as traduções nos 10 idiomas.',
   '40592': 'Estrutura de arame 3D IGES',
   '40594': 'Objeto',
   '40598': 'Luz',

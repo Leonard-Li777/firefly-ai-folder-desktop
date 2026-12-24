@@ -846,7 +846,7 @@
       "src/renderer/components/common/FooterNoticeBanner.tsx(4848-4854)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(11813-11819)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(11846-11852)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(14895-14901)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(14925-14931)"
     ],
     "$id": 39465,
     "$reviewed": {
@@ -1198,7 +1198,7 @@
     "$files": [
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(20585-20591)",
       "src/renderer/components/common/ErrorBoundary.tsx(4419-4425)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(18623-18629)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(18653-18659)"
     ],
     "$id": 3892,
     "$reviewed": {
@@ -7615,7 +7615,7 @@
     "de-DE": "Die aktuelle Umgebung unterstützt keine Offline-Übersetzungsschnittstelle.",
     "fr-FR": "L'environnement actuel ne prend pas en charge l'interface de traduction hors ligne.",
     "ko-KR": "현재 환경은 오프라인 번역 인터페이스를 지원하지 않습니다.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(6424-6442)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(6454-6472)"],
     "$id": 35379
   },
   "翻译失败，请确认本地 AI 引擎已启动后重试": {
@@ -7628,7 +7628,7 @@
     "de-DE": "Die Übersetzung ist fehlgeschlagen. Bitte bestätigen Sie, dass die lokale KI-Engine gestartet wurde, und versuchen Sie es erneut",
     "fr-FR": "Échec de la traduction. Veuillez confirmer que le moteur IA local a été démarré et réessayer.",
     "ko-KR": "번역에 실패했습니다. 로컬 AI 엔진이 시작되었는지 확인한 후 다시 시도하세요.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(6888-6914)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(6918-6944)"],
     "$id": 35380
   },
   "翻译失败，请稍后重试": {
@@ -7641,7 +7641,7 @@
     "de-DE": "Die Übersetzung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec de la traduction, veuillez réessayer plus tard",
     "ko-KR": "번역에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(7056-7070)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(7086-7100)"],
     "$id": 35381
   },
   "翻译当前文本": {
@@ -7655,8 +7655,8 @@
     "fr-FR": "Traduire le texte actuel",
     "ko-KR": "현재 텍스트 번역",
     "$files": [
-      "src/renderer/components/common/QuickTranslatePopover.tsx(11877-11887)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(11910-11920)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(11907-11917)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(11940-11950)"
     ],
     "$id": 35382
   },
@@ -7671,8 +7671,8 @@
     "fr-FR": "Traduction de texte",
     "ko-KR": "텍스트 번역",
     "$files": [
-      "src/renderer/components/common/QuickTranslatePopover.tsx(12668-12676)",
-      "src/renderer/components/common/QuickTranslatePopover.tsx(13836-13844)"
+      "src/renderer/components/common/QuickTranslatePopover.tsx(12698-12706)",
+      "src/renderer/components/common/QuickTranslatePopover.tsx(13866-13874)"
     ],
     "$id": 35383
   },
@@ -7686,7 +7686,7 @@
     "de-DE": "Zielsprache",
     "fr-FR": "Langue cible",
     "ko-KR": "대상 언어",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(14229-14237)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(14259-14267)"],
     "$id": 35384
   },
   "尚未安装「通用离线翻译」插件，安装后即可在本地离线翻译文本与字幕。": {
@@ -7699,7 +7699,7 @@
     "de-DE": "Das Plug-in „Universal Offline Translation“ wurde nicht installiert. Nach der Installation können Texte und Untertitel lokal offline übersetzt werden.",
     "fr-FR": "Le plug-in \"Universal Offline Translation\" n'est pas installé. Une fois installés, le texte et les sous-titres peuvent être traduits localement hors ligne.",
     "ko-KR": "\"Universal Offline Translation\" 플러그인이 설치되지 않았습니다. 일단 설치되면 텍스트와 자막을 로컬에서 오프라인으로 번역할 수 있습니다.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(15913-15950)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(15943-15980)"],
     "$id": 35385
   },
   "前往插件中心安装": {
@@ -7712,7 +7712,7 @@
     "de-DE": "Gehen Sie zur Installation zum Plug-in-Center",
     "fr-FR": "Accédez au centre de plug-ins pour installer",
     "ko-KR": "플러그인 센터에 가서 설치하세요",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(16481-16493)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(16511-16523)"],
     "$id": 35386,
     "$reviewed": {
       "ar-EG": "4f1a4579",
@@ -7735,7 +7735,7 @@
     "de-DE": "Der Text überschreitet die maximal unterstützte Einzellänge des aktuellen Modells ({max} Wörter). Nur die ersten {max} Wörter werden übersetzt. Weitere Übersetzungen und inkrementelle Übersetzungen werden derzeit nicht unterstützt.",
     "fr-FR": "Le texte dépasse la longueur maximale prise en charge par le modèle actuel ({max} mots). Seuls les {max} premiers mots sont traduits. Les traductions supplémentaires et les traductions incrémentielles ne sont pas prises en charge pour le moment.",
     "ko-KR": "텍스트가 현재 모델에서 지원되는 최대 단일 길이({max} 단어)를 초과합니다. 처음 {max} 단어만 번역됩니다. 현재 추가 번역 및 증분 번역은 지원되지 않습니다.",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17064-17148)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17094-17178)"],
     "$id": 35387
   },
   "正在调用本地翻译模型...": {
@@ -7748,7 +7748,7 @@
     "de-DE": "Aufruf des lokalen Übersetzungsmodells...",
     "fr-FR": "Appel du modèle de traduction local...",
     "ko-KR": "로컬 번역 모델을 호출하는 중...",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17788-17805)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(17818-17835)"],
     "$id": 35388
   },
   "已复制": {
@@ -7761,7 +7761,7 @@
     "de-DE": "Kopiert",
     "fr-FR": "Copié",
     "ko-KR": "복사됨",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19862-19869)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19892-19899)"],
     "$id": 35389,
     "$reviewed": {
       "ar-EG": "3208784f",
@@ -7785,7 +7785,7 @@
     "de-DE": "Übersetzung kopieren",
     "fr-FR": "Copier la traduction",
     "ko-KR": "번역 복사",
-    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19873-19881)"],
+    "$files": ["src/renderer/components/common/QuickTranslatePopover.tsx(19903-19911)"],
     "$id": 35390
   },
   "开通当前虚拟目录访问权限": {
