@@ -187,8 +187,21 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
       onClick={e => {
         const isCheckboxClick = !!(e.target as HTMLElement).closest('.checkbox-cell')
         if (!isCheckboxClick) {
+          const wasSelectedBeforeClick = Boolean(
+            fileItem?.path &&
+            getLatestSelectedFiles().some(f => f?.path && isPathEqual(f.path, fileItem.path))
+          )
           onItemClick(index, e)
-          handleSingleClickPreview()
+          const isStillSelectedAfterClick = Boolean(
+            fileItem?.path &&
+            getLatestSelectedFiles().some(f => f?.path && isPathEqual(f.path, fileItem.path))
+          )
+          const didDeselect =
+            (wasSelectedBeforeClick && !isStillSelectedAfterClick) ||
+            ((e.ctrlKey || e.metaKey) && wasSelectedBeforeClick)
+          if (!didDeselect) {
+            handleSingleClickPreview()
+          }
         }
       }}
       onContextMenu={e => onContextMenu(e, item)}

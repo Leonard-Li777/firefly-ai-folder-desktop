@@ -59,10 +59,13 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
 
   // 当路由切回真实目录页面或选中项发生变化时，自动刷新/恢复属于当前页面的预览
   useEffect(() => {
-    if (location.pathname === '/real-directory') {
+    if (location.pathname === '/' || location.pathname === '/real-directory') {
       const splitState = usePreviewOverlayStore.getState()
       const pageMode = splitState.pageStates[PAGE_IDS.REAL_DIRECTORY]?.mode ?? 'split'
       if (pageMode === 'split') {
+        const hasPagePreview =
+          Boolean(splitState.pageStates[PAGE_IDS.REAL_DIRECTORY]?.filePath) ||
+          (splitState.activePageId === PAGE_IDS.REAL_DIRECTORY && Boolean(splitState.filePath))
         if (
           selectedItem &&
           selectedItem.path &&
@@ -87,10 +90,10 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
                 PAGE_IDS.REAL_DIRECTORY
               )
             }
-          } else if (splitState.activePageId === PAGE_IDS.REAL_DIRECTORY && splitState.filePath) {
+          } else if (hasPagePreview) {
             splitState.clearPreview(PAGE_IDS.REAL_DIRECTORY)
           }
-        } else if (splitState.activePageId === PAGE_IDS.REAL_DIRECTORY && splitState.filePath) {
+        } else if (hasPagePreview) {
           splitState.clearPreview(PAGE_IDS.REAL_DIRECTORY)
         }
       }

@@ -8,14 +8,19 @@ import {
   type WatchdogState
 } from '../FilePreview/layout-utils'
 
-/** 切换或卸载视频预览前同步切断 Chromium 媒体管线与底层连接，避免大文件/软解流残留解码器导致界面假死 */
-export function releaseVideoElementMedia(video: HTMLVideoElement | null): void {
-  if (!video) return
+/** 切换或卸载音视频预览前同步切断 Chromium 媒体管线与底层连接，避免大文件/软解流残留解码器导致音轨泄漏或界面假死 */
+export function releaseVideoElementMedia(media: HTMLMediaElement | null): void {
+  if (!media) return
   if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
   try {
-    if (!video.paused) video.pause()
-    video.removeAttribute('src')
-    video.load()
+    media.muted = true
+    media.autoplay = false
+    media.pause()
+    media.removeAttribute('src')
+    if ('srcObject' in media && media.srcObject) {
+      media.srcObject = null
+    }
+    media.load()
   } catch {
     // 兼容无原生多媒体实现的单测或受限环境
   }
@@ -270,7 +275,14 @@ export function useVideoStreamPlayback({
     const myOpGen = ++seekOpGenRef.current
     try {
       const result = await window.electronAPI?.utils?.prepareVideoStream?.(filePath, startSec)
-      if (myOpGen !== seekOpGenRef.current) return
+      if (myOpGen !== seekOpGenRef.current) {
+        if (result?.streamId) {
+          Promise.resolve(window.electronAPI?.utils?.releaseVideoStream?.(result.streamId)).catch(
+            () => undefined
+          )
+        }
+        return
+      }
       if (!result?.success || !result.streamId || !result.streamUrl) {
         logger.warn(LogCategory.RENDERER, '[视频预览] 流式播放准备失败:', result?.error)
         fallbackToStatic()
@@ -544,6 +556,18 @@ export function useVideoStreamPlayback({
       releaseVideoElementMedia(outgoingVideo)
     }
   }, [filePath, category, streamSession?.streamId])
+
+  // 组件卸载时递增代际并清理挂起的 Seek 防抖计时器，防止卸载后在途 prepareVideoStream 回写泄露流句柄
+  useEffect(() => {
+    return () => {
+      seekOpGenRef.current += 1
+      watchdogGenRef.current += 1
+      if (seekDebounceRef.current) {
+        clearTimeout(seekDebounceRef.current)
+        seekDebounceRef.current = null
+      }
+    }
+  }, [])
 
   /** Seek 切换新流就绪后自动恢复播放（仅消费一次，避免与 loadeddata/canplay 双触发） */
   const tryResumeStreamPlay = (v: HTMLVideoElement) => {
