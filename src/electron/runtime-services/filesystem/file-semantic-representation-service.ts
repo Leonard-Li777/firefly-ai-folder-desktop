@@ -71,6 +71,8 @@ export interface ResolveEvidenceOptions {
   vectorChunkSize?: number
   /** 进度通知回调（用于推送提取特征向量批次进度） */
   onProgress?: (currentStep: number, totalSteps: number, message: string) => void
+  /** 可选取消信号，透传至分批数据库读取与 JIT 向量拉取 */
+  signal?: AbortSignal
 }
 
 /**
@@ -273,6 +275,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
 
     // 1. 批量读取物理文件与主库基础元数据（使用 json_each 单参数绑定）
     for (let i = 0; i < uniqueFileIds.length; i += dbChunkSize) {
+      if (options?.signal?.aborted) {
+        return []
+      }
       const chunk = uniqueFileIds.slice(i, i + dbChunkSize)
       try {
         const sql = `

@@ -599,6 +599,73 @@ export type OmniClusterResponse =
       error: string
     }
 
+export interface OmniClusterSessionCreateRequest {
+  embeddingProfile?: string
+  embeddingDim?: number
+}
+
+export interface OmniClusterSessionCreateResponse {
+  success: boolean
+  sessionId: string
+  epoch: number
+  embeddingProfile: string
+  embeddingDim: number
+  errorCode?: string
+  error?: string
+}
+
+export type OmniClusterSessionAppendItem = OmniClusterDocument & {
+  fileId: number
+}
+
+export interface OmniClusterSessionAppendRequest {
+  sessionId: string
+  epoch?: number
+  items: OmniClusterSessionAppendItem[]
+}
+
+export interface OmniClusterSessionAppendResponse {
+  success: boolean
+  sessionId: string
+  epoch?: number
+  appendedCount: number
+  totalCount: number
+  approxBytes: number
+  unprocessedFileIds: number[]
+  errorCode?: string
+  error?: string
+}
+
+export interface OmniClusterSessionRunRequest {
+  sessionId: string
+  epoch?: number
+  expectedCount?: number
+  prompt?: string
+  promptEmbedding?: number[]
+  distanceThreshold?: number
+  coarseDistanceThreshold?: number
+  maxLeafSize?: number
+  maxDepth?: number
+  maxRootDirectories?: number
+  maxSubdirectories?: number
+  similarityFloor?: number
+  similarityStep?: number
+  clusteringMode?: ClusteringMode
+  includeAttributeKeywords?: boolean
+  bannedNamingLemmas?: string[]
+  minClusterSize?: number
+  disableKeywordJaccard?: boolean
+  allowSingleFallbackCluster?: boolean
+  enableMeanCentering?: boolean
+  namingStrategy?: 'keyword_consensus' | 'ontology_medoid'
+  constraints?: {
+    mustLink: Array<[string, string]>
+    cannotLink: Array<[string, string]>
+  }
+  enableGuardedAbsorption?: boolean
+  guardedAbsorptionMinSimilarity?: number
+}
+
 export interface OmniHowNetSlot {
   role: string
   target: string

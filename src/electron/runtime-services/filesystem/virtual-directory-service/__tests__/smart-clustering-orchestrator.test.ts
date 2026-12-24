@@ -450,4 +450,132 @@ describe('SmartClusteringOrchestrator V3 P0 (T0-T3)', () => {
     const fetchInit = fakeHost.omniFetch.mock.calls[0][1]
     expect(JSON.parse(fetchInit.body)).toMatchObject({ jitBudgetMs: 80_000 })
   })
+
+  it('Ticket 03 (Slice 3): >300 文件自动切入四段式预热会话（500/批）并推送结构化 phase/completed/total 进度', async () => {
+    const count = 620
+    const insertFile = db.prepare(
+      `INSERT INTO workspace_files (id, workspace_id, path, name, file_fingerprint, is_analyzed) VALUES (?, 10, ?, ?, ?, 1)`
+    )
+    const insertMeta = db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES (?, ?)`)
+    const insertContent = db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, content) VALUES (?, ?)`
+    )
+    for (let i = 1; i <= count; i++) {
+      const fp = `fp-prewarm-${i}`
+      insertFile.run(i, `/ws/f${i}.txt`, `f${i}.txt`, fp)
+      insertMeta.run(fp, `文件_${i}`)
+      insertContent.run(fp, `内容 ${i}`)
+    }
+
+    const createSpy = vi.spyOn(omniService, 'createClusterSession').mockResolvedValue({
+      success: true,
+      sessionId: 'sess-001',
+      epoch: 1,
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384
+    })
+    const appendSpy = vi
+      .spyOn(omniService, 'appendClusterSession')
+      .mockImplementation(async req => ({
+        success: true,
+        sessionId: req.sessionId,
+        epoch: req.epoch,
+        appendedCount: req.items.length,
+        totalCount: req.items.length,
+        approxBytes: req.items.length * 512,
+        unprocessedFileIds: []
+      }))
+    const runSpy = vi.spyOn(omniService, 'runClusterSession').mockResolvedValue({
+      success: true,
+      result: {
+        clusters: [
+          {
+            id: 'c1',
+            folderName: '批处理归档',
+            fingerprints: Array.from({ length: count }, (_, idx) => `fp-prewarm-${idx + 1}`),
+            subClusters: []
+          }
+        ],
+        unclassifiedFiles: [],
+        totalFiles: count,
+        clusterCount: 1,
+        durationMs: 12
+      }
+    })
+    const clusterSpy = vi.spyOn(omniService, 'clusterDocuments')
+
+    const progressEvents: Array<{ phase: string; completed: number; total: number }> = []
+    let createdSid = ''
+    const orchestrator = new SmartClusteringOrchestrator({ db })
+    const outcome = await orchestrator.generateSchemeWithMeta(10, undefined, undefined, {
+      onSessionCreated: sid => {
+        createdSid = sid
+      },
+      onProgress: ev => {
+        progressEvents.push(ev)
+      }
+    })
+
+    expect(outcome.ok).toBe(true)
+    expect(createdSid).toBe('sess-001')
+    expect(createSpy).toHaveBeenCalledTimes(1)
+    // 620 / 500 = 2 批（500 + 120）
+    expect(appendSpy).toHaveBeenCalledTimes(2)
+    expect(appendSpy.mock.calls[0][0].items).toHaveLength(500)
+    expect(appendSpy.mock.calls[1][0].items).toHaveLength(120)
+    expect(runSpy).toHaveBeenCalledTimes(1)
+    expect(runSpy.mock.calls[0][0].expectedCount).toBe(count)
+    expect(clusterSpy).not.toHaveBeenCalled()
+    expect(progressEvents).toEqual([
+      { phase: 'prewarm', completed: 500, total: 620 },
+      { phase: 'prewarm', completed: 620, total: 620 },
+      { phase: 'clustering', completed: 620, total: 620 }
+    ])
+  })
+
+  it('Ticket 03 (Slice 3): SESSION_CAPACITY_EXCEEDED 返回 session_capacity_exceeded 并清理会话', async () => {
+    const count = 350
+    const insertFile = db.prepare(
+      `INSERT INTO workspace_files (id, workspace_id, path, name, file_fingerprint, is_analyzed) VALUES (?, 10, ?, ?, ?, 1)`
+    )
+    const insertMeta = db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES (?, ?)`)
+    const insertContent = db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, content) VALUES (?, ?)`
+    )
+    for (let i = 1; i <= count; i++) {
+      const fp = `fp-cap-${i}`
+      insertFile.run(i, `/ws/c${i}.txt`, `c${i}.txt`, fp)
+      insertMeta.run(fp, `文档_${i}`)
+      insertContent.run(fp, `内容 ${i}`)
+    }
+
+    vi.spyOn(omniService, 'createClusterSession').mockResolvedValue({
+      success: true,
+      sessionId: 'sess-cap',
+      epoch: 2,
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384
+    })
+    vi.spyOn(omniService, 'appendClusterSession').mockResolvedValue({
+      success: false,
+      sessionId: 'sess-cap',
+      appendedCount: 0,
+      totalCount: 100000,
+      approxBytes: 85 * 1024 * 1024,
+      unprocessedFileIds: [1],
+      errorCode: 'SESSION_CAPACITY_EXCEEDED',
+      error: 'capacity exceeded'
+    })
+    const deleteSpy = vi.spyOn(omniService, 'deleteClusterSession').mockResolvedValue(true)
+
+    const orchestrator = new SmartClusteringOrchestrator({ db })
+    const outcome = await orchestrator.generateSchemeWithMeta(10)
+
+    expect(outcome).toEqual({
+      ok: false,
+      failureReason: 'session_capacity_exceeded',
+      resumable: false
+    })
+    expect(deleteSpy).toHaveBeenCalledWith('sess-cap')
+  })
 })

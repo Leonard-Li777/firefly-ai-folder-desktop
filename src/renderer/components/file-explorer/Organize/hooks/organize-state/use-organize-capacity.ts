@@ -15,7 +15,8 @@ interface UseOrganizeCapacityParams {
 }
 
 /**
- * 容量门禁域：单次整理容量上限、切片/穿透控制与进入主流程前的拦截分流。
+ * 容量提示域：单次整理非阻断温和提示阈值（默认 10,000）与辅助筛选导航。
+ * 已撤除旧版 3,000 拦截弹窗：任何规模均直接放行进入批量整理主流程，由后端无上限分批流水线承载。
  */
 export function useOrganizeCapacity({ rawToOrganizeCount }: UseOrganizeCapacityParams) {
   const { t } = useVoerkaI18n(i18nScope)
@@ -28,7 +29,7 @@ export function useOrganizeCapacity({ rawToOrganizeCount }: UseOrganizeCapacityP
   const stage = useOrganizeStore(s => s.stage)
   const setStage = useOrganizeStore(s => s.setStage)
 
-  // ─── 配置中心：单次整理容量上限（默认 3,000）与切片/穿透控制 ──────────────────
+  // ─── 配置中心：非阻断温和提示阈值（生产默认 10,000，开发默认 100） ──────────────────
   // R-20 双层 getter 硬规则：渲染层禁止 getState().getConfigValue()，统一经 useConfigValue 取活值
   const organizeCapacityLimit =
     useConfigValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? DEFAULT_ORGANIZE_CAPACITY_LIMIT
@@ -38,27 +39,26 @@ export function useOrganizeCapacity({ rawToOrganizeCount }: UseOrganizeCapacityP
   const setBypassCapacityLimit = useOrganizeStore(s => s.setBypassCapacityLimit)
   const [isCapacityExceeded, setIsCapacityExceeded] = useState(false)
   const [capacityExceededCount, setCapacityExceededCount] = useState(0)
+  // 历史拦截弹窗状态已退役（恒为 false），保留字段签名兼容现有解构调用方
   const [showCapacityLimitDialog, setShowCapacityLimitDialog] = useState(false)
 
-  // 监听路由离开 /organize 页面时清理弹窗，避免幽灵穿透
+  // 监听路由离开 /organize 页面时清理提示标记
   useEffect(() => {
     if (location.pathname !== '/organize') {
       setShowCapacityLimitDialog(false)
     }
   }, [location.pathname])
 
-  // 返回整理首页时自动复位超限警告标记
+  // 返回整理首页时自动复位超限提示标记
   useEffect(() => {
     if (stage === 'root-mode-select') {
       setIsCapacityExceeded(false)
     }
   }, [stage])
 
-  // ─── 批量整理入口容量门禁拦截与分流控制 ──────────────────────────────────
+  // ─── 批量整理入口直通放行（零拦截弹窗；> organizeCapacityLimit 仅记录温和提示标记） ──────
   const handleAttemptEnterModeSelect = useCallback(
     (targetStage: Stage = 'mode-select') => {
-      // 1. 如果目标阶段不是批量整理主流程（例如 batch-rename, batch-tag, batch-duplicate, root-mode-select），
-      // 属于前置卫星工具或首页，不需要受容量限制阻断，直接无条件放行切换！
       const isMainOrganizeStage =
         targetStage !== 'root-mode-select' &&
         targetStage !== 'batch-rename' &&
@@ -70,29 +70,19 @@ export function useOrganizeCapacity({ rawToOrganizeCount }: UseOrganizeCapacityP
         return
       }
 
-      const currentBypass = useOrganizeStore.getState().bypassCapacityLimit
-      const currentOverride = useOrganizeStore.getState().organizeFileLimitOverride
-
-      // 若用户已确认风险 (bypass) 或已设定切片前批次，直接放行进入
-      if (currentBypass || currentOverride !== null) {
-        setStage(targetStage)
-        return
-      }
-
-      // 仅在尝试进入批量整理主流程时校验容量
       if (rawToOrganizeCount > organizeCapacityLimit) {
         logger.info(
           LogCategory.FILE_ORGANIZATION,
-          `[整理门禁] 待整理文件数 (${rawToOrganizeCount}) 超出上限 ${organizeCapacityLimit}，拦截进入批量整理主流程并弹窗`
+          `[整理提示] 待整理文件数 (${rawToOrganizeCount}) 超过温和提示阈值 ${organizeCapacityLimit}，直通进入分批整理流程`
         )
         setIsCapacityExceeded(true)
         setCapacityExceededCount(rawToOrganizeCount)
-        setShowCapacityLimitDialog(true)
-        return
+      } else {
+        setIsCapacityExceeded(false)
+        setCapacityExceededCount(0)
       }
 
-      setIsCapacityExceeded(false)
-      setCapacityExceededCount(0)
+      setShowCapacityLimitDialog(false)
       setStage(targetStage)
     },
     [organizeCapacityLimit, rawToOrganizeCount, setStage]

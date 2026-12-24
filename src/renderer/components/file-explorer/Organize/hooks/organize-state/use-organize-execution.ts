@@ -89,6 +89,7 @@ export function useOrganizeExecution({
 
   const reorganizeTaskRef = useRef<Promise<any> | null>(null)
   const isForceReorganizeRef = useRef(false)
+  const activeCosineTaskIdRef = useRef<string | null>(null)
 
   // R-20 双层 getter 硬规则：渲染层禁止 getState().getConfigValue()，
   // 队列批大小统一经 useConfigValue 取活值（config-sync 装载后自动生效）
@@ -253,24 +254,85 @@ export function useOrganizeExecution({
           (draft?.name && String(draft.name).trim()) ||
           undefined
 
-        const cosineRes = await window.electronAPI!.organizeRealDirectory.calculateFilePathsCosine({
-          workspaceId: currentWorkspaceDirectory.id,
-          vdirId: vdirId || undefined,
-          fileIds,
-          candidatePaths,
-          identityName,
-          floorThreshold: 0.05, // 支持用户将及格线降低至 5%，后端绝对底限与前端 slider min 同步
-          toleranceDelta: 1.0, // 后端保留 Top-K 候选，及格线与多归属截断权收归前端 reshapeDirectoryTree
-          maxCandidates: Math.max(8, candidatePaths.length <= 32 ? candidatePaths.length : 10),
-          includeParentFallback: true, // 同时返回带 isLeaf 标记的叶/父候选供前端滑块实时两阶段路由
-          force: useOrganizeStore.getState().bypassCapacityLimit
-        })
+        const cosineTaskId = `cosine-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+        activeCosineTaskIdRef.current = cosineTaskId
+        let lastBatchSeq = -1
+        const unsubCosineProgress = window.electronAPI?.organizeRealDirectory?.onCosineProgress?.(
+          (evt: any) => {
+            if (!evt || evt.taskId !== cosineTaskId) return
+            const seq = typeof evt.batchSeq === 'number' ? evt.batchSeq : -1
+            if (seq >= 0 && seq <= lastBatchSeq) return
+            if (seq >= 0) lastBatchSeq = seq
+            setProgressInfo({
+              current: typeof evt.completedFiles === 'number' ? evt.completedFiles : 0,
+              total: Math.max(
+                typeof evt.totalFiles === 'number' ? evt.totalFiles : fileIds.length,
+                1
+              ),
+              message: evt.status === 'paused' ? t('已暂停') : t('正在极速归类文件...')
+            })
+          }
+        )
 
-        let rawMatches = cosineRes?.matches
-        if (!rawMatches && cosineRes?.results) {
-          rawMatches = {}
-          for (const [fIdStr, res] of Object.entries(cosineRes.results)) {
-            rawMatches[Number(fIdStr)] = (res as any).candidates || []
+        let cosineRes: any
+        try {
+          cosineRes = await window.electronAPI!.organizeRealDirectory.calculateFilePathsCosine({
+            workspaceId: currentWorkspaceDirectory.id,
+            vdirId: vdirId || undefined,
+            taskId: cosineTaskId,
+            compact: true,
+            fileIds,
+            candidatePaths,
+            identityName,
+            floorThreshold: 0.05, // 支持用户将及格线降低至 5%，后端绝对底限与前端 slider min 同步
+            toleranceDelta: 1.0, // 后端保留 Top-K 候选，及格线与多归属截断权收归前端 reshapeDirectoryTree
+            maxCandidates: Math.max(8, candidatePaths.length <= 32 ? candidatePaths.length : 10),
+            includeParentFallback: true, // 同时返回带 isLeaf 标记的叶/父候选供前端滑块实时两阶段路由
+            force: useOrganizeStore.getState().bypassCapacityLimit
+          })
+        } finally {
+          unsubCosineProgress?.()
+          if (activeCosineTaskIdRef.current === cosineTaskId) {
+            activeCosineTaskIdRef.current = null
+          }
+          setIsPaused(false)
+        }
+
+        let rawMatches: Record<number | string, any[]> | undefined
+        if (
+          cosineRes?.compact === true &&
+          Array.isArray(cosineRes?.pathTable) &&
+          cosineRes?.compactMatches &&
+          typeof cosineRes.compactMatches === 'object'
+        ) {
+          const table: string[] = cosineRes.pathTable
+          const decoded: Record<
+            number,
+            Array<{ path: string; score: number; isLeaf?: boolean }>
+          > = {}
+          for (const [fIdStr, tuples] of Object.entries(cosineRes.compactMatches)) {
+            if (!Array.isArray(tuples)) continue
+            const hits: Array<{ path: string; score: number; isLeaf?: boolean }> = []
+            for (const tuple of tuples as Array<[number, number, 0 | 1]>) {
+              if (!Array.isArray(tuple) || tuple.length < 2) continue
+              const pathStr = table[tuple[0]]
+              if (typeof pathStr !== 'string') continue
+              hits.push({
+                path: pathStr,
+                score: tuple[1],
+                ...(tuple.length >= 3 ? { isLeaf: tuple[2] === 1 } : {})
+              })
+            }
+            decoded[Number(fIdStr)] = hits
+          }
+          rawMatches = decoded
+        } else {
+          rawMatches = cosineRes?.matches
+          if (!rawMatches && cosineRes?.results) {
+            rawMatches = {}
+            for (const [fIdStr, res] of Object.entries(cosineRes.results)) {
+              rawMatches[Number(fIdStr)] = (res as any).candidates || []
+            }
           }
         }
         rawMatches = rawMatches || {}
@@ -458,10 +520,15 @@ export function useOrganizeExecution({
 
   // ─── 暂停 ─────────────────────────────────────────────────────────────────
   const handlePause = useCallback(async () => {
-    if (!currentVDir?.id) return
+    const cosineTaskId = activeCosineTaskIdRef.current
+    if (!cosineTaskId && !currentVDir?.id) return
     setIsPaused(true)
     try {
-      await window.electronAPI!.virtualDirectory.pauseReorganize(currentVDir.id)
+      if (cosineTaskId && window.electronAPI?.organizeRealDirectory?.pauseCosine) {
+        await window.electronAPI.organizeRealDirectory.pauseCosine(cosineTaskId)
+      } else if (currentVDir?.id) {
+        await window.electronAPI!.virtualDirectory.pauseReorganize(currentVDir.id)
+      }
     } catch (e) {
       logger.error(LogCategory.FILE_ORGANIZATION, '暂停失败:', e)
     }
@@ -469,10 +536,15 @@ export function useOrganizeExecution({
 
   // ─── 恢复 ─────────────────────────────────────────────────────────────────
   const handleResume = useCallback(async () => {
-    if (!currentVDir?.id) return
+    const cosineTaskId = activeCosineTaskIdRef.current
+    if (!cosineTaskId && !currentVDir?.id) return
     setIsPaused(false)
     try {
-      await window.electronAPI!.virtualDirectory.resumeReorganize(currentVDir.id)
+      if (cosineTaskId && window.electronAPI?.organizeRealDirectory?.resumeCosine) {
+        await window.electronAPI.organizeRealDirectory.resumeCosine(cosineTaskId)
+      } else if (currentVDir?.id) {
+        await window.electronAPI!.virtualDirectory.resumeReorganize(currentVDir.id)
+      }
     } catch (e) {
       logger.error(LogCategory.FILE_ORGANIZATION, '恢复失败:', e)
     }
@@ -480,9 +552,15 @@ export function useOrganizeExecution({
 
   // ─── 结束整理 ─────────────────────────────────────────────────────────────
   const handleEnd = useCallback(async () => {
-    if (!currentVDir?.id) return
+    const cosineTaskId = activeCosineTaskIdRef.current
+    if (!cosineTaskId && !currentVDir?.id) return
     try {
-      await window.electronAPI!.virtualDirectory.endReorganize(currentVDir.id)
+      if (cosineTaskId && window.electronAPI?.organizeRealDirectory?.cancelCosine) {
+        await window.electronAPI.organizeRealDirectory.cancelCosine(cosineTaskId)
+      }
+      if (currentVDir?.id) {
+        await window.electronAPI!.virtualDirectory.endReorganize(currentVDir.id)
+      }
     } catch (e) {
       logger.error(LogCategory.FILE_ORGANIZATION, '结束整理失败:', e)
     }
@@ -492,6 +570,14 @@ export function useOrganizeExecution({
   // ─── 中途重新整理（用于正在整理中） ─────────────────────────────────────────
   const handleReorganizeFromOrganizing = useCallback(async () => {
     setHasRescueFailed(false)
+    const cosineTaskId = activeCosineTaskIdRef.current
+    if (cosineTaskId && window.electronAPI?.organizeRealDirectory?.cancelCosine) {
+      try {
+        await window.electronAPI.organizeRealDirectory.cancelCosine(cosineTaskId)
+      } catch (e) {
+        logger.error(LogCategory.FILE_ORGANIZATION, '取消余弦任务失败:', e)
+      }
+    }
     if (currentVDir?.id) {
       try {
         await window.electronAPI!.virtualDirectory.endReorganize(currentVDir.id)
@@ -551,9 +637,17 @@ export function useOrganizeExecution({
         targetVDir = created
         setCurrentVDir(created)
       }
+      if (!targetVDir) return
 
-      // 保存前取消任何挂起的滑块防抖写盘任务，防止卸载或异步回调以旧树覆盖保存终态
+      // 保存前先刷盘主进程挂起的差量写盘，并取消任何前端防抖回调，防止旧树覆盖保存终态
       useOrganizeStore.getState().cancelPendingReshapeSync()
+      if (window.electronAPI?.virtualDirectory?.flushVirtualDirectory) {
+        await window.electronAPI.virtualDirectory
+          .flushVirtualDirectory(targetVDir.id)
+          .catch(err => {
+            logger.warn(LogCategory.FILE_ORGANIZATION, '保存前刷盘挂起差量失败:', err)
+          })
+      }
       // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，杜绝双写竞态冲刷
       const treeToSave = buildTreeToSave(effectiveTree)
       await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(

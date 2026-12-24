@@ -1,4 +1,5 @@
-import { ipcMain } from 'electron'
+import { app, ipcMain, type WebContents } from 'electron'
+import crypto from 'crypto'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { DEFAULT_ORGANIZE_CAPACITY_LIMIT, logger, LogCategory } from '@firefly/shared'
 import { userTierService } from '../../runtime-services/user-tier/user-tier-service'
@@ -18,6 +19,7 @@ import {
 } from '@firefly/core-engine'
 import { organizeVectorMatchOrchestrator } from '../../runtime-services/filesystem/organize-vector-match-orchestrator'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
+import { omniService } from '../../runtime-services/system/omni-service'
 import {
   yieldToEventLoop,
   buildAggregateCanonicalVector,
@@ -27,6 +29,371 @@ import type {
   SmartClusteringFailureReason,
   SmartClusteringJitProgress
 } from '@pro/smart-clustering/smart-clustering-orchestrator'
+import type { UpsertDirectoryFileItem } from '../../runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService'
+
+/**
+ * 统一整理任务控制表记录（覆盖自动分类流式余弦与智能聚类会话预热）
+ */
+export interface OrganizeTaskRecord {
+  taskId: string
+  ownerWebContentsId: number
+  workspaceId?: number
+  vdirId?: number
+  sessionId?: string
+  epoch: number
+  status: 'running' | 'paused' | 'cancelled' | 'completed'
+  abortController: AbortController
+  resumeResolve: (() => void) | null
+  onPause?: () => void
+  onResume?: () => Promise<void> | void
+  onCancel?: () => Promise<void> | void
+}
+
+let globalTaskEpochCounter = 0
+
+/** 统一主进程整理任务控制表（key = taskId） */
+export const organizeTaskRegistry = new Map<string, OrganizeTaskRecord>()
+
+/**
+ * 冻结释放签名：仅当 epoch 精确匹配时才从注册表删除，防止旧任务 finally 误删新任务。
+ */
+export function releaseTask(taskId: string, expectedEpoch: number): boolean {
+  const rec = organizeTaskRegistry.get(taskId)
+  if (!rec || rec.epoch !== expectedEpoch) return false
+  organizeTaskRegistry.delete(taskId)
+  return true
+}
+
+/** 唤醒处于 pause 挂起的任务 */
+function wakePausedTask(rec: OrganizeTaskRecord): void {
+  if (rec.resumeResolve) {
+    const resolve = rec.resumeResolve
+    rec.resumeResolve = null
+    resolve()
+  }
+}
+
+/** 取消单个任务（立即 abort + 唤醒挂起暂停门控 + 触发可选清理回调） */
+export function cancelOrganizeTask(taskId: string): boolean {
+  const rec = organizeTaskRegistry.get(taskId)
+  if (!rec) return false
+  rec.status = 'cancelled'
+  rec.abortController.abort()
+  wakePausedTask(rec)
+  if (rec.onCancel) {
+    void Promise.resolve(rec.onCancel()).catch(err => {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[OrganizeTaskRegistry] 任务取消清理回调失败 (taskId=${taskId}):`,
+        err
+      )
+    })
+  }
+  return true
+}
+
+/** 中止指定 WebContents 归属的全部在途计算/预热任务（严禁阻断已入队的 Done 最终 flush 短事务） */
+export function abortOrganizeTasksForWebContents(webContentsId: number): number {
+  let abortedCount = 0
+  for (const [taskId, rec] of organizeTaskRegistry.entries()) {
+    if (rec.ownerWebContentsId === webContentsId) {
+      if (cancelOrganizeTask(taskId)) {
+        abortedCount += 1
+      }
+    }
+  }
+  return abortedCount
+}
+
+const boundWebContentsIds = new Set<number>()
+
+/**
+ * 绑定窗口销毁、渲染进程崩溃与主框架非页内导航清理钩子（每个 webContents.id 仅绑定一次）
+ */
+function ensureWebContentsTaskCleanupBound(sender: WebContents | undefined): void {
+  if (!sender || typeof sender.id !== 'number') return
+  const wcId = sender.id
+  if (boundWebContentsIds.has(wcId)) return
+  boundWebContentsIds.add(wcId)
+
+  const cleanup = () => {
+    abortOrganizeTasksForWebContents(wcId)
+  }
+  sender.once?.('destroyed', () => {
+    boundWebContentsIds.delete(wcId)
+    cleanup()
+  })
+  sender.on?.('render-process-gone', cleanup)
+  sender.on?.(
+    'did-start-navigation',
+    (_event: unknown, _url: string, isInPlace: boolean, isMainFrame: boolean) => {
+      if (isMainFrame && !isInPlace) {
+        cleanup()
+      }
+    }
+  )
+}
+
+/** 安全推送进度事件：每次 sender.send 前强校验 !sender.isDestroyed() */
+export function safeSendToWebContents(
+  sender: WebContents | undefined,
+  channel: string,
+  payload: unknown
+): void {
+  if (!sender) return
+  try {
+    if (typeof sender.isDestroyed === 'function' && sender.isDestroyed()) return
+    sender.send(channel, payload)
+  } catch {
+    /* webContents 可能在竞态瞬间销毁，安全忽略 */
+  }
+}
+
+// ============================================================================
+// Done 阶段虚拟目录差量落库：按 vdirId 300ms 尾沿合并防抖 + 显式 flush + before-quit 保护
+// ============================================================================
+
+export interface VirtualDirectoryDeltaCommitPayload {
+  virtualDirectoryId: number
+  files: UpsertDirectoryFileItem[]
+  replaceFileIds?: number[]
+}
+
+interface PendingVirtualDirectoryDelta {
+  /** 按 fileId 保留最新版映射（同一 fileId 可能含多路径） */
+  filesByFileId: Map<number, UpsertDirectoryFileItem[]>
+  replaceFileIds: Set<number>
+  timer: ReturnType<typeof setTimeout> | null
+  waiters: Array<{ resolve: () => void; reject: (err: unknown) => void }>
+}
+
+const DELTA_DEBOUNCE_MS = 300
+const pendingVdirDeltas = new Map<number, PendingVirtualDirectoryDelta>()
+const inFlightVdirFlushes = new Map<number, Promise<void>>()
+
+export function hasPendingVirtualDirectoryDeltas(): boolean {
+  return pendingVdirDeltas.size > 0 || inFlightVdirFlushes.size > 0
+}
+
+/**
+ * 立即将指定 vdirId 的待落盘差量刷入 SQLite（豁免于窗口销毁任务取消钩子）
+ */
+export async function flushVirtualDirectoryDelta(
+  virtualDirectoryId: number,
+  serviceOverride?: {
+    upsertDirectoryFilesBatch: (
+      vdirId: number,
+      files: UpsertDirectoryFileItem[],
+      options?: { replaceFileIds?: number[] }
+    ) => Promise<unknown>
+  }
+): Promise<void> {
+  const existingInFlight = inFlightVdirFlushes.get(virtualDirectoryId)
+  const pending = pendingVdirDeltas.get(virtualDirectoryId)
+  if (!pending) {
+    if (existingInFlight) await existingInFlight
+    return
+  }
+
+  if (pending.timer) {
+    clearTimeout(pending.timer)
+    pending.timer = null
+  }
+  pendingVdirDeltas.delete(virtualDirectoryId)
+
+  const filesToWrite: UpsertDirectoryFileItem[] = []
+  for (const list of pending.filesByFileId.values()) {
+    for (const item of list) {
+      filesToWrite.push(item)
+    }
+  }
+  const replaceIds = Array.from(pending.replaceFileIds)
+  const targetService = serviceOverride ?? virtualDirectoryService
+
+  const runFlush = async () => {
+    if (existingInFlight) {
+      await existingInFlight.catch(() => undefined)
+    }
+    if (!targetService) {
+      throw new Error(t('虚拟目录服务未初始化'))
+    }
+    if (filesToWrite.length === 0 && replaceIds.length === 0) return
+    await targetService.upsertDirectoryFilesBatch(virtualDirectoryId, filesToWrite, {
+      replaceFileIds: replaceIds
+    })
+  }
+
+  const flushPromise = runFlush()
+    .then(() => {
+      for (const w of pending.waiters) w.resolve()
+    })
+    .catch(err => {
+      for (const w of pending.waiters) w.reject(err)
+      throw err
+    })
+    .finally(() => {
+      if (inFlightVdirFlushes.get(virtualDirectoryId) === flushPromise) {
+        inFlightVdirFlushes.delete(virtualDirectoryId)
+      }
+    })
+
+  inFlightVdirFlushes.set(virtualDirectoryId, flushPromise)
+  await flushPromise
+}
+
+/**
+ * 刷盘全部待落库虚拟目录差量（支持超时保护，供 before-quit / 离页调用）
+ */
+export async function flushAllPendingVirtualDirectoryDeltas(
+  timeoutMs = 3000,
+  serviceOverride?: {
+    upsertDirectoryFilesBatch: (
+      vdirId: number,
+      files: UpsertDirectoryFileItem[],
+      options?: { replaceFileIds?: number[] }
+    ) => Promise<unknown>
+  }
+): Promise<void> {
+  const vdirIds = Array.from(new Set([...pendingVdirDeltas.keys(), ...inFlightVdirFlushes.keys()]))
+  if (vdirIds.length === 0) return
+
+  const flushAll = Promise.allSettled(
+    vdirIds.map(id => flushVirtualDirectoryDelta(id, serviceOverride))
+  ).then(() => undefined)
+
+  if (timeoutMs <= 0) {
+    await flushAll
+    return
+  }
+
+  let timer: ReturnType<typeof setTimeout> | null = null
+  try {
+    await Promise.race([
+      flushAll,
+      new Promise<void>(resolve => {
+        timer = setTimeout(() => {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[VirtualDirectoryDeltaFlush] 退出前刷盘超时 (${timeoutMs}ms)，放行退出`
+          )
+          resolve()
+        }, timeoutMs)
+        timer.unref?.()
+      })
+    ])
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
+
+/**
+ * 提交虚拟目录差量：主进程按 vdirId 300ms 尾沿合并（replaceFileIds 取并集、按 fileId 取最新版映射）
+ */
+export function enqueueVirtualDirectoryDelta(
+  payload: VirtualDirectoryDeltaCommitPayload,
+  debounceMs = DELTA_DEBOUNCE_MS,
+  serviceOverride?: {
+    upsertDirectoryFilesBatch: (
+      vdirId: number,
+      files: UpsertDirectoryFileItem[],
+      options?: { replaceFileIds?: number[] }
+    ) => Promise<unknown>
+  }
+): Promise<void> {
+  const { virtualDirectoryId, files = [], replaceFileIds = [] } = payload
+  let pending = pendingVdirDeltas.get(virtualDirectoryId)
+  if (!pending) {
+    pending = {
+      filesByFileId: new Map(),
+      replaceFileIds: new Set(),
+      timer: null,
+      waiters: []
+    }
+    pendingVdirDeltas.set(virtualDirectoryId, pending)
+  }
+
+  for (const id of replaceFileIds) {
+    if (Number.isFinite(id)) pending.replaceFileIds.add(id)
+  }
+
+  // 本次提交中按 fileId 分组，覆盖同 fileId 的旧版映射
+  const incomingByFileId = new Map<number, UpsertDirectoryFileItem[]>()
+  for (const item of files) {
+    if (!Number.isFinite(item.fileId)) continue
+    pending.replaceFileIds.add(item.fileId)
+    let list = incomingByFileId.get(item.fileId)
+    if (!list) {
+      list = []
+      incomingByFileId.set(item.fileId, list)
+    }
+    list.push(item)
+  }
+  for (const [fileId, list] of incomingByFileId.entries()) {
+    pending.filesByFileId.set(fileId, list)
+  }
+  // 对于仅在 replaceFileIds 中出现但不在本次 files 中的 fileId，清除其旧待写入映射（表示被移出）
+  for (const id of replaceFileIds) {
+    if (!incomingByFileId.has(id)) {
+      pending.filesByFileId.delete(id)
+    }
+  }
+
+  if (pending.timer) {
+    clearTimeout(pending.timer)
+  }
+
+  return new Promise<void>((resolve, reject) => {
+    pending!.waiters.push({ resolve, reject })
+    pending!.timer = setTimeout(() => {
+      void flushVirtualDirectoryDelta(virtualDirectoryId, serviceOverride).catch(err => {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[VirtualDirectoryDeltaFlush] 尾沿自动刷盘失败 (vdirId=${virtualDirectoryId}):`,
+          err
+        )
+      })
+    }, debounceMs)
+  })
+}
+
+let beforeQuitDeltaFlushRegistered = false
+
+/**
+ * 注册 Electron before-quit 异步刷盘钩子（event.preventDefault + isQuitting 防重入 + 3s 超时 + app.quit）
+ */
+export function registerBeforeQuitDeltaFlush(
+  appInstance: Pick<Electron.App, 'on' | 'quit'> = app,
+  timeoutMs = 3000,
+  serviceOverride?: {
+    upsertDirectoryFilesBatch: (
+      vdirId: number,
+      files: UpsertDirectoryFileItem[],
+      options?: { replaceFileIds?: number[] }
+    ) => Promise<unknown>
+  }
+): () => void {
+  let isQuitting = false
+  const handler = (event: { preventDefault: () => void }) => {
+    if (isQuitting || !hasPendingVirtualDirectoryDeltas()) return
+    isQuitting = true
+    event.preventDefault()
+    void flushAllPendingVirtualDirectoryDeltas(timeoutMs, serviceOverride)
+      .catch(err => {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          '[VirtualDirectoryDeltaFlush] before-quit 刷盘异常:',
+          err
+        )
+      })
+      .finally(() => {
+        appInstance.quit()
+      })
+  }
+  appInstance.on?.('before-quit', handler as any)
+  return () => {
+    isQuitting = true
+  }
+}
 
 /**
  * 将智能聚类失败原因映射为面向终端用户的零黑话大白话摘要（Spec §3.5 / AGENTS.md §2.16）
@@ -50,6 +417,10 @@ function resolveSmartClusterFailureSummary(
       return t(
         '当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。'
       )
+    case 'session_capacity_exceeded':
+      return t('本次待整理文件数量超出单次自动分组容量上限，建议分目录或分批整理。')
+    case 'cancelled':
+      return t('已停止本次整理。')
     case 'engine_error':
     default:
       return t('智能整理服务暂时忙碌，请稍后点击重新生成。')
@@ -487,27 +858,200 @@ export function registerVirtualDirectoryOrganizeIpc() {
         )
       }
 
-      return analysisQueueService.withComputeYieldLease('calculate-file-paths-cosine', () =>
-        organizeVectorMatchOrchestrator.execute(request, (currentStep, totalSteps, message) => {
+      const taskId =
+        typeof request.taskId === 'string' && request.taskId.trim().length > 0
+          ? request.taskId.trim()
+          : crypto.randomUUID()
+      const epoch = ++globalTaskEpochCounter
+      const abortController = new AbortController()
+      ensureWebContentsTaskCleanupBound(event.sender)
+
+      // 算力租约运行态连续持有、进入 pause 显式释放、resume 重新获取（配 5 分钟无心跳 watchdog 强制释放）
+      // @pitfall: 运行态连续持有算力租约，仅在进入 pause 时释放并在 resume 时重获（finally 必释放） | 禁改后果：暂停饥饿或逐片启停抖动 | 详见 docs/specs/organize-unbounded-batch-pipeline-and-virtualization-spec.md
+      let releaseLease: (() => void) | null = null
+      const LEASE_WATCHDOG_MS = 5 * 60 * 1000
+      let leaseWatchdogTimer: ReturnType<typeof setTimeout> | null = null
+
+      const clearLeaseWatchdog = () => {
+        if (leaseWatchdogTimer) {
+          clearTimeout(leaseWatchdogTimer)
+          leaseWatchdogTimer = null
+        }
+      }
+
+      const safeReleaseLease = () => {
+        clearLeaseWatchdog()
+        if (releaseLease) {
+          const fn = releaseLease
+          releaseLease = null
           try {
-            event.sender.send('virtual-directory/reorganize-progress', {
+            fn()
+          } catch {
+            /* 忽略重复释放 */
+          }
+        }
+      }
+
+      const armLeaseWatchdog = () => {
+        clearLeaseWatchdog()
+        leaseWatchdogTimer = setTimeout(() => {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[IPC] calculate-file-paths-cosine 连续 5 分钟无批次心跳，看门狗强制释放算力租约 (taskId=${taskId})`
+          )
+          safeReleaseLease()
+        }, LEASE_WATCHDOG_MS)
+        leaseWatchdogTimer.unref?.()
+      }
+
+      const acquireLeaseSafely = async (phase: 'start' | 'resume') => {
+        if (releaseLease) return
+        try {
+          releaseLease = await analysisQueueService.acquireComputeYieldLease(
+            `calculate-file-paths-cosine:${taskId}`
+          )
+          armLeaseWatchdog()
+        } catch (err) {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[IPC] calculate-file-paths-cosine ${phase} 获取算力租约失败，降级继续执行 (taskId=${taskId}):`,
+            err
+          )
+        }
+      }
+
+      const taskRecord: OrganizeTaskRecord = {
+        taskId,
+        ownerWebContentsId: event.sender?.id ?? -1,
+        workspaceId: request.workspaceId,
+        vdirId: request.vdirId,
+        epoch,
+        status: 'running',
+        abortController,
+        resumeResolve: null,
+        onPause: () => {
+          safeReleaseLease()
+        },
+        onResume: async () => {
+          await acquireLeaseSafely('resume')
+        }
+      }
+      organizeTaskRegistry.set(taskId, taskRecord)
+
+      const waitIfPaused = async () => {
+        while (taskRecord.status === 'paused' && !abortController.signal.aborted) {
+          await new Promise<void>(resolve => {
+            taskRecord.resumeResolve = resolve
+          })
+        }
+      }
+
+      await acquireLeaseSafely('start')
+      try {
+        const result = await organizeVectorMatchOrchestrator.execute(
+          { ...request, taskId },
+          (currentStep, totalSteps, message) => {
+            safeSendToWebContents(event.sender, 'virtual-directory/reorganize-progress', {
+              taskId,
               currentStep,
               totalSteps,
               message
             })
-          } catch {
-            /* webContents 可能已销毁，安全忽略 */
+          },
+          {
+            taskId,
+            signal: abortController.signal,
+            waitIfPaused,
+            onStreamProgress: progress => {
+              if (releaseLease) armLeaseWatchdog()
+              safeSendToWebContents(
+                event.sender,
+                'organize-real-directory/cosine-progress',
+                progress
+              )
+            }
           }
-        })
-      )
+        )
+        if (taskRecord.status === 'running') {
+          taskRecord.status = 'completed'
+        }
+        return result
+      } finally {
+        safeReleaseLease()
+        wakePausedTask(taskRecord)
+        releaseTask(taskId, epoch)
+      }
     }
   )
+
+  ipcMain.handle('organize-real-directory/pause-cosine', async (_event, taskId: string) => {
+    const rec = organizeTaskRegistry.get(taskId)
+    if (!rec || rec.status !== 'running') {
+      return { success: false }
+    }
+    rec.status = 'paused'
+    rec.onPause?.()
+    return { success: true }
+  })
+
+  ipcMain.handle('organize-real-directory/resume-cosine', async (_event, taskId: string) => {
+    const rec = organizeTaskRegistry.get(taskId)
+    if (!rec || rec.status !== 'paused') {
+      return { success: false }
+    }
+    rec.status = 'running'
+    await rec.onResume?.()
+    wakePausedTask(rec)
+    return { success: true }
+  })
+
+  ipcMain.handle('organize-real-directory/cancel-cosine', async (_event, taskId: string) => {
+    const ok = cancelOrganizeTask(taskId)
+    return { success: ok }
+  })
+
+  ipcMain.handle('organize-real-directory/cancel-smart-cluster', async (_event, taskId: string) => {
+    const ok = cancelOrganizeTask(taskId)
+    return { success: ok }
+  })
+
+  ipcMain.handle(
+    'virtual-directory/commit-delta',
+    async (_event, payload: VirtualDirectoryDeltaCommitPayload) => {
+      if (!payload || !Number.isFinite(payload.virtualDirectoryId)) {
+        return { success: false }
+      }
+      void enqueueVirtualDirectoryDelta(payload).catch(err => {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[IPC] virtual-directory/commit-delta 落库失败 (vdirId=${payload.virtualDirectoryId}):`,
+          err
+        )
+      })
+      return { success: true }
+    }
+  )
+
+  ipcMain.handle('virtual-directory/flush', async (_event, virtualDirectoryId?: number) => {
+    if (typeof virtualDirectoryId === 'number' && Number.isFinite(virtualDirectoryId)) {
+      await flushVirtualDirectoryDelta(virtualDirectoryId)
+    } else {
+      await flushAllPendingVirtualDirectoryDeltas(3000)
+    }
+    return { success: true }
+  })
+
+  if (!beforeQuitDeltaFlushRegistered && typeof app?.on === 'function') {
+    beforeQuitDeltaFlushRegistered = true
+    registerBeforeQuitDeltaFlush(app, 3000)
+  }
 
   ipcMain.handle(
     'organize-real-directory/smart-cluster-hac',
     async (
       event,
       params: {
+        taskId?: string
         workspaceId?: number
         workspaceDirectoryPath?: string
         fileIds?: number[]
@@ -565,47 +1109,97 @@ export function registerVirtualDirectoryOrganizeIpc() {
         )
       }
 
-      const outcome = await analysisQueueService.withComputeYieldLease('smart-cluster-hac', () =>
-        virtualDirectoryService.generateHACClusterSchemeWithMeta(
-          wsId,
-          params.fileIds,
-          params.prompt,
-          {
-            distanceThreshold: params.distanceThreshold,
-            maxLeafSize: params.maxLeafSize,
-            maxDepth: params.maxDepth,
-            maxRootDirectories: params.maxRootDirectories,
-            maxSubdirectories: params.maxSubdirectories,
-            similarityThreshold: params.similarityThreshold,
-            clusteringMode: params.clusteringMode,
-            constraints: params.constraints
+      const taskId =
+        params.taskId && params.taskId.trim().length > 0
+          ? params.taskId.trim()
+          : `smart-cluster-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
+      const epoch = ++globalTaskEpochCounter
+      const abortController = new AbortController()
+      const taskRec: OrganizeTaskRecord = {
+        taskId,
+        ownerWebContentsId: event.sender.id,
+        workspaceId: wsId,
+        epoch,
+        status: 'running',
+        abortController,
+        resumeResolve: null,
+        onCancel: () => {
+          if (taskRec.sessionId) {
+            return omniService.deleteClusterSession(taskRec.sessionId).then(() => undefined)
           }
-        )
-      )
-
-      if (!outcome || !outcome.ok) {
-        const failureReason: SmartClusteringFailureReason =
-          outcome && !outcome.ok ? outcome.failureReason : 'engine_error'
-        const resumable = outcome && !outcome.ok ? Boolean(outcome.resumable) : false
-        const jitProgress = outcome && !outcome.ok ? outcome.jitProgress : undefined
-        return {
-          success: false,
-          summary: resolveSmartClusterFailureSummary(failureReason, jitProgress),
-          failureReason,
-          resumable,
-          jitProgress,
-          directories: [],
-          durationMs: Date.now() - startTime
         }
       }
+      if (organizeTaskRegistry.has(taskId)) {
+        cancelOrganizeTask(taskId)
+      }
+      organizeTaskRegistry.set(taskId, taskRec)
+      ensureWebContentsTaskCleanupBound(event.sender)
 
-      const scheme = outcome.scheme
-      return {
-        success: true,
-        summary: scheme.summary,
-        directories: scheme.directories || [],
-        intentConfig: (scheme as any).intentConfig ?? null,
-        durationMs: Date.now() - startTime
+      let batchSeq = 0
+      try {
+        const outcome = await analysisQueueService.withComputeYieldLease('smart-cluster-hac', () =>
+          virtualDirectoryService.generateHACClusterSchemeWithMeta(
+            wsId,
+            params.fileIds,
+            params.prompt,
+            {
+              distanceThreshold: params.distanceThreshold,
+              maxLeafSize: params.maxLeafSize,
+              maxDepth: params.maxDepth,
+              maxRootDirectories: params.maxRootDirectories,
+              maxSubdirectories: params.maxSubdirectories,
+              similarityThreshold: params.similarityThreshold,
+              clusteringMode: params.clusteringMode,
+              constraints: params.constraints,
+              signal: abortController.signal,
+              onSessionCreated: sid => {
+                taskRec.sessionId = sid
+              },
+              onProgress: progress => {
+                batchSeq += 1
+                safeSendToWebContents(
+                  event.sender,
+                  'organize-real-directory/smart-cluster-progress',
+                  {
+                    taskId,
+                    batchSeq,
+                    phase: progress.phase,
+                    completed: progress.completed,
+                    total: progress.total
+                  }
+                )
+              }
+            }
+          )
+        )
+
+        if (!outcome || !outcome.ok) {
+          const failureReason: SmartClusteringFailureReason =
+            outcome && !outcome.ok ? outcome.failureReason : 'engine_error'
+          const resumable = outcome && !outcome.ok ? Boolean(outcome.resumable) : false
+          const jitProgress = outcome && !outcome.ok ? outcome.jitProgress : undefined
+          return {
+            success: false,
+            summary: resolveSmartClusterFailureSummary(failureReason, jitProgress),
+            failureReason,
+            resumable,
+            jitProgress,
+            directories: [],
+            durationMs: Date.now() - startTime
+          }
+        }
+
+        const scheme = outcome.scheme
+        taskRec.status = 'completed'
+        return {
+          success: true,
+          summary: scheme.summary,
+          directories: scheme.directories || [],
+          intentConfig: (scheme as any).intentConfig ?? null,
+          durationMs: Date.now() - startTime
+        }
+      } finally {
+        releaseTask(taskId, epoch)
       }
     }
   )

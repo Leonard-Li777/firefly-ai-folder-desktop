@@ -39,6 +39,36 @@ import type { SmartClusteringSchemeOutcome } from '@pro/smart-clustering/smart-c
 import { ClusteringMode } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
+export interface UpsertDirectoryFileItem {
+  fileId: number
+  relativePath: string
+  meta?: string | null
+  hasExplicitMeta?: boolean
+}
+
+export interface UpsertDirectoryFilesBatchOptions {
+  replaceFileIds?: number[]
+}
+
+export interface UpsertDirectoryFilesBatchResult {
+  upsertedCount: number
+  deletedCount: number
+  migratedBackslashCount: number
+  skippedGhostFileIds: number[]
+}
+
+const NON_KEEP_FILTER_SQL =
+  'relative_path != ? AND relative_path NOT LIKE ? AND relative_path NOT LIKE ?'
+const NON_KEEP_FILTER_PARAMS: readonly [string, string, string] = ['.keep', '%/.keep', '%\\.keep']
+
+function isSqliteBusyError(err: unknown): boolean {
+  const e = err as { code?: string; message?: string } | null
+  if (!e) return false
+  if (e.code === 'SQLITE_BUSY' || e.code === 'SQLITE_LOCKED') return true
+  const msg = String(e.message || '')
+  return msg.includes('SQLITE_BUSY') || msg.includes('database is locked')
+}
+
 export class VirtualDirectoryService {
   private _db: Database.Database | null = null
   private _initialized = false
@@ -52,6 +82,8 @@ export class VirtualDirectoryService {
   private _aiSchemeGenerator: AISchemeGenerator | null = null
 
   private _customDb = false
+  /** 同 vdirId 单飞写锁，串行化增量差量落库事务 */
+  private readonly _vdirWriteLocks = new Map<number, Promise<void>>()
 
   constructor(db?: Database.Database) {
     if (db) {
@@ -588,6 +620,276 @@ export class VirtualDirectoryService {
         }
       }
     })()
+  }
+
+  /**
+   * 虚拟目录真差量安全批落库：
+   * - 同 vdirId 单飞写锁 + 依托全局 PRAGMA busy_timeout = 5000 + SQLITE_BUSY 有界退避重试；
+   * - 单 BEGIN IMMEDIATE 事务内闭环：先迁移 replaceFileIds 下反斜杠旧行，再按单 (vdirId, file_id) 真差量删除失效行，
+   *   最后 ON CONFLICT DO UPDATE 写入新行并保留既有 created_at 与未显式覆盖的 meta。
+   */
+  async upsertDirectoryFilesBatch(
+    virtualDirectoryId: number,
+    files: UpsertDirectoryFileItem[],
+    options?: UpsertDirectoryFilesBatchOptions
+  ): Promise<UpsertDirectoryFilesBatchResult> {
+    // @pitfall: 增量批写入必须走单 BEGIN IMMEDIATE 真差量（过滤 .keep 含 / 与 \），仅删失效行并 ON CONFLICT DO UPDATE 保留 meta/created_at | 禁改后果：重复路径脏行、元数据丢失或空目录蒸发 | 详见 docs/specs/organize-unbounded-batch-pipeline-and-virtualization-spec.md
+    const prevLock = this._vdirWriteLocks.get(virtualDirectoryId) ?? Promise.resolve()
+    let releaseLock!: () => void
+    const currentLock = new Promise<void>(resolve => {
+      releaseLock = resolve
+    })
+    const tailLock = prevLock.then(() => currentLock)
+    this._vdirWriteLocks.set(virtualDirectoryId, tailLock)
+
+    await prevLock
+    try {
+      const backoffDelays = [25, 50, 100, 200]
+      let attempt = 0
+      while (true) {
+        try {
+          return this.executeUpsertDirectoryFilesBatchImmediate(virtualDirectoryId, files, options)
+        } catch (err) {
+          if (isSqliteBusyError(err) && attempt < backoffDelays.length) {
+            const delay = backoffDelays[attempt]
+            attempt += 1
+            await new Promise(resolve => setTimeout(resolve, delay))
+            continue
+          }
+          throw err
+        }
+      }
+    } finally {
+      releaseLock()
+      if (this._vdirWriteLocks.get(virtualDirectoryId) === tailLock) {
+        this._vdirWriteLocks.delete(virtualDirectoryId)
+      }
+    }
+  }
+
+  private executeUpsertDirectoryFilesBatchImmediate(
+    virtualDirectoryId: number,
+    files: UpsertDirectoryFileItem[],
+    options?: UpsertDirectoryFilesBatchOptions
+  ): UpsertDirectoryFilesBatchResult {
+    const db = this.db
+    const tx = db.transaction((): UpsertDirectoryFilesBatchResult => {
+      const vdExists = db
+        .prepare('SELECT 1 FROM virtual_directories WHERE id = ?')
+        .get(virtualDirectoryId)
+      if (!vdExists) {
+        throw new Error(`Virtual directory with id ${virtualDirectoryId} does not exist`)
+      }
+
+      const now = new Date().toISOString()
+      const normalizePosixPath = (p: string): string =>
+        (p || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+
+      // 1. 过滤幽灵 fileId 并批量补齐 file_fingerprint（单参数 json_each）
+      const incomingIds = Array.from(
+        new Set(files.map(f => f.fileId).filter(id => Number.isFinite(id)))
+      )
+      const fpByFileId = new Map<number, string>()
+      const DB_CHUNK = 500
+      if (incomingIds.length > 0) {
+        const fpStmt = db.prepare(
+          'SELECT id, file_fingerprint FROM workspace_files WHERE id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))'
+        )
+        for (let i = 0; i < incomingIds.length; i += DB_CHUNK) {
+          const chunk = incomingIds.slice(i, i + DB_CHUNK)
+          const rows = fpStmt.all(JSON.stringify(chunk)) as Array<{
+            id: number
+            file_fingerprint: string | null
+          }>
+          for (const row of rows) {
+            fpByFileId.set(row.id, row.file_fingerprint || '')
+          }
+        }
+      }
+
+      const skippedGhostSet = new Set<number>()
+      const dedupedValidItems: Array<{
+        fileId: number
+        relativePath: string
+        fileFingerprint: string
+        meta: string
+        hasExplicitMeta: number
+      }> = []
+      const seenPair = new Set<string>()
+      const desiredPathsByFileId = new Map<number, Set<string>>()
+
+      for (const item of files) {
+        if (!fpByFileId.has(item.fileId)) {
+          skippedGhostSet.add(item.fileId)
+          continue
+        }
+        const normalizedPath = normalizePosixPath(item.relativePath)
+        if (!normalizedPath) continue
+        const pairKey = `${item.fileId}::${normalizedPath}`
+        if (seenPair.has(pairKey)) continue
+        seenPair.add(pairKey)
+
+        const hasExplicit =
+          item.hasExplicitMeta !== undefined
+            ? Boolean(item.hasExplicitMeta)
+            : item.meta !== undefined
+        dedupedValidItems.push({
+          fileId: item.fileId,
+          relativePath: normalizedPath,
+          fileFingerprint: fpByFileId.get(item.fileId) || '',
+          meta: item.meta ?? '{}',
+          hasExplicitMeta: hasExplicit ? 1 : 0
+        })
+        let set = desiredPathsByFileId.get(item.fileId)
+        if (!set) {
+          set = new Set<string>()
+          desiredPathsByFileId.set(item.fileId, set)
+        }
+        set.add(normalizedPath)
+      }
+
+      if (skippedGhostSet.size > 0) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `upsertDirectoryFilesBatch: 过滤了 ${skippedGhostSet.size} 个不存在于 workspace_files 的幽灵 fileId`
+        )
+      }
+
+      // 2. 目标受控 fileId 集合 = options.replaceFileIds ∪ 有效写入 fileId
+      const targetReplaceSet = new Set<number>()
+      if (options?.replaceFileIds) {
+        for (const id of options.replaceFileIds) {
+          if (Number.isFinite(id)) targetReplaceSet.add(id)
+        }
+      }
+      for (const id of desiredPathsByFileId.keys()) {
+        targetReplaceSet.add(id)
+      }
+      const targetReplaceIds = Array.from(targetReplaceSet)
+
+      let migratedBackslashCount = 0
+      let deletedCount = 0
+
+      // 3. 先迁后差：同一事务内先将含反斜杠的非 .keep 旧行迁移至 POSIX '/' 路径并删除原 '\' 行
+      if (targetReplaceIds.length > 0) {
+        const selectBackslashStmt = db.prepare(
+          `SELECT file_id, file_fingerprint, relative_path, meta, created_at
+           FROM virtual_directory_files
+           WHERE virtual_directory_id = ?
+             AND file_id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
+             AND ${NON_KEEP_FILTER_SQL}
+             AND INSTR(relative_path, ?) > 0`
+        )
+        const insertMigratedStmt = db.prepare(
+          `INSERT INTO virtual_directory_files
+             (virtual_directory_id, file_id, file_fingerprint, relative_path, meta, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(virtual_directory_id, file_id, relative_path) DO NOTHING`
+        )
+        const deleteExactRowStmt = db.prepare(
+          `DELETE FROM virtual_directory_files
+           WHERE virtual_directory_id = ? AND file_id = ? AND relative_path = ?`
+        )
+
+        for (let i = 0; i < targetReplaceIds.length; i += DB_CHUNK) {
+          const chunk = targetReplaceIds.slice(i, i + DB_CHUNK)
+          const legacyRows = selectBackslashStmt.all(
+            virtualDirectoryId,
+            JSON.stringify(chunk),
+            ...NON_KEEP_FILTER_PARAMS,
+            '\\'
+          ) as Array<{
+            file_id: number
+            file_fingerprint: string
+            relative_path: string
+            meta: string
+            created_at: string
+          }>
+          for (const row of legacyRows) {
+            const migratedPath = normalizePosixPath(row.relative_path)
+            if (migratedPath && migratedPath !== row.relative_path) {
+              insertMigratedStmt.run(
+                virtualDirectoryId,
+                row.file_id,
+                row.file_fingerprint,
+                migratedPath,
+                row.meta ?? '{}',
+                row.created_at ?? now
+              )
+              deleteExactRowStmt.run(virtualDirectoryId, row.file_id, row.relative_path)
+              migratedBackslashCount += 1
+            }
+          }
+        }
+
+        // 4. 按单 (vdirId, file_id) 的 relative_path 真差集，仅删除已失效行（保护 .keep 锚点）
+        const selectExistingStmt = db.prepare(
+          `SELECT file_id, relative_path
+           FROM virtual_directory_files
+           WHERE virtual_directory_id = ?
+             AND file_id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
+             AND ${NON_KEEP_FILTER_SQL}`
+        )
+        for (let i = 0; i < targetReplaceIds.length; i += DB_CHUNK) {
+          const chunk = targetReplaceIds.slice(i, i + DB_CHUNK)
+          const existingRows = selectExistingStmt.all(
+            virtualDirectoryId,
+            JSON.stringify(chunk),
+            ...NON_KEEP_FILTER_PARAMS
+          ) as Array<{ file_id: number; relative_path: string }>
+          for (const row of existingRows) {
+            const desired = desiredPathsByFileId.get(row.file_id)
+            if (!desired || !desired.has(row.relative_path)) {
+              const info = deleteExactRowStmt.run(
+                virtualDirectoryId,
+                row.file_id,
+                row.relative_path
+              )
+              deletedCount += info.changes
+            }
+          }
+        }
+      }
+
+      // 5. 批量 UPSERT（保留既有 created_at 与未显式覆盖的 meta）
+      let upsertedCount = 0
+      if (dedupedValidItems.length > 0) {
+        const upsertStmt = db.prepare(
+          `INSERT INTO virtual_directory_files
+             (virtual_directory_id, file_id, file_fingerprint, relative_path, meta, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(virtual_directory_id, file_id, relative_path) DO UPDATE SET
+             file_fingerprint = excluded.file_fingerprint,
+             meta = CASE WHEN ? = 1 THEN excluded.meta ELSE virtual_directory_files.meta END`
+        )
+        for (const item of dedupedValidItems) {
+          upsertStmt.run(
+            virtualDirectoryId,
+            item.fileId,
+            item.fileFingerprint,
+            item.relativePath,
+            item.meta,
+            now,
+            item.hasExplicitMeta
+          )
+          upsertedCount += 1
+        }
+      }
+
+      db.prepare('UPDATE virtual_directories SET updated_at = ? WHERE id = ?').run(
+        now,
+        virtualDirectoryId
+      )
+
+      return {
+        upsertedCount,
+        deletedCount,
+        migratedBackslashCount,
+        skippedGhostFileIds: Array.from(skippedGhostSet)
+      }
+    })
+
+    return tx.immediate()
   }
 
   async getVirtualDirectoryFileCount(virtualDirectoryId: number | string): Promise<number> {
@@ -1135,6 +1437,13 @@ export class VirtualDirectoryService {
         mustLink: Array<[string, string]>
         cannotLink: Array<[string, string]>
       }
+      signal?: AbortSignal
+      onSessionCreated?: (sessionId: string) => void
+      onProgress?: (progress: {
+        phase: 'prewarm' | 'clustering'
+        completed: number
+        total: number
+      }) => void
     }
   ): Promise<SmartClusteringSchemeOutcome> {
     this.ensureInitialized()
