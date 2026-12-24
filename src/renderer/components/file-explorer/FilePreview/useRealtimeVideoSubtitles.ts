@@ -17,6 +17,7 @@ import type {
   SubtitleModelReadiness
 } from '@firefly/types'
 import { i18nScope } from '@app/languages'
+import { isSearchFreeEdition } from '../../../../shared/edition'
 import { useConfigStore } from '../../../stores/config-store'
 import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 import { resolveUiTargetLang } from '../../common/QuickTranslatePopover'
@@ -143,15 +144,17 @@ export function useRealtimeVideoSubtitles({
     [configuredLanguage, activeLanguage]
   )
 
+  const isSearchFree = isSearchFreeEdition()
   const isPluginActiveFromStore = useMemo(
     () =>
+      isSearchFree ||
       (modules || []).some(
         m => m.id === TRANSLATION_PLUGIN_MODULE_ID && m.install_state === 'active'
       ),
-    [modules]
+    [isSearchFree, modules]
   )
 
-  // 用户显式切换过开关后以用户意图为准；否则当插件已激活时默认自动开启
+  // 用户显式切换过开关后以用户意图为准；否则当插件已激活（或萤核千寻原声字幕模式）时默认自动开启
   const [userPreference, setUserPreference] = useState<boolean | null>(null)
   const [autoPluginActive, setAutoPluginActive] = useState<boolean>(isPluginActiveFromStore)
   const [subtitleCues, setSubtitleCues] = useState<BilingualSubtitleCueView[]>([])
@@ -198,9 +201,9 @@ export function useRealtimeVideoSubtitles({
     }
   }, [isPluginActiveFromStore])
 
-  // 冷启动若插件列表尚未水合，探测一次模块状态，避免视频首次打开时漏掉自动开启
+  // 冷启动若插件列表尚未水合，探测一次模块状态，避免视频首次打开时漏掉自动开启（search_free 无插件中心且已默认开启，跳过探测）
   useEffect(() => {
-    if (!isVideo || !bridgeAvailable || autoPluginActive) return
+    if (isSearchFree || !isVideo || !bridgeAvailable || autoPluginActive) return
     let cancelled = false
     const check = async () => {
       try {
@@ -218,7 +221,7 @@ export function useRealtimeVideoSubtitles({
     return () => {
       cancelled = true
     }
-  }, [isVideo, bridgeAvailable, autoPluginActive])
+  }, [isSearchFree, isVideo, bridgeAvailable, autoPluginActive])
 
   const subtitleEnabled = userPreference !== null ? userPreference : autoPluginActive
 
@@ -300,7 +303,7 @@ export function useRealtimeVideoSubtitles({
           filePath,
           tgtLang: targetLang,
           ...(effectiveSrcLang !== 'auto' ? { srcLang: effectiveSrcLang } : {}),
-          bilingualMode: true,
+          bilingualMode: !isSearchFree,
           playheadMs
         })
 
