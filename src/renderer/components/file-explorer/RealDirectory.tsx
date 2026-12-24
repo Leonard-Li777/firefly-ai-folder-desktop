@@ -16,6 +16,7 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { NoWorkspaceDirectoryMessage } from '../common/NoWorkspaceDirectoryMessage'
 import { QuotaWarningBar } from './QuotaWarningBar'
 import { CleanRecommendationBanner } from './CleanRecommendationBanner'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../common/Toast'
@@ -1168,25 +1169,29 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
             )}
           </div>
 
-          {/* 分隔线 */}
-          <div className="h-4 w-px bg-border/60 mx-0.5" />
+          {!isSearchFreeEdition() && (
+            <>
+              {/* 分隔线 */}
+              <div className="h-4 w-px bg-border/60 mx-0.5" />
 
-          {/* 文件清理入口按钮 */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 gap-1.5 shadow-2xs hover:bg-accent border-border/80 text-xs font-medium rounded-lg px-2.5 transition-all hover:border-primary/40 cursor-pointer i18n-expand-fit"
-            onClick={() => {
-              const store = useOrganizeStore.getState()
-              store.setActiveBranch('batch-duplicate')
-              store.setStage('batch-duplicate')
-              navigate('/organize')
-            }}
-            title={t('扫描并清理重复、临时与大文件，为 AI 分析瘦身提速')}
-          >
-            <MaterialIcon icon="cleaning_services" className="text-sm text-primary" />
-            <span>{t('目录瘦身')}</span>
-          </Button>
+              {/* 文件清理入口按钮 */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 shadow-2xs hover:bg-accent border-border/80 text-xs font-medium rounded-lg px-2.5 transition-all hover:border-primary/40 cursor-pointer i18n-expand-fit"
+                onClick={() => {
+                  const store = useOrganizeStore.getState()
+                  store.setActiveBranch('batch-duplicate')
+                  store.setStage('batch-duplicate')
+                  navigate('/organize')
+                }}
+                title={t('扫描并清理重复、临时与大文件，为 AI 分析瘦身提速')}
+              >
+                <MaterialIcon icon="cleaning_services" className="text-sm text-primary" />
+                <span>{t('目录瘦身')}</span>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     ),

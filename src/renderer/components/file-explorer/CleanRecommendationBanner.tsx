@@ -5,6 +5,7 @@ import { Button } from '../ui/button'
 import { HintBanner, HintBannerLink } from '../ui/hint-banner'
 import { t } from '@app/languages'
 import { useOrganizeStore } from '../../stores/organize-store'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 const STORAGE_KEY = 'firefly_dismiss_cleanup_recommendation_banner'
 
@@ -18,8 +19,8 @@ export const CleanRecommendationBanner: React.FC = () => {
     }
   })
 
-  // 如果已经关闭过，则不渲染
-  if (isDismissed) {
+  // 萤核千寻（search_free）无「目录瘦身 / 整理」能力，不显示黄色提醒横幅；或已关闭过则不渲染
+  if (isSearchFreeEdition() || isDismissed) {
     return null
   }
 
@@ -58,7 +59,10 @@ export const CleanRecommendationBanner: React.FC = () => {
             onClick={handleGoToCleanup}
             className="h-6 px-2.5 text-xs font-medium rounded-md gap-1 bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/30 text-amber-900 dark:text-amber-100 cursor-pointer shadow-2xs transition-all"
           >
-            <MaterialIcon icon="cleaning_services" className="text-xs text-amber-600 dark:text-amber-400" />
+            <MaterialIcon
+              icon="cleaning_services"
+              className="text-xs text-amber-600 dark:text-amber-400"
+            />
             <span>{t('立即查看冗余文件')}</span>
           </Button>
           {/* 「知道了」统一为下划线文字按钮：比实心按钮更轻，不抢主操作的注意力 */}
