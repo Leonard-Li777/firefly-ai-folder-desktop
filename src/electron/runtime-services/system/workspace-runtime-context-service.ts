@@ -31,6 +31,7 @@ import {
   type RecoveryQueueResult
 } from './workspace-recovery-queue-service'
 import { idleBackfillCoordinator } from './idle-backfill-coordinator'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 export const WORKSPACE_RUNTIME_CONTEXT_CHANNEL = 'workspace-runtime-context-updated'
 export const WORKSPACE_RUNTIME_CONTEXT_SNAPSHOT_CHANNEL = 'workspace-runtime-context:get-snapshot'
@@ -96,7 +97,7 @@ export class WorkspaceRuntimeContextService {
   private libreOfficeInstalled = false
   private libreOfficeCheckedOnce = false
   private snapshot: WorkspaceRuntimeContext = {
-    isGenerativeAiEnabled: true,
+    isGenerativeAiEnabled: !isSearchFreeEdition(),
     globalEmbeddingProfile: 'classic_light',
     globalPluginStates: {},
     libreOfficeInstalled: false,
@@ -492,15 +493,19 @@ export class WorkspaceRuntimeContextService {
     let hardwareInfo: HardwareInfo | null = this.snapshot.hardwareInfo ?? null
 
     // 1. 生成式 AI 引擎状态（LlmGatewayService.getSnapshot）
-    try {
-      const llmSnapshot = llmGatewayService.getSnapshot()
-      isGenerativeAiEnabled = llmSnapshot.effectiveMode !== 'disabled'
-    } catch (error) {
-      logger.warn(
-        LogCategory.SYSTEM,
-        '[WorkspaceRuntimeContext] 读取 LlmGatewayService 快照失败:',
-        error
-      )
+    if (isSearchFreeEdition()) {
+      isGenerativeAiEnabled = false
+    } else {
+      try {
+        const llmSnapshot = llmGatewayService.getSnapshot()
+        isGenerativeAiEnabled = llmSnapshot.effectiveMode !== 'disabled'
+      } catch (error) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[WorkspaceRuntimeContext] 读取 LlmGatewayService 快照失败:',
+          error
+        )
+      }
     }
 
     // 2. 插件中心模块运行态与向量检索底座槽位（ModularResourceService）

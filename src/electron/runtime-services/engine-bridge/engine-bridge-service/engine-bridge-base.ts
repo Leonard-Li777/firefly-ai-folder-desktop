@@ -33,6 +33,7 @@ import {
   registerEngineReadinessChecker
 } from '../engine-swapping-coordinator'
 import { EngineLifecycleStateMachine } from '../engine-lifecycle-state-machine'
+import { isSearchFreeEdition } from '../../../../shared/edition'
 import { EngineModelCatalogResolver } from '../engine-model-catalog-resolver'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -1231,6 +1232,9 @@ export abstract class EngineBridgeBase {
    * 读取失败时保守返回 false，避免误拉起。
    */
   protected async shouldEngineRun(): Promise<boolean> {
+    if (isSearchFreeEdition()) {
+      return false
+    }
     try {
       const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE') || 'local'
       return mode === 'local'
@@ -1254,6 +1258,9 @@ export abstract class EngineBridgeBase {
    * 生产环境不启动该监听（打包产物不会被就地覆盖）。
    */
   public startDevBinaryWatch(intervalMs: number = DEV_BINARY_WATCH_INTERVAL_MS): void {
+    if (isSearchFreeEdition()) {
+      return
+    }
     if (this.devBinaryWatchTimer || !this.isDevMode()) {
       return
     }

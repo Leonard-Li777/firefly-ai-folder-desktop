@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AnalysisQueueItem } from '@firefly/types/types'
 import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import { isSearchFreeEdition } from '@shared/edition'
 import { t } from '@app/languages'
 
 /** 四队列 CSS 栅格（与 Demo HTML 像素级对齐） */
@@ -172,8 +173,9 @@ export function getAvClearLabel(filter: AvQueueFilter): string {
  * 主队列阶段短标签（无工程黑话）。
  */
 export function getMainStageLabel(status: AnalysisQueueItem['status'], stage?: number): string {
+  const effectiveStage = isSearchFreeEdition() && typeof stage === 'number' && stage > 2 ? 2 : stage
   if (status === 'analyzing') {
-    switch (stage ?? 0) {
+    switch (effectiveStage ?? 0) {
       case 1:
         return t('特征识别中')
       case 2:
@@ -188,8 +190,10 @@ export function getMainStageLabel(status: AnalysisQueueItem['status'], stage?: n
   }
   if (status === 'completed') return t('已完成')
   if (status === 'failed') return t('分析失败')
-  if (stage === undefined || stage === null || stage <= 0) return t('等待中')
-  switch (stage) {
+  if (effectiveStage === undefined || effectiveStage === null || effectiveStage <= 0) {
+    return t('等待中')
+  }
+  switch (effectiveStage) {
     case 1:
       return t('特征识别')
     case 2:

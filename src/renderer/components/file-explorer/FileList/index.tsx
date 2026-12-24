@@ -3,6 +3,7 @@ import { FileListProps, StickyGroupMode, VirtualListHandle } from './types'
 import { GridCell } from './components/GridCell'
 import { SEARCH_LIST_ROW_HEIGHT } from './components/SearchListCard'
 import { LogCategory, logger } from '@firefly/shared'
+import { isSearchFreeEdition } from '@shared/edition'
 import { cn } from '../../../lib/utils'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { isImageFile } from './utils'
@@ -71,7 +72,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     currentPath,
     showAnalysisStatus = true,
     showsmartName = false,
-    swapFileNameDisplay = false,
+    swapFileNameDisplay = isSearchFreeEdition(),
     gridShowFullFileName = false,
     isRealDirectory = false,
     sortBy: propSortBy,
