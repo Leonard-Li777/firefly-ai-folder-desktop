@@ -52,6 +52,9 @@ export { getDirectoryAccessErrorMessage } from './directory-error'
  *   严禁以 fs.existsSync('license.dat') 替代授权校验。
  */
 export async function assertWorkspaceCreationAuthorized(): Promise<void> {
+  if (isSearchFreeEdition()) {
+    return
+  }
   if (process.env.NODE_ENV === 'test' && process.env.FIREFLY_TEST_REAL_AUTH_GATE !== '1') {
     return
   }

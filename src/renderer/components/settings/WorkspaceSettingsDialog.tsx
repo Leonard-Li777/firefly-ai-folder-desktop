@@ -445,7 +445,8 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   // 仅在用户显式要求向导模式（targetWorkspaceTab === 'wizard' 或手动点击运行向导）且未点击跳过时展示向导；
   // 即使工作区未绑定工作流（isPending），只要用户是打开工作目录设置，均允许直接进入 4-Tab 高级设置。
   const isPending = parsedConfig.status === 'pending'
-  const showWizard = !isWizardDismissed && (isManualWizardMode || routeState.isWizard)
+  const showWizard =
+    !isSearchFree && !isWizardDismissed && (isManualWizardMode || routeState.isWizard)
 
   // 确保当前工作区就绪为默认配置（若处于 pending，保存为默认 AI 策略且未绑定工作流）
   const ensureDefaultReadyConfig = async () => {
