@@ -37,6 +37,7 @@ import NewsTicker from './header/NewsTicker'
 import { subscribeSharedTicker } from './header/header-clock'
 import { getDevBuildLabel } from '../common/footer-display-helpers'
 import { markFirstAnalyzedAutoJumpDone } from '../../hooks/useFirstAnalyzedAutoJump'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 interface DirectoryHeaderProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
@@ -268,7 +269,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       undefined
     )
 
-    const STEPS: Step[] = [
+    const isSearchFree = isSearchFreeEdition()
+    const ALL_STEPS: Step[] = [
       { key: 'real', label: t('真实目录'), path: '/real-directory', icon: 'folder' },
       {
         key: 'analyzed',
@@ -303,6 +305,9 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           : {})
       }
     ]
+    const STEPS: Step[] = isSearchFree
+      ? ALL_STEPS.filter(step => step.key === 'real' || step.key === 'analyzed')
+      : ALL_STEPS
 
     const currentStepPath = useMemo(() => {
       if (currentPath === '/' || currentPath === '/real-directory') return '/real-directory'
@@ -558,14 +563,14 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               alt="logo"
             />
             <span className="text-base font-semibold text-foreground dark:text-foreground hidden sm:inline-block whitespace-nowrap">
-              {t('萤核智能文件夹')}
+              {isSearchFree ? t('萤核千寻') : t('萤核智能文件夹')}
             </span>
           </div>
 
           {/* Right Side: News & Controls */}
           <div className="flex items-center justify-end space-x-3 flex-1 min-w-0 relative z-[105]">
             {/* News Carousel: J-03 下沉 NewsTicker 叶节点，5000ms tick 不再带动整个 Header 重渲染 */}
-            {!isEnterprise && (
+            {!isEnterprise && !isSearchFree && (
               <NewsTicker
                 latestNews={latestNews}
                 open={isNewsDropdownOpen}
@@ -576,52 +581,56 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             {/* Controls Group */}
             <div className="flex items-center space-x-3 flex-shrink-0">
               {/* 全局 TTS 播放控制条：排在 Controls Group 首位 */}
-              <GlobalTTSPlaybackBar />
+              {!isSearchFree && <GlobalTTSPlaybackBar />}
 
               {/* User Avatar Menu: 移至插件中心与设置按钮之前 */}
-              <div
-                data-no-drag
-                className="no-drag flex-shrink-0"
-                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-              >
-                <UserAvatarMenu onOpenChange={setIsUserMenuOpen} />
-              </div>
+              {!isSearchFree && (
+                <div
+                  data-no-drag
+                  className="no-drag flex-shrink-0"
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                >
+                  <UserAvatarMenu onOpenChange={setIsUserMenuOpen} />
+                </div>
+              )}
 
               {/* 插件中心全局入口按钮：弱化按钮形态（图标+文字，无胶囊），位于用户头像之后 */}
-              <button
-                type="button"
-                data-no-drag
-                data-testid="plugin-center-toggle-btn"
-                data-plugin-center-toggle="true"
-                onMouseEnter={prefetchPluginCenterOverlay}
-                onFocus={prefetchPluginCenterOverlay}
-                onClick={() => {
-                  if (!isPluginCenterOpen) {
-                    clearGlobalSearch()
-                    setLocalSearchInput('')
-                  }
-                  togglePluginCenter()
-                }}
-                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                className={cn(
-                  'no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95',
-                  isPluginCenterOpen
-                    ? 'bg-primary/10 text-primary font-semibold hover:bg-primary/15'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
-                )}
-                title={isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}
-              >
-                <MaterialIcon
-                  icon={isPluginCenterOpen ? 'close' : 'extension'}
+              {!isSearchFree && (
+                <button
+                  type="button"
+                  data-no-drag
+                  data-testid="plugin-center-toggle-btn"
+                  data-plugin-center-toggle="true"
+                  onMouseEnter={prefetchPluginCenterOverlay}
+                  onFocus={prefetchPluginCenterOverlay}
+                  onClick={() => {
+                    if (!isPluginCenterOpen) {
+                      clearGlobalSearch()
+                      setLocalSearchInput('')
+                    }
+                    togglePluginCenter()
+                  }}
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                   className={cn(
-                    'text-sm leading-none transition-colors',
+                    'no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95',
                     isPluginCenterOpen
-                      ? 'text-primary'
-                      : 'text-muted-foreground group-hover:text-foreground'
+                      ? 'bg-primary/10 text-primary font-semibold hover:bg-primary/15'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
                   )}
-                />
-                <span>{isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}</span>
-              </button>
+                  title={isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}
+                >
+                  <MaterialIcon
+                    icon={isPluginCenterOpen ? 'close' : 'extension'}
+                    className={cn(
+                      'text-sm leading-none transition-colors',
+                      isPluginCenterOpen
+                        ? 'text-primary'
+                        : 'text-muted-foreground group-hover:text-foreground'
+                    )}
+                  />
+                  <span>{isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}</span>
+                </button>
+              )}
 
               {/* 设置入口按钮：弱化按钮形态（图标+文字，无胶囊），紧随插件中心之后 */}
               <button

@@ -19,6 +19,7 @@ import { usePluginCenterStore } from '@stores/plugin-center-store'
 import { Header } from '../common/Header'
 import './welcome.css'
 import { captureEvent } from '../../lib/posthog'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 interface WelcomeWizardProps {
   // 启动门禁（resolveWelcomeGateState）只会恢复到 1 或 2；
@@ -159,7 +160,7 @@ export function WelcomeWizard({
 
   // 设置窗口标题栏显示版本号
   useEffect(() => {
-    const appName = t('萤核智能文件夹')
+    const appName = isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')
     document.title = `${appName} v${__APP_VERSION__}`
   }, [activeLanguage, t])
 
@@ -186,20 +187,23 @@ export function WelcomeWizard({
     onComplete?.()
   }
 
+  const isSearchFree = isSearchFreeEdition()
+  const effectiveSkipPluginGate = Boolean(skipPluginGate) || isSearchFree
+
   return (
     <div
       data-testid="welcome-wizard-container"
       className="h-dvh w-full flex flex-col overflow-hidden bg-gradient-to-b from-background to-primary/5"
     >
       <Header />
-      <WelcomeStepper currentStep={currentStep} />
+      {!effectiveSkipPluginGate && <WelcomeStepper currentStep={currentStep} />}
       <div className="flex-1 min-h-0 overflow-hidden">
         {currentStep === 1 && (
           <WelcomeStep1
-            onNext={skipPluginGate ? () => void handleFinish() : () => setCurrentStep(2)}
+            onNext={effectiveSkipPluginGate ? () => void handleFinish() : () => setCurrentStep(2)}
           />
         )}
-        {currentStep === 2 && (
+        {!effectiveSkipPluginGate && currentStep === 2 && (
           <WelcomeStep2PluginSetup
             selection={selection}
             hardware={hardware}

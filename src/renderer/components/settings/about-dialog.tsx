@@ -243,9 +243,13 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-xl max-h-[85vh] p-0 gap-0 overflow-hidden flex flex-col rounded-2xl border border-border/80 shadow-2xl">
           <DialogHeader className="sr-only">
-            <DialogTitle>{t('关于萤核智能文件夹')}</DialogTitle>
+            <DialogTitle>
+              {isSearchFreeEdition() ? t('关于萤核千寻') : t('关于萤核智能文件夹')}
+            </DialogTitle>
             <DialogDescription>
-              {t('查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息')}
+              {isSearchFreeEdition()
+                ? t('查看萤核千寻版本、引擎状态、隐私承诺与更新信息')
+                : t('查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息')}
             </DialogDescription>
           </DialogHeader>
 
@@ -255,16 +259,18 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
               <div className="w-16 h-16 rounded-2xl bg-card border border-border/70 shadow-md p-2 flex items-center justify-center mb-3">
                 <img
                   src={appLogo}
-                  alt={t('萤核智能文件夹')}
+                  alt={isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
                   className="w-full h-full object-contain rounded-xl"
                 />
               </div>
 
               <h2 className="text-xl font-bold tracking-tight text-foreground">
-                {t('萤核智能文件夹')}
+                {isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md leading-relaxed">
-                {t('本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条')}
+                {isSearchFreeEdition()
+                  ? t('免费、本地离线的桌面语义搜文件工具，按画面、文字与原声字幕快速找到文件')
+                  : t('本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条')}
               </p>
 
               {/* 版本与引擎信息胶囊 */}
