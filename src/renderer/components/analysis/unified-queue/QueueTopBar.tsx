@@ -166,11 +166,8 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
       style={mode === 'window' ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       onMouseDown={onHeaderMouseDown}
     >
-      {/* 左侧：标题 + 独立工作目录下拉 + 4 个嵌入式文件夹主 Tab */}
-      <div
-        className="flex flex-nowrap items-end gap-3 min-w-0 flex-1"
-        style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-      >
+      {/* 左侧：标题 + 独立工作目录下拉 + 4 个嵌入式文件夹主 Tab（空白区与标题区保持可拖动，仅交互控件设为 no-drag） */}
+      <div className="flex flex-nowrap items-end gap-3 min-w-0 flex-1">
         <div className="flex flex-nowrap items-center gap-2 pb-1.5 shrink-0">
           <h2 className="text-sm font-semibold text-foreground whitespace-nowrap">
             {t('文件分析队列')}
@@ -178,7 +175,15 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
 
           {/* 独立工作目录下拉选择器（萤核千寻单目录模式隐藏） */}
           {!isSearchFreeEdition() && (
-            <div className="relative" ref={dropdownRef}>
+            <div
+              className="relative"
+              ref={dropdownRef}
+              style={
+                mode === 'window'
+                  ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties)
+                  : undefined
+              }
+            >
               <button
                 type="button"
                 data-testid="queue-workspace-dropdown-btn"
@@ -286,7 +291,13 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
         </div>
 
         {/* 文件夹主 Tab：萤核千寻仅保留「新文件分析」，隐藏「长视频补全」「其它待补」「影音增强」 */}
-        <div role="tablist" className="flex flex-nowrap items-end gap-1 shrink-0">
+        <div
+          role="tablist"
+          className="flex flex-nowrap items-end gap-1 shrink-0"
+          style={
+            mode === 'window' ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined
+          }
+        >
           {renderTab('main', t('新文件分析'))}
           {!isSearchFreeEdition() && (
             <>
