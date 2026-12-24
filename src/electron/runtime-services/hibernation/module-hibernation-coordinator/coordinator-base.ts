@@ -216,6 +216,9 @@ export abstract class ModuleHibernationCoordinatorBase {
 
   /** 获取底层引擎桥接服务（未显式注入时走 ESM 动态 import 异步兜底，避免 Vite 打包态 CJS require 失效） */
   getEngineBridgeService(): IEngineBridgeService | undefined {
+    if (isSearchFreeEdition()) {
+      return undefined
+    }
     if (!this.engineBridgeServiceInstance && !this.lazyLoadAttempted.engineBridge) {
       this.lazyLoadAttempted.engineBridge = true
       void import('../../engine-bridge')
