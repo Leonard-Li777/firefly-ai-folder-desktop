@@ -18,6 +18,10 @@ import type { RecoverableFileItem } from './workspace-recovery-queue-service'
 import { enqueueRecovery } from './workspace-recovery-queue-service'
 import { rendererThumbnailBackfillService } from '../filesystem/renderer-thumbnail-backfill-service'
 import { isSearchFreeEdition } from '../../../shared/edition'
+import {
+  isVisualMediaExtensionOrPath,
+  visualTaggerCoordinator
+} from '../analysis-queue-service/visual-tagger-coordinator'
 
 export type IdleBackfillTriggerReason =
   | 'queue_drained'
@@ -855,6 +859,8 @@ export class IdleBackfillCoordinator {
                   skipVideoBackfillStart: true,
                   isStillEligible: () => this.isStillEligible(myEpoch),
                   shouldSkipItem: (item, currentFp) =>
+                    (visualTaggerCoordinator.isVisualBreakerTripped() &&
+                      isVisualMediaExtensionOrPath(item.path)) ||
                     this.isInCooldown(wsId, item, currentFp, summary),
                   onAutoDispatched: (dispatched, currentFp) =>
                     this.markCooldown(wsId, dispatched, currentFp)
