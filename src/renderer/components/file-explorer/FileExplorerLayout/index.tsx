@@ -538,54 +538,77 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     return selectedFiles
   }, [externalGetSelectedFiles, selectedFiles])
 
-  // 分栏预览同步：仅在明确激活具体单文件时触发预览，避免多选/全选时触发不必要的深度预览加载
-  useEffect(() => {
-    if (pageId && showPreviewPanel) {
-      const splitState = usePreviewOverlayStore.getState()
-      const pageMode = splitState.pageStates[pageId]?.mode ?? 'split'
-      if (pageMode === 'split') {
-        const hasPagePreview =
-          Boolean(splitState.pageStates[pageId]?.filePath) ||
-          (splitState.activePageId === pageId && Boolean(splitState.filePath))
-        const item = effectiveActiveItem
-        if (item && (item.path || (item as any).originalPath) && !isDirectoryLikeItem(item)) {
-          const filePath = (item as any).originalPath || item.path
-          const fileName =
-            (item as any).smartName || item.name || getFileNameFromPath(filePath) || ''
-          const ext = resolvePreviewExtension({
-            filePath,
-            extension: (item as any).extension,
-            fileName
-          })
-          const routeType = getPreviewRouteType(ext)
-          if (routeType !== 'unsupported') {
-            const targetCurrentTime =
-              (item as any).currentTime ?? (item as any).matchedChunk?.startSec
-            const targetHighlightRange =
-              (item as any).highlightRange ??
-              ((item as any).matchedChunk
-                ? [(item as any).matchedChunk.startSec, (item as any).matchedChunk.endSec]
-                : undefined)
+  const prevEffectiveActiveItemRef = useRef<FileItem | DirectoryItem | null | undefined>(
+    effectiveActiveItem
+  )
 
-            if (
-              splitState.filePath !== filePath ||
-              splitState.activePageId !== pageId ||
-              splitState.currentTime !== targetCurrentTime
-            ) {
-              splitState.openPreview(filePath, fileName, ext, pageId, {
-                currentTime: targetCurrentTime,
-                highlightRange: targetHighlightRange
-              })
-            }
-          } else if (hasPagePreview) {
-            splitState.clearPreview(pageId)
-          }
-        } else if (hasPagePreview) {
-          splitState.clearPreview(pageId)
-        }
+  // 分栏预览同步：仅在明确激活具体单文件时触发预览，避免多选/全选时触发不必要的深度预览加载；
+  // 当支持预览面板的页面由“有选中项”变为“取消选中”时，即使未显式传 showPreviewPanel 也同步清空预览，防止音视频后台继续播放
+  useEffect(() => {
+    const hadActiveItem = Boolean(prevEffectiveActiveItemRef.current)
+    prevEffectiveActiveItemRef.current = effectiveActiveItem
+
+    if (!pageId) return
+
+    const canSyncPreview = showPreviewPanel
+    const didDeselectWithPreviewAvailable =
+      !showPreviewPanel &&
+      !unavailableSet.has(PANEL_IDS.PREVIEW) &&
+      hadActiveItem &&
+      !effectiveActiveItem
+
+    if (!canSyncPreview && !didDeselectWithPreviewAvailable) return
+
+    const splitState = usePreviewOverlayStore.getState()
+    const pageMode = splitState.pageStates[pageId]?.mode ?? 'split'
+    if (pageMode !== 'split') return
+
+    const hasPagePreview =
+      Boolean(splitState.pageStates[pageId]?.filePath) ||
+      (splitState.activePageId === pageId && Boolean(splitState.filePath))
+
+    if (didDeselectWithPreviewAvailable) {
+      if (hasPagePreview) {
+        splitState.clearPreview(pageId)
       }
+      return
     }
-  }, [pageId, showPreviewPanel, effectiveActiveItem])
+
+    const item = effectiveActiveItem
+    if (item && (item.path || (item as any).originalPath) && !isDirectoryLikeItem(item)) {
+      const filePath = (item as any).originalPath || item.path
+      const fileName = (item as any).smartName || item.name || getFileNameFromPath(filePath) || ''
+      const ext = resolvePreviewExtension({
+        filePath,
+        extension: (item as any).extension,
+        fileName
+      })
+      const routeType = getPreviewRouteType(ext)
+      if (routeType !== 'unsupported') {
+        const targetCurrentTime = (item as any).currentTime ?? (item as any).matchedChunk?.startSec
+        const targetHighlightRange =
+          (item as any).highlightRange ??
+          ((item as any).matchedChunk
+            ? [(item as any).matchedChunk.startSec, (item as any).matchedChunk.endSec]
+            : undefined)
+
+        if (
+          splitState.filePath !== filePath ||
+          splitState.activePageId !== pageId ||
+          splitState.currentTime !== targetCurrentTime
+        ) {
+          splitState.openPreview(filePath, fileName, ext, pageId, {
+            currentTime: targetCurrentTime,
+            highlightRange: targetHighlightRange
+          })
+        }
+      } else if (hasPagePreview) {
+        splitState.clearPreview(pageId)
+      }
+    } else if (hasPagePreview) {
+      splitState.clearPreview(pageId)
+    }
+  }, [pageId, showPreviewPanel, unavailableSet, effectiveActiveItem])
 
   // 针对每页 & 每种视图模式单独保存卡片尺寸 (如: page_card_width_real-directory_grid)
   const pageCardWidthKey = pageId

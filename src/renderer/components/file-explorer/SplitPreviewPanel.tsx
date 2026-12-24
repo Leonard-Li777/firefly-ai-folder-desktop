@@ -8,8 +8,9 @@ import { usePreviewContent } from './hooks/usePreviewContent'
 import { useFileMultimodalContent } from './hooks/useFileMultimodalContent'
 import { useIsPrivateFile } from './hooks/useIsPrivateFile'
 import { SupportedFormats } from '../common/SupportedFormats'
-import { PageId } from '../../constants/page-ids'
+import { PAGE_IDS, PageId } from '../../constants/page-ids'
 import { useViewVisible } from '../../lib/view-visibility'
+import { useSearchStore } from '../../stores/search-store'
 import { openFileExternally } from './utils/open-file-externally'
 
 export interface UnsupportedPreviewHint {
@@ -58,7 +59,10 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({
   const previewHighlightRange = pageState?.highlightRange ?? (isActive ? highlightRange : undefined)
 
   const isViewVisible = useViewVisible()
-  const isPanelActive = isViewVisible && pageMode !== 'fullscreen' && !isFullscreenOpen
+  const isSearchOverlayActive = useSearchStore(s => Boolean(s.globalSearchKeyword.trim()))
+  const isOccludedBySearchOverlay = pageId !== PAGE_IDS.SEARCH_OVERLAY && isSearchOverlayActive
+  const isPanelActive =
+    isViewVisible && !isOccludedBySearchOverlay && pageMode !== 'fullscreen' && !isFullscreenOpen
 
   const { showRawText, setShowRawText, rawTextContent, isTextLoading, isTextCapable, showSwitch } =
     usePreviewContent({

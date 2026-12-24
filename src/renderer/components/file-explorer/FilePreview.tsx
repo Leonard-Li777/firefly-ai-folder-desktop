@@ -5,7 +5,7 @@ import {
   LogCategory,
   normalizeForCache
 } from '@firefly/shared'
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { StreamVideoControls, useVideoControlsVisibility } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
@@ -191,8 +191,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const [isTextFile, setIsTextFile] = useState<boolean | null>(null)
   const [isTruncated, setIsTruncated] = useState(false)
   const [fileSize, setFileSize] = useState(0)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const audioRef = useRef<HTMLAudioElement>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  /** 同步回调 ref：在 React 卸载或替换 <video> 节点瞬间同步切断媒体管线，杜绝脱离 DOM 后音轨继续播放 */
+  const handleVideoElementRef = useCallback((node: HTMLVideoElement | null) => {
+    const prev = videoRef.current
+    if (prev && prev !== node) {
+      releaseVideoElementMedia(prev)
+    }
+    videoRef.current = node
+  }, [])
   /** 记录用户是否在当前音频预览内手动静音过，避免主动点播时误取消刚设置的静音 */
   const userMutedCurrentAudioRef = useRef(false)
   const [videoDuration, setVideoDuration] = useState<number>(0)
@@ -582,6 +590,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   /** 原生视频自动播放防御性尝试（静默忽略策略阻断、快切打断与待软解降级的无源报错） */
   const tryPlayNative = (v: HTMLVideoElement) => {
+    if (!v.isConnected) return
     if (!v.paused || v.ended) return
     if (!v.currentSrc && !v.src) return
     try {
@@ -925,11 +934,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }, [category, filePath, effectiveWorkspaceId])
 
-  // 切换视频或切换原生/软解 <video> 实例前，精准切断即将离场的旧 <video> 媒体管线（不误伤新挂载节点）
+  // 切换音视频或切换原生/软解 <video> 实例前，精准切断即将离场的旧媒体管线（不误伤新挂载节点）
   useEffect(() => {
     const outgoingVideo = videoRef.current
+    const outgoingAudio = audioRef.current
     return () => {
       releaseVideoElementMedia(outgoingVideo)
+      releaseVideoElementMedia(outgoingAudio)
     }
   }, [filePath, category, streamSession?.streamId])
 
@@ -1370,7 +1381,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   {streamSession ? (
                     <video
                       key={`stream-video-${streamSession.streamId}`}
-                      ref={videoRef}
+                      ref={handleVideoElementRef}
                       src={streamSession.streamUrl}
                       crossOrigin="anonymous"
                       poster={seekPlaceholder?.poster}
@@ -1446,7 +1457,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   ) : (
                     <video
                       key={`native-video-${filePath}`}
-                      ref={videoRef}
+                      ref={handleVideoElementRef}
                       src={fileUrl}
                       controls={false}
                       autoPlay

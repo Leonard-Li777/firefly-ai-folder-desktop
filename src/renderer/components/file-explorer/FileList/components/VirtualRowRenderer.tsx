@@ -214,10 +214,23 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
       void handleDoubleClickItem({ fallbackToActivePageId: true })
     }
 
-    /** 搜索卡片单击：同步触发 onItemClick；若分栏处于开启状态 (split) 且支持预览则同步联动预览 */
+    /** 搜索卡片单击：同步触发 onItemClick；若分栏处于开启状态 (split) 且未取消选中则同步联动预览 */
     const handleSearchCardClick = (i: number, e: React.MouseEvent) => {
+      const wasSelectedBeforeClick = Boolean(
+        fileItem?.path &&
+        getLatestSelectedFiles().some(f => f?.path && isPathEqual(f.path, fileItem.path))
+      )
       onItemClick(i, e)
-      handleSingleClickPreview({ fallbackToActivePageId: true })
+      const isStillSelectedAfterClick = Boolean(
+        fileItem?.path &&
+        getLatestSelectedFiles().some(f => f?.path && isPathEqual(f.path, fileItem.path))
+      )
+      const didDeselect =
+        (wasSelectedBeforeClick && !isStillSelectedAfterClick) ||
+        ((e.ctrlKey || e.metaKey) && wasSelectedBeforeClick)
+      if (!didDeselect) {
+        handleSingleClickPreview({ fallbackToActivePageId: true })
+      }
     }
 
     return (
@@ -269,8 +282,21 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
         const target = e.target as HTMLElement
         // If clicking the checkbox cell, do not trigger row click selection
         if (!target.closest('.checkbox-cell')) {
+          const wasSelectedBeforeClick = Boolean(
+            fileItem?.path &&
+            getLatestSelectedFiles().some(f => f?.path && isPathEqual(f.path, fileItem.path))
+          )
           onItemClick(index, e)
-          handleSingleClickPreview()
+          const isStillSelectedAfterClick = Boolean(
+            fileItem?.path &&
+            getLatestSelectedFiles().some(f => f?.path && isPathEqual(f.path, fileItem.path))
+          )
+          const didDeselect =
+            (wasSelectedBeforeClick && !isStillSelectedAfterClick) ||
+            ((e.ctrlKey || e.metaKey) && wasSelectedBeforeClick)
+          if (!didDeselect) {
+            handleSingleClickPreview()
+          }
         }
       }}
       onContextMenu={e => onContextMenu(e, item)}
