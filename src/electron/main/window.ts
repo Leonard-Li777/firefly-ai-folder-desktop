@@ -9,6 +9,7 @@ import { markUserInitiatedQuit } from './region-lifecycle'
 import { trayService } from '../runtime-services/system/tray-service'
 import { dirMigrationCoordinator } from '../runtime-services/system/dir-migration-coordinator'
 import { resolveAppRegion, getWorktreeInfo } from './worktree-env'
+import { isSearchFreeEdition } from '../../shared/edition'
 import { t } from '@app/languages'
 import { mark, isEnabled as isStartupTimelineEnabled } from '@pro/perf/startup-timeline'
 import { getCachedPerfFlagsArguments } from './perf-flags'
@@ -402,6 +403,31 @@ export const focusSplashOrMainWindow = (): void => {
 }
 
 /**
+ * 解析启动画面背景图文件名：
+ * - 完整版（萤核智能文件夹）：保持原有按区域切换逻辑（cn -> boot.jpg，其余 -> boot_en.jpg）
+ * - 萤核千寻（search_free）：按用户所选语言自动切换，中文（zh*）显示 boot_alight.jpg，其余语言统一显示 boot_alight_en.jpg
+ */
+export const resolveSplashBootImageName = (): string => {
+  if (!isSearchFreeEdition()) {
+    const appRegion = resolveAppRegion()
+    return appRegion === 'cn' ? 'boot.jpg' : 'boot_en.jpg'
+  }
+  let selectedLanguage = ''
+  try {
+    selectedLanguage = ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || ''
+  } catch {
+    // 极早期配置读取异常时回退到系统语言或区域默认语言
+  }
+  if (!selectedLanguage && app && typeof app.isReady === 'function' && app.isReady()) {
+    selectedLanguage = app.getLocale() || ''
+  }
+  if (!selectedLanguage) {
+    selectedLanguage = resolveAppRegion() === 'cn' ? 'zh-CN' : 'en-US'
+  }
+  return /^zh(?:[-_]|$)/i.test(selectedLanguage.trim()) ? 'boot_alight.jpg' : 'boot_alight_en.jpg'
+}
+
+/**
  * 极早期创建并展示启动画面（ST-P0-1：不阻塞于网络与外部进程初始化）
  */
 export const createSplash = (initialMessage = ''): BrowserWindow => {
@@ -433,8 +459,7 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
     }
   })
 
-  const appRegion = resolveAppRegion()
-  const bootImageName = appRegion === 'cn' ? 'boot.jpg' : 'boot_en.jpg'
+  const bootImageName = resolveSplashBootImageName()
   const bootImagePath =
     ResourceLocator.resolveAsset(bootImageName) ||
     path.join(ResourceLocator.getBaseResourceDir(), 'assets', bootImageName)
