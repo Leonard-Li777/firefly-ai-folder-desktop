@@ -482,7 +482,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             {/* 关于作品与开源许可 */}
             {isSearchFreeEdition() ? (
               <>
-                <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-3">
+                <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
                       <Sparkles className="w-3.5 h-3.5" />
@@ -492,49 +492,14 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     </h3>
                   </div>
                   <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
+                    {t(
+                      '支持标签维度树、智能秒搜万物、精准定位视频帧与 300+ 文件格式直接预览，兼容低配轻薄本，免费、离线、无广告。'
+                    )}
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     {t('萤核千寻由（seaeye）开发，仍在持续进化中，欢迎随时交流与反馈。')}
                   </p>
-                  <ul className="space-y-2 text-xs text-muted-foreground">
-                    {[
-                      {
-                        title: t('忘掉文件名也能一搜即达'),
-                        desc: t(
-                          '直接用大白话描述想找的内容，文档正文、图片画面还是视频片段都能精准找回'
-                        )
-                      },
-                      {
-                        title: t('文档全文与图片文字识别'),
-                        desc: t('自动读取常见办公文档、PDF 与图片内文字，按关键词和意思都能搜')
-                      },
-                      {
-                        title: t('300+ 文件格式直接预览'),
-                        desc: t('支持 Office 文档、PDF、各类视频以及 3D 模型、专有设计素材格式预览')
-                      },
-                      {
-                        title: t('视频实时字幕'),
-                        desc: t('观看视频时实时生成字幕，查阅音视频资料更省心')
-                      },
-                      {
-                        title: t('兼容所有硬件，低配轻薄本也能流畅运行'),
-                        desc: t('完全本地离线运行，不挑电脑配置，开箱即用')
-                      },
-                      {
-                        title: t('压缩包直搜（开发中）'),
-                        desc: t('无需解压即可直接检索压缩包内的文件与内容，即将上线')
-                      }
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="font-medium text-foreground/90">{item.title}</strong>
-                          {t('：')}
-                          {item.desc}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                    <span>{t('桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布')}</span>
+                  <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted-foreground">
                     <span className="font-mono opacity-80">
                       {t('© 2026 萤核千寻. All rights reserved.')}
                     </span>
