@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 interface NoWorkspaceDirectoryMessageProps {
   onAddWorkspaceDirectory: (type: 'SPEEDY' | 'PRIVATE') => Promise<void>
@@ -120,7 +121,9 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
                       {t('云端共享原理说明')}
                     </div>
                     <p className="leading-relaxed">
-                      <strong className="text-foreground">{t('萤核智能文件夹')}</strong>
+                      <strong className="text-foreground">
+                        {isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
+                      </strong>
                       {t('始终将隐私保护作为核心设计原则，坚持')}
                       <strong className="text-foreground">{t('数据本地优先')}</strong>
                       {t(
