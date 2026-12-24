@@ -1849,4 +1849,93 @@ describe('EngineHotUpdateService runtime wiring', () => {
     expect(fs.existsSync(path.join(prepared.slotDir, 'firefly-ai-engine.exe'))).toBe(true)
     expect(fs.existsSync(path.join(prepared.slotDir, 'firefly-ai-engine-windows-x64'))).toBe(false)
   })
+
+  it('reconcileActiveSlotsOnStartup: 桌面升版后内置引擎版本不低于历史热更槽位时立即切回内置引擎', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hot-upgrade-startup-reconcile-'))
+    try {
+      const bundledDir = path.join(root, 'bundled')
+      const bundledExe = path.join(bundledDir, 'bin', 'firefly-ai-engine', 'firefly-ai-engine.exe')
+      fs.mkdirSync(path.dirname(bundledExe), { recursive: true })
+      fs.writeFileSync(bundledExe, 'bundled-v1.0.16')
+
+      const idPath = path.join(bundledDir, 'configs', 'build-identity.json')
+      fs.mkdirSync(path.dirname(idPath), { recursive: true })
+      fs.writeFileSync(
+        idPath,
+        JSON.stringify({
+          schemaVersion: 2,
+          version: '4.3.0',
+          bundledEngines: {
+            'firefly-omni': '0.1.20',
+            'firefly-ai-engine': '1.0.16'
+          }
+        })
+      )
+
+      const slotsRoot = path.join(root, 'slots')
+      const oldSlotDir = path.join(slotsRoot, 'firefly-ai-engine', 'v1.0.13-5d9fecda')
+      fs.mkdirSync(oldSlotDir, { recursive: true })
+      fs.writeFileSync(path.join(oldSlotDir, 'firefly-ai-engine.exe'), 'old-v1.0.13')
+
+      const statePath = path.join(root, 'state.json')
+      fs.writeFileSync(
+        statePath,
+        JSON.stringify({
+          schemaVersion: 1,
+          desktopAppVersion: '4.2.0',
+          engines: {
+            'firefly-omni': {
+              activeSlot: null,
+              previousSlot: null,
+              pendingSlot: null,
+              lastSeq: 0,
+              lastPayloadHash: null,
+              consecutiveFailures: 0,
+              nextRetryAt: null,
+              needsShellUpgrade: false,
+              bootFailuresByKey: {},
+              dmlFallbackAttemptedKey: null,
+              rejectedVersions: [],
+              terminalState: 'Dormant'
+            },
+            'firefly-ai-engine': {
+              activeSlot: {
+                version: 'v1.0.13',
+                sha256: 'a'.repeat(64),
+                slotDir: oldSlotDir,
+                installedAt: new Date().toISOString()
+              },
+              previousSlot: null,
+              pendingSlot: null,
+              lastSeq: 29,
+              lastPayloadHash: null,
+              consecutiveFailures: 0,
+              nextRetryAt: null,
+              needsShellUpgrade: true,
+              bootFailuresByKey: {},
+              dmlFallbackAttemptedKey: null,
+              rejectedVersions: [],
+              terminalState: 'idle'
+            }
+          }
+        })
+      )
+
+      const svc = new EngineHotUpdateService({
+        stateFilePath: statePath,
+        slotsRootDir: slotsRoot,
+        desktopVersion: '4.3.0',
+        platform: 'win32',
+        bundledResourcesDir: bundledDir,
+        buildIdentityPath: idPath,
+        resolveBaselineExe: () => bundledExe
+      })
+
+      await svc.reconcileActiveSlotsOnStartup()
+      expect(svc.getEngineState('firefly-ai-engine').activeSlot).toBeNull()
+      expect(svc.getActiveExecutableOverride('firefly-ai-engine')).toBeNull()
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
 })

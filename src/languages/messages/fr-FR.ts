@@ -11598,6 +11598,26 @@ export default {
   '35413': 'Moyen',
   '35414': 'Grand',
   '35477': 'Intervalle de sous-titres',
+  '35479':
+    '[Sous-titres bilingues en temps réel en ligne] Prend en charge la génération locale en temps réel de sous-titres bilingues lors de la lecture de vidéos en langues étrangères ou sans sous-titres, rendant la reconnaissance et la traduction des langues plus précises et plus rapides ; prend en charge la coexistence intelligente des cartes graphiques et la récupération automatique des exceptions, et les invites des composants sous le lecteur peuvent être fermées à tout moment',
+  '35480':
+    "[Mise à niveau majeure du clustering et de l'organisation intelligents] Page de sélection du mode d'organisation récemment révisée, le clustering intelligent prend en charge la continuation par lots de très grands répertoires et des invites de progression claires ; un nouvel aperçu en ligne du fichier par glisser-déposer est ajouté à la page d'achèvement, et le moteur d'IA est automatiquement trouvé pour rattraper le temps en un seul clic, et la file d'attente d'analyse cède automatiquement la place pendant l'organisation sans rivaliser pour la puissance de calcul",
+  '35481':
+    "[Les conseils pour les novices à l'échelle du site sont en ligne] 28 nouveaux conseils sur les numéros de série ont été ajoutés à 10 pages principales (couvrant la chronologie vidéo, la lecture vocale récapitulative, l'organisation et le transfert, et la disposition du répertoire virtuel), en utilisant des rappels d'affichage et de saut de lumière mutuellement exclusifs, et en évitant et en ne bloquant pas automatiquement lors de l'ouverture du centre de plug-ins.",
+  '35482':
+    "[Amélioration audio et vidéo et file d'attente unifiée] Mettez à niveau la file d'attente d'analyse unifiée avec quatre onglets. L'amélioration audio et vidéo divise les deux files d'attente pour démarrer indépendamment et affiche la progression du segment et la consommation de temps en temps réel. Il prend en charge la réparation automatique et tolérante aux pannes des tranches vidéo endommagées. Double-cliquez sur la barre de progression de la barre inférieure pour fermer rapidement la file d'attente.",
+  '35483':
+    "[Les aperçus 3D et de modèles sont plus fiables] Réparations complètes des problèmes d'erreur d'aperçu des modèles 3D et architecturaux, ajoutant des raisons d'échec claires et une nouvelle tentative en un clic, et isolant les exceptions d'aperçu pour éviter les retards d'interface causés par des redémarrages répétés de la carte graphique.",
+  '35484':
+    "[Accélération de démarrage et économie d'énergie au ralenti] Optimisez complètement le démarrage de l'interface principale, le défilement des grands répertoires et la vitesse de lecture et d'écriture de la base de données, mettez automatiquement en veille en cas d'inactivité pour libérer des ressources, réduisant considérablement l'occupation en arrière-plan",
+  '35485':
+    "[Perception graphique individuelle et convivialité discrète] La coordination intelligente de la coexistence et de l'analyse graphiques fait place lors de la lecture de sous-titres ou de l'exécution d'opérations, et optimise la stabilité de la détection de veille et de carte graphique multi. Les ordinateurs et appareils discrets sans carte graphique indépendante fonctionnent plus facilement.",
+  '35486':
+    "[Vue plus propre et recherche plus précise] Fermez le regroupement de listes dans la fenêtre contextuelle des paramètres d'affichage de la vue et la barre d'outils est plus simple ; améliorer de manière globale le poids de rappel des noms de fichiers réels dans la recherche globale et optimiser la précision de la classification des types de fichiers et de la détermination du contenu sensible",
+  '35487':
+    "[Le remplacement et le téléchargement du moteur sont plus stables] Correction des crashs de mise à jour à chaud du moteur et des crashs de démarrage partiels, nouvelle tentative automatique améliorée des échecs de téléchargement temporaires, isolation de la reconnaissance de modèle et compatibilité des packages d'installation multi-plateformes, et rendu le diagnostic des journaux plus précis.",
+  '35488':
+    "[Calibrage complet de l'expérience multilingue] Ajout d'instructions complètes pour 10 langues dans le Microsoft App Store, optimisation de l'en-tête de la file d'attente d'analyse et de plusieurs invites d'interface, et correction des détails de l'affichage de la traduction et de l'affichage du nom de la langue.",
   '35498': "L'ancien répertoire des plugins a été nettoyé, libérant {size} d'espace",
   '35586': 'Quitter et annuler la migration',
   '35587': "Maintenir en cours d'exécution",
@@ -14288,10 +14308,6 @@ export default {
   '39203': 'Classement automatique en secondes',
   '39204': 'Soutenir le guidage en une phrase',
   '39205': "Plus de façons d'organiser",
-  '39210':
-    "[Avantages utilisateur gratuits] Débloquez une analyse de base de vidéos d'une durée maximale de 3 heures et générez facilement des étiquettes de chronologie d'écran et des résumés multilingues pour les films, les cours en ligne et les enregistrements d'écran.",
-  '39214':
-    "[Amélioration de la connexion et des codes promo] La connexion pour la Chine continentale est simplifiée en un guide clair en 3 étapes avec un QR code de compte officiel agrandi ; ajout de l'utilisation des codes promo et d'invitation avec crédit instantané de l'abonnement et des Firecores.",
   '39221': 'Mode lent (économie de mémoire vidéo)',
   '39222':
     "La mémoire vidéo disponible est actuellement limitée ; le modèle fonctionne donc en mode lent pour économiser la mémoire vidéo et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles.",
@@ -15186,22 +15202,6 @@ export default {
     "Une nouvelle version du composant d'exécution d'amélioration audio et vidéo est disponible. La mise à jour ne nécessite pas de retélécharger le modèle.",
   '40570': 'Mise à jour…',
   '40571': 'Mettre à jour maintenant',
-  '40580':
-    "[Lancement de l'amélioration audio et vidéo] Nouvelle compréhension approfondie native de l'audio et de la vidéo et recherche conjointe audiovisuelle, avec basculement en un clic dans la barre inférieure et migration flexible du répertoire des modèles. La version gratuite couvre les premiers 60 % de chaque vidéo (jusqu'à 5 minutes) ; les membres passés à une offre supérieure complètent automatiquement la vidéo entière.",
-  '40581':
-    "[Regroupement à en-têtes fixes et mise à niveau de la vue] Ajout d'une barre d'outils de regroupement en un clic sur les pages Fichiers et Recherche, permettant la navigation avec en-têtes fixes par date de modification, date d'analyse, type de fichier, état d'analyse, thème IA et cluster. Les cartes de recherche sont désormais plus compactes et plus claires.",
-  '40582':
-    "[Gain d'efficacité pour les designers] Ajout de l'aperçu HD et de la reconnaissance intelligente pour 25 formats professionnels de design, RAW photo, textures et projets 3D, et correction des problèmes d'aperçu des modèles CAO et 3D pour parcourir et organiser facilement vos fichiers par répertoire.",
-  '40583':
-    "[Démarrage instantané] Le lancement, le défilement des grands répertoires et les performances d'analyse ont été optimisés pour une ouverture immédiate. Un nouveau rattrapage automatique en période d'inactivité génère en arrière-plan les aperçus HD et l'analyse approfondie des anciennes vidéos et maquettes, avec suivi en temps réel dans la barre inférieure.",
-  '40584':
-    "[Organisation plus simple] La page du mode d'organisation met en avant « Identity Blueprint » et « Smart Clustering », améliore le classement des fournisseurs IA externes et le guide de répertoire en trois étapes, redirige automatiquement après la première analyse et permet d'exporter les répertoires virtuels à tout moment.",
-  '40585':
-    "[Plus adapté aux PC modestes] Adapte automatiquement les délais d'attente de l'analyse au matériel, affiche des conseils utiles dans la barre inférieure lorsque le traitement ralentit, bascule en toute sécurité en cas d'anomalie d'accélération GPU et corrige les plantages de l'amélioration audio et vidéo sur certains processeurs grand public.",
-  '40586':
-    "[La dénomination et le marquage intelligents sont plus fiables] Standardisez soigneusement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel des noms personnalisés, nettoyez automatiquement les extensions redondantes et les balises en double, optimisez la classification précise des bandes dessinées, des codes, etc., nettoyez les balises chinoises et anglaises et identifiez les emplacements des photos.",
-  '40587':
-    "[Téléchargements plus stables et traductions complètes] Ajout d'un interrupteur de mise à jour automatique et d'une fenêtre du journal des modifications (accessible à tout moment en cliquant sur le numéro de version dans la barre inférieure), prise en charge des sources de téléchargement de secours, vérification d'intégrité et Microsoft Store, correction des fausses alertes de veille et calibrage des traductions dans les 10 langues.",
   '40592': 'Filaire 3D IGES',
   '40594': 'Objet',
   '40598': 'Lumière',

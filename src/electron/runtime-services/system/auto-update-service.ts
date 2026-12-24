@@ -1524,6 +1524,7 @@ export class AutoUpdateService {
    */
   private loadLocalBuildIdentity(): BundledBuildIdentity | null {
     const candidates = [
+      path.join(process.resourcesPath || '', 'configs', 'build-identity.json'),
       path.join(process.resourcesPath || '', 'extraResources', 'configs', 'build-identity.json'),
       path.join(process.cwd(), 'build', 'extraResources', 'configs', 'build-identity.json')
     ]

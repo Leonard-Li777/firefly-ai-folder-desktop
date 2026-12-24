@@ -11558,6 +11558,26 @@ export default {
   '35413': 'Medio',
   '35414': 'Grande',
   '35477': 'Intervalo de subtítulos',
+  '35479':
+    '[Subtítulos bilingües en tiempo real en línea] Admite la generación local de subtítulos bilingües en tiempo real al reproducir videos en idiomas extranjeros o sin subtítulos, lo que hace que el reconocimiento y la traducción del idioma sean más precisos y rápidos; admite la coexistencia inteligente de tarjetas gráficas y la recuperación automática de excepciones, y las indicaciones de los componentes debajo del reproductor se pueden cerrar en cualquier momento',
+  '35480':
+    '[Actualización importante de organización y agrupación en clústeres inteligentes] Página de selección de modo de organización recientemente revisada, la agrupación en clústeres inteligente admite la continuación por lotes de directorios muy grandes e indicaciones de progreso claras; Se agrega una nueva vista previa en línea del archivo de arrastrar y soltar a la página de finalización, y se encuentra automáticamente que el motor de inteligencia artificial recupera el tiempo con un clic, y la cola de análisis cede automáticamente durante la organización sin competir por la potencia informática.',
+  '35481':
+    '[La guía para principiantes en todo el sitio está en línea] Se han agregado 28 nuevas guías de números de serie a 10 páginas principales (que cubren la línea de tiempo del video, la lectura resumida de voz, la organización y la transferencia y el diseño del directorio virtual), utilizando recordatorios de visualización y saltos de luz mutuamente excluyentes, y evitando y no bloqueando automáticamente al abrir el centro de complementos.',
+  '35482':
+    '[Mejora de audio y video y cola unificada] Actualice la cola de análisis unificada con cuatro pestañas. La mejora de audio y video divide las colas duales para comenzar de forma independiente y muestra el progreso del segmento y el consumo de tiempo en tiempo real. Admite la reparación automática tolerante a fallos de fragmentos de vídeo dañados. Haga doble clic en la barra de progreso de la barra inferior para cerrar rápidamente la cola.',
+  '35483':
+    '[Las vistas previas de modelos y 3D son más confiables] Reparaciones integrales de problemas de errores de vista previa de modelos arquitectónicos y 3D, agregando razones claras de falla y entrada de reintento con un solo clic, y aislando excepciones de vista previa para evitar retrasos en la interfaz causados ​​por reinicios repetidos de la tarjeta gráfica.',
+  '35484':
+    '[Aceleración de inicio y ahorro de energía en inactividad] Optimice de manera integral el inicio de la interfaz principal, el desplazamiento de directorios grandes y la velocidad de lectura y escritura de la base de datos, suspenda automáticamente cuando esté inactivo para liberar recursos, lo que reduce significativamente la ocupación en segundo plano',
+  '35485':
+    '[Percepción de gráficos individuales y amabilidad de bajo perfil] La coordinación inteligente de la coexistencia y el análisis de gráficos abre paso al reproducir subtítulos o ejecutar operaciones, y optimiza la estabilidad del modo de espera y la detección de tarjetas multigráficas. Las computadoras y dispositivos de bajo perfil sin tarjetas gráficas independientes funcionan mejor.',
+  '35486':
+    '[Vista más limpia y búsqueda más precisa] Cierre la agrupación de listas en la ventana emergente de configuración de visualización de la vista y la barra de herramientas será más simple; Mejore de manera integral el peso de recuperación de nombres de archivos reales en la búsqueda global y optimice la precisión de la clasificación de tipos de archivos y la determinación de contenido confidencial.',
+  '35487':
+    '[El reemplazo y la descarga del motor son más estables] Se corrigieron fallas de actualización en caliente del motor y fallas de inicio parcial, reintento automático mejorado de fallas de descarga temporales, aislamiento de reconocimiento de modelo y compatibilidad de paquetes de instalación multiplataforma, y ​​se hizo que el diagnóstico de registros fuera más preciso',
+  '35488':
+    '[Calibración integral de la experiencia en varios idiomas] Se agregaron declaraciones completas para 10 idiomas en Microsoft App Store, optimizó el encabezado de la cola de análisis y múltiples indicaciones de la interfaz, y corrigió los detalles de la visualización de la traducción y la visualización del nombre del idioma.',
   '35498': 'Se limpió el antiguo directorio de complementos y se liberó {size} de espacio',
   '35586': 'Salir y cancelar la migración',
   '35587': 'Mantener en ejecución',
@@ -14247,10 +14267,6 @@ export default {
   '39203': 'Clasificación automática en segundos',
   '39204': 'Admite orientación de una frase',
   '39205': 'Más formas de organizar',
-  '39210':
-    '[Beneficios gratuitos para el usuario] Desbloquee análisis básicos de videos de hasta 3 horas de duración y genere fácilmente etiquetas de línea de tiempo en pantalla y resúmenes en varios idiomas para películas, clases en línea y grabaciones de pantalla',
-  '39214':
-    '[Mejora de inicio de sesión y códigos de regalo] El inicio de sesión para China continental se simplifica en una guía clara de 3 pasos con un código QR más grande de la cuenta oficial; se añade el canje de códigos promocionales y de invitación con acreditación instantánea de membresía y Firecores.',
   '39221': 'Modo lento (ahorro de memoria)',
   '39222':
     'La memoria de vídeo disponible es limitada, por lo que el modelo se ejecuta en modo lento para ahorrar memoria y el análisis de cada archivo tardará más de lo habitual. El sistema ha ampliado automáticamente el tiempo de espera. Si necesita mayor velocidad, puede cambiar a un modelo más ligero en Gestión de modelos.',
@@ -15146,22 +15162,6 @@ export default {
     'Hay una nueva versión del componente de ejecución de mejora de audio y vídeo. Actualizar no requiere volver a descargar el modelo.',
   '40570': 'Actualizando…',
   '40571': 'Actualizar ahora',
-  '40580':
-    '[Lanzamiento de mejora de audio y vídeo] Nueva comprensión profunda nativa de audio y vídeo y búsqueda conjunta audiovisual, con cambio con un clic en la barra inferior y migración flexible del directorio de modelos. La versión gratuita permite probar el primer 60 % de cada vídeo (hasta 5 minutos); los miembros con plan mejorado procesan automáticamente el vídeo completo.',
-  '40581':
-    '[Agrupación con encabezados fijos y mejora de vista] Se añadió una barra de herramientas de agrupación en un clic en las páginas de Archivos y Búsqueda, con navegación por encabezados fijos según fecha de modificación, fecha de análisis, tipo de archivo, estado de análisis, tema de IA y clúster. El diseño de las tarjetas de búsqueda es más compacto y claro.',
-  '40582':
-    '[Mejora de eficiencia para diseñadores] Se añadieron vistas previas HD y reconocimiento inteligente para 25 formatos profesionales de diseño, RAW de cámara, texturas y proyectos 3D, se corrigieron problemas de vista previa en modelos CAD y 3D, y se facilitó la exploración y organización flexible por directorios.',
-  '40583':
-    '[Inicio instantáneo] Se optimizó el arranque, el desplazamiento en directorios grandes y el rendimiento del análisis para que la interfaz principal se abra al instante. Se añadió el completado automático en inactividad para generar vistas previas HD y análisis profundo de vídeos y diseños antiguos en segundo plano, con progreso en tiempo real en la barra inferior.',
-  '40584':
-    '[Organización más sencilla] La página de modo de organización destaca «Identity Blueprint» y «Smart Clustering», mejora la clasificación de proveedores externos de IA y la guía de directorio en tres pasos, navega automáticamente al terminar el primer análisis y permite exportar directorios virtuales en cualquier momento.',
-  '40585':
-    '[Mejor para PC de bajos recursos] Adapta automáticamente los tiempos de espera del análisis al hardware, muestra recordatorios útiles en la barra inferior cuando va lento, recurre de forma segura a la CPU si falla la aceleración por GPU y corrige cierres inesperados de la mejora de audio y vídeo en ciertos procesadores domésticos.',
-  '40586':
-    '[Los nombres y etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de nombres personalizados, limpie automáticamente extensiones redundantes y etiquetas duplicadas, optimice la clasificación precisa de cómics, códigos, etc., limpie etiquetas en chino e inglés e identifique ubicaciones de fotografías',
-  '40587':
-    '[Descargas más estables y traducciones más completas] Se añadió un interruptor de actualización automática y una ventana emergente del registro de cambios (haz clic en el número de versión en la barra inferior en cualquier momento), soporte para fuentes de descarga alternativas, verificación de integridad y Microsoft Store, se corrigieron falsas alertas de suspensión y se calibraron las traducciones en los 10 idiomas.',
   '40592': 'Estructura alámbrica 3D IGES',
   '40594': 'Objeto',
   '40598': 'Luz',

@@ -623,6 +623,30 @@ export abstract class EngineHotUpdateReconcile extends EngineHotUpdateBase {
           const active = st.activeSlot
           if (!active) continue
 
+          // 若桌面安装包内置引擎版本已不低于历史热更槽位（例如桌面刚从 4.2 升到 4.3），
+          // 在首启拉起引擎前即刻切回内置引擎，避免在 autoUpdateService 升版对账前误拉旧槽位。
+          const bundledVersion = await this.resolveBundledEngineVersion(engineId)
+          const activeVersion = normalizeEngineVersion(active.version)
+          if (
+            bundledVersion &&
+            activeVersion &&
+            compareSemver(bundledVersion, activeVersion) >= 0
+          ) {
+            logger.info(
+              LogCategory.SYSTEM,
+              `[EngineHotUpdate] 启动对账发现内置引擎 (${engineId}@${bundledVersion}) 已不低于历史热更槽位 (${active.version})，切回内置引擎`
+            )
+            reconcileOnDesktopUpgrade({
+              engineState: st,
+              newBundledVersion: bundledVersion,
+              isActiveContractCompatible: true
+            })
+            this.negativeCache.delete(engineId)
+            this.activeExecutableOverrides.delete(engineId)
+            stateMutated = true
+            continue
+          }
+
           try {
             const runOne = async (): Promise<boolean> => {
               if (await this.verifySlotClosureSafe(engineId, active.slotDir)) {

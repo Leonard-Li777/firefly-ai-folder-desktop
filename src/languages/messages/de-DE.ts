@@ -11570,6 +11570,26 @@ export default {
   '35413': 'Mitte',
   '35414': 'Groß',
   '35477': 'Untertitelintervall',
+  '35479':
+    '[Zweisprachige Untertitel in Echtzeit online] Unterstützt die lokale Echtzeitgenerierung zweisprachiger Untertitel beim Abspielen von Videos in Fremdsprachen oder ohne Untertitel, wodurch die Spracherkennung und Übersetzung genauer und schneller wird. unterstützt die intelligente Koexistenz von Grafikkarten und die automatische Wiederherstellung nach Ausnahmen, und die Komponentenaufforderungen unter dem Player können jederzeit geschlossen werden',
+  '35480':
+    '[Große Verbesserung von intelligentem Clustering und Organisation] Neu überarbeitete Auswahlseite für den Organisationsmodus, intelligentes Clustering unterstützt die Batch-Fortsetzung sehr großer Verzeichnisse und klare Fortschrittsaufforderungen; Der Vervollständigungsseite wird eine neue Inline-Vorschau für Drag-and-Drop-Dateien hinzugefügt, und die KI-Engine erkennt automatisch, dass sie mit einem Klick Zeit aufholt, und die Analysewarteschlange gibt während der Organisation automatisch nach, ohne um Rechenleistung zu konkurrieren',
+  '35481':
+    '[Siteweite Anleitung für Anfänger ist online] 28 neue Anleitungen für Seriennummern wurden zu 10 Kernseiten hinzugefügt (Video-Zeitleiste, zusammenfassende Sprachlesung, Organisation und Übergabe sowie virtuelles Verzeichnislayout), wobei sich gegenseitig ausschließende Anzeige- und Lichtsprung-Erinnerungen verwendet werden und beim Öffnen des Plug-in-Centers automatisch vermieden und nicht blockiert wird',
+  '35482':
+    '[Audio- und Videoverbesserung und einheitliche Warteschlange] Aktualisieren Sie die einheitliche Analysewarteschlange mit vier Registerkarten. Die Audio- und Videoverbesserung teilt die beiden Warteschlangen so auf, dass sie unabhängig voneinander starten, und zeigt den Segmentfortschritt und den Zeitverbrauch in Echtzeit an. Es unterstützt die automatische fehlertolerante Reparatur beschädigter Video-Slices. Doppelklicken Sie auf den Fortschrittsbalken in der unteren Leiste, um die Warteschlange schnell zu schließen.',
+  '35483':
+    '[3D- und Modellvorschauen sind zuverlässiger] Umfassende Behebung von Fehlerproblemen in der 3D- und Architekturmodellvorschau, Hinzufügen klarer Fehlergründe und Eingabe von Wiederholungsversuchen mit einem Klick sowie Isolierung von Vorschauausnahmen, um Schnittstellenverzögerungen durch wiederholte Neustarts der Grafikkarte zu verhindern.',
+  '35484':
+    '[Startbeschleunigung und Energieeinsparung im Leerlauf] Optimieren Sie umfassend den Start der Hauptschnittstelle, das Scrollen großer Verzeichnisse sowie die Lese- und Schreibgeschwindigkeit von Datenbanken und schlafen Sie im Leerlauf automatisch ein, um Ressourcen freizugeben, wodurch die Hintergrundbelegung erheblich reduziert wird',
+  '35485':
+    '[Individuelle Grafikwahrnehmung und Low-Profile-Freundlichkeit] Die intelligente Koordination der Grafikkoexistenz und -analyse macht beim Abspielen von Untertiteln oder beim Ausführen von Vorgängen Platz und optimiert die Stabilität der Standby- und Multi-Grafikkartenerkennung. Low-Profile-Computer und Geräte ohne separate Grafikkarten laufen flüssiger.',
+  '35486':
+    '[Saubere Ansicht und genauere Suche] Schließen Sie die Listengruppierung zum Popup-Fenster mit den Ansichtsanzeigeeinstellungen und die Symbolleiste ist einfacher. Verbessern Sie umfassend die Erinnerungsgewichtung echter Dateinamen bei der globalen Suche und optimieren Sie die Genauigkeit der Dateitypklassifizierung und der Bestimmung vertraulicher Inhalte',
+  '35487':
+    '[Engine-Austausch und -Downloads sind stabiler] Es wurden Abstürze bei Hot-Updates der Engine und teilweise Startabstürze behoben, die automatische Wiederholung vorübergehender Download-Fehler, die Isolierung der Modellerkennung und die Kompatibilität von Installationspaketen mit mehreren Plattformen verbessert und die Protokolldiagnose genauer gemacht',
+  '35488':
+    '[Umfassende Kalibrierung der mehrsprachigen Erfahrung] Vollständige Anweisungen für 10 Sprachen im Microsoft App Store hinzugefügt, der Header der Analysewarteschlange und mehrere Eingabeaufforderungen für die Benutzeroberfläche optimiert und die Details der Übersetzungsanzeige und der Anzeige von Sprachnamen korrigiert.',
   '35498': 'Das alte Plugin-Verzeichnis wurde bereinigt und {size} Speicherplatz freigegeben',
   '35586': 'Beenden und Migration abbrechen',
   '35587': 'Weiter ausführen',
@@ -14285,10 +14305,6 @@ export default {
   '39203': 'Automatische Klassifizierung in Sekunden',
   '39204': 'Unterstützen Sie die Ein-Satz-Anleitung',
   '39205': 'Mehr Möglichkeiten zur Organisation',
-  '39210':
-    '[Kostenlose Benutzervorteile] Schalten Sie die grundlegende Analyse von Videos mit einer Länge von bis zu 3 Stunden frei und erstellen Sie ganz einfach Bildschirm-Timeline-Beschriftungen und mehrsprachige Zusammenfassungen für Filme, Online-Kurse und Bildschirmaufzeichnungen',
-  '39214':
-    '[Upgrade für Anmeldung & Aktionscodes] Die Anmeldung für Festlandchina wurde auf eine klare 3-Schritte-Anleitung mit vergrößertem QR-Code des offiziellen Kontos vereinfacht; Einlösung von Aktions- und Einladungscodes mit sofortiger Gutschrift von Mitgliedschaft und Firecores hinzugefügt.',
   '39221': 'Langsamer Modus (Videospeicher sparen)',
   '39222':
     'Der verfügbare Videospeicher ist derzeit knapp, daher läuft das Modell im langsamen Modus zum Sparen von Videospeicher und die Analyse einzelner Dateien dauert etwas länger als üblich. Das System hat die maximale Wartezeit automatisch verlängert. Für eine höhere Geschwindigkeit können Sie in der Modellverwaltung auf ein leichteres Modell wechseln.',
@@ -15189,22 +15205,6 @@ export default {
     'Eine neue Version der Laufzeitkomponente für Audio- und Videoverbesserung ist verfügbar. Für das Update muss das Modell nicht erneut heruntergeladen werden.',
   '40570': 'Aktualisierung…',
   '40571': 'Jetzt aktualisieren',
-  '40580':
-    '[Audio- & Videoverbesserung gestartet] Brandneues natives Audio-/Videoverständnis und kombinierte Audio-Video-Suche mit Ein-Klick-Umschaltung in der unteren Leiste und flexibler Migration des Modellverzeichnisses. Die kostenlose Version verarbeitet die ersten 60 % jedes Videos (bis zu 5 Minuten); nach dem Upgrade wird das gesamte Video automatisch ergänzt.',
-  '40581':
-    '[Fixierte Gruppenüberschriften & Ansichts-Upgrade] Auf den Datei- und Suchseiten wurde eine Ein-Klick-Gruppierungssymbolleiste hinzugefügt, die das Durchsuchen mit fixierten Überschriften nach Änderungszeit, Analysezeit, Dateityp, Analysestatus, KI-Thema und Cluster unterstützt. Die Suchkarten sind nun kompakter und übersichtlicher.',
-  '40582':
-    '[Effizienz-Upgrade für Designer] HD-Vorschau und intelligente Erkennung für 25 professionelle Design-, Kamera-RAW-, Textur- und 3D-Projektformate hinzugefügt sowie Probleme bei der CAD- und 3D-Modellvorschau behoben. Große Designbestände sind auf einen Blick sichtbar und flexibel nach Verzeichnis organisierbar.',
-  '40583':
-    '[Sofortstart] Startzeit, Scrollen in großen Verzeichnissen und Analyse wurden umfassend optimiert, sodass das Hauptfenster sofort öffnet. Neu ist die automatische Hintergrund-Vervollständigung im Leerlauf, die HD-Vorschauen und Tiefenanalysen älterer Videos und Designdateien ergänzt – der Fortschritt ist live in der unteren Leiste sichtbar.',
-  '40584':
-    '[Einfacher Einstieg ins Organisieren] Die Seite „Organisationsmodus“ hebt „Identity Blueprint“ und „Smart Clustering“ hervor, optimiert die Klassifizierung externer KI-Anbieter sowie die dreistufige Verzeichnisanleitung, wechselt nach der ersten Analyse automatisch weiter und erlaubt jederzeit den Export virtueller Verzeichnisse.',
-  '40585':
-    '[Freundlicher für schwächere PCs] Passt Analyse-Wartezeiten automatisch an die Hardware an, zeigt bei langsamer Verarbeitung hilfreiche Hinweise in der unteren Leiste, fällt bei GPU-Beschleunigungsfehlern sicher zurück und behebt Abstürze der Audio- und Videoverbesserung auf bestimmten Consumer-CPUs.',
-  '40586':
-    '[Intelligente Benennung und Kennzeichnung sind zuverlässiger] Standardisieren Sie Dateisuffixe gründlich, um Duplikate und versehentliches Überschreiben benutzerdefinierter Namen zu verhindern, bereinigen Sie automatisch redundante Erweiterungen und doppelte Tags, optimieren Sie die genaue Klassifizierung von Comics, Codes usw., bereinigen Sie chinesische und englische Tags und identifizieren Sie Fotostandorte',
-  '40587':
-    '[Stabilere Downloads & bessere Übersetzungen] Automatischer Update-Schalter und Änderungsprotokoll-Dialog (jederzeit per Klick auf die Versionsnummer in der unteren Leiste), Unterstützung für alternative Downloadquellen, Integritätsprüfung und den Microsoft Store hinzugefügt, Fehlalarme im Ruhemodus behoben und Übersetzungen in allen 10 Sprachen kalibriert.',
   '40592': 'IGES 3D-Drahtmodell',
   '40594': 'Objekt',
   '40598': 'Licht',

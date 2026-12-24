@@ -11365,6 +11365,26 @@ export default {
   '35413': 'Medium',
   '35414': 'Big',
   '35477': 'Subtitle interval',
+  '35479':
+    '[Real-time bilingual subtitles online] Supports local real-time generation of bilingual subtitles when playing videos in foreign languages ​​or without subtitles, making language recognition and translation more accurate and faster; supports intelligent coexistence of graphics cards and automatic recovery from exceptions, and the component prompts below the player can be closed at any time',
+  '35480':
+    '[Major upgrade of intelligent clustering and organization] Newly revised organization mode selection page, intelligent clustering supports batch continuation of very large directories and clear progress prompts; a new drag-and-drop file inline preview is added to the completion page, and the AI ​​engine is automatically found to make up time with one click, and the analysis queue automatically gives way during organization without competing for computing power',
+  '35481':
+    '[Site-wide novice guidance is online] 28 new serial number guidances have been added to 10 core pages (covering video timeline, summary voice reading, organization and handover, and virtual directory layout), using mutually exclusive display and light jumping reminders, and automatically avoiding and not blocking when opening the plug-in center',
+  '35482':
+    '[Audio and video enhancement and unified queue] Upgrade the unified analysis queue with four tabs. The audio and video enhancement splits the dual queues to start independently and displays the segment progress and time consumption in real time. It supports automatic fault-tolerant repair of damaged video slices. Double-click the bottom bar progress bar to quickly close the queue.',
+  '35483':
+    '[3D and model previews are more reliable] Comprehensive repairs to 3D and architectural model preview error issues, adding clear failure reasons and one-click retry entry, and isolating preview exceptions to prevent interface lags caused by repeated restarts of the graphics card.',
+  '35484':
+    '[Startup speed-up and idle power saving] Comprehensively optimize the main interface startup, large directory scrolling and database reading and writing speed, automatically sleep when idle to release resources, significantly reducing background occupancy',
+  '35485':
+    '[Individual graphics perception and low-profile friendliness] Intelligent coordination of graphics coexistence and analysis makes way when playing subtitles or running operations, and optimizes the stability of standby and multi-graphics card detection. Low-profile computers and devices without independent graphics cards run more smoothly.',
+  '35486':
+    '[Cleaner view and more accurate search] Close the list grouping to the view display setting pop-up window, and the toolbar is simpler; comprehensively improve the recall weight of real file names in global search, and optimize the accuracy of file type classification and sensitive content determination',
+  '35487':
+    '[Engine replacement and downloading are more stable] Fixed engine hot update crashes and partial startup crashes, enhanced automatic retry of temporary download failures, model recognition isolation and multi-platform installation package compatibility, and made log diagnosis more accurate',
+  '35488':
+    '[Comprehensive calibration of multi-language experience] Added complete statements for 10 languages ​​in the Microsoft App Store, optimized the analysis queue header and multiple interface prompts, and fixed the details of translation display and language name display.',
   '35498': 'Old plugin directory cleaned up, freeing {size} of space',
   '35586': 'Exit and cancel migration',
   '35587': 'Keep Running',
@@ -13969,10 +13989,6 @@ export default {
   '39203': 'Automatic classification in seconds',
   '39204': 'One-sentence guidance supported',
   '39205': 'More ways to organize',
-  '39210':
-    '[Free user benefits] Unlock basic analysis of videos up to 3 hours long, and easily generate screen timeline labels and multi-language summaries for movies, online classes, and screen recordings',
-  '39214':
-    '[Login & Promo Code Upgrade] Mainland China login is streamlined into a clear 3-step guide with a larger WeChat Official Account QR code; added promo code and invite code redemption with instant membership and Firecores delivery.',
   '39221': 'Memory-saving slow mode',
   '39222':
     'Video memory is currently tight, so the model is running in memory-saving slow mode and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management.',
@@ -14861,22 +14877,6 @@ export default {
     'A new version of the A/V Enhancement runtime component is available. Updating does not require re-downloading the model.',
   '40570': 'Updating…',
   '40571': 'Update now',
-  '40580':
-    '[A/V Enhancement Launch] Brand-new native audio & video deep understanding and joint audio-visual search, with one-click bottom-bar switching and flexible model directory migration. Free users can try the first 60% of each video (up to 5 minutes); upgraded members automatically process the full video.',
-  '40581':
-    '[Sticky Group Headers & View Upgrade] Added a one-click grouping toolbar to the Files and Search pages, supporting sticky-header browsing by modified time, analysis time, file type, analysis status, AI topic, and cluster. Search card layouts are now more compact and clear.',
-  '40582':
-    '[Designer Efficiency Upgrade] Added HD preview and smart recognition for 25 professional design, camera RAW, texture, and 3D project formats, fixed CAD and 3D model preview issues, making large collections of design files easy to browse and organize by directory.',
-  '40583':
-    '[Instant Startup] Optimized launch speed, large-directory scrolling, and analysis performance so the main window opens right away. Added idle background backfill to automatically generate HD previews and deep analysis for older videos and design files when your PC is idle, with real-time progress in the bottom bar.',
-  '40584':
-    '[Easier Organization] The Organize Mode page highlights "Identity Blueprint" and "Smart Clustering", refines external AI provider categories and the three-step directory guide, automatically navigates after the first analysis completes, and lets you export virtual directories anytime.',
-  '40585':
-    '[Better for Low-Spec PCs] Automatically adapts analysis wait times to your hardware, shows helpful reminders in the bottom bar when processing is slow, safely falls back if GPU acceleration fails, and fixes A/V Enhancement crashes on certain consumer CPUs.',
-  '40586':
-    '[More Reliable Naming & Tagging] Standardizes file extensions to prevent duplicates and accidental overwrites of custom names, cleans up redundant extensions and duplicate tags automatically, improves classification for comics and code, refines Chinese/English tag cleanup, and enhances photo location recognition.',
-  '40587':
-    '[More Reliable Downloads & Better Translations] Added an auto-update toggle and a changelog dialog (click the version number in the bottom bar anytime), support for fallback download sources, integrity verification, and the Microsoft Store, fixed false sleep-state alerts, and calibrated translations across all 10 languages.',
   '40592': 'IGES 3D Wireframe',
   '40594': 'Object',
   '40598': 'Light',
