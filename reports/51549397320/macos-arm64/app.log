@@ -1,0 +1,30 @@
+2026-12-24 09:50:14.543 ===== 2026-12-24 09:50:14 引擎进程启动 =====
+{"timestamp":"2026-12-24T09:50:14.545820Z","level":"INFO","fields":{"message":"应用启动语言参数: zh-CN"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-24T09:50:14.551824Z","level":"INFO","fields":{"message":"以静默模式启动（--silent/--tray），主窗口延迟按需创建（当前 0 WebView2 子进程）"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-24T09:50:14.566187Z","level":"INFO","fields":{"message":"Firefly AI Engine HTTP 服务已启动: http://127.0.0.1:38400"},"target":"firefly_ai_engine_lib::server"}
+{"timestamp":"2026-12-24T09:50:14.568150Z","level":"WARN","fields":{"message":"fastfetch 执行失败，回退到系统 API 兜底并写入 30s 负缓存: 启动 fastfetch 进程失败"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-24T09:50:14.568182Z","level":"WARN","fields":{"message":"使用系统原生 API 兜底（无 GPU 信息）"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-24T09:50:14.568231Z","level":"INFO","fields":{"message":"[启动引擎自检] 硬件最佳引擎 cpu 尚未安装，主动启动后台下载"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:50:14.568795Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: cpu 任务ID: task_1798105814568_1"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:50:14.590667Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:50:14.601667Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:50:16.225879Z","level":"INFO","fields":{"message":"[引擎下载] 自动切换首选引擎至新下载的 cpu (原状态: Stopped)"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:50:16.226478Z","level":"INFO","fields":{"message":"驱动合规性缓存已清除"},"target":"firefly_ai_engine_lib::hardware::driver_compliance"}
+{"timestamp":"2026-12-24T09:50:16.226711Z","level":"INFO","fields":{"message":"[引擎下载] 任务 task_1798105814568_1 全部执行完成！引擎已就绪部署。"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:50:16.234225Z","level":"WARN","fields":{"message":"首选后端 'cpu' 当前未安装，自动从硬件最佳层级 (Cpu) 重新选择已安装引擎"},"target":"firefly_ai_engine_lib::engine::scheduler"}
+{"timestamp":"2026-12-24T09:50:16.234276Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: 没有任何与当前硬件指令集兼容的可用引擎"},"target":"firefly_ai_engine_lib::server::api"}
+2026-12-24 09:51:15.293 ===== 2026-12-24 09:51:15 引擎进程启动 =====
+{"timestamp":"2026-12-24T09:51:15.295006Z","level":"INFO","fields":{"message":"应用启动语言参数: zh-CN"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-24T09:51:15.302162Z","level":"INFO","fields":{"message":"以静默模式启动（--silent/--tray），主窗口延迟按需创建（当前 0 WebView2 子进程）"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-24T09:51:15.321618Z","level":"INFO","fields":{"message":"Firefly AI Engine HTTP 服务已启动: http://127.0.0.1:38400"},"target":"firefly_ai_engine_lib::server"}
+{"timestamp":"2026-12-24T09:51:15.322914Z","level":"WARN","fields":{"message":"fastfetch 执行失败，回退到系统 API 兜底并写入 30s 负缓存: 启动 fastfetch 进程失败"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-24T09:51:15.322931Z","level":"WARN","fields":{"message":"使用系统原生 API 兜底（无 GPU 信息）"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-24T09:51:15.322975Z","level":"INFO","fields":{"message":"[启动引擎自检] 硬件最佳引擎 cpu 尚未安装，主动启动后台下载"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:51:15.323038Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: cpu 任务ID: task_1798105875323_1"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:51:15.348603Z","level":"WARN","fields":{"message":"首选后端 'cpu' 当前未安装，自动从硬件最佳层级 (Cpu) 重新选择已安装引擎"},"target":"firefly_ai_engine_lib::engine::scheduler"}
+{"timestamp":"2026-12-24T09:51:15.349179Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: 没有任何与当前硬件指令集兼容的可用引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:51:15.364127Z","level":"WARN","fields":{"message":"首选后端 'cpu' 当前未安装，自动从硬件最佳层级 (Cpu) 重新选择已安装引擎"},"target":"firefly_ai_engine_lib::engine::scheduler"}
+{"timestamp":"2026-12-24T09:51:15.364153Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: 没有任何与当前硬件指令集兼容的可用引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:51:16.782971Z","level":"INFO","fields":{"message":"[引擎下载] 自动切换首选引擎至新下载的 cpu (原状态: Stopped)"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-24T09:51:16.784028Z","level":"INFO","fields":{"message":"驱动合规性缓存已清除"},"target":"firefly_ai_engine_lib::hardware::driver_compliance"}
+{"timestamp":"2026-12-24T09:51:16.784324Z","level":"INFO","fields":{"message":"[引擎下载] 任务 task_1798105875323_1 全部执行完成！引擎已就绪部署。"},"target":"firefly_ai_engine_lib::server::api"}
