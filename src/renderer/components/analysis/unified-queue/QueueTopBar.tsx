@@ -176,111 +176,113 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
             {t('文件分析队列')}
           </h2>
 
-          {/* 独立工作目录下拉选择器 */}
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              data-testid="queue-workspace-dropdown-btn"
-              onMouseDown={e => e.stopPropagation()}
-              onClick={() => {
-                setDropdownOpen(prev => {
-                  const next = !prev
-                  if (next) updateMenuPosition()
-                  return next
-                })
-              }}
-              className="h-7 px-2.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-2 cursor-pointer shadow-2xs transition-colors whitespace-nowrap"
-              title={t('切换分析队列查看的工作目录（不影响主窗口当前浏览目录）')}
-            >
-              <Folder className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="max-w-[140px] truncate">
-                {effectiveWorkspace?.name || t('未选择目录')}
-              </span>
-              {effectiveWsRunning && (
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 pulse-dot shrink-0" />
-              )}
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-            </button>
+          {/* 独立工作目录下拉选择器（萤核千寻单目录模式隐藏） */}
+          {!isSearchFreeEdition() && (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                data-testid="queue-workspace-dropdown-btn"
+                onMouseDown={e => e.stopPropagation()}
+                onClick={() => {
+                  setDropdownOpen(prev => {
+                    const next = !prev
+                    if (next) updateMenuPosition()
+                    return next
+                  })
+                }}
+                className="h-7 px-2.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-2 cursor-pointer shadow-2xs transition-colors whitespace-nowrap"
+                title={t('切换分析队列查看的工作目录（不影响主窗口当前浏览目录）')}
+              >
+                <Folder className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="max-w-[140px] truncate">
+                  {effectiveWorkspace?.name || t('未选择目录')}
+                </span>
+                {effectiveWsRunning && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 pulse-dot shrink-0" />
+                )}
+                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              </button>
 
-            {dropdownOpen &&
-              typeof document !== 'undefined' &&
-              createPortal(
-                <div
-                  ref={menuRef}
-                  data-testid="queue-workspace-dropdown-menu"
-                  onMouseDown={e => e.stopPropagation()}
-                  style={{
-                    position: 'fixed',
-                    top: menuPos?.top ?? 44,
-                    left: menuPos?.left ?? 12,
-                    zIndex: 9999
-                  }}
-                  className="w-72 rounded-xl bg-card border border-border shadow-xl p-1.5 flex flex-col gap-0.5 max-h-72 overflow-y-auto"
-                >
-                  {workspaces.length === 0 ? (
-                    <div className="px-2.5 py-2 text-xs text-muted-foreground">
-                      {t('暂无工作目录')}
-                    </div>
-                  ) : (
-                    workspaces.map(ws => {
-                      const isSelected =
-                        effectiveWorkspace?.id !== undefined &&
-                        String(ws.id) === String(effectiveWorkspace.id)
-                      const isWsRunning =
-                        activeRunningWorkspaceId !== undefined &&
-                        activeRunningWorkspaceId !== null &&
-                        String(ws.id) === String(activeRunningWorkspaceId)
-                      const swapPref = getWorkspaceSwapPref(ws.workspace_config)
-                      return (
-                        <button
-                          key={ws.id}
-                          type="button"
-                          data-testid={`queue-ws-option-${ws.id}`}
-                          onClick={() => {
-                            if (ws.id != null) {
-                              onSelectWorkspace(ws.id)
-                            }
-                            setDropdownOpen(false)
-                          }}
-                          className={cn(
-                            'w-full text-left px-2.5 py-1.5 rounded-lg flex flex-col gap-0.5 transition-colors cursor-pointer',
-                            isSelected
-                              ? 'bg-primary/10 text-foreground'
-                              : 'hover:bg-muted/70 text-foreground'
-                          )}
-                        >
-                          <div className="flex items-center justify-between gap-2 min-w-0">
-                            <span className="flex items-center gap-1.5 min-w-0 font-semibold text-xs">
-                              {isWsRunning && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 pulse-dot shrink-0" />
-                              )}
-                              <span className="truncate">{ws.name}</span>
-                            </span>
-                            <span className="flex items-center gap-1 shrink-0">
-                              <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-medium text-muted-foreground">
-                                {swapPref ? t('原名优先') : t('智能名优先')}
-                              </span>
-                              {isSelected && totalUnfinished > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-mono font-semibold tabular-nums">
-                                  {totalUnfinished}
-                                </span>
-                              )}
-                            </span>
-                          </div>
-                          <div
-                            className="text-[11px] text-muted-foreground truncate"
-                            title={ws.path}
+              {dropdownOpen &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                  <div
+                    ref={menuRef}
+                    data-testid="queue-workspace-dropdown-menu"
+                    onMouseDown={e => e.stopPropagation()}
+                    style={{
+                      position: 'fixed',
+                      top: menuPos?.top ?? 44,
+                      left: menuPos?.left ?? 12,
+                      zIndex: 9999
+                    }}
+                    className="w-72 rounded-xl bg-card border border-border shadow-xl p-1.5 flex flex-col gap-0.5 max-h-72 overflow-y-auto"
+                  >
+                    {workspaces.length === 0 ? (
+                      <div className="px-2.5 py-2 text-xs text-muted-foreground">
+                        {t('暂无工作目录')}
+                      </div>
+                    ) : (
+                      workspaces.map(ws => {
+                        const isSelected =
+                          effectiveWorkspace?.id !== undefined &&
+                          String(ws.id) === String(effectiveWorkspace.id)
+                        const isWsRunning =
+                          activeRunningWorkspaceId !== undefined &&
+                          activeRunningWorkspaceId !== null &&
+                          String(ws.id) === String(activeRunningWorkspaceId)
+                        const swapPref = getWorkspaceSwapPref(ws.workspace_config)
+                        return (
+                          <button
+                            key={ws.id}
+                            type="button"
+                            data-testid={`queue-ws-option-${ws.id}`}
+                            onClick={() => {
+                              if (ws.id != null) {
+                                onSelectWorkspace(ws.id)
+                              }
+                              setDropdownOpen(false)
+                            }}
+                            className={cn(
+                              'w-full text-left px-2.5 py-1.5 rounded-lg flex flex-col gap-0.5 transition-colors cursor-pointer',
+                              isSelected
+                                ? 'bg-primary/10 text-foreground'
+                                : 'hover:bg-muted/70 text-foreground'
+                            )}
                           >
-                            {summarizePath(ws.path)}
-                          </div>
-                        </button>
-                      )
-                    })
-                  )}
-                </div>,
-                document.body
-              )}
-          </div>
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <span className="flex items-center gap-1.5 min-w-0 font-semibold text-xs">
+                                {isWsRunning && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 pulse-dot shrink-0" />
+                                )}
+                                <span className="truncate">{ws.name}</span>
+                              </span>
+                              <span className="flex items-center gap-1 shrink-0">
+                                <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-medium text-muted-foreground">
+                                  {swapPref ? t('原名优先') : t('智能名优先')}
+                                </span>
+                                {isSelected && totalUnfinished > 0 && (
+                                  <span className="px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-mono font-semibold tabular-nums">
+                                    {totalUnfinished}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                            <div
+                              className="text-[11px] text-muted-foreground truncate"
+                              title={ws.path}
+                            >
+                              {summarizePath(ws.path)}
+                            </div>
+                          </button>
+                        )
+                      })
+                    )}
+                  </div>,
+                  document.body
+                )}
+            </div>
+          )}
         </div>
 
         {/* 文件夹主 Tab：萤核千寻仅保留「新文件分析」，隐藏「长视频补全」「其它待补」「影音增强」 */}
