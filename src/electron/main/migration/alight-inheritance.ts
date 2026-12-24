@@ -141,7 +141,8 @@ export function reconcileSidecarCache(input: SidecarReconcileInput): SidecarReco
       return { reused: false, needsRebuild: true, reason: 'sidecar_mismatch' }
     }
     return { reused: true, needsRebuild: false }
-  } catch {
+  } catch (err) {
+    console.warn('[alight-inheritance] sidecar probe failed, will rebuild:', err)
     return { reused: false, needsRebuild: true, reason: 'sidecar_probe_error' }
   }
 }
@@ -163,7 +164,8 @@ export function reregisterBundledModel(
   try {
     if (fs.existsSync(spec.targetFilePath)) fs.rmSync(spec.targetFilePath, { force: true })
     fs.linkSync(spec.sourceFilePath, spec.targetFilePath)
-  } catch {
+  } catch (linkErr) {
+    console.warn('[alight-inheritance] hardlink failed, falling back to staged copy:', linkErr)
     method = 'staged_copy'
     const stagedPath = `${spec.targetFilePath}.staging.${process.pid}`
     fs.copyFileSync(spec.sourceFilePath, stagedPath)
@@ -285,7 +287,10 @@ export async function runAlightPristineInheritance(
             cleanedStaleTempDb
           }
         }
-      } catch {
+      } catch (err) {
+        if (!/no such table/i.test(String((err as Error)?.message ?? err))) {
+          throw err
+        }
         // 表不存在时以 user_version 为准
       }
     }

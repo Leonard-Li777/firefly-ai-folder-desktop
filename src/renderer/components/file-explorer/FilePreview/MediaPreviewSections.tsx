@@ -21,6 +21,8 @@ import {
   wrapSubtitleLineNetflix
 } from '../../subtitles/subtitle-display-utils'
 import { computeMediaMultimodalSideBySide, MEDIA_LAYOUT_BY_MODE } from './layout-utils'
+import { BilingualSubtitleHint } from '../../subtitle/BilingualSubtitleHint'
+import { openExternalLink } from '../../../lib/external-link'
 
 export interface UnsupportedPreviewProps {
   fileExt: string
@@ -950,6 +952,16 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
               <option value="lg">{t('大')}</option>
             </select>
           </label>
+        )}
+        {expandedLines > 0 && (
+          <BilingualSubtitleHint
+            videoLanguage={sourceLang && sourceLang !== 'auto' ? sourceLang : undefined}
+            uiLanguage={typeof navigator !== 'undefined' ? navigator.language : undefined}
+            onOpenExternal={url => {
+              void openExternalLink(url)
+            }}
+            className="text-[11px] text-primary hover:underline px-1 whitespace-nowrap"
+          />
         )}
       </div>
 

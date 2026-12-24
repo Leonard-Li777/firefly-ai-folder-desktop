@@ -37,6 +37,10 @@ import { recoverPendingFsJournals } from '../../runtime-services/filesystem/fs-j
 import { changeLanguage } from '@app/languages'
 import { mark } from '@pro/perf/startup-timeline'
 import { settleGateOk, settleGateFailed } from '../startup-gates'
+import { isSearchFreeEdition } from '../../../shared/edition'
+import { bootstrapAlightBundledModel } from '../ai/alight-bundled-model-bootstrap'
+import { resolveAlightSourceDbPath } from '../migration/alight-inheritance'
+import * as fs from 'fs'
 
 /**
  * 初始化数据库及依赖于数据库的服务
@@ -113,6 +117,48 @@ export async function initDatabaseCore(
     })
 
     unifiedModelManager.ensureLoaded(true)
+
+    // 萤核千寻（search_free）冷启动：若内置 engine_gemma_unified 模型包存在，执行哈希校验并锚定 Epoch 1
+    if (isSearchFreeEdition()) {
+      try {
+        const bundledDir = path.join(
+          process.resourcesPath || app.getAppPath(),
+          'bundled-models',
+          'engine_gemma_unified'
+        )
+        const targetModelsDir = path.join(app.getPath('userData'), 'models')
+        if (fs.existsSync(path.join(bundledDir, 'manifest.json'))) {
+          const bootRes = bootstrapAlightBundledModel({ bundledDir, targetModelsDir })
+          if (!bootRes.ok) {
+            logger.warn(
+              LogCategory.MAIN,
+              `[AlightBootstrap] 内置模型校验未通过: ${bootRes.error || 'unknown'}`
+            )
+          } else {
+            logger.info(
+              LogCategory.MAIN,
+              `[AlightBootstrap] 已锚定内置模型 ${bootRes.moduleId}@${bootRes.version} (dim=${bootRes.dim}, epoch=${bootRes.epoch})`
+            )
+          }
+        }
+      } catch (bootErr) {
+        logger.warn(LogCategory.MAIN, '[AlightBootstrap] 内置模型冷启检查异常:', bootErr)
+      }
+    } else if (region) {
+      // 完整版冷启动：探测同机是否存在萤核千寻源库以供纯净空库热继承链路感知
+      try {
+        const appDataDir = app.getPath('appData')
+        const alightSourceDb = resolveAlightSourceDbPath(appDataDir, region)
+        if (fs.existsSync(alightSourceDb)) {
+          logger.info(
+            LogCategory.MAIN,
+            `[AlightInheritance] 检测到本机萤核千寻源库，可供纯净空库热继承: ${alightSourceDb}`
+          )
+        }
+      } catch (inheritProbeErr) {
+        logger.warn(LogCategory.MAIN, '[AlightInheritance] 源库探测异常:', inheritProbeErr)
+      }
+    }
 
     if (databaseService.db) {
       try {

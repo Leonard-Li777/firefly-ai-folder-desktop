@@ -17,6 +17,7 @@ import { logger, LogCategory } from '@firefly/shared'
 import type { RecoverableFileItem } from './workspace-recovery-queue-service'
 import { enqueueRecovery } from './workspace-recovery-queue-service'
 import { rendererThumbnailBackfillService } from '../filesystem/renderer-thumbnail-backfill-service'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 export type IdleBackfillTriggerReason =
   | 'queue_drained'
@@ -925,9 +926,9 @@ export class IdleBackfillCoordinator {
         return
       }
 
-      // B：长视频单切片后台回填（受 runtimeResourceProfile.videoBackfillAllowed 与 skipVideoStart 守卫）
+      // B：长视频单切片后台回填（受 runtimeResourceProfile.videoBackfillAllowed 与 skipVideoStart 守卫；search_free 禁跑）
       const resourceProfile = this.getRuntimeResourceProfile()
-      if (!skipVideoStart && resourceProfile.videoBackfillAllowed) {
+      if (!isSearchFreeEdition() && !skipVideoStart && resourceProfile.videoBackfillAllowed) {
         this.setPhase('p3_video_backfill')
         const videoStarted = this.deps.startVideoBackfill(reason)
         if (videoStarted) {
@@ -936,7 +937,7 @@ export class IdleBackfillCoordinator {
         }
       }
 
-      // D3 末尾复合轮转槽：WeMM 影音深度增强 ↔ 后台字幕 P2 交替轮换（保留 p4_wemm_enhance 遥测别名一版）
+      // D3 末尾复合轮转槽：WeMM 影音深度增强（search_free 禁跑）↔ 后台字幕 P2（基础 ASR 保留）交替轮换
       const slotOrder: Array<'wemm' | 'subtitle'> =
         this.nextCompositeSlot === 'wemm' ? ['wemm', 'subtitle'] : ['subtitle', 'wemm']
 
@@ -946,7 +947,12 @@ export class IdleBackfillCoordinator {
           return
         }
 
-        if (slot === 'wemm' && candidateWorkspaceIds.length > 0 && this.deps.tryStartWeMMAutoIdle) {
+        if (
+          slot === 'wemm' &&
+          !isSearchFreeEdition() &&
+          candidateWorkspaceIds.length > 0 &&
+          this.deps.tryStartWeMMAutoIdle
+        ) {
           for (const wsId of candidateWorkspaceIds) {
             if (!this.isStillEligible(myEpoch)) {
               this.setPhase('inactive')

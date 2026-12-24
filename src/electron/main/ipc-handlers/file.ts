@@ -1,7 +1,9 @@
 import * as fs from 'fs'
 import * as path from 'path'
-import { ipcMain, BrowserWindow } from 'electron'
+import { app, ipcMain, BrowserWindow } from 'electron'
 import { registerSafeIpcHandler, ERR_AUTH_REQUIRED } from './safe-ipc-handler'
+import { isSearchFreeEdition } from '../../../shared/edition'
+import { SingleVaultSwitcher } from '../workspace/single-vault-switch'
 import { createLimiter, existsAsync } from '../../infra/fs'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { fileWatcherService } from '../../runtime-services/filesystem/file-watcher-service'
@@ -467,8 +469,28 @@ export function registerFileIPCHandlers() {
     }
     return databaseService.getCurrentWorkspaceDirectory()
   })
-  registerSafeIpcHandler('set-current-workspace-directory', async (event, path: string) => {
-    await databaseService.setCurrentWorkspaceDirectory(path)
+  registerSafeIpcHandler('set-current-workspace-directory', async (event, targetPath: string) => {
+    if (isSearchFreeEdition()) {
+      const prevDir = databaseService.tryEnsureInitialized()
+        ? ((await databaseService.getCurrentWorkspaceDirectory())?.path ?? null)
+        : null
+      const switcher = new SingleVaultSwitcher(app.getPath('userData'))
+      await switcher.switchVault(prevDir, targetPath, {
+        quiesceActiveTasks: async () => {
+          const { analysisQueueService } =
+            await import('../../runtime-services/analysis-queue-service')
+          await analysisQueueService.pause?.()
+        },
+        purgeInternalIndex: async () => {
+          syncedDirectories.clear()
+        },
+        rebindWorkspace: async boundRoot => {
+          await databaseService.setCurrentWorkspaceDirectory(boundRoot)
+        }
+      })
+    } else {
+      await databaseService.setCurrentWorkspaceDirectory(targetPath)
+    }
     // 切换当前工作目录时，若分析队列正在运行且新当前目录有待分析任务，立即将其置顶优先分析
     import('../../runtime-services/analysis-queue-service')
       .then(({ analysisQueueService }) => analysisQueueService.prioritizeWorkspaceIfRunning())

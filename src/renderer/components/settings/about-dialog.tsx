@@ -33,6 +33,8 @@ import { useAppRegion } from '../../lib/app-region'
 import { useConfigStore } from '../../stores/config-store'
 import { t } from '@app/languages'
 import { compareVersions } from '@firefly/shared'
+import { isSearchFreeEdition } from '../../../shared/edition'
+import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import {
   canUseStandaloneUpdater,
   isStoreManagedState,
@@ -307,6 +309,23 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   >
                     <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
                     {t('前往 Microsoft Store 检查更新')}
+                  </Button>
+                )}
+                {isSearchFreeEdition() && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
+                    onClick={() => {
+                      const url = resolveFullEditionWebsiteUrl({
+                        utmMedium: 'about_dialog'
+                      })
+                      void openExternalLink(url)
+                    }}
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                    {t('了解萤核智能文件夹完整版')}
                   </Button>
                 )}
                 {canViewChangelog && (
