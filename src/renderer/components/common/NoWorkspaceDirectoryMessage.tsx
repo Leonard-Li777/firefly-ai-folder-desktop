@@ -24,6 +24,51 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
   }, [])
 
   const isEnterprise = licenseType === 'ENTERPRISE'
+  const isSearchFree = isSearchFreeEdition()
+
+  if (isSearchFree) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full bg-background px-6 py-10 overflow-y-auto">
+        <div className="max-w-lg w-full flex flex-col items-center text-center">
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/20 shadow-sm">
+            <MaterialIcon icon="folder_open" className="text-3xl" />
+          </div>
+
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3 text-foreground">
+            {t('选择要检索的本地文件夹')}
+          </h2>
+          <p className="text-sm md:text-base text-muted-foreground leading-relaxed mb-8">
+            {t('本地 AI 语义分析，无需上传云端，选择文件夹后即可开始检索')}
+          </p>
+
+          <button
+            type="button"
+            data-testid="no-workspace-select-dir-btn"
+            onClick={() => onAddWorkspaceDirectory('PRIVATE')}
+            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-primary via-primary to-primary/90 text-primary-foreground font-semibold text-base shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] transition-all duration-200 cursor-pointer ring-1 ring-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <MaterialIcon
+              icon="create_new_folder"
+              className="text-xl transition-transform duration-200 group-hover:scale-110"
+            />
+            <span>{t('选择文件夹')}</span>
+            <MaterialIcon
+              icon="arrow_forward"
+              className="text-lg opacity-85 transition-transform duration-200 group-hover:translate-x-1"
+            />
+          </button>
+
+          <div className="mt-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/70 border border-border/60 text-xs text-muted-foreground">
+            <MaterialIcon
+              icon="verified_user"
+              className="text-sm text-emerald-600 dark:text-emerald-400"
+            />
+            <span>{t('数据仅保留在本地设备，离线可用')}</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col items-center justify-center h-full w-full bg-background px-6 py-8 overflow-y-auto">
