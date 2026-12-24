@@ -4,6 +4,7 @@ import { app } from 'electron'
 import type { LanguageCode } from '@firefly/types'
 import { logger, LogCategory, createRegionUnresolvedError } from '@firefly/shared'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
+import { isSearchFreeEdition } from '../../shared/edition'
 import {
   getRegionConfirmedBy,
   getRegionSource,
@@ -110,6 +111,10 @@ export function isEnvOverrideOrTestSync(): boolean {
  * 且严禁缓存动态布尔判定结果。
  */
 export function isActivationEstablishedSync(userDataDir?: string): boolean {
+  // 萤核千寻（search_free）为纯本地免费版，无登录/授权激活步骤，视为默认已激活
+  if (isSearchFreeEdition()) {
+    return true
+  }
   const config = ConfigOrchestrator.getInstance()
   let hasEverLoggedIn = false
   let hasDeviceToken = false
