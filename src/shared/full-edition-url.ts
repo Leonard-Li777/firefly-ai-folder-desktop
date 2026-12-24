@@ -48,7 +48,14 @@ export function resolveFullEditionWebsiteUrl(options: ResolveFullEditionUrlOptio
     ? FULL_EDITION_CN_ORIGIN
     : FULL_EDITION_INTL_ORIGIN
 
-  const rawPath = options.pathname?.trim() || '/'
+  let rawPath = options.pathname?.trim() || ''
+  if (!rawPath && options.locale && options.locale.trim()) {
+    const safeLang = options.locale.trim().replace(/^\/+|\/+$/g, '')
+    rawPath = `/${safeLang}/`
+  }
+  if (!rawPath) {
+    rawPath = '/'
+  }
   const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`
 
   const url = new URL(normalizedPath, origin)

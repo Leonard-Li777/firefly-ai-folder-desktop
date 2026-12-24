@@ -25,6 +25,7 @@ import {
   type ResolvedTriStateField
 } from '../../lib/workspace-policy/workspace-ai-client'
 import { useAuditFieldHighlight } from './workspace/workspace-audit-helpers'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 export interface UnitRecognitionSettingsProps {
   /** 传入时为「工作目录模式」（可覆盖工作流默认与全局默认）；未传入时为「全局系统设置模式」 */
@@ -585,93 +586,95 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
         </div>
       </Card>
 
-      {/* 最小单元识别提示词卡片 */}
-      <Card
-        data-audit-field="unitRecognitionPrompt"
-        className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled || !isEnabled ? 'opacity-80 bg-muted/10' : ''}`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Label htmlFor="unit-prompt" className="text-sm font-semibold">
-                {t('最小单元识别提示词')}
-              </Label>
-              {renderOriginBadge(isPromptCustom)}
-              {renderPromptLockBadge()}
+      {/* 最小单元识别提示词卡片（search_free 仅保留启用开关，隐藏自定义提示词） */}
+      {!isSearchFreeEdition() && (
+        <Card
+          data-audit-field="unitRecognitionPrompt"
+          className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled || !isEnabled ? 'opacity-80 bg-muted/10' : ''}`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Label htmlFor="unit-prompt" className="text-sm font-semibold">
+                  {t('最小单元识别提示词')}
+                </Label>
+                {renderOriginBadge(isPromptCustom)}
+                {renderPromptLockBadge()}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t('定义什么样的文件集合应被视作一个整体单元，微调模型的识别判断')}
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {t('定义什么样的文件集合应被视作一个整体单元，微调模型的识别判断')}
-            </p>
+            <div className="flex items-center gap-1 shrink-0">
+              {isPromptCustom && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={controlsDisabled}
+                  className="h-7 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
+                  onClick={handleRestorePromptDefault}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复全局默认')}
+                </Button>
+              )}
+              {unitPrompt && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={controlsDisabled}
+                  className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
+                  onClick={handleClearPrompt}
+                >
+                  {t('清空')}
+                </Button>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {isPromptCustom && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={controlsDisabled}
-                className="h-7 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
-                onClick={handleRestorePromptDefault}
-              >
-                <RotateCcw className="h-3 w-3" />
-                {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复全局默认')}
-              </Button>
-            )}
-            {unitPrompt && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={controlsDisabled}
-                className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
-                onClick={handleClearPrompt}
-              >
-                {t('清空')}
-              </Button>
-            )}
-          </div>
-        </div>
 
-        {/* 未开启生成式引擎时呈现锁定说明与直达按钮 */}
-        {!isAdvancedAiEnabled && (
-          <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] dark:bg-amber-500/[0.12] flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 min-w-0">
-              <Lock className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">
-                {t('自定义最小单元提示词依赖生成式引擎的语言模型理解能力，当前未开启。')}
-              </span>
+          {/* 未开启生成式引擎时呈现锁定说明与直达按钮 */}
+          {!isAdvancedAiEnabled && (
+            <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] dark:bg-amber-500/[0.12] flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 min-w-0">
+                <Lock className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">
+                  {t('自定义最小单元提示词依赖生成式引擎的语言模型理解能力，当前未开启。')}
+                </span>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs shrink-0 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
+                onClick={handleJumpToGenerativeEngine}
+              >
+                {t('前往开启生成式引擎')}
+              </Button>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 text-xs shrink-0 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
-              onClick={handleJumpToGenerativeEngine}
+          )}
+
+          <Textarea
+            id="unit-prompt"
+            disabled={controlsDisabled}
+            placeholder={defaultPromptPlaceholder}
+            value={unitPrompt}
+            onChange={e => handlePromptChange(e.target.value)}
+            onBlur={handlePromptBlur}
+            rows={4}
+            className="font-mono text-xs"
+            maxLength={MAX_CUSTOM_PROMPT_LENGTH}
+          />
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            {renderPromptFooterStatus()}
+            <span
+              className={
+                unitPrompt.length >= MAX_CUSTOM_PROMPT_LENGTH ? 'text-destructive font-medium' : ''
+              }
             >
-              {t('前往开启生成式引擎')}
-            </Button>
+              {unitPrompt.length} / {MAX_CUSTOM_PROMPT_LENGTH} {t('字符')}
+            </span>
           </div>
-        )}
-
-        <Textarea
-          id="unit-prompt"
-          disabled={controlsDisabled}
-          placeholder={defaultPromptPlaceholder}
-          value={unitPrompt}
-          onChange={e => handlePromptChange(e.target.value)}
-          onBlur={handlePromptBlur}
-          rows={4}
-          className="font-mono text-xs"
-          maxLength={MAX_CUSTOM_PROMPT_LENGTH}
-        />
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          {renderPromptFooterStatus()}
-          <span
-            className={
-              unitPrompt.length >= MAX_CUSTOM_PROMPT_LENGTH ? 'text-destructive font-medium' : ''
-            }
-          >
-            {unitPrompt.length} / {MAX_CUSTOM_PROMPT_LENGTH} {t('字符')}
-          </span>
-        </div>
-      </Card>
+        </Card>
+      )}
 
       {/* 底部说明 */}
       <div className="flex items-start gap-2 px-1 text-xs text-muted-foreground">

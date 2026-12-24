@@ -25,6 +25,8 @@ import { omniService } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { normalizeGemmaMrlDim } from '../../../utils/embedding-dim'
 import { userTierService } from '../../user-tier/user-tier-service'
+import { isSearchFreeEdition } from '../../../../shared/edition'
+import { SEARCH_FREE_VIDEO_CAP_SEC } from '../../../../shared/edition-capabilities'
 import {
   MIN_CLIP_VECTOR_SCORE,
   resolveSearchThresholds,
@@ -648,10 +650,13 @@ export async function queryVectorCandidates(
         // WHERE file_fingerprint IN (...) AND start_sec < videoLimitSec，
         // 100% 命中 5 列覆盖索引 idx_fvc_fp_start，实现零回表与零 JSON.parse。
         const userLimits = userTierService.getCachedData()?.computed_limits
-        const videoLimitSec =
+        const rawVideoLimitSec =
           typeof userLimits?.video_max_duration_seconds === 'number'
             ? userLimits.video_max_duration_seconds
             : 300
+        const videoLimitSec = isSearchFreeEdition()
+          ? Math.min(rawVideoLimitSec, SEARCH_FREE_VIDEO_CAP_SEC)
+          : rawVideoLimitSec
         const rows = host.db
           .prepare(
             `SELECT file_fingerprint, chunk_index, start_sec, end_sec, COALESCE(rep_pts_sec, start_sec) AS rep_pts_sec

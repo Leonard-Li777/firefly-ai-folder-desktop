@@ -31,6 +31,7 @@ import { useSettingsStore } from '../../stores/settings-store'
 import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { t } from '@app/languages'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import {
   FolderOpen,
   Sliders,
@@ -422,7 +423,10 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   // SLICE-08：本地隔离版三态仲裁（Group A 合流前过渡实现）
   // 单次派生三桶计数与目录插件状态，驱动顶栏三态总览横幅与第 5 Tab。
-  const hasBoundWorkflow = parsedConfig.status === 'ready' && parsedConfig.workflowId != null
+  // search_free（萤核千寻）彻底剥离工作流体系，强制视为无绑定工作流。
+  const isSearchFree = isSearchFreeEdition()
+  const hasBoundWorkflow =
+    !isSearchFree && parsedConfig.status === 'ready' && parsedConfig.workflowId != null
   const resolvedEffectiveConfig = useMemo(() => {
     if (parsedConfig.status !== 'ready') return null
     return computeLocalEffectiveConfig({
@@ -720,8 +724,8 @@ export const WorkspaceSettingsDialog: React.FC = () => {
               </div>
             </div>
 
-            {/* SLICE-08：三态配置总览横幅（向导模式隐藏；未绑定工作流切换为通用配置文案） */}
-            {activeWorkspace && !showWizard && (
+            {/* SLICE-08：三态配置总览横幅（向导模式与 search_free 版隐藏；未绑定工作流切换为通用配置文案） */}
+            {activeWorkspace && !showWizard && !isSearchFree && (
               <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                 {/* 主题归属标识：已绑定显示工作流名称，未绑定显式显示通用配置 */}
                 {hasBoundWorkflow ? (

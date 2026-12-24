@@ -63,10 +63,18 @@ const MAJOR_VERSION =
   (String(packageJson.version || '4.0.0').match(/\d+/)
     ? String(packageJson.version).match(/\d+/)![0]
     : '4')
-const APP_NAME = `firefly-ai-folder_${MAJOR_VERSION}`
-const EXECUTABLE_NAME = process.platform === 'win32' ? 'firefly-ai-folder' : APP_NAME
-// Windows 快捷方式由 installer.nsh 按 app_env.json 或系统语言动态创建；macOS/Linux 统一使用 Firefly AI Folder
-const SHORTCUT_NAME = 'Firefly AI Folder'
+const IS_SEARCH_FREE_EDITION = process.env.FIREFLY_EDITION === 'search_free'
+const ALIGHT_PACKAGE_KIND = (process.env.ALIGHT_PACKAGE_KIND || 'app-only').trim().toLowerCase()
+const APP_NAME = IS_SEARCH_FREE_EDITION ? 'firefly-alight_v1' : `firefly-ai-folder_${MAJOR_VERSION}`
+const EXECUTABLE_NAME = IS_SEARCH_FREE_EDITION
+  ? process.platform === 'win32'
+    ? 'firefly-alight'
+    : 'firefly-alight_v1'
+  : process.platform === 'win32'
+    ? 'firefly-ai-folder'
+    : APP_NAME
+// Windows 快捷方式由 installer.nsh 按 app_env.json 或系统语言动态创建；macOS/Linux 统一使用对应产品名
+const SHORTCUT_NAME = IS_SEARCH_FREE_EDITION ? 'Firefly Alight' : 'Firefly AI Folder'
 
 import { MAC_EXTEND_INFO } from './src/electron/constants/mac-permissions'
 export { MAC_EXTEND_INFO }
@@ -1570,12 +1578,19 @@ const config: ForgeConfig = {
     // 显式指定可执行文件名，防止 Linux 打包时找不到二进制文件
     executableName: EXECUTABLE_NAME,
     // 注册自定义协议（URL Schemes）
-    protocols: [
-      {
-        name: 'Firefly Protocol',
-        schemes: ['firefly']
-      }
-    ],
+    protocols: IS_SEARCH_FREE_EDITION
+      ? [
+          {
+            name: 'Firefly Alight Protocol',
+            schemes: ['firefly-alight']
+          }
+        ]
+      : [
+          {
+            name: 'Firefly Protocol',
+            schemes: ['firefly']
+          }
+        ],
     // macOS Info.plist 隐私与权限使用描述
     extendInfo: MAC_EXTEND_INFO,
     // ASAR 打包配置
@@ -1588,8 +1603,14 @@ const config: ForgeConfig = {
         '{node_modules/sharp,node_modules/@img,node_modules/better-sqlite3,node_modules/extract-file-icon,out_build/main/chunks,**/node_modules/sharp/**,**/node_modules/@img/**,**/node_modules/better-sqlite3/**,**/node_modules/extract-file-icon/**,**/out_build/main/chunks/**}'
     },
 
-    // extraResources 配置 - 由 products/desktop.resources.json 唯一权威清单自动派生顶层资源目录
-    extraResource: DERIVED_EXTRA_RESOURCES,
+    // extraResources 配置 - 由 products/desktop.resources.json 唯一权威清单自动派生顶层资源目录；
+    // search_free offline 离线整包模式额外挂载内置模型目录 build/extraResources/bundled-models
+    extraResource:
+      IS_SEARCH_FREE_EDITION &&
+      ALIGHT_PACKAGE_KIND === 'offline' &&
+      fs.existsSync(path.resolve(__dirname, 'build/extraResources/bundled-models'))
+        ? [...DERIVED_EXTRA_RESOURCES, 'build/extraResources/bundled-models']
+        : DERIVED_EXTRA_RESOURCES,
     ignore: (file: string) => {
       if (!file) return false
 
@@ -1857,7 +1878,7 @@ const config: ForgeConfig = {
       return false
     },
     // 应用 Bundle ID（macOS）
-    appBundleId: 'com.firefly.firefly-ai-folder',
+    appBundleId: IS_SEARCH_FREE_EDITION ? 'com.firefly.alight' : 'com.firefly.firefly-ai-folder',
     // 应用分类类型（macOS）
     appCategoryType: 'public.app-category.productivity',
     // Windows 元数据（与 360 等国内软件平台个人开发者实名主体对齐）
