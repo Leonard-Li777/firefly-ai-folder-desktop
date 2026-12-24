@@ -12,7 +12,12 @@ import { normalizeAppRegion, type AppRegion } from '@firefly/shared'
 
 export type { AppRegion }
 
-export type RegionSource = 'app_env_file' | 'user_preference' | 'env_override' | 'unconfirmed'
+export type RegionSource =
+  | 'app_env_file'
+  | 'user_preference'
+  | 'env_override'
+  | 'unconfirmed'
+  | 'search_free_default'
 export type DeferredStartupPhase = 'idle' | 'running' | 'ready' | 'degraded'
 export type PeerDataStatus = 'present' | 'absent' | 'unknown'
 

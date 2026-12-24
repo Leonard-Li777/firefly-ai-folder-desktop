@@ -71,6 +71,8 @@ type WorkspaceTabId =
   | 'ignore_rules'
   | 'maintenance'
 
+import { isWorkspaceTabAllowedInEdition } from '@shared/edition-capabilities'
+
 interface WorkspaceTabInfo {
   id: WorkspaceTabId
   name: string
@@ -557,9 +559,8 @@ export const WorkspaceSettingsDialog: React.FC = () => {
       }
     ]
 
-    // SLICE-08：5 个 Tab 全部常驻，严禁随插件激活状态隐藏（修复 content_extraction
-    // 在仅启用基础引擎时整 Tab 消失、用户无法配置文字提取清晰度的 Bug）。
-    return allTabs
+    // SLICE-08：完整版常驻全量 Tab；萤核千寻（search_free）按版本契约仅保留 3 个核心 Tab
+    return allTabs.filter(tab => isWorkspaceTabAllowedInEdition(tab.id))
   }, [])
 
   // 统一处理三态降级一键引导动作（插件中心 / 文档封面 Tab / 专业版升级）

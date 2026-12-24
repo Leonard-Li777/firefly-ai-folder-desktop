@@ -15,6 +15,9 @@ import { decompressText } from '../../../utils/text-compressor'
 import type { EffectiveWorkspaceAIConfigResult } from '../../system/workspace-analysis-context'
 import { StageReusePlanner } from './stage-reuse-planner'
 
+import { isSearchFreeEdition } from '../../../../shared/edition'
+import { SEARCH_FREE_VIDEO_CAP_SEC } from '../../../../shared/edition-capabilities'
+
 export interface WorkspaceVideoDurationLimits {
   /** 是否处于免费版或权益未就绪受限态（以 videoMaxAnalyzeSec 是否定义为准，与 shared 同源） */
   isFreeTier: boolean
@@ -90,11 +93,17 @@ export function resolveWorkspaceVideoDurationLimits(
   const effectiveRaw = effectiveConfig.effectiveParams.videoAnalyzeDurationSec ?? configuredLimitSec
   const effectiveConfiguredLimitSec =
     effectiveRaw === 0 ? 0 : normalizeSnappedDurationSec(effectiveRaw, configuredLimitSec)
-  const effectiveLimitSec = Math.min(entitlementLimitSec, effectiveConfiguredLimitSec)
+  // 萤核千寻（search_free）仅在运行时钳制有效分析时长 <= 300s，严禁覆写 configuredLimitSec（desiredValue）
+  const editionRuntimeCapSec = isSearchFreeEdition() ? SEARCH_FREE_VIDEO_CAP_SEC : INFINITY
+  const effectiveLimitSec = Math.min(
+    entitlementLimitSec,
+    effectiveConfiguredLimitSec,
+    editionRuntimeCapSec
+  )
 
   return {
-    isFreeTier,
-    entitlementLimitSec,
+    isFreeTier: isFreeTier || isSearchFreeEdition(),
+    entitlementLimitSec: Math.min(entitlementLimitSec, editionRuntimeCapSec),
     configuredLimitSec,
     effectiveLimitSec
   }

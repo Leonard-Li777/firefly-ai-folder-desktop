@@ -5,7 +5,12 @@ import { app } from 'electron'
 import type { LanguageCode } from '@firefly/types'
 
 export type AppRegion = 'cn' | 'intl'
-export type RegionSource = 'app_env_file' | 'user_preference' | 'env_override' | 'unconfirmed'
+export type RegionSource =
+  | 'app_env_file'
+  | 'user_preference'
+  | 'env_override'
+  | 'unconfirmed'
+  | 'search_free_default'
 export type RegionConfirmedBy = 'login' | 'offline_license'
 export type DeferredStartupPhase = 'idle' | 'running' | 'ready' | 'degraded'
 export type PeerDataStatus = 'present' | 'absent' | 'unknown'
@@ -130,9 +135,11 @@ export function detectWorktreeName(): string {
     return sanitizeName(process.env.WORKTREE_NAME.trim())
   }
 
-  // 1. 优先从命令行启动参数（如外部唤起的 firefly:// 协议链接）中提取目标 worktree
+  // 1. 优先从命令行启动参数（如外部唤起的 firefly:// 或 firefly-alight:// 协议链接）中提取目标 worktree
   try {
-    const deepLinkArg = process.argv.find(arg => arg.startsWith('firefly://'))
+    const deepLinkArg = process.argv.find(
+      arg => arg.startsWith('firefly://') || arg.startsWith('firefly-alight://')
+    )
     if (deepLinkArg) {
       const parsed = new URL(deepLinkArg)
       const qWorktree = parsed.searchParams.get('worktree')
