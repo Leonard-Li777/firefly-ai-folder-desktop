@@ -7,6 +7,7 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { useShallow } from 'zustand/react/shallow'
 import { INFINITY } from '@firefly/shared'
 import { FirecoresRulesDialog } from '../tier/FirecoresRulesDialog'
+import { isSearchFreeEdition } from '../../../shared/edition'
 
 interface QuotaWarningBarProps {
   currentWorkspaceDirectory?: {
@@ -45,19 +46,20 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     }
   }, [])
 
-  const hasQuota = quota !== undefined
+  const isSearchFree = isSearchFreeEdition()
+  const hasQuota = !isSearchFree && quota !== undefined
 
   // 统计全局私有目录已分析文件数（登录建库后 hasQuota 就绪时自动补拉一次）
   useEffect(() => {
-    // 极速目录不限额度，无需获取；冷启动建库/权益未就绪前也先跳过，避免无意义早期请求
-    if (currentWorkspaceDirectory?.type !== 'SPEEDY' && hasQuota) {
+    // 萤核千寻（search_free）无额度限制；极速目录不限额度；冷启动建库/权益未就绪前也先跳过
+    if (!isSearchFree && currentWorkspaceDirectory?.type !== 'SPEEDY' && hasQuota) {
       fetchAnalyzedCount()
     }
-  }, [currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
+  }, [isSearchFree, currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
 
   // 订阅工作目录就绪/变更广播：防止建库前已命中缓存 quota（hasQuota 初始即 true）时漏补拉真实计数
   useEffect(() => {
-    if (currentWorkspaceDirectory?.type === 'SPEEDY' || !hasQuota) return
+    if (isSearchFree || currentWorkspaceDirectory?.type === 'SPEEDY' || !hasQuota) return
     const handleWorkspaceUpdated = () => {
       fetchAnalyzedCount()
     }
@@ -65,11 +67,11 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     return () => {
       window.removeEventListener('workspace-directories-updated', handleWorkspaceUpdated)
     }
-  }, [currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
+  }, [isSearchFree, currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
 
   // 监听分析队列变化，自动刷新计数
   useEffect(() => {
-    if (currentWorkspaceDirectory?.type === 'SPEEDY') return
+    if (isSearchFree || currentWorkspaceDirectory?.type === 'SPEEDY') return
 
     const currentCompletedIds = new Set<number>(completedItemIds)
 
@@ -104,6 +106,8 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     }
   }, [])
 
+  // 萤核千寻（search_free）无额度限制，不渲染额度警告条
+  if (isSearchFree) return null
   // 仅私有目录且非解锁状态时才需要检查额度（INFINITY 为 INFINITY 哨兵值）
   if (currentWorkspaceDirectory?.type !== 'PRIVATE') return null
   if (quota === undefined || quota >= INFINITY) return null
@@ -183,7 +187,9 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
             icon="chevron_right"
             className={cn(
               'text-sm flex-shrink-0 opacity-60',
-              isOverQuota ? 'text-red-500 dark:text-red-400' : 'text-orange-500 dark:text-orange-400'
+              isOverQuota
+                ? 'text-red-500 dark:text-red-400'
+                : 'text-orange-500 dark:text-orange-400'
             )}
           />
         </div>

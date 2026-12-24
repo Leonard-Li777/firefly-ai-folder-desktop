@@ -57,9 +57,9 @@ function resolveSmartClusterFailureSummary(
 }
 
 /**
- * 注册已分析目录（`analyzed-directory/*`）与真实目录整理（`organize-real-directory/*`）相关 IPC 处理器。
+ * 注册已分析目录（`analyzed-directory/*`）相关 IPC 处理器（萤核千寻 search_free 与完整版共用）。
  */
-export function registerVirtualDirectoryOrganizeIpc() {
+export function registerAnalyzedDirectoryIpc() {
   // 已分析目录相关 (原虚拟目录)
   ipcMain.handle(
     'analyzed-directory/get-dimension-groups',
@@ -222,6 +222,13 @@ export function registerVirtualDirectoryOrganizeIpc() {
     if (!workspacePath) throw new Error(t('未设置工作目录'))
     return await virtualDirectoryService.findFirstHardlink(filePath, workspacePath)
   })
+}
+
+/**
+ * 注册已分析目录（`analyzed-directory/*`）与真实目录整理（`organize-real-directory/*`）相关 IPC 处理器。
+ */
+export function registerVirtualDirectoryOrganizeIpc() {
+  registerAnalyzedDirectoryIpc()
 
   // 整理真实目录相关
   ipcMain.handle(

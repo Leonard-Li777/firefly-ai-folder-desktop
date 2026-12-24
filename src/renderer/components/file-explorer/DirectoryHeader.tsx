@@ -1008,8 +1008,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                           </div>
                         </div>
 
-                        {/* 配置状态卡：默认参数 | 工作流参数 | 用户自定义配置 三层闭环，全大白话无术语；未选中工作目录时整块不渲染，避免与上方「未选择工作目录」占位重复 */}
-                        {activeWorkspaceDir && (
+                        {/* 配置状态卡：默认参数 | 工作流参数 | 用户自定义配置 三层闭环；萤核千寻（search_free）无工作流体系，整块隐藏 */}
+                        {activeWorkspaceDir && !isSearchFree && (
                           <div className="rounded-xl bg-background/80 dark:bg-black/30 border border-border/60 dark:border-border/40 p-3 space-y-2">
                             <div className="flex items-start gap-2">
                               <div
@@ -1050,40 +1050,47 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                           </div>
                         )}
 
-                        {/* 卡片底部双操作按钮：工作流向导 + 工作目录设置（仅在已选中工作目录时展示；未绑定时引导为主按钮，已绑定「重新绑定」为轻次要按钮） */}
+                        {/* 卡片底部操作按钮：完整版为双按钮（工作流向导 + 工作目录设置），萤核千寻仅展示全宽「工作目录设置」按钮 */}
                         {activeWorkspaceDir && (
-                          <div className="grid grid-cols-2 gap-2 mt-2.5">
-                            <Button
-                              size="sm"
-                              variant={configStatus.bound ? 'outline' : 'default'}
-                              className={cn(
-                                'h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 cursor-pointer',
-                                configStatus.bound
-                                  ? 'border-primary/25 bg-primary/8 text-primary hover:bg-primary/15 hover:text-primary hover:border-primary/40 shadow-none dark:border-primary/25 dark:bg-primary/10'
-                                  : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
-                              )}
-                              onMouseEnter={prefetchWorkspaceSettingsDialog}
-                              onFocus={prefetchWorkspaceSettingsDialog}
-                              onClick={() => {
-                                onToggleDirectoryDropdown(false)
-                                useSettingsStore
-                                  .getState()
-                                  .openSettings(SettingsCategory.WORKSPACE_CONFIG, {
-                                    workspaceId: activeWorkspaceDir?.id,
-                                    targetTab: 'wizard'
-                                  })
-                              }}
-                              title={
-                                configStatus.bound
-                                  ? t('重新挑选工作流并替换当前方案')
-                                  : t('打开向导为这个文件夹挑选合适的整理方案')
-                              }
-                            >
-                              <MaterialIcon icon="auto_awesome" className="text-sm shrink-0" />
-                              <span className="truncate">
-                                {configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}
-                              </span>
-                            </Button>
+                          <div
+                            className={cn(
+                              'grid gap-2 mt-2.5',
+                              isSearchFree ? 'grid-cols-1' : 'grid-cols-2'
+                            )}
+                          >
+                            {!isSearchFree && (
+                              <Button
+                                size="sm"
+                                variant={configStatus.bound ? 'outline' : 'default'}
+                                className={cn(
+                                  'h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 cursor-pointer',
+                                  configStatus.bound
+                                    ? 'border-primary/25 bg-primary/8 text-primary hover:bg-primary/15 hover:text-primary hover:border-primary/40 shadow-none dark:border-primary/25 dark:bg-primary/10'
+                                    : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
+                                )}
+                                onMouseEnter={prefetchWorkspaceSettingsDialog}
+                                onFocus={prefetchWorkspaceSettingsDialog}
+                                onClick={() => {
+                                  onToggleDirectoryDropdown(false)
+                                  useSettingsStore
+                                    .getState()
+                                    .openSettings(SettingsCategory.WORKSPACE_CONFIG, {
+                                      workspaceId: activeWorkspaceDir?.id,
+                                      targetTab: 'wizard'
+                                    })
+                                }}
+                                title={
+                                  configStatus.bound
+                                    ? t('重新挑选工作流并替换当前方案')
+                                    : t('打开向导为这个文件夹挑选合适的整理方案')
+                                }
+                              >
+                                <MaterialIcon icon="auto_awesome" className="text-sm shrink-0" />
+                                <span className="truncate">
+                                  {configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}
+                                </span>
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               className="h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
@@ -1122,22 +1129,28 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                         </span>
                       </div>
 
-                      {/* 添加工作目录入口：萤核千寻仅展示单个本地目录选择按钮，完整版保留双卡片 */}
+                      {/* 添加工作目录入口：萤核千寻展示美化后的单张大卡片按钮，完整版保留双卡片 */}
                       {isSearchFree ? (
                         <button
                           type="button"
                           data-testid="header-select-local-dir-btn"
-                          className="group w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground text-xs font-semibold shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                          className="group relative w-full flex flex-col items-center justify-center gap-2 px-4 py-5 rounded-2xl border border-dashed border-primary/45 dark:border-primary/40 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent dark:from-primary/15 dark:via-primary/8 dark:to-transparent hover:border-primary/80 hover:from-primary/15 hover:via-primary/10 hover:shadow-md hover:shadow-primary/15 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer overflow-hidden text-center"
                           onClick={() => {
                             onAddWorkspaceDirectory('PRIVATE')
                           }}
                           title={t('选择本地文件夹')}
                         >
-                          <MaterialIcon
-                            icon="create_new_folder"
-                            className="text-base transition-transform duration-200 group-hover:scale-110"
-                          />
-                          <span>{t('选择本地文件夹')}</span>
+                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20 shadow-xs transition-transform duration-200 group-hover:scale-110">
+                            <MaterialIcon icon="create_new_folder" className="text-2xl" />
+                          </div>
+                          <div className="space-y-0.5">
+                            <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                              {t('选择本地文件夹')}
+                            </div>
+                            <div className="text-[11px] text-muted-foreground">
+                              {t('本地离线检索，选择目录即刻开始')}
+                            </div>
+                          </div>
                         </button>
                       ) : (
                         <div className="grid grid-cols-2 gap-2">
