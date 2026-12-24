@@ -651,39 +651,33 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
               </p>
             </div>
 
-            {/* 隐私与安全承诺 */}
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                </span>
-                <h3 className="text-xs sm:text-sm font-semibold text-foreground">
-                  {t('隐私与安全承诺')}
-                </h3>
+            {/* 隐私与安全承诺（萤核千寻不展示） */}
+            {!isSearchFreeEdition() && (
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  </span>
+                  <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('隐私与安全承诺')}
+                  </h3>
+                </div>
+                <ul className="space-y-1.5 text-xs text-muted-foreground">
+                  {[
+                    t('本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录'),
+                    t('原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件'),
+                    t('最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验'),
+                    t('数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查'),
+                    t('支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景')
+                  ].map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="space-y-1.5 text-xs text-muted-foreground">
-                {(isSearchFreeEdition()
-                  ? [
-                      t('本地优先分析：所有索引与搜索均在本地完成，不上传任何文件内容与分析记录'),
-                      t('原始文件零破坏：只读索引与预览，绝不擅自移动或篡改磁盘原文件'),
-                      t('最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验'),
-                      t('数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查')
-                    ]
-                  : [
-                      t('本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录'),
-                      t('原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件'),
-                      t('最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验'),
-                      t('数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查'),
-                      t('支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景')
-                    ]
-                ).map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            )}
 
             {/* 开源第三方致谢 */}
             <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
