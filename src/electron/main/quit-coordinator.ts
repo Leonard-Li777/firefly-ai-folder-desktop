@@ -47,10 +47,7 @@ export interface QuitCoordinatorDeps {
     checkpointBeforeClose: () => Promise<unknown>
     close: () => Promise<unknown>
   }
-  LlamaIndexAIService: {
-    hasInstance: () => boolean
-    getInstance: () => { isInitialized: () => boolean; stop: () => Promise<unknown> } | null
-  }
+  disposeGenerativeRuntime?: () => Promise<unknown>
   postHogMain: { shutdown: () => Promise<unknown> }
   devRuntimeController: { revokeAsync: () => Promise<unknown> }
   flushLogsBeforeExit: () => void
@@ -98,7 +95,7 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
     LicenseService,
     analysisQueueService,
     databaseService,
-    LlamaIndexAIService,
+    disposeGenerativeRuntime,
     postHogMain,
     devRuntimeController,
     flushLogsBeforeExit
@@ -251,9 +248,8 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
             await databaseService.close()
           }
         )
-        if (LlamaIndexAIService.hasInstance()) {
-          const aiService = LlamaIndexAIService.getInstance()
-          if (aiService && aiService.isInitialized()) await aiService.stop()
+        if (disposeGenerativeRuntime) {
+          await disposeGenerativeRuntime()
         }
         // 确保 PostHog 挂起事件在退出前全部发送
         await runWithStepBudget(

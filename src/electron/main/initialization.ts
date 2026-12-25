@@ -17,10 +17,13 @@ import { moduleHibernationCoordinator } from '../runtime-services/hibernation/mo
 import { isDeferredTTSActive } from './ipc-handlers'
 import {
   llamaServerService,
-  LlamaIndexAIService,
   multiModalModelService,
   ConfigOrchestrator as AIPackageConfigOrchestrator
 } from '@firefly/electron-llamaIndex-service'
+import {
+  ensureGenerativeServiceInstance,
+  resolveGenerativeRuntimePort
+} from './runtime-composition'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
 import { DirectoryContextService } from '../runtime-services/filesystem/directory-context-service'
 import { fileWatcherService } from '../runtime-services/filesystem/file-watcher-service'
@@ -184,7 +187,7 @@ function ensureEngineCtxSyncBound(): void {
 }
 
 export function ensureLlamaIndexServiceBound(
-  service: ILlamaIndexAIService | LlamaIndexAIService | null | undefined
+  service: ILlamaIndexAIService | null | undefined
 ): void {
   if (!service) {
     return
@@ -195,7 +198,12 @@ export function ensureLlamaIndexServiceBound(
   }
   boundLlamaIndexServices.add(service as unknown as object)
 
-  const emitter = service as unknown as LlamaIndexAIService
+  const emitter = service as unknown as {
+    on?: (event: string, listener: (...args: any[]) => void) => void
+    listenerCount?: (event: string) => number
+    onStatusChange?: (listener: (...args: any[]) => void) => void
+    setEnsureLocalServerHandler?: (handler: () => Promise<boolean>) => void
+  }
 
   if (typeof emitter.on === 'function') {
     emitter.on('memory-cache-save', (data: any) => {
@@ -555,16 +563,9 @@ export async function initializeMinimalServices(options?: {
         settleGateOk('dbReady')
       }
 
-      // 构造轻量 LlamaIndexAIService 实例供阶段 A 注入 DirectoryContextService，
-      // 并同步幂等绑定外部引擎预热钩子与监听器，避免首次运行结束提前 initialize() 时漏绑 setEnsureLocalServerHandler 导致 38400 端口 30s 超时
+      // 通过编译期+运行时双门禁端口装配生成式运行时（search_free 下返回 null，零实例化）
       if (!globalLlamaIndexService) {
-        const service = LlamaIndexAIService.getInstance(
-          ConfigOrchestrator.getInstance(),
-          llamaServerService,
-          ConfigOrchestrator.getInstance()
-        )
-        setGlobalLlamaIndexService(service)
-        ensureLlamaIndexServiceBound(service)
+        await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
       } else {
         ensureLlamaIndexServiceBound(globalLlamaIndexService)
       }
@@ -1178,18 +1179,30 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
     }
 
     if (shouldStop()) return
-    if (globalLlamaIndexService) {
+    const generativePort = await resolveGenerativeRuntimePort({
+      bindService: ensureLlamaIndexServiceBound
+    })
+    if (!generativePort.enabled || !runtimeB.enabledSubsystems.generativeRuntime) {
+      logger.debug(
+        LogCategory.MAIN,
+        '萤核千寻（search_free）跳过生成式运行时初始化与语言模型健康检查'
+      )
+    } else if (globalLlamaIndexService) {
       try {
-        if (!runtimeB.enabledSubsystems.generativeRuntime) {
-          logger.debug(
-            LogCategory.MAIN,
-            '萤核千寻（search_free）跳过 LlamaIndexAIService 初始化与语言模型健康检查'
-          )
-        } else if (!globalLlamaIndexService.isInitialized()) {
+        if (!globalLlamaIndexService.isInitialized()) {
           if (shouldSkipAIServiceInTest()) {
             logger.debug(LogCategory.MAIN, '[Test] 集成测试环境跳过 AI 服务初始化')
           } else {
-            await globalLlamaIndexService.initialize()
+            const initResult = await generativePort.initialize()
+            if (!initResult.ok) {
+              const initErr = new Error(
+                initResult.message || 'Generative runtime init failed'
+              ) as Error & {
+                code?: string
+              }
+              initErr.code = initResult.code
+              throw initErr
+            }
           }
           logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
         } else {
@@ -1216,7 +1229,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
         } else {
           recordWarmupFailure(epoch, 'B', 'llamaIndexAIService.initialize', error)
           try {
-            const service = LlamaIndexAIService.getInstance() as any
+            const service = globalLlamaIndexService as any
 
             if (service && service.lastInitError) {
               const priorityMap: Record<string, number> = {
@@ -1775,22 +1788,17 @@ export async function initializeFullServices(): Promise<void> {
         throw modInitErr
       }
 
-      // Phase 1.3（致命）：模型管理器与 LlamaIndexAIService 同步对象装配（不 await initialize()），确保 DirectoryContextService 零空指针
+      // Phase 1.3：模型管理器与生成式运行时端口装配（search_free 下零构造，full 下确保 DirectoryContextService 零空指针）
       multiModalModelService.setModelManager(unifiedModelManager)
 
-      if (!globalLlamaIndexService) {
-        const service = LlamaIndexAIService.getInstance(
-          ConfigOrchestrator.getInstance(),
-          llamaServerService,
-          ConfigOrchestrator.getInstance()
-        )
-
-        if (!service) {
-          logger.error(LogCategory.MAIN, '无法获取 LlamaIndexAIService 实例')
-          throw new Error('无法获取 LlamaIndexAIService 实例')
+      if (getEditionPolicy().hasCapability('ai_generative_llm')) {
+        if (!globalLlamaIndexService) {
+          const service = await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
+          if (!service) {
+            logger.error(LogCategory.MAIN, '无法获取生成式 AI 服务实例')
+            throw new Error('无法获取生成式 AI 服务实例')
+          }
         }
-
-        setGlobalLlamaIndexService(service)
       }
 
       if (globalLlamaIndexService) {

@@ -20,7 +20,9 @@ import type {
   IModelCapabilityAdapter,
   ILlamaRuntimeAdapter
 } from '@firefly/core-engine'
-import { LlamaIndexAIService } from '@firefly/electron-llamaIndex-service'
+import { getEditionPolicy } from '../../shared/edition'
+import { globalLlamaIndexService } from '../main/state'
+import { createDisabledAIServiceNullObject } from './ai-adapter-factory'
 import {
   logger,
   LogCategory,
@@ -221,8 +223,12 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
   capabilityAdapter!: IModelCapabilityAdapter
 
   constructor(llamaIndexService?: ILlamaIndexAIService) {
-    // 优先使用传入的实例，否则尝试获取单例（允许为 null）
-    this.llamaIndexService = llamaIndexService || LlamaIndexAIService.getInstance()
+    // 优先使用传入的实例，否则按版本策略读取已装配的全局单例（允许为 null）
+    this.llamaIndexService =
+      llamaIndexService ??
+      (!getEditionPolicy().hasCapability('ai_generative_llm')
+        ? createDisabledAIServiceNullObject()
+        : globalLlamaIndexService)
 
     if (logger) {
       logger.debug(LogCategory.AI_SERVICE, '[LlamaIndexAIAdapter] LlamaIndex AI适配器已创建')
@@ -234,7 +240,11 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
    */
   private getService(): ILlamaIndexAIService {
     if (!this.llamaIndexService) {
-      this.llamaIndexService = LlamaIndexAIService.getInstance()
+      if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+        this.llamaIndexService = createDisabledAIServiceNullObject()
+      } else {
+        this.llamaIndexService = globalLlamaIndexService
+      }
     }
 
     if (!this.llamaIndexService) {
@@ -644,8 +654,10 @@ export class CoreEngineAIAdapter implements ILlamaIndexAIAdapter {
     try {
       logger.info(LogCategory.AI_SERVICE, '[CoreEngineAIAdapter] 开始向Core Engine注入AI服务')
 
-      // 直接获取 AI 服务
-      const aiService = LlamaIndexAIService.getInstance()
+      // 通过版本感知工厂/全局端口解析 AI 服务
+      const aiService = !getEditionPolicy().hasCapability('ai_generative_llm')
+        ? createDisabledAIServiceNullObject()
+        : globalLlamaIndexService
       if (!aiService) {
         throw new Error('AI Service not initialized')
       }
