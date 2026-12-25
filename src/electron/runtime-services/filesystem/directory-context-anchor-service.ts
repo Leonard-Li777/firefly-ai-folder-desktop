@@ -27,6 +27,7 @@ import {
   sanitizeUntrustedLabel
 } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
+import { extractFileGroupCategoryName } from '../analysis-queue-service/file-processor/omni-category'
 import {
   CONTROLLED_TAG_EXCLUSION_SQL,
   directoryProfileAggregator,
@@ -292,8 +293,16 @@ export class DirectoryContextAnchorService {
         tags: DirectoryContextAnchorTag[]
         analyzedCount: number
       } => {
-        const groupFilterSql = conditionedGroup ? ` AND f.file_group = ?` : ''
-        const groupParams = conditionedGroup ? [conditionedGroup] : []
+        const normalizedConditionedGroup = extractFileGroupCategoryName(conditionedGroup)
+        const groupFilterSql = normalizedConditionedGroup
+          ? ` AND (CASE
+               WHEN LTRIM(f.file_group) LIKE '{%' AND json_valid(f.file_group) = 1 AND json_type(f.file_group, '$.group') = 'text'
+                 THEN json_extract(f.file_group, '$.group')
+               WHEN LTRIM(f.file_group) NOT LIKE '{%' THEN f.file_group
+               ELSE NULL
+             END) = ?`
+          : ''
+        const groupParams = normalizedConditionedGroup ? [normalizedConditionedGroup] : []
 
         const countRow = db
           .prepare(
@@ -464,8 +473,19 @@ export class DirectoryContextAnchorService {
     if (ext) {
       rawRows.push(...queryByFilter('AND LOWER(f.extension) = LOWER(?)', [ext]))
     }
-    if (rawRows.length < 6 && fileGroup && fileGroup !== 'other') {
-      rawRows.push(...queryByFilter('AND f.file_group = ?', [fileGroup]))
+    const normalizedFileGroup = extractFileGroupCategoryName(fileGroup)
+    if (rawRows.length < 6 && normalizedFileGroup && normalizedFileGroup !== 'other') {
+      rawRows.push(
+        ...queryByFilter(
+          `AND (CASE
+             WHEN LTRIM(f.file_group) LIKE '{%' AND json_valid(f.file_group) = 1 AND json_type(f.file_group, '$.group') = 'text'
+               THEN json_extract(f.file_group, '$.group')
+             WHEN LTRIM(f.file_group) NOT LIKE '{%' THEN f.file_group
+             ELSE NULL
+           END) = ?`,
+          [normalizedFileGroup]
+        )
+      )
     }
 
     // 净化后去重，分离 user 示范与 ai 样本

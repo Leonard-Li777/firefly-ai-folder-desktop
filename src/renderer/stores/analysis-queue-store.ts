@@ -38,6 +38,77 @@ export interface QueueLocateTarget extends QueueLocatePayload {
 
 let localLocateNonce = 0
 
+export interface ExtensionReconciliationFileItem {
+  fileFingerprint: string
+  path: string
+  name: string
+  smartName: string
+  extension: string
+  extensions: string[]
+  workspaceRootPath: string
+}
+
+export interface ExtensionReconciliationCheckResult {
+  status: 'completed' | 'stale' | 'error'
+  count: number
+}
+
+interface InFlightReconciliationEntry {
+  promise: Promise<{ ok: boolean; files: ExtensionReconciliationFileItem[] }>
+  notifyIfEmpty: boolean
+  emptyToastShown: boolean
+}
+
+/** 按 workspaceId 索引的在途扩展名校准检查批次（并发点击复用同一请求，空态 Toast 按批次仅弹 1 次） */
+const inFlightReconciliationByWorkspace = new Map<number, InFlightReconciliationEntry>()
+
+function getOrCreateInFlightReconciliation(
+  targetWsId: number,
+  notifyIfEmpty: boolean,
+  setState: (partial: { isCheckingReconciliation: boolean }) => void
+): InFlightReconciliationEntry {
+  const existing = inFlightReconciliationByWorkspace.get(targetWsId)
+  if (existing) {
+    if (notifyIfEmpty) {
+      existing.notifyIfEmpty = true
+    }
+    return existing
+  }
+
+  setState({ isCheckingReconciliation: true })
+  const entry: InFlightReconciliationEntry = {
+    notifyIfEmpty,
+    emptyToastShown: false,
+    promise: window.electronAPI!.checkExtensionMismatch!(targetWsId)
+      .then(files => ({
+        ok: true,
+        files: Array.isArray(files) ? files : []
+      }))
+      .catch(err => {
+        console.error('🖥️ 扩展名校准检查失败:', err)
+        return { ok: false, files: [] }
+      })
+      .finally(() => {
+        inFlightReconciliationByWorkspace.delete(targetWsId)
+        setState({ isCheckingReconciliation: inFlightReconciliationByWorkspace.size > 0 })
+      })
+  }
+  inFlightReconciliationByWorkspace.set(targetWsId, entry)
+  return entry
+}
+
+function resolveActiveReconciliationWorkspaceId(): number | null {
+  const queueWsId = useAnalysisQueueStore.getState().queueWorkspaceId
+  if (typeof queueWsId === 'number' && Number.isFinite(queueWsId) && queueWsId > 0) {
+    return queueWsId
+  }
+  const currentWsId = useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
+  if (typeof currentWsId === 'number' && Number.isFinite(currentWsId) && currentWsId > 0) {
+    return currentWsId
+  }
+  return null
+}
+
 interface AnalysisQueueState {
   snapshot: AnalysisQueueSnapshot
   showModal: boolean
@@ -76,18 +147,17 @@ interface AnalysisQueueState {
   // 传参可显式指定要暂停的工作目录（默认取当前工作目录）；
   // 队列可能跑在别的工作目录上，此时必须按快照里的 activeRunningWorkspaceId 暂停
   pause: (workspaceId?: number) => Promise<void>
-  reconciliationFiles: Array<{
-    fileFingerprint: string
-    path: string
-    name: string
-    smartName: string
-    extension: string
-    extensions: string[]
-    workspaceRootPath: string
-  }>
+  reconciliationFiles: ExtensionReconciliationFileItem[]
+  reconciliationCountByWorkspace: Record<number, number>
+  reconciliationDialogWorkspaceId: number | null
   showReconciliationDialog: boolean
   isCheckingReconciliation: boolean
   setShowReconciliationDialog: (v: boolean) => void
+  triggerExtensionReconciliationCheck: (
+    workspaceId?: number,
+    options?: { notifyIfEmpty?: boolean }
+  ) => Promise<ExtensionReconciliationCheckResult>
+  refreshReconciliationCount: (workspaceId?: number) => Promise<number>
 
   // 批量已分析文件入队二次确认弹窗状态
   showConfirmModal: boolean
@@ -406,6 +476,8 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
     activeTab: 'main',
     locatedTarget: null,
     reconciliationFiles: [],
+    reconciliationCountByWorkspace: {},
+    reconciliationDialogWorkspaceId: null,
     showReconciliationDialog: false,
     isCheckingReconciliation: false,
 
@@ -631,7 +703,121 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
     },
 
     setShowModal: v => set({ showModal: v, backgroundMode: !v }),
-    setShowReconciliationDialog: v => set({ showReconciliationDialog: v }),
+    setShowReconciliationDialog: v => {
+      const prevOpen = get().showReconciliationDialog
+      const dialogWsId = get().reconciliationDialogWorkspaceId
+      set({ showReconciliationDialog: v })
+      // 弹窗关闭后静默刷新对应工作区徽章计数（如用户已完成更名/不更名，立即清零或刷新）
+      if (prevOpen && !v) {
+        const targetWsId = dialogWsId ?? resolveActiveReconciliationWorkspaceId()
+        if (targetWsId != null) {
+          void get().refreshReconciliationCount(targetWsId)
+        }
+      }
+    },
+
+    refreshReconciliationCount: async (workspaceId?: number) => {
+      const targetWsId =
+        typeof workspaceId === 'number' && Number.isFinite(workspaceId) && workspaceId > 0
+          ? workspaceId
+          : resolveActiveReconciliationWorkspaceId()
+      if (
+        targetWsId == null ||
+        typeof window === 'undefined' ||
+        !window.electronAPI?.checkExtensionMismatch
+      ) {
+        return 0
+      }
+
+      const entry = getOrCreateInFlightReconciliation(targetWsId, false, set)
+      const outcome = await entry.promise
+      if (!outcome.ok) {
+        return get().reconciliationCountByWorkspace[targetWsId] ?? 0
+      }
+      const count = outcome.files.length
+      set(state => ({
+        reconciliationCountByWorkspace: {
+          ...state.reconciliationCountByWorkspace,
+          [targetWsId]: count
+        }
+      }))
+      return count
+    },
+
+    triggerExtensionReconciliationCheck: async (
+      workspaceId?: number,
+      options?: { notifyIfEmpty?: boolean }
+    ): Promise<ExtensionReconciliationCheckResult> => {
+      if (typeof window === 'undefined' || !window.electronAPI?.checkExtensionMismatch) {
+        return { status: 'completed', count: 0 }
+      }
+
+      let targetWsId: number | null =
+        typeof workspaceId === 'number' && Number.isFinite(workspaceId) && workspaceId > 0
+          ? workspaceId
+          : resolveActiveReconciliationWorkspaceId()
+
+      if (targetWsId == null && window.electronAPI.getCurrentWorkspaceDirectory) {
+        try {
+          const dir = await window.electronAPI.getCurrentWorkspaceDirectory()
+          if (dir?.id != null && Number.isFinite(Number(dir.id)) && Number(dir.id) > 0) {
+            targetWsId = Number(dir.id)
+          }
+        } catch {
+          return { status: 'error', count: 0 }
+        }
+      }
+
+      if (targetWsId == null) {
+        return { status: 'completed', count: 0 }
+      }
+
+      // 并发在途复用：同工作区已有检查在途时复用同一底层 Promise；
+      // 若任意等待方要求 notifyIfEmpty，则该在途批次升级为可提示，并在收尾时至多弹出 1 次空态 Toast
+      const entry = getOrCreateInFlightReconciliation(
+        targetWsId,
+        options?.notifyIfEmpty === true,
+        set
+      )
+      const outcome = await entry.promise
+      if (!outcome.ok) {
+        return {
+          status: 'error',
+          count: get().reconciliationCountByWorkspace[targetWsId] ?? 0
+        }
+      }
+
+      const files = outcome.files
+      const count = files.length
+
+      set(state => ({
+        reconciliationCountByWorkspace: {
+          ...state.reconciliationCountByWorkspace,
+          [targetWsId]: count
+        }
+      }))
+
+      // Stale-Response Guard：异步 IPC 返回时校验当前活跃工作区是否仍为目标工作区
+      const currentActiveWsId = resolveActiveReconciliationWorkspaceId()
+      if (currentActiveWsId != null && Number(currentActiveWsId) !== Number(targetWsId)) {
+        return { status: 'stale', count }
+      }
+
+      if (count > 0) {
+        set({
+          reconciliationFiles: files,
+          reconciliationDialogWorkspaceId: targetWsId,
+          showReconciliationDialog: true
+        })
+        return { status: 'completed', count }
+      }
+
+      if (entry.notifyIfEmpty && !entry.emptyToastShown) {
+        entry.emptyToastShown = true
+        toast.info(t('当前无需校准的已分析文件'))
+      }
+      return { status: 'completed', count: 0 }
+    },
 
     toggleQueue: () => {
       const { viewMode, isSplitOpen, showModal } = get()
@@ -907,39 +1093,16 @@ function applyTerminalSideEffects(
       failed_count: failedCount
     })
 
-    // 触发扩展名校准检查（带并发保护和工作区隔离）
-    const currentState = useAnalysisQueueStore.getState()
-    if (
-      !currentState.isCheckingReconciliation &&
-      window.electronAPI?.getCurrentWorkspaceDirectory
-    ) {
-      useAnalysisQueueStore.setState({ isCheckingReconciliation: true })
-      window.electronAPI
-        .getCurrentWorkspaceDirectory()
-        .then(dir => {
-          const workspaceId = dir?.id
-          if (workspaceId && window.electronAPI?.checkExtensionMismatch) {
-            window.electronAPI
-              .checkExtensionMismatch(workspaceId)
-              .then(files => {
-                if (files && files.length > 0) {
-                  useAnalysisQueueStore.setState({
-                    reconciliationFiles: files,
-                    showReconciliationDialog: true
-                  })
-                }
-              })
-              .finally(() => {
-                useAnalysisQueueStore.setState({ isCheckingReconciliation: false })
-              })
-          } else {
-            useAnalysisQueueStore.setState({ isCheckingReconciliation: false })
-          }
-        })
-        .catch(() => {
-          useAnalysisQueueStore.setState({ isCheckingReconciliation: false })
-        })
-    }
+    // 触发扩展名校准检查（统一入口：含 Stale-Response Guard 与在途 Promise 复用）
+    const finishedWsId =
+      prevSnapshot.activeRunningWorkspaceId != null &&
+      Number.isFinite(Number(prevSnapshot.activeRunningWorkspaceId)) &&
+      Number(prevSnapshot.activeRunningWorkspaceId) > 0
+        ? Number(prevSnapshot.activeRunningWorkspaceId)
+        : undefined
+    void useAnalysisQueueStore
+      .getState()
+      .triggerExtensionReconciliationCheck(finishedWsId, { notifyIfEmpty: false })
   }
 
   // 检查是否有新的文件分析完成，触发虚拟目录的小红点/呼吸点提示
