@@ -61,7 +61,7 @@ function parsePlainJsonObject(
 
 function hasValidMagikaFields(obj: Record<string, unknown>): boolean {
   const hasGroup = typeof obj.group === 'string' && obj.group.trim().length > 0
-  const hasExtensions = Array.isArray(obj.extensions)
+  const hasExtensions = normalizeExtensionList(obj.extensions).length > 0
   const hasScore = typeof obj.score === 'number' && Number.isFinite(obj.score)
   return hasGroup || hasExtensions || hasScore
 }
