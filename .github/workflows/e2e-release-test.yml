@@ -39,6 +39,7 @@ on:
         options:
           - all-platforms
           - windows-only
+          - windows-msix-only
           - linux-only
           - macos-only
       install_branches:
@@ -62,6 +63,16 @@ on:
         type: string
       old_win_exe_name:
         description: 'Optional filename for previous Windows installer v(N)'
+        required: false
+        default: ''
+        type: string
+      msix_artifact_name:
+        description: 'Optional Actions artifact name for Windows MSIX package (e.g. msix-windows-x64-4.3.1); leave empty to auto-resolve'
+        required: false
+        default: ''
+        type: string
+      msix_url:
+        description: 'Optional direct download URL override for Windows MSIX package (.msix)'
         required: false
         default: ''
         type: string
@@ -89,7 +100,7 @@ on:
         default: 'cn'
         type: string
       platform_scope:
-        description: 'Platform scope to test (all-platforms / windows-only / linux-only / macos-only)'
+        description: 'Platform scope to test (all-platforms / windows-only / windows-msix-only / linux-only / macos-only)'
         required: false
         default: 'all-platforms'
         type: string
@@ -113,10 +124,21 @@ on:
         required: false
         default: ''
         type: string
+      msix_artifact_name:
+        description: 'Optional Actions artifact name for Windows MSIX package in current workflow run'
+        required: false
+        default: ''
+        type: string
+      msix_url:
+        description: 'Optional direct download URL override for Windows MSIX package (.msix)'
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 jobs:
   # ==============================================================================
@@ -154,6 +176,10 @@ jobs:
       app_name: ${{ steps.get_release.outputs.app_name }}
       offline_bundle_url: ${{ steps.get_release.outputs.offline_bundle_url }}
       offline_bundle_name: ${{ steps.get_release.outputs.offline_bundle_name }}
+      msix_source_mode: ${{ steps.get_release.outputs.msix_source_mode }}
+      msix_artifact_name: ${{ steps.get_release.outputs.msix_artifact_name }}
+      msix_artifact_url: ${{ steps.get_release.outputs.msix_artifact_url }}
+      msix_file_name: ${{ steps.get_release.outputs.msix_file_name }}
     steps:
       - name: Fetch Release Information
         id: get_release
@@ -164,6 +190,9 @@ jobs:
           INPUT_OLD_WIN_EXE_URL: ${{ inputs.old_win_exe_url }}
           INPUT_OLD_WIN_EXE_NAME: ${{ inputs.old_win_exe_name }}
           INPUT_OFFLINE_BUNDLE_URL: ${{ inputs.offline_bundle_url }}
+          INPUT_MSIX_ARTIFACT_NAME: ${{ inputs.msix_artifact_name }}
+          INPUT_MSIX_URL: ${{ inputs.msix_url }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         with:
           # 查询 draft: true 候选 Release 需要对 firefly-ai-folder-desktop 具备 contents:write 权限的 Token
           github-token: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -466,6 +495,57 @@ jobs:
               }
             }
 
+            // Windows Microsoft Store MSIX 产物解析（优先级：手动 URL > 当前 workflow_call 同 Run Artifact > Release 资产 > 仓库未过期 Actions Artifact）
+            const overrideMsixUrl = (process.env.INPUT_MSIX_URL || context.payload.inputs?.msix_url || '').trim();
+            const inputMsixArtifactName = (process.env.INPUT_MSIX_ARTIFACT_NAME || context.payload.inputs?.msix_artifact_name || '').trim();
+            const eventName = (process.env.GITHUB_EVENT_NAME || '').trim();
+            const resolvedVer = resolvedTagName.replace(/^v/i, '');
+
+            if (overrideMsixUrl) {
+              const msixFileName = overrideMsixUrl.split('/').pop()?.split('?')[0] || `FireflyAIStudio.FireflyAIFolder_${resolvedVer}.0_x64.msix`;
+              core.info(`Selected Windows MSIX (override URL): ${msixFileName}`);
+              core.setOutput('msix_source_mode', 'override-url');
+              core.setOutput('msix_artifact_url', overrideMsixUrl);
+              core.setOutput('msix_file_name', msixFileName);
+            } else if (eventName === 'workflow_call' && inputMsixArtifactName) {
+              core.info(`Selected Windows MSIX (current-run artifact): ${inputMsixArtifactName}`);
+              core.setOutput('msix_source_mode', 'current-run-artifact');
+              core.setOutput('msix_artifact_name', inputMsixArtifactName);
+              core.setOutput('msix_file_name', `FireflyAIStudio.FireflyAIFolder_${resolvedVer}.0_x64.msix`);
+            } else {
+              const releaseMsix = assets.find(a => a.name.toLowerCase().endsWith('.msix'));
+              if (releaseMsix) {
+                core.info(`Selected Windows MSIX (release asset): ${releaseMsix.name}`);
+                core.setOutput('msix_source_mode', 'release-asset');
+                core.setOutput('msix_artifact_url', pickAssetUrl(releaseMsix));
+                core.setOutput('msix_file_name', releaseMsix.name);
+              } else {
+                const candidateArtifactName = inputMsixArtifactName || `msix-windows-x64-${resolvedVer}`;
+                try {
+                  const artRes = await github.rest.actions.listArtifactsForRepo({
+                    owner: targetOwner,
+                    repo: targetRepo,
+                    name: candidateArtifactName,
+                    per_page: 20
+                  });
+                  const validArtifact = (artRes.data.artifacts || [])
+                    .filter(a => a && !a.expired && a.archive_download_url)
+                    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))[0];
+                  if (validArtifact) {
+                    core.info(`Selected Windows MSIX (repo artifact): ${validArtifact.name} (id=${validArtifact.id}, size=${validArtifact.size_in_bytes} bytes)`);
+                    core.setOutput('msix_source_mode', 'repo-artifact');
+                    core.setOutput('msix_artifact_name', validArtifact.name);
+                    core.setOutput('msix_artifact_url', validArtifact.archive_download_url);
+                    core.setOutput('msix_file_name', `FireflyAIStudio.FireflyAIFolder_${resolvedVer}.0_x64.msix`);
+                  } else {
+                    core.warning(`未找到未过期的 MSIX Actions Artifact (${candidateArtifactName})，e2e-windows-msix 将自动跳过`);
+                  }
+                } catch (msixErr) {
+                  core.warning(`查询 MSIX Actions Artifact (${candidateArtifactName}) 失败: ${msixErr.message}`);
+                }
+              }
+            }
+
   # ==============================================================================
   # 1. Windows E2E Release Test
   # ==============================================================================
@@ -628,6 +708,305 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-windows
+          path: pro/tests/e2e/release-pkg/reports/html
+          retention-days: 14
+
+  # ==============================================================================
+  # 1.2 Windows Microsoft Store MSIX E2E Release Test (完全对齐 NSIS / macOS / Linux)
+  # ==============================================================================
+  e2e-windows-msix:
+    name: E2E Test Windows MSIX (x64)
+    needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
+      E2E_PACKAGE_FORMAT: msix
+    if: |
+      needs.resolve-release.outputs.msix_source_mode != '' &&
+      (github.event_name == 'release' || inputs.platform_scope == 'windows-only' || inputs.platform_scope == 'windows-msix-only' || inputs.platform_scope == 'all-platforms')
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Checkout Private Pro Module (E2E Test Suites)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.SUBMODULE_ACCESS_TOKEN || secrets.PAT || secrets.GH_PAT || secrets.RELEASE_TOKEN }}
+          path: pro
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+
+      - name: Install E2E Test Dependencies
+        run: npm --prefix pro/tests/e2e/release-pkg install
+
+      - name: Download MSIX Artifact (Current Run)
+        if: needs.resolve-release.outputs.msix_source_mode == 'current-run-artifact'
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.resolve-release.outputs.msix_artifact_name }}
+          path: ./msix-artifact
+
+      - name: Download MSIX Package (Release / Repo Artifact / Override URL)
+        if: needs.resolve-release.outputs.msix_source_mode != 'current-run-artifact'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          $mode = "${{ needs.resolve-release.outputs.msix_source_mode }}"
+          $url = "${{ needs.resolve-release.outputs.msix_artifact_url }}"
+          $fileName = "${{ needs.resolve-release.outputs.msix_file_name }}"
+          if (-not $fileName) { $fileName = "firefly.msix" }
+          New-Item -ItemType Directory -Path "./msix-artifact" -Force | Out-Null
+
+          if ($mode -eq "repo-artifact") {
+            $zipPath = Join-Path $env:RUNNER_TEMP "msix-artifact.zip"
+            Write-Host "Downloading MSIX Actions Artifact ZIP: $url -> $zipPath"
+            curl.exe -L -s -S -f -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o $zipPath $url
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $zipPath)) {
+              throw "Failed to download MSIX artifact ZIP from $url"
+            }
+            Expand-Archive -Path $zipPath -DestinationPath "./msix-artifact" -Force
+          } else {
+            $destPath = Join-Path "./msix-artifact" $fileName
+            Write-Host "Downloading MSIX ($mode): $url -> $destPath"
+            if ($url -like "https://api.github.com/*") {
+              curl.exe -L -s -S -f -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/octet-stream" -o $destPath $url
+            } else {
+              curl.exe -L -s -S -f -o $destPath $url
+            }
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $destPath)) {
+              throw "Failed to download MSIX package from $url"
+            }
+          }
+          Get-ChildItem -Path "./msix-artifact" -Recurse
+
+      - name: Self-Sign, Trust, Install MSIX & Verify OPC/Activation Integrity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $msixFile = Get-ChildItem -Path "./msix-artifact" -Filter "*.msix" -Recurse | Select-Object -First 1
+          if (-not $msixFile) {
+            throw "❌ 未在 ./msix-artifact 找到任何 .msix 产物！"
+          }
+          Write-Host "📦 定位到 MSIX 产物: $($msixFile.FullName) ($([math]::Round($msixFile.Length / 1MB, 2)) MB)"
+
+          # 1. 读取 SSOT 身份清单
+          $identity = Get-Content "build/msix/identity.json" -Raw | ConvertFrom-Json
+          $pkgName = $identity.packageName
+          $publisher = $identity.publisher
+          $appId = $identity.applicationId
+          $exeName = $identity.executable
+          $protocolName = $identity.protocolName
+          Write-Host "🔐 MSIX Identity: Name=$pkgName, Publisher=$publisher, AppId=$appId, Exe=$exeName"
+
+          # 2. 生成临时自签名代码签名证书（Subject 严格匹配 AppxManifest Publisher）并信任至本机 Root
+          $cert = New-SelfSignedCertificate `
+            -Type Custom `
+            -Subject $publisher `
+            -KeyUsage DigitalSignature `
+            -FriendlyName "Firefly MSIX E2E Ephemeral Cert" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          "MSIX_E2E_CERT_THUMBPRINT=$($cert.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          $cerPath = Join-Path $env:RUNNER_TEMP "firefly-msix-e2e.cer"
+          Export-Certificate -Cert $cert -FilePath $cerPath -Force | Out-Null
+          Import-Certificate -FilePath $cerPath -CertStoreLocation "Cert:\LocalMachine\Root" | Out-Null
+          Import-Certificate -FilePath $cerPath -CertStoreLocation "Cert:\LocalMachine\TrustedPeople" | Out-Null
+          Write-Host "✅ 临时自签名证书已生成并信任 (Thumbprint: $($cert.Thumbprint))"
+
+          # 3. 定位 Windows SDK signtool.exe 并对临时副本执行 SHA-256 签名
+          $signtool = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter "signtool.exe" -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "\\x64\\signtool\.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $signtool) {
+            throw "❌ 未在 Windows Kits 10 中找到 x64 signtool.exe"
+          }
+
+          $signedDir = Join-Path $env:RUNNER_TEMP "msix-signed"
+          New-Item -ItemType Directory -Path $signedDir -Force | Out-Null
+          $signedMsix = Join-Path $signedDir $msixFile.Name
+          Copy-Item -Path $msixFile.FullName -Destination $signedMsix -Force
+
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $signedMsix
+          if ($LASTEXITCODE -ne 0) {
+            throw "❌ signtool 签名失败 (exit code: $LASTEXITCODE)"
+          }
+          Write-Host "✅ MSIX 临时副本签名完成: $signedMsix"
+
+          # 4. 清理历史安装并执行真实 Add-AppxPackage 部署
+          Get-AppxPackage -Name $pkgName -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
+          Add-AppxPackage -Path $signedMsix
+          Start-Sleep -Seconds 2
+
+          $pkg = Get-AppxPackage -Name $pkgName | Select-Object -First 1
+          if (-not $pkg -or -not $pkg.InstallLocation -or -not (Test-Path $pkg.InstallLocation)) {
+            throw "❌ Add-AppxPackage 后未检测到已安装应用或 InstallLocation 不可访问 ($pkgName)"
+          }
+          $installDir = $pkg.InstallLocation
+          $exePath = Join-Path $installDir $exeName
+          if (-not (Test-Path $exePath)) {
+            throw "❌ MSIX InstallLocation 中缺失主程序可执行文件: $exePath"
+          }
+          Write-Host "✅ MSIX 真机安装成功: $($pkg.PackageFullName)"
+          Write-Host "📍 InstallLocation: $installDir"
+          Write-Host "🎯 Executable: $exePath"
+
+          # 5. 强断言：校验 OPC 解包落盘零双重百分号编码污染（拦截 10.1.2.10 sharp MODULE_NOT_FOUND 崩溃）
+          $sharpPkgJson = Join-Path $installDir "resources\app.asar.unpacked\node_modules\@img\sharp-win32-x64\package.json"
+          if (-not (Test-Path $sharpPkgJson)) {
+            throw "❌ MSIX 解包后缺失原生模块路径（疑似 OPC 双重编码导致 @img 落盘为 %40img）: $sharpPkgJson"
+          }
+          $corruptedEntries = Get-ChildItem -Path (Join-Path $installDir "resources") -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match "%[0-9A-Fa-f]{2}" } |
+            Select-Object -ExpandProperty FullName
+          if ($corruptedEntries) {
+            throw "❌ MSIX InstallLocation\resources 存在未解码的字面百分号路径（OPC 双重编码污染）: $($corruptedEntries -join '; ')"
+          }
+          Write-Host "✅ MSIX 落盘 OPC 路径与 @img/sharp-win32-x64 完整性校验通过"
+
+          # 6. 强断言：校验已注册 AppxManifest 含 firefly:// 协议且不含 broadFileSystemAccess
+          $manifestXml = (Get-AppxPackageManifest -Package $pkg.PackageFullName).OuterXml
+          if ($manifestXml -notmatch "Name=`"$protocolName`"") {
+            throw "❌ 已安装 MSIX AppxManifest 缺失协议声明: $protocolName"
+          }
+          if ($manifestXml -match "broadFileSystemAccess") {
+            throw "❌ 已安装 MSIX AppxManifest 违规包含 broadFileSystemAccess"
+          }
+          Write-Host "✅ MSIX AppxManifest 运行态合规校验通过 (protocol=$protocolName, no broadFileSystemAccess)"
+
+          # 7. 真实 Store 容器激活冒烟（shell:AppsFolder\<PFN>!<AppId> 验证 process.windowsStore 启动零闪退）
+          $aumid = "$($pkg.PackageFamilyName)!$appId"
+          Write-Host "🚀 执行 MSIX 容器化激活冒烟: shell:AppsFolder\$aumid"
+          Start-Process "shell:AppsFolder\$aumid"
+          $smokeProc = $null
+          for ($i = 0; $i -lt 15; $i++) {
+            Start-Sleep -Seconds 1
+            $smokeProc = Get-Process -Name "firefly-ai-folder" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($smokeProc) { break }
+          }
+          if (-not $smokeProc) {
+            throw "❌ 通过 shell:AppsFolder\$aumid 激活 MSIX 后 15s 内未检测到 firefly-ai-folder 进程！"
+          }
+          Write-Host "  -> 容器激活命中 PID=$($smokeProc.Id)，持续观察 6s 稳定性..."
+          Start-Sleep -Seconds 6
+          $stillAlive = Get-Process -Name "firefly-ai-folder" -ErrorAction SilentlyContinue
+          if (-not $stillAlive) {
+            throw "❌ MSIX 容器激活后 6s 内发生启动崩溃退出（复现 10.1.2.10 风险）！"
+          }
+          Write-Host "✅ MSIX 容器化激活冒烟通过（进程稳定存活）"
+          Get-Process -Name "firefly-ai-folder" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+
+          # 8. 导出给后续 Playwright 全量套件（golden-path + bundle-resources）
+          "TEST_APP_EXECUTABLE=$exePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MSIX_INSTALL_LOCATION=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MSIX_PACKAGE_FULL_NAME=$($pkg.PackageFullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MSIX_PACKAGE_FAMILY_NAME=$($pkg.PackageFamilyName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Download V4 Offline Plugin Bundle
+        if: |
+          inputs.install_branches != 'online-only' &&
+          needs.resolve-release.outputs.offline_bundle_url != ''
+        shell: pwsh
+        run: |
+          $bundleDir = Join-Path $env:RUNNER_TEMP "offline-bundle"
+          New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
+          $bundleName = "${{ needs.resolve-release.outputs.offline_bundle_name }}"
+          if (-not $bundleName) { $bundleName = "firefly-offline-bundle.zip" }
+          $bundlePath = Join-Path $bundleDir $bundleName
+          $bundleUrl = "${{ needs.resolve-release.outputs.offline_bundle_url }}"
+          Write-Host "Downloading V4 Offline Bundle: $bundleUrl -> $bundlePath"
+          curl.exe -L --retry 3 --retry-delay 5 -s -S -f -o $bundlePath $bundleUrl
+          if (-not (Test-Path $bundlePath) -or (Get-Item $bundlePath).Length -lt 1048576) {
+            throw "Downloaded V4 offline bundle is missing or unexpectedly small: $bundlePath"
+          }
+          "E2E_OFFLINE_BUNDLE_PATH=$bundlePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "V4 Offline Bundle ready: $bundlePath ($([math]::Round((Get-Item $bundlePath).Length / 1MB, 1)) MB)"
+
+      - name: Run Playwright Golden Path & Bundle Resources E2E Test (MSIX)
+        shell: pwsh
+        env:
+          IS_E2E_TEST: 'true'
+          PLAYWRIGHT_TEST_TYPE: 'e2e'
+          IS_INTEGRATION_TEST: 'false'
+          E2E_INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
+        run: |
+          npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+
+      - name: Bundle Logs into Report Artifact
+        if: always()
+        shell: pwsh
+        run: |
+          $htmlDir = "pro/tests/e2e/release-pkg/reports/html"
+          if (-not (Test-Path $htmlDir)) { New-Item -ItemType Directory -Path $htmlDir -Force }
+
+          $candidateLogs = @(
+            "pro/tests/e2e/release-pkg/reports/logs/app.log",
+            "pro/tests/e2e/release-pkg/reports/app.log"
+          )
+
+          $tempPattern = Join-Path $env:TEMP "firefly-e2e-*\userdata\logs\app.log"
+          $foundTempLogs = Get-ChildItem -Path $tempPattern -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+          if ($foundTempLogs) { $candidateLogs += $foundTempLogs }
+
+          $appDataLog = Join-Path $env:APPDATA "firefly-ai-folder\logs\app.log"
+          if (Test-Path $appDataLog) { $candidateLogs += $appDataLog }
+
+          if ($env:MSIX_PACKAGE_FAMILY_NAME) {
+            $msixLogPattern = Join-Path $env:LOCALAPPDATA "Packages\$($env:MSIX_PACKAGE_FAMILY_NAME)\LocalCache\Roaming\*\logs\app.log"
+            $foundMsixLogs = Get-ChildItem -Path $msixLogPattern -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+            if ($foundMsixLogs) { $candidateLogs += $foundMsixLogs }
+          }
+
+          $copied = $false
+          foreach ($src in $candidateLogs) {
+            if ($src -and (Test-Path $src)) {
+              Copy-Item $src -Destination (Join-Path $htmlDir "app.log") -Force
+              Write-Host "✅ 成功收集并归档 MSIX 应用日志: $src -> $(Join-Path $htmlDir 'app.log')"
+              $copied = $true
+              break
+            }
+          }
+
+          if (-not $copied) {
+            Write-Host "⚠️ 未在常规路径探测到 app.log，正在生成诊断占位日志..."
+            "No app.log was generated by the MSIX application process or tests failed before logging initialization." | Out-File -FilePath (Join-Path $htmlDir "app.log") -Encoding utf8
+          }
+
+          Get-ChildItem -Path $htmlDir
+
+      - name: Cleanup Installed MSIX Package & Ephemeral Cert
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Process -Name "firefly-ai-folder" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          if ($env:MSIX_PACKAGE_FULL_NAME) {
+            Remove-AppxPackage -Package $env:MSIX_PACKAGE_FULL_NAME -ErrorAction SilentlyContinue
+            Write-Host "🧹 已卸载临时 MSIX 包: $env:MSIX_PACKAGE_FULL_NAME"
+          }
+          if ($env:MSIX_E2E_CERT_THUMBPRINT) {
+            foreach ($store in @("Cert:\CurrentUser\My", "Cert:\LocalMachine\Root", "Cert:\LocalMachine\TrustedPeople")) {
+              $item = Join-Path $store $env:MSIX_E2E_CERT_THUMBPRINT
+              if (Test-Path $item) { Remove-Item -Path $item -Force -ErrorAction SilentlyContinue }
+            }
+            Write-Host "🧹 已清理临时自签名证书: $env:MSIX_E2E_CERT_THUMBPRINT"
+          }
+
+      - name: Upload Windows MSIX Test Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-windows-msix
           path: pro/tests/e2e/release-pkg/reports/html
           retention-days: 14
 
@@ -1569,6 +1948,7 @@ jobs:
       [
         resolve-release,
         e2e-windows,
+        e2e-windows-msix,
         differential-e2e-windows,
         e2e-linux-deb,
         e2e-linux-deb-arm64,
@@ -1585,6 +1965,13 @@ jobs:
         with:
           name: playwright-report-windows
           path: ./tmp-reports/windows
+
+      - name: Download Windows MSIX Report Artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: playwright-report-windows-msix
+          path: ./tmp-reports/windows-msix
 
       - name: Download Linux DEB Report Artifact
         uses: actions/download-artifact@v4
@@ -1632,7 +2019,7 @@ jobs:
           touch "$PAGES_DIR/.nojekyll"
 
           # 依次复制各平台报告
-          PLATFORMS=("windows" "linux-deb" "linux-deb-arm64" "linux-rpm" "macos-arm64" "macos-x64")
+          PLATFORMS=("windows" "windows-msix" "linux-deb" "linux-deb-arm64" "linux-rpm" "macos-arm64" "macos-x64")
           for p in "${PLATFORMS[@]}"; do
             if [ -d "./tmp-reports/$p" ]; then
               echo "📦 整理并归档 $p 平台报告..."
@@ -1798,6 +2185,18 @@ jobs:
                     WIN_LOG_BUTTON
                   </div>
                 </div>
+                <!-- Windows MSIX -->
+                <div class="card">
+                  <div class="card-header">
+                    <span class="platform-name">🪟 Windows MSIX (Store x64)</span>
+                    <span class="badge badge-WIN_MSIX_STATUS_LOWER">WIN_MSIX_STATUS</span>
+                  </div>
+                  <div class="desc">Microsoft Store MSIX 真实 Add-AppxPackage 部署、OPC 落盘与容器激活冒烟、V4 欢迎向导双分支与随包资源完整性门禁。</div>
+                  <div class="btn-group">
+                    WIN_MSIX_BUTTON
+                    WIN_MSIX_LOG_BUTTON
+                  </div>
+                </div>
                 <!-- Linux DEB -->
                 <div class="card">
                   <div class="card-header">
@@ -1899,6 +2298,7 @@ jobs:
           }
 
           render_card "WIN" "${{ needs.e2e-windows.result }}" "windows"
+          render_card "WIN_MSIX" "${{ needs.e2e-windows-msix.result }}" "windows-msix"
           render_card "DEB" "${{ needs.e2e-linux-deb.result }}" "linux-deb"
           render_card "DEB_ARM64" "${{ needs.e2e-linux-deb-arm64.result }}" "linux-deb-arm64"
           render_card "RPM" "${{ needs.e2e-linux-rpm.result }}" "linux-rpm"
@@ -1947,6 +2347,7 @@ jobs:
           echo "| 平台 / 环境 | 目标测试架构 | 执行状态 | 在线用例报告 (HTML) | 在线应用日志 (app.log) | 本地工件下载 |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :--- | :--- | :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| **Windows** | x64 (NSIS 安装) | ${{ needs.e2e-windows.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/windows/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/windows/app.log) | \`playwright-report-windows\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Windows MSIX** | x64 (Store Add-AppxPackage) | ${{ needs.e2e-windows-msix.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/windows-msix/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/windows-msix/app.log) | \`playwright-report-windows-msix\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Windows 差分升级** | ${{ needs.resolve-release.outputs.old_tag_name || 'N/A' }} ➔ ${{ needs.resolve-release.outputs.tag_name }} | ${{ needs.differential-e2e-windows.result }} | 见本地工件 | 见本地工件 | \`playwright-report-differential-windows\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Linux (DEB)** | x64 (DEB / Ubuntu) | ${{ needs.e2e-linux-deb.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/app.log) | \`playwright-report-linux-deb\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Linux (DEB ARM64)** | ARM64 (DEB / Ubuntu) | ${{ needs.e2e-linux-deb-arm64.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb-arm64/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb-arm64/app.log) | \`playwright-report-linux-deb-arm64\` |" >> $GITHUB_STEP_SUMMARY
@@ -1968,6 +2369,7 @@ jobs:
       [
         resolve-release,
         e2e-windows,
+        e2e-windows-msix,
         differential-e2e-windows,
         e2e-linux-deb,
         e2e-linux-deb-arm64,
@@ -1987,6 +2389,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.sha }}
           GATE_RESOLVE_RELEASE: ${{ needs.resolve-release.result }}
           GATE_WINDOWS: ${{ needs.e2e-windows.result }}
+          GATE_WINDOWS_MSIX: ${{ needs.e2e-windows-msix.result }}
           GATE_DIFF_WINDOWS: ${{ needs.differential-e2e-windows.result }}
           GATE_LINUX_DEB: ${{ needs.e2e-linux-deb.result }}
           GATE_LINUX_DEB_ARM64: ${{ needs.e2e-linux-deb-arm64.result }}
@@ -2021,6 +2424,7 @@ jobs:
             gates: {
               resolveRelease: norm(process.env.GATE_RESOLVE_RELEASE),
               windows: norm(process.env.GATE_WINDOWS),
+              windowsMsix: norm(process.env.GATE_WINDOWS_MSIX),
               differentialWindows: norm(process.env.GATE_DIFF_WINDOWS),
               linuxDeb: norm(process.env.GATE_LINUX_DEB),
               linuxDebArm64: norm(process.env.GATE_LINUX_DEB_ARM64),
@@ -2057,6 +2461,7 @@ jobs:
       [
         resolve-release,
         e2e-windows,
+        e2e-windows-msix,
         differential-e2e-windows,
         e2e-linux-deb,
         e2e-linux-deb-arm64,
@@ -2070,6 +2475,7 @@ jobs:
       inputs.skip_marketing_deploy == false &&
       needs.resolve-release.result == 'success' &&
       needs.e2e-windows.result == 'success' &&
+      (needs.e2e-windows-msix.result == 'success' || (needs.e2e-windows-msix.result == 'skipped' && needs.resolve-release.outputs.msix_source_mode == '')) &&
       (needs.differential-e2e-windows.result == 'success' || (needs.differential-e2e-windows.result == 'skipped' && (needs.resolve-release.outputs.diff_gate_mode == 'skip_below_baseline' || needs.resolve-release.outputs.diff_gate_mode == 'skip_no_prev_release'))) &&
       needs.e2e-linux-deb.result == 'success' &&
       (needs.e2e-linux-deb-arm64.result == 'success' || (needs.e2e-linux-deb-arm64.result == 'skipped' && needs.resolve-release.outputs.linux_deb_arm64_url == '')) &&
