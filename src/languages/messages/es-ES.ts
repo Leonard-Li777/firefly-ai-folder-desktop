@@ -18,7 +18,6 @@ export default {
   '2960': 'No hay modelos disponibles de esta fuente',
   '2967': 'Memoria de vídeo recomendada',
   '2977': 'Se recomienda cambiar a un modelo de IA con bajos requisitos de memoria.',
-  '2978': 'Firefly AI Folder',
   '2980': 'Compatible:',
   '2983': 'Activar',
   '2984': 'Descargar',
@@ -2075,6 +2074,7 @@ export default {
     'Organice rápidamente vistas previas de solo lectura y no admita interacciones de ajuste fino',
   '10541': 'Solo lectura',
   '10542': 'Acerca de la Firefly AI Folder',
+  '10543': 'Firefly AI Folder',
   '10544': 'Versión {version}',
   '10571': 'Desconocido',
   '10674': 'Nombres de archivos inteligentes',
@@ -11599,6 +11599,7 @@ export default {
   '35588': 'Migrando directorio de complementos',
   '35589':
     'La migración del directorio está en curso. Cerrar la aplicación cancelará la migración y revertirá automáticamente los datos copiados. ¿Seguro que desea salir?',
+  '35590': 'Núcleo de fuego Chihiro',
   '35591':
     'Herramienta de búsqueda de archivos inteligente de escritorio sin conexión, local y gratuita, compatible con todo el hardware (incluidas las computadoras portátiles delgadas y livianas de gama baja)',
   '35593': 'Abrir ventana principal',
@@ -11645,7 +11646,6 @@ export default {
     'El almacenamiento local se está inicializando. Espera un momento y haz clic en Reintentar.',
   '35626': 'Haga clic para ir al sitio web oficial de Firefly y conocer la versión completa.',
   '35627': '¿Necesita más directorios de trabajo?',
-  '35628': 'Núcleo de fuego Chihiro',
   '35629': '¿Necesitas buscar toda la película?',
   '35630': 'Ir a filtrar algunos archivos',
   '35631':
@@ -11727,9 +11727,13 @@ export default {
   '35706': 'Error al copiar. Inténtalo de nuevo más tarde.',
   '35713': 'Generar con asistente externo',
   '35714': 'Directo con motor actual',
+  '35716': 'Archivos analizados que actualmente no requieren calibración',
+  '35717':
+    'Compruebe si la extensión del archivo analizado en el espacio de trabajo actual es coherente con el contenido real',
   '35719': 'Error de red. Inténtelo de nuevo más tarde.',
   '35720':
     'La autorización de inicio de sesión está incompleta o no hay derechos de acceso disponibles, inténtelo de nuevo',
+  '35721': 'Calibración de extensión',
   '35722': 'La comisión a liquidar no alcanza el umbral mínimo de retiro',
   '35723':
     'El permiso del agente actual no está activado o ha sido suspendido. Comuníquese con el administrador para su procesamiento.',
@@ -11893,6 +11897,7 @@ export default {
   '35826':
     'La información de suscripción está incompleta; comuníquese con el servicio de atención al cliente para verificarla.',
   '35827': 'No se obtuvo información de inicio de sesión válida; actualice e inténtelo nuevamente.',
+  '35828': 'Conozca la versión completa',
   '35830': 'Tú y este amigo ya os habéis invitado y no podéis volver a canjearlos.',
   '35831':
     'La cantidad de dispositivos de inicio de sesión en la cuenta actual ha alcanzado el límite superior. Elija un dispositivo antiguo para reemplazarlo.',

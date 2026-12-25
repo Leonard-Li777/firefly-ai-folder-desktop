@@ -10,8 +10,8 @@
     "fr-FR": "Échec de l'ajout du répertoire de travail",
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
     "$files": [
-      "src/renderer/hooks/useCreateWorkspaceDirectory.ts(3407-3419)",
-      "src/renderer/hooks/useCreateWorkspaceDirectory.ts(5215-5227)"
+      "src/renderer/hooks/useCreateWorkspaceDirectory.ts(3404-3416)",
+      "src/renderer/hooks/useCreateWorkspaceDirectory.ts(5241-5253)"
     ],
     "$id": 38280,
     "$reviewed": {

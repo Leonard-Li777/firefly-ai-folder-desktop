@@ -23,7 +23,7 @@ import {
 import { computeMediaMultimodalSideBySide, MEDIA_LAYOUT_BY_MODE } from './layout-utils'
 import { BilingualSubtitleHint } from '../../subtitle/BilingualSubtitleHint'
 import { openExternalLink } from '../../../lib/external-link'
-import { isSearchFreeEdition } from '../../../../shared/edition'
+import { getEditionPolicy } from '../../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../../shared/full-edition-url'
 
 export interface UnsupportedPreviewProps {
@@ -1004,7 +1004,7 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
             <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
               {statusText}
             </div>
-          ) : isSearchFreeEdition() ? (
+          ) : !getEditionPolicy().hasCapability('subtitle_bilingual') ? (
             <div className="w-full line-clamp-1 text-left text-xs font-normal select-none">
               <button
                 type="button"

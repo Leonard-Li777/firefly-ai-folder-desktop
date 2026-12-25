@@ -18,7 +18,6 @@ export default {
   '2960': 'Von dieser Quelle sind derzeit keine Modelle verfügbar',
   '2967': 'Empfohlener VRAM',
   '2977': 'Es empfiehlt sich, auf ein KI-Modell mit geringem Speicherbedarf umzusteigen',
-  '2978': 'Firefly AI Folder',
   '2980': 'Unterstützt:',
   '2983': 'Aktivieren',
   '2984': 'Herunterladen',
@@ -2094,6 +2093,7 @@ export default {
     'Organisieren Sie schnell schreibgeschützte Vorschauen und unterstützen Sie keine Feinabstimmungsinteraktionen',
   '10541': 'Nur lesen',
   '10542': 'Über Firefly AI Folder',
+  '10543': 'Firefly AI Folder',
   '10544': 'Version {version}',
   '10571': 'Unbekannt',
   '10674': 'Intelligente Dateinamen',
@@ -11610,6 +11610,7 @@ export default {
   '35588': 'Plugin-Verzeichnis wird migriert',
   '35589':
     'Die Verzeichnismigration läuft gerade. Wenn Sie die App schließen, wird die Migration abgebrochen und kopierte Daten werden automatisch zurückgesetzt. Möchten Sie wirklich beenden?',
+  '35590': 'Feuerkern Chihiro',
   '35591':
     'Kostenloses, intelligentes Dateisuchtool für den lokalen Offline-Desktop, kompatibel mit jeder Hardware (einschließlich dünner und leichter Low-End-Laptops)',
   '35593': 'Hauptfenster öffnen',
@@ -11657,7 +11658,6 @@ export default {
   '35626':
     'Klicken Sie hier, um zur offiziellen Website von Firefly zu gelangen und die Vollversion zu erfahren',
   '35627': 'Benötigen Sie weitere Arbeitsverzeichnisse?',
-  '35628': 'Feuerkern Chihiro',
   '35629': 'Müssen Sie den gesamten Film durchsuchen?',
   '35630': 'Gehen Sie zum Filtern einiger Dateien',
   '35631':
@@ -11736,9 +11736,13 @@ export default {
   '35706': 'Kopieren fehlgeschlagen. Bitte versuche es später erneut.',
   '35713': 'Externer Assistent',
   '35714': 'Direkt über aktuelle Engine',
+  '35716': 'Analysierte Dateien, die derzeit keiner Kalibrierung bedürfen',
+  '35717':
+    'Überprüfen Sie, ob die Erweiterung der analysierten Datei im aktuellen Arbeitsbereich mit dem tatsächlichen Inhalt übereinstimmt',
   '35719': 'Netzwerkfehler. Bitte versuchen Sie es später erneut.',
   '35720':
     'Die Anmeldeberechtigung ist unvollständig oder es sind keine Zugriffsrechte verfügbar. Bitte versuchen Sie es erneut',
+  '35721': 'Erweiterungskalibrierung',
   '35722': 'Die abzurechnende Provision erreicht nicht die Mindestauszahlungsschwelle',
   '35723':
     'Die aktuelle Agentenberechtigung ist nicht aktiviert oder wurde ausgesetzt. Bitte wenden Sie sich zur Bearbeitung an den Administrator.',
@@ -11920,6 +11924,7 @@ export default {
     'Die Abonnementinformationen sind unvollständig. Bitte wenden Sie sich zur Überprüfung an den Kundendienst',
   '35827':
     'Es wurden keine gültigen Anmeldeinformationen abgerufen. Bitte aktualisieren Sie die Daten und versuchen Sie es erneut.',
+  '35828': 'Erfahren Sie die Vollversion',
   '35830':
     'Sie und dieser Freund haben sich bereits gegenseitig eingeladen und können nicht erneut eingelöst werden.',
   '35831':

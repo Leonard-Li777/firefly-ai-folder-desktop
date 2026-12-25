@@ -7,7 +7,7 @@ import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { SettingsCategory } from '@firefly/types'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 interface RestrictedFeatureOverlayProps {
   type: 'SPEEDY' | 'PRIVATE' | 'VDIR'
   targetName: string
@@ -30,7 +30,7 @@ export const RestrictedFeatureOverlay: React.FC<RestrictedFeatureOverlayProps> =
   const openSettings = useSettingsStore(state => state.openSettings)
 
   // 萤核千寻（search_free）无付费槽位/开通限制，绝不渲染遮罩（避免启动时闪现）
-  if (isSearchFreeEdition()) {
+  if (!getEditionPolicy().hasCapability('license')) {
     return null
   }
 

@@ -25,7 +25,7 @@ import {
 } from '../../constants/tts-voices'
 import { getLocalizedVoiceDisplayName } from '../../constants/tts-voice-i18n'
 import { QuickTranslateButton } from './QuickTranslatePopover'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import { openExternalLink } from '../../lib/external-link'
 
@@ -205,7 +205,7 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
   }, [isThisActive, speed, (config as any)?.ttsSpeed])
 
   // 萤核千寻（search_free）无本地 TTS 与翻译插件，改为轻量引导跳转萤核官网
-  if (isSearchFreeEdition()) {
+  if (!getEditionPolicy().hasCapability('text_preview_tts')) {
     return (
       <button
         type="button"

@@ -27,8 +27,11 @@ import {
 import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
 import { t } from '@app/languages'
 import { getEditionPolicy } from '../../shared/edition'
-import { globalLlamaIndexService } from '../main/state'
-import { EDITION_NOT_SUPPORTED_CODE, EDITION_NOT_SUPPORTED_MESSAGE } from '../main/generative'
+import {
+  EDITION_NOT_SUPPORTED_CODE,
+  EDITION_NOT_SUPPORTED_MESSAGE,
+  getRegisteredGenerativeService
+} from '../main/generative'
 
 /**
  * 禁用态 AI 服务 Null-Object（用于 `search_free` 版本）
@@ -145,7 +148,7 @@ export class AIAdapterFactory implements IAIAdapterFactory {
       return createDisabledAIServiceNullObject()
     }
     if (!this.aiService) {
-      const instance = globalLlamaIndexService
+      const instance = getRegisteredGenerativeService()
       if (instance) {
         this.aiService = instance
       } else {
@@ -196,7 +199,7 @@ export class AIAdapterFactory implements IAIAdapterFactory {
     if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       return new LlamaIndexAIAdapter(createDisabledAIServiceNullObject())
     }
-    const instance = globalLlamaIndexService
+    const instance = getRegisteredGenerativeService()
     if (!instance) {
       logger.warn(
         LogCategory.AI_SERVICE,

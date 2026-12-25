@@ -11,17 +11,14 @@ import {
 } from '@firefly/shared'
 import { isIpcChannelAllowedInEdition } from '../../../../electron/main/ipc/edition-guard'
 
+import { withEditionOverride } from '../../../../shared/edition'
+
 const mockState = vi.hoisted(() => ({
-  isSearchFree: true,
   openExternalLink: vi.fn().mockResolvedValue(undefined)
 }))
 
 vi.mock('@app/languages', () => ({
   t: (key: string) => key
-}))
-
-vi.mock('../../../../shared/edition', () => ({
-  isSearchFreeEdition: () => mockState.isSearchFree
 }))
 
 vi.mock('../../../lib/external-link', () => ({
@@ -32,7 +29,6 @@ import { PreviewToolbar } from '../PreviewToolbar'
 
 describe('search_free: NSFW multi-level tag filtering, edition guard & PreviewToolbar CTA', () => {
   beforeEach(() => {
-    mockState.isSearchFree = true
     mockState.openExternalLink.mockClear()
     ;(window as any).electronAPI = {
       getFileAnalysisResult: vi.fn().mockResolvedValue(null),
@@ -127,26 +123,34 @@ describe('search_free: NSFW multi-level tag filtering, edition guard & PreviewTo
       ]
     })
 
-    render(
-      <PreviewToolbar
-        pageId="analyzed-directory"
-        filePath={'D:\\docs\\sensitive.txt'}
-        fileName="sensitive.txt"
-        showSwitch={false}
-        showRawText={false}
-        onToggleRawText={vi.fn()}
-      />
-    )
+    const g = globalThis as Record<string, unknown>
+    const prevEdition = g.__FIREFLY_EDITION__
+    g.__FIREFLY_EDITION__ = 'search_free'
+    try {
+      render(
+        <PreviewToolbar
+          pageId="analyzed-directory"
+          filePath={'D:\\docs\\sensitive.txt'}
+          fileName="sensitive.txt"
+          showSwitch={false}
+          showRawText={false}
+          onToggleRawText={vi.fn()}
+        />
+      )
 
-    const cta = await screen.findByTestId('search-free-sensitive-classification-cta')
-    expect(cta.textContent).toBe('需要精细化敏感内容分类？')
-    expect(screen.queryByTestId('preview-toolbar-filename')).toBeNull()
+      const cta = await screen.findByTestId('search-free-sensitive-classification-cta')
+      expect(cta.textContent).toBe('需要精细化敏感内容分类？')
+      expect(screen.queryByTestId('preview-toolbar-filename')).toBeNull()
 
-    fireEvent.click(cta)
-    expect(mockState.openExternalLink).toHaveBeenCalledTimes(1)
-    expect(mockState.openExternalLink.mock.calls[0][0]).toMatch(
-      /^https:\/\/(aifolder\.iocn\.cn|www\.aifolder\.net)\/\?utm_source=firefly_alight&utm_medium=upgrade_banner$/
-    )
+      fireEvent.click(cta)
+      expect(mockState.openExternalLink).toHaveBeenCalledTimes(1)
+      expect(mockState.openExternalLink.mock.calls[0][0]).toMatch(
+        /^https:\/\/(aifolder\.iocn\.cn|www\.aifolder\.net)\/\?utm_source=firefly_alight&utm_medium=upgrade_banner$/
+      )
+    } finally {
+      if (prevEdition === undefined) delete g.__FIREFLY_EDITION__
+      else g.__FIREFLY_EDITION__ = prevEdition
+    }
   })
 
   it('keeps original filename in search_free when file has no sensitive tags', async () => {
@@ -160,28 +164,35 @@ describe('search_free: NSFW multi-level tag filtering, edition guard & PreviewTo
       ]
     })
 
-    render(
-      <PreviewToolbar
-        pageId="analyzed-directory"
-        filePath={'D:\\docs\\normal.txt'}
-        fileName="normal.txt"
-        showSwitch={false}
-        showRawText={false}
-        onToggleRawText={vi.fn()}
-      />
-    )
-
-    await waitFor(() => {
-      expect((window as any).electronAPI.getFileAnalysisResult).toHaveBeenCalledWith(
-        'D:\\docs\\normal.txt'
+    const g = globalThis as Record<string, unknown>
+    const prevEdition = g.__FIREFLY_EDITION__
+    g.__FIREFLY_EDITION__ = 'search_free'
+    try {
+      render(
+        <PreviewToolbar
+          pageId="analyzed-directory"
+          filePath={'D:\\docs\\normal.txt'}
+          fileName="normal.txt"
+          showSwitch={false}
+          showRawText={false}
+          onToggleRawText={vi.fn()}
+        />
       )
-    })
-    expect(screen.getByTestId('preview-toolbar-filename').textContent).toBe('normal.txt')
-    expect(screen.queryByTestId('search-free-sensitive-classification-cta')).toBeNull()
+
+      await waitFor(() => {
+        expect((window as any).electronAPI.getFileAnalysisResult).toHaveBeenCalledWith(
+          'D:\\docs\\normal.txt'
+        )
+      })
+      expect(screen.getByTestId('preview-toolbar-filename').textContent).toBe('normal.txt')
+      expect(screen.queryByTestId('search-free-sensitive-classification-cta')).toBeNull()
+    } finally {
+      if (prevEdition === undefined) delete g.__FIREFLY_EDITION__
+      else g.__FIREFLY_EDITION__ = prevEdition
+    }
   })
 
   it('keeps original filename in full edition even when file has sensitive tags', () => {
-    mockState.isSearchFree = false
     const getResultSpy = vi.fn().mockResolvedValue({
       dimensionTags: [
         {
@@ -193,16 +204,18 @@ describe('search_free: NSFW multi-level tag filtering, edition guard & PreviewTo
     })
     ;(window as any).electronAPI.getFileAnalysisResult = getResultSpy
 
-    render(
-      <PreviewToolbar
-        pageId="analyzed-directory"
-        filePath={'D:\\docs\\sensitive.txt'}
-        fileName="sensitive.txt"
-        showSwitch={false}
-        showRawText={false}
-        onToggleRawText={vi.fn()}
-      />
-    )
+    withEditionOverride('full', () => {
+      render(
+        <PreviewToolbar
+          pageId="analyzed-directory"
+          filePath={'D:\\docs\\sensitive.txt'}
+          fileName="sensitive.txt"
+          showSwitch={false}
+          showRawText={false}
+          onToggleRawText={vi.fn()}
+        />
+      )
+    })
 
     expect(screen.getByTestId('preview-toolbar-filename').textContent).toBe('sensitive.txt')
     expect(screen.queryByTestId('search-free-sensitive-classification-cta')).toBeNull()

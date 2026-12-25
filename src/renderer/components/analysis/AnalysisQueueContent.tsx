@@ -8,7 +8,7 @@ import {
 import { Cpu, Info } from 'lucide-react'
 import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { HintBanner, HintBannerLink } from '../ui/hint-banner'
 import { useAnalysisQueueStore, type QueueTabId } from '../../stores/analysis-queue-store'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -215,7 +215,7 @@ export function AnalysisQueueContent({
   const rowSelectHandler = activeInspectPageId ? handleSelectQueueFile : undefined
 
   const analysisMode = useSettingsStore(s => {
-    if (isSearchFreeEdition()) return 'simple'
+    if (!getEditionPolicy().hasCapability('generative_llm')) return 'simple'
     const isAdvancedAi = (s.config?.aiServiceMode ?? 'local') !== 'disabled'
     if (!isAdvancedAi) return 'simple'
     return (s.getConfigValue<string>('ANALYSIS_MODE') as string) ?? 'full'
@@ -520,7 +520,7 @@ export function AnalysisQueueContent({
             <HintBanner
               icon={<Cpu className="w-3.5 h-3.5" />}
               title={
-                isSearchFreeEdition()
+                !getEditionPolicy().hasCapability('generative_llm')
                   ? t(
                       '文件分析运行期间会持续占用 CPU，若搜索出现卡顿，可暂停分析队列把算力让给当前操作'
                     )
@@ -534,7 +534,7 @@ export function AnalysisQueueContent({
               }
               onClose={() => setIsCpuHintHidden(true)}
             >
-              {isSearchFreeEdition()
+              {!getEditionPolicy().hasCapability('generative_llm')
                 ? t(
                     '文件分析运行期间会持续占用 CPU，若搜索出现卡顿，可暂停分析队列把算力让给当前操作'
                   )
@@ -545,7 +545,7 @@ export function AnalysisQueueContent({
           )}
 
           {/* 第二层：单行让路提示条（复用 HintBanner，可关闭；萤核千寻无长视频补全，隐藏） */}
-          {!isSearchFreeEdition() && showYieldBanner && (
+          {getEditionPolicy().hasCapability('pending_backfill') && showYieldBanner && (
             <HintBanner
               testId="queue-yield-banner"
               role="status"

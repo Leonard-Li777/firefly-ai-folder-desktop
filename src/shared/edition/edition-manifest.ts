@@ -446,6 +446,8 @@ export const EDITION_MANIFEST = {
           'shell:',
           'system:',
           'omni:',
+          'nsfw:',
+          'perception-nsfw:',
           'updater:',
           'i18n:',
           'log:'

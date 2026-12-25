@@ -27,7 +27,7 @@ import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welco
 // 等模型下载与本地切换残留 UI 已随「模型激活归萤核AI引擎独占」整体清退
 import { LicenseGateway } from './components/license/LicenseGateway'
 import { i18nScope, t } from '@app/languages'
-import { isSearchFreeEdition } from '../shared/edition'
+import { getEditionPolicy } from '../shared/edition/index'
 import { applyLangFamilyAttribute } from './lib/lang-family'
 import { useAppRegion, refreshAppRegionState } from './lib/app-region'
 import {
@@ -208,7 +208,13 @@ const KeepAlivePane: React.FC<{ visible: boolean; children: React.ReactNode }> =
 type StartupPhase = 'determining' | 'setup' | 'config' | 'licensing' | 'initializing' | 'ready'
 
 const App: React.FC = () => {
-  const isSearchFree = isSearchFreeEdition()
+  const editionPolicy = getEditionPolicy()
+  const hasVirtualDirectory = editionPolicy.hasCapability('virtual_directory')
+  const hasOrganize = editionPolicy.hasCapability('organize')
+  const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+  const hasCloudAccount = editionPolicy.hasCapability('cloud_account')
+  const hasLicense = editionPolicy.hasCapability('license')
+  const hasGenerativeLlm = editionPolicy.hasCapability('generative_llm')
 
   // Initialize invitation system
   useInvitation()
@@ -227,17 +233,17 @@ const App: React.FC = () => {
   }, [currentPath])
 
   useEffect(() => {
-    document.title = isSearchFree ? t('萤核千寻') : t('萤核智能文件夹')
-  }, [isSearchFree])
+    document.title = t(editionPolicy.identity.displayNameZh)
+  }, [editionPolicy.identity.displayNameZh])
 
   useEffect(() => {
     if (
-      isSearchFree &&
-      (currentPath === '/organize' || currentPath.startsWith('/virtual-directory'))
+      (!hasOrganize && currentPath === '/organize') ||
+      (!hasVirtualDirectory && currentPath.startsWith('/virtual-directory'))
     ) {
       navigate('/analyzed-directory', { replace: true })
     }
-  }, [isSearchFree, currentPath, navigate])
+  }, [hasOrganize, hasVirtualDirectory, currentPath, navigate])
 
   // Keep-Alive 状态：记录组件是否已经挂载过
   const [hasMountedReal, setHasMountedReal] = useState(false)
@@ -1360,7 +1366,7 @@ const App: React.FC = () => {
           installedModules,
           ignoreFirstRunFlag: Boolean(options?.ignoreForceFlag),
           forceConfigStage: shouldForceConfig,
-          skipPluginGate: skipPluginGate || isSearchFree
+          skipPluginGate: skipPluginGate || !hasPluginCenter
         })
 
         if (!gateDecision.completed) {
@@ -1867,7 +1873,7 @@ const App: React.FC = () => {
       if (document.visibilityState !== 'visible') return
       void checkAIStatus()
       // 极端断连窗口重同步：裸探活不计入熔断（EQ-6）；萤核千寻不连接生成式引擎
-      if (!isSearchFree) {
+      if (hasGenerativeLlm) {
         void useEngineStore.getState().load({ recordFailure: false })
       }
     }
@@ -2030,7 +2036,7 @@ const App: React.FC = () => {
         <div className="h-screen w-screen relative">
           <WelcomeWizard
             initialStep={welcomeInitialStep}
-            skipPluginGate={devSkipPluginGate || isSearchFree}
+            skipPluginGate={devSkipPluginGate || !hasPluginCenter}
             onComplete={() => {
               localStorage.setItem('languageConfirmed', 'true')
               // 重置探针状态，确保离开欢迎向导后总是基于当前网络执行一次新鲜 region:probe 分流
@@ -2060,7 +2066,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className="app h-screen flex flex-col overflow-hidden">
-        {!isSearchFree && <CrossRegionNoticeBanner />}
+        {hasCloudAccount && <CrossRegionNoticeBanner />}
         {showHydrationMask && (
           <div
             data-testid="startup-gate-hydration-mask"
@@ -2161,7 +2167,7 @@ const App: React.FC = () => {
             </div>
           </div>
         )}
-        {!isSearchFree && !hydrationFailed && derivedGateProps.showLicenseGateway && (
+        {hasLicense && !hydrationFailed && derivedGateProps.showLicenseGateway && (
           <LicenseGateway
             status={(licenseInfo?.status as any) || 'UNAUTHORIZED'}
             error={licenseInfo?.error}
@@ -2264,7 +2270,7 @@ const App: React.FC = () => {
           )}
 
           {/* 虚拟目录视图 - KeepAlive */}
-          {!isSearchFree && hasMountedVirtual && (
+          {hasVirtualDirectory && hasMountedVirtual && (
             <KeepAlivePane visible={currentPath.startsWith('/virtual-directory')}>
               <MemoVirtualDirectory />
             </KeepAlivePane>
@@ -2274,7 +2280,7 @@ const App: React.FC = () => {
           <GlobalSearchOverlay workspaceDirectory={currentWorkspaceDirectory} />
 
           {/* 插件中心全局覆盖层 - PluginCenterOverlay (R-05 LazyMount，全局订阅已上提至 App 顶层) */}
-          {!isSearchFree && (
+          {hasPluginCenter && (
             <LazyMount
               useOpen={usePluginCenterOpen}
               load={loadPluginCenterOverlay}
@@ -2337,7 +2343,7 @@ const App: React.FC = () => {
         <UpdateNotification />
         <DatabaseQuarantineDialog />
         <DeviceBindModal
-          open={!isSearchFree && !hydrationFailed && derivedGateProps.showDeviceBindModal}
+          open={hasCloudAccount && !hydrationFailed && derivedGateProps.showDeviceBindModal}
           onOpenChange={handleDeviceBindOpenChange}
           allowClose={derivedGateProps.allowClose}
           showOfflineSwitch={derivedGateProps.showOfflineSwitch}

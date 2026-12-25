@@ -25,7 +25,7 @@ import {
   isSensitiveSubDimensionCode,
   isSubLevelSensitiveTag
 } from '@firefly/shared'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import { openExternalLink } from '../../lib/external-link'
 import { toast } from '../common/Toast'
@@ -126,13 +126,15 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   const rateButtonRef = useRef<HTMLButtonElement>(null)
   const rateMenuRef = useRef<HTMLDivElement>(null)
   const [hasSensitiveTag, setHasSensitiveTag] = useState(false)
-  const isSearchFree = isSearchFreeEdition()
+  const showFineGrainedNsfwUpgrade = !getEditionPolicy().hasCapability(
+    'perception_nsfw_fine_grained'
+  )
 
   // 优先使用当前预览文件路径，避免 store 中残留其他页面的文件路径导致打开错误文件
   const targetFilePath = currentFilePath || storeFilePath
 
   useEffect(() => {
-    if (!isSearchFree || !targetFilePath) {
+    if (!showFineGrainedNsfwUpgrade || !targetFilePath) {
       setHasSensitiveTag(false)
       return
     }
@@ -165,7 +167,7 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
       window.removeEventListener('smartname-updated', handleRefresh)
       cleanupQueue?.()
     }
-  }, [isSearchFree, targetFilePath])
+  }, [showFineGrainedNsfwUpgrade, targetFilePath])
 
   const handleOpenSensitiveUpgradeWebsite = useCallback(() => {
     void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
@@ -283,7 +285,7 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
       {/* 左侧文件名与提示：flex-1 + min-w-0（flex-basis: 0%）确保空间不足时优先自适应收缩直至 0px 完全不显示，间距随内层一并归零 */}
       <div className="flex-1 min-w-0 overflow-hidden">
         <div className="flex items-center gap-2 pr-2 min-w-0">
-          {isSearchFree && hasSensitiveTag ? (
+          {showFineGrainedNsfwUpgrade && hasSensitiveTag ? (
             <button
               type="button"
               data-testid="search-free-sensitive-classification-cta"

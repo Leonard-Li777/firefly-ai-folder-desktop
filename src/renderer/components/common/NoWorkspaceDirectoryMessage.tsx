@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 
 interface NoWorkspaceDirectoryMessageProps {
   onAddWorkspaceDirectory: (type: 'SPEEDY' | 'PRIVATE') => Promise<void>
@@ -24,9 +24,9 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
   }, [])
 
   const isEnterprise = licenseType === 'ENTERPRISE'
-  const isSearchFree = isSearchFreeEdition()
+  const editionPolicy = getEditionPolicy()
 
-  if (isSearchFree) {
+  if (!editionPolicy.hasCapability('multi_workspace')) {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full bg-background px-6 py-10 overflow-y-auto">
         <div className="max-w-lg w-full flex flex-col items-center text-center">
@@ -167,7 +167,7 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
                     </div>
                     <p className="leading-relaxed">
                       <strong className="text-foreground">
-                        {isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
+                        {t(editionPolicy.identity.displayNameZh)}
                       </strong>
                       {t('始终将隐私保护作为核心设计原则，坚持')}
                       <strong className="text-foreground">{t('数据本地优先')}</strong>

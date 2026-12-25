@@ -86,8 +86,7 @@ export default defineConfig({
     __IS_PROD__: 'false',
     __FIREFLY_EDITION__: JSON.stringify(
       process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
-    ),
-    __IS_SEARCH_FREE__: JSON.stringify(process.env.FIREFLY_EDITION === 'search_free')
+    )
   },
   test: {
     globals: true,

@@ -4,7 +4,7 @@ import i18nScope from '@app/languages'
 import { LogCategory, logger, shouldCurateCoalescedTag } from '@firefly/shared'
 import { cn } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import { PersistentTooltip, useSafePathname } from '../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
@@ -709,7 +709,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
               </div>
             )
           })}
-          {isSearchFreeEdition() && (
+          {!getEditionPolicy().hasCapability('generative_llm') && (
             <div className="pt-1 px-1 text-[11px] select-none">
               <button
                 type="button"
@@ -762,7 +762,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
               </button>
             )
           })}
-          {isSearchFreeEdition() && (
+          {!getEditionPolicy().hasCapability('generative_llm') && (
             <button
               type="button"
               data-testid="search-free-full-timeline-tags-cta"

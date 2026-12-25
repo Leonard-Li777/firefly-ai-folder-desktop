@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AnalysisQueueItem } from '@firefly/types/types'
 import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
-import { isSearchFreeEdition } from '@shared/edition'
+import { getEditionPolicy } from '@shared/edition/index'
 import { t } from '@app/languages'
 
 /** 四队列 CSS 栅格（与 Demo HTML 像素级对齐） */
@@ -173,7 +173,10 @@ export function getAvClearLabel(filter: AvQueueFilter): string {
  * 主队列阶段短标签（无工程黑话）。
  */
 export function getMainStageLabel(status: AnalysisQueueItem['status'], stage?: number): string {
-  const effectiveStage = isSearchFreeEdition() && typeof stage === 'number' && stage > 2 ? 2 : stage
+  const effectiveStage =
+    !getEditionPolicy().hasCapability('generative_llm') && typeof stage === 'number' && stage > 2
+      ? 2
+      : stage
   if (status === 'analyzing') {
     switch (effectiveStage ?? 0) {
       case 1:

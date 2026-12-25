@@ -39,6 +39,7 @@
     "start:alight:info": "cross-env AI_ENGINE=llama.cpp SKIP_RESOURCE_CONSUME=1 pnpm setup-resources && cross-env FIREFLY_EDITION=search_free LOG_LEVEL=info,warn,error electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
     "start:alight:debug": "cross-env AI_ENGINE=llama.cpp SKIP_RESOURCE_CONSUME=1 pnpm setup-resources && cross-env FIREFLY_EDITION=search_free DEVTOOLS=true LOG_LEVEL=debug,info,warn,error electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
     "test:alight": "cross-env AI_ENGINE=llama.cpp node ../../scripts/test-electron.js run pro/tests/unit/search-free-isolation.test.ts pro/tests/unit/search-free-trim-and-vault.test.ts pro/tests/unit/alight-inheritance.test.ts",
+    "test:edition-matrix": "cross-env AI_ENGINE=llama.cpp node ../../scripts/test-electron.js run pro/tests/unit/edition-boundary.guard.test.ts pro/tests/unit/edition-contract-matrix.test.ts pro/tests/unit/edition-ticket03-contracts.test.ts pro/tests/unit/edition-ticket04-renderer.test.tsx",
     "build": "cross-env BUILD_REGION=CN electron-vite build",
     "build:cn": "cross-env BUILD_REGION=CN electron-vite build",
     "build:intl": "cross-env BUILD_REGION=INTL electron-vite build",

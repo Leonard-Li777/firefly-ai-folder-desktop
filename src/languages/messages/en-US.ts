@@ -18,7 +18,6 @@ export default {
   '2960': 'No models available from this source',
   '2967': 'Recommended Video Memory',
   '2977': 'It is recommended to switch to an AI model with low memory requirements',
-  '2978': 'Firefly AI Folder',
   '2980': 'Supported:',
   '2983': 'Activate',
   '2984': 'Download',
@@ -2036,6 +2035,7 @@ export default {
   '10540': 'Quickly organize read-only previews and do not support fine-tuning interactions',
   '10541': 'Read only',
   '10542': 'About Firefly AI Folder',
+  '10543': 'Firefly AI Folder',
   '10544': 'Version {version}',
   '10571': 'Unknown',
   '10674': 'Smart file names',
@@ -11406,6 +11406,7 @@ export default {
   '35588': 'Migrating plugin directory',
   '35589':
     'Directory migration is in progress. Closing the app will abort the migration and automatically roll back copied data. Are you sure you want to exit?',
+  '35590': 'Firefly Chihiro',
   '35591':
     'Free, local offline desktop intelligent file search tool, compatible with all hardware (including low-end thin and light laptops)',
   '35593': 'Open main window',
@@ -11449,7 +11450,6 @@ export default {
   '35625': 'Local storage is initializing. Please wait a moment and click Retry.',
   '35626': 'Click to go to the Firefly official website to learn the full version',
   '35627': 'Need more working directories?',
-  '35628': 'Firefly Chihiro',
   '35629': 'Need to search the entire movie?',
   '35630': 'Go to filter some files',
   '35631':
@@ -11525,8 +11525,12 @@ export default {
   '35706': 'Copy failed. Please try again later.',
   '35713': 'External assistant',
   '35714': 'Direct via current engine',
+  '35716': 'Analyzed files that currently do not require calibration',
+  '35717':
+    'Check whether the extension of the analyzed file in the current workspace is consistent with the real content',
   '35719': 'Network error. Please try again later.',
   '35720': 'Login authorization is incomplete or access is denied. Please try again.',
+  '35721': 'Extension calibration',
   '35722': 'Pending commission has not reached the minimum withdrawal threshold.',
   '35723':
     'Your agent permission is not activated or has been suspended. Please contact the administrator.',
@@ -11665,6 +11669,7 @@ export default {
   '35826':
     'Subscription information is incomplete. Please contact customer support for verification.',
   '35827': 'No valid login information was obtained, please refresh and try again.',
+  '35828': 'Learn the full version',
   '35830': 'You and this friend have already invited each other and cannot be redeemed again.',
   '35831':
     'You have reached the maximum number of signed-in devices for this account. Please choose an old device to replace.',

@@ -1692,7 +1692,7 @@ export async function initializeFullServices(): Promise<void> {
         // 按 EditionPolicy 清单 bundledPlugins.autoActivateOnStartup 自动激活内置插件；
         // app-only 瘦包下若本地缺资产则静默跳过，不阻塞启动
         const runtimeMod = getRuntimeComposition()
-        const autoActivatePlugins = runtimeMod.policy.manifest.bundledPlugins.filter(
+        const autoActivatePlugins = (runtimeMod.policy?.manifest?.bundledPlugins ?? []).filter(
           p => p.autoActivateOnStartup
         )
         for (const bundledPlugin of autoActivatePlugins) {

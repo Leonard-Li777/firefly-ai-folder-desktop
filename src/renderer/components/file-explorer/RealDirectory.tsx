@@ -16,7 +16,7 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { NoWorkspaceDirectoryMessage } from '../common/NoWorkspaceDirectoryMessage'
 import { QuotaWarningBar } from './QuotaWarningBar'
 import { CleanRecommendationBanner } from './CleanRecommendationBanner'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../common/Toast'
@@ -1172,7 +1172,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
             )}
           </div>
 
-          {!isSearchFreeEdition() && (
+          {getEditionPolicy().hasCapability('organize') && (
             <>
               {/* 分隔线 */}
               <div className="h-4 w-px bg-border/60 mx-0.5" />

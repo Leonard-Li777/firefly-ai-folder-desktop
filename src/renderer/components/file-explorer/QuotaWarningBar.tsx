@@ -7,7 +7,7 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { useShallow } from 'zustand/react/shallow'
 import { INFINITY } from '@firefly/shared'
 import { FirecoresRulesDialog } from '../tier/FirecoresRulesDialog'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 
 interface QuotaWarningBarProps {
   currentWorkspaceDirectory?: {
@@ -46,8 +46,8 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     }
   }, [])
 
-  const isSearchFree = isSearchFreeEdition()
-  const hasQuota = !isSearchFree && quota !== undefined
+  const hasLicense = getEditionPolicy().hasCapability('license')
+  const hasQuota = hasLicense && quota !== undefined
 
   // 统计全局私有目录已分析文件数（登录建库后 hasQuota 就绪时自动补拉一次）
   useEffect(() => {

@@ -18,7 +18,6 @@ export default {
   '2960': 'Aucun modèle disponible pour cette source',
   '2967': 'Mémoire vidéo recommandée',
   '2977': "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
-  '2978': 'Firefly AI Folder',
   '2980': 'Prise en charge :',
   '2983': 'Activer',
   '2984': 'Télécharger',
@@ -2082,6 +2081,7 @@ export default {
     'Organisez rapidement des aperçus en lecture seule et ne prenez pas en charge les interactions de réglage fin',
   '10541': 'Lecture seule',
   '10542': 'À propos du Firefly AI Folder',
+  '10543': 'Firefly AI Folder',
   '10544': 'Version {version}',
   '10571': 'Inconnu',
   '10674': 'Noms de fichiers intelligents',
@@ -11638,6 +11638,7 @@ export default {
   '35588': 'Migration du répertoire de plugins en cours',
   '35589':
     "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
+  '35590': 'Noyau de feu Chihiro',
   '35591':
     'Outil de recherche de fichiers intelligent, gratuit et local, compatible avec tout le matériel (y compris les ordinateurs portables fins et légers bas de gamme)',
   '35593': 'Ouvrir la fenêtre principale',
@@ -11686,7 +11687,6 @@ export default {
     'Initialisation du stockage local en cours. Patientez un instant puis cliquez sur Réessayer.',
   '35626': 'Cliquez pour accéder au site officiel de Firefly pour connaître la version complète',
   '35627': 'Besoin de plus de répertoires de travail ?',
-  '35628': 'Noyau de feu Chihiro',
   '35629': "Besoin de rechercher l'intégralité du film ?",
   '35630': 'Allez filtrer certains fichiers',
   '35631':
@@ -11768,9 +11768,13 @@ export default {
   '35706': 'Échec de la copie. Veuillez réessayer plus tard.',
   '35713': 'Assistant externe',
   '35714': 'Direct via le moteur actuel',
+  '35716': "Fichiers analysés qui ne nécessitent actuellement pas d'étalonnage",
+  '35717':
+    "Vérifier si l'extension du fichier analysé dans l'espace de travail actuel est cohérente avec le contenu réel",
   '35719': 'Erreur réseau. Veuillez réessayer plus tard.',
   '35720':
     "L'autorisation de connexion est incomplète ou aucun droit d'accès n'est disponible, veuillez réessayer",
+  '35721': 'Étalonnage des extensions',
   '35722': "La commission à régler n'atteint pas le seuil minimum de retrait",
   '35723':
     "L'autorisation actuelle de l'agent n'est pas activée ou a été suspendue. Veuillez contacter l'administrateur pour le traitement.",
@@ -11938,6 +11942,7 @@ export default {
     "Les informations d'abonnement sont incomplètes, veuillez contacter le service client pour vérification",
   '35827':
     "Aucune information de connexion valide n'a été obtenue, veuillez actualiser et réessayer.",
+  '35828': 'Apprenez la version complète',
   '35830': 'Vous et cet ami vous êtes déjà invités et ne pourrez plus être échangés.',
   '35831':
     "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez choisir un ancien appareil pour le remplacer.",

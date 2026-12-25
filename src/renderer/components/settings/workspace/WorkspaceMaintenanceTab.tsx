@@ -23,7 +23,7 @@ import { useAnalyzedDirectoryStore } from '../../../stores/analyzed-directory-st
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { toast, useToastStore } from '../../common/Toast'
 import { t } from '@app/languages'
-import { isSearchFreeEdition } from '@shared/edition'
+import { getEditionPolicy } from '@shared/edition'
 import { resolveFullEditionWebsiteUrl } from '@shared/full-edition-url'
 import { openExternalLink } from '../../../lib/external-link'
 import {
@@ -471,7 +471,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
         </div>
 
         {/* 绑定工作流与白名单快照保护：萤核千寻隐藏整块工作流绑定区域 */}
-        {!isSearchFreeEdition() && (
+        {getEditionPolicy().hasCapability('workflow_engine') && (
           <div className="pt-3 border-t border-border/40 space-y-2.5">
             {/* 绑定信息（左：状态行 + 说明文字两行；右：操作按钮） */}
             <div className="flex items-start justify-between gap-4">
@@ -740,7 +740,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
             <Trash2 className="w-3.5 h-3.5" />
             <span>{t('移除目录...')}</span>
           </Button>
-          {isSearchFreeEdition() && (
+          {getEditionPolicy().resolveUpgradeSlot('workspace_more_directories') !== null && (
             <button
               type="button"
               data-testid="search-free-more-workspaces-cta"
