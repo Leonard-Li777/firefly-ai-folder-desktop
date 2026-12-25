@@ -167,7 +167,9 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
                     </div>
                     <p className="leading-relaxed">
                       <strong className="text-foreground">
-                        {t(editionPolicy.identity.displayNameZh)}
+                        {editionPolicy.hasCapability('organize')
+                          ? t('萤核智能文件夹')
+                          : t('萤核千寻')}
                       </strong>
                       {t('始终将隐私保护作为核心设计原则，坚持')}
                       <strong className="text-foreground">{t('数据本地优先')}</strong>

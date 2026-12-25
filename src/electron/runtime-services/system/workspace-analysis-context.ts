@@ -132,7 +132,7 @@ export async function resolveWorkspaceEffectiveConfig(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    !getEditionPolicy().hasCapability('ai_generative_llm') || hasInstalledAiEngine === false
+    !getEditionPolicy().hasCapability('generative_llm') || hasInstalledAiEngine === false
       ? { ...baseRuntime, isGenerativeAiEnabled: false }
       : baseRuntime
 
@@ -246,7 +246,7 @@ export async function lockWorkspaceAnalysisContext(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    !getEditionPolicy().hasCapability('ai_generative_llm') || hasInstalledAiEngine === false
+    !getEditionPolicy().hasCapability('generative_llm') || hasInstalledAiEngine === false
       ? { ...baseRuntime, isGenerativeAiEnabled: false }
       : baseRuntime
 

@@ -9,6 +9,7 @@ import {
   type EditionBundleManifest,
   type EditionCapabilityId,
   type EditionIdentity,
+  type EditionPluginManifestEntry,
   type EditionUpgradeSlotConfig,
   type EditionUpgradeSlotId,
   type FireflyEdition,
@@ -19,7 +20,8 @@ import { resolveEditionFromRuntime } from './edition-resolver'
 export interface EditionPolicy {
   readonly edition: FireflyEdition
   readonly identity: EditionIdentity
-  /** 基于清单 capabilities 查表；search_free 未声明项 fail-closed 返回 false */
+  readonly bundledPlugins: readonly EditionPluginManifestEntry[]
+  /** 基于清单 capabilities 查表；未声明项一律 fail-closed 返回 false */
   hasCapability(capability: EditionCapabilityId): boolean
   isPageAllowed(pageId: string): boolean
   isGlobalSettingAllowed(categoryId: string): boolean
@@ -53,15 +55,17 @@ export function createEditionPolicy(edition: FireflyEdition): EditionPolicy {
   const allowedTabsSet = new Set<string>(profile.allowedWorkspaceTabs)
   const hardIgnorePatterns = Object.freeze([...profile.hardIgnorePatterns])
   const identity = Object.freeze({ ...profile.identity })
+  const bundledPlugins = Object.freeze(profile.bundledPlugins.map(p => Object.freeze({ ...p })))
 
   const policy: EditionPolicy = Object.freeze({
     edition,
     identity,
+    bundledPlugins,
     hasCapability(capability: EditionCapabilityId): boolean {
       const value = (profile.capabilities as Record<string, boolean | undefined>)[capability]
       if (typeof value === 'boolean') return value
-      // 身份已确认但能力未声明：search_free 严格 fail-closed，full 保持 permissive
-      return edition === 'full'
+      // 未在清单声明的能力一律 fail-closed，避免拼写漂移或旧 ID 静默放行
+      return false
     },
     isPageAllowed(pageId: string): boolean {
       if (edition === 'full') return true

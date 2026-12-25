@@ -315,7 +315,7 @@ export async function startDatabaseRuntimeWatchers(options?: {
   }
 
   // 云端依赖（cloudSyncWorker + ConfigDbManager.syncFromCloud）严格受 account_cloud_sync 能力与 cloudReady 门闸双控
-  if (policy.hasCapability('account_cloud_sync')) {
+  if (policy.hasCapability('cloud_account')) {
     void import('../startup-gates')
       .then(async ({ gate }) => {
         const cloudSettlement = await gate('cloudReady')
@@ -383,7 +383,7 @@ export function registerServiceHealthChecks(): void {
     }
   })
 
-  if (getEditionPolicy().hasCapability('ai_generative_llm')) {
+  if (getEditionPolicy().hasCapability('generative_llm')) {
     systemHealthService.registerServiceHealthCheck('ai', async () => {
       try {
         if (!globalLlamaIndexService) {

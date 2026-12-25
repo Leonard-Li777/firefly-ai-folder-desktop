@@ -1692,7 +1692,7 @@ export async function initializeFullServices(): Promise<void> {
         // 按 EditionPolicy 清单 bundledPlugins.autoActivateOnStartup 自动激活内置插件；
         // app-only 瘦包下若本地缺资产则静默跳过，不阻塞启动
         const runtimeMod = getRuntimeComposition()
-        const autoActivatePlugins = (runtimeMod.policy?.manifest?.bundledPlugins ?? []).filter(
+        const autoActivatePlugins = (runtimeMod.policy?.bundledPlugins ?? []).filter(
           p => p.autoActivateOnStartup
         )
         for (const bundledPlugin of autoActivatePlugins) {
@@ -1791,7 +1791,7 @@ export async function initializeFullServices(): Promise<void> {
       // Phase 1.3：模型管理器与生成式运行时端口装配（search_free 下零构造，full 下确保 DirectoryContextService 零空指针）
       multiModalModelService.setModelManager(unifiedModelManager)
 
-      if (getEditionPolicy().hasCapability('ai_generative_llm')) {
+      if (getEditionPolicy().hasCapability('generative_llm')) {
         if (!globalLlamaIndexService) {
           const service = await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
           if (!service) {

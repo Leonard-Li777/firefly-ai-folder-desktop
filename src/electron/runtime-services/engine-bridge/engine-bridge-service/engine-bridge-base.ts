@@ -1232,7 +1232,7 @@ export abstract class EngineBridgeBase {
    * 读取失败时保守返回 false，避免误拉起。
    */
   protected async shouldEngineRun(): Promise<boolean> {
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       return false
     }
     try {
@@ -1258,7 +1258,7 @@ export abstract class EngineBridgeBase {
    * 生产环境不启动该监听（打包产物不会被就地覆盖）。
    */
   public startDevBinaryWatch(intervalMs: number = DEV_BINARY_WATCH_INTERVAL_MS): void {
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       return
     }
     if (this.devBinaryWatchTimer || !this.isDevMode()) {

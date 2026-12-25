@@ -112,7 +112,7 @@ export function isEnvOverrideOrTestSync(): boolean {
  */
 export function isActivationEstablishedSync(userDataDir?: string): boolean {
   // 萤核千寻（search_free）为纯本地免费版，无登录/授权激活步骤，视为默认已激活
-  if (!getEditionPolicy().hasCapability('account_cloud_sync')) {
+  if (!getEditionPolicy().hasCapability('cloud_account')) {
     return true
   }
   const config = ConfigOrchestrator.getInstance()

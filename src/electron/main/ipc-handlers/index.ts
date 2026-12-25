@@ -199,7 +199,7 @@ export function setupDeferredIPCHandlers(options?: SetupDeferredIpcOptions): Pro
 
   const tasks: Array<Promise<void>> = [
     registerOne('tts', async () => {
-      if (!policy.hasCapability('tts_voice')) {
+      if (!policy.hasCapability('voice_tts')) {
         registerEditionBlockedStubs('tts')
         return
       }
@@ -255,7 +255,7 @@ export async function setupIPCHandlers(): Promise<void> {
   registerFileIPCHandlers()
   registerAIServiceIPCHandlers()
   registerAnalysisQueueIPCHandlers()
-  if (policy.hasCapability('organize_virtual_directory')) {
+  if (policy.hasCapability('organize') || policy.hasCapability('virtual_directory')) {
     registerVirtualDirectoryIPCHandlers()
   } else {
     // 萤核千寻（search_free）跳过虚拟目录/批量整理 IPC，保留物理目录画像/规则配置与已分析目录查询 IPC
@@ -268,7 +268,7 @@ export async function setupIPCHandlers(): Promise<void> {
   registerMiscIPCHandlers()
   registerEngineBridgeIPCHandlers()
   registerUpdateIPCHandlers()
-  if (policy.hasCapability('account_cloud_sync')) {
+  if (policy.hasCapability('cloud_account')) {
     registerDeviceBindIPCHandlers()
   }
   registerRegionIPCHandlers()
@@ -277,7 +277,7 @@ export async function setupIPCHandlers(): Promise<void> {
   if (policy.hasCapability('plugin_center')) {
     registerModularResourceIpcHandlers()
   }
-  if (policy.hasCapability('module_hibernation')) {
+  if (policy.hasCapability('smart_hibernation_runtime')) {
     registerHibernationIPCHandlers()
   }
   // 基础 ASR 单语字幕链路在 search_free 与完整版均保留

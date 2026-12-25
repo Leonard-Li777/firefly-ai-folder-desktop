@@ -233,8 +233,8 @@ const App: React.FC = () => {
   }, [currentPath])
 
   useEffect(() => {
-    document.title = t(editionPolicy.identity.displayNameZh)
-  }, [editionPolicy.identity.displayNameZh])
+    document.title = hasOrganize ? t('萤核智能文件夹') : t('萤核千寻')
+  }, [hasOrganize])
 
   useEffect(() => {
     if (

@@ -53,7 +53,7 @@ export async function resolveGenerativeRuntimePort(
 
   let port: GenerativeRuntimePort
   if (typeof __FIREFLY_EDITION__ === 'undefined' || __FIREFLY_EDITION__ !== 'search_free') {
-    if (policy.hasCapability('ai_generative_llm')) {
+    if (policy.hasCapability('generative_llm')) {
       const { FullGenerativeAdapter } = await import('./generative/full-generative-adapter')
       port = new FullGenerativeAdapter({ bindService: options.bindService })
     } else {
@@ -87,7 +87,7 @@ export async function ensureGenerativeServiceInstance(
 ): Promise<ILlamaIndexAIService | null> {
   const policy = getEditionPolicy()
   if (typeof __FIREFLY_EDITION__ === 'undefined' || __FIREFLY_EDITION__ !== 'search_free') {
-    if (!policy.hasCapability('ai_generative_llm')) {
+    if (!policy.hasCapability('generative_llm')) {
       return null
     }
     const { ensureFullGenerativeServiceInstance } =
@@ -107,15 +107,15 @@ export function resetGenerativeRuntimePortForTests(): void {
 
 export function composeRuntime(policy: EditionPolicy = getEditionPolicy()): RuntimeComposition {
   const enabledSubsystems = {
-    moduleHibernation: policy.hasCapability('module_hibernation'),
-    idleBackfill: policy.hasCapability('idle_backfill'),
-    cloudAccountAndLicense: policy.hasCapability('account_cloud_sync'),
+    moduleHibernation: policy.hasCapability('smart_hibernation_runtime'),
+    idleBackfill: policy.hasCapability('pending_backfill'),
+    cloudAccountAndLicense: policy.hasCapability('cloud_account'),
     pluginCenter: policy.hasCapability('plugin_center'),
     avEnhance: policy.hasCapability('av_enhance'),
     subtitleBilingual: policy.hasCapability('subtitle_bilingual'),
     externalApi: policy.hasCapability('external_api'),
-    ttsVoice: policy.hasCapability('tts_voice'),
-    generativeRuntime: policy.hasCapability('ai_generative_llm')
+    ttsVoice: policy.hasCapability('voice_tts'),
+    generativeRuntime: policy.hasCapability('generative_llm')
   }
   const skippedSubsystems = Object.entries(enabledSubsystems)
     .filter(([, enabled]) => !enabled)
