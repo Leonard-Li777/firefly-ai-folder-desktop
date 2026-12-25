@@ -38,6 +38,7 @@ import { preResolveControlledCandidates } from '@pro'
 const CONTENT_TAGS_NAME = CANONICAL_NAMES.CONTENT_TAGS
 import { DeterministicCodeGenerator, stripXmlWrapperTags } from '@firefly/core-engine'
 import { databaseService } from '../../database/database-service'
+import { resolveMergedFileGroupInTx } from '../../database/dao/file-dao/file-crud'
 import {
   ensureSmartNameExtension,
   resolveUniqueSmartNameWithDb
@@ -307,6 +308,12 @@ export async function saveCloudResult(
         )
       }
       fileData.smartName = smartName
+      // @pitfall: 覆写 file_group 必须经 resolveMergedFileGroupInTx 合并保留 user_ignored_extensions，且保留 user 更名后的 extension | 详见 docs/specs/extension-reconciliation-omni-magika-ssot-spec.md §2.3
+      const mergedFileGroup = resolveMergedFileGroupInTx(
+        db,
+        fileFingerprint,
+        data.file_group || null
+      )
       db.prepare(
         `
         INSERT INTO files (
@@ -328,8 +335,11 @@ export async function saveCloudResult(
             ELSE 'ai'
           END,
           description = excluded.description,
-          extension = excluded.extension,
-          file_group = excluded.file_group,
+          extension = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.extension
+            ELSE excluded.extension
+          END,
+          file_group = COALESCE(NULLIF(excluded.file_group, ''), files.file_group),
           author = excluded.author,
           language = excluded.language,
           is_hit = excluded.is_hit,
@@ -344,7 +354,7 @@ export async function saveCloudResult(
         description,
         stats.size,
         normalizeFileExtension(fileType),
-        data.file_group || null,
+        mergedFileGroup,
         data.author || null,
         data.language ? normalizeLangCode(data.language) : null,
         isHit,
@@ -720,7 +730,7 @@ export async function saveCloudResult(
       }
     })
 
-    runTransaction()
+    runTransaction.immediate()
     const dbEpoch =
       typeof (databaseService as any).getDbEpoch === 'function'
         ? (databaseService as any).getDbEpoch()
