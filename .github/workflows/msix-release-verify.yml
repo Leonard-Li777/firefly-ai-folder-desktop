@@ -38,7 +38,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -388,7 +388,7 @@ jobs:
     if: inputs.run_e2e != false
     uses: ./.github/workflows/e2e-release-test.yml
     with:
-      release_tag: ${{ needs.build-msix.outputs.release_tag }}
+      tag_name: ${{ needs.build-msix.outputs.release_tag }}
       platform_scope: windows-msix-only
       msix_artifact_name: ${{ needs.build-msix.outputs.msix_artifact_name }}
       skip_marketing_deploy: true
