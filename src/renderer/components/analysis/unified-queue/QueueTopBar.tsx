@@ -3,7 +3,16 @@ import { createPortal } from 'react-dom'
 import type { WorkspaceDirectory } from '@firefly/types'
 import { t } from '@app/languages'
 import { cn } from '../../../lib/utils'
-import { ChevronDown, ExternalLink, Folder, Minus, PanelBottom, Square, X } from 'lucide-react'
+import {
+  ChevronDown,
+  ExternalLink,
+  FileCheck2,
+  Folder,
+  Minus,
+  PanelBottom,
+  Square,
+  X
+} from 'lucide-react'
 import type { QueueTabId } from '../../../stores/analysis-queue-store'
 import { getWorkspaceSwapPref } from './queue-display-helpers'
 import { PersistentTooltip } from '../../common/PersistentTooltip'
@@ -34,6 +43,10 @@ export interface QueueTopBarProps {
   onHeaderMouseDown?: (e: React.MouseEvent) => void
   /** 是否在关闭按钮旁展示已分析页面的队列关闭引导徽标 */
   showCloseOnboardingBadge?: boolean
+  /** 当前工作区待校准扩展名的文件数量（仅 > 0 时显示轻量计数角标） */
+  reconciliationCount?: number
+  /** 手动复检扩展名校准入口回调（由父容器注入，保持纯 Props 展示定位） */
+  onCheckReconciliation?: () => void
 }
 
 function summarizePath(p?: string): string {
@@ -63,7 +76,9 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
   onToggleMinimize,
   onClose,
   onHeaderMouseDown,
-  showCloseOnboardingBadge = false
+  showCloseOnboardingBadge = false,
+  reconciliationCount = 0,
+  onCheckReconciliation
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null)
@@ -313,6 +328,43 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
             </>
           )}
         </div>
+
+        {/* 扩展名校准手动回看轻量入口（位于标题/Tab 工具区，不侵占右侧纯窗口控制区） */}
+        {onCheckReconciliation && (
+          <div
+            className="flex items-center pb-1.5 shrink-0"
+            style={
+              mode === 'window'
+                ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties)
+                : undefined
+            }
+          >
+            <button
+              type="button"
+              data-testid="queue-reconciliation-check-btn"
+              onMouseDown={e => e.stopPropagation()}
+              onClick={onCheckReconciliation}
+              className={cn(
+                'h-7 px-2 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap',
+                reconciliationCount > 0
+                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card'
+              )}
+              title={t('检查当前工作区已分析文件的扩展名是否与真实内容一致')}
+            >
+              <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('扩展名校准')}</span>
+              {reconciliationCount > 0 && (
+                <span
+                  data-testid="queue-reconciliation-badge"
+                  className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold leading-none tabular-nums bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                >
+                  {reconciliationCount}
+                </span>
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 右侧：纯全局窗口级控制（绝无队列操作按钮） */}

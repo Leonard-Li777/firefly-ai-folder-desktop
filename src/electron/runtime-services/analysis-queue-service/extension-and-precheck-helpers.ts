@@ -26,6 +26,27 @@ export interface ExtensionMismatchItem {
 }
 
 /**
+ * CE 魔数模式（source === 'magic_header' 且 label === 'zip'）下需跳过 generic-zip 纠偏的 ZIP 派生容器后缀。
+ * Pro ONNX 内容感知路径不受此豁免影响；macOS 包（.pages/.key/.numbers/.sketch 等）由 isRenameProtectedExtension 覆盖。
+ */
+const CE_ZIP_DERIVED_EXTENSIONS = new Set([
+  'docx',
+  'xlsx',
+  'pptx',
+  'odt',
+  'ods',
+  'odp',
+  'epub',
+  'jar',
+  'apk'
+])
+
+function normalizeExtToken(ext: unknown): string {
+  if (typeof ext !== 'string') return ''
+  return ext.trim().toLowerCase().replace(/^\.+/, '')
+}
+
+/**
  * 检查扩展名不匹配的文件：查询工作区中 `file_group.extensions` 不包含 `files.extension` 的文件列表。
  */
 export async function checkExtensionMismatchFiles(
@@ -55,49 +76,100 @@ export async function checkExtensionMismatchFiles(
       file_fingerprint: string
       path: string
       name: string
-      extension: string
+      extension: string | null
       file_group: string
       smart_name: string | null
     }>
 
     const results: ExtensionMismatchItem[] = []
+    let malformedJsonCount = 0
 
     for (const row of rows) {
+      if (typeof row.file_group !== 'string') continue
+      const trimmedGroup = row.file_group.trimStart()
+      // 存量纯字符串（如 'video' / 'image'）静默跳过，不输出警告
+      if (!trimmedGroup.startsWith('{')) continue
+
+      let fileGroup: Record<string, any> | null = null
       try {
-        const fileGroup = JSON.parse(row.file_group)
-        // 低置信度 Magika 结果（score < 0.8）不进入扩展名校准弹窗，避免 BOM 中文 txt 等误判
-        const score = fileGroup && typeof fileGroup === 'object' ? (fileGroup.score ?? 1) : 1
-        if (score < 0.8) continue
-
-        const extensions = fileGroup?.extensions || []
-        if (extensions.length === 0) continue
-
-        // 白名单门禁（ADR-0008）：macOS 文档专有格式物理上是 zip，禁止进入更名列表
-        if (isRenameProtectedExtension(row.extension)) continue
-
-        const currentType = row.extension.toLowerCase().replace(/^\./, '')
-        const normalizedExtensions = extensions.map((e: string) =>
-          e.toLowerCase().replace(/^\./, '')
-        )
-
-        if (!normalizedExtensions.includes(currentType)) {
-          results.push({
-            fileFingerprint: row.file_fingerprint,
-            path: row.path,
-            name: row.name,
-            smartName: row.smart_name || row.name,
-            extension: row.extension,
-            extensions,
-            workspaceRootPath
-          })
+        const parsed: unknown = JSON.parse(row.file_group)
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          continue
         }
+        fileGroup = parsed as Record<string, any>
       } catch (parseError) {
-        logger.warn(
-          LogCategory.ANALYSIS_QUEUE,
-          `[扩展名校准] 解析 file_group JSON 失败: ${row.file_fingerprint}`,
-          parseError
-        )
+        malformedJsonCount++
+        if (malformedJsonCount === 1) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[扩展名校准] 解析 file_group JSON 失败: ${row.file_fingerprint}`,
+            parseError
+          )
+        }
+        continue
       }
+
+      // 低置信度 Magika 结果（score < 0.8）不进入扩展名校准弹窗，避免 BOM 中文 txt 等误判
+      const score =
+        typeof fileGroup.score === 'number' && Number.isFinite(fileGroup.score)
+          ? fileGroup.score
+          : 1
+      if (score < 0.8) continue
+
+      const currentType = normalizeExtToken(row.extension)
+      // 无扩展名文件归 Stage2 补全/Organize，不属误后缀纠偏
+      if (!currentType) continue
+
+      const rawExtensions = Array.isArray(fileGroup.extensions) ? fileGroup.extensions : []
+      const extensions = rawExtensions.filter(
+        (e: unknown): e is string => typeof e === 'string' && normalizeExtToken(e).length > 0
+      )
+      if (extensions.length === 0) continue
+
+      // 白名单门禁（ADR-0008）：macOS 文档专有格式物理上是 zip，禁止进入更名列表
+      if (row.extension && isRenameProtectedExtension(row.extension)) continue
+
+      // CE 魔数模式 ZIP 派生格式保护：纯魔数命中 generic zip 时跳过 OOXML/ODF/EPUB/JAR/APK
+      const detectedSource = typeof fileGroup.source === 'string' ? fileGroup.source : ''
+      const detectedLabel =
+        typeof fileGroup.label === 'string' ? fileGroup.label.trim().toLowerCase() : ''
+      if (
+        detectedSource === 'magic_header' &&
+        detectedLabel === 'zip' &&
+        CE_ZIP_DERIVED_EXTENSIONS.has(currentType)
+      ) {
+        continue
+      }
+
+      const normalizedExtensions = extensions.map(e => normalizeExtToken(e))
+      const normalizedUserIgnored = Array.isArray(fileGroup.user_ignored_extensions)
+        ? fileGroup.user_ignored_extensions
+            .filter((e: unknown): e is string => typeof e === 'string')
+            .map(e => normalizeExtToken(e))
+            .filter(Boolean)
+        : []
+
+      if (
+        !normalizedExtensions.includes(currentType) &&
+        !normalizedUserIgnored.includes(currentType)
+      ) {
+        results.push({
+          fileFingerprint: row.file_fingerprint,
+          path: row.path,
+          name: row.name,
+          smartName: row.smart_name || row.name,
+          extension: row.extension || '',
+          extensions,
+          workspaceRootPath
+        })
+      }
+    }
+
+    if (malformedJsonCount > 1) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[扩展名校准] 本次扫描共跳过 ${malformedJsonCount} 条畸形 file_group JSON 记录`
+      )
     }
 
     return results
@@ -109,7 +181,7 @@ export async function checkExtensionMismatchFiles(
 
 /**
  * 批量修正扩展名。
- * @param fixes 包含文件指纹和选择的扩展名（null 表示不更名，仅追加扩展名白名单）
+ * @param fixes 包含文件指纹和选择的扩展名（null 表示不更名，仅追加 user_ignored_extensions 豁免）
  */
 export async function batchFixFileExtensions(
   fixes: Array<{ fileFingerprint: string; chosenExtension: string | null }>
@@ -126,20 +198,32 @@ export async function batchFixFileExtensions(
         if (chosenExtension === null) {
           const row = db
             .prepare('SELECT extension, file_group FROM files WHERE file_fingerprint = ?')
-            .get(fileFingerprint) as { extension: string; file_group: string } | undefined
+            .get(fileFingerprint) as
+            | { extension: string | null; file_group: string | null }
+            | undefined
 
-          if (row?.file_group) {
+          if (row?.file_group && row.file_group.trimStart().startsWith('{')) {
             try {
-              const groupObj = JSON.parse(row.file_group)
-              const extensions = groupObj.extensions || []
-              const currentExt = (row.extension || '').toLowerCase().replace(/^\./, '')
+              const parsed: unknown = JSON.parse(row.file_group)
+              if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                continue
+              }
+              const groupObj = parsed as Record<string, any>
+              const currentExt = normalizeExtToken(row.extension)
+              if (!currentExt) continue
 
-              if (
-                !extensions.some((e: string) => e.toLowerCase().replace(/^\./, '') === currentExt)
-              ) {
-                const hasDot = extensions.length > 0 && extensions[0].startsWith('.')
-                extensions.push(hasDot ? `.${currentExt}` : currentExt)
-                groupObj.extensions = extensions
+              const ignoredSet = new Set<string>(
+                Array.isArray(groupObj.user_ignored_extensions)
+                  ? groupObj.user_ignored_extensions
+                      .filter((e: unknown): e is string => typeof e === 'string')
+                      .map((e: string) => normalizeExtToken(e))
+                      .filter(Boolean)
+                  : []
+              )
+
+              if (!ignoredSet.has(currentExt)) {
+                ignoredSet.add(currentExt)
+                groupObj.user_ignored_extensions = Array.from(ignoredSet)
 
                 db.prepare('UPDATE files SET file_group = ? WHERE file_fingerprint = ?').run(
                   JSON.stringify(groupObj),
@@ -158,10 +242,12 @@ export async function batchFixFileExtensions(
         } else {
           const row = db
             .prepare('SELECT smart_name, extension FROM files WHERE file_fingerprint = ?')
-            .get(fileFingerprint) as { smart_name: string; extension: string } | undefined
+            .get(fileFingerprint) as
+            | { smart_name: string | null; extension: string | null }
+            | undefined
 
           // 纵深防护：白名单扩展名即使经前端传入也拒绝改名
-          if (row && isRenameProtectedExtension(row.extension)) {
+          if (row?.extension && isRenameProtectedExtension(row.extension)) {
             logger.warn(
               LogCategory.ANALYSIS_QUEUE,
               `[扩展名校准] 拒绝改名：${fileFingerprint} 的扩展名 ${row.extension} 受 macOS 文档格式白名单保护`
@@ -194,13 +280,13 @@ export async function batchFixFileExtensions(
                 : normalizedSmartName
 
             db.prepare(
-              'UPDATE files SET extension = ?, smart_name = ? WHERE file_fingerprint = ?'
+              `UPDATE files SET extension = ?, smart_name = ?, smart_name_source = 'user' WHERE file_fingerprint = ?`
             ).run(newExt, newSmartName, fileFingerprint)
             count++
           }
         }
       }
-    })()
+    }).immediate()
     return { success: true, count }
   } catch (error) {
     logger.error(LogCategory.ANALYSIS_QUEUE, '[扩展名校准] 批量修正扩展名失败:', error)
