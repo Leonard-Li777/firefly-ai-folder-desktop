@@ -868,25 +868,28 @@ export default defineConfig(({ command, mode }) => {
         },
         {
           // search_free 构建期隔离：electron-llamaIndex-service 桶文件同时导出共享 infra 与生成式单例，
-          // full-generative-adapter 已被编译期 DCE 剔除，此处剥离桶文件对 LlamaIndexAIService 的 re-export，
-          // 防止 Rollup 将 LlamaIndexAIService / llama-service-lifecycle 拉入主进程产物闭包（Spec §3.1 / Ticket 03）
+          // full-generative-adapter 已被编译期 DCE 剔除，此处通过 resolveId/load 将 LlamaIndexAIService
+          // 重定向至空虚拟模块，彻底阻断 Rollup 将 LlamaIndexAIService / llama-service-lifecycle 拉入主进程闭包（Spec §3.1 / Ticket 03）
           name: 'strip-search-free-generative-barrel',
           enforce: 'pre' as const,
-          transform(code: string, id: string) {
+          resolveId(source: string, importer?: string) {
             if (process.env.FIREFLY_EDITION !== 'search_free') return null
-            const normalized = id.split('?')[0].replace(/\\/g, '/').toLowerCase()
-            if (!normalized.endsWith('/electron-llamaindex-service/src/index.ts')) {
-              return null
+            const normalizedSource = source.replace(/\\/g, '/').toLowerCase()
+            const normalizedImporter = (importer || '').replace(/\\/g, '/').toLowerCase()
+            if (
+              normalizedSource === './llamaindexaiservice' ||
+              normalizedSource.endsWith('/llamaindexaiservice') ||
+              normalizedSource.endsWith('/llamaindexaiservice.ts') ||
+              (normalizedImporter.includes('electron-llamaindex-service') &&
+                normalizedSource.includes('llama-service-lifecycle'))
+            ) {
+              return '\0search-free-empty-generative'
             }
-            const next = code.replace(
-              /^\s*export\s+\*\s+from\s+['"]\.\/LlamaIndexAIService['"]\s*;?\s*$/gim,
-              ''
-            )
-            if (next !== code) {
-              console.log(
-                '[strip-search-free-generative-barrel] stripped LlamaIndexAIService re-export from barrel'
-              )
-              return { code: next, map: null }
+            return null
+          },
+          load(id: string) {
+            if (id === '\0search-free-empty-generative') {
+              return 'export const LlamaIndexAIService = undefined;\n'
             }
             return null
           }
