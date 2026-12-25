@@ -53,7 +53,7 @@ jobs:
   # ==============================================================================
   build-msix:
     name: Build Windows MSIX (Standalone, Skip R2)
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 90
     env:
       NODE_VERSION: '24.15.0'
