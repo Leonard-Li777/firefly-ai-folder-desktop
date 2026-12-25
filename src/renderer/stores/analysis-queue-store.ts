@@ -752,10 +752,11 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
         return { status: 'completed', count: 0 }
       }
 
+      const initialActiveWsId = resolveActiveReconciliationWorkspaceId()
       let targetWsId: number | null =
         typeof workspaceId === 'number' && Number.isFinite(workspaceId) && workspaceId > 0
           ? workspaceId
-          : resolveActiveReconciliationWorkspaceId()
+          : initialActiveWsId
 
       if (targetWsId == null && window.electronAPI.getCurrentWorkspaceDirectory) {
         try {
@@ -797,9 +798,12 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
         }
       }))
 
-      // Stale-Response Guard：异步 IPC 返回时校验当前活跃工作区是否仍为目标工作区
+      // Stale-Response Guard：异步 IPC 返回时校验当前活跃工作区是否仍为目标工作区（含工作区卸载过渡态）
       const currentActiveWsId = resolveActiveReconciliationWorkspaceId()
-      if (currentActiveWsId != null && Number(currentActiveWsId) !== Number(targetWsId)) {
+      if (
+        (currentActiveWsId != null && Number(currentActiveWsId) !== Number(targetWsId)) ||
+        (initialActiveWsId != null && currentActiveWsId == null)
+      ) {
         return { status: 'stale', count }
       }
 
