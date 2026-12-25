@@ -127,6 +127,12 @@ export function AnalysisQueueContent({
   const isSplitOpen = useAnalysisQueueStore(s => s.isSplitOpen)
   const setIsSplitOpen = useAnalysisQueueStore(s => s.setIsSplitOpen)
   const showModal = useAnalysisQueueStore(s => s.showModal)
+  const reconciliationCountByWorkspace = useAnalysisQueueStore(
+    s => s.reconciliationCountByWorkspace
+  )
+  const triggerExtensionReconciliationCheck = useAnalysisQueueStore(
+    s => s.triggerExtensionReconciliationCheck
+  )
   const setShowModal = useAnalysisQueueStore(s => s.setShowModal)
   const isSplitMinimized = useAnalysisQueueStore(s => s.isSplitMinimized)
   const setIsSplitMinimized = useAnalysisQueueStore(s => s.setIsSplitMinimized)
@@ -464,6 +470,13 @@ export function AnalysisQueueContent({
   }, [])
 
   const showYieldBanner = isVideoBackfillYielding && !isYieldBannerDismissed
+  const reconciliationCount =
+    effectiveWsId != null ? (reconciliationCountByWorkspace[effectiveWsId] ?? 0) : 0
+  const handleCheckReconciliation = useCallback(() => {
+    if (effectiveWsId != null) {
+      void triggerExtensionReconciliationCheck(effectiveWsId, { notifyIfEmpty: true })
+    }
+  }, [effectiveWsId, triggerExtensionReconciliationCheck])
   const pathname = useSafePathname()
   const showCloseOnboardingBadge =
     pathname === '/analyzed-directory' &&
@@ -496,6 +509,8 @@ export function AnalysisQueueContent({
         onClose={handleClose}
         onHeaderMouseDown={onHeaderMouseDown}
         showCloseOnboardingBadge={showCloseOnboardingBadge}
+        reconciliationCount={reconciliationCount}
+        onCheckReconciliation={effectiveWsId != null ? handleCheckReconciliation : undefined}
       />
 
       {!isSplitMinimized && (

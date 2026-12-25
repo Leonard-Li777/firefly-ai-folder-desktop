@@ -1,6 +1,7 @@
 import type { Database } from 'better-sqlite3'
 import { getCanonicalConceptName, type SemanticTagInput } from '@firefly/shared'
 import { decompressText } from '../../../utils/text-compressor'
+import { extractFileGroupCategoryName } from '../../analysis-queue-service/file-processor/omni-category'
 
 /**
  * 判断字符串是否为编码哈希段或无意义机器码（如 `_ext.<slug>.9d969efc` 的末段、
@@ -250,8 +251,12 @@ export class CanonicalDao {
   }): string[] {
     if (query.fileGroups.length === 0) return []
     const size = Math.max(1, Math.floor(query.batchSize))
-    const placeholders = query.fileGroups.map(() => '?').join(',')
-    const params: any[] = [...query.fileGroups]
+    const normalizedGroups = query.fileGroups
+      .map(raw => extractFileGroupCategoryName(raw) ?? (typeof raw === 'string' ? raw.trim() : ''))
+      .filter(Boolean)
+    if (normalizedGroups.length === 0) return []
+    const placeholders = normalizedGroups.map(() => '?').join(',')
+    const params: any[] = [...normalizedGroups]
     let cursorClause = ''
     if (query.afterFingerprint) {
       cursorClause = 'AND files.file_fingerprint > ?'
@@ -262,7 +267,12 @@ export class CanonicalDao {
       .prepare(
         `SELECT files.file_fingerprint
          FROM files
-         WHERE files.file_group IN (${placeholders}) ${cursorClause}
+         WHERE (CASE
+           WHEN LTRIM(files.file_group) LIKE '{%' AND json_valid(files.file_group) = 1 AND json_type(files.file_group, '$.group') = 'text'
+             THEN json_extract(files.file_group, '$.group')
+           WHEN LTRIM(files.file_group) NOT LIKE '{%' THEN files.file_group
+           ELSE NULL
+         END) IN (${placeholders}) ${cursorClause}
            AND EXISTS (SELECT 1 FROM workspace_files wf
                        WHERE wf.file_fingerprint = files.file_fingerprint AND wf.is_analyzed = 1)
          ORDER BY files.file_fingerprint ASC
@@ -462,7 +472,7 @@ export class CanonicalDao {
 
     // 探测 file_contents 是否有 quality_score 列（兼容轻量单测的最小 schema）
     const contentsCols = new Set(
-      (this.db.prepare("PRAGMA table_info(file_contents)").all() as Array<{ name: string }>).map(
+      (this.db.prepare('PRAGMA table_info(file_contents)').all() as Array<{ name: string }>).map(
         c => c.name
       )
     )
@@ -564,7 +574,6 @@ function parseFileGroup(fileGroup: string | null): string | null {
   }
   return fileGroup
 }
-
 
 /** 解析文件创建年份（仅支持 1970-2099 年合法范围） */
 export function parseCreatedYear(createdAt: any): number | null {
