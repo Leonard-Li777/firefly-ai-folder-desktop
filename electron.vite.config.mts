@@ -865,6 +865,31 @@ export default defineConfig(({ command, mode }) => {
               cleanInSourceArtifacts(proPackagesDir)
             }
           }
+        },
+        {
+          name: 'emit-main-bundle-module-ids',
+          generateBundle(_options: unknown, bundle: Record<string, any>) {
+            const chunks: Record<string, string[]> = {}
+            for (const [fileName, output] of Object.entries(bundle)) {
+              if (output && output.type === 'chunk' && output.modules) {
+                chunks[fileName] = Object.keys(output.modules)
+                  .map(id => {
+                    const clean = id.split('?')[0].replace(/^\0/, '')
+                    const rel = path.isAbsolute(clean) ? path.relative(__dirname, clean) : clean
+                    return rel.replace(/\\/g, '/')
+                  })
+                  .sort()
+              }
+            }
+            const manifest = {
+              schemaVersion: 1,
+              edition: process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full',
+              chunks
+            }
+            const targetPath = path.resolve(__dirname, outDirName, 'main', 'bundle-module-ids.json')
+            fs.mkdirSync(path.dirname(targetPath), { recursive: true })
+            fs.writeFileSync(targetPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+          }
         }
       ],
       define: {

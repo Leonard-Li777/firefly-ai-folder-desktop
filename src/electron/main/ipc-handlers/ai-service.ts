@@ -1,5 +1,5 @@
 import { ipcMain, BrowserWindow } from 'electron'
-import { LlamaIndexAIService, llamaServerService } from '@firefly/electron-llamaIndex-service'
+import { llamaServerService } from '@firefly/electron-llamaIndex-service'
 import { AIServiceStatus, StartupPhase } from '@firefly/types'
 import { logger, LogCategory, isTestEnvironment, shouldSkipAIServiceInTest } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
@@ -11,14 +11,11 @@ import { analysisQueueService } from '../../runtime-services/analysis-queue-serv
 import { llamaModelManager } from '../../runtime-services/llama/llama-model-manager'
 import { createModelCapabilityAdapter } from '../../adapters/model-capability-adapter'
 import { t } from '@app/languages'
-import {
-  globalLlamaIndexService,
-  setGlobalLlamaIndexService,
-  setDirectoryContextService
-} from '../state'
+import { globalLlamaIndexService, setDirectoryContextService } from '../state'
 import { enrichAIStatus, getActiveHardwareBackend, clearEnrichCache } from '../utils'
 import { ensureLlamaIndexServiceBound } from '../initialization'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { ensureGenerativeServiceInstance } from '../runtime-composition'
+import { getEditionPolicy } from '../../../shared/edition'
 
 export function registerAIServiceIPCHandlers() {
   ipcMain.handle(
@@ -33,7 +30,7 @@ export function registerAIServiceIPCHandlers() {
           `[IPC] 收到AI服务初始化请求, options: ${JSON.stringify(options)}`
         )
 
-        if (isSearchFreeEdition()) {
+        if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
           logger.debug(
             LogCategory.MAIN,
             '[IPC] 萤核千寻（search_free）不含语言模型服务，跳过 ai-service/initialize'
@@ -55,13 +52,7 @@ export function registerAIServiceIPCHandlers() {
           !options?.onlyDeploy
         ) {
           if (!globalLlamaIndexService) {
-            const service = LlamaIndexAIService.getInstance(
-              ConfigOrchestrator.getInstance(),
-              llamaServerService,
-              ConfigOrchestrator.getInstance()
-            )
-            setGlobalLlamaIndexService(service)
-            ensureLlamaIndexServiceBound(service)
+            await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
           }
           logger.debug(
             LogCategory.MAIN,
@@ -104,13 +95,7 @@ export function registerAIServiceIPCHandlers() {
             '[IPC] 检测到 onlyDeploy 标志，仅确认引擎可用性，不启动服务'
           )
           if (!globalLlamaIndexService) {
-            const service = LlamaIndexAIService.getInstance(
-              ConfigOrchestrator.getInstance(),
-              llamaServerService,
-              ConfigOrchestrator.getInstance()
-            )
-            setGlobalLlamaIndexService(service)
-            ensureLlamaIndexServiceBound(service)
+            await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
           }
           if (globalLlamaIndexService) {
             await globalLlamaIndexService.initialize(StartupPhase.CONFIGURATION)
@@ -122,13 +107,7 @@ export function registerAIServiceIPCHandlers() {
         }
 
         if (!globalLlamaIndexService) {
-          const service = LlamaIndexAIService.getInstance(
-            ConfigOrchestrator.getInstance(),
-            llamaServerService,
-            ConfigOrchestrator.getInstance()
-          )
-          setGlobalLlamaIndexService(service)
-          ensureLlamaIndexServiceBound(service)
+          await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
         }
 
         if (!globalLlamaIndexService) {
@@ -423,7 +402,7 @@ export function registerAIServiceIPCHandlers() {
 
   ipcMain.handle('initialize-ai-service', async () => {
     try {
-      if (isSearchFreeEdition()) {
+      if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
         logger.debug(
           LogCategory.MAIN,
           '[IPC] 萤核千寻（search_free）不含语言模型服务，跳过 initialize-ai-service'
@@ -435,13 +414,7 @@ export function registerAIServiceIPCHandlers() {
         }
       }
       if (!globalLlamaIndexService) {
-        const service = LlamaIndexAIService.getInstance(
-          ConfigOrchestrator.getInstance(),
-          llamaServerService,
-          ConfigOrchestrator.getInstance()
-        )
-        setGlobalLlamaIndexService(service)
-        ensureLlamaIndexServiceBound(service)
+        await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
       }
       if (globalLlamaIndexService) {
         await globalLlamaIndexService.initialize()

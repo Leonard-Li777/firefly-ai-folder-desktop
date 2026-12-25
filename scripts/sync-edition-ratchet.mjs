@@ -34,6 +34,7 @@ const PERMANENT_ALLOWLIST = new Set([
   'src/shared/edition-capabilities.ts',
   'src/shared/full-edition-url.ts',
   'src/electron/main/edition-bootstrap.ts',
+  'src/electron/main/runtime-composition.ts',
   'src/electron/preload/shared-context.ts',
   'pro/scripts/patch-product-name.js',
   'pro/scripts/setup-extra-resources.js',

@@ -19,7 +19,7 @@ import { LogCategory, logger, isCpuBackend } from '@firefly/shared'
 import { loggingService } from '../system/logging-service'
 import { systemHealthService } from '../system'
 import { loadIgnoreRules } from '../analysis/analysis-ignore-service'
-import { LlamaIndexAIService } from '@firefly/electron-llamaIndex-service'
+import { globalLlamaIndexService } from '../../main/state'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { isAiStageEnabled } from '@app/electron/config/analysis-mode'
 import { getEditionPolicy } from '../../../shared/edition'
@@ -585,8 +585,10 @@ export class AnalysisQueueService {
       const db = databaseService.db
       if (db && adapters) {
         try {
-          this.aiService = LlamaIndexAIService.getInstance()!
-          this.directoryContextService = new DirectoryContextService(this.aiService)
+          this.aiService = globalLlamaIndexService!
+          if (this.aiService) {
+            this.directoryContextService = new DirectoryContextService(this.aiService)
+          }
         } catch (error) {
           logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 上下文服务初始化失败:', error)
         }
@@ -752,7 +754,7 @@ export class AnalysisQueueService {
     if (!db) return
 
     if (!this.aiService) {
-      this.aiService = LlamaIndexAIService.getInstance()!
+      this.aiService = globalLlamaIndexService!
     }
 
     try {

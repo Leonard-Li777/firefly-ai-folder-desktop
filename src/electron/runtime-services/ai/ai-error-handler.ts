@@ -5,7 +5,7 @@ import { logger, LogCategory, ErrorNormalizer, ICompleteErrorInfo } from '@firef
 import { t } from '../../../languages'
 import { BrowserWindow } from 'electron'
 import { EventEmitter } from 'events'
-import { LlamaIndexAIService } from '@firefly/electron-llamaIndex-service'
+import { globalLlamaIndexService } from '../../main/state'
 
 /**
  * AI服务错误接口
@@ -101,7 +101,7 @@ export class AIErrorHandler extends EventEmitter {
       action: async () => {
         loggingService.debug(LogCategory.AI_ERROR_HANDLER, '执行服务器健康检查策略')
         try {
-          const aiService = LlamaIndexAIService.getInstance()
+          const aiService = globalLlamaIndexService
           if (aiService) {
             const healthy = await aiService.healthCheck()
             if (!healthy) {
@@ -134,7 +134,7 @@ export class AIErrorHandler extends EventEmitter {
       action: async () => {
         loggingService.debug(LogCategory.AI_ERROR_HANDLER, '执行模型重新加载与自动降级策略')
         try {
-          const aiService = LlamaIndexAIService.getInstance()
+          const aiService = globalLlamaIndexService
           if (!aiService) return false
 
           // PRD-0049：引擎激活单一化——降级归引擎侧，不再写 SELECTED_ACCELERATION /
@@ -142,9 +142,7 @@ export class AIErrorHandler extends EventEmitter {
           const { engineBridgeService } = await import('../engine-bridge')
           const { normalizeAccelerationName } = await import('@firefly/shared')
           // 归一化后再比较：引擎上报 backend 可能是 cuda-12.4 / hip-radeon / cuda134 等变体
-          const currentAcc = normalizeAccelerationName(
-            engineBridgeService.getSnapshot().backend
-          )
+          const currentAcc = normalizeAccelerationName(engineBridgeService.getSnapshot().backend)
 
           // 按引擎侧降级链（get_fallback_tier 语义）推导下一级：cuda/hip/rocm/sycl → vulkan → cpu
           let nextAcc = 'cpu'
@@ -170,7 +168,11 @@ export class AIErrorHandler extends EventEmitter {
 
           // 重启推理服务使新后端生效（引擎端 switch 写入 preferred_backend，重启后重新选路）
           await engineBridgeService.stopService().catch((e: unknown) => {
-            loggingService.warn(LogCategory.AI_ERROR_HANDLER, '降级后停止旧服务失败（不影响切换结果）:', e)
+            loggingService.warn(
+              LogCategory.AI_ERROR_HANDLER,
+              '降级后停止旧服务失败（不影响切换结果）:',
+              e
+            )
           })
           await engineBridgeService.startService().catch((e: unknown) => {
             loggingService.warn(LogCategory.AI_ERROR_HANDLER, '降级后启动新服务失败:', e)
@@ -754,8 +756,8 @@ export class AIErrorHandler extends EventEmitter {
    */
   private pushErrorToFrontend(error: IAIError): void {
     try {
-      // 检查是否有更具体的已存在错误在 LlamaIndexAIService 中保留，如果有则不要推送较笼统的错误
-      const service = LlamaIndexAIService.getInstance() as any
+      // 检查是否有更具体的已存在错误在生成式 AI 服务中保留，如果有则不要推送较笼统的错误
+      const service = globalLlamaIndexService as any
       if (service && service.lastInitError && service.lastInitError.code !== error.aiErrorType) {
         const priorityMap: Record<string, number> = {
           GPU_DRIVER_OUTDATED: 1,

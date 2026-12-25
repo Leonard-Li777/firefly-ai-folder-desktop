@@ -483,10 +483,8 @@ if (typeof (globalThis as any).DOMMatrix === 'undefined') {
 
 import { databaseService } from '../runtime-services/database/database-service'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
-import {
-  ConfigOrchestrator as AIPackageConfigOrchestrator,
-  LlamaIndexAIService
-} from '@firefly/electron-llamaIndex-service'
+import { ConfigOrchestrator as AIPackageConfigOrchestrator } from '@firefly/electron-llamaIndex-service'
+import { getGenerativeRuntimePort } from './runtime-composition'
 import { systemHealthService } from '../runtime-services/system/system-health-service'
 import { fileWatcherService } from '../runtime-services/filesystem/file-watcher-service'
 import { analysisQueueService } from '../runtime-services/analysis-queue-service'
@@ -1496,7 +1494,7 @@ registerQuitCoordinator({
   LicenseService,
   analysisQueueService,
   databaseService,
-  LlamaIndexAIService,
+  disposeGenerativeRuntime: () => getGenerativeRuntimePort().dispose(),
   postHogMain,
   devRuntimeController,
   flushLogsBeforeExit
