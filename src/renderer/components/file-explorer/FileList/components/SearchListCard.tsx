@@ -10,6 +10,9 @@ import {
 } from '@firefly/shared'
 import { UserTier } from '@firefly/types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
+import { openExternalLink } from '../../../../lib/external-link'
+import { isSearchFreeEdition } from '../../../../../shared/edition'
+import { resolveFullEditionWebsiteUrl } from '../../../../../shared/full-edition-url'
 import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
@@ -808,7 +811,13 @@ export const SearchListCardPure = React.memo(
     ])
 
     // 检测视频/音频切片区是否超过 3 行上限（兼容真实 DOM 实测与 jsdom 无布局兜底）
-    const activeChunksCount = isVideo ? videoChunks.length : isAudio ? audioChunks.length : 0
+    const showSearchFreeFullSearchPlaceholder =
+      isSearchFreeEdition() && isVideo && videoChunks.length > 0
+    const activeChunksCount = isVideo
+      ? videoChunks.length + (showSearchFreeFullSearchPlaceholder ? 1 : 0)
+      : isAudio
+        ? audioChunks.length
+        : 0
     const chunksMaxCollapsedHeight = isVideo
       ? videoChunksMaxCollapsedHeight
       : AUDIO_CHUNKS_MAX_COLLAPSED_HEIGHT
@@ -1135,6 +1144,26 @@ export const SearchListCardPure = React.memo(
                       onItemSelect={handleChunkSelect}
                     />
                   ))}
+                  {showSearchFreeFullSearchPlaceholder && (
+                    <button
+                      type="button"
+                      data-testid="search-free-full-video-search-placeholder"
+                      style={{
+                        height: `${chunkFrameHeight}px`,
+                        minWidth: `${Math.round(chunkFrameHeight * (16 / 9))}px`
+                      }}
+                      className="shrink-0 px-2 rounded border border-dashed border-border/60 bg-muted/35 hover:border-primary/60 hover:bg-primary/5 text-[10px] leading-tight text-muted-foreground/75 hover:text-primary flex items-center justify-center text-center transition-colors cursor-pointer select-none"
+                      onClick={e => {
+                        e.stopPropagation()
+                        void openExternalLink(
+                          resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' })
+                        )
+                      }}
+                      onDoubleClick={e => e.stopPropagation()}
+                    >
+                      <span>{t('需要全片搜索？')}</span>
+                    </button>
+                  )}
                 </div>
                 {(hasChunksOverflow || isChunksExpanded) && (
                   <button

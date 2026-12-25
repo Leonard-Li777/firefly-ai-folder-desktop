@@ -507,4 +507,65 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
     await svc.stopSession({ sessionId: sessionB.sessionId })
     expect(svc.isSubtitleForegroundActive()).toBe(false)
   })
+
+  it('萤核千寻 (bilingualSupported=false) 下完全跳过翻译模型检查与 MT 推理，直接推送原声 ASR 单语字幕', async () => {
+    const patches: any[] = []
+    const checkHealthSpy = vi.fn(async () => ({
+      modelReadiness: 'model_missing' as const,
+      modeCReason: null
+    }))
+    const translateSpy = vi.fn(async () => {
+      throw new Error('search_free 不得调用翻译引擎')
+    })
+    const svc = new SubtitleRuntimeService({
+      db,
+      bilingualSupported: false,
+      asrEngine: {
+        async transcribeWindow() {
+          return {
+            detectedLang: 'zh',
+            cues: [{ startMs: 1_000, endMs: 4_000, text: '同步空间使用教程演示' }]
+          }
+        }
+      },
+      mtEngine: {
+        checkHealth: checkHealthSpy,
+        translateCues: translateSpy
+      },
+      broadcaster: {
+        sendCuePatch: (_winId, evt) => patches.push(evt),
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      },
+      resolveVideoDurationMs: async () => 30_000
+    })
+
+    const res = await svc.startSession(12, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_search_free_asr',
+      filePath: 'F:\\lilun\\Desktop\\同步空间使用教程 [26_2, 3_5] 动画.纪录片.人文.mp4',
+      tgtLang: 'zh-CN',
+      bilingualMode: true,
+      playheadMs: 0
+    })
+
+    expect(res.executionMode).toBe('MODE_A')
+    expect(res.modelReadiness).toBe('ready')
+    expect(res.sessionId).toBeTruthy()
+
+    // 等待 P0 窗口泵送完成首窗 ASR 推送
+    const deadline = Date.now() + 2_000
+    while (patches.length === 0 && Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 20))
+    }
+
+    expect(checkHealthSpy).not.toHaveBeenCalled()
+    expect(translateSpy).not.toHaveBeenCalled()
+    expect(patches.length).toBeGreaterThan(0)
+    expect(patches[0].cues[0].srcText).toBe('同步空间使用教程演示')
+    expect(patches[0].cues[0].tgtText).toBe('同步空间使用教程演示')
+    expect(patches[0].cues[0].trStatus).toBe('TRANSLATED')
+
+    await svc.stopSession({ sessionId: res.sessionId })
+  })
 })

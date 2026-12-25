@@ -15,8 +15,58 @@ import {
 } from '../../stores/preview-overlay-store'
 import { TTSActionGroup } from '../common/TTSActionGroup'
 import { resolvePreviewExtension } from '../../lib/preview-utils'
-import { isCategory, FileCategory, logger, LogCategory } from '@firefly/shared'
+import {
+  isCategory,
+  FileCategory,
+  logger,
+  LogCategory,
+  DIMENSION_CODES,
+  SENSITIVE_TAG_CODES,
+  isSensitiveSubDimensionCode,
+  isSubLevelSensitiveTag
+} from '@firefly/shared'
+import { isSearchFreeEdition } from '../../../shared/edition'
+import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
+import { openExternalLink } from '../../lib/external-link'
 import { toast } from '../common/Toast'
+
+function hasSensitiveTagsInAnalysisResult(result: any): boolean {
+  if (!result || typeof result !== 'object') return false
+  if (Array.isArray(result.dimensionTags)) {
+    for (const group of result.dimensionTags) {
+      const dim = typeof group?.dimension === 'string' ? group.dimension : ''
+      const tags = Array.isArray(group?.tags) ? group.tags : []
+      if (tags.length === 0) continue
+      if (dim === DIMENSION_CODES.SENSITIVE_CONTENT || isSensitiveSubDimensionCode(dim)) {
+        return true
+      }
+      for (const tag of tags) {
+        const tagId = typeof tag?.id === 'string' ? tag.id : ''
+        if (
+          (tagId && SENSITIVE_TAG_CODES.has(tagId)) ||
+          isSubLevelSensitiveTag({ tagCode: tagId, tagName: tag?.name, viaParentCode: dim })
+        ) {
+          return true
+        }
+      }
+    }
+  }
+  if (Array.isArray(result.tagGroups)) {
+    for (const group of result.tagGroups) {
+      const tags = Array.isArray(group?.tags) ? group.tags : []
+      for (const tag of tags) {
+        const tagId = typeof tag?.id === 'string' ? tag.id : ''
+        if (
+          (tagId && SENSITIVE_TAG_CODES.has(tagId)) ||
+          isSubLevelSensitiveTag({ tagCode: tagId, tagName: tag?.name })
+        ) {
+          return true
+        }
+      }
+    }
+  }
+  return false
+}
 
 interface PreviewToolbarProps {
   /** 页面标识，用于操作对应页面的预览状态 */
@@ -75,9 +125,51 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   const [rateMenuPos, setRateMenuPos] = useState<{ top: number; left: number } | null>(null)
   const rateButtonRef = useRef<HTMLButtonElement>(null)
   const rateMenuRef = useRef<HTMLDivElement>(null)
+  const [hasSensitiveTag, setHasSensitiveTag] = useState(false)
+  const isSearchFree = isSearchFreeEdition()
 
   // 优先使用当前预览文件路径，避免 store 中残留其他页面的文件路径导致打开错误文件
   const targetFilePath = currentFilePath || storeFilePath
+
+  useEffect(() => {
+    if (!isSearchFree || !targetFilePath) {
+      setHasSensitiveTag(false)
+      return
+    }
+    let cancelled = false
+    const checkSensitiveTags = async () => {
+      try {
+        const result = await window.electronAPI?.getFileAnalysisResult?.(targetFilePath)
+        if (!cancelled) {
+          setHasSensitiveTag(hasSensitiveTagsInAnalysisResult(result))
+        }
+      } catch {
+        if (!cancelled) {
+          setHasSensitiveTag(false)
+        }
+      }
+    }
+    void checkSensitiveTags()
+
+    const handleRefresh = () => {
+      void checkSensitiveTags()
+    }
+    window.addEventListener('files-updated', handleRefresh)
+    window.addEventListener('smartname-updated', handleRefresh)
+    const cleanupQueue = window.electronAPI?.onAnalysisQueueUpdated?.(() => {
+      void checkSensitiveTags()
+    })
+    return () => {
+      cancelled = true
+      window.removeEventListener('files-updated', handleRefresh)
+      window.removeEventListener('smartname-updated', handleRefresh)
+      cleanupQueue?.()
+    }
+  }, [isSearchFree, targetFilePath])
+
+  const handleOpenSensitiveUpgradeWebsite = useCallback(() => {
+    void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+  }, [])
   const resolvedExt = resolvePreviewExtension({ filePath: targetFilePath, fileName })
   const hasReadableText = useMemo(
     () => Boolean(textContent && /\S/.test(textContent)),
@@ -191,13 +283,25 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
       {/* 左侧文件名与提示：flex-1 + min-w-0（flex-basis: 0%）确保空间不足时优先自适应收缩直至 0px 完全不显示，间距随内层一并归零 */}
       <div className="flex-1 min-w-0 overflow-hidden">
         <div className="flex items-center gap-2 pr-2 min-w-0">
-          <span
-            data-testid="preview-toolbar-filename"
-            className="text-xs font-semibold text-foreground/90 truncate min-w-0"
-            title={fileName}
-          >
-            {fileName}
-          </span>
+          {isSearchFree && hasSensitiveTag ? (
+            <button
+              type="button"
+              data-testid="search-free-sensitive-classification-cta"
+              onClick={handleOpenSensitiveUpgradeWebsite}
+              className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline truncate min-w-0 cursor-pointer text-left"
+              title={t('需要精细化敏感内容分类？')}
+            >
+              {t('需要精细化敏感内容分类？')}
+            </button>
+          ) : (
+            <span
+              data-testid="preview-toolbar-filename"
+              className="text-xs font-semibold text-foreground/90 truncate min-w-0"
+              title={fileName}
+            >
+              {fileName}
+            </span>
+          )}
           {/* 提示文字 - 小屏隐藏，空间不足时同样允许截断收缩 */}
           {showHint && hint && (
             <span className="text-[11px] text-muted-foreground/60 shrink min-w-0 truncate hidden lg:inline whitespace-nowrap">

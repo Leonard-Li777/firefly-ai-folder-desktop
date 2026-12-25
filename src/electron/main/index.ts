@@ -1,4 +1,8 @@
-// 【必须保持为第一条 import】在 logging-service / config-orchestrator 等模块「模块求值阶段」
+// 【必须保持为第一条 import】先于 worktree-bootstrap / app.getPath('userData') 与所有业务模块完成
+// 打包态版本身份守卫、globalThis.__FIREFLY_EDITION__ 同步与 @firefly/shared DI 注册。
+// @pitfall: 必须作为 index.ts 首条静态 import 执行；打包态身份缺失/冲突须在访问 userData 前 fail-fast 退出，禁止静默降级
+import './edition-bootstrap'
+// 【紧随其后】在 logging-service / config-orchestrator 等模块「模块求值阶段」
 // 捕获 app.getPath('userData') 之前完成 userData 隔离，否则配置与日志会写入 Electron 默认
 // 共享裸目录，导致 clear:user-data 后语言确认状态残留、启动不再进入欢迎向导。
 // 详见 ./worktree-bootstrap.ts 的说明。

@@ -27,6 +27,7 @@ import { useSettingsConfig, useSettingsStore } from '../../stores/settings-store
 import { usePluginCenterStore, formatPluginErrorMessage } from '../../stores/plugin-center-store'
 import { toast } from '../common/Toast'
 import { useAppRegion } from '../../lib/app-region'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import { t } from '@app/languages'
 
 /**
@@ -52,6 +53,7 @@ function formatBytes(bytes?: number): string {
  *  - 缩略图与语音缓存目录 (全局共享公共资源目录)
  */
 export const StorageEnergySettings: React.FC = () => {
+  const isSearchFree = isSearchFreeEdition()
   useSettingsConfig()
   const getConfigValue = useSettingsStore(s => s.getConfigValue)
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
@@ -345,15 +347,18 @@ export const StorageEnergySettings: React.FC = () => {
     }
   }
 
-  // 初始化拉取目录信息与监听进度
+  // 初始化拉取目录信息与监听进度（千寻模式无插件中心与插件存储目录，跳过插件目录拉取）
   useEffect(() => {
-    loadDirInfo()
     loadCommonResourceInfo()
+    if (isSearchFree) {
+      return
+    }
+    loadDirInfo()
     const unsubscribe = subscribeDirMigrationProgress()
     return () => {
       unsubscribe()
     }
-  }, [loadDirInfo, subscribeDirMigrationProgress])
+  }, [isSearchFree, loadDirInfo, subscribeDirMigrationProgress])
 
   /**
    * 选择新目录并校验
@@ -455,148 +460,153 @@ export const StorageEnergySettings: React.FC = () => {
         </p>
       </div>
 
-      {/* 智能休眠与能耗保护 */}
-      <Card className="p-4 bg-card dark:bg-card">
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <Label
-              htmlFor="smart-hibernation"
-              className="text-base font-medium text-card-foreground cursor-pointer"
-            >
-              {t('启用智能休眠节能')}
-            </Label>
-            <p className="text-sm text-muted-foreground">
-              {t(
-                '开启后将在模块闲置且电脑内存紧张时自动释放内存，为电脑节能省电；首次使用对应功能时需短暂加载，就绪后后续使用无需等待。'
-              )}
-            </p>
-          </div>
-          <Switch
-            id="smart-hibernation"
-            checked={getConfigValue<boolean>('ENABLE_SMART_MODULE_HIBERNATION' as any) ?? true}
-            onCheckedChange={checked => {
-              updateConfigValue('ENABLE_SMART_MODULE_HIBERNATION' as any, checked)
-            }}
-          />
-        </div>
-      </Card>
-
-      {/* 插件存储目录设置 (Issue 06 Spec §7.4) */}
-      <Card className="p-4" data-testid="plugin-dir-settings-card">
-        <div className="space-y-4">
-          <div>
-            <Label className="text-base font-medium">{t('插件存储目录')}</Label>
-            <p className="text-sm text-muted-foreground mt-1">
-              {t('存放 AI 大脑模型与功能扩展组件的本地文件夹')}
-            </p>
-          </div>
-
-          {/* 中文路径警告横幅 (RULE 2.16 & Spec §7.4) */}
-          {dirInfo?.defaultDirNonAscii && (
-            <div
-              data-testid="non-ascii-warning-banner"
-              className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs"
-            >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                {t(
-                  '当前默认插件存储路径包含中文字符，可能影响部分 AI 模型稳定运行，强烈建议更改到纯英文磁盘目录'
-                )}
-              </span>
-            </div>
-          )}
-
-          {/* 待重启提示条 */}
-          {dirPhase === 'PENDING_RESTART' && (
-            <div
-              data-testid="dir-pending-restart-card-banner"
-              className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs"
-            >
-              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{t('插件目录已迁移完成，需重启软件以加载新目录资源')}</span>
-              </div>
-              <Button
-                size="sm"
-                className="h-7 px-2.5 text-xs bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
-                onClick={() => restartApp()}
+      {/* 智能休眠与能耗保护（千寻模式隐藏） */}
+      {!isSearchFree && (
+        <Card className="p-4 bg-card dark:bg-card">
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <Label
+                htmlFor="smart-hibernation"
+                className="text-base font-medium text-card-foreground cursor-pointer"
               >
-                {t('立即重启')}
-              </Button>
+                {t('启用智能休眠节能')}
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  '开启后将在模块闲置且电脑内存紧张时自动释放内存，为电脑节能省电；首次使用对应功能时需短暂加载，就绪后后续使用无需等待。'
+                )}
+              </p>
             </div>
-          )}
+            <Switch
+              id="smart-hibernation"
+              checked={getConfigValue<boolean>('ENABLE_SMART_MODULE_HIBERNATION' as any) ?? true}
+              onCheckedChange={checked => {
+                updateConfigValue('ENABLE_SMART_MODULE_HIBERNATION' as any, checked)
+              }}
+            />
+          </div>
+        </Card>
+      )}
 
-          {/* 迁移中进度展示 */}
-          {dirPhase === 'MIGRATING' && (
-            <div
-              data-testid="dir-migration-progress-card"
-              className="space-y-2 p-3 bg-muted/40 rounded-lg border border-border"
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 font-medium text-primary">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  {t('正在迁移插件与模型文件...')}
-                </span>
-                <span className="font-mono text-muted-foreground">
-                  {dirMigrationProgress?.percentage ?? 0}% ({dirMigrationProgress?.copiedFiles ?? 0}{' '}
-                  / {dirMigrationProgress?.totalFiles ?? 0} {t('个文件')})
-                </span>
-              </div>
-              <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-primary h-full transition-all duration-300"
-                  style={{ width: `${dirMigrationProgress?.percentage ?? 0}%` }}
-                />
-              </div>
-              {dirMigrationProgress?.currentFile && (
-                <p className="text-[11px] text-muted-foreground truncate font-mono">
-                  {dirMigrationProgress.currentFile}
-                </p>
-              )}
-              <div className="flex justify-end pt-1">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleCancelMigration}
-                  className="h-7 text-xs"
-                >
-                  {t('取消迁移')}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* 路径展示与更改操作 */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-muted/30 border border-border">
-            <div className="space-y-1 min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <HardDrive className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span className="text-xs font-mono font-medium truncate select-all">
-                  {dirInfo?.currentPath || dirInfo?.currentDir || t('正在获取目录信息...')}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('已占用空间')}:{' '}
-                <span className="font-medium text-foreground">
-                  {formatBytes(dirInfo?.usedBytes)}
-                </span>
+      {/* 插件存储目录设置 (Issue 06 Spec §7.4，千寻模式隐藏) */}
+      {!isSearchFree && (
+        <Card className="p-4" data-testid="plugin-dir-settings-card">
+          <div className="space-y-4">
+            <div>
+              <Label className="text-base font-medium">{t('插件存储目录')}</Label>
+              <p className="text-sm text-muted-foreground mt-1">
+                {t('存放 AI 大脑模型与功能扩展组件的本地文件夹')}
               </p>
             </div>
 
-            <Button
-              size="sm"
-              variant="outline"
-              data-testid="change-plugin-dir-button"
-              disabled={dirPhase === 'MIGRATING' || isStartingMigration}
-              onClick={handlePickAndChangeDir}
-              className="h-8 px-3 text-xs shrink-0 cursor-pointer flex items-center gap-1.5"
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-              <span>{t('更改目录')}</span>
-            </Button>
+            {/* 中文路径警告横幅 (RULE 2.16 & Spec §7.4) */}
+            {dirInfo?.defaultDirNonAscii && (
+              <div
+                data-testid="non-ascii-warning-banner"
+                className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  {t(
+                    '当前默认插件存储路径包含中文字符，可能影响部分 AI 模型稳定运行，强烈建议更改到纯英文磁盘目录'
+                  )}
+                </span>
+              </div>
+            )}
+
+            {/* 待重启提示条 */}
+            {dirPhase === 'PENDING_RESTART' && (
+              <div
+                data-testid="dir-pending-restart-card-banner"
+                className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs"
+              >
+                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{t('插件目录已迁移完成，需重启软件以加载新目录资源')}</span>
+                </div>
+                <Button
+                  size="sm"
+                  className="h-7 px-2.5 text-xs bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
+                  onClick={() => restartApp()}
+                >
+                  {t('立即重启')}
+                </Button>
+              </div>
+            )}
+
+            {/* 迁移中进度展示 */}
+            {dirPhase === 'MIGRATING' && (
+              <div
+                data-testid="dir-migration-progress-card"
+                className="space-y-2 p-3 bg-muted/40 rounded-lg border border-border"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 font-medium text-primary">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    {t('正在迁移插件与模型文件...')}
+                  </span>
+                  <span className="font-mono text-muted-foreground">
+                    {dirMigrationProgress?.percentage ?? 0}% (
+                    {dirMigrationProgress?.copiedFiles ?? 0} /{' '}
+                    {dirMigrationProgress?.totalFiles ?? 0} {t('个文件')})
+                  </span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
+                  <div
+                    className="bg-primary h-full transition-all duration-300"
+                    style={{ width: `${dirMigrationProgress?.percentage ?? 0}%` }}
+                  />
+                </div>
+                {dirMigrationProgress?.currentFile && (
+                  <p className="text-[11px] text-muted-foreground truncate font-mono">
+                    {dirMigrationProgress.currentFile}
+                  </p>
+                )}
+                <div className="flex justify-end pt-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCancelMigration}
+                    className="h-7 text-xs"
+                  >
+                    {t('取消迁移')}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* 路径展示与更改操作 */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-muted/30 border border-border">
+              <div className="space-y-1 min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <HardDrive className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <span className="text-xs font-mono font-medium truncate select-all">
+                    {dirInfo?.currentPath || dirInfo?.currentDir || t('正在获取目录信息...')}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t('已占用空间')}:{' '}
+                  <span className="font-medium text-foreground">
+                    {formatBytes(dirInfo?.usedBytes)}
+                  </span>
+                </p>
+              </div>
+
+              <Button
+                size="sm"
+                variant="outline"
+                data-testid="change-plugin-dir-button"
+                disabled={dirPhase === 'MIGRATING' || isStartingMigration}
+                onClick={handlePickAndChangeDir}
+                className="h-8 px-3 text-xs shrink-0 cursor-pointer flex items-center gap-1.5"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                <span>{t('更改目录')}</span>
+              </Button>
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      )}
 
       {/* 全局共享缩略图与语音缓存目录卡片 */}
       <Card className="p-4" data-testid="common-resource-dir-card">
@@ -674,8 +684,9 @@ export const StorageEnergySettings: React.FC = () => {
         </div>
       </Card>
 
-      {/* 旧插件目录清理卡片 (Spec §7.4 & Issue 04) */}
-      {dirInfo?.previousPath &&
+      {/* 旧插件目录清理卡片 (Spec §7.4 & Issue 04，千寻模式隐藏) */}
+      {!isSearchFree &&
+        dirInfo?.previousPath &&
         !isOldDirCleanupDismissed &&
         dirInfo?.previousPathExists !== false && (
           <Card className="p-4 border-amber-500/20" data-testid="old-dir-cleanup-card">
@@ -768,9 +779,7 @@ export const StorageEnergySettings: React.FC = () => {
               ) : (
                 <ShieldCheck className="w-3.5 h-3.5" />
               )}
-              <span>
-                {isCheckingHealth ? t('正在检查健康状态...') : t('检查资料库健康状态')}
-              </span>
+              <span>{isCheckingHealth ? t('正在检查健康状态...') : t('检查资料库健康状态')}</span>
             </Button>
           </div>
 

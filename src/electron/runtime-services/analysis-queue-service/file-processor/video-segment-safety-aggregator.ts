@@ -6,6 +6,7 @@ import {
   concept,
   getCanonicalConceptName,
   isControlledTagCode,
+  isSubLevelSensitiveTag,
   logger,
   resolveVideoDurationSec,
   type ControlledTagPrefix,
@@ -25,6 +26,7 @@ import {
   mergePerceptionIntoContentMeta,
   readPerceptionFromContentMeta
 } from '../../../utils/exif-sanitizer'
+import { getEditionPolicy } from '../../../../shared/edition'
 
 export interface VideoSegmentSafetyAggregationInput {
   db: any
@@ -585,9 +587,25 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       }
       const catCode = resolveCode(mapping.parentCategoryName)
       pushNormalizedFactTag(catCode, mapping.parentCategoryName, DIMENSION_CODES.SENSITIVE_CONTENT)
-      pushNormalizedFactTag(subCode, subTag, mapping.rootCode)
+      // 萤核千寻（search_free）仅输出一级敏感类标签，所有子级细分标签一律过滤不输出
+      if (getEditionPolicy().getSensitiveTagPolicy() !== 'l1_only') {
+        pushNormalizedFactTag(subCode, subTag, mapping.rootCode)
+      }
     }
   }
+
+  const effectiveNormalizedTags =
+    getEditionPolicy().getSensitiveTagPolicy() === 'l1_only'
+      ? normalizedTags.filter(
+          t =>
+            !isSubLevelSensitiveTag({
+              tagCode: t.code,
+              viaParentCode: t.viaParentCode,
+              parentCodes: t.parentCodes,
+              codePath: t.codePath
+            })
+        )
+      : normalizedTags
 
   if (perceptionUpdated) {
     const nextMeta = mergePerceptionIntoContentMeta(contentRow?.meta, perceptionState, true)
@@ -602,11 +620,11 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
   }
 
   let tagsUpdated = false
-  if (normalizedTags.length > 0) {
+  if (effectiveNormalizedTags.length > 0) {
     TagReconciliationArbiter.reconcileAndSaveNormalized({
       db,
       fileFingerprint,
-      groundTruthTags: normalizedTags,
+      groundTruthTags: effectiveNormalizedTags,
       clearTagGroups: [],
       language,
       resolveControlledCode: input.resolveControlledCode

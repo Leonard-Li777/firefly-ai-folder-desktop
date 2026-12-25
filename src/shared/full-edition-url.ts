@@ -1,10 +1,14 @@
 /**
- * 萤核智能文件夹（完整版）按时区官网跳转公共工具
+ * 萤核智能文件夹（完整版）按时区官网跳转公共工具（薄转发层）
  *
- * 统一路由口径（与 apps/firefly-alight/src/utils/timezone-routing.ts 100% 一致）：
+ * 统一路由口径（与 apps/firefly-alight/src/utils/timezone-routing.ts 及 @firefly/shared::SITE_DOMAINS 100% 一致）：
  * - 中国大陆 5 个标准 IANA 时区白名单 → https://aifolder.iocn.cn
  * - 港澳台（Asia/Hong_Kong、Asia/Macau、Asia/Taipei）及海外任意时区 → https://www.aifolder.net
  */
+
+import { EDITION_MANIFEST, type FullEditionUtmMedium } from './edition/index'
+
+export type { FullEditionUtmMedium }
 
 export const MAINLAND_CHINA_TIMEZONES = new Set<string>([
   'Asia/Shanghai',
@@ -15,14 +19,7 @@ export const MAINLAND_CHINA_TIMEZONES = new Set<string>([
 ])
 
 export const FULL_EDITION_CN_ORIGIN = 'https://aifolder.iocn.cn'
-export const FULL_EDITION_INTL_ORIGIN = 'https://www.aifolder.net'
-
-export type FullEditionUtmMedium =
-  | 'about_dialog'
-  | 'settings_compare'
-  | 'bilingual_subtitle_hint'
-  | 'upgrade_banner'
-  | 'website'
+export const FULL_EDITION_INTL_ORIGIN = EDITION_MANIFEST.editions.full.identity.websiteOrigin
 
 export interface ResolveFullEditionUrlOptions {
   timeZone?: string

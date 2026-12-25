@@ -9,7 +9,7 @@ import { markUserInitiatedQuit } from './region-lifecycle'
 import { trayService } from '../runtime-services/system/tray-service'
 import { dirMigrationCoordinator } from '../runtime-services/system/dir-migration-coordinator'
 import { resolveAppRegion, getWorktreeInfo } from './worktree-env'
-import { isSearchFreeEdition } from '../../shared/edition'
+import { getEditionPolicy } from '../../shared/edition'
 import { t } from '@app/languages'
 import { mark, isEnabled as isStartupTimelineEnabled } from '@pro/perf/startup-timeline'
 import { getCachedPerfFlagsArguments } from './perf-flags'
@@ -408,7 +408,7 @@ export const focusSplashOrMainWindow = (): void => {
  * - 萤核千寻（search_free）：按用户所选语言自动切换，中文（zh*）显示 boot_alight.jpg，其余语言统一显示 boot_alight_en.jpg
  */
 export const resolveSplashBootImageName = (): string => {
-  if (!isSearchFreeEdition()) {
+  if (!getEditionPolicy().isSearchFree) {
     const appRegion = resolveAppRegion()
     return appRegion === 'cn' ? 'boot.jpg' : 'boot_en.jpg'
   }
@@ -449,7 +449,8 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: true
+      sandbox: true,
+      additionalArguments: [`--firefly-edition=${getEditionPolicy().edition}`]
     }
   })
   splashWindowInstance = splashWindow
@@ -580,6 +581,7 @@ const createMainWindowNow = (): BrowserWindow => {
         `--is-packaged=${app.isPackaged}`,
         `--app-region=${appRegion}`,
         `--peer-region=${getWorktreeInfo()?.peerRegion || (appRegion === 'cn' ? 'intl' : 'cn')}`,
+        `--firefly-edition=${getEditionPolicy().edition}`,
         ...(isStartupTimelineEnabled() ? ['--ff-startup-timeline=1'] : []),
         // bootstrap 期配置库不可读时经 perf-flags.json 镜像同步注入启动开关（TM-W2 / B8）
         ...getCachedPerfFlagsArguments(resolvePerfFlagsUserDataDir()),
@@ -815,6 +817,7 @@ export const createPreviewWindow = (params: { filePath: string; extension: strin
       additionalArguments: [
         `--is-packaged=${app.isPackaged}`,
         `--app-region=${resolveAppRegion()}`,
+        `--firefly-edition=${getEditionPolicy().edition}`,
         // bootstrap 期配置库不可读时经 perf-flags.json 镜像同步注入启动开关（TM-W2 / B8）
         ...getCachedPerfFlagsArguments(resolvePerfFlagsUserDataDir())
       ]
@@ -892,6 +895,7 @@ export const createQueueWindow = (): BrowserWindow => {
       additionalArguments: [
         `--is-packaged=${app.isPackaged}`,
         `--app-region=${resolveAppRegion()}`,
+        `--firefly-edition=${getEditionPolicy().edition}`,
         // bootstrap 期配置库不可读时经 perf-flags.json 镜像同步注入启动开关（TM-W2 / B8）
         ...getCachedPerfFlagsArguments(resolvePerfFlagsUserDataDir())
       ]

@@ -20,6 +20,8 @@ import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 import { Button } from '../ui/button'
 
 import { PaymentFlowDialog } from '../tier/PaymentFlowDialog'
+import { WechatQRDialog } from '../tier/WechatQRDialog'
+import { AboutDialog } from '../settings/about-dialog'
 import { ResourceContentionBanner } from './ResourceContentionBanner'
 import { BodyIndexRebuildingHint } from '../common/BodyIndexRebuildingHint'
 import { WorkspacePendingConfigBanner } from './WorkspacePendingConfigBanner'
@@ -37,7 +39,8 @@ import NewsTicker from './header/NewsTicker'
 import { subscribeSharedTicker } from './header/header-clock'
 import { getDevBuildLabel } from '../common/footer-display-helpers'
 import { markFirstAnalyzedAutoJumpDone } from '../../hooks/useFirstAnalyzedAutoJump'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionIdentity, isSearchFreeEdition } from '../../../shared/edition'
+import { openExternalLink } from '../../lib/external-link'
 
 interface DirectoryHeaderProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
@@ -270,6 +273,39 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
     )
 
     const isSearchFree = isSearchFreeEdition()
+    const [wechatQrOpen, setWechatQrOpen] = useState(false)
+    const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
+    // 萤核千寻：顶部轮播固定使用本地预置品牌 Slogan 与实用小贴士，不从网络拉取消息
+    const searchFreeTickerItems = useMemo<LatestNewsItem[]>(() => {
+      if (!isSearchFree) return []
+      return [
+        {
+          text: t(
+            '萤核千寻 · 免费、纯本地离线的智能搜文件工具，数据不出本机，低配轻薄本也能流畅运行'
+          )
+        },
+        {
+          text: t('小贴士：善用文件准入与包含规则，可按路径或后缀精准滤掉不需要扫描的文件')
+        },
+        {
+          text: t('小贴士：搜索框支持按画面内容、文档正文或语义描述查找，记不清文件名也能秒搜定位')
+        },
+        {
+          text: t('小贴士：支持 300+ 文件格式直接预览，搜索视频画面可直接定位到对应时间帧')
+        },
+        {
+          text: t('小贴士：通过左侧标签维度树组合筛选，可快速在海量资料中收敛目标文件')
+        },
+        {
+          text: t(
+            '小贴士：首次导入大目录时后台自动建库，分析期间随时可搜已入库文件，闲置自动降载省电'
+          )
+        },
+        {
+          text: t('隐私承诺：所有索引与识别均在本地完成，不上传任何文件内容，断网环境同样正常使用')
+        }
+      ]
+    }, [isSearchFree, activeLanguage, i18nReadyVersion])
     const ALL_STEPS: Step[] = [
       { key: 'real', label: t('真实目录'), path: '/real-directory', icon: 'folder' },
       {
@@ -570,11 +606,12 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           {/* Right Side: News & Controls */}
           <div className="flex items-center justify-end space-x-3 flex-1 min-w-0 relative z-[105]">
             {/* News Carousel: J-03 下沉 NewsTicker 叶节点，5000ms tick 不再带动整个 Header 重渲染 */}
-            {!isEnterprise && !isSearchFree && (
+            {!isEnterprise && (
               <NewsTicker
-                latestNews={latestNews}
+                latestNews={isSearchFree ? searchFreeTickerItems : latestNews}
                 open={isNewsDropdownOpen}
                 onOpenChange={setIsNewsDropdownOpen}
+                dropdownTitle={isSearchFree ? t('使用小贴士') : undefined}
               />
             )}
 
@@ -650,6 +687,59 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 />
                 <span>{t('设置')}</span>
               </button>
+
+              {/* 萤核千寻：设置按钮旁展示官网、微信群与关于入口 */}
+              {isSearchFree && (
+                <>
+                  <button
+                    type="button"
+                    data-no-drag
+                    data-testid="header-website-btn"
+                    onClick={() => {
+                      void openExternalLink(getEditionIdentity().websiteOrigin)
+                    }}
+                    style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                    className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
+                    title={t('官网')}
+                  >
+                    <MaterialIcon
+                      icon="language"
+                      className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
+                    />
+                    <span>{t('官网')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-drag
+                    data-testid="header-wechat-group-btn"
+                    onClick={() => setWechatQrOpen(true)}
+                    style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                    className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
+                    title={t('微信群')}
+                  >
+                    <MaterialIcon
+                      icon="forum"
+                      className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
+                    />
+                    <span>{t('微信群')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-drag
+                    data-testid="header-about-btn"
+                    onClick={() => setAboutDialogOpen(true)}
+                    style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                    className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
+                    title={t('关于')}
+                  >
+                    <MaterialIcon
+                      icon="info"
+                      className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
+                    />
+                    <span>{t('关于')}</span>
+                  </button>
+                </>
+              )}
 
               {/* Window Controls */}
               <div
@@ -1612,6 +1702,10 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           >
             <div className="h-full w-full bg-gradient-to-r from-transparent via-primary to-transparent animate-indeterminate-bar" />
           </div>
+        )}
+        {isSearchFree && <WechatQRDialog open={wechatQrOpen} onOpenChange={setWechatQrOpen} />}
+        {isSearchFree && aboutDialogOpen && (
+          <AboutDialog open={aboutDialogOpen} onOpenChange={setAboutDialogOpen} />
         )}
       </header>
     )

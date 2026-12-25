@@ -4048,25 +4048,6 @@ export default {
   '22201': 'Exemplos: carro esporte vermelho, hongsepaoche, hspc',
   '22207': 'Nenhum documento correspondente foi recuperado. Tente alterar as palavras-chave',
   '22208': 'Preparando lista de pesquisa...',
-  '22209':
-    'Há muitos arquivos a serem classificados ({count} no total, excedendo o {limit} recomendado para um único lote). Você pode classificar apenas os {limit} superiores ou ir para a filtragem manual:',
-  '22210': 'Classifique apenas o primeiro {limit} (comece agora)',
-  '22211': 'Vá para a filtragem manual',
-  '22212': 'Os arquivos a serem organizados são grandes',
-  '22214':
-    'Para garantir a qualidade do clustering profundo de IA e da resposta de segundo nível, recomenda-se que uma única classificação seja limitada a arquivos {limit}. Escolha o plano de implementação adequado para este acordo:',
-  '22215': 'Recomendado · Comece agora',
-  '22216': 'Organize apenas os primeiros {limit} arquivos',
-  '22217': 'Não bloqueia o processo',
-  '22218':
-    'Os primeiros arquivos {limit} são carregados primeiro para clustering de IA e derivação de classificação. Os arquivos {rest} restantes são deixados como estão e podem ser classificados em lotes posteriormente.',
-  '22219':
-    'Entre no processo de classificação imediatamente, sem necessidade de selecionar manualmente um por um',
-  '22220': 'Vá para a página "Analisado" para filtrar manualmente',
-  '22221':
-    'Selecione a coleção de arquivos de destino que deseja organizar por combinação livre de rótulos de dimensão, categorias de arquivo (como apenas imagens/documentos) ou subdiretórios especificados.',
-  '22222': 'Adequado para cenários que exigem arquivamento refinado para categorias específicas',
-  '22224': 'Ainda não organizado, permaneça na página atual',
   '22227':
     'Os primeiros arquivos {count} foram carregados, deixando os arquivos restantes como estão para classificação posterior.',
   '22246': 'Formato de imagem não suportado',
@@ -4077,13 +4058,6 @@ export default {
   '22254': 'Alterar o nome do arquivo inteligente do modelo',
   '22255': 'Alterar rótulo',
   '22256': 'Esta página salva automaticamente um rascunho',
-  '22257':
-    'Os primeiros arquivos {limit} foram interceptados (originalmente {count} no total, excedendo o {limit} recomendado em um único lote). Os arquivos restantes permanecem no diretório original:',
-  '22258':
-    'Atualmente em modo de classificação completo ({count} itens no total, excedendo {limit} itens recomendados para um único lote). Um único cálculo em grande escala aumentará significativamente o consumo de tempo e memória da IA:',
-  '22259':
-    'Um único cálculo extremamente grande aumentará significativamente o uso de memória e o tempo de resposta da IA (complexidade O(N²)), e a granularidade do clustering de diretórios poderá se tornar mais ampla.',
-  '22260': 'Entendo os riscos, mas ainda quero organizar todos os arquivos {count}',
   '22261':
     'Quando o diretório predefinido for inadequado, o AI criará automaticamente um novo diretório de categoria para armazenar os arquivos.',
   '22262': 'Permitir que a IA adicione novos diretórios',
@@ -11508,14 +11482,72 @@ export default {
   '35488':
     '[Calibração abrangente da experiência multilíngue] Adicionadas instruções completas para 10 idiomas na Microsoft App Store, otimizou o cabeçalho da fila de análise e vários prompts de interface e corrigiu os detalhes de exibição da tradução e exibição do nome do idioma.',
   '35498': 'O diretório de plugins antigo foi limpo e foram libertados {size} de espaço',
+  '35552': 'A versão atual usa apenas mecanismos de pesquisa locais',
+  '35553':
+    'O número de arquivos a serem classificados desta vez excede o limite superior da capacidade de agrupamento automático único. Recomenda-se classificá-los em diretórios ou lotes.',
+  '35554': 'Esta classificação foi interrompida.',
+  '35555':
+    'A CPU continuará ocupada durante a análise do arquivo. Se a pesquisa travar, você poderá pausar a fila de análise e ceder o poder de computação à operação atual.',
+  '35558': 'Selecione uma pasta local para recuperar',
+  '35559':
+    'Análise semântica de IA local, sem necessidade de upload para a nuvem, você pode iniciar a recuperação após selecionar uma pasta',
+  '35560': 'Selecione a pasta',
+  '35561': 'Os dados são retidos apenas localmente no dispositivo e estão disponíveis off-line',
+  '35562': 'Precisa de leitura em voz alta ou tradução multilíngue?',
+  '35564': 'Precisa de arrumação?',
+  '35565': 'Reconhecendo legendas em tempo real...',
+  '35566': 'Precisa refinar a classificação de conteúdo confidencial?',
+  '35567': 'Precisa de rótulos de linha do tempo completos?',
+  '35568': 'Precisa de legendas bilíngues?',
+  '35569':
+    'Firefly Qianxun · Ferramenta de pesquisa de arquivos inteligente gratuita, puramente local e offline, os dados não saem da máquina e podem funcionar sem problemas, mesmo em notebooks finos e leves de baixo custo',
+  '35570':
+    'Dicas: Faça bom uso das regras de acesso e inclusão de arquivos para filtrar com precisão os arquivos que não precisam ser verificados por caminho ou sufixo.',
+  '35571':
+    'Dicas: A caixa de pesquisa oferece suporte à pesquisa por conteúdo da tela, texto do documento ou descrição semântica. Mesmo que não se lembre do nome do arquivo, você pode pesquisá-lo e localizá-lo em segundos.',
+  '35572':
+    'Dicas: Suporta visualização direta de mais de 300 formatos de arquivo e a pesquisa de imagens de vídeo pode localizar diretamente o período de tempo correspondente',
+  '35573':
+    'Dicas: Filtre a combinação da árvore de dimensões de rótulos à esquerda para convergir rapidamente os arquivos de destino em dados massivos',
+  '35574':
+    'Dicas: Ao importar um diretório grande pela primeira vez, o plano de fundo cria automaticamente um banco de dados. Durante a análise, você pode pesquisar arquivos no banco de dados a qualquer momento. Quando inativo, ele baixa automaticamente para economizar energia.',
+  '35575':
+    'Compromisso de privacidade: toda indexação e identificação são concluídas localmente, nenhum conteúdo do arquivo é carregado e pode ser usado normalmente mesmo se a rede estiver desconectada.',
+  '35577': 'Dicas de uso',
+  '35578': 'Site oficial',
+  '35579': 'Grupo WeChat',
+  '35580': 'Sobre',
+  '35581': 'Selecione a pasta local',
+  '35582': 'Pesquisa offline local, selecione o diretório para iniciar imediatamente',
+  '35583': 'A Firefly AI Folder suporta legendas bilíngues',
+  '35584': 'Sobre Firefly Qianxun',
+  '35585':
+    'Veja a versão de Firefly Qianxun, status do motor, compromisso de privacidade e informações de atualização',
   '35586': 'Sair e cancelar a migração',
   '35587': 'Manter em execução',
   '35588': 'A migrar o diretório de plugins',
   '35589':
     'A migração de diretório está em curso. Fechar a aplicação irá abortar a migração e reverter automaticamente os dados copiados. Tem a certeza de que pretende sair?',
+  '35591':
+    'Ferramenta de pesquisa de arquivos inteligente de desktop off-line local gratuita, compatível com todos os hardwares (incluindo laptops finos e leves de baixo custo)',
   '35593': 'Abrir janela principal',
   '35594': 'Nenhum diretório de trabalho adicionado',
   '35596': 'Sair',
+  '35597': 'Sobre o autor',
+  '35598':
+    'Firefly Qianxun foi desenvolvido por um desenvolvedor independente (seaeye) e ainda está evoluindo. Agradecemos comunicação e feedback a qualquer momento.',
+  '35599': '© 2026 Firefly Qianxun. Todos os direitos reservados.',
+  '35600': 'O principal artefato do mesmo autor · Firefly AI Folder',
+  '35601': 'Código aberto e gratuito',
+  '35602': 'Saber mais',
+  '35603':
+    'Além disso, o autor também passou dois anos trabalhando em tempo integral para aprimorar de forma independente a ferramenta de organização de arquivos de última geração "Firefly AI Folder". Além de incluir totalmente todas as funções do Hotaru Core Chihiro, ele também oferece:',
+  '35604': 'Vídeo de 3 horas de duração com pesquisa completa e legendas bilíngues',
+  '35605':
+    'Suporta recuperação completa de até 3 horas de conteúdo de vídeo com legendas bilíngues',
+  '35606': 'Nomes de arquivos e descrições de arquivos inteligentes mais naturais e completos',
+  '35607':
+    'Gere automaticamente nomenclaturas inteligentes completas e resumos detalhados de conteúdo que sejam simples e fáceis de entender.',
   '35608': 'O caminho do ficheiro está vazio ou não é uma string',
   '35609': 'FFmpeg não está pronto',
   '35610': 'Tarefa de extração de fotogramas cancelada',
@@ -11525,8 +11557,30 @@ export default {
   '35614': 'Falha na extração de fotogramas: {reason}',
   '35615': 'O resultado da extração de fotogramas está vazio',
   '35616': 'O resultado da extração de fotogramas não é um WebP válido',
+  '35617': 'Diretório virtual multidimensional poderoso e classificação automática de IA local',
+  '35618':
+    'Classifique automaticamente de acordo com múltiplas dimensões e organize de forma inteligente com um clique, diga adeus à criação manual de pastas',
+  '35619':
+    'Exportação sem perdas com uso zero de disco e pode ser aberta diretamente por qualquer software',
+  '35620':
+    'Suporta exportar o diretório organizado e abri-lo diretamente com qualquer software. Ele não ocupa nenhum espaço em disco e não precisa mover o diretório e os arquivos originais.',
+  '35621': 'Suporte à exportação para diretório real',
+  '35622':
+    'Implementação com um clique para organizar a solução em um diretório real, proporcionando uma área de trabalho limpa e um diretório de download',
+  '35623': '：',
+  '35624':
+    'Estilo de interface, regras de exclusão global, identificação de unidade mínima e economia de energia de armazenamento',
   '35625':
     'O armazenamento local está a ser inicializado. Aguarda um momento e clica em Tentar novamente.',
+  '35626': 'Clique para ir ao site oficial da Firefly para conhecer a versão completa',
+  '35627': 'Precisa de mais diretórios de trabalho?',
+  '35628': 'Núcleo de fogo Chihiro',
+  '35629': 'Precisa pesquisar o filme inteiro?',
+  '35630': 'Vá para filtrar alguns arquivos',
+  '35631':
+    'Atualmente há {count} arquivos no total. O sistema irá classificá-los automaticamente em lotes. Você pode interrompê-los a qualquer momento durante o processo.',
+  '35632':
+    'Alguns arquivos não podem ser classificados automaticamente e podem ser ajustados manualmente.',
   '35633':
     'O formato de nomenclatura é inválido. Verifica se existem caracteres inválidos, parênteses por fechar ou delimitadores no início ou no fim.',
   '35639':

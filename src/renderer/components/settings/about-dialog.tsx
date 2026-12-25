@@ -21,6 +21,9 @@ import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
 import {
+  ALIGHT_GITHUB_REPO_URL,
+  ALIGHT_SITE_ORIGIN,
+  buildOfficialUpdatesUrl,
   getOfficialSiteDomain,
   getSupportEmail,
   getTelegramChannelUrl,
@@ -47,6 +50,7 @@ import {
 } from '../../../shared/types/update-state'
 import { UpdateChangelogDialog } from '../update/UpdateChangelogDialog'
 const appLogo = new URL('../../assets/logo_128.png', import.meta.url).href
+const alightLogo = new URL('../../assets/logo_alight.png', import.meta.url).href
 
 interface AboutDialogProps {
   open: boolean
@@ -258,7 +262,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-2xl bg-card border border-border/70 shadow-md p-2 flex items-center justify-center mb-3">
                 <img
-                  src={appLogo}
+                  src={isSearchFreeEdition() ? alightLogo : appLogo}
                   alt={isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
                   className="w-full h-full object-contain rounded-xl"
                 />
@@ -317,41 +321,44 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     {t('前往 Microsoft Store 检查更新')}
                   </Button>
                 )}
-                {isSearchFreeEdition() && (
+                {isSearchFreeEdition() ? (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
                     onClick={() => {
-                      const url = resolveFullEditionWebsiteUrl({
-                        utmMedium: 'about_dialog'
-                      })
-                      void openExternalLink(url)
+                      void openExternalLink(buildOfficialUpdatesUrl(__APP_VERSION__))
                     }}
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                    {t('了解萤核智能文件夹完整版')}
-                  </Button>
-                )}
-                {canViewChangelog && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                    onClick={() => setShowChangelogModal(true)}
                   >
                     <MaterialIcon icon="update" className="mr-1.5 text-sm" />
                     {t('查看更新日志')}
+                    <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
                   </Button>
+                ) : (
+                  canViewChangelog && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
+                      onClick={() => setShowChangelogModal(true)}
+                    >
+                      <MaterialIcon icon="update" className="mr-1.5 text-sm" />
+                      {t('查看更新日志')}
+                    </Button>
+                  )
                 )}
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                  onClick={() => openExternalLink(getOfficialSiteDomain())}
+                  onClick={() =>
+                    openExternalLink(
+                      isSearchFreeEdition() ? ALIGHT_SITE_ORIGIN : getOfficialSiteDomain()
+                    )
+                  }
                 >
                   <MaterialIcon icon="language" className="mr-1.5 text-sm" />
                   {t('访问官网')}
@@ -362,7 +369,11 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   variant="outline"
                   size="sm"
                   className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                  onClick={() => openExternalLink(GITHUB_REPO_URL)}
+                  onClick={() =>
+                    openExternalLink(
+                      isSearchFreeEdition() ? ALIGHT_GITHUB_REPO_URL : GITHUB_REPO_URL
+                    )
+                  }
                 >
                   <MaterialIcon icon="code" className="mr-1.5 text-sm" />
                   GitHub
@@ -488,16 +499,11 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                       <Sparkles className="w-3.5 h-3.5" />
                     </span>
                     <h3 className="text-xs sm:text-sm font-semibold text-foreground">
-                      {t('关于萤核千寻')}
+                      {t('关于作者')}
                     </h3>
                   </div>
-                  <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
-                    {t(
-                      '支持标签维度树、智能秒搜万物、精准定位视频帧与 300+ 文件格式直接预览，兼容低配轻薄本，免费、离线、无广告。'
-                    )}
-                  </p>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    {t('萤核千寻由（seaeye）开发，仍在持续进化中，欢迎随时交流与反馈。')}
+                    {t('萤核千寻由独立开发者（seaeye）开发，仍在持续进化中，欢迎随时交流与反馈。')}
                   </p>
                   <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted-foreground">
                     <span className="font-mono opacity-80">

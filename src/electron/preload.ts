@@ -21,8 +21,8 @@ import { mediaAiApi } from './preload/media-ai'
 import { systemApi } from './preload/system-api'
 import { regionApi } from './preload/region'
 
-// argv/region 派生量（exposeInMainWorld 区段直接使用）
-import { appRegion } from './preload/shared-context'
+// argv/region/edition 派生量（exposeInMainWorld 区段直接使用）
+import { appRegion, fireflyEdition } from './preload/shared-context'
 
 // 模块化资源与插件中心生命周期桥
 import {
@@ -64,8 +64,9 @@ if (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__) {
   }
 }
 
-// 暴露API到渲染进程
+// 暴露API到渲染进程（含主进程透传的只读 __FIREFLY_EDITION__ 身份，保证主进程 / Preload / Renderer 三端一致）
 contextBridge.exposeInMainWorld('__APP_REGION__', appRegion)
+contextBridge.exposeInMainWorld('__FIREFLY_EDITION__', fireflyEdition)
 contextBridge.exposeInMainWorld('electronAPI', electronAPI)
 contextBridge.exposeInMainWorld('modularResource', modularResourcePreloadBridge)
 contextBridge.exposeInMainWorld('hibernation', hibernationPreloadBridge)

@@ -1,0 +1,395 @@
+name: MSIX Standalone Release Build & E2E Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: '指定构建的精确 Commit SHA（留空则取当前分支 HEAD）'
+        required: false
+        type: string
+        default: ''
+      msix_version:
+        description: '可选覆盖 MSIX 版本号（三段纯数字如 4.3.2；留空则使用 package.json 版本）'
+        required: false
+        type: string
+        default: ''
+      release_tag_for_e2e:
+        description: 'E2E 关联的 GitHub Release Tag（留空自动取 v<package.json版本>，仅用于复用离线插件上下文）'
+        required: false
+        type: string
+        default: ''
+      build_region:
+        description: '构建区域（默认 CN，与正式 release 通道一致）'
+        required: false
+        type: choice
+        default: 'CN'
+        options:
+          - 'CN'
+          - 'INTL'
+      enable_bla_harden:
+        description: '启用 BLA 分层防逆向加固（与正式发版对齐，默认 true）'
+        required: false
+        type: boolean
+        default: true
+      run_e2e:
+        description: '构建完成后自动执行完整 MSIX E2E 门禁（Add-AppxPackage + OPC/容器冒烟 + Playwright）'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: msix-release-verify-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # ==============================================================================
+  # Job 1: 独立构建 Microsoft Store MSIX（零 R2 写入、零 GitHub Release 变更、跳过 macOS/Linux）
+  # ==============================================================================
+  build-msix:
+    name: Build Windows MSIX (Standalone, Skip R2)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      NODE_VERSION: '24.15.0'
+      PNPM_VERSION: '11.26.0'
+      ELECTRON_VERSION: '45.2.1'
+    outputs:
+      pkg_version: ${{ steps.meta.outputs.pkg_version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      msix_artifact_name: ${{ steps.meta.outputs.msix_artifact_name }}
+    steps:
+      - name: 校验专用凭据非空
+        shell: bash
+        env:
+          PRO_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ -z "$PRO_TOKEN" ]; then
+            echo "::error::缺失 PRO_SUBMODULE_TOKEN 专用凭据！"
+            exit 1
+          fi
+
+      - name: Checkout Open-Source Desktop Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+
+      - name: 解析 pro gitlink SHA（git ls-tree 四重断言）
+        id: resolve_pro
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          ENTRY=$(git ls-tree HEAD pro)
+          [ -n "$ENTRY" ] || { echo "::error::未找到 pro gitlink"; exit 1; }
+          MODE=$(echo "$ENTRY" | awk '{print $1}')
+          TYPE=$(echo "$ENTRY" | awk '{print $2}')
+          PRO_SHA=$(echo "$ENTRY" | awk '{print $3}')
+          [ "$MODE" = "160000" ] && [ "$TYPE" = "commit" ] && [[ "$PRO_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::pro gitlink 四重断言失败: $ENTRY"; exit 1;
+          }
+          echo "pro_sha=$PRO_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Private Pro Module (Pinned to Gitlink SHA)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ steps.resolve_pro.outputs.pro_sha }}
+
+      - name: 二次比对 pro HEAD
+        shell: bash
+        env:
+          EXPECTED_PRO_SHA: ${{ steps.resolve_pro.outputs.pro_sha }}
+        run: |
+          ACTUAL=$(git -C pro rev-parse HEAD)
+          [ "$ACTUAL" = "$EXPECTED_PRO_SHA" ] || { echo "::error::pro HEAD 漂移"; exit 1; }
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 解析 MSIX 版本与产物元数据
+        id: meta
+        shell: bash
+        env:
+          INPUT_MSIX_VERSION: ${{ inputs.msix_version }}
+          INPUT_RELEASE_TAG_FOR_E2E: ${{ inputs.release_tag_for_e2e }}
+        run: |
+          BASE_VER=$(node -p "require('./package.json').version")
+          PKG_VER="${INPUT_MSIX_VERSION:-$BASE_VER}"
+          PKG_VER="${PKG_VER#v}"
+          if ! [[ "$PKG_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::MSIX 版本号必须为三段纯数字 (X.Y.Z)，当前值: $PKG_VER"
+            exit 1
+          fi
+          if [ -n "$INPUT_MSIX_VERSION" ] && [ "$PKG_VER" != "$BASE_VER" ]; then
+            echo "🔧 临时覆写本次构建 package.json 版本: $BASE_VER -> $PKG_VER"
+            TARGET_VER="$PKG_VER" node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.TARGET_VER;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+          fi
+          E2E_TAG="${INPUT_RELEASE_TAG_FOR_E2E:-v$BASE_VER}"
+          echo "pkg_version=$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$E2E_TAG" >> "$GITHUB_OUTPUT"
+          echo "msix_artifact_name=msix-windows-x64-$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "📦 MSIX Version: $PKG_VER | E2E Release Context Tag: $E2E_TAG | Artifact: msix-windows-x64-$PKG_VER"
+
+      - name: 配置 pnpm store 与 Electron 独立缓存路径
+        shell: pwsh
+        run: |
+          $pnpmStore = Join-Path $env:RUNNER_TEMP 'pnpm-store'
+          $electronCache = Join-Path $env:RUNNER_TEMP 'electron-cache'
+          New-Item -ItemType Directory -Force -Path $pnpmStore, $electronCache | Out-Null
+          "pnpm_config_store_dir=$pnpmStore" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "pnpm_config_package_import_method=copy" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ELECTRON_CACHE=$electronCache" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Cache pnpm store (Windows)
+        id: cache-pnpm-store
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-v2-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-v2-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: Cache Electron binary (Windows)
+        id: cache-electron
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/electron-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          echo "📦 Windows cache-hit: pnpm-store=${{ steps.cache-pnpm-store.outputs.cache-hit }}, electron=${{ steps.cache-electron.outputs.cache-hit }}"
+          pnpm install --no-frozen-lockfile
+          if ! node -e "require.resolve('agent-base'); require.resolve('https-proxy-agent'); require.resolve('electron')" 2>/dev/null; then
+            echo "⚠️ [Windows pnpm-store Gate] 检测到关键依赖解析异常，自动清空 store 并干净重装..."
+            rm -rf "${pnpm_config_store_dir}" node_modules
+            mkdir -p "${pnpm_config_store_dir}"
+            pnpm install --no-frozen-lockfile --force
+            node -e "require.resolve('agent-base'); require.resolve('https-proxy-agent'); require.resolve('electron')"
+          fi
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+
+      - name: Approve all builds
+        run: pnpm approve-builds --all
+
+      - name: Set up Visual Studio shell
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure node-gyp MSVS version
+        shell: pwsh
+        run: |
+          $vswhere = Get-Command vswhere.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $vswhere) {
+            $possiblePaths = @(
+              "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe",
+              "${env:ProgramFiles}\Microsoft Visual Studio\Installer\vswhere.exe"
+            )
+            $vswhere = $possiblePaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $vswhere) { throw "vswhere.exe not found" }
+          $vsVer = & $vswhere -latest -property catalog_productLineVersion
+          echo "VS Product Line Version: $vsVer"
+          echo "GYP_MSVS_VERSION=$vsVer" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Rebuild native dependencies
+        run: pnpm run rebuild:all
+        env:
+          VCINSTALLDIR: ''
+
+      - name: Install Sharp cross-platform dependencies
+        run: pnpm run install-sharp-cross-platform
+
+      - name: Create Production Env
+        shell: bash
+        env:
+          ENV_DESKTOP_BUILD_B64: ${{ secrets.ENV_DESKTOP_BUILD }}
+          ENV_BASE_B64: ${{ secrets.ENV_BASE }}
+          ENV_PROD_B64: ${{ secrets.ENV_PROD }}
+        run: |
+          if [ -n "$ENV_DESKTOP_BUILD_B64" ]; then
+            echo "$ENV_DESKTOP_BUILD_B64" | base64 --decode > .env
+            cp .env .env.production
+          else
+            echo "$ENV_BASE_B64" | base64 --decode > .env
+            echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          fi
+
+      - name: Cache/Restore preset resources
+        id: cache-presets
+        uses: actions/cache@v4
+        with:
+          path: build/presetResources
+          key: desktop-presets-windows-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
+          restore-keys: |
+            desktop-presets-windows-v4-
+
+      - name: Checkout firefly-resources & compute build-identity
+        id: identity
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          FIREFLY_PRIVATE_RESOURCES_DIR="${GITHUB_WORKSPACE}/../firefly-resources-private" \
+            node pro/scripts/ci/write-build-identity.js --write-github-outputs
+
+      - name: Fetch workspace-built resources (semantic.pack, tags_text_embeddings.bin & text-nsfw configs)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+        run: |
+          test -n "${GH_TOKEN:-}"
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "semantic.pack" \
+            --dir build/extraResources/semantic \
+            --clobber
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "tags_text_embeddings.bin" \
+            --dir build/extraResources/models \
+            --clobber
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "text-nsfw-config.json" \
+            --pattern "text-nsfw-rules.json" \
+            --dir build/extraResources/configs \
+            --clobber
+          test -s build/extraResources/semantic/semantic.pack
+          test -s build/extraResources/models/tags_text_embeddings.bin
+          test -s build/extraResources/configs/text-nsfw-config.json
+          test -s build/extraResources/configs/text-nsfw-rules.json
+
+      - name: Setup Resources (Basic)
+        shell: bash
+        run: |
+          pnpm run setup-resources
+          test -f build/extraResources/configs/build-identity.json
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          SHELL_BUILD_SHA: ${{ steps.identity.outputs.shell_build_sha }}
+          PUBLIC_RESOURCES_SHA: ${{ steps.identity.outputs.public_resources_sha }}
+          PRIVATE_RESOURCES_COMMIT_SHA: ${{ steps.identity.outputs.private_resources_commit_sha }}
+          PRIVATE_CONTENT_SHA_BY_PLATFORM_JSON: ${{ steps.identity.outputs.private_content_sha_by_platform_json }}
+          RELEASE_SNAPSHOT_ID: ${{ steps.identity.outputs.release_snapshot_id }}
+          BUNDLED_ENGINES_JSON: ${{ steps.identity.outputs.bundled_engines_json }}
+
+      - name: Verify extraResources (不多不少门禁)
+        shell: bash
+        run: |
+          node pro/scripts/run.js verify-extra-resources.js --prune
+
+      - name: Copy App Icons
+        shell: bash
+        run: |
+          mkdir -p build assets
+          ASSETS_SRC="build/extraResources/assets"
+          [ ! -d "$ASSETS_SRC" ] && ASSETS_SRC="assets"
+          [ -f "$ASSETS_SRC/icon.ico" ] && cp "$ASSETS_SRC/icon.ico" build/icon.ico && cp "$ASSETS_SRC/icon.ico" assets/icon.ico || true
+          [ -f "$ASSETS_SRC/icon.icns" ] && cp "$ASSETS_SRC/icon.icns" build/icon.icns && cp "$ASSETS_SRC/icon.icns" assets/icon.icns || true
+          [ -f "$ASSETS_SRC/icon.png" ] && cp "$ASSETS_SRC/icon.png" build/icon.png && cp "$ASSETS_SRC/icon.png" assets/icon.png || true
+          if [ "${{ inputs.build_region }}" = "INTL" ]; then
+            cp "$ASSETS_SRC/boot_en.jpg" build/boot.jpg 2>/dev/null || cp "$ASSETS_SRC/boot.jpg" build/boot.jpg 2>/dev/null || true
+          else
+            cp "$ASSETS_SRC/boot.jpg" build/boot.jpg 2>/dev/null || true
+          fi
+          [ -f build/boot.jpg ] && cp build/boot.jpg build/boot.gif || true
+
+      - name: Build Windows Application (llama.cpp + BLA Harden)
+        shell: bash
+        run: |
+          if [ "$FF_ENABLE_BLA_HARDEN" = "0" ]; then
+            echo "⚠️ **安全降级告警**：本次 MSIX 构建手动关闭了 BLA 分层防逆向加固 (FF_ENABLE_BLA_HARDEN=0)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "${{ inputs.build_region }}" = "INTL" ]; then
+            pnpm run make:intl
+          else
+            pnpm run make
+          fi
+        env:
+          AI_ENGINE: llama.cpp
+          BUILD_REGION: ${{ inputs.build_region || 'CN' }}
+          FF_ENABLE_BLA_HARDEN: ${{ inputs.enable_bla_harden == false && '0' || '1' }}
+
+      - name: Build Microsoft Store MSIX Package (OPC Guarded, Skip R2)
+        shell: pwsh
+        run: |
+          $pkgVersion = "${{ steps.meta.outputs.pkg_version }}"
+          $sourceDir = "out/firefly-ai-folder_v4-win32-x64"
+          if (-not (Test-Path $sourceDir)) {
+            $found = Get-ChildItem -Path "out" -Directory -Filter "*-win32-x64" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) {
+              $sourceDir = $found.FullName
+            }
+          }
+          Write-Host "📦 Building Microsoft Store MSIX from $sourceDir (v$pkgVersion)..."
+          node pro/scripts/make-msix.js --source-dir "$sourceDir" --out-dir "out/msix" --release-tag "v$pkgVersion"
+          if ($LASTEXITCODE -ne 0) {
+            throw "❌ MSIX 打包失败 (exit code: $LASTEXITCODE)"
+          }
+          $msix = Get-ChildItem -Path "out/msix" -Filter "*.msix" | Select-Object -First 1
+          if (-not $msix) {
+            throw "❌ 未在 out/msix 找到生成的 .msix 产物"
+          }
+          $sha256 = (Get-FileHash -Path $msix.FullName -Algorithm SHA256).Hash.ToLower()
+          $sizeMb = [math]::Round($msix.Length / 1MB, 2)
+          Write-Host "✅ MSIX 产物就绪: $($msix.Name) (${sizeMb} MB, SHA-256: $sha256)"
+          "### Microsoft Store MSIX 独立发版验证产物（零 R2 / 零 Release 变更）" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          "- 文件: ``$($msix.Name)`` (${sizeMb} MB)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          "- SHA-256: ``$sha256``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: Upload Microsoft Store MSIX Artifact (30d)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.msix_artifact_name }}
+          retention-days: 30
+          if-no-files-found: error
+          path: out/msix/*.msix
+
+  # ==============================================================================
+  # Job 2: 全链路 MSIX E2E 验证门禁（复用 e2e-release-test.yml windows-msix-only）
+  # ==============================================================================
+  e2e-msix-gate:
+    name: MSIX E2E Gate (Install + OPC + Container + Playwright)
+    needs: [build-msix]
+    if: inputs.run_e2e != false
+    uses: ./.github/workflows/e2e-release-test.yml
+    with:
+      release_tag: ${{ needs.build-msix.outputs.release_tag }}
+      platform_scope: windows-msix-only
+      msix_artifact_name: ${{ needs.build-msix.outputs.msix_artifact_name }}
+      skip_marketing_deploy: true
+    secrets: inherit

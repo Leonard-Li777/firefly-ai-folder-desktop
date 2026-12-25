@@ -9,8 +9,10 @@ import {
   getCanonicalConceptName,
   isTagAdmissible,
   normalizeFileExtension,
+  filterSensitiveTagsByPolicy,
   type TagProvenanceGroup
 } from '@firefly/shared'
+import { getEditionPolicy } from '../../../../../shared/edition'
 import { t } from '@app/languages'
 import * as path from 'path'
 import * as fs from 'fs'
@@ -232,6 +234,14 @@ export class FileCrudMixin extends FileDaoSharedBase {
         tags = []
       }
     }
+
+    // 读侧敏感标签策略投影：search_free (l1_only) 下过滤 L2/L3/L4+ 敏感子标签，对存量老库永久兜底
+    // @pitfall: perception_nsfw 启用、nsfw-l3 打包与 l1_only 写/读双侧过滤为正交策略，禁止合并或回退
+    tags = filterSensitiveTagsByPolicy(tags, getEditionPolicy().getSensitiveTagPolicy(), tag => ({
+      tagCode: tag.id,
+      tagName: tag.ft_name,
+      viaParentCode: tag.via_parent_code
+    }))
 
     // 受控标签展示名解析与维度归属统一走工具函数（resolveDisplayName / dimensionForCode），
     // 与 getAnalyzedFilesByWorkspace、syncFTSTags 保持同一套解析语义

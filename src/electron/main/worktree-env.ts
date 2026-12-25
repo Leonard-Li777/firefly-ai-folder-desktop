@@ -3,7 +3,7 @@ import * as path from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { app } from 'electron'
 import type { LanguageCode } from '@firefly/types'
-import { isSearchFreeEdition } from '../../shared/edition'
+import { getEditionPolicy } from '../../shared/edition'
 
 export type AppRegion = 'cn' | 'intl'
 export type RegionSource =
@@ -759,7 +759,7 @@ export function refreshRegionResolution(userDataDir?: string): void {
   }
 
   // 萤核千寻（search_free）离线免登录免切区：按时区自动确认，不阻塞冷启动
-  if (isSearchFreeEdition()) {
+  if (!getEditionPolicy().hasCapability('account_cloud_sync')) {
     regionConfirmed = true
     confirmedRegion = regionSuggested
     regionSource = 'search_free_default'
@@ -1390,7 +1390,7 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
   const explicitWorktree = process.env.WORKTREE_NAME && process.env.WORKTREE_NAME.trim()
   const useBareName = isPackaged
   const hasIsolatedWorktree = !isMainWorktree
-  const baseAppPrefix = isSearchFreeEdition()
+  const baseAppPrefix = getEditionPolicy().isSearchFree
     ? 'firefly-alight_v1'
     : `firefly-ai-folder_${majorVersion}`
   const appName =

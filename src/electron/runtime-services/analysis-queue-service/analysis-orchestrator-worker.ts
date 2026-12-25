@@ -24,7 +24,7 @@ import { resolveWorkspaceEffectiveConfig } from '../system/workspace-analysis-co
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { t } from '@app/languages'
 import { resolveEffectiveAnalysisMode, type AnalysisMode } from '../../config/analysis-mode'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import { engineBridgeService } from '../engine-bridge'
 import { runWithEngineGateContext } from '../engine-bridge/engine-swapping-coordinator'
 import {
@@ -691,7 +691,10 @@ export class AnalysisOrchestratorWorker {
       }
     }
 
-    if (!isSearchFreeEdition()) {
+    if (
+      getEditionPolicy().hasCapability('module_hibernation') &&
+      getEditionPolicy().hasCapability('ai_generative_llm')
+    ) {
       moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
     }
     this.activeParallelWorkspaceIds.clear()

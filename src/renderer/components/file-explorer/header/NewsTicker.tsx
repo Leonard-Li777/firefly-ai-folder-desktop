@@ -44,6 +44,8 @@ interface NewsTickerProps {
   /** 受控下拉开合：父级持有镜像（拖拽区判定 + 全屏拦截层可统一关闭），tick 轮播仍内聚叶节点 */
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** 下拉面板标题，默认「最新动态」；离线固定轮播场景可传入「使用小贴士」 */
+  dropdownTitle?: string
 }
 
 /**
@@ -53,7 +55,12 @@ interface NewsTickerProps {
  * KeepAlive 隐藏（.opacity-0 祖先）时跳过 tick，0 无效唤醒。
  * JSX 与迁移前 DirectoryHeader 内联块逐字等价（含无新闻兜底文案）。
  */
-const NewsTicker: React.FC<NewsTickerProps> = ({ latestNews, open, onOpenChange }) => {
+const NewsTicker: React.FC<NewsTickerProps> = ({
+  latestNews,
+  open,
+  onOpenChange,
+  dropdownTitle
+}) => {
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0)
   const newsDropdownRef = useRef<HTMLDivElement | null>(null)
 
@@ -87,6 +94,7 @@ const NewsTicker: React.FC<NewsTickerProps> = ({ latestNews, open, onOpenChange 
 
   return (
     <div
+      data-testid="header-news-ticker"
       className="relative flex items-center text-xs text-primary transition-all duration-500 min-w-0 flex-1 justify-start"
       ref={newsDropdownRef}
       onPointerDown={e => e.stopPropagation()}
@@ -125,7 +133,7 @@ const NewsTicker: React.FC<NewsTickerProps> = ({ latestNews, open, onOpenChange 
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
               <div className="px-3 py-1.5 text-[10px] font-semibold text-muted-foreground border-b border-border mb-1 uppercase tracking-wider">
-                {t('最新动态')}
+                {dropdownTitle ?? t('最新动态')}
               </div>
               <div className="max-h-60 overflow-y-auto">
                 {latestNews.map((news, index) => {
@@ -134,7 +142,7 @@ const NewsTicker: React.FC<NewsTickerProps> = ({ latestNews, open, onOpenChange 
                     <button
                       key={index}
                       className={cn(
-                        'w-full flex items-start gap-3 px-3 py-2.5 text-left transition-colors group whitespace-nowrap',
+                        'w-full flex items-start gap-3 px-3 py-2.5 text-left transition-colors group whitespace-normal',
                         news.url
                           ? 'cursor-pointer hover:bg-accent hover:text-accent-foreground'
                           : 'cursor-default',
@@ -152,8 +160,13 @@ const NewsTicker: React.FC<NewsTickerProps> = ({ latestNews, open, onOpenChange 
                               : 'bg-muted-foreground/40'
                         )}
                       />
-                      <div className="min-w-0">
-                        <div className={cn('text-xs font-medium', news.level && styles.text)}>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className={cn(
+                            'text-xs font-medium leading-relaxed break-words',
+                            news.level && styles.text
+                          )}
+                        >
                           {news.text}
                         </div>
                         {news.url && (

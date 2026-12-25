@@ -191,7 +191,7 @@
     "fr-FR": "Analyse du contenu du fichier ({processed}/{total})...",
     "ko-KR": "파일 내용 분석 중 ({processed}/{total})...",
     "$files": [
-      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(26687-26724)"
+      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(26811-26848)"
     ],
     "$id": 33498,
     "$reviewed": {
@@ -2178,7 +2178,7 @@
     "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
     "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11831-11867)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12858-12894)"
     ],
     "$id": 8137,
     "$reviewed": {
@@ -2204,7 +2204,7 @@
     "fr-FR": "Le répertoire virtuel n'existe pas",
     "ko-KR": "가상 디렉터리가 존재하지 않습니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12029-12040)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(13056-13067)"
     ],
     "$id": 8138,
     "$reviewed": {
@@ -2230,7 +2230,7 @@
     "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
     "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12853-12878)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(13880-13905)"
     ],
     "$id": 8139,
     "$reviewed": {

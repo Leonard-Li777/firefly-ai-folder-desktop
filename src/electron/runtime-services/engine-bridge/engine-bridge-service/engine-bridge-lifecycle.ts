@@ -24,7 +24,7 @@ import {
   type EnsureReadyResult
 } from '../engine-readiness-barrier'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
-import { isSearchFreeEdition } from '../../../../shared/edition'
+import { getEditionPolicy } from '../../../../shared/edition'
 import {
   engineHotUpdateService,
   verifyBaselineCompanions
@@ -189,7 +189,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     force?: boolean
     mode?: 'language' | 'embedding'
   }): Promise<boolean> {
-    if (isSearchFreeEdition()) {
+    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       logger.debug(
         LogCategory.SYSTEM,
         '[EngineBridge] 萤核千寻（search_free）禁用生成式 AI 引擎，跳过 ensureRunning'
@@ -310,7 +310,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    * 启动并守护 firefly-ai-engine 子进程（支持并发 Promise 合并）
    */
   public async start(): Promise<boolean> {
-    if (isSearchFreeEdition()) {
+    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       logger.debug(
         LogCategory.SYSTEM,
         '[EngineBridge] 萤核千寻（search_free）禁用生成式 AI 引擎，跳过 start'
@@ -923,7 +923,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     code?: 'busy_processing' | 'takeover_timeout' | 'start_failed' | 'unmanaged_skipped'
     error?: string
   }> {
-    if (isSearchFreeEdition()) {
+    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       return {
         ok: false,
         code: 'unmanaged_skipped',
@@ -1297,7 +1297,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     force?: boolean
     skipImplicitProbe?: boolean
   }): Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }> {
-    if (isSearchFreeEdition()) {
+    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       return {
         ok: false,
         code: 'engine_disabled',
@@ -1533,7 +1533,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    * - 仅共享体自身失败终态（含孤儿共享体终态）触发一次 `onEnsureFailed` 与共享体级 warn。
    */
   public async ensureReady(options: EnsureReadyOptions): Promise<EnsureReadyResult> {
-    if (isSearchFreeEdition()) {
+    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       return {
         ok: false,
         code: 'engine_disabled',

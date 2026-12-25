@@ -22,7 +22,7 @@ import { loadIgnoreRules } from '../analysis/analysis-ignore-service'
 import { LlamaIndexAIService } from '@firefly/electron-llamaIndex-service'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { isAiStageEnabled } from '@app/electron/config/analysis-mode'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import { DirectoryContextService } from '../filesystem/directory-context-service'
 import { QueueManager, pickNextPending, type EnqueueResult } from './queue-manager'
 export type { EnqueueResult }
@@ -1344,7 +1344,10 @@ export class AnalysisQueueService {
   private syncHibernationState(active: boolean): void {
     try {
       if (active) {
-        if (!isSearchFreeEdition()) {
+        if (
+          getEditionPolicy().hasCapability('module_hibernation') &&
+          getEditionPolicy().hasCapability('ai_generative_llm')
+        ) {
           moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
         }
         moduleHibernationCoordinator.cancelIdleHibernation('analysis_suite')

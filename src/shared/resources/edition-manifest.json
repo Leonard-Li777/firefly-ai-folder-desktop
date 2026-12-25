@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "editions": {
+    "full": {
+      "identity": {
+        "edition": "full",
+        "productName": "firefly-ai-folder_v4",
+        "displayNameZh": "萤核智能文件夹",
+        "displayNameEn": "Firefly AI Folder",
+        "bundleId": "com.firefly.ai-folder",
+        "userDataDirName": "firefly-ai-folder_v4",
+        "updaterCacheDirName": "firefly-ai-folder_v4-updater",
+        "modelsDirName": "firefly-models",
+        "programDataAppDirName": "firefly-ai-folder",
+        "protocolScheme": "firefly-ai-folder",
+        "updateChannel": "latest",
+        "websiteOrigin": "https://www.aifolder.net",
+        "downloadOrigin": "https://download.iocn.cn/firefly-ai-folder",
+        "installerGuid": "9f3e7b1a-5c24-4d8e-8a11-3b7e2f4c9d01"
+      },
+      "bundledPlugins": [],
+      "bundledModelAssets": ["chinese-clip", "bekko-a8m"],
+      "excludedAssetGlobs": [],
+      "packagingVariants": {
+        "offline": {
+          "requiredFiles": [],
+          "excludedAssetGlobs": []
+        },
+        "app-only": {
+          "requiredFiles": [],
+          "excludedAssetGlobs": []
+        }
+      },
+      "capabilities": {
+        "virtual_directory": true,
+        "organize": true,
+        "plugin_center": true,
+        "cloud_account": true,
+        "license": true,
+        "external_api": true,
+        "workflow_engine": true,
+        "generative_llm": true,
+        "perception_nsfw": true,
+        "perception_nsfw_fine_grained": true,
+        "voice_tts": true,
+        "text_preview_tts": true,
+        "subtitle_basic_asr": true,
+        "subtitle_translation": true,
+        "subtitle_bilingual": true,
+        "pending_backfill": true,
+        "advanced_ai_prompts": true,
+        "config_audit": true,
+        "basic_ai_engine_settings": true,
+        "content_extraction_settings": true,
+        "workspace_plugins": true,
+        "smart_hibernation_runtime": true,
+        "smart_hibernation_setting": true,
+        "plugin_storage_dir_setting": true,
+        "multi_workspace": true,
+        "gemma_unified_search": true,
+        "unit_recognition": true,
+        "analysis_ignore_rules": true,
+        "storage_energy": true
+      },
+      "allowedPages": [
+        "REAL_DIRECTORY",
+        "ANALYZED_DIRECTORY",
+        "VIRTUAL_DIRECTORY",
+        "SEARCH_OVERLAY",
+        "PREVIEW_WINDOW",
+        "PLUGIN_CENTER",
+        "SETTINGS"
+      ],
+      "allowedGlobalSettings": [
+        "interface",
+        "analysis_ignore_rules",
+        "unit_recognition",
+        "storage_energy",
+        "ai_engine",
+        "tts",
+        "external_api",
+        "account",
+        "license",
+        "plugin_storage_dir",
+        "smart_hibernation",
+        "config_audit"
+      ],
+      "allowedWorkspaceTabs": [
+        "maintenance",
+        "unit_recognition",
+        "ignore_rules",
+        "workspace_plugins",
+        "advanced_ai_prompts",
+        "content_extraction"
+      ],
+      "hardIgnorePatterns": [],
+      "upgradeSlots": {},
+      "ipcPolicy": {
+        "mode": "allow_all",
+        "allowExact": [],
+        "allowPrefixes": [],
+        "denyExact": [],
+        "denyPrefixes": []
+      },
+      "quotas": {
+        "maxWorkspaceCount": null,
+        "videoAnalysisCapSec": null,
+        "sensitiveTagPolicy": "all_levels"
+      }
+    },
+    "search_free": {
+      "identity": {
+        "edition": "search_free",
+        "productName": "firefly-alight",
+        "displayNameZh": "萤核千寻",
+        "displayNameEn": "Firefly Alight",
+        "bundleId": "com.firefly.alight",
+        "userDataDirName": "firefly-alight_v1",
+        "updaterCacheDirName": "firefly-alight_v1-updater",
+        "modelsDirName": "firefly-alight-models",
+        "programDataAppDirName": "firefly-alight",
+        "protocolScheme": "firefly-alight",
+        "updateChannel": "alight",
+        "websiteOrigin": "https://fireflyalight.com",
+        "downloadOrigin": "https://dl.fireflyalight.com",
+        "installerGuid": "a17f9c4e-8b3d-4e21-9a56-7c8d9e0f1a2b"
+      },
+      "bundledPlugins": [
+        {
+          "id": "engine_gemma_unified",
+          "autoActivateOnStartup": true,
+          "workspaceDefaultEnabled": true,
+          "requiredModelAssets": ["embeddinggemma-2-onnx"]
+        },
+        {
+          "id": "asr_sensevoice_onnx",
+          "autoActivateOnStartup": true,
+          "workspaceDefaultEnabled": true,
+          "requiredModelAssets": ["sensevoice-onnx"]
+        },
+        {
+          "id": "perception_nsfw",
+          "autoActivateOnStartup": true,
+          "workspaceDefaultEnabled": true,
+          "requiredModelAssets": ["nsfw-mobilenetv2", "nsfw-l3"]
+        }
+      ],
+      "bundledModelAssets": [
+        "embeddinggemma-2-onnx",
+        "sensevoice-onnx",
+        "nsfw-mobilenetv2",
+        "nsfw-l3"
+      ],
+      "excludedAssetGlobs": [
+        "models/moss-tts/**",
+        "models/m5-tts/**",
+        "models/llama/**",
+        "binaries/llama-server*"
+      ],
+      "packagingVariants": {
+        "offline": {
+          "requiredFiles": ["bundled-models/engine_gemma_unified/manifest.json"],
+          "excludedAssetGlobs": []
+        },
+        "app-only": {
+          "requiredFiles": [],
+          "excludedAssetGlobs": [
+            "bundled-models/**/*.gguf",
+            "bundled-models/**/*.onnx",
+            "bundled-models/**/*.bin",
+            "bundled-models/**/*.safetensors"
+          ]
+        }
+      },
+      "capabilities": {
+        "virtual_directory": false,
+        "organize": false,
+        "plugin_center": false,
+        "cloud_account": false,
+        "license": false,
+        "external_api": false,
+        "workflow_engine": false,
+        "generative_llm": false,
+        "perception_nsfw": true,
+        "perception_nsfw_fine_grained": false,
+        "voice_tts": false,
+        "text_preview_tts": false,
+        "subtitle_basic_asr": true,
+        "subtitle_translation": false,
+        "subtitle_bilingual": false,
+        "pending_backfill": false,
+        "advanced_ai_prompts": false,
+        "config_audit": false,
+        "basic_ai_engine_settings": false,
+        "content_extraction_settings": false,
+        "workspace_plugins": false,
+        "smart_hibernation_runtime": false,
+        "smart_hibernation_setting": false,
+        "plugin_storage_dir_setting": false,
+        "multi_workspace": false,
+        "gemma_unified_search": true,
+        "unit_recognition": true,
+        "analysis_ignore_rules": true,
+        "storage_energy": true
+      },
+      "allowedPages": ["REAL_DIRECTORY", "ANALYZED_DIRECTORY", "SEARCH_OVERLAY", "PREVIEW_WINDOW"],
+      "allowedGlobalSettings": [
+        "interface",
+        "analysis_ignore_rules",
+        "unit_recognition",
+        "storage_energy"
+      ],
+      "allowedWorkspaceTabs": ["maintenance", "unit_recognition", "ignore_rules"],
+      "hardIgnorePatterns": [
+        "**/node_modules/**",
+        "**/.git/**",
+        "**/.svn/**",
+        "**/.hg/**",
+        "**/__pycache__/**",
+        "**/.venv/**",
+        "**/target/debug/**",
+        "**/target/release/**",
+        "**/$RECYCLE.BIN/**",
+        "**/System Volume Information/**",
+        "**/.Trash/**",
+        "**/.DS_Store"
+      ],
+      "upgradeSlots": {
+        "workspace_more_directories": {
+          "slot": "workspace_more_directories",
+          "utmMedium": "workspace_more_directories",
+          "i18nKey": "更多目录管理与多工作区请体验完整版"
+        },
+        "file_list_batch_organize": {
+          "slot": "file_list_batch_organize",
+          "utmMedium": "file_list_batch_organize",
+          "i18nKey": "批量智能整理与虚拟目录请体验完整版"
+        },
+        "preview_fine_grained_nsfw": {
+          "slot": "preview_fine_grained_nsfw",
+          "utmMedium": "preview_fine_grained_nsfw",
+          "i18nKey": "更多精细敏感内容分级标签请体验完整版"
+        },
+        "video_bilingual_subtitle": {
+          "slot": "video_bilingual_subtitle",
+          "utmMedium": "bilingual_subtitle_hint",
+          "i18nKey": "双语字幕翻译请体验完整版"
+        },
+        "about_dialog_full_edition": {
+          "slot": "about_dialog_full_edition",
+          "utmMedium": "about_dialog",
+          "i18nKey": "了解萤核智能文件夹完整版"
+        },
+        "settings_compare_full_edition": {
+          "slot": "settings_compare_full_edition",
+          "utmMedium": "settings_compare",
+          "i18nKey": "对比完整版全部能力"
+        }
+      },
+      "ipcPolicy": {
+        "mode": "allowlist",
+        "allowExact": [
+          "get-app-version",
+          "get-app-edition",
+          "get-system-info",
+          "open-external-url"
+        ],
+        "allowPrefixes": [
+          "subtitle:asr",
+          "asr:",
+          "transcription:start",
+          "transcription:stop",
+          "transcription:status",
+          "transcription:get",
+          "transcription:list",
+          "transcription:export",
+          "media:subtitle:get",
+          "media:subtitle:load",
+          "media:subtitle:extract",
+          "media:subtitle:asr",
+          "search:",
+          "workspace:",
+          "file:",
+          "files:",
+          "preview:",
+          "config:",
+          "settings:",
+          "analysis:",
+          "tag:",
+          "tags:",
+          "unit:",
+          "window:",
+          "dialog:",
+          "shell:",
+          "system:",
+          "omni:",
+          "updater:",
+          "i18n:",
+          "log:"
+        ],
+        "denyExact": [
+          "get-ai-status",
+          "initialize-ai-service",
+          "llama-server-health",
+          "llama-server-port",
+          "plugins:install",
+          "plugins:uninstall",
+          "plugins:enable",
+          "plugins:disable",
+          "plugins:catalog",
+          "plugins:marketplace",
+          "auth:login",
+          "auth:logout",
+          "auth:session",
+          "auth:oauth",
+          "auth:profile",
+          "auth:sync",
+          "backfill:enqueue",
+          "backfill:run",
+          "backfill:resume",
+          "backfill:list"
+        ],
+        "denyPrefixes": [
+          "organize:",
+          "virtual-dir:",
+          "virtualDirectory:",
+          "plugin-center:",
+          "account:",
+          "license:",
+          "subscription:",
+          "entitlement:",
+          "external-api:",
+          "workflow:",
+          "tts:",
+          "voice-tts:",
+          "subtitle:translate",
+          "subtitle:bilingual",
+          "translation:",
+          "ai-service/",
+          "ai-service:",
+          "llama-server-"
+        ]
+      },
+      "quotas": {
+        "maxWorkspaceCount": 1,
+        "videoAnalysisCapSec": 300,
+        "sensitiveTagPolicy": "l1_only"
+      }
+    }
+  }
+}

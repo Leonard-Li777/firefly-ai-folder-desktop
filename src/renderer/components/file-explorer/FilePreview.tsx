@@ -14,6 +14,7 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { DESIGN_COVER_EXTENSIONS, resolvePreviewExtension } from '../../lib/preview-utils'
 import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
+import { isSearchFreeEdition } from '../../../shared/edition'
 import {
   formatVideoTimestamp,
   clampVideoTime,
@@ -492,16 +493,32 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   useEffect(() => {
     resetStreamState()
     appliedExternalSeekKeyRef.current = null
-    setIsNativePlaying(false)
     setVideoControlsLocked(false)
-    setVideoDuration(0)
     setHasVideoChunkTags(false)
     setVideoDecodeFailed(false)
     setStaticFrameBroken(false)
     setImageNaturalSize(null)
-    setVideoNaturalSize(null)
     degradeSeekSnapshotRef.current = null
     userMutedCurrentAudioRef.current = false
+    // 防止本地视频在 React 被动 effect 刷新前已完成 loadedmetadata/play，
+    // 若直接清零会导致后续不再触发 loadedmetadata，进度条永久停在不可拖动状态
+    const liveVideo = category === FileCategory.VIDEO ? videoRef.current : null
+    const liveDuration =
+      liveVideo &&
+      liveVideo.readyState >= 1 &&
+      Number.isFinite(liveVideo.duration) &&
+      liveVideo.duration > 0
+        ? liveVideo.duration
+        : 0
+    setVideoDuration(liveDuration)
+    setIsNativePlaying(
+      Boolean(liveVideo && liveVideo.readyState >= 2 && !liveVideo.paused && !liveVideo.ended)
+    )
+    setVideoNaturalSize(
+      liveVideo && liveVideo.videoWidth > 0 && liveVideo.videoHeight > 0
+        ? { width: liveVideo.videoWidth, height: liveVideo.videoHeight }
+        : null
+    )
   }, [filePath])
 
   // 保持预览媒体的音量、静音与播放倍速与全局偏好一致（切文件、切换原生/软解流、分栏/全屏无缝延续）
@@ -687,9 +704,18 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     void startStreamPlayback(startSec)
   }
 
+  const syncNativeVideoDuration = (v: HTMLVideoElement) => {
+    if (streamSessionRef.current) return
+    const d = v.duration
+    if (Number.isFinite(d) && d > 0) {
+      setVideoDuration(prev => (Math.abs(prev - d) > 0.05 ? d : prev))
+    }
+  }
+
   const handleNativeVideoLoadedData = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const v = e.currentTarget
     if (streamSessionRef.current) return
+    syncNativeVideoDuration(v)
     if (isNativeVideoMissingVisualTrack(v)) {
       degradeNativeVideoToStream(v, 'no-video-track')
     }
@@ -704,6 +730,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       tryResumeStreamPlay(v)
       return
     }
+    syncNativeVideoDuration(v)
     if (isNativeVideoMissingVisualTrack(v)) {
       degradeNativeVideoToStream(v, 'no-video-track')
       return
@@ -795,6 +822,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       degradeNativeVideoToStream(v, 'no-video-track')
       return
     }
+    syncNativeVideoDuration(v)
     setCurrentVideoPlaybackTime(v.currentTime)
     const nowMs = Date.now()
     if (
@@ -1523,7 +1551,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                         ? streamSession.durationSec
                         : videoDuration > 0
                           ? videoDuration
-                          : null
+                          : videoRef.current &&
+                              Number.isFinite(videoRef.current.duration) &&
+                              videoRef.current.duration > 0
+                            ? videoRef.current.duration
+                            : null
                     }
                     playing={isVideoPlaying}
                     muted={isMediaMuted}
@@ -1571,7 +1603,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }
                 statusText={
                   realtimeSubtitles.subtitleEnabled && realtimeSubtitles.subtitleLoading
-                    ? t('正在实时识别与翻译字幕...')
+                    ? isSearchFreeEdition()
+                      ? t('正在实时识别字幕...')
+                      : t('正在实时识别与翻译字幕...')
                     : null
                 }
                 sourceLang={realtimeSubtitles.srcLang}
@@ -1580,8 +1614,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }
               />
 
-              {/* 模型未就绪或算力受限切队列提示条 */}
-              {realtimeSubtitles.subtitleEnabled &&
+              {/* 模型未就绪或算力受限切队列提示条（萤核千寻仅支持原声字幕，不展示翻译组件缺失引导） */}
+              {!isSearchFreeEdition() &&
+                realtimeSubtitles.subtitleEnabled &&
                 !realtimeSubtitles.promptDismissed &&
                 (realtimeSubtitles.modelReadiness !== 'ready' ||
                   realtimeSubtitles.needsUserPromptForQueue) && (
