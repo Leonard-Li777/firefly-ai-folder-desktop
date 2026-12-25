@@ -18,3 +18,4 @@ export {
   type GenerativeRuntimeStatus
 } from './generative-runtime-port'
 export { DisabledGenerativeAdapter } from './disabled-generative-adapter'
+export { createDisabledAIServiceNullObject } from './disabled-ai-service'

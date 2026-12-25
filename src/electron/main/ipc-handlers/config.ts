@@ -31,7 +31,7 @@ export function registerConfigIPCHandlers() {
       process.env.FORCE_CONFIG_STAGE === '1' ||
       process.env.FORCE_CONFIG_STAGE?.toLowerCase() === 'true'
 
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       return { forceConfigStage: cliForceConfigStage }
     }
 
@@ -91,7 +91,7 @@ export function registerConfigIPCHandlers() {
         key === 'IS_FIRST_RUN' &&
         value === false &&
         globalLlamaIndexService &&
-        getEditionPolicy().hasCapability('ai_generative_llm')
+        getEditionPolicy().hasCapability('generative_llm')
       ) {
         const currentPhase = globalLlamaIndexService.getCurrentPhaseState()
         if (currentPhase.currentPhase === StartupPhase.CONFIGURATION) {

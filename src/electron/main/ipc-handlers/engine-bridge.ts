@@ -11,7 +11,7 @@ export function registerEngineBridgeIPCHandlers() {
   ipcMain.handle(
     'engine-bridge/get-status',
     async (_event, options?: { recordFailure?: boolean }) => {
-      if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+      if (!getEditionPolicy().hasCapability('generative_llm')) {
         return engineBridgeService.getSnapshot()
       }
       // 若引擎正处于启动拉起流程中，避免瞬态探活失败清空状态并向前端广播离线，防止界面反复抖动
@@ -39,7 +39,7 @@ export function registerEngineBridgeIPCHandlers() {
   })
 
   ipcMain.handle('engine-bridge/start', async () => {
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       return false
     }
     logger.info(LogCategory.IPC, '[IPC] 收到启动 Tier 2 引擎请求')
@@ -78,7 +78,7 @@ export function registerEngineBridgeIPCHandlers() {
 
   // PRD-0044：启动/停止引擎侧 AI 推理服务（不退出引擎应用）
   ipcMain.handle('engine-bridge/start-service', async () => {
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       return { ok: false, code: 'edition_disabled', error: t('当前版本仅使用本地检索式引擎') }
     }
     logger.info(LogCategory.IPC, '[IPC] 收到启动 AI 服务请求')

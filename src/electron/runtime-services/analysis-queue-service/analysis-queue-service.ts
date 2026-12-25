@@ -1347,8 +1347,8 @@ export class AnalysisQueueService {
     try {
       if (active) {
         if (
-          getEditionPolicy().hasCapability('module_hibernation') &&
-          getEditionPolicy().hasCapability('ai_generative_llm')
+          getEditionPolicy().hasCapability('smart_hibernation_runtime') &&
+          getEditionPolicy().hasCapability('generative_llm')
         ) {
           moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
         }

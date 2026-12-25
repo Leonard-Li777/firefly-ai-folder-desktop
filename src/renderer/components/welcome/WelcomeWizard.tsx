@@ -160,7 +160,9 @@ export function WelcomeWizard({
 
   // 设置窗口标题栏显示版本号
   useEffect(() => {
-    const appName = t(getEditionPolicy().identity.displayNameZh)
+    const appName = getEditionPolicy().hasCapability('organize')
+      ? t('萤核智能文件夹')
+      : t('萤核千寻')
     document.title = `${appName} v${__APP_VERSION__}`
   }, [activeLanguage, t])
 

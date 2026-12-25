@@ -216,7 +216,7 @@ export abstract class ModuleHibernationCoordinatorBase {
 
   /** 获取底层引擎桥接服务（未显式注入时走 ESM 动态 import 异步兜底，避免 Vite 打包态 CJS require 失效） */
   getEngineBridgeService(): IEngineBridgeService | undefined {
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       return undefined
     }
     if (!this.engineBridgeServiceInstance && !this.lazyLoadAttempted.engineBridge) {
@@ -289,10 +289,7 @@ export abstract class ModuleHibernationCoordinatorBase {
   }
 
   notifyModuleResident(targetId: string, residentBytes?: number): void {
-    if (
-      !getEditionPolicy().hasCapability('ai_generative_llm') &&
-      targetId === 'firefly-ai-engine'
-    ) {
+    if (!getEditionPolicy().hasCapability('generative_llm') && targetId === 'firefly-ai-engine') {
       return
     }
     logger.debug(

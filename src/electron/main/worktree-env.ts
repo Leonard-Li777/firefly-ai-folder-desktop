@@ -759,7 +759,7 @@ export function refreshRegionResolution(userDataDir?: string): void {
   }
 
   // 萤核千寻（search_free）离线免登录免切区：按时区自动确认，不阻塞冷启动
-  if (!getEditionPolicy().hasCapability('account_cloud_sync')) {
+  if (!getEditionPolicy().hasCapability('cloud_account')) {
     regionConfirmed = true
     confirmedRegion = regionSuggested
     regionSource = 'search_free_default'

@@ -21,6 +21,26 @@ export interface EditionUpgradeLinkProps {
 }
 
 /**
+ * 静态字面量 i18n 映射（严禁对变量调用 `t(slotConfig.i18nKey)`，保障 voerkai18n 构建期 AST 提取）
+ */
+function resolveSlotDefaultLabel(slot: EditionUpgradeSlotId): string {
+  switch (slot) {
+    case 'workspace_more_directories':
+      return t('更多目录管理与多工作区请体验完整版')
+    case 'file_list_batch_organize':
+      return t('批量智能整理与虚拟目录请体验完整版')
+    case 'preview_fine_grained_nsfw':
+      return t('更多精细敏感内容分级标签请体验完整版')
+    case 'video_bilingual_subtitle':
+      return t('双语字幕翻译请体验完整版')
+    case 'about_dialog_full_edition':
+      return t('了解萤核智能文件夹完整版')
+    case 'settings_compare_full_edition':
+      return t('对比完整版全部能力')
+  }
+}
+
+/**
  * 统一跨版本官网升级引导槽位：
  * - `full` 版：`resolveUpgradeSlot(slot)` 恒返回 `null`，本组件零渲染；
  * - `search_free` 版：拼接 `utmMedium` + `locale`，并经 `resolveDevMarketingUrl` 处理后由外部浏览器打开。
@@ -49,7 +69,7 @@ export const EditionUpgradeLink: React.FC<EditionUpgradeLinkProps> = ({
     void openExternalLink(finalUrl)
   }
 
-  const displayText = children ?? label ?? t(slotConfig.i18nKey)
+  const displayText = children ?? label ?? resolveSlotDefaultLabel(slot)
 
   if (variant === 'banner') {
     return (

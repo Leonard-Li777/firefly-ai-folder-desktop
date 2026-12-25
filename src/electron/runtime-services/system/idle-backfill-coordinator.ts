@@ -935,7 +935,7 @@ export class IdleBackfillCoordinator {
       // B：长视频单切片后台回填（受 runtimeResourceProfile.videoBackfillAllowed 与 skipVideoStart 守卫；search_free 禁跑）
       const resourceProfile = this.getRuntimeResourceProfile()
       if (
-        getEditionPolicy().hasCapability('idle_backfill') &&
+        getEditionPolicy().hasCapability('pending_backfill') &&
         !skipVideoStart &&
         resourceProfile.videoBackfillAllowed
       ) {
@@ -959,7 +959,7 @@ export class IdleBackfillCoordinator {
 
         if (
           slot === 'wemm' &&
-          getEditionPolicy().hasCapability('idle_backfill') &&
+          getEditionPolicy().hasCapability('pending_backfill') &&
           candidateWorkspaceIds.length > 0 &&
           this.deps.tryStartWeMMAutoIdle
         ) {

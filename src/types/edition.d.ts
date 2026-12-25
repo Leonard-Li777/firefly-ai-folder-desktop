@@ -4,4 +4,3 @@
  * - 'search_free' ：萤核千寻（Firefly Alight 免费离线搜索版）
  */
 declare const __FIREFLY_EDITION__: 'full' | 'search_free'
-declare const __IS_SEARCH_FREE__: boolean

@@ -36,8 +36,7 @@ import { useAppRegion } from '../../lib/app-region'
 import { useConfigStore } from '../../stores/config-store'
 import { t } from '@app/languages'
 import { compareVersions } from '@firefly/shared'
-import { getEditionPolicy } from '../../../shared/edition'
-import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
+import { EditionFeatureGate, EditionUpgradeLink, useEditionCapability } from '../edition'
 import {
   canUseStandaloneUpdater,
   isStoreManagedState,
@@ -242,8 +241,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
 
   const openSourceNotices = getOpenSourceNotices()
 
-  const editionPolicy = getEditionPolicy()
-  const isAlightBrand = !editionPolicy.hasCapability('organize')
+  const isAlightBrand = !useEditionCapability('organize')
 
   return (
     <>
@@ -523,21 +521,14 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                         {t('开源免费')}
                       </span>
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs px-2.5 bg-card/80 hover:bg-card shrink-0"
-                      onClick={() => {
-                        const url = resolveFullEditionWebsiteUrl({
-                          utmMedium: 'about_dialog'
-                        })
-                        void openExternalLink(url)
-                      }}
+                    <EditionUpgradeLink
+                      slot="about_dialog_full_edition"
+                      variant="muted-inline"
+                      className="inline-flex items-center justify-center rounded-md border border-input h-7 text-xs px-2.5 bg-card/80 hover:bg-card text-foreground no-underline hover:no-underline shrink-0"
                     >
                       {t('了解详情')}
                       <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
-                    </Button>
+                    </EditionUpgradeLink>
                   </div>
                   <p className="text-xs leading-relaxed text-foreground/90">
                     {t(
@@ -655,7 +646,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             </div>
 
             {/* 隐私与安全承诺（萤核千寻不展示） */}
-            {!isAlightBrand && (
+            <EditionFeatureGate capability="organize">
               <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -680,7 +671,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   ))}
                 </ul>
               </div>
-            )}
+            </EditionFeatureGate>
 
             {/* 开源第三方致谢 */}
             <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">

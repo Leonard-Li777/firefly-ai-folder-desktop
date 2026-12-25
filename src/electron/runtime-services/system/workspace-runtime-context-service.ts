@@ -97,7 +97,7 @@ export class WorkspaceRuntimeContextService {
   private libreOfficeInstalled = false
   private libreOfficeCheckedOnce = false
   private snapshot: WorkspaceRuntimeContext = {
-    isGenerativeAiEnabled: getEditionPolicy().hasCapability('ai_generative_llm'),
+    isGenerativeAiEnabled: getEditionPolicy().hasCapability('generative_llm'),
     globalEmbeddingProfile: 'classic_light',
     globalPluginStates: {},
     libreOfficeInstalled: false,
@@ -493,7 +493,7 @@ export class WorkspaceRuntimeContextService {
     let hardwareInfo: HardwareInfo | null = this.snapshot.hardwareInfo ?? null
 
     // 1. 生成式 AI 引擎状态（LlmGatewayService.getSnapshot）
-    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
       isGenerativeAiEnabled = false
     } else {
       try {

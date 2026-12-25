@@ -21,8 +21,10 @@ import type {
   ILlamaRuntimeAdapter
 } from '@firefly/core-engine'
 import { getEditionPolicy } from '../../shared/edition'
-import { getRegisteredGenerativeService } from '../main/generative'
-import { createDisabledAIServiceNullObject } from './ai-adapter-factory'
+import {
+  createDisabledAIServiceNullObject,
+  getRegisteredGenerativeService
+} from '../main/generative'
 import {
   logger,
   LogCategory,
@@ -226,7 +228,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
     // 优先使用传入的实例，否则按版本策略读取已装配的全局单例（允许为 null）
     this.llamaIndexService =
       llamaIndexService ??
-      (!getEditionPolicy().hasCapability('ai_generative_llm')
+      (!getEditionPolicy().hasCapability('generative_llm')
         ? createDisabledAIServiceNullObject()
         : getRegisteredGenerativeService())
 
@@ -240,7 +242,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
    */
   private getService(): ILlamaIndexAIService {
     if (!this.llamaIndexService) {
-      if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+      if (!getEditionPolicy().hasCapability('generative_llm')) {
         this.llamaIndexService = createDisabledAIServiceNullObject()
       } else {
         this.llamaIndexService = getRegisteredGenerativeService()
@@ -655,7 +657,7 @@ export class CoreEngineAIAdapter implements ILlamaIndexAIAdapter {
       logger.info(LogCategory.AI_SERVICE, '[CoreEngineAIAdapter] 开始向Core Engine注入AI服务')
 
       // 通过版本感知工厂/全局端口解析 AI 服务
-      const aiService = !getEditionPolicy().hasCapability('ai_generative_llm')
+      const aiService = !getEditionPolicy().hasCapability('generative_llm')
         ? createDisabledAIServiceNullObject()
         : getRegisteredGenerativeService()
       if (!aiService) {

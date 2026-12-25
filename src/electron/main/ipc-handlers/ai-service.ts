@@ -30,7 +30,7 @@ export function registerAIServiceIPCHandlers() {
           `[IPC] 收到AI服务初始化请求, options: ${JSON.stringify(options)}`
         )
 
-        if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+        if (!getEditionPolicy().hasCapability('generative_llm')) {
           logger.debug(
             LogCategory.MAIN,
             '[IPC] 萤核千寻（search_free）不含语言模型服务，跳过 ai-service/initialize'
@@ -402,7 +402,7 @@ export function registerAIServiceIPCHandlers() {
 
   ipcMain.handle('initialize-ai-service', async () => {
     try {
-      if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
+      if (!getEditionPolicy().hasCapability('generative_llm')) {
         logger.debug(
           LogCategory.MAIN,
           '[IPC] 萤核千寻（search_free）不含语言模型服务，跳过 initialize-ai-service'
