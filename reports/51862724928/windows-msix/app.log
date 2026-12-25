@@ -1,0 +1,30 @@
+2026-12-25 23:17:28.726 ===== 2026-12-25 23:17:28 引擎进程启动 =====
+{"timestamp":"2026-12-25T23:17:28.727890Z","level":"INFO","fields":{"message":"应用启动语言参数: zh-CN"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-25T23:17:28.738258Z","level":"INFO","fields":{"message":"以静默模式启动（--silent/--tray），主窗口延迟按需创建（当前 0 WebView2 子进程）"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-25T23:17:28.745874Z","level":"INFO","fields":{"message":"Firefly AI Engine HTTP 服务已启动: http://127.0.0.1:38400"},"target":"firefly_ai_engine_lib::server"}
+{"timestamp":"2026-12-25T23:17:28.870592Z","level":"WARN","fields":{"message":"[硬件探测] 系统 Vulkan 运行时未就绪或驱动不支持，将安全关闭 Vulkan 加速选项"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-25T23:17:28.872339Z","level":"INFO","fields":{"message":"[启动引擎自检] 硬件最佳引擎 vulkan 尚未安装，主动启动后台下载"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:28.873591Z","level":"INFO","fields":{"message":"请求下载 AI 计算引擎: vulkan 任务ID: task_1798240648873_1"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:28.891400Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:28.919564Z","level":"WARN","fields":{"message":"未安装或无兼容计算引擎，返回 422 引导客户端降级: bin/ 目录下未发现任何 llama-server 引擎"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:30.978161Z","level":"INFO","fields":{"message":"[引擎下载] 自动切换首选引擎至新下载的 vulkan (原状态: Stopped)"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:30.983184Z","level":"INFO","fields":{"message":"驱动合规性缓存已清除"},"target":"firefly_ai_engine_lib::hardware::driver_compliance"}
+{"timestamp":"2026-12-25T23:17:30.986177Z","level":"INFO","fields":{"message":"[引擎下载] 任务 task_1798240648873_1 全部执行完成！引擎已就绪部署。"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:30.997839Z","level":"INFO","fields":{"message":"调度选择引擎: llama-b13171-bin-win-vulkan-x64 (层级: Vulkan)"},"target":"firefly_ai_engine_lib::engine::scheduler"}
+{"timestamp":"2026-12-25T23:17:30.998214Z","level":"WARN","fields":{"message":"未找到可用的 language 模型文件，返回 422 引导客户端冷却处理: [I18N:MODEL_NO_GGUF_IN_DIR]"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:17:37.992725Z","level":"WARN","fields":{"message":"宿主 stdin 已关闭（桌面端进程已退出），引擎经统一退出枢纽主动退出以避免孤儿残留"},"target":"firefly_ai_engine_lib::stdin_guard"}
+{"timestamp":"2026-12-25T23:17:37.992992Z","level":"INFO","fields":{"message":"退出枢纽已接管停机流程: reason=stdin_eof"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-25T23:17:37.993133Z","level":"INFO","fields":{"message":"开始执行异步有序停机编排: reason=stdin_eof"},"target":"firefly_ai_engine_lib"}
+2026-12-25 23:18:38.250 ===== 2026-12-25 23:18:38 引擎进程启动 =====
+{"timestamp":"2026-12-25T23:18:38.251020Z","level":"INFO","fields":{"message":"应用启动语言参数: zh-CN"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-25T23:18:38.256616Z","level":"INFO","fields":{"message":"以静默模式启动（--silent/--tray），主窗口延迟按需创建（当前 0 WebView2 子进程）"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-25T23:18:38.262794Z","level":"INFO","fields":{"message":"Firefly AI Engine HTTP 服务已启动: http://127.0.0.1:38400"},"target":"firefly_ai_engine_lib::server"}
+{"timestamp":"2026-12-25T23:18:38.318279Z","level":"WARN","fields":{"message":"[硬件探测] 系统 Vulkan 运行时未就绪或驱动不支持，将安全关闭 Vulkan 加速选项"},"target":"firefly_ai_engine_lib::hardware::detector"}
+{"timestamp":"2026-12-25T23:18:38.319556Z","level":"INFO","fields":{"message":"[启动引擎自检] 硬件最佳引擎 vulkan 已安装，跳过自动下载"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:18:38.336178Z","level":"INFO","fields":{"message":"调度选择引擎: llama-b13171-bin-win-vulkan-x64 (层级: Vulkan)"},"target":"firefly_ai_engine_lib::engine::scheduler"}
+{"timestamp":"2026-12-25T23:18:38.336614Z","level":"WARN","fields":{"message":"未找到可用的 language 模型文件，返回 422 引导客户端冷却处理: [I18N:MODEL_NO_GGUF_IN_DIR]"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:18:38.347879Z","level":"INFO","fields":{"message":"调度选择引擎: llama-b13171-bin-win-vulkan-x64 (层级: Vulkan)"},"target":"firefly_ai_engine_lib::engine::scheduler"}
+{"timestamp":"2026-12-25T23:18:38.348215Z","level":"WARN","fields":{"message":"未找到可用的 language 模型文件，返回 422 引导客户端冷却处理: [I18N:MODEL_NO_GGUF_IN_DIR]"},"target":"firefly_ai_engine_lib::server::api"}
+{"timestamp":"2026-12-25T23:18:46.396814Z","level":"WARN","fields":{"message":"宿主 stdin 已关闭（桌面端进程已退出），引擎经统一退出枢纽主动退出以避免孤儿残留"},"target":"firefly_ai_engine_lib::stdin_guard"}
+{"timestamp":"2026-12-25T23:18:46.396877Z","level":"INFO","fields":{"message":"退出枢纽已接管停机流程: reason=stdin_eof"},"target":"firefly_ai_engine_lib"}
+{"timestamp":"2026-12-25T23:18:46.397004Z","level":"INFO","fields":{"message":"开始执行异步有序停机编排: reason=stdin_eof"},"target":"firefly_ai_engine_lib"}
