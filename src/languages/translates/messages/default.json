@@ -1,41 +1,4 @@
 {
-  "萤核千寻": {
-    "en-US": "Firefly Chihiro",
-    "es-ES": "Núcleo de fuego Chihiro",
-    "ar-EG": "جوهر النار شيهيرو",
-    "pt-PT": "Núcleo de fogo Chihiro",
-    "ru-RU": "Огненное ядро ​​Тихиро",
-    "ja-JP": "ファイヤーコアチヒロ",
-    "de-DE": "Feuerkern Chihiro",
-    "fr-FR": "Noyau de feu Chihiro",
-    "ko-KR": "불의 핵 치히로",
-    "$files": ["src/renderer/App.tsx(10010-10018)"],
-    "$id": 35550
-  },
-  "萤核智能文件夹": {
-    "en-US": "Firefly AI Folder",
-    "es-ES": "Firefly AI Folder",
-    "ar-EG": "Firefly AI Folder",
-    "pt-PT": "Firefly AI Folder",
-    "ru-RU": "Firefly AI Folder",
-    "ja-JP": "Firefly AI Folder",
-    "de-DE": "Firefly AI Folder",
-    "fr-FR": "Firefly AI Folder",
-    "ko-KR": "Firefly AI Folder",
-    "$files": ["src/renderer/App.tsx(10022-10033)"],
-    "$id": 35551,
-    "$reviewed": {
-      "ar-EG": "b33198ce",
-      "de-DE": "b33198ce",
-      "en-US": "b33198ce",
-      "es-ES": "b33198ce",
-      "fr-FR": "b33198ce",
-      "ja-JP": "b33198ce",
-      "ko-KR": "b33198ce",
-      "pt-PT": "b33198ce",
-      "ru-RU": "b33198ce"
-    }
-  },
   "无法访问主目录以外的路径，请在 Flatpak 权限中单独授权该目录": {
     "en-US": "Unable to access paths outside the home directory, please authorize the directory separately in Flatpak permissions",
     "es-ES": "No se puede acceder a rutas fuera del directorio de inicio, autorice el directorio por separado en los permisos de Flatpak",
@@ -46,7 +9,7 @@
     "de-DE": "Auf Pfade außerhalb des Home-Verzeichnisses kann nicht zugegriffen werden. Bitte autorisieren Sie das Verzeichnis separat in den Flatpak-Berechtigungen",
     "fr-FR": "Impossible d'accéder aux chemins en dehors du répertoire personnel, veuillez autoriser le répertoire séparément dans les autorisations Flatpak",
     "ko-KR": "홈 디렉터리 외부 경로에 접근할 수 없습니다. Flatpak 권한에서 해당 디렉터리를 별도로 승인해 주세요.",
-    "$files": ["src/renderer/App.tsx(16396-16434)"],
+    "$files": ["src/renderer/App.tsx(16883-16921)"],
     "$id": 37488,
     "$reviewed": {
       "ar-EG": "15b2c917",
@@ -70,7 +33,7 @@
     "de-DE": "Auf das Verzeichnis kann nicht zugegriffen werden. Bitte überprüfen Sie die Ordnerberechtigungen oder erlauben Sie dieser App den Zugriff auf kontrollierte Ordner im Windows-Sicherheitscenter",
     "fr-FR": "Le répertoire n'est pas accessible, veuillez vérifier les autorisations du dossier ou autoriser cette application à accéder aux dossiers contrôlés dans le Centre de sécurité Windows.",
     "ko-KR": "디렉터리에 액세스할 수 없습니다. 폴더 권한을 확인하거나 이 앱이 Windows 보안 센터에서 제어된 폴더에 액세스하도록 허용하세요.",
-    "$files": ["src/renderer/App.tsx(16678-16725)"],
+    "$files": ["src/renderer/App.tsx(17165-17212)"],
     "$id": 37489,
     "$reviewed": {
       "ar-EG": "801067b5",
@@ -95,9 +58,9 @@
     "fr-FR": "Échec de la nouvelle tentative de démarrage. Veuillez réessayer plus tard.",
     "ko-KR": "다시 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/App.tsx(31500-31516)",
-      "src/renderer/App.tsx(32070-32086)",
-      "src/renderer/App.tsx(34796-34812)"
+      "src/renderer/App.tsx(31987-32003)",
+      "src/renderer/App.tsx(32557-32573)",
+      "src/renderer/App.tsx(35283-35299)"
     ],
     "$id": 35247,
     "$reviewed": {
@@ -122,7 +85,7 @@
     "de-DE": "Die Arbeitsverzeichnisliste konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut",
     "fr-FR": "Échec de la restauration de la liste des répertoires de travail, veuillez réessayer",
     "ko-KR": "작업 디렉터리 목록을 복원하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/App.tsx(31860-31878)"],
+    "$files": ["src/renderer/App.tsx(32347-32365)"],
     "$id": 38060,
     "$reviewed": {
       "ar-EG": "b4637bc8",
@@ -146,7 +109,7 @@
     "de-DE": "Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen",
     "fr-FR": "Veuillez vous connecter à votre compte avant d'acheter des articles",
     "ko-KR": "아이템을 구매하려면 먼저 계정에 로그인하세요",
-    "$files": ["src/renderer/App.tsx(35548-35563)"],
+    "$files": ["src/renderer/App.tsx(36035-36050)"],
     "$id": 35248,
     "$reviewed": {
       "ar-EG": "7e519a31",
@@ -170,7 +133,7 @@
     "de-DE": "Anwendungsumgebung wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de l'environnement d'application, veuillez patienter...",
     "ko-KR": "애플리케이션 환경을 준비 중입니다. 잠시 기다려 주십시오...",
-    "$files": ["src/renderer/App.tsx(74455-74474)"],
+    "$files": ["src/renderer/App.tsx(74955-74974)"],
     "$id": 38061,
     "$reviewed": {
       "ar-EG": "bcfc8e62",
@@ -194,7 +157,7 @@
     "de-DE": "Die Vorbereitung der Anwendung dauert länger als üblich",
     "fr-FR": "La préparation de l'application prend plus de temps que prévu",
     "ko-KR": "앱 준비에 시간이 오래 걸리고 있습니다",
-    "$files": ["src/renderer/App.tsx(75025-75037)"],
+    "$files": ["src/renderer/App.tsx(75525-75537)"],
     "$id": 54185,
     "$reviewed": {
       "ar-EG": "744a4ef8",
@@ -218,7 +181,7 @@
     "de-DE": "Anwendungsinitialisierung fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation de l'application",
     "ko-KR": "앱 초기화에 실패했습니다",
-    "$files": ["src/renderer/App.tsx(75041-75052)"],
+    "$files": ["src/renderer/App.tsx(75541-75552)"],
     "$id": 54186,
     "$reviewed": {
       "ar-EG": "88cb9bcb",
@@ -242,7 +205,7 @@
     "de-DE": "Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
     "ko-KR": "백그라운드에서 앱 환경을 계속 준비 중입니다. 잠시 기다려 주시거나(준비가 완료되면 자동으로 진입합니다) 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(75208-75249)"],
+    "$files": ["src/renderer/App.tsx(75708-75749)"],
     "$id": 54187,
     "$reviewed": {
       "ar-EG": "7b73e1fa",
@@ -266,7 +229,7 @@
     "de-DE": "Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 읽지 못했습니다. 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(75271-75296)"],
+    "$files": ["src/renderer/App.tsx(75771-75796)"],
     "$id": 54188,
     "$reviewed": {
       "ar-EG": "6bb3275f",
@@ -290,7 +253,7 @@
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(75798-75811)"],
+    "$files": ["src/renderer/App.tsx(76298-76311)"],
     "$id": 38064,
     "$reviewed": {
       "ar-EG": "f445040f",
@@ -314,7 +277,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(75815-75823)"],
+    "$files": ["src/renderer/App.tsx(76315-76323)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -338,7 +301,7 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(76355-76371)"],
+    "$files": ["src/renderer/App.tsx(76855-76871)"],
     "$id": 38066,
     "$reviewed": {
       "ar-EG": "a5a34444",
@@ -362,7 +325,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(76456-76496)"],
+    "$files": ["src/renderer/App.tsx(76956-76996)"],
     "$id": 38067,
     "$reviewed": {
       "ar-EG": "a09b0b6c",
@@ -386,7 +349,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(77035-77046)"],
+    "$files": ["src/renderer/App.tsx(77535-77546)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -410,7 +373,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(77050-77056)"],
+    "$files": ["src/renderer/App.tsx(77550-77556)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -434,7 +397,7 @@
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(77887-77895)"],
+    "$files": ["src/renderer/App.tsx(78387-78395)"],
     "$id": 38072,
     "$reviewed": {
       "ar-EG": "2c3f94f8",
@@ -458,7 +421,7 @@
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(78708-78716)"],
+    "$files": ["src/renderer/App.tsx(79208-79216)"],
     "$id": 38073,
     "$reviewed": {
       "ar-EG": "0c2b2845",
@@ -1607,6 +1570,30 @@
       "ru-RU": "342745fa"
     }
   },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
+    }
+  },
   "未找到可用的嵌入模型文件，请在模型管理中检查或下载": {
     "en-US": "No available embedding model file found, please check or download in model management",
     "es-ES": "No se encontró ningún archivo de modelo de incrustación disponible; compruébelo o descárguelo en la gestión de modelos.",
@@ -1618,7 +1605,7 @@
     "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
     "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3674-3703)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3671-3700)"
     ],
     "$id": 37462,
     "$reviewed": {
@@ -1644,7 +1631,7 @@
     "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
     "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3718-3747)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(3715-3744)"
     ],
     "$id": 37463,
     "$reviewed": {
@@ -1670,7 +1657,7 @@
     "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
     "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4138-4167)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4135-4164)"
     ],
     "$id": 37464,
     "$reviewed": {
@@ -1696,8 +1683,8 @@
     "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
     "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4272-4299)",
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4932-4959)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4269-4296)",
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4929-4956)"
     ],
     "$id": 37465,
     "$reviewed": {
@@ -1723,7 +1710,7 @@
     "fr-FR": "Le moteur d'IA local a été interrompu de manière inattendue et tente de se rétablir automatiquement. Veuillez réessayer plus tard.",
     "ko-KR": "로컬 AI 엔진이 예기치 않게 중단되어 자동 복구를 시도하고 있습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4410-4444)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4407-4441)"
     ],
     "$id": 39713,
     "$reviewed": {
@@ -1749,7 +1736,7 @@
     "fr-FR": "Mémoire vidéo insuffisante. Le moteur d'IA local tente une récupération en mode dégradé.",
     "ko-KR": "VRAM이 부족합니다. 로컬 AI 엔진이 저사양 모드로 자동 복구를 시도하고 있습니다.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4563-4588)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4560-4585)"
     ],
     "$id": 39714,
     "$reviewed": {
@@ -1775,7 +1762,7 @@
     "fr-FR": "La version du pilote de la carte graphique est trop ancienne. Il est recommandé de mettre à jour le pilote et de réessayer.",
     "ko-KR": "그래픽 카드 드라이버 버전이 너무 오래되었습니다. 드라이버를 업데이트하고 다시 시도하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4670-4692)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4667-4689)"
     ],
     "$id": 39715,
     "$reviewed": {
@@ -1801,7 +1788,7 @@
     "fr-FR": "Des composants d'exécution nécessaires manquent au moteur d'IA local. Veuillez réinstaller ou réparer le moteur.",
     "ko-KR": "로컬 AI 엔진에 필요한 실행 구성 요소가 부족합니다. 엔진을 다시 설치하거나 복구해 주세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4768-4799)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4765-4796)"
     ],
     "$id": 39716,
     "$reviewed": {
@@ -1827,7 +1814,7 @@
     "fr-FR": "Le processeur actuel ne prend pas en charge la version du moteur sélectionnée. Le système tentera de passer à un moteur compatible.",
     "ko-KR": "현재 프로세서는 선택한 엔진 버전을 지원하지 않습니다. 시스템은 호환 가능한 엔진으로 전환을 시도합니다.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4883-4913)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(4880-4910)"
     ],
     "$id": 39717,
     "$reviewed": {
@@ -1853,7 +1840,7 @@
     "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
     "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(51621-51652)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(51750-51781)"
     ],
     "$id": 37466,
     "$reviewed": {
@@ -1866,30 +1853,6 @@
       "ko-KR": "622c6c62",
       "pt-PT": "3030b4c6",
       "ru-RU": "0a9479be"
-    }
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -2664,7 +2627,7 @@
     "de-DE": "Der Dateipfad-Eintrag existiert nicht",
     "fr-FR": "L'enregistrement du chemin de fichier n'existe pas",
     "ko-KR": "파일 경로 기록이 존재하지 않습니다",
-    "$files": ["src/electron/runtime-services/database/dao/file-dao/file-crud.ts(19340-19353)"],
+    "$files": ["src/electron/runtime-services/database/dao/file-dao/file-crud.ts(20750-20763)"],
     "$id": 8123,
     "$reviewed": {
       "ar-EG": "36054995",

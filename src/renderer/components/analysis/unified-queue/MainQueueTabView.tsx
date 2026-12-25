@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { AnalysisQueueItem } from '@firefly/types/types'
 import type { QueueActionScope } from '@firefly/types'
 import { extractAnalysisElapsedMs } from '@firefly/shared'
-import { isSearchFreeEdition } from '@shared/edition'
+import { getEditionPolicy } from '@shared/edition/index'
 import { t } from '@app/languages'
 import { cn } from '../../../lib/utils'
 import { getUnitTypeLabel } from '../../file-explorer/FileList/utils'
@@ -83,7 +83,7 @@ const MainRowRenderer = React.memo(
             : 'idle'
     const pct = item.status === 'completed' ? 100 : rawPct
 
-    const completionStage = isSearchFreeEdition()
+    const completionStage = !getEditionPolicy().hasCapability('generative_llm')
       ? 2
       : data.analysisMode === 'quick_name'
         ? 3

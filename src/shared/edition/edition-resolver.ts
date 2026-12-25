@@ -66,7 +66,7 @@ export function readCompileTimeEdition(): FireflyEdition | null {
  * 1. 测试专用同步覆盖 `withEditionOverride(edition, syncFn)`（仅 test 环境）
  * 2. （测试环境优先兼容历史测试写入的 `globalThis.__FIREFLY_EDITION__`）
  * 3. 编译期常量 `__FIREFLY_EDITION__`
- * 4. 进程级标记 `globalThis.__FIREFLY_EDITION__`（含 Slice 5 清零前只读兼容 `__IS_SEARCH_FREE__`）
+ * 4. 进程级标记 `globalThis.__FIREFLY_EDITION__`
  * 5. Node 环境变量 `process.env.FIREFLY_EDITION`（仅开发/测试环境）
  * 6. 开发/Open-Core 源码态默认 `'full'`
  */
@@ -79,11 +79,10 @@ export function resolveEditionFromRuntime(): FireflyEdition {
   const g = globalThis as Record<string, unknown>
 
   // 测试环境下，Vitest define 会在启动时固化 __FIREFLY_EDITION__ = 'full'；
-  // 若单测显式修改了 globalThis.__FIREFLY_EDITION__ 或 __IS_SEARCH_FREE__，优先尊重新值。
+  // 若单测显式修改了 globalThis.__FIREFLY_EDITION__，优先尊重新值。
   if (isTestRuntime()) {
     const globalEditionInTest = parseFireflyEdition(g.__FIREFLY_EDITION__)
     if (globalEditionInTest) return globalEditionInTest
-    if (g.__IS_SEARCH_FREE__ === true) return 'search_free'
   }
 
   // 2. 编译期常量
@@ -96,9 +95,6 @@ export function resolveEditionFromRuntime(): FireflyEdition {
   const globalEdition = parseFireflyEdition(g.__FIREFLY_EDITION__)
   if (globalEdition) {
     return globalEdition
-  }
-  if (g.__IS_SEARCH_FREE__ === true) {
-    return 'search_free'
   }
 
   // 4. Node 环境变量（仅开发/测试环境允许）

@@ -34,6 +34,7 @@ let cachedGenerativeEdition: EditionPolicy['edition'] | null = null
 
 export interface GenerativePortBindOptions {
   bindService?: (service: ILlamaIndexAIService) => void
+  policy?: EditionPolicy
 }
 
 /**
@@ -45,7 +46,7 @@ export interface GenerativePortBindOptions {
 export async function resolveGenerativeRuntimePort(
   options: GenerativePortBindOptions = {}
 ): Promise<GenerativeRuntimePort> {
-  const policy = getEditionPolicy()
+  const policy = options.policy ?? getEditionPolicy()
   if (cachedGenerativePort && cachedGenerativeEdition === policy.edition) {
     return cachedGenerativePort
   }

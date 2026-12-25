@@ -12,6 +12,8 @@
  * 本模块严禁被 `@firefly/shared/index.browser.ts` 导出。
  */
 
+import type { ILlamaIndexAIService } from '@firefly/types'
+
 export type GenerativeRuntimeStatus =
   | 'disabled'
   | 'uninitialized'
@@ -54,3 +56,16 @@ export interface GenerativeRuntimePort {
 export const EDITION_NOT_SUPPORTED_CODE = 'EDITION_NOT_SUPPORTED' as const
 export const EDITION_NOT_SUPPORTED_MESSAGE =
   'Current edition does not support generative LLM runtime (search_free)'
+
+let registeredGenerativeService: ILlamaIndexAIService | null = null
+
+/**
+ * 零依赖生成式服务句柄注册表（避免适配器层反向导入 heavy `main/state`）
+ */
+export function getRegisteredGenerativeService(): ILlamaIndexAIService | null {
+  return registeredGenerativeService
+}
+
+export function setRegisteredGenerativeService(service: ILlamaIndexAIService | null): void {
+  registeredGenerativeService = service
+}

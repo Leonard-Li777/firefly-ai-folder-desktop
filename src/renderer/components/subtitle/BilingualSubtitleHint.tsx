@@ -1,6 +1,6 @@
 import React from 'react'
 import { t } from '@app/languages'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import {
   resolveFullEditionWebsiteUrl,
   shouldShowBilingualSubtitleHint
@@ -19,11 +19,12 @@ export const BilingualSubtitleHint: React.FC<BilingualSubtitleHintProps> = ({
   onOpenExternal,
   className
 }) => {
-  if (!isSearchFreeEdition()) return null
+  const upgradeSlot = getEditionPolicy().resolveUpgradeSlot('video_bilingual_subtitle')
+  if (!upgradeSlot) return null
   if (!shouldShowBilingualSubtitleHint(videoLanguage, uiLanguage)) return null
 
   const targetUrl = resolveFullEditionWebsiteUrl({
-    utmMedium: 'bilingual_subtitle_hint'
+    utmMedium: upgradeSlot.utmMedium
   })
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {

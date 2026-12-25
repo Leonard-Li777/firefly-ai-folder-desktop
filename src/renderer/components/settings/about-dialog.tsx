@@ -36,7 +36,7 @@ import { useAppRegion } from '../../lib/app-region'
 import { useConfigStore } from '../../stores/config-store'
 import { t } from '@app/languages'
 import { compareVersions } from '@firefly/shared'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import {
   canUseStandaloneUpdater,
@@ -242,16 +242,17 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
 
   const openSourceNotices = getOpenSourceNotices()
 
+  const editionPolicy = getEditionPolicy()
+  const isAlightBrand = !editionPolicy.hasCapability('organize')
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-xl max-h-[85vh] p-0 gap-0 overflow-hidden flex flex-col rounded-2xl border border-border/80 shadow-2xl">
           <DialogHeader className="sr-only">
-            <DialogTitle>
-              {isSearchFreeEdition() ? t('关于萤核千寻') : t('关于萤核智能文件夹')}
-            </DialogTitle>
+            <DialogTitle>{isAlightBrand ? t('关于萤核千寻') : t('关于萤核智能文件夹')}</DialogTitle>
             <DialogDescription>
-              {isSearchFreeEdition()
+              {isAlightBrand
                 ? t('查看萤核千寻版本、引擎状态、隐私承诺与更新信息')
                 : t('查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息')}
             </DialogDescription>
@@ -262,17 +263,17 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-2xl bg-card border border-border/70 shadow-md p-2 flex items-center justify-center mb-3">
                 <img
-                  src={isSearchFreeEdition() ? alightLogo : appLogo}
-                  alt={isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
+                  src={isAlightBrand ? alightLogo : appLogo}
+                  alt={isAlightBrand ? t('萤核千寻') : t('萤核智能文件夹')}
                   className="w-full h-full object-contain rounded-xl"
                 />
               </div>
 
               <h2 className="text-xl font-bold tracking-tight text-foreground">
-                {isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')}
+                {isAlightBrand ? t('萤核千寻') : t('萤核智能文件夹')}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md leading-relaxed">
-                {isSearchFreeEdition()
+                {isAlightBrand
                   ? t('免费、本地离线的桌面智能搜文件工具，兼容所有硬件（含低配轻薄本）')
                   : t('本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条')}
               </p>
@@ -321,7 +322,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     {t('前往 Microsoft Store 检查更新')}
                   </Button>
                 )}
-                {isSearchFreeEdition() ? (
+                {isAlightBrand ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -355,9 +356,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   size="sm"
                   className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
                   onClick={() =>
-                    openExternalLink(
-                      isSearchFreeEdition() ? ALIGHT_SITE_ORIGIN : getOfficialSiteDomain()
-                    )
+                    openExternalLink(isAlightBrand ? ALIGHT_SITE_ORIGIN : getOfficialSiteDomain())
                   }
                 >
                   <MaterialIcon icon="language" className="mr-1.5 text-sm" />
@@ -370,9 +369,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   size="sm"
                   className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
                   onClick={() =>
-                    openExternalLink(
-                      isSearchFreeEdition() ? ALIGHT_GITHUB_REPO_URL : GITHUB_REPO_URL
-                    )
+                    openExternalLink(isAlightBrand ? ALIGHT_GITHUB_REPO_URL : GITHUB_REPO_URL)
                   }
                 >
                   <MaterialIcon icon="code" className="mr-1.5 text-sm" />
@@ -491,7 +488,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
           {/* 主体内容滚动区 */}
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-3.5">
             {/* 关于作品与开源许可 */}
-            {isSearchFreeEdition() ? (
+            {isAlightBrand ? (
               <>
                 <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
                   <div className="flex items-center gap-2">
@@ -658,7 +655,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             </div>
 
             {/* 隐私与安全承诺（萤核千寻不展示） */}
-            {!isSearchFreeEdition() && (
+            {!isAlightBrand && (
               <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">

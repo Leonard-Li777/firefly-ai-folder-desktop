@@ -25,7 +25,7 @@ import {
   type ResolvedTriStateField
 } from '../../lib/workspace-policy/workspace-ai-client'
 import { useAuditFieldHighlight } from './workspace/workspace-audit-helpers'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 
 export interface UnitRecognitionSettingsProps {
   /** 传入时为「工作目录模式」（可覆盖工作流默认与全局默认）；未传入时为「全局系统设置模式」 */
@@ -587,7 +587,7 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
       </Card>
 
       {/* 最小单元识别提示词卡片（search_free 仅保留启用开关，隐藏自定义提示词） */}
-      {!isSearchFreeEdition() && (
+      {getEditionPolicy().hasCapability('advanced_ai_prompts') && (
         <Card
           data-audit-field="unitRecognitionPrompt"
           className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled || !isEnabled ? 'opacity-80 bg-muted/10' : ''}`}

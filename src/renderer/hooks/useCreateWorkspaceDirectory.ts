@@ -9,7 +9,7 @@ import { useFileExplorerStore } from '../stores/app-store'
 import { useSettingsStore } from '../stores/settings-store'
 import { useTierStore } from '../stores/tier-store'
 import { getAuthGateRuntime } from '../lib/region-startup-gate'
-import { isSearchFreeEdition } from '../../shared/edition'
+import { getEditionPolicy } from '../../shared/edition'
 
 export type WorkspaceDirType = 'SPEEDY' | 'PRIVATE'
 
@@ -122,7 +122,7 @@ async function runFolderPickerAndPersist(
       options?.navigate?.('/real-directory')
     }
 
-    if (targetDir?.id && !isSearchFreeEdition()) {
+    if (targetDir?.id && getEditionPolicy().hasCapability('workflow_engine')) {
       useSettingsStore.getState().openWorkspaceSettings({
         workspaceId: targetDir.id,
         targetTab: 'wizard'
@@ -197,7 +197,7 @@ export function useCreateWorkspaceDirectory(options?: CreateWorkspaceOptions) {
       }
 
       // 萤核千寻（search_free）无账号/授权门禁，直接弹出系统目录选择器
-      if (!isSearchFreeEdition()) {
+      if (getEditionPolicy().hasCapability('cloud_account')) {
         const runtime = getAuthGateRuntime()
         if (runtime.hydrationFailed || !runtime.startupGateHydrated) {
           return

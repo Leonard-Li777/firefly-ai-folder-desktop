@@ -27,7 +27,7 @@ import { useSettingsConfig, useSettingsStore } from '../../stores/settings-store
 import { usePluginCenterStore, formatPluginErrorMessage } from '../../stores/plugin-center-store'
 import { toast } from '../common/Toast'
 import { useAppRegion } from '../../lib/app-region'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { t } from '@app/languages'
 
 /**
@@ -53,7 +53,9 @@ function formatBytes(bytes?: number): string {
  *  - 缩略图与语音缓存目录 (全局共享公共资源目录)
  */
 export const StorageEnergySettings: React.FC = () => {
-  const isSearchFree = isSearchFreeEdition()
+  const editionPolicy = getEditionPolicy()
+  const hasSmartHibernationSetting = editionPolicy.hasCapability('smart_hibernation_setting')
+  const hasPluginStorageDirSetting = editionPolicy.hasCapability('plugin_storage_dir_setting')
   useSettingsConfig()
   const getConfigValue = useSettingsStore(s => s.getConfigValue)
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
@@ -350,7 +352,7 @@ export const StorageEnergySettings: React.FC = () => {
   // 初始化拉取目录信息与监听进度（千寻模式无插件中心与插件存储目录，跳过插件目录拉取）
   useEffect(() => {
     loadCommonResourceInfo()
-    if (isSearchFree) {
+    if (!hasPluginStorageDirSetting) {
       return
     }
     loadDirInfo()
@@ -358,7 +360,7 @@ export const StorageEnergySettings: React.FC = () => {
     return () => {
       unsubscribe()
     }
-  }, [isSearchFree, loadDirInfo, subscribeDirMigrationProgress])
+  }, [hasPluginStorageDirSetting, loadDirInfo, subscribeDirMigrationProgress])
 
   /**
    * 选择新目录并校验
@@ -461,7 +463,7 @@ export const StorageEnergySettings: React.FC = () => {
       </div>
 
       {/* 智能休眠与能耗保护（千寻模式隐藏） */}
-      {!isSearchFree && (
+      {hasSmartHibernationSetting && (
         <Card className="p-4 bg-card dark:bg-card">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
@@ -489,7 +491,7 @@ export const StorageEnergySettings: React.FC = () => {
       )}
 
       {/* 插件存储目录设置 (Issue 06 Spec §7.4，千寻模式隐藏) */}
-      {!isSearchFree && (
+      {hasPluginStorageDirSetting && (
         <Card className="p-4" data-testid="plugin-dir-settings-card">
           <div className="space-y-4">
             <div>
@@ -685,7 +687,7 @@ export const StorageEnergySettings: React.FC = () => {
       </Card>
 
       {/* 旧插件目录清理卡片 (Spec §7.4 & Issue 04，千寻模式隐藏) */}
-      {!isSearchFree &&
+      {hasPluginStorageDirSetting &&
         dirInfo?.previousPath &&
         !isOldDirCleanupDismissed &&
         dirInfo?.previousPathExists !== false && (

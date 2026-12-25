@@ -14,7 +14,7 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { DESIGN_COVER_EXTENSIONS, resolvePreviewExtension } from '../../lib/preview-utils'
 import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import {
   formatVideoTimestamp,
   clampVideoTime,
@@ -1603,7 +1603,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }
                 statusText={
                   realtimeSubtitles.subtitleEnabled && realtimeSubtitles.subtitleLoading
-                    ? isSearchFreeEdition()
+                    ? !getEditionPolicy().hasCapability('subtitle_translation')
                       ? t('正在实时识别字幕...')
                       : t('正在实时识别与翻译字幕...')
                     : null
@@ -1615,7 +1615,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
               />
 
               {/* 模型未就绪或算力受限切队列提示条（萤核千寻仅支持原声字幕，不展示翻译组件缺失引导） */}
-              {!isSearchFreeEdition() &&
+              {getEditionPolicy().hasCapability('subtitle_translation') &&
                 realtimeSubtitles.subtitleEnabled &&
                 !realtimeSubtitles.promptDismissed &&
                 (realtimeSubtitles.modelReadiness !== 'ready' ||

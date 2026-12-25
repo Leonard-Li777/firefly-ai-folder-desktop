@@ -19,7 +19,7 @@ import { usePluginCenterStore } from '@stores/plugin-center-store'
 import { Header } from '../common/Header'
 import './welcome.css'
 import { captureEvent } from '../../lib/posthog'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 
 interface WelcomeWizardProps {
   // 启动门禁（resolveWelcomeGateState）只会恢复到 1 或 2；
@@ -160,7 +160,7 @@ export function WelcomeWizard({
 
   // 设置窗口标题栏显示版本号
   useEffect(() => {
-    const appName = isSearchFreeEdition() ? t('萤核千寻') : t('萤核智能文件夹')
+    const appName = t(getEditionPolicy().identity.displayNameZh)
     document.title = `${appName} v${__APP_VERSION__}`
   }, [activeLanguage, t])
 
@@ -187,8 +187,8 @@ export function WelcomeWizard({
     onComplete?.()
   }
 
-  const isSearchFree = isSearchFreeEdition()
-  const effectiveSkipPluginGate = Boolean(skipPluginGate) || isSearchFree
+  const hasPluginCenter = getEditionPolicy().hasCapability('plugin_center')
+  const effectiveSkipPluginGate = Boolean(skipPluginGate) || !hasPluginCenter
 
   return (
     <div

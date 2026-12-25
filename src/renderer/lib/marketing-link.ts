@@ -11,7 +11,7 @@ import i18nScope, { t } from '@src/languages'
 import { useConfigStore } from '../stores/config-store'
 import { getAppRegion, getAppRegionStateSnapshot, type AppRegion } from './app-region'
 import { toast } from '../components/common/Toast'
-import { isSearchFreeEdition } from '../../shared/edition'
+import { getEditionPolicy } from '../../shared/edition/index'
 
 export const ALIGHT_SITE_ORIGIN = 'https://fireflyalight.com' as const
 export const ALIGHT_GITHUB_REPO_URL = 'https://github.com/Leonard-Li777/firefly-alight' as const
@@ -51,7 +51,7 @@ export function isDevMarketingMode(): boolean {
 /**
  * 将生产官网 URL 拦截替换为本地开发营销站 URL (仅在开发环境下生效)
  */
-function resolveDevMarketingUrl(targetUrl: URL): URL {
+export function resolveDevMarketingUrl(targetUrl: URL): URL {
   const isDev = isDevMarketingMode()
   if (!isDev) {
     return targetUrl
@@ -234,17 +234,18 @@ export function buildOfficialUpdatesUrl(
   }
 ): string {
   const region = options?.region ?? getAppRegion()
-  const isAlight = isSearchFreeEdition()
-  const origin = isAlight ? ALIGHT_SITE_ORIGIN : getOfficialSiteOrigin(region)
+  const editionWebsiteOrigin = getEditionPolicy().identity.websiteOrigin
+  const usesDedicatedAlightSite = editionWebsiteOrigin === ALIGHT_SITE_ORIGIN
+  const origin = usesDedicatedAlightSite ? editionWebsiteOrigin : getOfficialSiteOrigin(region)
   const lang = resolveOfficialSiteLanguage(
     region,
     options?.activeLanguage !== undefined ? options.activeLanguage : i18nScope?.activeLanguage
   )
   const normalizedVersion = (version ?? '').trim().replace(/^[vV]+/, '')
   const hash = normalizedVersion ? `#v${encodeURIComponent(normalizedVersion)}` : ''
-  const trailing = isAlight ? '/' : ''
+  const trailing = usesDedicatedAlightSite ? '/' : ''
   const targetUrl = new URL(`${origin}/${lang}/updates${trailing}${hash}`)
-  if (isAlight || options?.forceProductionDomain) {
+  if (usesDedicatedAlightSite || options?.forceProductionDomain) {
     return targetUrl.toString()
   }
   return resolveDevMarketingUrl(targetUrl).toString()

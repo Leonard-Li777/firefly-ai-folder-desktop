@@ -5,7 +5,7 @@ import { Button } from '../ui/button'
 import { HintBanner, HintBannerLink } from '../ui/hint-banner'
 import { t } from '@app/languages'
 import { useOrganizeStore } from '../../stores/organize-store'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 
 const STORAGE_KEY = 'firefly_dismiss_cleanup_recommendation_banner'
 
@@ -20,7 +20,7 @@ export const CleanRecommendationBanner: React.FC = () => {
   })
 
   // 萤核千寻（search_free）无「目录瘦身 / 整理」能力，不显示黄色提醒横幅；或已关闭过则不渲染
-  if (isSearchFreeEdition() || isDismissed) {
+  if (!getEditionPolicy().hasCapability('organize') || isDismissed) {
     return null
   }
 

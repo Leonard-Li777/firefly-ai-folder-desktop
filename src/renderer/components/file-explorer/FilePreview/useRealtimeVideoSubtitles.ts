@@ -17,7 +17,7 @@ import type {
   SubtitleModelReadiness
 } from '@firefly/types'
 import { i18nScope } from '@app/languages'
-import { isSearchFreeEdition } from '../../../../shared/edition'
+import { getEditionPolicy } from '../../../../shared/edition/index'
 import { useConfigStore } from '../../../stores/config-store'
 import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 import { resolveUiTargetLang } from '../../common/QuickTranslatePopover'
@@ -144,14 +144,16 @@ export function useRealtimeVideoSubtitles({
     [configuredLanguage, activeLanguage]
   )
 
-  const isSearchFree = isSearchFreeEdition()
+  const editionPolicy = getEditionPolicy()
+  const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+  const hasBilingualSubtitle = editionPolicy.hasCapability('subtitle_bilingual')
   const isPluginActiveFromStore = useMemo(
     () =>
-      isSearchFree ||
+      !hasPluginCenter ||
       (modules || []).some(
         m => m.id === TRANSLATION_PLUGIN_MODULE_ID && m.install_state === 'active'
       ),
-    [isSearchFree, modules]
+    [hasPluginCenter, modules]
   )
 
   // 用户显式切换过开关后以用户意图为准；否则当插件已激活（或萤核千寻原声字幕模式）时默认自动开启
@@ -203,7 +205,7 @@ export function useRealtimeVideoSubtitles({
 
   // 冷启动若插件列表尚未水合，探测一次模块状态，避免视频首次打开时漏掉自动开启（search_free 无插件中心且已默认开启，跳过探测）
   useEffect(() => {
-    if (isSearchFree || !isVideo || !bridgeAvailable || autoPluginActive) return
+    if (!hasPluginCenter || !isVideo || !bridgeAvailable || autoPluginActive) return
     let cancelled = false
     const check = async () => {
       try {
@@ -221,7 +223,7 @@ export function useRealtimeVideoSubtitles({
     return () => {
       cancelled = true
     }
-  }, [isSearchFree, isVideo, bridgeAvailable, autoPluginActive])
+  }, [hasPluginCenter, isVideo, bridgeAvailable, autoPluginActive])
 
   const subtitleEnabled = userPreference !== null ? userPreference : autoPluginActive
 
@@ -303,7 +305,7 @@ export function useRealtimeVideoSubtitles({
           filePath,
           tgtLang: targetLang,
           ...(effectiveSrcLang !== 'auto' ? { srcLang: effectiveSrcLang } : {}),
-          bilingualMode: !isSearchFree,
+          bilingualMode: hasBilingualSubtitle,
           playheadMs
         })
 

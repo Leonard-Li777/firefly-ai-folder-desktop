@@ -21,7 +21,7 @@ import type {
   ILlamaRuntimeAdapter
 } from '@firefly/core-engine'
 import { getEditionPolicy } from '../../shared/edition'
-import { globalLlamaIndexService } from '../main/state'
+import { getRegisteredGenerativeService } from '../main/generative'
 import { createDisabledAIServiceNullObject } from './ai-adapter-factory'
 import {
   logger,
@@ -228,7 +228,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
       llamaIndexService ??
       (!getEditionPolicy().hasCapability('ai_generative_llm')
         ? createDisabledAIServiceNullObject()
-        : globalLlamaIndexService)
+        : getRegisteredGenerativeService())
 
     if (logger) {
       logger.debug(LogCategory.AI_SERVICE, '[LlamaIndexAIAdapter] LlamaIndex AI适配器已创建')
@@ -243,7 +243,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
       if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
         this.llamaIndexService = createDisabledAIServiceNullObject()
       } else {
-        this.llamaIndexService = globalLlamaIndexService
+        this.llamaIndexService = getRegisteredGenerativeService()
       }
     }
 
@@ -657,7 +657,7 @@ export class CoreEngineAIAdapter implements ILlamaIndexAIAdapter {
       // 通过版本感知工厂/全局端口解析 AI 服务
       const aiService = !getEditionPolicy().hasCapability('ai_generative_llm')
         ? createDisabledAIServiceNullObject()
-        : globalLlamaIndexService
+        : getRegisteredGenerativeService()
       if (!aiService) {
         throw new Error('AI Service not initialized')
       }

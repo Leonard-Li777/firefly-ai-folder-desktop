@@ -8,6 +8,8 @@
 export {
   EDITION_NOT_SUPPORTED_CODE,
   EDITION_NOT_SUPPORTED_MESSAGE,
+  getRegisteredGenerativeService,
+  setRegisteredGenerativeService,
   type GenerativeHealthProbeRegistry,
   type GenerativeHealthProbeResult,
   type GenerativeOperationResult,

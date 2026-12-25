@@ -31,7 +31,7 @@ import { useSettingsStore } from '../../stores/settings-store'
 import { useVirtualDirectoryStore } from '../../stores/virtual-directory-store'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { t } from '@app/languages'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import {
   FolderOpen,
   Sliders,
@@ -424,9 +424,11 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   // SLICE-08：本地隔离版三态仲裁（Group A 合流前过渡实现）
   // 单次派生三桶计数与目录插件状态，驱动顶栏三态总览横幅与第 5 Tab。
   // search_free（萤核千寻）彻底剥离工作流体系，强制视为无绑定工作流。
-  const isSearchFree = isSearchFreeEdition()
+  const editionPolicy = getEditionPolicy()
+  const hasWorkflowEngine = editionPolicy.hasCapability('workflow_engine')
+  const hasMultiWorkspace = editionPolicy.hasCapability('multi_workspace')
   const hasBoundWorkflow =
-    !isSearchFree && parsedConfig.status === 'ready' && parsedConfig.workflowId != null
+    hasWorkflowEngine && parsedConfig.status === 'ready' && parsedConfig.workflowId != null
   const resolvedEffectiveConfig = useMemo(() => {
     if (parsedConfig.status !== 'ready') return null
     return computeLocalEffectiveConfig({
@@ -446,7 +448,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   // 即使工作区未绑定工作流（isPending），只要用户是打开工作目录设置，均允许直接进入 4-Tab 高级设置。
   const isPending = parsedConfig.status === 'pending'
   const showWizard =
-    !isSearchFree && !isWizardDismissed && (isManualWizardMode || routeState.isWizard)
+    hasWorkflowEngine && !isWizardDismissed && (isManualWizardMode || routeState.isWizard)
 
   // 确保当前工作区就绪为默认配置（若处于 pending，保存为默认 AI 策略且未绑定工作流）
   const ensureDefaultReadyConfig = async () => {
@@ -726,7 +728,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
             </div>
 
             {/* SLICE-08：三态配置总览横幅（向导模式与 search_free 版隐藏；未绑定工作流切换为通用配置文案） */}
-            {activeWorkspace && !showWizard && !isSearchFree && (
+            {activeWorkspace && !showWizard && hasWorkflowEngine && (
               <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                 {/* 主题归属标识：已绑定显示工作流名称，未绑定显式显示通用配置 */}
                 {hasBoundWorkflow ? (
@@ -982,7 +984,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
               {/* 右侧内容区：顶部工作目录列表（横向切换条） + Tab 内容 (Keep-Alive 保活) */}
               <div className="flex-1 flex flex-col overflow-hidden bg-background">
                 {/* 工作目录列表（横向标签栏，萤核千寻单工作目录模式隐藏） */}
-                {!isSearchFree && (
+                {hasMultiWorkspace && (
                   <div className="flex-shrink-0 px-4 pt-2.5 border-b border-border/60 overflow-x-auto">
                     <div className="flex items-center gap-1.5">
                       {workspaceDirectories.map(ws => {

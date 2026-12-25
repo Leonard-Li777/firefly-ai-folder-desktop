@@ -39,7 +39,7 @@ import NewsTicker from './header/NewsTicker'
 import { subscribeSharedTicker } from './header/header-clock'
 import { getDevBuildLabel } from '../common/footer-display-helpers'
 import { markFirstAnalyzedAutoJumpDone } from '../../hooks/useFirstAnalyzedAutoJump'
-import { getEditionIdentity, isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import { openExternalLink } from '../../lib/external-link'
 
 interface DirectoryHeaderProps {
@@ -272,12 +272,19 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       undefined
     )
 
-    const isSearchFree = isSearchFreeEdition()
+    const editionPolicy = getEditionPolicy()
+    const hasOrganize = editionPolicy.hasCapability('organize')
+    const hasVoiceTts = editionPolicy.hasCapability('voice_tts')
+    const hasCloudAccount = editionPolicy.hasCapability('cloud_account')
+    const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+    const hasMultiWorkspace = editionPolicy.hasCapability('multi_workspace')
+    const hasWorkflowEngine = editionPolicy.hasCapability('workflow_engine')
+    const isAlightBrand = !hasOrganize
     const [wechatQrOpen, setWechatQrOpen] = useState(false)
     const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
     // 萤核千寻：顶部轮播固定使用本地预置品牌 Slogan 与实用小贴士，不从网络拉取消息
     const searchFreeTickerItems = useMemo<LatestNewsItem[]>(() => {
-      if (!isSearchFree) return []
+      if (hasCloudAccount) return []
       return [
         {
           text: t(
@@ -305,7 +312,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           text: t('隐私承诺：所有索引与识别均在本地完成，不上传任何文件内容，断网环境同样正常使用')
         }
       ]
-    }, [isSearchFree, activeLanguage, i18nReadyVersion])
+    }, [hasCloudAccount, activeLanguage, i18nReadyVersion])
     const ALL_STEPS: Step[] = [
       { key: 'real', label: t('真实目录'), path: '/real-directory', icon: 'folder' },
       {
@@ -341,9 +348,9 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           : {})
       }
     ]
-    const STEPS: Step[] = isSearchFree
-      ? ALL_STEPS.filter(step => step.key === 'real' || step.key === 'analyzed')
-      : ALL_STEPS
+    const STEPS: Step[] = hasOrganize
+      ? ALL_STEPS
+      : ALL_STEPS.filter(step => step.key === 'real' || step.key === 'analyzed')
 
     const currentStepPath = useMemo(() => {
       if (currentPath === '/' || currentPath === '/real-directory') return '/real-directory'
@@ -592,14 +599,14 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           {/* Left Side: Logo and Title */}
           <div className="flex items-center space-x-2 flex-shrink-0">
             <img
-              src={isSearchFree ? alightLogoIcon : logoIcon}
+              src={isAlightBrand ? alightLogoIcon : logoIcon}
               width={24}
               height={24}
               className="object-contain flex-shrink-0"
               alt="logo"
             />
             <span className="text-base font-semibold text-foreground dark:text-foreground hidden sm:inline-block whitespace-nowrap">
-              {isSearchFree ? t('萤核千寻') : t('萤核智能文件夹')}
+              {isAlightBrand ? t('萤核千寻') : t('萤核智能文件夹')}
             </span>
           </div>
 
@@ -608,20 +615,20 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             {/* News Carousel: J-03 下沉 NewsTicker 叶节点，5000ms tick 不再带动整个 Header 重渲染 */}
             {!isEnterprise && (
               <NewsTicker
-                latestNews={isSearchFree ? searchFreeTickerItems : latestNews}
+                latestNews={!hasCloudAccount ? searchFreeTickerItems : latestNews}
                 open={isNewsDropdownOpen}
                 onOpenChange={setIsNewsDropdownOpen}
-                dropdownTitle={isSearchFree ? t('使用小贴士') : undefined}
+                dropdownTitle={!hasCloudAccount ? t('使用小贴士') : undefined}
               />
             )}
 
             {/* Controls Group */}
             <div className="flex items-center space-x-3 flex-shrink-0">
               {/* 全局 TTS 播放控制条：排在 Controls Group 首位 */}
-              {!isSearchFree && <GlobalTTSPlaybackBar />}
+              {hasVoiceTts && <GlobalTTSPlaybackBar />}
 
               {/* User Avatar Menu: 移至插件中心与设置按钮之前 */}
-              {!isSearchFree && (
+              {hasCloudAccount && (
                 <div
                   data-no-drag
                   className="no-drag flex-shrink-0"
@@ -632,7 +639,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               )}
 
               {/* 插件中心全局入口按钮：弱化按钮形态（图标+文字，无胶囊），位于用户头像之后 */}
-              {!isSearchFree && (
+              {hasPluginCenter && (
                 <button
                   type="button"
                   data-no-drag
@@ -689,14 +696,14 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               </button>
 
               {/* 萤核千寻：设置按钮旁展示官网、微信群与关于入口 */}
-              {isSearchFree && (
+              {!hasCloudAccount && (
                 <>
                   <button
                     type="button"
                     data-no-drag
                     data-testid="header-website-btn"
                     onClick={() => {
-                      void openExternalLink(getEditionIdentity().websiteOrigin)
+                      void openExternalLink(editionPolicy.identity.websiteOrigin)
                     }}
                     style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                     className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
@@ -825,10 +832,10 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                         'hover:border-border/40 dark:hover:border-white/10'
                       ]
                 )}
-                onMouseEnter={isSearchFree ? prefetchWorkspaceSettingsDialog : undefined}
-                onFocus={isSearchFree ? prefetchWorkspaceSettingsDialog : undefined}
+                onMouseEnter={!hasMultiWorkspace ? prefetchWorkspaceSettingsDialog : undefined}
+                onFocus={!hasMultiWorkspace ? prefetchWorkspaceSettingsDialog : undefined}
                 onClick={() => {
-                  if (isSearchFree) {
+                  if (!hasMultiWorkspace) {
                     if (usePluginCenterStore.getState().isOverlayOpen) {
                       usePluginCenterStore.getState().closeOverlay()
                     }
@@ -851,7 +858,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                   onToggleDirectoryDropdown()
                 }}
                 title={
-                  isSearchFree
+                  !hasMultiWorkspace
                     ? currentWorkspaceDirectory
                       ? t('工作目录设置')
                       : t('选择本地文件夹')
@@ -860,7 +867,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                       })
                 }
               >
-                {!isSearchFree && (
+                {hasMultiWorkspace && (
                   <MaterialIcon
                     icon={
                       currentWorkspaceDirectory?.type === 'SPEEDY'
@@ -880,7 +887,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 <span className="transition-colors duration-200 max-w-[120px] truncate">
                   {currentWorkspaceDirectory?.name || t('未选择')}
                 </span>
-                {!isSearchFree && (
+                {hasMultiWorkspace && (
                   <MaterialIcon
                     icon={showDirectoryDropdown ? 'arrow_drop_up' : 'arrow_drop_down'}
                     className="text-[16px] leading-none transition-transform duration-200 text-current opacity-60"
@@ -889,7 +896,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               </button>
 
               {/* Directory Dropdown：萤核千寻单目录模式不展示下拉菜单 */}
-              {!isSearchFree && (
+              {hasMultiWorkspace && (
                 <div
                   className={cn(
                     'absolute top-full left-0 mt-2 w-[620px] max-w-[calc(100vw-32px)] bg-popover border border-[var(--surface-border)] rounded-xl surface-elev-3 z-[100] overflow-hidden origin-top transition-all duration-200 ease-out',
@@ -1128,7 +1135,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                           </div>
 
                           {/* 配置状态卡：默认参数 | 工作流参数 | 用户自定义配置 三层闭环；萤核千寻（search_free）无工作流体系，整块隐藏 */}
-                          {activeWorkspaceDir && !isSearchFree && (
+                          {activeWorkspaceDir && hasWorkflowEngine && (
                             <div className="rounded-xl bg-background/80 dark:bg-black/30 border border-border/60 dark:border-border/40 p-3 space-y-2">
                               <div className="flex items-start gap-2">
                                 <div
@@ -1174,10 +1181,10 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                             <div
                               className={cn(
                                 'grid gap-2 mt-2.5',
-                                isSearchFree ? 'grid-cols-1' : 'grid-cols-2'
+                                !hasWorkflowEngine ? 'grid-cols-1' : 'grid-cols-2'
                               )}
                             >
-                              {!isSearchFree && (
+                              {hasWorkflowEngine && (
                                 <Button
                                   size="sm"
                                   variant={configStatus.bound ? 'outline' : 'default'}
@@ -1234,7 +1241,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                       )}
 
                       {/* 添加新工作目录双卡片：萤核千寻已有工作目录时整块隐藏（单目录配额），仅无目录时展示 */}
-                      {(!isSearchFree || workspaceDirectories.length === 0) && (
+                      {(hasMultiWorkspace || workspaceDirectories.length === 0) && (
                         <div className="pt-2 border-t border-border/50 space-y-2">
                           {/* 区块小标题 */}
                           <div className="px-0.5 flex items-center gap-1.5">
@@ -1250,7 +1257,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                           </div>
 
                           {/* 添加工作目录入口：萤核千寻展示美化后的单张大卡片按钮，完整版保留双卡片 */}
-                          {isSearchFree ? (
+                          {!hasMultiWorkspace ? (
                             <button
                               type="button"
                               data-testid="header-select-local-dir-btn"
@@ -1703,8 +1710,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             <div className="h-full w-full bg-gradient-to-r from-transparent via-primary to-transparent animate-indeterminate-bar" />
           </div>
         )}
-        {isSearchFree && <WechatQRDialog open={wechatQrOpen} onOpenChange={setWechatQrOpen} />}
-        {isSearchFree && aboutDialogOpen && (
+        {!hasCloudAccount && <WechatQRDialog open={wechatQrOpen} onOpenChange={setWechatQrOpen} />}
+        {!hasCloudAccount && aboutDialogOpen && (
           <AboutDialog open={aboutDialogOpen} onOpenChange={setAboutDialogOpen} />
         )}
       </header>

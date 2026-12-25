@@ -11,7 +11,7 @@ import {
 import { UserTier } from '@firefly/types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { openExternalLink } from '../../../../lib/external-link'
-import { isSearchFreeEdition } from '../../../../../shared/edition'
+import { getEditionPolicy } from '../../../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../../../shared/full-edition-url'
 import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
@@ -812,7 +812,7 @@ export const SearchListCardPure = React.memo(
 
     // 检测视频/音频切片区是否超过 3 行上限（兼容真实 DOM 实测与 jsdom 无布局兜底）
     const showSearchFreeFullSearchPlaceholder =
-      isSearchFreeEdition() && isVideo && videoChunks.length > 0
+      getEditionPolicy().getVideoAnalysisCapSec() !== null && isVideo && videoChunks.length > 0
     const activeChunksCount = isVideo
       ? videoChunks.length + (showSearchFreeFullSearchPlaceholder ? 1 : 0)
       : isAudio

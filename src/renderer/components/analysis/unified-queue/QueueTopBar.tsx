@@ -17,7 +17,7 @@ import type { QueueTabId } from '../../../stores/analysis-queue-store'
 import { getWorkspaceSwapPref } from './queue-display-helpers'
 import { PersistentTooltip } from '../../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../../constants/onboarding-badges'
-import { isSearchFreeEdition } from '../../../../shared/edition'
+import { getEditionPolicy } from '../../../../shared/edition/index'
 
 export interface QueueTabBadgeState {
   count: number
@@ -189,7 +189,7 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
           </h2>
 
           {/* 独立工作目录下拉选择器（萤核千寻单目录模式隐藏） */}
-          {!isSearchFreeEdition() && (
+          {getEditionPolicy().hasCapability('multi_workspace') && (
             <div
               className="relative"
               ref={dropdownRef}
@@ -314,7 +314,7 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
           }
         >
           {renderTab('main', t('新文件分析'))}
-          {!isSearchFreeEdition() && (
+          {getEditionPolicy().hasCapability('pending_backfill') && (
             <>
               {renderTab('videos', t('长视频补全'))}
               {renderTab('env', t('其它待补'))}
@@ -372,7 +372,7 @@ export const QueueTopBar: React.FC<QueueTopBarProps> = ({
         className="flex flex-nowrap items-center gap-1 pb-1.5 shrink-0"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        {!isSearchFreeEdition() && (
+        {getEditionPolicy().hasCapability('basic_ai_engine_settings') && (
           <>
             <button
               type="button"

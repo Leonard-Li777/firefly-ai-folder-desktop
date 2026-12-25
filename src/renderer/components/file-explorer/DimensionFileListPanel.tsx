@@ -14,7 +14,7 @@ import { LogCategory, logger } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useConfigStore } from '../../stores/config-store'
 import { makeTagKey } from './dimension-tree-utils'
-import { isSearchFreeEdition } from '@shared/edition'
+import { getEditionPolicy } from '@shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '@shared/full-edition-url'
 import { openExternalLink } from '../../lib/external-link'
 
@@ -136,7 +136,9 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
   isDetailsUnavailable = false,
   onLoadingStateChange
 }) => {
-  const isSearchFree = isSearchFreeEdition()
+  const editionPolicy = getEditionPolicy()
+  const hasOrganize = editionPolicy.hasCapability('organize')
+  const batchOrganizeUpgradeSlot = editionPolicy.resolveUpgradeSlot('file_list_batch_organize')
   const [filteredFiles, setFilteredFiles] = useState<FileType[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -692,7 +694,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                     />
                     <span className="text-xs font-medium select-none">{t('全选')}</span>
                   </label>
-                  {!isSearchFree && (
+                  {hasOrganize && (
                     <Button
                       variant="default"
                       size="sm"
@@ -709,7 +711,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                   )}
                 </>
               ) : (
-                !isSearchFree &&
+                hasOrganize &&
                 showOrganizeButton &&
                 onStartOrganize && (
                   <Button
@@ -767,7 +769,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
               <span className="inline-block animate-spin rounded-full h-3 w-3 border-t-2 border-primary"></span>
             )}
 
-            {isSearchFree && pageId === PAGE_IDS.ANALYZED_DIRECTORY && (
+            {batchOrganizeUpgradeSlot && pageId === PAGE_IDS.ANALYZED_DIRECTORY && (
               <button
                 type="button"
                 data-testid="search-free-organize-cta"

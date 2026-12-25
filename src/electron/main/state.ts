@@ -5,12 +5,14 @@ import { VirtualDirectoryService } from '../runtime-services/filesystem/virtual-
 import { DirectoryContextService } from '../runtime-services/filesystem/directory-context-service'
 import { OrganizeRealDirectoryService } from '../runtime-services/filesystem/organize-real-directory-service/index'
 import { FileCleanupService } from '../runtime-services/filesystem/file-cleanup-service'
+import { setRegisteredGenerativeService } from './generative'
 import type { OrphanGcScheduler } from './orphan-gc-scheduler'
 
 // Global service instances
 export let globalLlamaIndexService: ILlamaIndexAIService | null = null
 export function setGlobalLlamaIndexService(service: ILlamaIndexAIService | null) {
   globalLlamaIndexService = service
+  setRegisteredGenerativeService(service)
 }
 
 export let coreEngine: ICoreEngine | null = null

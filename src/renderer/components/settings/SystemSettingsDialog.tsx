@@ -73,7 +73,7 @@ export function resolveDynamicPluginSettingsTabs(
 }
 
 import { isGlobalSettingAllowedInEdition } from '@shared/edition-capabilities'
-import { isSearchFreeEdition } from '@shared/edition'
+import { getEditionPolicy } from '@shared/edition'
 
 const SYSTEM_CATEGORY_COMPONENTS: Array<{
   category: SettingsCategory
@@ -229,7 +229,7 @@ export const SystemSettingsDialog: React.FC = () => {
               <span>{t('系统全局设置')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-              {isSearchFreeEdition()
+              {!getEditionPolicy().hasCapability('basic_ai_engine_settings')
                 ? t('界面风格、全局排除规则、最小单元识别与存储节能')
                 : t('通用环境、界面风格、高级 AI 引擎与全局忽略规则')}
             </DialogDescription>
