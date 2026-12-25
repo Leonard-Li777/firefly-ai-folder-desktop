@@ -13,7 +13,7 @@ import {
   workspaceRuntimeContextService
 } from './workspace-runtime-context-service'
 import type { AnalysisMode } from '../../config/analysis-mode'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 
 /**
  * 主进程工作区运行时有效配置契约：
@@ -46,6 +46,26 @@ function buildUnboundFallbackInput() {
     baseAIConfig: {
       ...DEFAULT_UNBOUND_AI_CONFIG,
       ...(typeof reuse === 'boolean' ? { reuseBasicAnalysisData: reuse } : {})
+    }
+  }
+}
+
+/**
+ * 萤核千寻（search_free）无工作流绑定与目录级插件开关入口：
+ * 在不覆写显式 `false` 的前提下，默认启用内置敏感内容识别插件（perception_nsfw），
+ * 使其在插件激活后可正常输出一级敏感类标签。
+ */
+function withSearchFreeDefaultPlugins<T extends { pluginOverrides?: Record<string, boolean> }>(
+  configInput: T
+): T {
+  if (!getEditionPolicy().isSearchFree) return configInput
+  const overrides = configInput.pluginOverrides ?? {}
+  if (typeof overrides.perception_nsfw === 'boolean') return configInput
+  return {
+    ...configInput,
+    pluginOverrides: {
+      ...overrides,
+      perception_nsfw: true
     }
   }
 }
@@ -112,12 +132,12 @@ export async function resolveWorkspaceEffectiveConfig(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    isSearchFreeEdition() || hasInstalledAiEngine === false
+    !getEditionPolicy().hasCapability('ai_generative_llm') || hasInstalledAiEngine === false
       ? { ...baseRuntime, isGenerativeAiEnabled: false }
       : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
-    readyConfig ?? buildUnboundFallbackInput(),
+    withSearchFreeDefaultPlugins(readyConfig ?? buildUnboundFallbackInput()),
     runtimeContext
   )
   return {
@@ -226,12 +246,12 @@ export async function lockWorkspaceAnalysisContext(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    isSearchFreeEdition() || hasInstalledAiEngine === false
+    !getEditionPolicy().hasCapability('ai_generative_llm') || hasInstalledAiEngine === false
       ? { ...baseRuntime, isGenerativeAiEnabled: false }
       : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
-    readyConfig ?? buildUnboundFallbackInput(),
+    withSearchFreeDefaultPlugins(readyConfig ?? buildUnboundFallbackInput()),
     runtimeContext
   )
   const effectiveConfig: EffectiveWorkspaceAIConfigResult = {

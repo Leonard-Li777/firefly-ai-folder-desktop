@@ -3994,24 +3994,6 @@ export default {
   '22201': 'Examples: red sports car, hongsepaoche, hspc',
   '22207': 'No matching documents were retrieved, please try changing the keywords',
   '22208': 'Preparing search list...',
-  '22209':
-    'There are many files to be sorted ({count} in total, exceeding {limit} recommended for a single batch). You can sort through just the top {limit} or go to manual filtering:',
-  '22210': 'Only sort the first {limit} (start now)',
-  '22211': 'Go to manual filtering',
-  '22212': 'The files to be organized are large in size',
-  '22214':
-    'To ensure the quality of AI deep clustering and second-level response, it is recommended that a single sorting be limited to {limit} files. Please choose the implementation plan suitable for this arrangement:',
-  '22215': 'Recommended · Start now',
-  '22216': 'Only organize first {limit} files',
-  '22217': 'Does not block the process',
-  '22218':
-    'The first {limit} files are loaded first for AI clustering and classification derivation. The remaining {rest} files are safely left as they are and can be sorted in batches later.',
-  '22219': 'Enter the sorting process immediately, no need to manually select one by one',
-  '22220': 'Go to the "Analyzed" page to filter manually',
-  '22221':
-    'Select the target file collection you want to organize by free combination of dimension labels, file categories (such as only pictures/documents) or specified subdirectories.',
-  '22222': 'Suitable for scenarios that require refined archiving for specific categories',
-  '22224': 'Not organized yet, stay on the current page',
   '22227':
     'The first {count} files have been loaded, leaving the remaining files as they are for subsequent sorting.',
   '22246': 'Unsupported image format',
@@ -4021,13 +4003,6 @@ export default {
   '22254': 'Change smart file name from template',
   '22255': 'Change label',
   '22256': 'This page automatically saves a draft',
-  '22257':
-    'The first {limit} files have been intercepted (originally {count} in total, exceeding {limit} recommended in a single batch). The remaining files remain in the original directory:',
-  '22258':
-    'Currently in full sorting mode ({count} items in total, exceeding {limit} items recommended for a single batch). A single large-scale calculation will significantly increase AI time consumption and memory:',
-  '22259':
-    'A single extremely large-scale calculation will significantly increase memory usage and AI response time (O(N²) complexity), and the directory clustering granularity may become wider.',
-  '22260': 'I understand the risks, but I still want to organize all {count} files',
   '22261':
     'When the preset directory is inappropriate, AI will automatically create a new category directory to store the files.',
   '22262': 'Allow AI to add new directories',
@@ -11386,14 +11361,70 @@ export default {
   '35488':
     '[Comprehensive calibration of multi-language experience] Added complete statements for 10 languages ​​in the Microsoft App Store, optimized the analysis queue header and multiple interface prompts, and fixed the details of translation display and language name display.',
   '35498': 'Old plugin directory cleaned up, freeing {size} of space',
+  '35552': 'The current version only uses local search engines',
+  '35553':
+    'The number of files to be sorted this time exceeds the upper limit of single automatic grouping capacity. It is recommended to sort them into directories or batches.',
+  '35554': 'This sorting has been stopped.',
+  '35555':
+    'The CPU will continue to be occupied during file analysis. If the search is stuck, you can pause the analysis queue and give up the computing power to the current operation.',
+  '35558': 'Select a local folder to retrieve',
+  '35559':
+    'Local AI semantic analysis, no need to upload to the cloud, you can start retrieval after selecting a folder',
+  '35560': 'Select folder',
+  '35561': 'Data is only retained locally on the device and is available offline',
+  '35562': 'Need reading aloud or multi-language translation?',
+  '35564': 'Need tidying up?',
+  '35565': 'Recognizing subtitles in real time...',
+  '35566': 'Need to refine sensitive content classification?',
+  '35567': 'Need full timeline labels?',
+  '35568': 'Need bilingual subtitles?',
+  '35569':
+    'Firefly Qianxun · Free, purely local and offline intelligent file search tool, the data does not leave the machine, and it can run smoothly even on low-end thin and light notebooks',
+  '35570':
+    'Tips: Make good use of file access and inclusion rules to accurately filter out files that do not need to be scanned by path or suffix.',
+  '35571':
+    'Tips: The search box supports searching by screen content, document text or semantic description. Even if you can’t remember the file name, you can search and locate it in seconds.',
+  '35572':
+    'Tips: Supports direct preview of 300+ file formats, and searching for video images can directly locate the corresponding time frame',
+  '35573':
+    'Tips: Filter through the label dimension tree combination on the left to quickly converge the target files in massive data',
+  '35574':
+    'Tips: When importing a large directory for the first time, the background automatically builds a database. During analysis, you can search for files in the database at any time. When idle, it automatically downloads to save power.',
+  '35575':
+    'Privacy Commitment: All indexing and identification are completed locally, no file content is uploaded, and it can be used normally even if the network is disconnected.',
+  '35577': 'Tips for use',
+  '35578': 'Official website',
+  '35579': 'WeChat group',
+  '35580': 'About',
+  '35581': 'Select local folder',
+  '35582': 'Local offline search, select the directory to start immediately',
+  '35583': 'Firefly smart folder supports bilingual subtitles',
+  '35584': 'About Firefly Qianxun',
+  '35585': 'View Firefly Qianxun version, engine status, privacy commitment and update information',
   '35586': 'Exit and cancel migration',
   '35587': 'Keep Running',
   '35588': 'Migrating plugin directory',
   '35589':
     'Directory migration is in progress. Closing the app will abort the migration and automatically roll back copied data. Are you sure you want to exit?',
+  '35591':
+    'Free, local offline desktop intelligent file search tool, compatible with all hardware (including low-end thin and light laptops)',
   '35593': 'Open main window',
   '35594': 'No working directory added',
   '35596': 'Quit',
+  '35597': 'About the author',
+  '35598':
+    'Firefly Qianxun is developed by an independent developer (seaeye) and is still evolving. We welcome communication and feedback at any time.',
+  '35599': '© 2026 Firefly Qianxun. All rights reserved.',
+  '35600': 'The same author’s flagship artifact · Firefly AI Folder',
+  '35601': 'Open source and free',
+  '35602': 'Learn more',
+  '35603':
+    'In addition, the author also spent two years working full-time to independently polish the high-end file organization tool "Firefly AI Folder". In addition to fully including all the functions of Hotaru Core Chihiro, it also further provides:',
+  '35604': '3 hours long video with full search and bilingual subtitles',
+  '35605': 'Supports complete retrieval of up to 3 hours of video content with bilingual subtitles',
+  '35606': 'More natural and complete intelligent file names and file descriptions',
+  '35607':
+    'Automatically generate complete intelligent naming and detailed content summaries that are smooth and easy to understand.',
   '35608': 'File path is empty or not a string',
   '35609': 'FFmpeg is not ready',
   '35610': 'Frame extraction task cancelled',
@@ -11403,7 +11434,27 @@ export default {
   '35614': 'Frame extraction failed: {reason}',
   '35615': 'Frame extraction result is empty',
   '35616': 'Frame extraction output is not a valid WebP image',
+  '35617': 'Powerful multi-dimensional virtual directory and local AI automatic classification',
+  '35618':
+    'Automatically classify according to multiple dimensions and intelligently organize with one click, say goodbye to manually creating folders',
+  '35619': 'Lossless export with zero disk usage and can be opened directly by any software',
+  '35620':
+    'Supports exporting the organized directory and opening it directly with any software. It does not occupy any disk space and does not need to move your original directory and files.',
+  '35621': 'Support exporting to real directory',
+  '35622':
+    'One-click implementation to organize the solution into a real directory, giving you a clean desktop and download directory',
+  '35623': '：',
+  '35624':
+    'Interface style, global exclusion rules, minimum unit identification and storage energy saving',
   '35625': 'Local storage is initializing. Please wait a moment and click Retry.',
+  '35626': 'Click to go to the Firefly official website to learn the full version',
+  '35627': 'Need more working directories?',
+  '35628': 'Firefly Chihiro',
+  '35629': 'Need to search the entire movie?',
+  '35630': 'Go to filter some files',
+  '35631':
+    'There are currently {count} files in total. The system will automatically sort them in batches. You can stop them at any time during the process.',
+  '35632': 'Some files cannot be automatically classified and can be adjusted manually.',
   '35633':
     'Invalid naming format. Please check for invalid characters, unclosed brackets, or leading/trailing delimiters.',
   '35639':

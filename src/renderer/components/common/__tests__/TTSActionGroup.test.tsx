@@ -16,6 +16,12 @@ vi.mock('@voerkai18n/react', () => ({
   })
 }))
 
+// Mock 外部链接跳转
+const mockOpenExternalLink = vi.fn().mockResolvedValue(undefined)
+vi.mock('../../../lib/external-link', () => ({
+  openExternalLink: (...args: any[]) => mockOpenExternalLink(...args)
+}))
+
 // Mock Electron API
 vi.mock('electron', () => ({
   BrowserWindow: {
@@ -395,6 +401,34 @@ describe('TTSActionGroup: 未安装与激活状态下的 UI 与业务呈现测�
       act(() => {
         useTTSAudioStore.setState({ play: origPlay })
       })
+    }
+  })
+
+  it('在千寻（search_free）模式下，原 TTS 与翻译控件替换为「需要朗读或多语言翻译？」并点击跳转萤核官网', () => {
+    const g = globalThis as Record<string, unknown>
+    const prevEdition = g.__FIREFLY_EDITION__
+    g.__FIREFLY_EDITION__ = 'search_free'
+    try {
+      render(<TTSActionGroup text="测试文本" textId="search-free-cta-1" />)
+
+      const ctaBtn = screen.getByTestId('search-free-tts-translate-cta')
+      expect(ctaBtn).toBeInTheDocument()
+      expect(ctaBtn).toHaveTextContent('需要朗读或多语言翻译？')
+      expect(screen.queryByTestId('tts-action-placeholder')).toBeNull()
+      expect(screen.queryByTestId('tts-quick-translate-btn')).toBeNull()
+
+      fireEvent.click(ctaBtn)
+      expect(mockOpenExternalLink).toHaveBeenCalledTimes(1)
+      const calledUrl = String(mockOpenExternalLink.mock.calls[0][0])
+      expect(calledUrl).toMatch(/^https:\/\/(aifolder\.iocn\.cn|www\.aifolder\.net)\/\?/)
+      expect(calledUrl).toContain('utm_source=firefly_alight')
+      expect(calledUrl).toContain('utm_medium=upgrade_banner')
+    } finally {
+      if (prevEdition === undefined) {
+        delete g.__FIREFLY_EDITION__
+      } else {
+        g.__FIREFLY_EDITION__ = prevEdition
+      }
     }
   })
 })

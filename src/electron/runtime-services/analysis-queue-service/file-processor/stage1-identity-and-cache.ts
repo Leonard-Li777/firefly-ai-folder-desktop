@@ -17,7 +17,7 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { lockWorkspaceAnalysisContext } from '../../system/workspace-analysis-context'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import { isAiStageEnabled, type AnalysisMode } from '../../../config/analysis-mode'
-import { isSearchFreeEdition } from '../../../../shared/edition'
+import { getEditionPolicy } from '../../../../shared/edition'
 import { databaseService } from '../../database/database-service'
 import { quotaChecker } from '../../user-tier/quota-checker-proxy'
 import { cloudAnalysisService } from '@firefly/server'
@@ -67,7 +67,10 @@ export async function runStage1IdentityAndCache(params: {
   throwIfAborted(signal)
 
   try {
-    if (!isSearchFreeEdition()) {
+    if (
+      getEditionPolicy().hasCapability('module_hibernation') &&
+      getEditionPolicy().hasCapability('ai_generative_llm')
+    ) {
       moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
     }
     moduleHibernationCoordinator.cancelIdleHibernation('analysis_suite')

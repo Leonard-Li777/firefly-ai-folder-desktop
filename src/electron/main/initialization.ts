@@ -33,7 +33,7 @@ import { hardwareDetectionService } from '../runtime-services/system/hardware-de
 import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
 import { userTierService } from '../runtime-services/user-tier/user-tier-service'
 import { networkInterceptorService } from '../services/network-interceptor-service'
-import { isSearchFreeEdition } from '../../shared/edition'
+import { getEditionPolicy, type EditionPolicy, type FireflyEdition } from '../../shared/edition'
 import { omniService, setOmniConfigValueProvider } from '../runtime-services/system/omni-service'
 import { invitationService } from '../runtime-services/invitation/invitation-service'
 import { modelMigrationService } from '../runtime-services/llama/model-migration-service'
@@ -97,6 +97,18 @@ export {
   initDatabaseAndDependentServices,
   registerServiceHealthChecks
 }
+
+/**
+ * 主进程唯一运行时装配根契约（Ticket 02 / Spec §3.3）：
+ * 统一按 EditionPolicy 对所有非 LLM 后台副作用子系统执行 construct-or-skip 裁决，
+ * 并在 Ticket 03 中进一步挂载 GenerativeRuntimePort。
+ */
+export {
+  composeRuntime,
+  getRuntimeComposition,
+  type RuntimeComposition
+} from './runtime-composition'
+import { composeRuntime, getRuntimeComposition } from './runtime-composition'
 
 /**
  * 幂等记录已绑定钩子与监听器的 LlamaIndexAIService 实例，
@@ -627,11 +639,14 @@ export async function initializeMinimalServices(options?: {
     }
 
     try {
-      if (isSearchFreeEdition()) {
+      const runtime = composeRuntime()
+      if (!runtime.enabledSubsystems.generativeRuntime) {
         markEngineSkippedIfUnset()
       } else {
         const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-        moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+        if (runtime.enabledSubsystems.moduleHibernation) {
+          moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+        }
         const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
         if (!isExternalEngineDisabledMode(initMode)) {
           const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
@@ -925,6 +940,23 @@ async function runLaneA(epoch: number): Promise<void> {
 
   laneAInFlight = true
   try {
+    const runtime = getRuntimeComposition()
+    if (!runtime.enabledSubsystems.cloudAccountAndLicense) {
+      // 萤核千寻（search_free）无云端账号/许可刷新/云端设备注册能力，跳过联网初始化并放行下游信号
+      myTierSignal?.resolve()
+      if (!isGateSettled('cloudReady') && epoch === warmupEpoch) {
+        settleGateFailed('cloudReady', new Error('EDITION_CLOUD_DISABLED'))
+      }
+      if (!shouldAbort()) {
+        try {
+          await initializeHardwareDetection()
+        } catch (err) {
+          recordWarmupFailure(epoch, 'A', 'initializeHardwareDetection', err)
+        }
+      }
+      return
+    }
+
     // 1. userTierService.initialize()（保持第 1 步确保 onLicenseConfirmed 已绑定，无论成败均 resolve tierReady）
     try {
       if (shouldAbort()) return
@@ -1046,8 +1078,12 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
 
     // 2. 外部 AI 引擎桥接、模型迁移与 LlamaIndexAIService.initialize()
     if (shouldStop()) return
+    const runtimeB = getRuntimeComposition()
     // 无条件绑定引擎桥接至休眠协调器，确保云端启动后运行期切回本地模式时仍具备休眠控制能力
-    if (!isSearchFreeEdition()) {
+    if (
+      runtimeB.enabledSubsystems.moduleHibernation &&
+      runtimeB.enabledSubsystems.generativeRuntime
+    ) {
       try {
         const { engineBridgeService } = await import('../runtime-services/engine-bridge')
         moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
@@ -1058,7 +1094,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
 
     if (shouldStop()) return
     const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-    if (isSearchFreeEdition()) {
+    if (!runtimeB.enabledSubsystems.generativeRuntime) {
       markEngineSkippedIfUnset()
       logger.debug(
         LogCategory.MAIN,
@@ -1144,7 +1180,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
     if (shouldStop()) return
     if (globalLlamaIndexService) {
       try {
-        if (isSearchFreeEdition()) {
+        if (!runtimeB.enabledSubsystems.generativeRuntime) {
           logger.debug(
             LogCategory.MAIN,
             '萤核千寻（search_free）跳过 LlamaIndexAIService 初始化与语言模型健康检查'
@@ -1640,55 +1676,68 @@ export async function initializeFullServices(): Promise<void> {
           await import('../runtime-services/system/modular-resource-service')
         modularResourceService.reconcileBuiltinModuleBindingsSync()
         await modularResourceService.reconcileOnStartup()
-        // 萤核千寻（search_free）无插件中心入口，启动期自动安装/激活基础原声字幕模型（asr_sensevoice_onnx）
-        if (
-          isSearchFreeEdition() &&
-          typeof modularResourceService.getActiveModuleBySlot === 'function' &&
-          !modularResourceService.getActiveModuleBySlot('voice_asr')
-        ) {
+        // 按 EditionPolicy 清单 bundledPlugins.autoActivateOnStartup 自动激活内置插件；
+        // app-only 瘦包下若本地缺资产则静默跳过，不阻塞启动
+        const runtimeMod = getRuntimeComposition()
+        const autoActivatePlugins = runtimeMod.policy.manifest.bundledPlugins.filter(
+          p => p.autoActivateOnStartup
+        )
+        for (const bundledPlugin of autoActivatePlugins) {
+          const pluginId = bundledPlugin.id
+          const slotKey =
+            pluginId === 'asr_sensevoice_onnx'
+              ? 'voice_asr'
+              : pluginId === 'perception_nsfw'
+                ? 'perception_nsfw'
+                : null
+          if (
+            slotKey &&
+            typeof modularResourceService.getActiveModuleBySlot === 'function' &&
+            modularResourceService.getActiveModuleBySlot(slotKey)
+          ) {
+            continue
+          }
           try {
-            const asrRecord =
+            const record =
               typeof modularResourceService.getModule === 'function'
-                ? modularResourceService.getModule('asr_sensevoice_onnx')
+                ? modularResourceService.getModule(pluginId)
                 : null
             if (
-              asrRecord?.install_state === 'installed_inactive' &&
+              record?.install_state === 'installed_inactive' &&
               typeof modularResourceService.updateModuleState === 'function'
             ) {
-              await modularResourceService.updateModuleState('asr_sensevoice_onnx', {
-                active: true
-              })
+              await modularResourceService.updateModuleState(pluginId, { active: true })
               logger.info(
                 LogCategory.MAIN,
-                '[ModularResource] 萤核千寻启动期已自动激活内置语音识别模型 (asr_sensevoice_onnx)'
+                `[ModularResource] 启动期已自动激活内置插件 (${pluginId})`
               )
             } else if (typeof modularResourceService.installModule === 'function') {
               const installPromise = modularResourceService
-                .installModule('asr_sensevoice_onnx')
+                .installModule(pluginId)
                 .then(() => {
                   logger.info(
                     LogCategory.MAIN,
-                    '[ModularResource] 萤核千寻启动期已完成内置语音识别模型安装与激活 (asr_sensevoice_onnx)'
+                    `[ModularResource] 启动期已完成内置插件安装与激活 (${pluginId})`
                   )
                 })
                 .catch(installErr => {
-                  logger.warn(
+                  // app-only 瘦包缺资产时静默降级跳过
+                  logger.debug(
                     LogCategory.MAIN,
-                    '[ModularResource] 萤核千寻自动准备语音识别模型失败（非致命）:',
+                    `[ModularResource] 内置插件 ${pluginId} 自动安装跳过（可能为 app-only 缺资产）:`,
                     installErr
                   )
                 })
-              // 本地预置包打捞通常在 1-2s 内完成，等待短窗口使其早于 Omni 拉起生效；若需远端下载则转后台不阻塞启动
               await Promise.race([
                 installPromise,
                 new Promise<void>(resolve => setTimeout(resolve, 4000))
               ])
             }
-          } catch (asrBootErr) {
-            logger.warn(
+          } catch (autoErr) {
+            logger.debug(
               LogCategory.MAIN,
-              '[ModularResource] 萤核千寻自动激活语音识别模型异常（非致命）:',
-              asrBootErr
+              `[ModularResource] 内置插件 ${pluginId} 自动激活检查异常（已静默跳过）:`,
+              autoErr
             )
           }
         }

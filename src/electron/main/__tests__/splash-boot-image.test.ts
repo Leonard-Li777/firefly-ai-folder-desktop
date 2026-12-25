@@ -18,7 +18,11 @@ vi.mock('electron', () => ({
 }))
 
 vi.mock('../../../shared/edition', () => ({
-  isSearchFreeEdition: () => mockState.isSearchFree
+  isSearchFreeEdition: () => mockState.isSearchFree,
+  getEditionPolicy: () => ({
+    isSearchFree: mockState.isSearchFree,
+    edition: mockState.isSearchFree ? 'search_free' : 'full'
+  })
 }))
 
 vi.mock('../worktree-env', () => ({

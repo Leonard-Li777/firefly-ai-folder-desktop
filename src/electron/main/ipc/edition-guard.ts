@@ -1,9 +1,15 @@
 /**
  * 主进程版本门禁（EditionGuard）
- * 在 `search_free` 构建下对非白名单 IPC 通道执行主进程级硬拦截，同时显式放行基础 ASR 字幕链路。
+ * 严格消费 `EDITION_MANIFEST.editions[edition].ipcPolicy`（去正则化、deny > allow、`search_free` 默认拒绝），
+ * 同时覆盖 `ipcMain.handle` 与 `ipcMain.on`。
  */
 
-import { isSearchFreeEdition, type FireflyEdition } from '../../../shared/edition'
+import {
+  EDITION_MANIFEST,
+  getEditionPolicy,
+  type EditionIpcPolicy,
+  type FireflyEdition
+} from '../../../shared/edition'
 
 export interface EditionBlockedError {
   ok: false
@@ -13,43 +19,41 @@ export interface EditionBlockedError {
   message: string
 }
 
-const ALLOWED_ASR_CHANNEL_PATTERNS: RegExp[] = [
-  /^subtitle:asr/i,
-  /^asr:/i,
-  /^transcription:(start|stop|status|get|list|export)/i,
-  /^media:subtitle:(get|load|extract|asr)/i
-]
+export interface IpcMainGuardTarget {
+  handle: (channel: string, listener: (...args: any[]) => any) => any
+  on: (channel: string, listener: (...args: any[]) => any) => any
+}
 
-const BLOCKED_CHANNEL_PATTERNS: RegExp[] = [
-  /^organize:/i,
-  /^virtual-dir:/i,
-  /^virtualDirectory:/i,
-  /^plugin-center:/i,
-  /^plugins:(install|uninstall|enable|disable|catalog|marketplace)/i,
-  /^account:/i,
-  /^auth:(login|logout|session|oauth|profile|sync)/i,
-  /^license:/i,
-  /^subscription:/i,
-  /^entitlement:/i,
-  /^external-api:/i,
-  /^workflow:/i,
-  /^tts:/i,
-  /^voice-tts:/i,
-  /^nsfw:/i,
-  /^perception-nsfw:/i,
-  /^subtitle:translate/i,
-  /^subtitle:bilingual/i,
-  /^translation:/i,
-  /^backfill:(enqueue|run|resume|list)/i
-]
+const guardedIpcTargets = new WeakSet<object>()
 
-export function isIpcChannelAllowedInEdition(channel: string, edition?: FireflyEdition): boolean {
-  const isFree = edition ? edition === 'search_free' : isSearchFreeEdition()
-  if (!isFree) return true
+/**
+ * 纯函数判定：根据去正则化 `EditionIpcPolicy` 判定某 IPC 通道是否允许通行。
+ * 优先级：空通道拒绝 > denyExact / denyPrefixes 拒绝（deny > allow）> allow_all 放行 > allowExact / allowPrefixes 放行 > 默认拒绝。
+ */
+export function evaluateIpcPolicy(channel: string, policy: EditionIpcPolicy): boolean {
   const trimmed = String(channel || '').trim()
   if (!trimmed) return false
-  if (ALLOWED_ASR_CHANNEL_PATTERNS.some(re => re.test(trimmed))) return true
-  return !BLOCKED_CHANNEL_PATTERNS.some(re => re.test(trimmed))
+
+  // deny > allow：命中任意显式拒绝规则立即阻断
+  if (policy.denyExact.includes(trimmed)) return false
+  for (const prefix of policy.denyPrefixes) {
+    if (prefix.length > 0 && trimmed.startsWith(prefix)) return false
+  }
+
+  if (policy.mode === 'allow_all') return true
+
+  // allowlist 模式：仅显式命中 allowExact 或 allowPrefixes 才放行，否则默认拒绝（fail-closed）
+  if (policy.allowExact.includes(trimmed)) return true
+  for (const prefix of policy.allowPrefixes) {
+    if (prefix.length > 0 && trimmed.startsWith(prefix)) return true
+  }
+  return false
+}
+
+export function isIpcChannelAllowedInEdition(channel: string, edition?: FireflyEdition): boolean {
+  const targetEdition: FireflyEdition = edition ?? getEditionPolicy().edition
+  const policy = EDITION_MANIFEST.editions[targetEdition].ipcPolicy
+  return evaluateIpcPolicy(channel, policy)
 }
 
 export function createEditionBlockedError(channel: string): EditionBlockedError {
@@ -72,5 +76,47 @@ export function guardIpcHandler<TArgs extends unknown[], TResult>(
       return createEditionBlockedError(channel)
     }
     return await handler(...args)
+  }
+}
+
+export function guardIpcListener<TArgs extends unknown[]>(
+  channel: string,
+  listener: (...args: TArgs) => void,
+  edition?: FireflyEdition
+): (...args: TArgs) => void {
+  return (...args: TArgs) => {
+    if (!isIpcChannelAllowedInEdition(channel, edition)) {
+      // ipcMain.on 单向消息在受限版本下静默丢弃；若带 returnValue（sendSync）则回填阻断结构
+      const maybeEvent = args[0] as { returnValue?: unknown } | undefined
+      if (maybeEvent && typeof maybeEvent === 'object' && 'returnValue' in maybeEvent) {
+        maybeEvent.returnValue = createEditionBlockedError(channel)
+      }
+      return
+    }
+    listener(...args)
+  }
+}
+
+/**
+ * 幂等包裹 `ipcMain.handle` 与 `ipcMain.on`，确保主进程所有已注册通道统一经过版本白名单守卫。
+ */
+export function installEditionIpcGuard(
+  targetIpcMain: IpcMainGuardTarget,
+  edition?: FireflyEdition
+): void {
+  if (!targetIpcMain || guardedIpcTargets.has(targetIpcMain as object)) {
+    return
+  }
+  guardedIpcTargets.add(targetIpcMain as object)
+
+  const originalHandle = targetIpcMain.handle.bind(targetIpcMain)
+  const originalOn = targetIpcMain.on.bind(targetIpcMain)
+
+  targetIpcMain.handle = (channel: string, listener: (...args: any[]) => any) => {
+    return originalHandle(channel, guardIpcHandler(channel, listener, edition))
+  }
+
+  targetIpcMain.on = (channel: string, listener: (...args: any[]) => any) => {
+    return originalOn(channel, guardIpcListener(channel, listener, edition))
   }
 }

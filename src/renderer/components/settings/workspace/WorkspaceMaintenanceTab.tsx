@@ -24,6 +24,8 @@ import { MaterialIcon, cn } from '../../../lib/utils'
 import { toast, useToastStore } from '../../common/Toast'
 import { t } from '@app/languages'
 import { isSearchFreeEdition } from '@shared/edition'
+import { resolveFullEditionWebsiteUrl } from '@shared/full-edition-url'
+import { openExternalLink } from '../../../lib/external-link'
 import {
   submitWorkspacePolicyMutation,
   getMutationErrorText
@@ -727,16 +729,31 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="destructive"
-          size="sm"
-          onClick={() => setShowDeleteDialog(true)}
-          className="text-xs font-semibold shrink-0 h-8 px-3 shadow-xs flex items-center gap-1.5"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          <span>{t('移除目录...')}</span>
-        </Button>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            onClick={() => setShowDeleteDialog(true)}
+            className="text-xs font-semibold shrink-0 h-8 px-3 shadow-xs flex items-center gap-1.5"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{t('移除目录...')}</span>
+          </Button>
+          {isSearchFreeEdition() && (
+            <button
+              type="button"
+              data-testid="search-free-more-workspaces-cta"
+              onClick={() =>
+                void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+              }
+              className="text-[11px] text-muted-foreground/75 hover:text-primary hover:underline transition-colors cursor-pointer leading-tight"
+              title={t('点击前往萤核官网了解完整版')}
+            >
+              {t('需要更多工作目录？')}
+            </button>
+          )}
+        </div>
       </Card>
 
       {/* ─── 弹窗区域 ─── */}

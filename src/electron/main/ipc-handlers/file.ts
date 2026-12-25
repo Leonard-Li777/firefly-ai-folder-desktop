@@ -2,7 +2,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { app, ipcMain, BrowserWindow } from 'electron'
 import { registerSafeIpcHandler, ERR_AUTH_REQUIRED } from './safe-ipc-handler'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import { SingleVaultSwitcher } from '../workspace/single-vault-switch'
 import { createLimiter, existsAsync } from '../../infra/fs'
 import { databaseService } from '../../runtime-services/database/database-service'
@@ -52,7 +52,7 @@ export { getDirectoryAccessErrorMessage } from './directory-error'
  *   严禁以 fs.existsSync('license.dat') 替代授权校验。
  */
 export async function assertWorkspaceCreationAuthorized(): Promise<void> {
-  if (isSearchFreeEdition()) {
+  if (!getEditionPolicy().hasCapability('account_cloud_sync')) {
     return
   }
   if (process.env.NODE_ENV === 'test' && process.env.FIREFLY_TEST_REAL_AUTH_GATE !== '1') {
@@ -473,7 +473,7 @@ export function registerFileIPCHandlers() {
     return databaseService.getCurrentWorkspaceDirectory()
   })
   registerSafeIpcHandler('set-current-workspace-directory', async (event, targetPath: string) => {
-    if (isSearchFreeEdition()) {
+    if (getEditionPolicy().getMaxWorkspaceCount() === 1) {
       const prevDir = databaseService.tryEnsureInitialized()
         ? ((await databaseService.getCurrentWorkspaceDirectory())?.path ?? null)
         : null

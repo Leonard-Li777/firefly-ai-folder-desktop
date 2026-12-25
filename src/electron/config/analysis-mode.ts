@@ -24,7 +24,7 @@
 
 import { ConfigOrchestrator } from './config-orchestrator'
 import { logger, LogCategory } from '@firefly/shared'
-import { isSearchFreeEdition } from '../../shared/edition'
+import { getEditionPolicy } from '../../shared/edition'
 
 /** 分析模式（与 @firefly/types 的 ANALYSIS_MODE 保持一致） */
 export type AnalysisMode = 'simple' | 'quick_name' | 'full'
@@ -90,7 +90,7 @@ export function describeStage(stage: number | null | undefined): string {
  */
 export function resolveAnalysisMode(): AnalysisMode {
   // 萤核千寻（search_free）仅使用检索式引擎（Stage 1 + Stage 2 CPU 通道），永不进入 GPU/生成式 AI 阶段
-  if (isSearchFreeEdition()) {
+  if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
     return 'simple'
   }
 
@@ -156,7 +156,7 @@ export function resolveEffectiveAnalysisMode(hasInstalledAiEngine?: boolean | nu
  * 仅 quick_name 与 full 会执行 AI 阶段；simple 模式在 CPU 提取完成后即视为结束。
  */
 export function isAiStageEnabled(mode: AnalysisMode = resolveAnalysisMode()): boolean {
-  if (isSearchFreeEdition()) {
+  if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
     return false
   }
   return mode === 'full' || mode === 'quick_name'

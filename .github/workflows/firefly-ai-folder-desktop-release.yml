@@ -68,6 +68,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: release-${{ github.workflow }}-${{ github.ref_name }}
@@ -1845,10 +1846,10 @@ jobs:
     secrets: inherit
 
   # ==============================================================================
-  # Stage D: 5-Platform Release Package E2E Gate (failure aborts release & blocks Gate 2 promotion)
+  # Stage D: Multi-Platform Release Package E2E Gate (含 MSIX；failure aborts release & blocks Gate 2 promotion)
   # ==============================================================================
   e2e-release-gate:
-    name: 5-Platform Release Package E2E Gate (Stage D)
+    name: Multi-Platform Release Package E2E Gate (Stage D, incl. MSIX)
     needs: [plan, finalize]
     if: needs.plan.outputs.release_channel == 'candidate'
     uses: ./.github/workflows/e2e-release-test.yml
@@ -1859,4 +1860,5 @@ jobs:
       region: cn
       platform_scope: all-platforms
       install_branches: both
+      msix_artifact_name: msix-windows-x64-${{ needs.plan.outputs.pkg_version }}
     secrets: inherit

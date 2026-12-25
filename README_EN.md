@@ -195,6 +195,8 @@ It performs on-device classification to tag and cleanly isolate sensitive or pri
 
 ## 🛠️ Build from Source
 
+> 💡 **Open-Source Community Self-Build Adaptation Notice**: We are actively adapting the open-source community edition so individual users can compile and run it smoothly from source. In the meantime, if you'd like an out-of-the-box free local AI search experience, feel free to download the free installer from the [Firefly Alight Official Website](https://fireflyalight.com/).
+
 ```bash
 # Prerequisites: Node.js v22+ / pnpm
 

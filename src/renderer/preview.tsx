@@ -5,7 +5,10 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import StandalonePreview from './components/preview/StandalonePreview'
 import { ThemeProvider } from './components/ui/theme-provider'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, registerEditionPolicyProvider } from '@firefly/shared'
+import { getEditionPolicy } from '../shared/edition'
+
+registerEditionPolicyProvider(() => getEditionPolicy())
 import { VoerkaI18nProvider } from '@voerkai18n/react'
 
 const container = document.getElementById('root')

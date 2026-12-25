@@ -11,6 +11,7 @@
 
 import * as fs from 'fs'
 import { logger, LogCategory } from '@firefly/shared'
+import { getEditionPolicy } from '../../../shared/edition'
 import {
   TRANSLATION_HYMT3_RELATIVE_MODEL_ID,
   getTranslationModelSetupService,
@@ -83,6 +84,8 @@ export interface SubtitleRuntimeServiceDeps {
   onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void | Promise<void>
   resolveOmniBaseUrl?: () => string | null | undefined
   resolveEngineBaseUrl?: () => string | null | undefined
+  /** 是否允许双语翻译（萤核千寻 search_free 下固定 false，仅保留原声 ASR 字幕且不连接生成式引擎） */
+  bilingualSupported?: boolean
   isUserPausedBackground?: () => boolean
   isPowerBlocked?: () => boolean
   now?: () => number
@@ -136,6 +139,7 @@ export class SubtitleRuntimeService {
   private readonly defaultAsrModelId: string
   private readonly defaultMtModelId: string
   private readonly defaultProfileKey: string
+  private readonly bilingualSupported: boolean
 
   private autoBgExtractEnabled = false
   private onlyWhenIdle = true
@@ -167,6 +171,8 @@ export class SubtitleRuntimeService {
     this.defaultAsrModelId = deps.defaultAsrModelId ?? 'sensevoice-small'
     this.defaultMtModelId = deps.defaultMtModelId ?? TRANSLATION_HYMT3_RELATIVE_MODEL_ID
     this.defaultProfileKey = deps.defaultProfileKey ?? 'default_hardware_profile'
+    this.bilingualSupported =
+      deps.bilingualSupported ?? getEditionPolicy().hasCapability('subtitle_bilingual')
 
     const savedProfile = this.dao.getLatestCapabilityProfile()
     if (savedProfile) {
@@ -188,14 +194,22 @@ export class SubtitleRuntimeService {
         baseUrl: getOmniBaseUrl(),
         fetchImpl: createDynamicOriginFetch(getOmniBaseUrl, globalThis.fetch)
       })
-    const defaultMtClient = deps.mtEngine
-      ? null
-      : new AiEngineMtBrokerClient({
-          baseUrl: getEngineBaseUrl(),
-          fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
-        })
+    const defaultMtClient =
+      deps.mtEngine || !this.bilingualSupported
+        ? null
+        : new AiEngineMtBrokerClient({
+            baseUrl: getEngineBaseUrl(),
+            fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
+          })
     this.managedMtBrokerClient = defaultMtClient
-    this.mtEngine = deps.mtEngine ?? defaultMtClient!
+    this.mtEngine = deps.mtEngine ??
+      defaultMtClient ?? {
+        async translateCues(req) {
+          return {
+            translations: req.cues.map(c => ({ cueId: c.cueId, tgtText: c.srcText }))
+          }
+        }
+      }
 
     this.queue = new SubtitleExtractionQueue({
       dao: this.dao,
@@ -303,7 +317,7 @@ export class SubtitleRuntimeService {
 
     let modelReadiness: SubtitleModelReadiness = 'ready'
     let modelDownloadProgress: number | undefined
-    if (this.mtEngine.checkHealth) {
+    if (this.bilingualSupported && this.mtEngine.checkHealth) {
       const health = await this.mtEngine.checkHealth(this.defaultMtModelId)
       modelReadiness = health.modelReadiness
       modelDownloadProgress = health.downloadProgress
@@ -706,9 +720,11 @@ export class SubtitleRuntimeService {
         return makeCancelledModeCResponse()
       }
 
+      const effectiveBilingualMode = this.bilingualSupported ? Boolean(req.bilingualMode) : false
+
       if (this.managedMtBrokerClient) {
         let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
-        if (req.bilingualMode) {
+        if (effectiveBilingualMode) {
           try {
             const modelsDir = await getTranslationModelSetupService().getModelsDir()
             installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
@@ -741,10 +757,10 @@ export class SubtitleRuntimeService {
           return makeCancelledModeCResponse()
         }
 
-        const wantSuspendOnly = !req.bilingualMode
+        const wantSuspendOnly = !effectiveBilingualMode
         this.p0ActiveWorkspaceId = req.workspaceId
         this.p0ActiveChatTemplatePath = installedPaths?.chatTemplatePath
-        this.p0ActiveBilingualMode = Boolean(req.bilingualMode)
+        this.p0ActiveBilingualMode = effectiveBilingualMode
         let needAcquireSlot = !this.p0BrokerSlotHeld
         if (this.p0BrokerSlotHeld && this.p0BrokerSlotIsSuspendOnly !== wantSuspendOnly) {
           // 单语让路与双语翻译之间切换：走 allowNestedOverride 复用同一基线，切换成功前保留旧 p0BrokerSlotHeld 防失败泄漏
@@ -834,6 +850,7 @@ export class SubtitleRuntimeService {
         startPositionMs: req.playheadMs ?? 0,
         asrModelId: this.defaultAsrModelId,
         mtModelId: this.defaultMtModelId,
+        bilingualMode: effectiveBilingualMode,
         autoBgExtractEnabled: this.autoBgExtractEnabled
       })
 
@@ -850,7 +867,7 @@ export class SubtitleRuntimeService {
         if (!this.p0CoexistMode) {
           await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
         }
-        if (req.bilingualMode && this.managedMtBrokerClient) {
+        if (effectiveBilingualMode && this.managedMtBrokerClient) {
           const prefetchCheck = await this.managedMtBrokerClient
             .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
             .catch(() => ({
@@ -1104,7 +1121,7 @@ export class SubtitleRuntimeService {
     const profile = this.dao.getLatestCapabilityProfile()
     let modelReadiness: SubtitleModelReadiness = 'ready'
     let modelDownloadProgress: number | undefined
-    if (this.mtEngine.checkHealth) {
+    if (this.bilingualSupported && this.mtEngine.checkHealth) {
       const health = await this.mtEngine.checkHealth(this.defaultMtModelId)
       modelReadiness = health.modelReadiness
       modelDownloadProgress = health.downloadProgress

@@ -25,8 +25,7 @@ import { omniService } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { normalizeGemmaMrlDim } from '../../../utils/embedding-dim'
 import { userTierService } from '../../user-tier/user-tier-service'
-import { isSearchFreeEdition } from '../../../../shared/edition'
-import { SEARCH_FREE_VIDEO_CAP_SEC } from '../../../../shared/edition-capabilities'
+import { getEditionPolicy } from '../../../../shared/edition'
 import {
   MIN_CLIP_VECTOR_SCORE,
   resolveSearchThresholds,
@@ -654,9 +653,11 @@ export async function queryVectorCandidates(
           typeof userLimits?.video_max_duration_seconds === 'number'
             ? userLimits.video_max_duration_seconds
             : 300
-        const videoLimitSec = isSearchFreeEdition()
-          ? Math.min(rawVideoLimitSec, SEARCH_FREE_VIDEO_CAP_SEC)
-          : rawVideoLimitSec
+        const editionVideoCapSec = getEditionPolicy().getVideoAnalysisCapSec()
+        const videoLimitSec =
+          editionVideoCapSec !== null
+            ? Math.min(rawVideoLimitSec, editionVideoCapSec)
+            : rawVideoLimitSec
         const rows = host.db
           .prepare(
             `SELECT file_fingerprint, chunk_index, start_sec, end_sec, COALESCE(rep_pts_sec, start_sec) AS rep_pts_sec

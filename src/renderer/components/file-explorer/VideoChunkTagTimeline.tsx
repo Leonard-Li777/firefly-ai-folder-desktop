@@ -3,6 +3,9 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
 import { LogCategory, logger, shouldCurateCoalescedTag } from '@firefly/shared'
 import { cn } from '../../lib/utils'
+import { openExternalLink } from '../../lib/external-link'
+import { isSearchFreeEdition } from '../../../shared/edition'
+import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import { PersistentTooltip, useSafePathname } from '../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 
@@ -706,6 +709,22 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
               </div>
             )
           })}
+          {isSearchFreeEdition() && (
+            <div className="pt-1 px-1 text-[11px] select-none">
+              <button
+                type="button"
+                data-testid="search-free-full-timeline-tags-cta"
+                onClick={() => {
+                  void openExternalLink(
+                    resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' })
+                  )
+                }}
+                className="text-muted-foreground/55 hover:text-primary hover:underline underline-offset-2 transition-colors cursor-pointer"
+              >
+                {t('需要全时间轴标签？')}
+              </button>
+            </div>
+          )}
         </div>
       ) : viewMode === 'timeline' ? (
         <div
@@ -743,6 +762,18 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
               </button>
             )
           })}
+          {isSearchFreeEdition() && (
+            <button
+              type="button"
+              data-testid="search-free-full-timeline-tags-cta"
+              onClick={() => {
+                void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+              }}
+              className="px-1 py-0.5 text-[11px] text-muted-foreground/55 hover:text-primary hover:underline underline-offset-2 transition-colors cursor-pointer select-none"
+            >
+              {t('需要全时间轴标签？')}
+            </button>
+          )}
         </div>
       ) : (
         <div

@@ -7,7 +7,7 @@ import { registerSafeIpcHandler } from './safe-ipc-handler'
 import { AIServiceStatus, StartupPhase } from '@firefly/types'
 import { globalLlamaIndexService } from '../state'
 import { getDevRegionSimulationConfig } from '../worktree-env'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import type { AppConfig, ConfigKey } from '@firefly/types'
 import {
   registerCloudModelConfigIPCHandlers,
@@ -31,7 +31,7 @@ export function registerConfigIPCHandlers() {
       process.env.FORCE_CONFIG_STAGE === '1' ||
       process.env.FORCE_CONFIG_STAGE?.toLowerCase() === 'true'
 
-    if (isSearchFreeEdition()) {
+    if (!getEditionPolicy().hasCapability('ai_generative_llm')) {
       return { forceConfigStage: cliForceConfigStage }
     }
 
@@ -91,7 +91,7 @@ export function registerConfigIPCHandlers() {
         key === 'IS_FIRST_RUN' &&
         value === false &&
         globalLlamaIndexService &&
-        !isSearchFreeEdition()
+        getEditionPolicy().hasCapability('ai_generative_llm')
       ) {
         const currentPhase = globalLlamaIndexService.getCurrentPhaseState()
         if (currentPhase.currentPhase === StartupPhase.CONFIGURATION) {

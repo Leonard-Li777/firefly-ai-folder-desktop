@@ -17,7 +17,7 @@ import { logger, LogCategory } from '@firefly/shared'
 import type { RecoverableFileItem } from './workspace-recovery-queue-service'
 import { enqueueRecovery } from './workspace-recovery-queue-service'
 import { rendererThumbnailBackfillService } from '../filesystem/renderer-thumbnail-backfill-service'
-import { isSearchFreeEdition } from '../../../shared/edition'
+import { getEditionPolicy } from '../../../shared/edition'
 import {
   isVisualMediaExtensionOrPath,
   visualTaggerCoordinator
@@ -934,7 +934,11 @@ export class IdleBackfillCoordinator {
 
       // B：长视频单切片后台回填（受 runtimeResourceProfile.videoBackfillAllowed 与 skipVideoStart 守卫；search_free 禁跑）
       const resourceProfile = this.getRuntimeResourceProfile()
-      if (!isSearchFreeEdition() && !skipVideoStart && resourceProfile.videoBackfillAllowed) {
+      if (
+        getEditionPolicy().hasCapability('idle_backfill') &&
+        !skipVideoStart &&
+        resourceProfile.videoBackfillAllowed
+      ) {
         this.setPhase('p3_video_backfill')
         const videoStarted = this.deps.startVideoBackfill(reason)
         if (videoStarted) {
@@ -955,7 +959,7 @@ export class IdleBackfillCoordinator {
 
         if (
           slot === 'wemm' &&
-          !isSearchFreeEdition() &&
+          getEditionPolicy().hasCapability('idle_backfill') &&
           candidateWorkspaceIds.length > 0 &&
           this.deps.tryStartWeMMAutoIdle
         ) {

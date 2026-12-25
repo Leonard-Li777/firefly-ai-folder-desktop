@@ -23,6 +23,8 @@ import {
 import { computeMediaMultimodalSideBySide, MEDIA_LAYOUT_BY_MODE } from './layout-utils'
 import { BilingualSubtitleHint } from '../../subtitle/BilingualSubtitleHint'
 import { openExternalLink } from '../../../lib/external-link'
+import { isSearchFreeEdition } from '../../../../shared/edition'
+import { resolveFullEditionWebsiteUrl } from '../../../../shared/full-edition-url'
 
 export interface UnsupportedPreviewProps {
   fileExt: string
@@ -998,9 +1000,28 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
                 <span>{display.text}</span>
               </div>
             )
+          ) : statusText ? (
+            <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
+              {statusText}
+            </div>
+          ) : isSearchFreeEdition() ? (
+            <div className="w-full line-clamp-1 text-left text-xs font-normal select-none">
+              <button
+                type="button"
+                data-testid="search-free-bilingual-subtitle-cta"
+                onClick={() => {
+                  void openExternalLink(
+                    resolveFullEditionWebsiteUrl({ utmMedium: 'bilingual_subtitle_hint' })
+                  )
+                }}
+                className="inline-flex items-center gap-0.5 text-muted-foreground/55 hover:text-primary hover:underline underline-offset-2 transition-colors cursor-pointer"
+              >
+                <span>{t('需要双语字幕？')}</span>
+              </button>
+            </div>
           ) : (
             <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
-              {statusText || t('当前时段无字幕')}
+              {t('当前时段无字幕')}
             </div>
           )}
         </div>

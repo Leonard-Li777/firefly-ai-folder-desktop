@@ -400,7 +400,7 @@
     "de-DE": "Hauptfenster öffnen",
     "fr-FR": "Ouvrir la fenêtre principale",
     "ko-KR": "메인 창 열기",
-    "$files": ["src/electron/runtime-services/system/tray-service.ts(2902-2911)"],
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(3055-3064)"],
     "$id": 35593,
     "$reviewed": {
       "ar-EG": "8f113475",
@@ -424,7 +424,7 @@
     "de-DE": "Kein Arbeitsverzeichnis hinzugefügt",
     "fr-FR": "Aucun répertoire de travail ajouté",
     "ko-KR": "작업 디렉터리가 추가되지 않았습니다.",
-    "$files": ["src/electron/runtime-services/system/tray-service.ts(3096-3107)"],
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(3692-3703)"],
     "$id": 35594,
     "$reviewed": {
       "ar-EG": "42c8f3e8",
@@ -448,7 +448,7 @@
     "de-DE": "Aufstellen",
     "fr-FR": "Installation",
     "ko-KR": "설정",
-    "$files": ["src/electron/runtime-services/system/tray-service.ts(4354-4360)"],
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(5040-5046)"],
     "$id": 35595,
     "$reviewed": {
       "ar-EG": "b2a4e7d0",
@@ -472,7 +472,7 @@
     "de-DE": "Beenden",
     "fr-FR": "Quitter",
     "ko-KR": "종료",
-    "$files": ["src/electron/runtime-services/system/tray-service.ts(4634-4640)"],
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(5320-5326)"],
     "$id": 35596,
     "$reviewed": {
       "ar-EG": "a8bdc009",

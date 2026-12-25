@@ -221,11 +221,22 @@ export function usePreviewContent({
       let decodedText: string | null = null
       const readTextLimit = window.electronAPI?.preview?.readTextLimit
       if (typeof readTextLimit === 'function') {
-        const readResult = await readTextLimit(targetPath, MAX_PREVIEW_RAW_TEXT_CHARS)
-        if (!readResult?.success || typeof readResult.content !== 'string') {
+        const readResult = (await readTextLimit(targetPath, MAX_PREVIEW_RAW_TEXT_CHARS)) as {
+          success?: boolean
+          text?: string
+          content?: string
+          error?: string
+        } | null
+        const resolvedText =
+          typeof readResult?.text === 'string'
+            ? readResult.text
+            : typeof readResult?.content === 'string'
+              ? readResult.content
+              : null
+        if (!readResult?.success || resolvedText === null) {
           throw new Error(readResult?.error || 'readTextLimit failed')
         }
-        decodedText = readResult.content
+        decodedText = resolvedText
       } else {
         const base64Data = await window.electronAPI.utils.readFileBase64(targetPath)
         const base64Content = base64Data?.includes(',') ? base64Data.split(',')[1] : base64Data

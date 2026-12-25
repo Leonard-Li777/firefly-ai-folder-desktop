@@ -4,6 +4,7 @@ import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { t } from '@app/languages'
 import { databaseService } from '../database/database-service'
 import { isDatabaseGateReady, markUserInitiatedQuit } from '../../main/region-lifecycle'
+import { getEditionPolicy } from '../../../shared/edition'
 
 /**
  * 系统托盘服务
@@ -54,15 +55,25 @@ export class TrayService {
       return
     }
 
-    const iconName = process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+    const searchFree = getEditionPolicy().isSearchFree
+    const iconName = searchFree
+      ? 'logo_alight_tray.png'
+      : process.platform === 'win32'
+        ? 'icon.ico'
+        : 'icon.png'
     const iconPath =
       ResourceLocator.resolveAsset(iconName) ||
+      (searchFree ? ResourceLocator.resolveAsset('logo_alight_outlined.png') : '') ||
       path.join(ResourceLocator.getBaseResourceDir(), 'assets', iconName)
 
     try {
-      const icon = nativeImage.createFromPath(iconPath)
+      let icon = nativeImage.createFromPath(iconPath)
+      if (searchFree && !icon.isEmpty()) {
+        const targetSize = process.platform === 'darwin' ? 18 : 32
+        icon = icon.resize({ width: targetSize, height: targetSize, quality: 'best' })
+      }
       this.tray = new Tray(icon)
-      this.tray.setToolTip(app.getName() || 'Firefly AI Folder')
+      this.tray.setToolTip(app.getName() || (searchFree ? 'Firefly Alight' : 'Firefly AI Folder'))
 
       await this.updateContextMenu()
 
@@ -86,20 +97,7 @@ export class TrayService {
   public async updateContextMenu(): Promise<void> {
     if (!this.tray) return
 
-    let workspaces: any[] = []
-    if (isDatabaseGateReady()) {
-      try {
-        workspaces = await databaseService.getWorkspaceDirectoriesWithStats()
-      } catch (error) {
-        logger.warn(LogCategory.SYSTEM, '[TrayService] 获取工作目录列表失败:', error)
-      }
-    } else {
-      logger.debug(
-        LogCategory.SYSTEM,
-        '[TrayService] 数据库门控尚未就绪，以空工作区列表构建基础托盘菜单'
-      )
-    }
-
+    const searchFree = getEditionPolicy().isSearchFree
     const menuItems: MenuItemConstructorOptions[] = [
       {
         label: t('打开主窗口'),
@@ -110,46 +108,63 @@ export class TrayService {
       { type: 'separator' }
     ]
 
-    if (workspaces.length === 0) {
-      menuItems.push({
-        label: t('未添加工作目录'),
-        enabled: false
-      })
-    } else {
-      workspaces.forEach(ws => {
+    if (!searchFree) {
+      let workspaces: any[] = []
+      if (isDatabaseGateReady()) {
+        try {
+          workspaces = await databaseService.getWorkspaceDirectoriesWithStats()
+        } catch (error) {
+          logger.warn(LogCategory.SYSTEM, '[TrayService] 获取工作目录列表失败:', error)
+        }
+      } else {
+        logger.debug(
+          LogCategory.SYSTEM,
+          '[TrayService] 数据库门控尚未就绪，以空工作区列表构建基础托盘菜单'
+        )
+      }
+
+      if (workspaces.length === 0) {
         menuItems.push({
-          label: this.formatWorkspaceLabel(ws),
-          type: 'radio',
-          checked: Boolean(ws.isActive),
-          click: async () => {
-            try {
-              await databaseService.setCurrentWorkspaceDirectory(ws.path)
-              import('../analysis-queue-service')
-                .then(({ analysisQueueService }) =>
-                  analysisQueueService.prioritizeWorkspaceIfRunning(ws.id)
-                )
-                .catch(err =>
-                  logger.warn(
-                    LogCategory.SYSTEM,
-                    '[TrayService] 切换工作目录后调整分析队列优先级失败:',
-                    err
-                  )
-                )
-              if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-                this.mainWindow.webContents.send('workspace-directories-updated')
-              }
-              this.showMainWindow()
-              await this.updateContextMenu()
-            } catch (error) {
-              logger.error(LogCategory.SYSTEM, '[TrayService] 切换工作目录失败', { error })
-            }
-          }
+          label: t('未添加工作目录'),
+          enabled: false
         })
-      })
+      } else {
+        workspaces.forEach(ws => {
+          menuItems.push({
+            label: this.formatWorkspaceLabel(ws),
+            type: 'radio',
+            checked: Boolean(ws.isActive),
+            click: async () => {
+              try {
+                await databaseService.setCurrentWorkspaceDirectory(ws.path)
+                import('../analysis-queue-service')
+                  .then(({ analysisQueueService }) =>
+                    analysisQueueService.prioritizeWorkspaceIfRunning(ws.id)
+                  )
+                  .catch(err =>
+                    logger.warn(
+                      LogCategory.SYSTEM,
+                      '[TrayService] 切换工作目录后调整分析队列优先级失败:',
+                      err
+                    )
+                  )
+                if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+                  this.mainWindow.webContents.send('workspace-directories-updated')
+                }
+                this.showMainWindow()
+                await this.updateContextMenu()
+              } catch (error) {
+                logger.error(LogCategory.SYSTEM, '[TrayService] 切换工作目录失败', { error })
+              }
+            }
+          })
+        })
+      }
+
+      menuItems.push({ type: 'separator' })
     }
 
     menuItems.push(
-      { type: 'separator' },
       {
         label: t('设置'),
         click: () => {

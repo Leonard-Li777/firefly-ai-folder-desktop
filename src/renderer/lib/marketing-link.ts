@@ -11,6 +11,10 @@ import i18nScope, { t } from '@src/languages'
 import { useConfigStore } from '../stores/config-store'
 import { getAppRegion, getAppRegionStateSnapshot, type AppRegion } from './app-region'
 import { toast } from '../components/common/Toast'
+import { isSearchFreeEdition } from '../../shared/edition'
+
+export const ALIGHT_SITE_ORIGIN = 'https://fireflyalight.com' as const
+export const ALIGHT_GITHUB_REPO_URL = 'https://github.com/Leonard-Li777/firefly-alight' as const
 
 export type MarketingAction = 'upgrade_pro' | 'buy_firecores' | 'enterprise'
 
@@ -230,15 +234,17 @@ export function buildOfficialUpdatesUrl(
   }
 ): string {
   const region = options?.region ?? getAppRegion()
-  const origin = getOfficialSiteOrigin(region)
+  const isAlight = isSearchFreeEdition()
+  const origin = isAlight ? ALIGHT_SITE_ORIGIN : getOfficialSiteOrigin(region)
   const lang = resolveOfficialSiteLanguage(
     region,
     options?.activeLanguage !== undefined ? options.activeLanguage : i18nScope?.activeLanguage
   )
   const normalizedVersion = (version ?? '').trim().replace(/^[vV]+/, '')
   const hash = normalizedVersion ? `#v${encodeURIComponent(normalizedVersion)}` : ''
-  const targetUrl = new URL(`${origin}/${lang}/updates${hash}`)
-  if (options?.forceProductionDomain) {
+  const trailing = isAlight ? '/' : ''
+  const targetUrl = new URL(`${origin}/${lang}/updates${trailing}${hash}`)
+  if (isAlight || options?.forceProductionDomain) {
     return targetUrl.toString()
   }
   return resolveDevMarketingUrl(targetUrl).toString()
