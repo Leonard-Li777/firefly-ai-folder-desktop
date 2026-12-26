@@ -10,23 +10,55 @@
  */
 
 import http from 'node:http'
-import { LogCategory,logger } from '@firefly/shared'
-import type { RetagOutcomeStatus,TextTagChainItem,TextTagRequestPayload } from '@firefly/types'
+import { LogCategory, logger } from '@firefly/shared'
+import type { RetagOutcomeStatus, TextTagChainItem, TextTagRequestPayload } from '@firefly/types'
 import { omniService } from '../runtime-services/system/omni-service'
 import { isTransientStatusFetchError } from '../runtime-services/system/omni-service/mount-verify-classify'
 import {
-M5FrameParser,
-type StreamChunkPayload,
-type StreamEndMeta,
-type StreamErrorMeta
+  M5FrameParser,
+  type StreamChunkPayload,
+  type StreamEndMeta,
+  type StreamErrorMeta
 } from '../runtime-services/ai/m5-frame-parser'
 import { OmniClientBase } from './omni-client-base'
 import type { TTSChunkResult } from './omni-client-base'
 
-
 export type { StreamChunkPayload, StreamEndMeta, StreamErrorMeta }
-export { ENCODER_ID, ENCODER_FILTER_CLASSIC_384, ENCODER_FILTER_GEMMA, ENCODER_FILTER_CHINESE_CLIP, ENCODER_FILTER_MOBILE_CLIP, resolveQueryEncoderFilter } from './omni-client-base'
-export type { OmniTaxonomyNode, OmniTaxonomyTreeResponse, OmniTagAliasRow, OmniTaxonomyAliasesResponse, OmniInspectTagItem, OmniInspectTagItemResult, OmniInspectTagBatchResponse, OmniVectorUpsertItem, OmniVectorUpsertResponse, OmniVectorMatchItem, OmniVectorSearchResponse, OmniVectorDeleteResponse, OmniVectorGetItem, OmniVectorGetResponse, OmniSearchFsItem, OmniSearchFsResponse, OmniMatchPassagesItem, OmniPassageMatch, OmniMatchPassagesResponse, OmniClipTextHealth, OmniEmbedClipTextResult, TTSChunkResult } from './omni-client-base'
+export {
+  ENCODER_ID,
+  ENCODER_FILTER_CLASSIC_384,
+  ENCODER_FILTER_GEMMA,
+  ENCODER_FILTER_CHINESE_CLIP,
+  ENCODER_FILTER_MOBILE_CLIP,
+  resolveQueryEncoderFilter
+} from './omni-client-base'
+export type {
+  OmniTaxonomyNode,
+  OmniTaxonomyTreeResponse,
+  OmniTagAliasRow,
+  OmniTaxonomyAliasesResponse,
+  OmniInspectTagItem,
+  OmniInspectTagItemResult,
+  OmniInspectTagBatchResponse,
+  OmniVectorUpsertItem,
+  OmniVectorUpsertResponse,
+  OmniVectorMatchItem,
+  OmniVectorSearchResponse,
+  OmniVectorDeleteResponse,
+  OmniVectorGetItem,
+  OmniVectorGetResponse,
+  OmniSearchFsItem,
+  OmniSearchFsResponse,
+  OmniFsProfileRequest,
+  OmniFsProfileCandidateFile,
+  OmniFsProfileResponse,
+  OmniMatchPassagesItem,
+  OmniPassageMatch,
+  OmniMatchPassagesResponse,
+  OmniClipTextHealth,
+  OmniEmbedClipTextResult,
+  TTSChunkResult
+} from './omni-client-base'
 
 export class OmniClient extends OmniClientBase {
   private static instance: OmniClient
@@ -701,6 +733,5 @@ export class OmniClient extends OmniClientBase {
     }
   }
 }
-
 
 export const omniClient = OmniClient.getInstance()

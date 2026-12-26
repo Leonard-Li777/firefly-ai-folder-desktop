@@ -22,6 +22,7 @@ import {
   computeMetadataDelta,
   CONFIG_METADATA,
   DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD,
+  DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS,
   DEFAULT_UNIFIED_CONFIG,
   matchesWorkflowMarkers,
   recommendWorkflowByProfile,
@@ -1554,6 +1555,95 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
         // 阈值设为 20：前 2 层仅 10 < 20，自动下钻第 3 层拿到全部 25 个文件
         const drillTo3 = await profiler.profileDirectory(tmpRoot, { adaptiveMinSamples: 20 })
         expect(drillTo3.stats.countsByExt?.['txt']).toBe(25)
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
+      }
+    })
+
+    it('超时预算已纳入全局配置中心（默认 1500ms），DirectoryProfiler 优先走 Omni 双轨快轨并在异常/未就绪时无缝回退 Node BFS', async () => {
+      expect(DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS).toBe(1500)
+      expect(DEFAULT_UNIFIED_CONFIG.fileProcessing.DIRECTORY_PROFILER_TIMEOUT_MS).toBe(1500)
+      expect(CONFIG_METADATA.DIRECTORY_PROFILER_TIMEOUT_MS).toMatchObject({
+        category: 'fileProcessing',
+        path: 'fileProcessing.DIRECTORY_PROFILER_TIMEOUT_MS',
+        dataType: 'number'
+      })
+
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-profiler-omni-'))
+      try {
+        await fs.writeFile(path.join(tmpRoot, 'fallback_novel.txt'), 'hello')
+
+        let capturedReq: any = null
+        const fastTrackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async req => {
+            capturedReq = req
+            return {
+              totalSampled: 250,
+              countsByExt: { txt: 249, jpg: 1 },
+              observedEntryNames: ['三体.txt', '科幻合集'],
+              topLevelSubDirNames: ['银河奖合集'],
+              sampledFileNames: ['三体.txt', '流浪地球.txt'],
+              mediaCandidates: [],
+              effectiveDepth: 3,
+              durationMs: 6,
+              hitTimeBudget: false,
+              source: 'everything'
+            }
+          }
+        })
+        const fastRes = await fastTrackProfiler.profileDirectory(tmpRoot)
+        expect(capturedReq?.adaptiveMinSamples).toBe(3000)
+        expect(capturedReq?.timeBudgetMs).toBe(1500)
+        expect(fastRes.stats.scanSource).toBe('everything')
+        expect(fastRes.stats.totalSampled).toBe(250)
+        expect(fastRes.stats.countsByExt?.['txt']).toBe(249)
+
+        // Omni 未就绪（返回 null）时零报错回退本地 Node BFS
+        const fallbackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async () => null
+        })
+        const fallbackRes = await fallbackProfiler.profileDirectory(tmpRoot)
+        expect(fallbackRes.stats.scanSource).toBe('node_bfs')
+        expect(fallbackRes.stats.countsByExt?.['txt']).toBe(1)
+
+        // Omni 返回显式错误（如 timeout）时同样回退本地 Node BFS
+        const errorFallbackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async () => ({
+            totalSampled: 0,
+            countsByExt: {},
+            observedEntryNames: [],
+            topLevelSubDirNames: [],
+            sampledFileNames: [],
+            mediaCandidates: [],
+            effectiveDepth: 2,
+            durationMs: 1500,
+            hitTimeBudget: true,
+            source: 'fast_walk',
+            error: 'timeout'
+          })
+        })
+        const errorFallbackRes = await errorFallbackProfiler.profileDirectory(tmpRoot)
+        expect(errorFallbackRes.stats.scanSource).toBe('node_bfs')
+        expect(errorFallbackRes.stats.countsByExt?.['txt']).toBe(1)
+
+        // Omni 超时且 0 样本（hitTimeBudget: true, totalSampled: 0）时回退本地 Node BFS
+        const budgetFallbackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async () => ({
+            totalSampled: 0,
+            countsByExt: {},
+            observedEntryNames: [],
+            topLevelSubDirNames: [],
+            sampledFileNames: [],
+            mediaCandidates: [],
+            effectiveDepth: 2,
+            durationMs: 1500,
+            hitTimeBudget: true,
+            source: 'fast_walk'
+          })
+        })
+        const budgetFallbackRes = await budgetFallbackProfiler.profileDirectory(tmpRoot)
+        expect(budgetFallbackRes.stats.scanSource).toBe('node_bfs')
+        expect(budgetFallbackRes.stats.countsByExt?.['txt']).toBe(1)
       } finally {
         await fs.rm(tmpRoot, { recursive: true, force: true })
       }
