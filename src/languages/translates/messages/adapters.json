@@ -10,8 +10,8 @@
     "fr-FR": "Le service d'IA n'est pas prêt. Veuillez réessayer plus tard.",
     "ko-KR": "AI 서비스가 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/electron/adapters/ai-adapter-factory.ts(4125-4142)",
-      "src/electron/adapters/llama-index-ai-adapter.ts(8415-8432)"
+      "src/electron/adapters/ai-adapter-factory.ts(2320-2337)",
+      "src/electron/adapters/llama-index-ai-adapter.ts(8375-8392)"
     ],
     "$id": 4270,
     "$reviewed": {
@@ -60,7 +60,7 @@
     "de-DE": "Verarbeitung der multimodalen Datei fehlgeschlagen [{filePath}]: {errorMsg}",
     "fr-FR": "Échec du traitement du fichier multimodal [{filePath}] : {errorMsg}",
     "ko-KR": "멀티모달 파일 [{filePath}] 처리 실패: {errorMsg}",
-    "$files": ["src/electron/adapters/llama-index-ai-adapter.ts(15733-15771)"],
+    "$files": ["src/electron/adapters/llama-index-ai-adapter.ts(15693-15731)"],
     "$id": 4271,
     "$reviewed": {
       "ar-EG": "eda275fa",

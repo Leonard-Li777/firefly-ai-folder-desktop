@@ -300,8 +300,8 @@
     "fr-FR": "Quota épuisé : {count} fichiers de répertoires privés ont été analysés, le quota actuel est de {quota} fichiers. Vous pouvez inviter des amis pour débloquer plus de quota.",
     "ko-KR": "할당량 소진: 프라이빗 디렉토리 파일 {count} 개를 분석했으며, 현재 할당량은 {quota} 개 파일입니다. 친구 초대로 더 많은 한도를 해제할 수 있습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3948-4028)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(11125-11201)"
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(4033-4113)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(11129-11205)"
     ],
     "$id": 11053,
     "$reviewed": {
@@ -327,7 +327,7 @@
     "fr-FR": "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11061-11079)",
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11146-11164)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2829-2847)"
     ],
     "$id": 2977,
@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(28525-28545)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(29401-29421)"
     ],
     "$id": 8129,
     "$reviewed": {

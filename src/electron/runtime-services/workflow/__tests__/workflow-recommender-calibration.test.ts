@@ -1436,4 +1436,88 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
       ).toBe(true)
     })
   })
+
+  describe('Marker 覆盖率/分布护栏与 DirectoryProfiler 自适应下钻回归', () => {
+    it('父目录命中网盘 Marker 但当前专题子目录以 .txt 小说为主时，不得被 cloud-drive-downloads 抢占 T1', () => {
+      const recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 212,
+          countsByExt: { '.txt': 210, '.jpg': 1, '.downloading': 1 },
+          directoryPath: 'D:\\BaiduNetdiskDownload\\科幻小说',
+          observedEntryNames: ['TXT--中国科幻银河奖获奖作品139部', '王晋康作品集', '三体.txt'],
+          semanticScoresByWorkflowId: { 'builtin.workflow.novel': 0.746 },
+          unlockedWorkflowIds: ['builtin.workflow.novel']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(recs.length).toBeGreaterThan(0)
+      expect(recs[0].workflowId).toBe('builtin.workflow.novel')
+      const cloudRec = recs.find(r => r.workflowId === 'builtin.workflow.cloud-drive-downloads')
+      if (cloudRec) {
+        expect(cloudRec.reasonCode).not.toBe('directory_marker_match')
+        expect(cloudRec.tier).not.toBe('T1')
+      }
+    })
+
+    it('父目录命中网盘 Marker 且单格式 .epub 占比 99% 时，因 distFit 不足同样不得被 cloud-drive-downloads 抢占 T1', () => {
+      const recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 101,
+          countsByExt: { '.epub': 100, '.jpg': 1 },
+          directoryPath: 'D:\\BaiduNetdiskDownload\\科幻电子书',
+          observedEntryNames: ['银河帝国.epub', '基地.epub'],
+          semanticScoresByWorkflowId: { 'builtin.workflow.novel': 0.78 },
+          unlockedWorkflowIds: ['builtin.workflow.novel']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(recs.length).toBeGreaterThan(0)
+      expect(recs[0].workflowId).toBe('builtin.workflow.novel')
+      const cloudRec = recs.find(r => r.workflowId === 'builtin.workflow.cloud-drive-downloads')
+      if (cloudRec) {
+        expect(cloudRec.reasonCode).not.toBe('directory_marker_match')
+        expect(cloudRec.tier).not.toBe('T1')
+      }
+    })
+
+    it('直接命中网盘根目录且包含典型混合下载文件时，仍稳定命中 cloud-drive-downloads T1', () => {
+      const recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.zip': 6, '.mp4': 5, '.pdf': 5, '.jpg': 4 },
+          directoryPath: 'D:\\BaiduNetdiskDownload',
+          observedEntryNames: ['course.zip', 'demo.mp4', 'manual.pdf']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(recs[0].workflowId).toBe('builtin.workflow.cloud-drive-downloads')
+      expect(recs[0].tier).toBe('T1')
+      expect(recs[0].reasonCode).toBe('directory_marker_match')
+    })
+
+    it('DirectoryProfiler 默认 2 层样本不足时自动逐层下钻补采；显式传入 maxDepth 时保持严格截断', async () => {
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-profiler-adaptive-'))
+      try {
+        // 深度 0 (tmpRoot) -> 1 (series) -> 2 (year_1999) -> 3 (volume_01) 才放 25 个 .txt 文件
+        const deepDir = path.join(tmpRoot, 'series', 'year_1999', 'volume_01')
+        await fs.mkdir(deepDir, { recursive: true })
+        await Promise.all(
+          Array.from({ length: 25 }, (_, i) =>
+            fs.writeFile(path.join(deepDir, `chapter_${String(i + 1).padStart(2, '0')}.txt`), 'hi')
+          )
+        )
+
+        const profiler = new DirectoryProfiler()
+        const adaptiveResult = await profiler.profileDirectory(tmpRoot)
+        expect(adaptiveResult.stats.totalSampled).toBeGreaterThanOrEqual(20)
+        expect(adaptiveResult.stats.countsByExt?.['txt']).toBe(25)
+
+        const strictResult = await profiler.profileDirectory(tmpRoot, { maxDepth: 2 })
+        expect(strictResult.stats.totalSampled).toBe(0)
+        expect(strictResult.stats.countsByExt?.['txt']).toBeUndefined()
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
+      }
+    })
+  })
 })

@@ -43,6 +43,8 @@ export interface EnqueueResult {
   updatedCount: number
   blockedCount: number
   blockedWorkspaces: number[]
+  /** 本次因工作区准入策略（含工作流白名单/黑名单）被过滤跳过的文件数 */
+  filteredByAdmissionCount?: number
   /** 本次入队涉及的工作区 ID（包含新增、重置为 pending 或原本即处于 pending 状态的条目所属工作区） */
   enqueuedWorkspaceIds?: number[]
 }
@@ -394,6 +396,8 @@ export class QueueManager {
     let addedCount = 0
     let updatedCount = 0
     let blockedCount = 0
+    let filteredByAdmissionCount = 0
+    const filteredAdmissionSampleExts = new Set<string>()
     const blockedWorkspaces: number[] = []
     const enqueuedWorkspaceIds = new Set<number>()
 
@@ -552,6 +556,13 @@ export class QueueManager {
               siblings
             )
           ) {
+            filteredByAdmissionCount++
+            if (filteredAdmissionSampleExts.size < 8) {
+              const ext = isDir
+                ? '<dir>'
+                : path.extname(file.nativePath).toLowerCase() || '<no-ext>'
+              filteredAdmissionSampleExts.add(ext)
+            }
             continue
           }
         } catch (e) {
@@ -788,17 +799,31 @@ export class QueueManager {
           this.rebuildItemIndex()
         }
       }
+      if (filteredByAdmissionCount > 0) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 本次入队有 ${filteredByAdmissionCount} 个项目被工作区准入规则过滤跳过 (样本扩展名: ${Array.from(filteredAdmissionSampleExts).join(', ')})`
+        )
+      }
       logger.debug(
         LogCategory.ANALYSIS_QUEUE,
         '[分析队列] 批量操作完成，新增:',
         addedCount,
         '更新:',
-        updatedCount
+        updatedCount,
+        '准入过滤:',
+        filteredByAdmissionCount
       )
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 批量操作失败:', e)
       this.loadFromDB()
-      return { addedCount: 0, updatedCount: 0, blockedCount, blockedWorkspaces }
+      return {
+        addedCount: 0,
+        updatedCount: 0,
+        blockedCount,
+        blockedWorkspaces,
+        filteredByAdmissionCount: 0
+      }
     }
 
     this.emitUpdate()
@@ -808,6 +833,7 @@ export class QueueManager {
       updatedCount,
       blockedCount,
       blockedWorkspaces,
+      filteredByAdmissionCount,
       enqueuedWorkspaceIds: Array.from(enqueuedWorkspaceIds)
     }
   }
