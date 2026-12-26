@@ -183,11 +183,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Install Dependencies
         shell: bash
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
 
       - name: Build & Package Alight (Windows x64)
         shell: bash
@@ -244,9 +243,9 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-14
+            runner: macos-15
           - arch: x64
-            runner: macos-13
+            runner: macos-15-intel
     steps:
       - name: Checkout Desktop Code
         uses: actions/checkout@v4
@@ -269,11 +268,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Install Dependencies
         shell: bash
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
 
       - name: Build & Package Alight (macOS ${{ matrix.arch }})
         shell: bash
@@ -362,11 +360,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Install Dependencies
         shell: bash
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
 
       - name: Build & Package Alight (Linux ${{ matrix.arch }})
         shell: bash
