@@ -147,6 +147,7 @@ jobs:
       - name: 校验 edition-manifest SSOT 零漂移 & publish-alight 渠道隔离预演
         shell: bash
         run: |
+          npm install --no-save --no-package-lock typescript
           node scripts/codegen-edition-manifest.mjs --check
           node pro/scripts/publish-alight.js --target=r2 --dry-run --version="${{ steps.meta.outputs.pkg_version }}"
           node pro/scripts/publish-alight.js --target=github --dry-run --version="${{ steps.meta.outputs.pkg_version }}"
