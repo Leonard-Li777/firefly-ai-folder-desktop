@@ -6124,6 +6124,49 @@
       "ru-RU": "a436fe2f"
     }
   },
+  "萤核智能文件夹": {
+    "en-US": "Firefly AI Folder",
+    "es-ES": "Firefly AI Folder",
+    "ar-EG": "Firefly AI Folder",
+    "pt-PT": "Firefly AI Folder",
+    "ru-RU": "Firefly AI Folder",
+    "ja-JP": "Firefly AI Folder",
+    "de-DE": "Firefly AI Folder",
+    "fr-FR": "Firefly AI Folder",
+    "ko-KR": "Firefly AI Folder",
+    "$files": [
+      "src/renderer/components/common/Logo.tsx(523-534)",
+      "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8541-8552)"
+    ],
+    "$id": 35933,
+    "$reviewed": {
+      "ar-EG": "b33198ce",
+      "de-DE": "b33198ce",
+      "en-US": "b33198ce",
+      "es-ES": "b33198ce",
+      "fr-FR": "b33198ce",
+      "ja-JP": "b33198ce",
+      "ko-KR": "b33198ce",
+      "pt-PT": "b33198ce",
+      "ru-RU": "b33198ce"
+    }
+  },
+  "萤核千寻": {
+    "en-US": "Firefly Chihiro",
+    "es-ES": "Núcleo de fuego Chihiro",
+    "ar-EG": "جوهر النار شيهيرو",
+    "pt-PT": "Núcleo de fogo Chihiro",
+    "ru-RU": "Огненное ядро ​​Тихиро",
+    "ja-JP": "ファイヤーコアチヒロ",
+    "de-DE": "Feuerkern Chihiro",
+    "fr-FR": "Noyau de feu Chihiro",
+    "ko-KR": "불의 핵 치히로",
+    "$files": [
+      "src/renderer/components/common/Logo.tsx(538-546)",
+      "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8582-8590)"
+    ],
+    "$id": 35937
+  },
   "列表视图": {
     "en-US": "List view",
     "es-ES": "Vista de lista",
@@ -7074,7 +7117,7 @@
     "de-DE": "Betrachten Sie den Schutz der Privatsphäre stets als zentralen Gestaltungsgrundsatz und halten Sie ihn ein",
     "fr-FR": "Considérez toujours la protection de la vie privée comme un principe de conception fondamental et respectez",
     "ko-KR": "항상 개인정보 보호를 핵심 설계 원칙으로 간주하고 이를 준수합니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8569-8591)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8648-8670)"],
     "$id": 7685,
     "$reviewed": {
       "ar-EG": "88606af7",
@@ -7098,7 +7141,7 @@
     "de-DE": "Lokale Datenpriorität",
     "fr-FR": "Priorité locale des données",
     "ko-KR": "데이터 로컬 우선순위",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8653-8663)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8732-8742)"],
     "$id": 7686,
     "$reviewed": {
       "ar-EG": "917d1483",
@@ -7122,7 +7165,7 @@
     "de-DE": ", um die Privatsphäre und Sicherheit der Benutzer wirksam zu schützen, und seine technischen Kernprinzipien stimmen logisch mit dem in der Branche üblichen Hash-Mechanismus (Hash) überein.",
     "fr-FR": ", pour protéger efficacement la confidentialité et la sécurité des utilisateurs, et ses principes techniques de base sont logiquement cohérents avec le mécanisme de hachage (Hash) commun dans l'industrie.",
     "ko-KR": ", 사용자 개인 정보 보호 및 보안을 효과적으로 보호하기 위해 핵심 기술 원칙은 업계 공통 해시(Hash) 메커니즘과 논리적으로 일치합니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8698-8767)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8777-8846)"],
     "$id": 7687,
     "$reviewed": {
       "ar-EG": "fa256a72",
@@ -7146,7 +7189,7 @@
     "de-DE": "In einfachen Worten",
     "fr-FR": "En termes simples",
     "ko-KR": "간단히 말해서",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(8981-8989)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9060-9068)"],
     "$id": 7688,
     "$reviewed": {
       "ar-EG": "675b8314",
@@ -7170,7 +7213,7 @@
     "de-DE": ", generiert das System über einen Verschlüsselungsalgorithmus für jede Datei eine eindeutige charakteristische Kennung (Länge 16–128 Zeichen), die der eindeutigen ID der Datei entspricht.",
     "fr-FR": ", le système générera un identifiant caractéristique unique (longueur de 16 à 128 caractères) pour chaque fichier via un algorithme de cryptage, qui est équivalent à l'identifiant unique du fichier.",
     "ko-KR": ", 시스템은 암호화 알고리즘을 통해 각 파일에 대해 파일의 고유 ID와 동일한 고유 특성 식별자(길이 16-128자)를 생성합니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9026-9108)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9105-9187)"],
     "$id": 7689,
     "$reviewed": {
       "ar-EG": "93ea6343",
@@ -7194,7 +7237,7 @@
     "de-DE": "Generieren Sie diese ID",
     "fr-FR": "Générer cet identifiant",
     "ko-KR": "이 ID를 생성하세요",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9297-9310)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9376-9389)"],
     "$id": 7690,
     "$reviewed": {
       "ar-EG": "1441fb0b",
@@ -7218,7 +7261,7 @@
     "de-DE": "Die einzige Voraussetzung",
     "fr-FR": "La seule prémisse",
     "ko-KR": "유일한 전제",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9376-9384)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9455-9463)"],
     "$id": 7691,
     "$reviewed": {
       "ar-EG": "b751918b",
@@ -7242,7 +7285,7 @@
     "de-DE": ", speichert der Benutzer die Datei lokal und schließt die Algorithmusberechnung ab. Die Anwendung gibt die Datei-ID nicht an Dritte weiter. Nur mit dieser ID können die Analysedaten der entsprechenden ID vom Server angefordert werden und es gibt keine andere Möglichkeit, diese zu erhalten.",
     "fr-FR": ", l'utilisateur conserve le fichier localement et termine le calcul de l'algorithme. L'application ne divulguera l'ID du fichier à aucun tiers. Ce n'est qu'avec cet identifiant que les données d'analyse de l'identifiant correspondant peuvent être demandées au serveur, et il n'y a aucun autre moyen de les obtenir.",
     "ko-KR": ", 사용자는 파일을 로컬로 보유하고 알고리즘 계산을 완료합니다. 애플리케이션은 파일 ID를 제3자에게 공개하지 않습니다. 이 ID만이 해당 ID의 분석 데이터를 서버에 요청할 수 있으며, 이를 얻을 수 있는 다른 방법은 없습니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9423-9530)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9502-9609)"],
     "$id": 7692,
     "$reviewed": {
       "ar-EG": "2725f13e",
@@ -7266,7 +7309,7 @@
     "de-DE": "Sogar drin",
     "fr-FR": "Même dans",
     "ko-KR": "심지어",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9646-9653)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9725-9732)"],
     "$id": 7693,
     "$reviewed": {
       "ar-EG": "61f02b58",
@@ -7290,7 +7333,7 @@
     "de-DE": "Unter extremen Annahmen",
     "fr-FR": "Sous des hypothèses extrêmes",
     "ko-KR": "극단적인 가정하에",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9719-9728)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9798-9807)"],
     "$id": 7694,
     "$reviewed": {
       "ar-EG": "d0a05b1e",
@@ -7314,7 +7357,7 @@
     "de-DE": "(Der Server wurde angegriffen), Dritte können nur Dateianalysedaten und entsprechende IDs erhalten, und die ID-Algorithmen verschiedener Plattformen sind völlig unabhängig und haben keine Verbindung zu den Datei-IDs von Plattformen wie Baidu Netdisk und können Originaldateien nicht plattformübergreifend abgleichen.",
     "fr-FR": "(Le serveur a été piraté), les tiers ne peuvent obtenir que les données d'analyse de fichiers et les identifiants correspondants, et les algorithmes d'identification des différentes plates-formes sont complètement indépendants et n'ont aucun lien avec les identifiants de fichiers de plates-formes telles que Baidu Netdisk, et ne peuvent pas correspondre aux fichiers originaux sur toutes les plates-formes.",
     "ko-KR": "(서버가 침해됨) 제3자는 파일 분석 데이터와 해당 ID만 얻을 수 있으며, 서로 다른 플랫폼의 ID 알고리즘은 완전히 독립적이며 Baidu Netdisk와 같은 플랫폼의 파일 ID와 연결되지 않으며 플랫폼 간에 원본 파일을 일치시킬 수 없습니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9767-9878)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9846-9957)"],
     "$id": 7695,
     "$reviewed": {
       "ar-EG": "2182be25",
@@ -7338,7 +7381,7 @@
     "de-DE": "Gleichzeitig,",
     "fr-FR": "En même temps,",
     "ko-KR": "동시에,",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9994-10001)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10073-10080)"],
     "$id": 7696,
     "$reviewed": {
       "ar-EG": "0ad0310c",
@@ -7362,7 +7405,7 @@
     "de-DE": "Der Server speichert nur analytische Daten",
     "fr-FR": "Le serveur stocke uniquement les données analytiques",
     "ko-KR": "서버는 분석 데이터만 저장합니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10067-10082)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10146-10161)"],
     "$id": 7697,
     "$reviewed": {
       "ar-EG": "763c1b38",
@@ -7386,7 +7429,7 @@
     "de-DE": ": Einschließlich intelligenter Dateinamen, Tags, Inhaltszusammenfassungen, Bewertungen und Gründe, Metadaten usw., die Sie im Eigenschaftenfenster rechts sehen können. Die Datei selbst wird niemals hochgeladen oder gespeichert.",
     "fr-FR": ": Y compris les noms de fichiers intelligents, les balises, les résumés de contenu, les évaluations et les raisons, les métadonnées, etc., comme vous pouvez le voir dans le panneau des propriétés sur la droite. Le fichier lui-même ne sera jamais téléchargé ou stocké.",
     "ko-KR": ": 스마트 파일 이름, 태그, 콘텐츠 요약, 평가 및 이유, 메타데이터 등을 포함하며, 이는 오른쪽 속성 패널에서 볼 수 있습니다. 파일 자체는 업로드되거나 저장되지 않습니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10121-10213)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10200-10292)"],
     "$id": 7698,
     "$reviewed": {
       "ar-EG": "1f7be4fe",
@@ -7411,8 +7454,8 @@
     "fr-FR": "Scénarios applicables :",
     "ko-KR": "적용 가능한 시나리오:",
     "$files": [
-      "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10633-10642)",
-      "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12765-12774)"
+      "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10712-10721)",
+      "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12844-12853)"
     ],
     "$id": 2903,
     "$reviewed": {
@@ -7437,7 +7480,7 @@
     "de-DE": "Download-Verzeichnis, Netzwerkressourcen, E-Books, Comics, Musik und andere öffentliche Dateien.",
     "fr-FR": "Téléchargement de répertoires, ressources réseau, livres électroniques, bandes dessinées, musique et autres fichiers publics.",
     "ko-KR": "다운로드 디렉토리, 네트워크 리소스, 전자책, 만화, 음악 등 공개 파일입니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10724-10753)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(10803-10832)"],
     "$id": 6229,
     "$reviewed": {
       "ar-EG": "1326e9c3",
@@ -7461,7 +7504,7 @@
     "de-DE": "Privates Verzeichnis",
     "fr-FR": "Répertoire privé",
     "ko-KR": "개인 디렉토리",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(11736-11744)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(11815-11823)"],
     "$id": 2905,
     "$reviewed": {
       "ar-EG": "87e3af18",
@@ -7485,7 +7528,7 @@
     "de-DE": "Lokale Analyse, Daten stammen nicht aus der Quelle",
     "fr-FR": "Analyse locale, les données ne sortent pas de la source",
     "ko-KR": "로컬 분석, 데이터가 소스에서 나오지 않음",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(11870-11884)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(11949-11963)"],
     "$id": 2906,
     "$reviewed": {
       "ar-EG": "27228538",
@@ -7509,7 +7552,7 @@
     "de-DE": "100 % kein Upload, der Code ist Open Source und überprüfbar",
     "fr-FR": "100 % aucun envoi de données, code open source et auditable",
     "ko-KR": "100% 제로 업로드, 코드는 오픈 소스이며 감사 가능합니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12218-12238)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12297-12317)"],
     "$id": 38544,
     "$reviewed": {
       "ar-EG": "4d64e169",
@@ -7533,7 +7576,7 @@
     "de-DE": "Ihre Analyseergebnisse werden nur lokal gespeichert und nicht auf dem Server zwischengespeichert, um die Datenhoheit zu schützen. Allerdings können Sie nicht von der Geschwindigkeitssteigerung durch den Server-Cache profitieren.",
     "fr-FR": "Vos résultats d'analyse ne sont sauvegardés que localement, non mis en cache sur le serveur, protégeant la souveraineté des données. Mais vous ne pouvez pas bénéficier de l'effet d'accélération apporté par le cache serveur.",
     "ko-KR": "분석 결과는 로컬에만 저장되며 서버에는 캐시되지 않아 데이터 주권을 보호합니다. 하지만 서버 캐시가 제공하는 속도 향상 효과는 누릴 수 없습니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12464-12530)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12543-12609)"],
     "$id": 6230,
     "$reviewed": {
       "ar-EG": "b79426cc",
@@ -7557,7 +7600,7 @@
     "de-DE": "Persönliche Originalwerke, Fotos, Finanzberichte, vertrauliche Dokumente.",
     "fr-FR": "Œuvres originales personnelles, photos, états financiers, documents confidentiels.",
     "ko-KR": "개인 창작 작품, 사진, 재무제표, 개인정보 문서 등입니다.",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12856-12880)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(12935-12959)"],
     "$id": 6231,
     "$reviewed": {
       "ar-EG": "0e6f29bf",
@@ -7581,7 +7624,7 @@
     "de-DE": "Hinweis: Alle Daten sind anonymisiert, ohne IP, vollständig anonym",
     "fr-FR": "Remarque : Toutes les données sont anonymisées, sans IP, entièrement anonymes",
     "ko-KR": "주석: 모든 데이터는 탈민감화되어 있으며, IP가 없고 전부 익명 처리됨",
-    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(13059-13082)"],
+    "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(13138-13161)"],
     "$id": 2746,
     "$reviewed": {
       "ar-EG": "7b681b18",

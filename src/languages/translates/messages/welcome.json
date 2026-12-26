@@ -3668,5 +3668,42 @@
       "pt-PT": "a274402b",
       "ru-RU": "17833585"
     }
+  },
+  "萤核智能文件夹": {
+    "en-US": "Firefly AI Folder",
+    "es-ES": "Firefly AI Folder",
+    "ar-EG": "Firefly AI Folder",
+    "pt-PT": "Firefly AI Folder",
+    "ru-RU": "Firefly AI Folder",
+    "ja-JP": "Firefly AI Folder",
+    "de-DE": "Firefly AI Folder",
+    "fr-FR": "Firefly AI Folder",
+    "ko-KR": "Firefly AI Folder",
+    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5748-5759)"],
+    "$id": 35950,
+    "$reviewed": {
+      "ar-EG": "b33198ce",
+      "de-DE": "b33198ce",
+      "en-US": "b33198ce",
+      "es-ES": "b33198ce",
+      "fr-FR": "b33198ce",
+      "ja-JP": "b33198ce",
+      "ko-KR": "b33198ce",
+      "pt-PT": "b33198ce",
+      "ru-RU": "b33198ce"
+    }
+  },
+  "萤核千寻": {
+    "en-US": "Firefly Chihiro",
+    "es-ES": "Núcleo de fuego Chihiro",
+    "ar-EG": "جوهر النار شيهيرو",
+    "pt-PT": "Núcleo de fogo Chihiro",
+    "ru-RU": "Огненное ядро ​​Тихиро",
+    "ja-JP": "ファイヤーコアチヒロ",
+    "de-DE": "Feuerkern Chihiro",
+    "fr-FR": "Noyau de feu Chihiro",
+    "ko-KR": "불의 핵 치히로",
+    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5769-5777)"],
+    "$id": 35951
   }
 }

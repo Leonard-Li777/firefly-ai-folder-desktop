@@ -402,6 +402,13 @@ export class DirectoryProfiler {
   ): Promise<DirectoryProfileResult> {
     const startTime = Date.now()
     const maxDepth = overrideOptions?.maxDepth ?? this.maxDepth
+    // 自适应深度下钻参数：默认仅扫 2 层以控制大目录耗时；当调用方未显式锁死 maxDepth 且前 2 层累计样本不足阈值时，
+    // 在原有 timeBudgetMs 时间盒内逐层下钻（最多至第 5 层），避免深层嵌套目录（如网盘合集/微信目录）因前 2 层无文件而盲猜。
+    const adaptiveMinSamples = 20
+    const adaptiveMaxDepth =
+      overrideOptions?.maxDepth !== undefined ? maxDepth : Math.max(maxDepth, 5)
+    const deferredQueueCap = 200
+    let currentMaxDepth = maxDepth
     const maxFiles = overrideOptions?.maxFiles ?? this.maxFiles
     const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
     // 冷盘/新建目录并发全量同步时，根层首次 readdir 可能超过 300ms；若尚未采到任何样本，
@@ -440,9 +447,38 @@ export class DirectoryProfiler {
       const queue: Array<{ dirPath: string; depth: number; rootSubdirKey: string | null }> = [
         { dirPath: targetPath, depth: 0, rootSubdirKey: null }
       ]
+      const deferredQueue: Array<{
+        dirPath: string
+        depth: number
+        rootSubdirKey: string | null
+      }> = []
       let filesProcessedSinceYield = 0
 
-      while (queue.length > 0) {
+      while (true) {
+        if (queue.length === 0) {
+          // 当前深度层已扫完：若样本仍低于自适应阈值且还有更深层候选目录，在时间预算内放宽一层深度继续下钻
+          if (
+            totalSampled < adaptiveMinSamples &&
+            deferredQueue.length > 0 &&
+            currentMaxDepth < adaptiveMaxDepth &&
+            Date.now() - startTime < timeBudgetMs
+          ) {
+            currentMaxDepth++
+            const remaining: typeof deferredQueue = []
+            for (const item of deferredQueue) {
+              if (item.depth <= currentMaxDepth) {
+                queue.push(item)
+              } else {
+                remaining.push(item)
+              }
+            }
+            deferredQueue.length = 0
+            deferredQueue.push(...remaining)
+            if (queue.length === 0) break
+          } else {
+            break
+          }
+        }
         if (totalSampled >= maxFiles) {
           break
         }
@@ -528,9 +564,19 @@ export class DirectoryProfiler {
             if (IGNORED_DIRECTORY_NAMES.has(dirNameLower) || dirNameLower.startsWith('.')) {
               continue
             }
-            // 深度未超限且队列未暴涨则推入 BFS 队列下一层
-            if (current.depth < maxDepth && queue.length < 1000) {
+            // 深度未超限且队列未暴涨则推入 BFS 队列下一层；达到当前深度边界且允许自适应下钻时暂存到延迟队列
+            if (current.depth < currentMaxDepth && queue.length < 1000) {
               queue.push({
+                dirPath: path.join(current.dirPath, entry.name),
+                depth: current.depth + 1,
+                rootSubdirKey: current.depth === 0 ? entry.name : current.rootSubdirKey
+              })
+            } else if (
+              current.depth === currentMaxDepth &&
+              currentMaxDepth < adaptiveMaxDepth &&
+              deferredQueue.length < deferredQueueCap
+            ) {
+              deferredQueue.push({
                 dirPath: path.join(current.dirPath, entry.name),
                 depth: current.depth + 1,
                 rootSubdirKey: current.depth === 0 ? entry.name : current.rootSubdirKey
