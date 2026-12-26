@@ -221,7 +221,8 @@ jobs:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run setup-resources
-          pnpm run build:alight
+          pnpm run install-sharp-cross-platform
+          node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
             const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
@@ -231,12 +232,6 @@ jobs:
             }
             console.log('✅ Main bundle generative closure verified: 0 leaks');
           "
-          pnpm run package:alight
-          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
-            pnpm run make:alight:offline
-          else
-            pnpm run make:alight
-          fi
 
       - name: Bundle Integrity Audit (search_free)
         shell: bash
@@ -345,7 +340,8 @@ jobs:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run setup-resources
-          pnpm run build:alight
+          pnpm run install-sharp-cross-platform
+          node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
             const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
@@ -355,12 +351,6 @@ jobs:
             }
             console.log('✅ Main bundle generative closure verified: 0 leaks');
           "
-          pnpm run package:alight
-          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
-            pnpm run make:alight:offline
-          else
-            pnpm run make:alight
-          fi
 
       - name: Bundle Integrity Audit (search_free)
         shell: bash
@@ -460,7 +450,8 @@ jobs:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run setup-resources
-          pnpm run build:alight
+          pnpm run install-sharp-cross-platform
+          node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
             const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
@@ -470,12 +461,6 @@ jobs:
             }
             console.log('✅ Main bundle generative closure verified: 0 leaks');
           "
-          pnpm run package:alight
-          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
-            pnpm run make:alight:offline
-          else
-            pnpm run make:alight
-          fi
 
       - name: Bundle Integrity Audit (search_free)
         shell: bash
