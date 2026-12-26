@@ -1945,14 +1945,14 @@ const config: ForgeConfig = {
   makers: [
     new MakerNSIS(
       {
-        name: `firefly-ai-folder_${MAJOR_VERSION}`,
-        productName: 'firefly-ai-folder',
+        name: APP_NAME,
+        productName: IS_SEARCH_FREE_EDITION ? 'firefly-alight' : 'firefly-ai-folder',
         authors: '李伦',
         copyright: 'Copyright © 2026 李伦',
-        exe: 'firefly-ai-folder.exe',
-        executableName: 'firefly-ai-folder',
+        exe: `${EXECUTABLE_NAME}.exe`,
+        executableName: EXECUTABLE_NAME,
         win: {
-          executableName: 'firefly-ai-folder'
+          executableName: EXECUTABLE_NAME
         },
         oneClick: false,
         allowToChangeInstallationDirectory: true,
@@ -1961,7 +1961,9 @@ const config: ForgeConfig = {
           allowToChangeInstallationDirectory: true,
           deleteAppDataOnUninstall: true, // 确保卸载时删除 AppData 目录
           include: path.join(__dirname, 'build/installer.nsh'), // 包含自定义安装/卸载脚本
-          guid: 'eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d', // 固定 GUID 防止版本冲突
+          guid: IS_SEARCH_FREE_EDITION
+            ? '7c4e9a21-8b3d-4f6a-a512-9d0e4b7c1a83'
+            : 'eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d', // 双版本独立固定 GUID，支持 Windows 并存安装
           perMachine: true,
           allowElevation: true,
           createDesktopShortcut: false, // 统一交由 installer.nsh 按区域创建，避免中英文快捷方式并存
@@ -1969,22 +1971,26 @@ const config: ForgeConfig = {
           shortcutName: SHORTCUT_NAME,
           installerIcon: path.join(absAssetsDir, 'icon.ico'),
           uninstallerIcon: path.join(absAssetsDir, 'icon.ico'),
-          artifactName: `firefly-ai-folder-${packageJson.version}-setup-full-${process.arch}.exe`,
+          artifactName: IS_SEARCH_FREE_EDITION
+            ? `firefly-alight-${packageJson.version}-setup-${process.arch}.exe`
+            : `firefly-ai-folder-${packageJson.version}-setup-full-${process.arch}.exe`,
           differentialPackage: true, // 开启差分包生成 (.blockmap)，安装包已控制在 1GB 安全水位线内
           displayLanguageSelector: false
         },
         getAppBuilderConfig: async () => ({
-          productName: 'firefly-ai-folder',
+          productName: IS_SEARCH_FREE_EDITION ? 'firefly-alight' : 'firefly-ai-folder',
           copyright: 'Copyright © 2026 李伦',
           win: {
-            executableName: 'firefly-ai-folder'
+            executableName: EXECUTABLE_NAME
           },
           nsis: {
             oneClick: false,
             allowToChangeInstallationDirectory: true,
             deleteAppDataOnUninstall: true,
             include: path.join(__dirname, 'build/installer.nsh'),
-            guid: 'eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d',
+            guid: IS_SEARCH_FREE_EDITION
+              ? '7c4e9a21-8b3d-4f6a-a512-9d0e4b7c1a83'
+              : 'eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d',
             perMachine: true,
             allowElevation: true,
             createDesktopShortcut: false,
@@ -1992,7 +1998,9 @@ const config: ForgeConfig = {
             shortcutName: SHORTCUT_NAME,
             installerIcon: path.join(absAssetsDir, 'icon.ico'),
             uninstallerIcon: path.join(absAssetsDir, 'icon.ico'),
-            artifactName: `firefly-ai-folder-${packageJson.version}-setup-full-${process.arch}.exe`,
+            artifactName: IS_SEARCH_FREE_EDITION
+              ? `firefly-alight-${packageJson.version}-setup-${process.arch}.exe`
+              : `firefly-ai-folder-${packageJson.version}-setup-full-${process.arch}.exe`,
             differentialPackage: true,
             displayLanguageSelector: false
           }
