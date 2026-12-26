@@ -52,6 +52,14 @@ export function withEditionOverride<T>(edition: FireflyEdition, syncFn: () => T)
 }
 
 /**
+ * 读取编译期 `__FIREFLY_EDITION__` 原始值（用于打包态区分「未定义」与「已定义但为非法字符串」）。
+ */
+export function readRawCompileTimeEdition(): unknown {
+  if (typeof __FIREFLY_EDITION__ === 'undefined') return undefined
+  return __FIREFLY_EDITION__
+}
+
+/**
  * 读取编译期 `__FIREFLY_EDITION__` 常量（安全 typeof 检测防 ReferenceError）。
  */
 export function readCompileTimeEdition(): FireflyEdition | null {

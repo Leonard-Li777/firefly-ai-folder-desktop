@@ -19,7 +19,10 @@
         "installerGuid": "9f3e7b1a-5c24-4d8e-8a11-3b7e2f4c9d01"
       },
       "bundledPlugins": [],
-      "bundledModelAssets": ["chinese-clip", "bekko-a8m"],
+      "bundledModelAssets": [
+        "chinese-clip",
+        "bekko-a8m"
+      ],
       "excludedAssetGlobs": [],
       "packagingVariants": {
         "offline": {
@@ -131,19 +134,26 @@
           "id": "engine_gemma_unified",
           "autoActivateOnStartup": true,
           "workspaceDefaultEnabled": true,
-          "requiredModelAssets": ["embeddinggemma-2-onnx"]
+          "requiredModelAssets": [
+            "embeddinggemma-2-onnx"
+          ]
         },
         {
           "id": "asr_sensevoice_onnx",
           "autoActivateOnStartup": true,
           "workspaceDefaultEnabled": true,
-          "requiredModelAssets": ["sensevoice-onnx"]
+          "requiredModelAssets": [
+            "sensevoice-onnx"
+          ]
         },
         {
           "id": "perception_nsfw",
           "autoActivateOnStartup": true,
           "workspaceDefaultEnabled": true,
-          "requiredModelAssets": ["nsfw-mobilenetv2", "nsfw-l3"]
+          "requiredModelAssets": [
+            "nsfw-mobilenetv2",
+            "nsfw-l3"
+          ]
         }
       ],
       "bundledModelAssets": [
@@ -160,7 +170,9 @@
       ],
       "packagingVariants": {
         "offline": {
-          "requiredFiles": ["bundled-models/engine_gemma_unified/manifest.json"],
+          "requiredFiles": [
+            "bundled-models/engine_gemma_unified/manifest.json"
+          ],
           "excludedAssetGlobs": []
         },
         "app-only": {
@@ -205,14 +217,23 @@
         "storage_energy": true,
         "av_enhance": false
       },
-      "allowedPages": ["REAL_DIRECTORY", "ANALYZED_DIRECTORY", "SEARCH_OVERLAY", "PREVIEW_WINDOW"],
+      "allowedPages": [
+        "REAL_DIRECTORY",
+        "ANALYZED_DIRECTORY",
+        "SEARCH_OVERLAY",
+        "PREVIEW_WINDOW"
+      ],
       "allowedGlobalSettings": [
         "interface",
         "analysis_ignore_rules",
         "unit_recognition",
         "storage_energy"
       ],
-      "allowedWorkspaceTabs": ["maintenance", "unit_recognition", "ignore_rules"],
+      "allowedWorkspaceTabs": [
+        "maintenance",
+        "unit_recognition",
+        "ignore_rules"
+      ],
       "hardIgnorePatterns": [
         "**/node_modules/**",
         "**/.git/**",
@@ -423,6 +444,9 @@
           "core-engine-reject-dimension-expansion",
           "core-engine-get-pending-expansions",
           "video-stage3-summary:get-by-path",
+          "analyzed-directory/rename-directory",
+          "analyzed-directory/delete-directory",
+          "analyzed-directory/cleanup",
           "plugins:install",
           "plugins:uninstall",
           "plugins:enable",
