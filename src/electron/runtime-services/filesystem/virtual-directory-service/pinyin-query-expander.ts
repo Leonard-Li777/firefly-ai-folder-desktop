@@ -26,20 +26,82 @@ const CJK_CHAR_RE = /[\u4e00-\u9fa5]/
 const IMPOSSIBLE_PINYIN_INITIAL_RE = /[iuv]/
 
 /**
- * 英文单词特征（用于多词短语下识别不含 i/u/v 的常见英文词，如 old/red/dark/sales/report/new/year/cat/photo）：
- * - 非首字符含元音 a/e/o（中文首字母缩写极少在非首位置出现 a/e/o 且切不成合法拼音，如 red/bad/dark/mode/cat/new/year/sales/report）
- * - 或以 a/e/o 开头且紧跟常见英文辅音/尾缀簇（如 old/all/end/add/art/act/ask/off/err/error/angry/apple/order/open），
- *   同时保留 aqjc（安全检查）等中文零声母首字母缩写。
+ * 英文单词特征（用于多词短语下识别不含 i/u/v 的常见英文词，如 old/red/dark/sales/report/new/year/cat/photo/only）：
+ * - 非首字符含元音 a/e/o（多词短语的分段若含非首位 a/e/o 且切不成合法拼音，绝大多数为英文词，如 red/bad/dark/mode/cat/new/year/sales/report；
+ *   注：单字实时输入前缀如 baog/caiw 不进入多词闸 4，不受本规则影响）
+ * - 或命中不含 i/u/v 且无非首位 a/e/o 的常见高频英文短词集合（精确表驱动，不误杀 aly/alk/asj/algs/albb/asjg/aqjc 等中文零声母首字母缩写）
  */
 const NON_INITIAL_AEO_RE = /[aeo]/
-const ENGLISH_AEO_PREFIX_RE =
-  /^[aeo](?:[lrdfpkmsvx]|ng|nd|nt|st|ct|pt|sk|sp|pp|dd|ff|gg|ll|rr|ss|tt)/
+const COMMON_SHORT_ENGLISH_WORDS = new Set([
+  'old',
+  'all',
+  'end',
+  'add',
+  'art',
+  'act',
+  'ask',
+  'off',
+  'err',
+  'arm',
+  'app',
+  'egg',
+  'owl',
+  'own',
+  'opt',
+  'oak',
+  'elf',
+  'elk',
+  'ash',
+  'amp',
+  'ant',
+  'apt',
+  'arc',
+  'any',
+  'and',
+  'only',
+  'army',
+  'ally',
+  'angry',
+  'arts',
+  'acts',
+  'ends',
+  'adds',
+  'olds',
+  'offs',
+  'apps',
+  'arms',
+  'arch',
+  'etch',
+  'env',
+  'envs',
+  'envy',
+  'edgy',
+  'fly',
+  'sky',
+  'gym',
+  'dry',
+  'try',
+  'cry',
+  'fry',
+  'shy',
+  'spy',
+  'why'
+])
 
-function isLikelyEnglishWordSegment(seg: string): boolean {
+function isLikelyEnglishWordSegment(seg: string, isTrailingSegment = false): boolean {
   if (seg.length < 2 || isValidPinyinSequence(seg)) return false
-  if (IMPOSSIBLE_PINYIN_INITIAL_RE.test(seg)) return true
+  // 尾段实时输入前缀豁免：长度 >= 4 的合法拼音前缀（如 "caiwu baog"）或高确定性 3 字母声母+o 前缀（zho/cho/sho）
+  if (
+    isTrailingSegment &&
+    ((seg.length >= 4 && isValidPinyinPrefix(seg)) || /^(?:zh|ch|sh)o$/.test(seg))
+  ) {
+    return false
+  }
+  // 豁免含 lv/nv 的合法拼音+缩写组合（如 lvy 旅游、nvz 女装、gzlv 贵州旅游），避免其中的 v 误判为英文特征
+  const strippedForIuv = seg.replace(/lv|nv/g, '')
+  if (IMPOSSIBLE_PINYIN_INITIAL_RE.test(strippedForIuv)) return true
   if (NON_INITIAL_AEO_RE.test(seg.slice(1))) return true
-  if (seg.length >= 3 && ENGLISH_AEO_PREFIX_RE.test(seg)) return true
+  if (COMMON_SHORT_ENGLISH_WORDS.has(seg)) return true
   return false
 }
 
@@ -473,6 +535,43 @@ export function isChineseLanguage(language?: string | null): boolean {
 }
 
 /**
+ * 所有合法标准普通话音节的前缀集合（用于多词实时输入尾段前缀判定，如 "caiwu baog"）
+ */
+const VALID_PINYIN_PREFIXES = (() => {
+  const prefixes = new Set<string>()
+  for (const syl of VALID_PINYIN_SYLLABLES) {
+    for (let i = 1; i <= syl.length; i++) {
+      prefixes.add(syl.slice(0, i))
+    }
+  }
+  return prefixes
+})()
+
+/**
+ * 判定纯小写字母串是否为合法标准普通话拼音序列的完整前缀（最后一个音节可未敲完）
+ */
+function isValidPinyinPrefix(token: string): boolean {
+  const s = (token || '').toLowerCase()
+  const n = s.length
+  if (n === 0) return false
+  const dp = new Uint8Array(n + 1)
+  dp[0] = 1
+  for (let i = 0; i < n; i++) {
+    if (!dp[i]) continue
+    const maxLen = Math.min(6, n - i)
+    for (let len = 1; len <= maxLen; len++) {
+      const sub = s.slice(i, i + len)
+      if (VALID_PINYIN_SYLLABLES.has(sub)) {
+        dp[i + len] = 1
+      } else if (i + len === n && VALID_PINYIN_PREFIXES.has(sub)) {
+        return true
+      }
+    }
+  }
+  return dp[n] === 1
+}
+
+/**
  * 判定纯小写字母串是否可完整切分为一个或多个合法标准普通话拼音音节（O(n) 动态规划）
  */
 export function isValidPinyinSequence(token: string): boolean {
@@ -627,8 +726,11 @@ export class PinyinQueryPlanner {
       .split(/[^a-z]+/)
       .filter(Boolean)
     if (segments.length >= 2) {
+      const lastSegIdx = segments.length - 1
+      const hasLikelyEnglishWord = segments.some(
+        (seg, idx) => seg.length >= 2 && isLikelyEnglishWordSegment(seg, idx === lastSegIdx)
+      )
       const longSegments = segments.filter(seg => seg.length >= 2)
-      const hasLikelyEnglishWord = longSegments.some(isLikelyEnglishWordSegment)
       const allReservedEnglish =
         longSegments.length > 0 && longSegments.every(seg => RESERVED_ENGLISH_WORDS.has(seg))
       if (hasLikelyEnglishWord || allReservedEnglish) {
