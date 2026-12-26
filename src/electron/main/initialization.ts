@@ -1698,15 +1698,17 @@ export async function initializeFullServices(): Promise<void> {
         for (const bundledPlugin of autoActivatePlugins) {
           const pluginId = bundledPlugin.id
           const slotKey =
-            pluginId === 'asr_sensevoice_onnx'
-              ? 'voice_asr'
-              : pluginId === 'perception_nsfw'
-                ? 'perception_nsfw'
-                : null
+            pluginId === 'engine_gemma_unified'
+              ? 'embedding_engine'
+              : pluginId === 'asr_sensevoice_onnx'
+                ? 'voice_asr'
+                : pluginId === 'perception_nsfw'
+                  ? 'perception_nsfw'
+                  : null
           if (
             slotKey &&
             typeof modularResourceService.getActiveModuleBySlot === 'function' &&
-            modularResourceService.getActiveModuleBySlot(slotKey)
+            modularResourceService.getActiveModuleBySlot(slotKey)?.id === pluginId
           ) {
             continue
           }

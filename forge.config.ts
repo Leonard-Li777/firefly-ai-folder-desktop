@@ -1604,13 +1604,20 @@ const config: ForgeConfig = {
     },
 
     // extraResources 配置 - 由 products/desktop.resources.json 唯一权威清单自动派生顶层资源目录；
-    // search_free offline 离线整包模式额外挂载内置模型目录 build/extraResources/bundled-models
-    extraResource:
-      IS_SEARCH_FREE_EDITION &&
-      ALIGHT_PACKAGE_KIND === 'offline' &&
-      fs.existsSync(path.resolve(__dirname, 'build/extraResources/bundled-models'))
-        ? [...DERIVED_EXTRA_RESOURCES, 'build/extraResources/bundled-models']
-        : DERIVED_EXTRA_RESOURCES,
+    // search_free offline 离线整包模式额外挂载只读预解压内置插件目录 build/extraResources/bundled-plugins
+    extraResource: (() => {
+      if (!IS_SEARCH_FREE_EDITION || ALIGHT_PACKAGE_KIND !== 'offline') {
+        return DERIVED_EXTRA_RESOURCES
+      }
+      const extras = [...DERIVED_EXTRA_RESOURCES]
+      if (fs.existsSync(path.resolve(__dirname, 'build/extraResources/bundled-plugins'))) {
+        extras.push('build/extraResources/bundled-plugins')
+      }
+      if (fs.existsSync(path.resolve(__dirname, 'build/extraResources/bundled-models'))) {
+        extras.push('build/extraResources/bundled-models')
+      }
+      return extras
+    })(),
     ignore: (file: string) => {
       if (!file) return false
 

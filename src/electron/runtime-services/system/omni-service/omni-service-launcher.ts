@@ -931,15 +931,22 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     host.lastExpectedMounts = expectedMountsSnapshot
 
     // 提取当前激活的多模态嵌入画像档位与 MRL 维度
-    let embeddingProfile: 'classic_light' | 'gemma_unified' = 'classic_light'
+    // 萤核千寻（search_free）内置 engine_gemma_unified，默认画像为 gemma_unified
+    const { getEditionPolicy } = await import('../../../../shared/edition')
+    const defaultEmbeddingProfile: 'classic_light' | 'gemma_unified' = getEditionPolicy()
+      .isSearchFree
+      ? 'gemma_unified'
+      : 'classic_light'
+    let embeddingProfile: 'classic_light' | 'gemma_unified' = defaultEmbeddingProfile
     let mrlDimension = 512
     try {
       const { ConfigOrchestrator } = await import('../../../config/config-orchestrator')
       const configOrch = ConfigOrchestrator?.getInstance?.()
       if (configOrch) {
-        embeddingProfile =
-          configOrch.getValue<'classic_light' | 'gemma_unified'>('AI_EMBEDDING_PROFILE') ||
-          'classic_light'
+        embeddingProfile = getEditionPolicy().isSearchFree
+          ? 'gemma_unified'
+          : configOrch.getValue<'classic_light' | 'gemma_unified'>('AI_EMBEDDING_PROFILE') ||
+            defaultEmbeddingProfile
         mrlDimension = configOrch.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
       }
     } catch {}
