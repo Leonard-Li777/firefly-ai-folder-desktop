@@ -20,6 +20,8 @@ import type {
 import {
   buildObservedMarkerTokens,
   computeMetadataDelta,
+  CONFIG_METADATA,
+  DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD,
   DEFAULT_UNIFIED_CONFIG,
   matchesWorkflowMarkers,
   recommendWorkflowByProfile,
@@ -1515,6 +1517,43 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
         const strictResult = await profiler.profileDirectory(tmpRoot, { maxDepth: 2 })
         expect(strictResult.stats.totalSampled).toBe(0)
         expect(strictResult.stats.countsByExt?.['txt']).toBeUndefined()
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
+      }
+    })
+
+    it('自适应下钻阈值已纳入全局配置中心且默认值为 3000，同时支持显式传入 adaptiveMinSamples 覆盖', async () => {
+      expect(DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD).toBe(3000)
+      expect(DEFAULT_UNIFIED_CONFIG.fileProcessing.DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD).toBe(3000)
+      expect(CONFIG_METADATA.DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD).toMatchObject({
+        category: 'fileProcessing',
+        path: 'fileProcessing.DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD',
+        dataType: 'number'
+      })
+
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-profiler-threshold-'))
+      try {
+        // 第 2 层有 10 个文件，第 3 层有 15 个文件
+        const level2Dir = path.join(tmpRoot, 'l1', 'l2')
+        const level3Dir = path.join(level2Dir, 'l3')
+        await fs.mkdir(level3Dir, { recursive: true })
+        await Promise.all([
+          ...Array.from({ length: 10 }, (_, i) =>
+            fs.writeFile(path.join(level2Dir, `l2_${i}.txt`), 'a')
+          ),
+          ...Array.from({ length: 15 }, (_, i) =>
+            fs.writeFile(path.join(level3Dir, `l3_${i}.txt`), 'b')
+          )
+        ])
+
+        const profiler = new DirectoryProfiler()
+        // 阈值设为 5：前 2 层已有 10 >= 5，不再下钻第 3 层
+        const stopAt2 = await profiler.profileDirectory(tmpRoot, { adaptiveMinSamples: 5 })
+        expect(stopAt2.stats.countsByExt?.['txt']).toBe(10)
+
+        // 阈值设为 20：前 2 层仅 10 < 20，自动下钻第 3 层拿到全部 25 个文件
+        const drillTo3 = await profiler.profileDirectory(tmpRoot, { adaptiveMinSamples: 20 })
+        expect(drillTo3.stats.countsByExt?.['txt']).toBe(25)
       } finally {
         await fs.rm(tmpRoot, { recursive: true, force: true })
       }

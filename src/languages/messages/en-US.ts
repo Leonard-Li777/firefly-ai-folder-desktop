@@ -2035,7 +2035,6 @@ export default {
   '10540': 'Quickly organize read-only previews and do not support fine-tuning interactions',
   '10541': 'Read only',
   '10542': 'About Firefly AI Folder',
-  '10543': 'Firefly AI Folder',
   '10544': 'Version {version}',
   '10571': 'Unknown',
   '10674': 'Smart file names',
@@ -11406,7 +11405,6 @@ export default {
   '35588': 'Migrating plugin directory',
   '35589':
     'Directory migration is in progress. Closing the app will abort the migration and automatically roll back copied data. Are you sure you want to exit?',
-  '35590': 'Firefly Chihiro',
   '35591':
     'Free, local offline desktop intelligent file search tool, compatible with all hardware (including low-end thin and light laptops)',
   '35593': 'Open main window',
@@ -11781,6 +11779,17 @@ export default {
   '35941': 'Search engine components are missing and file analysis capabilities are limited',
   '35942': 'Open component directory',
   '35943': 'Got it',
+  '35944':
+    'For more directory management and multiple workspaces, please experience the full version.',
+  '35945':
+    'Please experience the full version of batch intelligent organization and virtual directory',
+  '35946':
+    'For more detailed sensitive content classification labels, please experience the full version.',
+  '35947': 'Please experience the full version of bilingual subtitle translation',
+  '35948': 'Learn about the full version of Firefly AI Folder',
+  '35949': 'Compare all capabilities of the full version',
+  '35950': 'Firefly AI Folder',
+  '35951': 'Firefly Chihiro',
   '35971': 'Slim',
   '35976': 'Copied sanitized directory overview and customization instructions',
   '35984': 'Generated rules & preview',

@@ -2061,7 +2061,6 @@ export default {
     'Organize rapidamente visualizações somente leitura e não ofereça suporte a interações de ajuste fino',
   '10541': 'Somente leitura',
   '10542': 'Sobre a Firefly AI Folder',
-  '10543': 'Firefly AI Folder',
   '10544': 'Versão {version}',
   '10571': 'Desconhecido',
   '10674': 'Nomes de arquivos inteligentes',
@@ -11528,7 +11527,6 @@ export default {
   '35588': 'A migrar o diretório de plugins',
   '35589':
     'A migração de diretório está em curso. Fechar a aplicação irá abortar a migração e reverter automaticamente os dados copiados. Tem a certeza de que pretende sair?',
-  '35590': 'Núcleo de fogo Chihiro',
   '35591':
     'Ferramenta de pesquisa de arquivos inteligente de desktop off-line local gratuita, compatível com todos os hardwares (incluindo laptops finos e leves de baixo custo)',
   '35593': 'Abrir janela principal',
@@ -11934,6 +11932,17 @@ export default {
     'Faltam componentes do motor de pesquisa e as capacidades de análise de ficheiros estão limitadas',
   '35942': 'Abrir diretório de componentes',
   '35943': 'Entendido',
+  '35944':
+    'Para obter mais gerenciamento de diretórios e vários espaços de trabalho, experimente a versão completa.',
+  '35945':
+    'Experimente a versão completa da organização inteligente em lote e do diretório virtual',
+  '35946':
+    'Para rótulos de classificação de conteúdo sensível mais detalhados, experimente a versão completa.',
+  '35947': 'Experimente a versão completa da tradução bilíngue de legendas',
+  '35948': 'Saiba mais sobre a versão completa do Firefly AI Folder',
+  '35949': 'Compare todos os recursos da versão completa',
+  '35950': 'Firefly AI Folder',
+  '35951': 'Núcleo de fogo Chihiro',
   '35971': 'Compacto',
   '35976': 'Resumo anonimizado do diretório e instruções de personalização copiados',
   '35984': 'Resultados gerados e pré-visualização',
