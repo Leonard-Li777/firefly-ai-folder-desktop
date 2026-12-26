@@ -642,6 +642,67 @@ export function buildSelectedTagsTree(groups: any[]) {
   }))
 }
 
+/** 外部 AI 导出的首行虚拟目录名多语言标签（与 @firefly/i18n-content 10 语提示词保持对齐） */
+// locale-invariant-ok: 外部大模型自由文本输出无受控码，需兼容全部 10 种界面语言的提示词前缀
+const VIRTUAL_DIR_NAME_LABELS = [
+  // zh-CN
+  '虚拟目录名(?:称)?',
+  '方案名(?:称)?',
+  '目录名(?:称)?',
+  '推荐名称',
+  // en-US
+  'virtual\\s+directory\\s+name',
+  'virtual\\s+folder\\s+name',
+  'directory\\s+name',
+  'folder\\s+name',
+  'scheme\\s+name',
+  'plan\\s+name',
+  'recommended\\s+name',
+  // ja-JP
+  '仮想ディレクトリ名',
+  '仮想フォルダ名',
+  'ディレクトリ名',
+  'フォルダ名',
+  // ko-KR
+  '가상\\s*디렉터리\\s*이름',
+  '가상\\s*디렉토리\\s*이름',
+  '가상\\s*폴더\\s*이름',
+  '디렉터리\\s*이름',
+  '디렉토리\\s*이름',
+  // de-DE
+  'name\\s+des\\s+virtuellen\\s+verzeichnisses',
+  'virtueller\\s+verzeichnisname',
+  'virtueller\\s+ordnername',
+  'verzeichnisname',
+  // fr-FR
+  'nom\\s+du\\s+répertoire\\s+virtuel',
+  'nom\\s+du\\s+dossier\\s+virtuel',
+  'nom\\s+du\\s+répertoire',
+  // es-ES
+  'nombre\\s+del\\s+directorio\\s+virtual',
+  'nombre\\s+de\\s+la\\s+carpeta\\s+virtual',
+  'nombre\\s+del\\s+directorio',
+  // pt-PT
+  'nome\\s+do\\s+diretório\\s+virtual',
+  'nome\\s+da\\s+pasta\\s+virtual',
+  'nome\\s+do\\s+diretório',
+  // ru-RU
+  'имя\\s+виртуального\\s+каталога',
+  'название\\s+виртуального\\s+каталога',
+  'имя\\s+виртуальной\\s+папки',
+  'название\\s+виртуальной\\s+папки',
+  // ar-EG
+  'اسم\\s+الدليل\\s+الظاهري',
+  'اسم\\s+الدليل\\s+الافتراضي',
+  'اسم\\s+المجلد\\s+الظاهري',
+  'اسم\\s+المجلد\\s+الافتراضي'
+]
+
+const VIRTUAL_DIR_NAME_LINE_RE = new RegExp(
+  `^(?:${VIRTUAL_DIR_NAME_LABELS.join('|')})[*_\`]*\\s*[：:]\\s*[*_\`]*\\s*(.+)$`,
+  'i'
+)
+
 /**
  * 提取文本首行的推荐虚拟目录名，并返回剥离首行后的纯净策略文本
  */
@@ -650,21 +711,40 @@ export function extractVirtualDirName(rawText: string): { name?: string; cleanSt
 
   let textToProcess = rawText.trim()
   // 若包含 Markdown 代码块，优先解出代码块内部正文
-  const codeBlockMatch = textToProcess.match(/```(?:markdown|text)?\s*([\s\S]*?)```/i)
+  const codeBlockMatch = textToProcess.match(
+    /```(?:markdown|md|text|txt|plaintext)?\s*([\s\S]*?)```/i
+  )
   if (codeBlockMatch && codeBlockMatch[1].trim()) {
     textToProcess = codeBlockMatch[1].trim()
   }
 
-  const lines = textToProcess.split('\n')
+  const lines = textToProcess.split(/\r?\n/)
   const firstLine = lines[0].trim()
-  const nameMatch =
-    firstLine.match(/^(?:虚拟目录名(?:称)?|方案名(?:称)?|目录名(?:称)?|推荐名称)[：:]\s*(.+)$/i) ||
-    firstLine.match(/^#+\s*(?:虚拟目录名(?:称)?|方案名(?:称)?)[：:]\s*(.+)$/i)
+  // 先剥离 Markdown 标题/列表/首尾强调符，再解包整行外层配对括号（避免破坏 `[label]: [value]`）
+  const normalizedFirstLine = firstLine
+    .replace(/^(?:#+\s*|[-*]\s+)?/, '')
+    .replace(/^[*_`]+/, '')
+    .replace(/[*_`]+$/, '')
+    .trim()
+    .replace(/^【([^【】]+)】$/, '$1')
+    .replace(/^\[([^\[\]]+)\]$/, '$1')
+    .replace(/^[*_`]+/, '')
+    .trim()
+  const nameMatch = normalizedFirstLine.match(VIRTUAL_DIR_NAME_LINE_RE)
 
   if (nameMatch && nameMatch[1]) {
-    const extractedName = nameMatch[1].replace(/[*`"']/g, '').trim()
-    const remainingLines = lines.slice(1).join('\n').trim()
-    return { name: extractedName, cleanStrategy: remainingLines }
+    const extractedName = nameMatch[1]
+      .trim()
+      .replace(/^[*_`"']+/, '')
+      .replace(/[*_`"']+$/, '')
+      .trim()
+      .replace(/^\[([^\[\]]+)\]$/, '$1')
+      .replace(/^【([^【】]+)】$/, '$1')
+      .trim()
+    if (extractedName) {
+      const remainingLines = lines.slice(1).join('\n').trim()
+      return { name: extractedName, cleanStrategy: remainingLines }
+    }
   }
 
   return { cleanStrategy: textToProcess }
@@ -745,7 +825,7 @@ export function parseStrategyToTree(
 
   // 前置提取首行虚拟目录名，以获取干净的策略目录树文本
   const { name: extractedName, cleanStrategy } = extractVirtualDirName(strategyText)
-  const targetText = cleanStrategy || strategyText
+  const targetText = extractedName ? cleanStrategy : cleanStrategy || strategyText
   const activeVDirName = virtualDirName || extractedName
 
   const lines = targetText.split('\n')
