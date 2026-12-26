@@ -193,6 +193,7 @@ export function useRealtimeVideoSubtitles({
       srcLangFilePathRef.current = filePath
       setSrcLangState(next)
       setSubtitleCues([])
+      sourceKeyRef.current = null
     },
     [filePath]
   )
@@ -321,13 +322,17 @@ export function useRealtimeVideoSubtitles({
           return
         }
 
-        sourceKeyRef.current = res.sourceKey || null
+        const prevSourceKey = sourceKeyRef.current
+        const nextSourceKey = res.sourceKey || null
+        sourceKeyRef.current = nextSourceKey
         setModelReadiness(res.modelReadiness)
         setModelDownloadProgress(res.modelDownloadProgress)
         setModeCReason(res.modeCReason ?? null)
         setNeedsUserPromptForQueue(Boolean(res.needsUserPromptForQueue))
 
-        if (Array.isArray(res.cachedCues) && res.cachedCues.length > 0) {
+        if (prevSourceKey !== nextSourceKey) {
+          setSubtitleCues(Array.isArray(res.cachedCues) ? res.cachedCues : [])
+        } else if (Array.isArray(res.cachedCues) && res.cachedCues.length > 0) {
           setSubtitleCues(prev => mergeSubtitleCues(prev, res.cachedCues))
         }
 

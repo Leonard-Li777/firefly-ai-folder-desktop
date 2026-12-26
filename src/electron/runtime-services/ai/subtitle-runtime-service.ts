@@ -14,6 +14,7 @@ import { logger, LogCategory } from '@firefly/shared'
 import { getEditionPolicy } from '../../../shared/edition'
 import {
   TRANSLATION_HYMT3_RELATIVE_MODEL_ID,
+  TRANSLATION_PLUGIN_MODULE_ID,
   getTranslationModelSetupService,
   resolveInstalledTranslationModelPaths
 } from './translation-model-setup-service'
@@ -683,12 +684,14 @@ export class SubtitleRuntimeService {
     this.inFlightStartCount++
     let shouldReleaseOnExit = false
 
+    const explicitSrcLang = normalizeSpokenLanguageCode(req.srcLang)
     const sourceKey = computeSourceKey({
       fileFingerprint: req.fileFingerprint,
       mediaRevision: 'v1',
       audioOrSubtitleTrack: req.selectedTrack ?? 'audio:0',
       extractorOrAsrVer: this.defaultAsrModelId,
-      pipelineVer: 'v1'
+      pipelineVer: 'v1',
+      ...(explicitSrcLang ? { srcLang: explicitSrcLang } : {})
     })
 
     const makeCancelledModeCResponse = (): SubtitleStartSessionResponse => ({
@@ -749,7 +752,7 @@ export class SubtitleRuntimeService {
                 const { modularResourceService } =
                   await import('../system/modular-resource-service')
                 pluginActiveInDb =
-                  modularResourceService?.getModule?.('video_ai_bilingual_subtitle')
+                  modularResourceService?.getModule?.(TRANSLATION_PLUGIN_MODULE_ID)
                     ?.install_state === 'active'
               } catch {
                 pluginActiveInDb = false

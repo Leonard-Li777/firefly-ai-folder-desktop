@@ -192,4 +192,17 @@ describe('TranslationModelSetupService (ModelScope + HuggingFace 双源下载)',
     fs.unlinkSync(path.join(modelDir, 'chat_template.jinja'))
     expect(resolveModelsDirFromStoredInstallPath(modelDir, testFiles)).toBeNull()
   })
+
+  it('resolveModelsDirDetailed 在注入自定义解析器时返回 authoritative=true 且 getModelsDir 与其保持一致', async () => {
+    const svc = new TranslationModelSetupService({
+      resolveModelsDir: async () => modelsDir
+    })
+    const detailed = await svc.resolveModelsDirDetailed()
+    expect(detailed).toEqual({
+      modelsDir,
+      source: 'engine_profile',
+      authoritative: true
+    })
+    expect(await svc.getModelsDir()).toBe(modelsDir)
+  })
 })

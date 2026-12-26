@@ -568,4 +568,56 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
 
     await svc.stopSession({ sessionId: res.sessionId })
   })
+
+  it('翻译插件已在 DB 激活但引擎未就绪（modelsDir 为非权威兜底）时，返回 MODE_C(modeCReason=null, modelReadiness=ready) 而不误报 model_missing', async () => {
+    const { getTranslationModelSetupService } =
+      await import('../../../runtime-services/ai/translation-model-setup-service')
+    const { modularResourceService } =
+      await import('../../../runtime-services/system/modular-resource-service')
+    const setupSpy = vi
+      .spyOn(getTranslationModelSetupService(), 'resolveModelsDirDetailed')
+      .mockResolvedValue({
+        modelsDir: 'C:\\non-existent-userdata-models',
+        source: 'userdata_fallback',
+        authoritative: false
+      })
+    const moduleSpy = vi
+      .spyOn(modularResourceService, 'getModule')
+      .mockReturnValue({ id: 'video_ai_bilingual_subtitle', install_state: 'active' } as any)
+
+    try {
+      const svc = new SubtitleRuntimeService({
+        db,
+        bilingualSupported: true,
+        asrEngine: {
+          async transcribeWindow() {
+            return { detectedLang: 'en', cues: [] }
+          }
+        },
+        broadcaster: {
+          sendCuePatch: () => {},
+          broadcastJobProgress: () => {},
+          broadcastJobRemoved: () => {}
+        },
+        resolveVideoDurationMs: async () => 30_000
+      })
+
+      const res = await svc.startSession(15, {
+        workspaceId: 1,
+        fileFingerprint: 'fp_engine_unavailable_active_plugin',
+        filePath: 'D:\\videos\\demo.mp4',
+        tgtLang: 'zh-CN',
+        bilingualMode: true,
+        playheadMs: 0
+      })
+
+      expect(res.executionMode).toBe('MODE_C')
+      expect(res.modeCReason).toBeNull()
+      expect(res.modelReadiness).toBe('ready')
+      expect(res.needsUserPromptForQueue).toBe(false)
+    } finally {
+      setupSpy.mockRestore()
+      moduleSpy.mockRestore()
+    }
+  })
 })

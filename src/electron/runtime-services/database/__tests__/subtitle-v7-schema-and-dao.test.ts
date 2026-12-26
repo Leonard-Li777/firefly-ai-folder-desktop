@@ -306,4 +306,25 @@ describe('Ticket 03 — V7 Schema, 3-Layer Keys & SubtitleDao (AC-1 / AC-2 / AC-
     expect(ws2.jobs.length).toBe(1)
     expect(ws2.jobs[0].filePath).toBe('D:\\ws2\\demo-copy.mp4')
   })
+
+  it('显式指定发音语种时 computeSourceKey 隔离缓存轨，auto 与省略保持完全向后兼容', () => {
+    const base = {
+      fileFingerprint: 'fp_lang_video',
+      mediaRevision: 'v1',
+      audioOrSubtitleTrack: 'audio:0',
+      extractorOrAsrVer: 'sensevoice-small',
+      pipelineVer: 'v1'
+    }
+    const keyDefault = computeSourceKey(base)
+    const keyAuto = computeSourceKey({ ...base, srcLang: 'auto' })
+    const keyEn = computeSourceKey({ ...base, srcLang: 'en' })
+    const keyEnUpper = computeSourceKey({ ...base, srcLang: ' EN ' })
+    const keyJa = computeSourceKey({ ...base, srcLang: 'ja' })
+
+    expect(keyAuto).toBe(keyDefault)
+    expect(keyEn).toBe(keyEnUpper)
+    expect(keyEn).not.toBe(keyDefault)
+    expect(keyJa).not.toBe(keyDefault)
+    expect(keyEn).not.toBe(keyJa)
+  })
 })
