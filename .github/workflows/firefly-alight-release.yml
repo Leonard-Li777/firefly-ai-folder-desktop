@@ -318,6 +318,23 @@ jobs:
       - name: Rebuild build-time macos-alias for Node.js
         shell: bash
         run: |
+          python3 - << 'PYEOF'
+          import ast, pathlib
+          p = pathlib.Path('node_modules/macos-alias/binding.gyp')
+          if p.exists():
+              d = ast.literal_eval(p.read_text())
+              for t in d.get('targets', []):
+                  xs = t.setdefault('xcode_settings', {})
+                  xs['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++20'
+                  flags = [f for f in xs.get('OTHER_CPLUSPLUSFLAGS', []) if not f.startswith('-std=')]
+                  flags.append('-std=c++20')
+                  xs['OTHER_CPLUSPLUSFLAGS'] = flags
+                  cflags = [f for f in t.get('cflags_cc', []) if not f.startswith('-std=')]
+                  cflags.append('-std=c++20')
+                  t['cflags_cc'] = cflags
+              p.write_text(repr(d))
+              print('✅ Patched macos-alias/binding.gyp for C++20 (Node 24)')
+          PYEOF
           for pkg in macos-alias fs-xattr; do
             PKG_DIR=""
             if [ -d "node_modules/$pkg" ]; then
@@ -329,6 +346,7 @@ jobs:
               (cd "$PKG_DIR" && npx --yes node-gyp rebuild)
             fi
           done
+          node -e "require('appdmg'); console.log('✅ appdmg & macos-alias verified under Node.js', process.version)"
 
       - name: Checkout firefly-resources & proprietary assets
         shell: bash
@@ -356,6 +374,7 @@ jobs:
           NODE_ENV: production
           BUILD_ARCH: ${{ matrix.arch }}
           TARGET_ARCH: ${{ matrix.arch }}
+          CXXFLAGS: '-std=c++20'
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
