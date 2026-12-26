@@ -313,7 +313,7 @@ jobs:
         run: |
           pnpm approve-builds --all || true
           pnpm run rebuild:electron-binary
-          pnpm run rebuild:all
+          pnpm run rebuild:sharp
 
       - name: Rebuild build-time macos-alias for Node.js
         shell: bash
@@ -403,7 +403,7 @@ jobs:
       matrix:
         include:
           - arch: x64
-            runner: ubuntu-latest
+            runner: ubuntu-22.04
           - arch: arm64
             runner: ubuntu-22.04-arm
     steps:
