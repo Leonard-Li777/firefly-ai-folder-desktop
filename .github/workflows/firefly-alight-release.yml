@@ -191,12 +191,33 @@ jobs:
         shell: bash
         run: pnpm install --no-frozen-lockfile
 
+      - name: Checkout firefly-resources & proprietary assets
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "semantic.pack" --dir build/extraResources/semantic --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "tags_text_embeddings.bin" --dir build/extraResources/models --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "text-nsfw-config.json" --pattern "text-nsfw-rules.json" --dir build/extraResources/configs --clobber
+
       - name: Build & Package Alight (Windows x64)
         shell: bash
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run build:alight
           node -e "
@@ -276,6 +297,40 @@ jobs:
         shell: bash
         run: pnpm install --no-frozen-lockfile
 
+      - name: Rebuild build-time macos-alias for Node.js
+        shell: bash
+        run: |
+          for pkg in macos-alias fs-xattr; do
+            PKG_DIR=""
+            if [ -d "node_modules/$pkg" ]; then
+              PKG_DIR="node_modules/$pkg"
+            else
+              PKG_DIR=$(node -e "try{console.log(require('path').dirname(require.resolve('$pkg/package.json')))}catch{}" 2>/dev/null || true)
+            fi
+            if [ -n "$PKG_DIR" ] && [ -f "$PKG_DIR/binding.gyp" ]; then
+              (cd "$PKG_DIR" && npx --yes node-gyp rebuild)
+            fi
+          done
+
+      - name: Checkout firefly-resources & proprietary assets
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "semantic.pack" --dir build/extraResources/semantic --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "tags_text_embeddings.bin" --dir build/extraResources/models --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "text-nsfw-config.json" --pattern "text-nsfw-rules.json" --dir build/extraResources/configs --clobber
+
       - name: Build & Package Alight (macOS ${{ matrix.arch }})
         shell: bash
         env:
@@ -283,6 +338,8 @@ jobs:
           NODE_ENV: production
           TARGET_ARCH: ${{ matrix.arch }}
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run build:alight
           node -e "
@@ -368,6 +425,25 @@ jobs:
         shell: bash
         run: pnpm install --no-frozen-lockfile
 
+      - name: Checkout firefly-resources & proprietary assets
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "semantic.pack" --dir build/extraResources/semantic --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "tags_text_embeddings.bin" --dir build/extraResources/models --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "text-nsfw-config.json" --pattern "text-nsfw-rules.json" --dir build/extraResources/configs --clobber
+
       - name: Build & Package Alight (Linux ${{ matrix.arch }})
         shell: bash
         env:
@@ -375,6 +451,8 @@ jobs:
           NODE_ENV: production
           TARGET_ARCH: ${{ matrix.arch }}
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run build:alight
           node -e "
