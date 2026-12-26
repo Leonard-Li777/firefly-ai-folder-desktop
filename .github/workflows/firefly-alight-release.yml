@@ -191,6 +191,17 @@ jobs:
         shell: bash
         run: pnpm install --no-frozen-lockfile
 
+      - name: Approve Builds & Ensure Electron Binary
+        shell: bash
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          VCINSTALLDIR: ''
+        run: |
+          pnpm approve-builds --all || true
+          pnpm run rebuild:electron-binary
+          pnpm run rebuild:all
+
       - name: Checkout firefly-resources & proprietary assets
         shell: bash
         env:
@@ -220,7 +231,6 @@ jobs:
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
-          pnpm run setup-resources
           pnpm run install-sharp-cross-platform
           node pro/scripts/run.js make-installers.js
           node -e "
@@ -294,6 +304,17 @@ jobs:
         shell: bash
         run: pnpm install --no-frozen-lockfile
 
+      - name: Approve Builds & Ensure Electron Binary
+        shell: bash
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          BUILD_ARCH: ${{ matrix.arch }}
+        run: |
+          pnpm approve-builds --all || true
+          pnpm run rebuild:electron-binary
+          pnpm run rebuild:all
+
       - name: Rebuild build-time macos-alias for Node.js
         shell: bash
         run: |
@@ -339,7 +360,6 @@ jobs:
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
-          pnpm run setup-resources
           pnpm run install-sharp-cross-platform
           node pro/scripts/run.js make-installers.js
           node -e "
@@ -419,6 +439,16 @@ jobs:
         shell: bash
         run: pnpm install --no-frozen-lockfile
 
+      - name: Approve Builds & Ensure Electron Binary
+        shell: bash
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          BUILD_ARCH: ${{ matrix.arch }}
+        run: |
+          pnpm approve-builds --all || true
+          pnpm run rebuild:electron-binary
+
       - name: Checkout firefly-resources & proprietary assets
         shell: bash
         env:
@@ -449,7 +479,6 @@ jobs:
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
-          pnpm run setup-resources
           pnpm run install-sharp-cross-platform
           node pro/scripts/run.js make-installers.js
           node -e "
