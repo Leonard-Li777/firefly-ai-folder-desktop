@@ -126,7 +126,7 @@
         "protocolScheme": "firefly-alight",
         "updateChannel": "alight",
         "websiteOrigin": "https://fireflyalight.com",
-        "downloadOrigin": "https://dl.fireflyalight.com",
+        "downloadOrigin": "https://download.iocn.cn/firefly-alight",
         "installerGuid": "a17f9c4e-8b3d-4e21-9a56-7c8d9e0f1a2b"
       },
       "bundledPlugins": [

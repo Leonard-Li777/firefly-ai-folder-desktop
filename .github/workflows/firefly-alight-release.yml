@@ -582,14 +582,14 @@ jobs:
             --assert-isolation
           cat dist-alight/alight-latest.json
 
-      - name: Publish Alight Artifacts to Cloudflare R2 (dl.fireflyalight.com)
+      - name: Publish Alight Artifacts to Cloudflare R2 (download.iocn.cn/firefly-alight)
         shell: bash
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           ALIGHT_R2_BUCKET: ${{ secrets.ALIGHT_R2_BUCKET || secrets.R2_BUCKET_NAME }}
-          ALIGHT_R2_PREFIX: ${{ vars.ALIGHT_R2_PREFIX || '' }}
+          ALIGHT_R2_PREFIX: ${{ vars.ALIGHT_R2_PREFIX || 'firefly-alight' }}
           PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
           RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
         run: |
