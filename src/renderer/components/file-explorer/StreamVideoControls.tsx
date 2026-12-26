@@ -106,7 +106,7 @@ interface StreamVideoControlsProps {
   /** 当前播放倍速（默认 1x） */
   playbackRate?: number
   highlightRange?: [number, number]
-  /** 已获取字幕的时间区间（秒），在进度条中间以 2px 高线段分段渲染 */
+  /** 已获取字幕的时间区间（秒），在进度轨道内以满高半透明翠绿色块分段叠加渲染，并在进度条右侧展示「字幕区间」图例 */
   subtitleRanges?: ReadonlyArray<[number, number]>
   /** 是否处于全屏播放，决定全屏按钮的图标与提示文案 */
   fullscreen?: boolean

@@ -81,6 +81,7 @@ import {
   TRANSLATION_PLUGIN_MODULE_ID,
   getTranslationModelSetupService,
   isTranslationModelInstalledSync,
+  resolveModelsDirFromStoredInstallPath,
   resolveTranslationModelDir
 } from '../ai/translation-model-setup-service'
 import {
@@ -542,7 +543,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
         continue
       }
 
-      let modelsDir = mod.install_path ? path.dirname(path.dirname(mod.install_path)) : ''
+      let modelsDir = resolveModelsDirFromStoredInstallPath(mod.install_path) ?? ''
       let hasAuthoritativeDir = Boolean(modelsDir)
       const isTestEnvForTranslation = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
       if (!isTestEnvForTranslation && (!modelsDir || !isTranslationModelInstalledSync(modelsDir))) {
@@ -561,8 +562,14 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
               hasAuthoritativeDir = true
             }
           }
-        } catch {
-          // 引擎冷启动尚未就绪时忽略查询失败，避免误把已安装模块重置为 not_installed
+        } catch (err) {
+          hasAuthoritativeDir = false
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[ModularResource] 启动对账查询通用离线翻译模型目录失败，跳过本次重置: ${
+              err instanceof Error ? err.message : String(err)
+            }`
+          )
         }
       }
 
@@ -585,6 +592,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
         // 杜绝冷启动阶段引擎尚未上线导致误将已安装翻译插件重置为 not_installed
         if (hasAuthoritativeDir) {
           dao.modules.updateInstallStateSync(mod.id, 'not_installed')
+          dao.modules.updateInstallPathSync(mod.id, null)
           resetModules.push(mod.id)
         }
       } else if (mod.install_state === 'downloading') {

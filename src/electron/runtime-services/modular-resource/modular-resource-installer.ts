@@ -161,7 +161,8 @@ import { DEFAULT_CATALOG_SEEDS } from '../system/catalog-seeds'
 import { emitRuntimeContextChange } from '../system/workspace-runtime-context-bus'
 import {
   TRANSLATION_PLUGIN_MODULE_ID,
-  getTranslationModelSetupService
+  getTranslationModelSetupService,
+  resolveModelsDirFromStoredInstallPath
 } from '../ai/translation-model-setup-service'
 import {
   ModularResourceService,
@@ -1390,6 +1391,10 @@ export async function mrInstallerUninstallModule(
 
     const wasActive = record.install_state === 'active'
     const resourcesToDelete: ResourceDownloadRecord[] = []
+    const translationUninstallModelsDir =
+      moduleId === TRANSLATION_PLUGIN_MODULE_ID
+        ? (resolveModelsDirFromStoredInstallPath(record.install_path) ?? undefined)
+        : undefined
 
     // 阶段一：事务内解绑并计算引用计数（含就绪备选同事务原子提升），绝不在事务内做磁盘 I/O
     const tx = db.transaction(() => {
@@ -1406,6 +1411,9 @@ export async function mrInstallerUninstallModule(
         }
       }
       dao.modules.updateInstallStateSync(moduleId, 'not_installed')
+      if (moduleId === TRANSLATION_PLUGIN_MODULE_ID) {
+        dao.modules.updateInstallPathSync(moduleId, null)
+      }
 
       // 若需由健康就绪备选接替，在同一事务内完成状态晋升与 Epoch 翻转
       if (backupToActivate) {
@@ -1456,7 +1464,7 @@ export async function mrInstallerUninstallModule(
     // 通用离线翻译插件：清理 {modelsDir}/_translation/hy-mt3-1.8b 模型目录
     if (moduleId === TRANSLATION_PLUGIN_MODULE_ID) {
       await getTranslationModelSetupService()
-        .uninstall()
+        .uninstall(translationUninstallModelsDir)
         .catch(err => {
           logger.warn(
             LogCategory.SYSTEM,

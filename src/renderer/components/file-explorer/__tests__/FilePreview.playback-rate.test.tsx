@@ -827,7 +827,7 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
     }
   })
 
-  it('merges fetched subtitle cues into intervals and renders 2px segments in the middle of the progress bar', () => {
+  it('merges fetched subtitle cues into intervals and renders full-height translucent emerald segments on the progress track', () => {
     // 1) 合并相邻（<=3s）与重叠 cue，保留跳跃形成的多个独立区间
     const merged = mergeSubtitleCueRanges([
       { startMs: 0, endMs: 4000 },
@@ -842,7 +842,7 @@ describe('FilePreview playback rate sync & timeline/AV-sync linkage', () => {
       [85, 100]
     ])
 
-    // 2) StreamVideoControls 在进度条中间渲染多段 2px 高线段
+    // 2) StreamVideoControls 在进度轨道内以满高半透明翠绿色块分段渲染字幕区间
     const { unmount } = render(
       <StreamVideoControls
         currentSec={10}
