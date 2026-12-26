@@ -79,12 +79,36 @@ export function resolveDefaultTargetLang(text: string, preferredTargetLang?: str
   return detectPredominantlyCjk(text) ? 'en' : 'zh-CN'
 }
 
-async function defaultResolveInstalledPaths(): Promise<TranslationInstalledModelPaths | null> {
+interface ResolvedTranslationPathsResult {
+  paths: TranslationInstalledModelPaths | null
+  /** 若因引擎暂未响应导致仅回退到 userData/models 且未找到模型，标记为非权威，避免误判 PLUGIN_NOT_INSTALLED */
+  engineUnavailable: boolean
+}
+
+async function defaultResolveInstalledPathsDetailed(): Promise<ResolvedTranslationPathsResult> {
   try {
-    const modelsDir = await getTranslationModelSetupService().getModelsDir()
-    return resolveInstalledTranslationModelPaths(modelsDir)
-  } catch {
-    return null
+    const setupService = getTranslationModelSetupService()
+    const resolved =
+      typeof setupService.resolveModelsDirDetailed === 'function'
+        ? await setupService.resolveModelsDirDetailed()
+        : {
+            modelsDir: await setupService.getModelsDir(),
+            source: 'engine_profile' as const,
+            authoritative: true
+          }
+    const paths = resolveInstalledTranslationModelPaths(resolved.modelsDir)
+    return {
+      paths,
+      engineUnavailable: !paths && !resolved.authoritative
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[TextTranslationService] 解析翻译模型路径异常: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+    return { paths: null, engineUnavailable: true }
   }
 }
 
@@ -111,7 +135,7 @@ function defaultIsPluginActive(): boolean {
 
 export class TextTranslationService {
   private readonly resolveEngineBaseUrl: () => string
-  private readonly resolveInstalledPaths: () => Promise<TranslationInstalledModelPaths | null>
+  private readonly resolveInstalledPaths?: () => Promise<TranslationInstalledModelPaths | null>
   private readonly isPluginActive: () => boolean
   private readonly fetchImpl: typeof fetch
   private readonly timeoutMs: number
@@ -119,7 +143,7 @@ export class TextTranslationService {
 
   constructor(deps?: TextTranslationServiceDeps) {
     this.resolveEngineBaseUrl = deps?.resolveEngineBaseUrl ?? defaultResolveEngineBaseUrl
-    this.resolveInstalledPaths = deps?.resolveInstalledPaths ?? defaultResolveInstalledPaths
+    this.resolveInstalledPaths = deps?.resolveInstalledPaths
     this.isPluginActive = deps?.isPluginActive ?? defaultIsPluginActive
     this.fetchImpl = deps?.fetchImpl ?? globalThis.fetch
     this.timeoutMs = deps?.timeoutMs ?? DEFAULT_TRANSLATE_TIMEOUT_MS
@@ -167,7 +191,28 @@ export class TextTranslationService {
     const clippedText = truncated ? rawText.slice(0, TRANSLATION_MAX_INPUT_CHARS) : rawText
 
     const pluginActive = this.isPluginActive()
-    const installedPaths = await this.resolveInstalledPaths()
+    const resolvedResult: ResolvedTranslationPathsResult = this.resolveInstalledPaths
+      ? { paths: await this.resolveInstalledPaths(), engineUnavailable: false }
+      : await defaultResolveInstalledPathsDetailed()
+    const installedPaths = resolvedResult.paths
+
+    if (pluginActive && !installedPaths && resolvedResult.engineUnavailable) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[TextTranslationService] 翻译插件已激活但引擎未就绪，无法解析自定义模型目录，返回 ENGINE_UNAVAILABLE 避免误报未安装'
+      )
+      return {
+        success: false,
+        targetLang,
+        truncated,
+        originalChars,
+        inputChars: clippedText.length,
+        maxChars: TRANSLATION_MAX_INPUT_CHARS,
+        errorCode: 'ENGINE_UNAVAILABLE',
+        error: '本地 AI 引擎未就绪，请等待引擎启动或唤醒后重试'
+      }
+    }
+
     if (!pluginActive || !installedPaths) {
       logger.warn(LogCategory.SYSTEM, '[TextTranslationService] 翻译插件未就绪', {
         pluginActive,
