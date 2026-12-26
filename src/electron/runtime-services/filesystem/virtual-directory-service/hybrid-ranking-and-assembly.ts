@@ -62,6 +62,8 @@ export interface BuildRankedCandidatesOptions {
   stage3SegmentMap?: Map<string, Stage3SegmentMatchHit>
   /** Phase 1 真实文件名直达召回（workspace_files.name 精确/前缀/子串命中） */
   realNameRankMap?: Map<string, number>
+  /** 是否允许激活汉字拼音文件名打分（仅中文语言启用） */
+  enablePinyin?: boolean
   existingNameMap?: Map<string, NameMapEntry>
   /** 本轮检索解析后的多通道联动门限（省略时回退默认标定常量） */
   thresholds?: ResolvedSearchThresholds
@@ -154,7 +156,9 @@ export function buildRankedCandidates(
         bestPhysicalName = physName
       }
     }
-    const nameBoost = computeNameBoost(bestPhysicalName, smartName, keyword, analyzedForNameBoost)
+    const nameBoost = computeNameBoost(bestPhysicalName, smartName, keyword, analyzedForNameBoost, {
+      enablePinyin: opts.enablePinyin
+    })
     // 防倒挂公理 B-H2：拼音回填词（如「科幻小说」经 fzf 拼音首字母匹配「khxs」）会给
     // smart_name 路径产生 ~0.95 的 nameBoost，正好 ≥ 0.85 从而绕过下方 isExpandedNonLiteral
     // 闸口（闸口看的是 nameBoost < 0.85），导致拼音候选拿无阻尼高分反超物理原词。
@@ -165,18 +169,17 @@ export function buildRankedCandidates(
       bestPhysicalName,
       undefined,
       keyword,
-      analyzedForNameBoost
+      analyzedForNameBoost,
+      { enablePinyin: opts.enablePinyin }
     )
 
-    // 防倒挂公理：若由拼音路召回（拼音索引实际命中），但文件物理名称并未匹配原词（nameBoost < 0.85），
+    // 防倒挂公理：若由拼音路实际有效召回（通过音节边界校验），但文件物理名称并未匹配原词（physicsNameBoost < 0.85），
     // 1. 对其向量与 FTS 贡献同步施加安全阻尼 alpha_expand = 0.50；
     // 2. 施加数学天花板 maxScoreCap = (HYBRID_SEARCH_WEIGHTS.name * 0.82) / (HYBRID_SEARCH_RRF_K + 1)，
     //    确保原词物理文件名命中（如 khxs.txt，nameBoost >= 0.85）在任何通道叠加下总分绝对第一。
-    // 闸条件以「拼音索引实际命中」为准（R1 盲审 B-H1）：planner 无词库、无法凭输入形态区分拼音串与
-    // 英文词，若按 plan.isPinyin 判定，则 budget/docker 等零命中的纯英文查询也会被阻尼+封顶，
-    // 违反 §5.4「英文查询既有语义检索完全不受影响」——零命中时不存在拼音路候选，阻尼前提不成立。
-    const isExpandedNonLiteral =
-      pinyinRankMap !== undefined && pinyinRankMap.size > 0 && physicsNameBoost < 0.85
+    // 闸条件以「通过音节边界校验的拼音命中」为准：未过校验或未执行校验时一律不触发阻尼与封顶，
+    // 与 HybridSearchArbiter.pinyinHit 保持严格一致，保障英文查询语义检索完全不受影响。
+    const isExpandedNonLiteral = (pinyinVerifyMap?.size ?? 0) > 0 && physicsNameBoost < 0.85
     const vectorDamping = isExpandedNonLiteral ? 0.5 : 1.0
     const ftsDamping = isExpandedNonLiteral ? 0.5 : 1.0
     const maxScoreCap = isExpandedNonLiteral

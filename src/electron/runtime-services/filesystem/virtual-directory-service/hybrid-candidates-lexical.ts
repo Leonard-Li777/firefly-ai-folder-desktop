@@ -171,7 +171,8 @@ export function queryExactPhraseCandidates(
   identifiers: string[],
   whereClauses: string[],
   queryParams: any[],
-  poolSize: number
+  poolSize: number,
+  enablePinyin = true
 ): string[] {
   if (identifiers.length === 0) return []
   try {
@@ -186,19 +187,25 @@ export function queryExactPhraseCandidates(
     const seen = new Set<string>()
 
     const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+    const pinyinUnionSql = enablePinyin
+      ? `
+              UNION ALL
+              SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
+              FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?`
+      : ''
 
     for (const id of identifiers) {
       if (ftsReady) {
         const phraseQuery = sanitizeFtsQuery(formatExactPhraseQuery(id))
+        const phraseParams = enablePinyin
+          ? [phraseQuery, phraseQuery, phraseQuery]
+          : [phraseQuery, phraseQuery]
         const rows = db
           .prepare(
             `
             WITH fts_hits(rid, score) AS (
               SELECT rowid, 1.0 / (1 + ABS(bm25(files_meta_fts, ${FILES_META_FTS_BM25_WEIGHTS.join(', ')})))
-              FROM files_meta_fts WHERE files_meta_fts MATCH ?
-              UNION ALL
-              SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
-              FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?
+              FROM files_meta_fts WHERE files_meta_fts MATCH ?${pinyinUnionSql}
               UNION ALL
               SELECT rowid, ${FTS_LAYER_WEIGHTS.body} / (1 + ABS(bm25(files_body_fts, ${FILES_BODY_FTS_BM25_WEIGHTS.join(', ')})))
               FROM files_body_fts WHERE files_body_fts MATCH ?
@@ -213,7 +220,7 @@ export function queryExactPhraseCandidates(
             LIMIT ?
           `
           )
-          .all(phraseQuery, phraseQuery, phraseQuery, ...queryParams, poolSize) as Array<{
+          .all(...phraseParams, ...queryParams, poolSize) as Array<{
           file_fingerprint: string
         }>
         for (const r of rows) {
@@ -714,7 +721,8 @@ export function queryFtsCandidates(
   whereClauses: string[],
   queryParams: any[],
   poolSize: number,
-  shortHanWorkspaceId?: number
+  shortHanWorkspaceId?: number,
+  enablePinyin = true
 ): string[] | null {
   try {
     const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
@@ -737,17 +745,23 @@ export function queryFtsCandidates(
             ? formatExactPhraseQuery(trimmed)
             : sanitizeFtsQuery(trimmed)
         if (safeQuery) {
-          // Issue 03 Step 3：三路分层归一（热元数据 1.0 / 拼音 0.85 / 长正文 0.6），
+          // Issue 03 Step 3：分层归一（热元数据 1.0 / 拼音 0.85 [仅中文语言] / 长正文 0.6），
           // 每路先 1/(1+|bm25|) 归一再乘层权，按 files.id 去重取最高分；禁止跨表裸比 bm25。
+          const pinyinUnionSql = enablePinyin
+            ? `
+                UNION ALL
+                SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
+                FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?`
+            : ''
+          const matchParams = enablePinyin
+            ? [safeQuery, safeQuery, safeQuery]
+            : [safeQuery, safeQuery]
           rows = host.db
             .prepare(
               `
               WITH fts_hits(rid, score) AS (
                 SELECT rowid, 1.0 / (1 + ABS(bm25(files_meta_fts, ${FILES_META_FTS_BM25_WEIGHTS.join(', ')})))
-                FROM files_meta_fts WHERE files_meta_fts MATCH ?
-                UNION ALL
-                SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
-                FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?
+                FROM files_meta_fts WHERE files_meta_fts MATCH ?${pinyinUnionSql}
                 UNION ALL
                 SELECT rowid, ${FTS_LAYER_WEIGHTS.body} / (1 + ABS(bm25(files_body_fts, ${FILES_BODY_FTS_BM25_WEIGHTS.join(', ')})))
                 FROM files_body_fts WHERE files_body_fts MATCH ?
@@ -762,7 +776,7 @@ export function queryFtsCandidates(
               LIMIT ?
             `
             )
-            .all(safeQuery, safeQuery, safeQuery, ...queryParams, poolSize) as Array<{
+            .all(...matchParams, ...queryParams, poolSize) as Array<{
             file_fingerprint: string
           }>
         }
