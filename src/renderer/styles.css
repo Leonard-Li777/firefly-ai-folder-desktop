@@ -210,20 +210,23 @@
 /* 2. 长文本语言（西文）字号安全微调 (特异性为 0)
    对于英文、德文等长文本语言，将交互文本统一微降 1px（如继承的原字号 14px 降为 13px，12px 降为 11px），
    以极大提升其在容器受限时的容纳率，绝不造成盒模型塌陷。
+   归入 @layer base 确保 Tailwind @layer utilities 的显式字号类（如 text-xs / text-[10px]）不被无层规则覆盖。
 */
-html:lang(en) :where(button span:not([class*='material-icons'])),
-html:lang(en) :where(.btn span:not([class*='material-icons'])),
-html:lang(de) :where(button span:not([class*='material-icons'])),
-html:lang(de) :where(.btn span:not([class*='material-icons'])),
-html:lang(es) :where(button span:not([class*='material-icons'])),
-html:lang(es) :where(.btn span:not([class*='material-icons'])),
-html:lang(fr) :where(button span:not([class*='material-icons'])),
-html:lang(fr) :where(.btn span:not([class*='material-icons'])),
-html:lang(en) :where(label.form-label span:not([class*='material-icons'])),
-html:lang(de) :where(label.form-label span:not([class*='material-icons'])) {
-  /* 使用 calc 对继承的原本计算字号进行微降 1px */
-  font-size: calc(1em - 1px);
-  white-space: nowrap;
+@layer base {
+  html:lang(en) :where(button span:not([class*='material-icons'])),
+  html:lang(en) :where(.btn span:not([class*='material-icons'])),
+  html:lang(de) :where(button span:not([class*='material-icons'])),
+  html:lang(de) :where(.btn span:not([class*='material-icons'])),
+  html:lang(es) :where(button span:not([class*='material-icons'])),
+  html:lang(es) :where(.btn span:not([class*='material-icons'])),
+  html:lang(fr) :where(button span:not([class*='material-icons'])),
+  html:lang(fr) :where(.btn span:not([class*='material-icons'])),
+  html:lang(en) :where(label.form-label span:not([class*='material-icons'])),
+  html:lang(de) :where(label.form-label span:not([class*='material-icons'])) {
+    /* 使用 calc 对继承的原本计算字号进行微降 1px */
+    font-size: calc(1em - 1px);
+    white-space: nowrap;
+  }
 }
 
 /* 3. 针对西文字体进行轻微字间距收紧（特异性为 0） */
