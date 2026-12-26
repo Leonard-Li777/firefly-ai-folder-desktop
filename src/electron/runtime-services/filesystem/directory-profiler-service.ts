@@ -17,6 +17,7 @@ import type {
   DirectoryMediaSizeProfile
 } from '@firefly/types'
 import {
+  DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD,
   LogCategory,
   logger,
   extensionFromFileName,
@@ -346,13 +347,51 @@ export interface DirectoryProfileResult {
 export class DirectoryProfiler {
   private readonly maxDepth: number
   private readonly maxFiles: number
+  private readonly hasExplicitMaxFiles: boolean
   private readonly timeBudgetMs: number
+  private readonly adaptiveMinSamples?: number
 
-  constructor(options?: { maxDepth?: number; maxFiles?: number; timeBudgetMs?: number }) {
+  constructor(options?: {
+    maxDepth?: number
+    maxFiles?: number
+    timeBudgetMs?: number
+    adaptiveMinSamples?: number
+  }) {
     this.maxDepth = options?.maxDepth ?? 2
+    this.hasExplicitMaxFiles = options?.maxFiles !== undefined
     this.maxFiles = options?.maxFiles ?? 300
     // 放宽默认时间盒至 300ms：避免冷盘/首次扫描多子目录在 60ms 提前截断，只采到顶层 1 个孤立文件导致画像严重失真
     this.timeBudgetMs = options?.timeBudgetMs ?? 300
+    this.adaptiveMinSamples = options?.adaptiveMinSamples
+  }
+
+  /**
+   * 从全局配置中心解析自适应深度下钻的文件数阈值（默认 3000）；
+   * 使用按需动态导入，避免纯单元测试环境在未 mock electron 时引入 electron-conf 报错。
+   */
+  private async resolveAdaptiveMinSamples(explicit?: number): Promise<number> {
+    if (typeof explicit === 'number' && Number.isFinite(explicit) && explicit > 0) {
+      return Math.floor(explicit)
+    }
+    if (
+      typeof this.adaptiveMinSamples === 'number' &&
+      Number.isFinite(this.adaptiveMinSamples) &&
+      this.adaptiveMinSamples > 0
+    ) {
+      return Math.floor(this.adaptiveMinSamples)
+    }
+    try {
+      const { ConfigOrchestrator } = await import('../../config/config-orchestrator')
+      const configured = ConfigOrchestrator.getInstance().getValue<number>(
+        'DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD'
+      )
+      if (typeof configured === 'number' && Number.isFinite(configured) && configured > 0) {
+        return Math.floor(configured)
+      }
+    } catch {
+      // 纯 Node/单测环境无 Electron 上下文时回退 SSOT 默认值
+    }
+    return DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD
   }
 
   /**
@@ -398,18 +437,27 @@ export class DirectoryProfiler {
    */
   async profileDirectory(
     targetPath: string,
-    overrideOptions?: { maxDepth?: number; maxFiles?: number; timeBudgetMs?: number }
+    overrideOptions?: {
+      maxDepth?: number
+      maxFiles?: number
+      timeBudgetMs?: number
+      adaptiveMinSamples?: number
+    }
   ): Promise<DirectoryProfileResult> {
     const startTime = Date.now()
     const maxDepth = overrideOptions?.maxDepth ?? this.maxDepth
-    // 自适应深度下钻参数：默认仅扫 2 层以控制大目录耗时；当调用方未显式锁死 maxDepth 且前 2 层累计样本不足阈值时，
+    // 自适应深度下钻参数：默认仅扫 2 层以控制大目录耗时；当调用方未显式锁死 maxDepth 且前 2 层累计样本不足全局配置阈值（默认 3000）时，
     // 在原有 timeBudgetMs 时间盒内逐层下钻（最多至第 5 层），避免深层嵌套目录（如网盘合集/微信目录）因前 2 层无文件而盲猜。
-    const adaptiveMinSamples = 20
+    const adaptiveMinSamples = await this.resolveAdaptiveMinSamples(
+      overrideOptions?.adaptiveMinSamples
+    )
     const adaptiveMaxDepth =
       overrideOptions?.maxDepth !== undefined ? maxDepth : Math.max(maxDepth, 5)
     const deferredQueueCap = 200
     let currentMaxDepth = maxDepth
-    const maxFiles = overrideOptions?.maxFiles ?? this.maxFiles
+    const maxFiles =
+      overrideOptions?.maxFiles ??
+      (this.hasExplicitMaxFiles ? this.maxFiles : Math.max(this.maxFiles, adaptiveMinSamples))
     const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
     // 冷盘/新建目录并发全量同步时，根层首次 readdir 可能超过 300ms；若尚未采到任何样本，
     // 允许最长等待 2000ms 完成根层读取（已有样本后仍按 timeBudgetMs 及时收口，不拖慢热盘）
@@ -1023,7 +1071,12 @@ export class DirectoryProfilerService {
    */
   async probeProfile(
     dirPath: string,
-    options?: { maxDepth?: number; maxFiles?: number; timeBudgetMs?: number }
+    options?: {
+      maxDepth?: number
+      maxFiles?: number
+      timeBudgetMs?: number
+      adaptiveMinSamples?: number
+    }
   ): Promise<DirectoryProfileResult> {
     return this.profiler.profileDirectory(dirPath, options)
   }

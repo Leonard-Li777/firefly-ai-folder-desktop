@@ -2093,7 +2093,6 @@ export default {
     'Organisieren Sie schnell schreibgeschützte Vorschauen und unterstützen Sie keine Feinabstimmungsinteraktionen',
   '10541': 'Nur lesen',
   '10542': 'Über Firefly AI Folder',
-  '10543': 'Firefly AI Folder',
   '10544': 'Version {version}',
   '10571': 'Unbekannt',
   '10674': 'Intelligente Dateinamen',
@@ -11610,7 +11609,6 @@ export default {
   '35588': 'Plugin-Verzeichnis wird migriert',
   '35589':
     'Die Verzeichnismigration läuft gerade. Wenn Sie die App schließen, wird die Migration abgebrochen und kopierte Daten werden automatisch zurückgesetzt. Möchten Sie wirklich beenden?',
-  '35590': 'Feuerkern Chihiro',
   '35591':
     'Kostenloses, intelligentes Dateisuchtool für den lokalen Offline-Desktop, kompatibel mit jeder Hardware (einschließlich dünner und leichter Low-End-Laptops)',
   '35593': 'Hauptfenster öffnen',
@@ -12056,6 +12054,16 @@ export default {
     'Suchmaschinenkomponenten fehlen und die Möglichkeiten zur Dateianalyse sind eingeschränkt',
   '35942': 'Komponentenverzeichnis öffnen',
   '35943': 'Verstanden',
+  '35944':
+    'Für mehr Verzeichnisverwaltung und mehrere Arbeitsbereiche testen Sie bitte die Vollversion.',
+  '35945': 'Erleben Sie die Vollversion von Batch Intelligent Organization und Virtual Directory',
+  '35946':
+    'Ausführlichere Klassifizierungsbezeichnungen für sensible Inhalte finden Sie in der Vollversion.',
+  '35947': 'Bitte erleben Sie die Vollversion der zweisprachigen Untertitelübersetzung',
+  '35948': 'Erfahren Sie mehr über die Vollversion von Firefly AI Folder',
+  '35949': 'Vergleichen Sie alle Funktionen der Vollversion',
+  '35950': 'Firefly AI Folder',
+  '35951': 'Feuerkern Chihiro',
   '35971': 'Schlank',
   '35976': 'Bereinigte Verzeichnisübersicht und Anpassungsanweisungen kopiert',
   '35984': 'Generierte Ergebnisse & Vorschau',
