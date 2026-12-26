@@ -187,6 +187,40 @@ export interface OmniSearchFsResponse {
   durationMs: number
 }
 
+/** 目录画像双轨高速采样请求 (POST /api/v1/fs/profile) */
+export interface OmniFsProfileRequest {
+  dir: string
+  maxDepth?: number
+  adaptiveMaxDepth?: number
+  adaptiveMinSamples?: number
+  maxFiles?: number
+  timeBudgetMs?: number
+  enableEverything?: boolean
+}
+
+/** 目录画像采样返回的 L0/L1 候选媒体文件 */
+export interface OmniFsProfileCandidateFile {
+  path: string
+  name: string
+  ext: string
+  size: number
+}
+
+/** 目录画像双轨高速采样响应 (POST /api/v1/fs/profile) */
+export interface OmniFsProfileResponse {
+  totalSampled: number
+  countsByExt: Record<string, number>
+  observedEntryNames: string[]
+  topLevelSubDirNames: string[]
+  sampledFileNames: string[]
+  mediaCandidates: OmniFsProfileCandidateFile[]
+  effectiveDepth: number
+  durationMs: number
+  hitTimeBudget: boolean
+  source: string
+  error?: string
+}
+
 /** 段落级语义对齐请求项 */
 export interface OmniMatchPassagesItem {
   fileFingerprint: string
@@ -1172,6 +1206,33 @@ export class OmniClientBase {
       `/api/v1/search/fs?${params.toString()}`,
       undefined,
       1500,
+      0,
+      { bypassEnsureRunning: true }
+    )
+  }
+
+  /**
+   * 目录画像双轨高速采样：POST /api/v1/fs/profile
+   * Windows 优先 Everything IPC（空关键词 path:"dir"），不可用或未命中时自动降轨至 Rust 多线程分层 BFS。
+   * 若 Omni 尚未就绪，立即返回 null 让调用方零等待回退本地 Node BFS（不主动拉起 Omni，避免轻量探测副作用）。
+   */
+  async profileDirectoryFastFs(req: OmniFsProfileRequest): Promise<OmniFsProfileResponse | null> {
+    if (typeof omniService?.isReady !== 'function' || !omniService.isReady()) {
+      return null
+    }
+    const budgetMs = Math.max(100, Math.min(Math.floor(req.timeBudgetMs ?? 1500), 15000))
+    // 略大于 Omni Axum 外层 budgetMs + 300ms 护栏，以便在 504 场景下可正常收到服务端超时响应
+    const httpTimeoutMs = budgetMs + 400
+    return this.request<OmniFsProfileResponse>(
+      '/api/v1/fs/profile',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          ...req,
+          timeBudgetMs: budgetMs
+        })
+      },
+      httpTimeoutMs,
       0,
       { bypassEnsureRunning: true }
     )

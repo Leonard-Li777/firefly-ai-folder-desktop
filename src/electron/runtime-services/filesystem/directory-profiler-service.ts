@@ -18,6 +18,7 @@ import type {
 } from '@firefly/types'
 import {
   DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD,
+  DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS,
   LogCategory,
   logger,
   extensionFromFileName,
@@ -28,6 +29,7 @@ import {
   FileCategory,
   SHORTCUT_LINK_EXTENSIONS
 } from '@firefly/shared'
+import type { OmniFsProfileRequest, OmniFsProfileResponse } from '../../services/omni-client-base'
 
 /**
  * 常见黑名单目录名称 (小写比较，无条件跳过)
@@ -133,6 +135,7 @@ export const IMAGE_EXTENSIONS = new Set([
   'avif',
   'raw',
   'cr2',
+  'cr3',
   'nef',
   'arw',
   'dng',
@@ -249,6 +252,8 @@ export interface DirectoryProfileStats {
   sampledSubDirNames?: string[]
   /** L0 体积分位数画像（视频/音频/PDF 抽样 stat 聚合） */
   mediaSizeProfile?: DirectoryMediaSizeProfile
+  /** 实际命中的目录扫描数据源（Omni Everything IPC / Omni Rust Fast-Walk / 本地 Node BFS） */
+  scanSource?: 'everything' | 'fast_walk' | 'node_bfs'
   durationMs: number
   hitTimeBudget: boolean
 }
@@ -349,20 +354,327 @@ export class DirectoryProfiler {
   private readonly maxFiles: number
   private readonly hasExplicitMaxFiles: boolean
   private readonly timeBudgetMs: number
+  private readonly hasExplicitTimeBudget: boolean
   private readonly adaptiveMinSamples?: number
+  private readonly useOmniFastScan: boolean
+  private readonly omniProfileProvider?: (
+    req: OmniFsProfileRequest
+  ) => Promise<OmniFsProfileResponse | null>
 
   constructor(options?: {
     maxDepth?: number
     maxFiles?: number
     timeBudgetMs?: number
     adaptiveMinSamples?: number
+    useOmniFastScan?: boolean
+    omniProfileProvider?: (req: OmniFsProfileRequest) => Promise<OmniFsProfileResponse | null>
   }) {
     this.maxDepth = options?.maxDepth ?? 2
     this.hasExplicitMaxFiles = options?.maxFiles !== undefined
     this.maxFiles = options?.maxFiles ?? 300
-    // 放宽默认时间盒至 300ms：避免冷盘/首次扫描多子目录在 60ms 提前截断，只采到顶层 1 个孤立文件导致画像严重失真
-    this.timeBudgetMs = options?.timeBudgetMs ?? 300
+    this.hasExplicitTimeBudget = options?.timeBudgetMs !== undefined
+    this.timeBudgetMs = options?.timeBudgetMs ?? DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS
     this.adaptiveMinSamples = options?.adaptiveMinSamples
+    this.useOmniFastScan = options?.useOmniFastScan ?? true
+    this.omniProfileProvider = options?.omniProfileProvider
+  }
+
+  /**
+   * 从全局配置中心解析目录画像总时间预算（默认 1500ms）；
+   * 显式传入的 overrideOptions / constructor.timeBudgetMs 优先于配置中心。
+   */
+  private async resolveTimeBudgetMs(explicit?: number): Promise<number> {
+    if (typeof explicit === 'number' && Number.isFinite(explicit) && explicit > 0) {
+      return Math.floor(explicit)
+    }
+    if (this.hasExplicitTimeBudget) {
+      return Math.floor(this.timeBudgetMs)
+    }
+    try {
+      const { ConfigOrchestrator } = await import('../../config/config-orchestrator')
+      const configured = ConfigOrchestrator.getInstance().getValue<number>(
+        'DIRECTORY_PROFILER_TIMEOUT_MS'
+      )
+      if (typeof configured === 'number' && Number.isFinite(configured) && configured >= 100) {
+        return Math.floor(configured)
+      }
+    } catch {
+      // 纯 Node/单测环境无 Electron 上下文时回退 SSOT 默认值
+    }
+    return DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS
+  }
+
+  /**
+   * 尝试通过 Omni 双轨高速端点（POST /api/v1/fs/profile：Everything IPC 优先 + Rust 并行分层 BFS 降轨）
+   * 完成目录画像采样；Omni 未就绪、超时或异常时返回 null 由调用方零感知回退本地 Node BFS。
+   */
+  private async tryOmniFastProfile(
+    req: OmniFsProfileRequest
+  ): Promise<OmniFsProfileResponse | null> {
+    if (!this.useOmniFastScan) return null
+    try {
+      if (this.omniProfileProvider) {
+        return await this.omniProfileProvider(req)
+      }
+      // 单元测试环境下未注入 omniProfileProvider 时直接回退本地 Node BFS，
+      // 避免首次动态加载 omni-client/omni-service 模块图拖慢轻量画像单测耗时。
+      if (process.env.VITEST) {
+        return null
+      }
+      const { omniClient } = await import('../../services/omni-client')
+      return await omniClient.profileDirectoryFastFs(req)
+    } catch (err) {
+      logger.warn(
+        LogCategory.FILE,
+        `[DirectoryProfiler] Omni 双轨高速画像失败，已回退本地 Node BFS: ${err instanceof Error ? err.message : String(err)}`
+      )
+      return null
+    }
+  }
+
+  /**
+   * 将 Omni 双轨端点返回的精简画像聚合为标准 DirectoryProfileResult，
+   * 复用本地分类口径、词干清洗与 L0/L1 缓存，零额外磁盘 stat 开销。
+   */
+  private buildResultFromOmniProfile(
+    targetPath: string,
+    resp: OmniFsProfileResponse,
+    startTime: number
+  ): DirectoryProfileResult {
+    let docCount = 0
+    let imageCount = 0
+    let videoCount = 0
+    let audioCount = 0
+    let archiveCount = 0
+    let codeCount = 0
+    let executableCount = 0
+    let shortcutCount = 0
+    let otherCount = 0
+
+    const countsByExt: Record<string, number> = {}
+    let extTotal = 0
+    for (const [rawExt, rawCount] of Object.entries(resp.countsByExt ?? {})) {
+      const extNoDot = rawExt.replace(/^\./, '').toLowerCase()
+      const count = Number(rawCount)
+      if (!extNoDot || !Number.isFinite(count) || count <= 0) continue
+      countsByExt[extNoDot] = (countsByExt[extNoDot] ?? 0) + count
+      extTotal += count
+
+      const category = getFileCategory(`sample.${extNoDot}`)
+      if (INSTALLER_EXTENSIONS.has(extNoDot)) {
+        executableCount += count
+      } else if (category === FileCategory.IMAGE) {
+        imageCount += count
+      } else if (category === FileCategory.VIDEO) {
+        videoCount += count
+      } else if (category === FileCategory.AUDIO || AUDIO_EXTENSIONS.has(extNoDot)) {
+        audioCount += count
+      } else if (category === FileCategory.CODE) {
+        codeCount += count
+        docCount += count
+      } else if (
+        category === FileCategory.DOCUMENT ||
+        category === FileCategory.OFFICE ||
+        category === FileCategory.TEXT ||
+        category === FileCategory.EBOOK ||
+        DOCUMENT_EXTENSIONS.has(extNoDot)
+      ) {
+        docCount += count
+      } else if (category === FileCategory.EXECUTABLE) {
+        executableCount += count
+      } else if (category === FileCategory.ARCHIVE || ARCHIVE_EXTENSIONS.has(extNoDot)) {
+        archiveCount += count
+      } else if (SHORTCUT_EXTENSIONS.has(extNoDot)) {
+        shortcutCount += count
+      } else {
+        otherCount += count
+      }
+    }
+
+    const totalSampled = Math.max(resp.totalSampled ?? 0, extTotal)
+    if (totalSampled > extTotal) {
+      otherCount += totalSampled - extTotal
+    }
+
+    const rawStemFrequency = new Map<string, number>()
+    const reservoirByCategory = new Map<string, string[]>()
+    for (const fileName of resp.sampledFileNames ?? []) {
+      const extWithDot = extensionFromFileName(fileName, { withDot: true })
+      const dotIdx = extWithDot ? fileName.toLowerCase().lastIndexOf(extWithDot) : -1
+      const baseStem = dotIdx > 0 ? fileName.slice(0, dotIdx) : fileName
+      const cleanedStem = this.cleanFileNameStem(baseStem)
+      if (cleanedStem) {
+        rawStemFrequency.set(cleanedStem, (rawStemFrequency.get(cleanedStem) ?? 0) + 1)
+      }
+      const catBucketKey = normalizeProfileCategoryKey(getFileCategory(fileName))
+      const list = reservoirByCategory.get(catBucketKey) ?? []
+      if (list.length < 5 && !list.includes(fileName)) {
+        list.push(fileName)
+        reservoirByCategory.set(catBucketKey, list)
+      }
+    }
+
+    const sampledSubDirNames: string[] = []
+    for (const rawDirName of resp.topLevelSubDirNames ?? []) {
+      if (sampledSubDirNames.length >= 12) break
+      const cleaned = this.cleanFileNameStem(rawDirName) || rawDirName.trim().slice(0, 24)
+      if (cleaned && !sampledSubDirNames.includes(cleaned)) {
+        sampledSubDirNames.push(cleaned)
+      }
+    }
+
+    // 直接利用 Omni 返回的媒体候选体积构造 L0 mediaSizeProfile 并写入 L1 样本路径缓存（零额外 stat）
+    const videoCandidates: Array<{ filePath: string; size: number }> = []
+    const audioCandidates: Array<{ filePath: string; size: number }> = []
+    const pdfCandidates: Array<{ filePath: string; size: number }> = []
+    const imageCandidates: Array<{ filePath: string; size: number }> = []
+    for (const cand of resp.mediaCandidates ?? []) {
+      const extNoDot = (cand.ext ?? '').replace(/^\./, '').toLowerCase()
+      const entry = { filePath: cand.path, size: Math.max(0, Number(cand.size) || 0) }
+      if (extNoDot === 'pdf') {
+        pdfCandidates.push(entry)
+      } else if (VIDEO_EXTENSIONS.has(extNoDot)) {
+        videoCandidates.push(entry)
+      } else if (AUDIO_EXTENSIONS.has(extNoDot)) {
+        audioCandidates.push(entry)
+      } else if (IMAGE_EXTENSIONS.has(extNoDot)) {
+        imageCandidates.push(entry)
+      }
+    }
+
+    const videoSizes = videoCandidates.slice(0, L0_MAX_PER_MODALITY).map(c => c.size)
+    const audioSizes = audioCandidates.slice(0, L0_MAX_PER_MODALITY).map(c => c.size)
+    const pdfSizes = pdfCandidates.slice(0, L0_MAX_PER_MODALITY).map(c => c.size)
+    const sampledStatCount = videoSizes.length + audioSizes.length + pdfSizes.length
+    let mediaSizeProfile: DirectoryMediaSizeProfile | undefined
+    if (sampledStatCount > 0) {
+      const profile: {
+        sampledStatCount: number
+        videoSampleCount: number
+        videoMedianBytes?: number
+        videoP90Bytes?: number
+        largeVideoRatio?: number
+        smallVideoRatio?: number
+        audioSampleCount: number
+        audioMedianBytes?: number
+        largeAudioRatio?: number
+        pdfSampleCount: number
+        pdfMedianBytes?: number
+      } = {
+        sampledStatCount,
+        videoSampleCount: videoSizes.length,
+        audioSampleCount: audioSizes.length,
+        pdfSampleCount: pdfSizes.length
+      }
+      if (videoSizes.length >= L0_MIN_SAMPLE_COUNT) {
+        videoSizes.sort((a, b) => a - b)
+        profile.videoMedianBytes = computeMedian(videoSizes)
+        profile.videoP90Bytes = computeP90(videoSizes)
+        profile.largeVideoRatio =
+          videoSizes.filter(s => s >= LARGE_VIDEO_THRESHOLD_BYTES).length / videoSizes.length
+        profile.smallVideoRatio =
+          videoSizes.filter(s => s <= SMALL_VIDEO_THRESHOLD_BYTES).length / videoSizes.length
+      }
+      if (audioSizes.length >= L0_MIN_SAMPLE_COUNT) {
+        audioSizes.sort((a, b) => a - b)
+        profile.audioMedianBytes = computeMedian(audioSizes)
+        profile.largeAudioRatio =
+          audioSizes.filter(s => s >= LARGE_AUDIO_THRESHOLD_BYTES).length / audioSizes.length
+      }
+      if (pdfSizes.length >= L0_MIN_SAMPLE_COUNT) {
+        pdfSizes.sort((a, b) => a - b)
+        profile.pdfMedianBytes = computeMedian(pdfSizes)
+      }
+      mediaSizeProfile = profile
+    }
+
+    const l1Buckets = [
+      { items: videoCandidates, count: videoCount },
+      { items: imageCandidates, count: imageCount },
+      { items: audioCandidates, count: audioCount },
+      { items: pdfCandidates, count: countsByExt['pdf'] ?? 0 }
+    ]
+      .filter(b => b.items.length > 0)
+      .sort((a, b) => b.count - a.count)
+
+    const cachedEntries: CachedSamplePathEntry[] = []
+    const cursors = l1Buckets.map(() => 0)
+    while (cachedEntries.length < SAMPLE_PATH_CACHE_MAX_FILES_PER_DIR) {
+      let progressed = false
+      for (let bIdx = 0; bIdx < l1Buckets.length; bIdx++) {
+        if (cachedEntries.length >= SAMPLE_PATH_CACHE_MAX_FILES_PER_DIR) break
+        const bucket = l1Buckets[bIdx]
+        const cur = cursors[bIdx]
+        if (cur < bucket.items.length) {
+          const item = bucket.items[cur]
+          cursors[bIdx] = cur + 1
+          cachedEntries.push({ filePath: item.filePath, size: item.size })
+          progressed = true
+        }
+      }
+      if (!progressed) break
+    }
+    if (cachedEntries.length > 0) {
+      setCachedSamplePaths(targetPath, cachedEntries)
+    }
+
+    const topExtensions = Object.entries(countsByExt)
+      .map(([ext, count]) => ({ ext, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5)
+
+    const sampledFileNames: SampledFileStemCount[] = Array.from(rawStemFrequency.entries())
+      .map(([stem, count]) => ({ stem, count }))
+      .sort((a, b) => b.count - a.count || a.stem.localeCompare(b.stem))
+      .slice(0, 24)
+
+    const representativeFileNames: string[] = []
+    for (const list of reservoirByCategory.values()) {
+      representativeFileNames.push(...list)
+    }
+
+    const scanSource: 'everything' | 'fast_walk' =
+      resp.source === 'everything' ? 'everything' : 'fast_walk'
+
+    const stats: DirectoryProfileStats = {
+      totalSampled,
+      directoryPath: targetPath,
+      observedEntryNames: resp.observedEntryNames ?? [],
+      docCount,
+      imageCount,
+      videoCount,
+      otherCount,
+      installerCount: executableCount,
+      executableCount,
+      archiveCount,
+      shortcutCount,
+      audioCount,
+      codeCount,
+      countsByExt,
+      categoryCounts: {
+        installer: executableCount,
+        executable: executableCount,
+        archive: archiveCount,
+        shortcut: shortcutCount,
+        doc: docCount,
+        code: codeCount,
+        image: imageCount,
+        video: videoCount,
+        audio: audioCount,
+        other: otherCount
+      },
+      topExtensions,
+      sampledFileNames,
+      representativeFileNames,
+      sampledSubDirNames,
+      ...(mediaSizeProfile ? { mediaSizeProfile } : {}),
+      scanSource,
+      durationMs: Math.max(Date.now() - startTime, resp.durationMs ?? 0),
+      hitTimeBudget: resp.hitTimeBudget === true
+    }
+
+    const { detectedIntent, confidence } = this.deriveIntentFromStats(stats)
+    return { detectedIntent, confidence, stats }
   }
 
   /**
@@ -458,8 +770,28 @@ export class DirectoryProfiler {
     const maxFiles =
       overrideOptions?.maxFiles ??
       (this.hasExplicitMaxFiles ? this.maxFiles : Math.max(this.maxFiles, adaptiveMinSamples))
-    const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
-    // 冷盘/新建目录并发全量同步时，根层首次 readdir 可能超过 300ms；若尚未采到任何样本，
+    const resolvedBudgetMs = await this.resolveTimeBudgetMs(overrideOptions?.timeBudgetMs)
+
+    // 快轨：优先调用 Omni 双轨目录画像端点（Everything IPC 优先 + Rust 多线程分层 BFS 降轨），
+    // Omni 未就绪、超时或返回错误时自动回落下方本地 Node BFS 兜底。
+    const omniResp = await this.tryOmniFastProfile({
+      dir: targetPath,
+      maxDepth,
+      adaptiveMaxDepth,
+      adaptiveMinSamples,
+      maxFiles,
+      timeBudgetMs: resolvedBudgetMs
+    })
+    if (omniResp && !omniResp.error && (omniResp.totalSampled > 0 || !omniResp.hitTimeBudget)) {
+      return this.buildResultFromOmniProfile(targetPath, omniResp, startTime)
+    }
+
+    const elapsedAfterOmni = Date.now() - startTime
+    const timeBudgetMs = Math.max(
+      Math.min(resolvedBudgetMs, 500),
+      resolvedBudgetMs - elapsedAfterOmni
+    )
+    // 冷盘/新建目录并发全量同步时，根层首次 readdir 可能超过单次预算；若尚未采到任何样本，
     // 允许最长等待 2000ms 完成根层读取（已有样本后仍按 timeBudgetMs 及时收口，不拖慢热盘）
     const coldStartBudgetMs =
       overrideOptions?.timeBudgetMs !== undefined ? timeBudgetMs : Math.max(timeBudgetMs, 2000)
@@ -991,6 +1323,7 @@ export class DirectoryProfiler {
       representativeFileNames,
       sampledSubDirNames,
       ...(mediaSizeProfile ? { mediaSizeProfile } : {}),
+      scanSource: 'node_bfs',
       durationMs,
       hitTimeBudget
     }
