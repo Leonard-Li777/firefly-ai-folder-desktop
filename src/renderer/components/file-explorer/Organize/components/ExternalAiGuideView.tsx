@@ -242,29 +242,32 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
                   type="button"
                   onClick={() => openExternalLink(p.url)}
                   title={p.url}
-                  className="group cursor-pointer rounded-xl p-3 border border-border/60 bg-muted/15 hover:bg-muted/40 hover:border-primary/40 transition-all flex items-center justify-between text-left select-none"
+                  className="group cursor-pointer rounded-xl p-3 border border-border/60 bg-muted/15 hover:bg-muted/40 hover:border-primary/40 transition-all flex items-center justify-between gap-2 text-left select-none min-w-0 overflow-hidden"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 group-hover:scale-105 transition-transform">
                       <MaterialIcon icon={p.icon} className="text-sm" />
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                        <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors shrink-0 max-w-full truncate">
                           {p.name}
                         </span>
                         {p.noLogin && (
-                          <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                          <span
+                            title={t('免登录')}
+                            className="text-[10px] leading-tight font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 max-w-full truncate"
+                          >
                             {t('免登录')}
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-muted-foreground truncate">{p.desc}</p>
+                      <p className="text-[10px] text-muted-foreground truncate mt-0.5">{p.desc}</p>
                     </div>
                   </div>
                   <MaterialIcon
                     icon="launch"
-                    className="text-xs text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0 ml-1"
+                    className="text-xs text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0"
                   />
                 </button>
               ))}
