@@ -4,4 +4,5 @@ src/renderer/constants/api-error-i18n.ts
 build/extraResources/configs/*.json
 build/extraResources/model/*.json
 build/extraResources/preset-taxonomy/*.json
+src/shared/resources/edition-manifest.json
 

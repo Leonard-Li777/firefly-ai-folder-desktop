@@ -19,6 +19,7 @@ import {
   getEditionPolicy,
   parseFireflyEdition,
   readCompileTimeEdition,
+  readRawCompileTimeEdition,
   resolveEditionFromRuntime,
   type FireflyEdition
 } from '../../shared/edition'
@@ -26,6 +27,8 @@ import {
 export interface EditionIdentityVerificationInput {
   isPackaged: boolean
   compileTimeEdition: FireflyEdition | null
+  /** 可选原始编译期 `__FIREFLY_EDITION__` 值，用于识别「已定义但非法」的注入并触发 fail-fast */
+  rawCompileTimeEdition?: unknown
   packageJsonEdition: unknown
   isHeadless: boolean
   onErrorDialog: (title: string, content: string) => void
@@ -75,6 +78,12 @@ export function verifyPackagedEditionIdentity(
     }
   }
 
+  const parsedCompile = input.compileTimeEdition ?? parseFireflyEdition(input.rawCompileTimeEdition)
+  const rawCompilePresent =
+    input.rawCompileTimeEdition !== undefined &&
+    input.rawCompileTimeEdition !== null &&
+    String(input.rawCompileTimeEdition).trim() !== ''
+
   const parsedPkg = parseFireflyEdition(input.packageJsonEdition)
   const rawPkgPresent =
     input.packageJsonEdition !== undefined &&
@@ -83,11 +92,13 @@ export function verifyPackagedEditionIdentity(
 
   let fatalReason: string | null = null
 
-  if (rawPkgPresent && !parsedPkg) {
+  if (rawCompilePresent && !parsedCompile) {
+    fatalReason = `Invalid compile-time __FIREFLY_EDITION__ value: "${String(input.rawCompileTimeEdition)}". Expected "full" or "search_free".`
+  } else if (rawPkgPresent && !parsedPkg) {
     fatalReason = `Invalid package.json fireflyEdition value: "${String(input.packageJsonEdition)}". Expected "full" or "search_free".`
-  } else if (input.compileTimeEdition && parsedPkg && input.compileTimeEdition !== parsedPkg) {
-    fatalReason = `Edition identity conflict: compile-time __FIREFLY_EDITION__="${input.compileTimeEdition}" disagrees with package.json fireflyEdition="${parsedPkg}".`
-  } else if (!input.compileTimeEdition && !parsedPkg) {
+  } else if (parsedCompile && parsedPkg && parsedCompile !== parsedPkg) {
+    fatalReason = `Edition identity conflict: compile-time __FIREFLY_EDITION__="${parsedCompile}" disagrees with package.json fireflyEdition="${parsedPkg}".`
+  } else if (!parsedCompile && !parsedPkg) {
     fatalReason =
       'Missing packaged edition identity: both compile-time __FIREFLY_EDITION__ and package.json fireflyEdition are absent or invalid.'
   }
@@ -110,18 +121,20 @@ export function verifyPackagedEditionIdentity(
     return { ok: false, reason: fatalReason }
   }
 
-  const verified = (input.compileTimeEdition ?? parsedPkg) as FireflyEdition
+  const verified = (parsedCompile ?? parsedPkg) as FireflyEdition
   return { ok: true, edition: verified }
 }
 
 export function bootstrapMainEdition(): FireflyEdition {
   const isPackaged = Boolean(app && typeof app.isPackaged === 'boolean' && app.isPackaged)
+  const rawCompileTimeEdition = readRawCompileTimeEdition()
   const compileTimeEdition = readCompileTimeEdition()
   const packageJsonEdition = isPackaged ? readPackageJsonFireflyEdition() : undefined
 
   const verification = verifyPackagedEditionIdentity({
     isPackaged,
     compileTimeEdition,
+    rawCompileTimeEdition,
     packageJsonEdition,
     isHeadless: isHeadlessRuntime(process.argv, process.env),
     onErrorDialog: (title, content) => {
