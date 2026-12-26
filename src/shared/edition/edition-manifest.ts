@@ -317,12 +317,18 @@ export const EDITION_MANIFEST = {
       ],
       packagingVariants: {
         offline: {
-          requiredFiles: ['bundled-models/engine_gemma_unified/manifest.json'],
+          requiredFiles: [
+            'bundled-plugins/_shared/emb-391b9a03/.ready.json',
+            'bundled-plugins/_shared/nsfw-d1a5b4e4/.ready.json',
+            'bundled-plugins/_shared/nsfw-71e9aaa6/.ready.json',
+            'bundled-plugins/_shared/asr-f3b8224c/.ready.json'
+          ],
           excludedAssetGlobs: []
         },
         'app-only': {
           requiredFiles: [],
           excludedAssetGlobs: [
+            'bundled-plugins/**',
             'bundled-models/**/*.gguf',
             'bundled-models/**/*.onnx',
             'bundled-models/**/*.bin',

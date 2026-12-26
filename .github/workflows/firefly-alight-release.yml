@@ -20,13 +20,13 @@ on:
           - 'candidate'
           - 'official'
       package_kind:
-        description: '安装包形态（app-only=增量轻包 / offline=含内置模型离线完整包）'
+        description: '安装包形态（offline=含内置三插件离线完整包 / app-only=增量轻包）'
         required: false
         type: choice
-        default: 'app-only'
+        default: 'offline'
         options:
-          - 'app-only'
           - 'offline'
+          - 'app-only'
       platform_windows:
         description: '构建 Windows x64 安装包'
         required: false
@@ -128,7 +128,7 @@ jobs:
         shell: bash
         env:
           IN_CHANNEL: ${{ inputs.release_channel || github.event.client_payload.release_channel || 'candidate' }}
-          IN_PKG_KIND: ${{ inputs.package_kind || github.event.client_payload.package_kind || 'app-only' }}
+          IN_PKG_KIND: ${{ inputs.package_kind || github.event.client_payload.package_kind || 'offline' }}
           IN_WIN: ${{ inputs.platform_windows }}
           IN_MAC: ${{ inputs.platform_macos }}
           IN_LINUX: ${{ inputs.platform_linux }}
@@ -232,6 +232,9 @@ jobs:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run install-sharp-cross-platform
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            node pro/scripts/prepare-alight-bundled-plugins.js
+          fi
           node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
@@ -274,7 +277,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            runner: macos-14
           - arch: x64
             runner: macos-15-intel
     steps:
@@ -380,6 +383,9 @@ jobs:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run install-sharp-cross-platform
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            node pro/scripts/prepare-alight-bundled-plugins.js
+          fi
           node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
@@ -499,6 +505,9 @@ jobs:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
           pnpm run install-sharp-cross-platform
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            node pro/scripts/prepare-alight-bundled-plugins.js
+          fi
           node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
