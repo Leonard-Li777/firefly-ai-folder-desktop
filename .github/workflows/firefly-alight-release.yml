@@ -1,0 +1,527 @@
+name: Firefly Alight Standalone Release (萤核千寻单独发版流水线)
+
+on:
+  repository_dispatch:
+    types:
+      - trigger-alight-release
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: '指定构建的精确 Commit SHA（留空则取当前分支 HEAD）'
+        required: false
+        type: string
+        default: ''
+      release_channel:
+        description: '发布通道（candidate=候选预发布 / official=正式发布并联动官网）'
+        required: false
+        type: choice
+        default: 'candidate'
+        options:
+          - 'candidate'
+          - 'official'
+      package_kind:
+        description: '安装包形态（app-only=增量轻包 / offline=含内置模型离线完整包）'
+        required: false
+        type: choice
+        default: 'app-only'
+        options:
+          - 'app-only'
+          - 'offline'
+      platform_windows:
+        description: '构建 Windows x64 安装包'
+        required: false
+        type: boolean
+        default: true
+      platform_macos:
+        description: '构建 macOS (arm64 + x64) 安装包'
+        required: false
+        type: boolean
+        default: true
+      platform_linux:
+        description: '构建 Linux (x64 + arm64) DEB/RPM 安装包'
+        required: false
+        type: boolean
+        default: true
+      trigger_website_deploy:
+        description: '正式版发布完成后自动触发 fireflyalight.com 官网集成最新下载包并双线发版'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: firefly-alight-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # ==============================================================================
+  # Stage A: 版本身份解析、Pro 四重断言检出与 Alight 双版本隔离门禁
+  # ==============================================================================
+  plan:
+    name: 预检与版本门禁 (Stage A)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      target_sha: ${{ steps.meta.outputs.target_sha }}
+      pro_sha: ${{ steps.resolve_pro.outputs.pro_sha }}
+      pkg_version: ${{ steps.meta.outputs.pkg_version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      release_channel: ${{ steps.meta.outputs.release_channel }}
+      package_kind: ${{ steps.meta.outputs.package_kind }}
+      build_windows: ${{ steps.meta.outputs.build_windows }}
+      build_macos: ${{ steps.meta.outputs.build_macos }}
+      build_linux: ${{ steps.meta.outputs.build_linux }}
+      trigger_website_deploy: ${{ steps.meta.outputs.trigger_website_deploy }}
+    steps:
+      - name: 校验专用发布凭据非空
+        shell: bash
+        env:
+          PRO_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          PROMOTE_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+        run: |
+          if [ -z "$PRO_TOKEN" ] || [ -z "$PROMOTE_TOKEN" ]; then
+            echo "::error::缺失 PRO_SUBMODULE_TOKEN 或 RELEASE_PROMOTE_TOKEN 专用凭据！"
+            exit 1
+          fi
+
+      - name: Checkout Desktop Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || github.event.client_payload.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: 解析 pro gitlink SHA（四重断言）
+        id: resolve_pro
+        shell: bash
+        run: |
+          ENTRY=$(git ls-tree HEAD pro)
+          [ -n "$ENTRY" ] || { echo "::error::未找到 pro gitlink"; exit 1; }
+          MODE=$(echo "$ENTRY" | awk '{print $1}')
+          TYPE=$(echo "$ENTRY" | awk '{print $2}')
+          PRO_SHA=$(echo "$ENTRY" | awk '{print $3}')
+          [ "$MODE" = "160000" ] && [ "$TYPE" = "commit" ] && [[ "$PRO_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::pro gitlink 四重断言失败: $ENTRY"; exit 1;
+          }
+          echo "pro_sha=$PRO_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ steps.resolve_pro.outputs.pro_sha }}
+
+      - name: Setup Node.js & pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: 输出构建计划元数据
+        id: meta
+        shell: bash
+        env:
+          IN_CHANNEL: ${{ inputs.release_channel || github.event.client_payload.release_channel || 'candidate' }}
+          IN_PKG_KIND: ${{ inputs.package_kind || github.event.client_payload.package_kind || 'app-only' }}
+          IN_WIN: ${{ inputs.platform_windows }}
+          IN_MAC: ${{ inputs.platform_macos }}
+          IN_LINUX: ${{ inputs.platform_linux }}
+          IN_WEBSITE: ${{ inputs.trigger_website_deploy }}
+        run: |
+          TARGET_SHA=$(git rev-parse HEAD)
+          PKG_VER=$(node -p "require('./package.json').version")
+          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+          echo "pkg_version=$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "release_tag=v$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "release_channel=$IN_CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "package_kind=$IN_PKG_KIND" >> "$GITHUB_OUTPUT"
+          echo "build_windows=${IN_WIN:-true}" >> "$GITHUB_OUTPUT"
+          echo "build_macos=${IN_MAC:-true}" >> "$GITHUB_OUTPUT"
+          echo "build_linux=${IN_LINUX:-true}" >> "$GITHUB_OUTPUT"
+          echo "trigger_website_deploy=${IN_WEBSITE:-true}" >> "$GITHUB_OUTPUT"
+          echo "✅ Alight Release Plan: v$PKG_VER | channel=$IN_CHANNEL | kind=$IN_PKG_KIND | sha=$TARGET_SHA"
+
+      - name: 校验 edition-manifest SSOT 零漂移 & publish-alight 渠道隔离预演
+        shell: bash
+        run: |
+          node scripts/codegen-edition-manifest.mjs --check
+          node pro/scripts/publish-alight.js --target=r2 --dry-run --version="${{ steps.meta.outputs.pkg_version }}"
+          node pro/scripts/publish-alight.js --target=github --dry-run --version="${{ steps.meta.outputs.pkg_version }}"
+
+  # ==============================================================================
+  # Stage B-1: Windows x64 构建 (FIREFLY_EDITION=search_free)
+  # ==============================================================================
+  build-windows:
+    name: 构建 Alight · Windows (x64)
+    needs: [plan]
+    if: needs.plan.outputs.build_windows == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Desktop Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - name: Setup pnpm & Node.js
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Package Alight (Windows x64)
+        shell: bash
+        env:
+          FIREFLY_EDITION: search_free
+          NODE_ENV: production
+          ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+        run: |
+          pnpm run build:alight
+          node -e "
+            const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
+            const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
+            if (res.problems.length > 0) {
+              console.error('❌ Generative closure leak in search_free main bundle:', res);
+              process.exit(1);
+            }
+            console.log('✅ Main bundle generative closure verified: 0 leaks');
+          "
+          pnpm run package:alight
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            pnpm run make:alight:offline
+          else
+            pnpm run make:alight
+          fi
+
+      - name: Bundle Integrity Audit (search_free)
+        shell: bash
+        env:
+          FIREFLY_EDITION: search_free
+          ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+        run: |
+          node pro/scripts/run.js verify-bundle-integrity.js --product=search_free --package-kind="$ALIGHT_PACKAGE_KIND"
+
+      - name: Upload Windows Alight Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-artifacts-windows-x64
+          retention-days: 7
+          path: |
+            out/make/**/*.exe
+            !out/make/**/*uninstall*
+
+  # ==============================================================================
+  # Stage B-2: macOS (arm64 + x64) 构建 (FIREFLY_EDITION=search_free)
+  # ==============================================================================
+  build-macos:
+    name: 构建 Alight · macOS (${{ matrix.arch }})
+    needs: [plan]
+    if: needs.plan.outputs.build_macos == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-14
+          - arch: x64
+            runner: macos-13
+    steps:
+      - name: Checkout Desktop Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - name: Setup pnpm & Node.js
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Package Alight (macOS ${{ matrix.arch }})
+        shell: bash
+        env:
+          FIREFLY_EDITION: search_free
+          NODE_ENV: production
+          TARGET_ARCH: ${{ matrix.arch }}
+          ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+        run: |
+          pnpm run build:alight
+          node -e "
+            const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
+            const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
+            if (res.problems.length > 0) {
+              console.error('❌ Generative closure leak in search_free main bundle:', res);
+              process.exit(1);
+            }
+            console.log('✅ Main bundle generative closure verified: 0 leaks');
+          "
+          pnpm run package:alight
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            pnpm run make:alight:offline
+          else
+            pnpm run make:alight
+          fi
+
+      - name: Bundle Integrity Audit (search_free)
+        shell: bash
+        env:
+          FIREFLY_EDITION: search_free
+          ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+        run: |
+          node pro/scripts/run.js verify-bundle-integrity.js --product=search_free --package-kind="$ALIGHT_PACKAGE_KIND"
+
+      - name: Upload macOS Alight Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-artifacts-macos-${{ matrix.arch }}
+          retention-days: 7
+          path: |
+            out/make/**/*.dmg
+            out/make/**/*.zip
+
+  # ==============================================================================
+  # Stage B-3: Linux (x64 + arm64) 构建 (FIREFLY_EDITION=search_free)
+  # ==============================================================================
+  build-linux:
+    name: 构建 Alight · Linux (${{ matrix.arch }})
+    needs: [plan]
+    if: needs.plan.outputs.build_linux == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    steps:
+      - name: Checkout Desktop Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - name: Install Linux Packaging Tools (rpm/dpkg/fakeroot)
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm fakeroot dpkg
+
+      - name: Setup pnpm & Node.js
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Package Alight (Linux ${{ matrix.arch }})
+        shell: bash
+        env:
+          FIREFLY_EDITION: search_free
+          NODE_ENV: production
+          TARGET_ARCH: ${{ matrix.arch }}
+          ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+        run: |
+          pnpm run build:alight
+          node -e "
+            const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
+            const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
+            if (res.problems.length > 0) {
+              console.error('❌ Generative closure leak in search_free main bundle:', res);
+              process.exit(1);
+            }
+            console.log('✅ Main bundle generative closure verified: 0 leaks');
+          "
+          pnpm run package:alight
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            pnpm run make:alight:offline
+          else
+            pnpm run make:alight
+          fi
+
+      - name: Bundle Integrity Audit (search_free)
+        shell: bash
+        env:
+          FIREFLY_EDITION: search_free
+          ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+        run: |
+          node pro/scripts/run.js verify-bundle-integrity.js --product=search_free --package-kind="$ALIGHT_PACKAGE_KIND"
+
+      - name: Upload Linux Alight Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-artifacts-linux-${{ matrix.arch }}
+          retention-days: 7
+          path: |
+            out/make/**/*.deb
+            out/make/**/*.rpm
+            out/make/**/*.AppImage
+
+  # ==============================================================================
+  # Stage C: 汇总全平台安装包 -> 生成 alight-latest.json -> 双通道隔离发布 (R2 + GitHub)
+  # ==============================================================================
+  finalize-publish:
+    name: 汇总清单与双通道发布 (Stage C)
+    needs: [plan, build-windows, build-macos, build-linux]
+    if: |
+      always() &&
+      needs.plan.result == 'success' &&
+      (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') &&
+      (needs.build-macos.result == 'success' || needs.build-macos.result == 'skipped') &&
+      (needs.build-linux.result == 'success' || needs.build-linux.result == 'skipped') &&
+      !(needs.build-windows.result == 'failure' || needs.build-macos.result == 'failure' || needs.build-linux.result == 'failure') &&
+      !(needs.build-windows.result == 'cancelled' || needs.build-macos.result == 'cancelled' || needs.build-linux.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Download All Platform Alight Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: alight-artifacts-*
+          path: dist-alight
+          merge-multiple: true
+
+      - name: Generate alight-latest.json (with Bidirectional Isolation Assertion)
+        shell: bash
+        env:
+          PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
+        run: |
+          ls -laR dist-alight
+          node pro/scripts/generate-channel-manifest.js \
+            --channel=alight \
+            --version="$PKG_VERSION" \
+            --out-dir=dist-alight \
+            --assert-isolation
+          cat dist-alight/alight-latest.json
+
+      - name: Publish Alight Artifacts to Cloudflare R2 (dl.fireflyalight.com)
+        shell: bash
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          ALIGHT_R2_BUCKET: ${{ secrets.ALIGHT_R2_BUCKET || secrets.R2_BUCKET_NAME }}
+          ALIGHT_R2_PREFIX: ${{ vars.ALIGHT_R2_PREFIX || '' }}
+          PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
+          RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
+        run: |
+          EXTRA_FLAGS=""
+          if [ "$RELEASE_CHANNEL" = "candidate" ]; then
+            EXTRA_FLAGS="--prerelease"
+          fi
+          node pro/scripts/publish-alight.js \
+            --target=r2 \
+            --version="$PKG_VERSION" \
+            --out-dir=dist-alight \
+            $EXTRA_FLAGS
+
+      - name: Publish Alight Release to GitHub (Leonard-Li777/firefly-alight)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+          PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
+          RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
+        run: |
+          EXTRA_FLAGS=""
+          if [ "$RELEASE_CHANNEL" = "candidate" ]; then
+            EXTRA_FLAGS="--prerelease"
+          fi
+          node pro/scripts/publish-alight.js \
+            --target=github \
+            --version="$PKG_VERSION" \
+            --out-dir=dist-alight \
+            $EXTRA_FLAGS
+
+  # ==============================================================================
+  # Stage D: 正式版自动联动萤核千寻官网 (fireflyalight.com) 集成最新下载包并双线发版
+  # ==============================================================================
+  dispatch-website:
+    name: 联动萤核千寻官网自动发版 (Stage D)
+    needs: [plan, finalize-publish]
+    if: >-
+      needs.plan.outputs.release_channel == 'official' &&
+      needs.plan.outputs.trigger_website_deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger deploy-alight-website in Root Monorepo
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+          RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
+        run: |
+          gh api repos/Leonard-Li777/firefly-ai-folder/dispatches \
+            -f event_type="deploy-alight-website" \
+            -f "client_payload[release_tag]=$RELEASE_TAG" \
+            -f "client_payload[deploy_channel]=all"
+          echo "✅ 已自动派发 deploy-alight-website (release_tag=$RELEASE_TAG)"
