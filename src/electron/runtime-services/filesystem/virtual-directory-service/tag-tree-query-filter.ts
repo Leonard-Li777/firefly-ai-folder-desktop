@@ -119,8 +119,22 @@ export const tagTreeQueryFilterMixin = {
 
     if (searchKeyword && searchKeyword.trim()) {
       const trimmed = searchKeyword.trim()
-      // 正排索引架构：查询分类由 PinyinQueryPlanner 承担（删封闭词库逆向展开）
-      const plan = PinyinQueryPlanner.getInstance().plan(trimmed)
+      // 先解析当前语言：既用于拼音路语言门禁（仅中文激活），也用于下方 tag_aliases locale 过滤
+      let safeAliasLocale = 'zh-CN'
+      try {
+        safeAliasLocale = normalizeSupportedLocale(
+          ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+        )
+      } catch (err: unknown) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[TagTreeQuery] 读取 DEFAULT_LANGUAGE 失败，降级使用 zh-CN:',
+          err
+        )
+        safeAliasLocale = normalizeSupportedLocale('zh-CN')
+      }
+      // 正排索引架构：查询分类由 PinyinQueryPlanner 承担（仅中文语言允许激活拼音路）
+      const plan = PinyinQueryPlanner.getInstance().plan(trimmed, { language: safeAliasLocale })
       // LIKE 通配符转义（人工裁定项②，10-18 既存）：用户查询里的 `%`/`_`/`\` 必须按字面量
       // 匹配，否则 `50%` 会退化成「含 50 的任意后缀」把全库捞回（node:sqlite 实测：无 ESCAPE
       // 时模式 `a%b` 匹配含 `a\b`/`axb`/`a_b`/`a%b` 的全部行）。与 code_path 段同一口径
@@ -171,15 +185,6 @@ export const tagTreeQueryFilterMixin = {
       // → 祖先闭包 → 关联表」结构化链路（Issue 02：动态 10 分表已退役）。
       // 先在 tag_aliases 当前 locale 命中展示名对应的 tag_code，再经 tag_path_ancestors
       // （闭包含自身）拿到 path_id 集合，最后用 idx_ftr_path_fp O(log N) 探测命中的 file_fingerprint。
-      let safeAliasLocale = 'zh-CN'
-      try {
-        safeAliasLocale = normalizeSupportedLocale(
-          ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-        )
-      } catch {
-        // 配置中心未就绪按默认中文，normalizeSupportedLocale 内含白名单校验杜绝注入
-        safeAliasLocale = normalizeSupportedLocale('zh-CN')
-      }
       const patternClauses: string[] = []
       const likeParams: any[] = []
       for (const pattern of patterns) {

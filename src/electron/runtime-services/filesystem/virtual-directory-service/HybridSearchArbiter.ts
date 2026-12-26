@@ -35,7 +35,7 @@ import type {
 } from '../../../services/omni-client'
 import { omniService } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
-import { PinyinQueryPlanner } from './pinyin-query-expander'
+import { PinyinQueryPlanner, isChineseLanguage } from './pinyin-query-expander'
 import { queryPinyinCandidates, verifyPinyinCandidates } from './hybrid-candidates-pinyin'
 import { FileDao } from '../../database/dao/file-dao'
 import { getSchedulerService, type IdleTaskHandle } from '@pro/perf/scheduler'
@@ -697,22 +697,48 @@ export class HybridSearchArbiter {
 
     // 0. [J-09] 搜索路径只做只读探测与挂起空闲片，拼音补写不在搜索事务内执行；
     //    reconcilePinyinIndexTick 内部 30s 节流，且写动作全部在 runWhenIdle 通道。
+    //    语言门禁：仅当前界面语言为中文（zh*）时允许激活拼音搜索与拼音匹配。
+    let currentLang = 'zh-CN'
+    try {
+      currentLang = ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+    } catch (err: unknown) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[HybridSearchArbiter] 读取 DEFAULT_LANGUAGE 失败，降级使用 zh-CN:',
+        err
+      )
+    }
+    const pinyinEnabled = isChineseLanguage(currentLang)
+    // 写侧拼音正排索引保持持续对账（切回中文即用），不因当前语言为非中文而跳过空闲补写
     this.reconcilePinyinIndexTick()
-    const plan = PinyinQueryPlanner.getInstance().plan(keyword)
+    const plan = PinyinQueryPlanner.getInstance().plan(keyword, { language: currentLang })
 
     // 1. Phase 1 纯本地 SQLite 多路（零 Omni 网络请求）：Exact + RealFilename + FTS5/Tag/ShortHan + Pinyin
     const identifiers = IdentifierProbe.extractIdentifiers(keyword)
     const exactPromise =
       identifiers.length > 0
         ? Promise.resolve().then(() =>
-            this.queryExactPhraseCandidates(identifiers, whereClauses, queryParams, poolSize)
+            this.queryExactPhraseCandidates(
+              identifiers,
+              whereClauses,
+              queryParams,
+              poolSize,
+              pinyinEnabled
+            )
           )
         : Promise.resolve<string[]>([])
     const realNamePromise = Promise.resolve().then(() =>
       queryRealFilenameCandidatesImpl(this.db, keyword, whereClauses, queryParams, poolSize)
     )
     const ftsPromise = Promise.resolve().then(() =>
-      this.queryFtsCandidates(keyword, whereClauses, queryParams, poolSize, shortHanWorkspaceId)
+      this.queryFtsCandidates(
+        keyword,
+        whereClauses,
+        queryParams,
+        poolSize,
+        shortHanWorkspaceId,
+        pinyinEnabled
+      )
     )
     // 拼音第 6 路：纯字母查询直接 MATCH files_pinyin_fts（设计文档 §5.2）。
     // 同步点查 <3ms，归入 Phase 1 快路——向量路的启动决策依赖它的命中结果。
@@ -857,8 +883,10 @@ export class HybridSearchArbiter {
 
     // 2. Step A（零 await 并发起跑 Phase 2 全部 Omni 异步任务，就地 .catch 防止 unhandledRejection）
     //    - searchFastFs 正式迁入 Phase 2，彻底实现 Phase 1 零 Omni 依赖；
-    //    - getEmbeddingProfile() + CLIP 门禁封装进异步任务，绝不在 onPhase1 前 await Omni。
-    const pinyinHit = pinyinRankMap.size > 0
+    //    - getEmbeddingProfile() + CLIP 门禁封装进异步任务，绝不在 onPhase1 前 await Omni；
+    //    - 仅当拼音路存在「通过音节边界校验的有效命中」（pinyinVerifyMap.size > 0）时才跳过向量与 CLIP，
+    //      防止 trigram 假阳性（如跨音节碎片）误杀英文/语义向量召回。
+    const pinyinHit = (pinyinVerifyMap?.size ?? 0) > 0
     const fsPromise: Promise<OmniSearchFsItem[] | null> = attemptedFs
       ? this.queryFastFs(workspaceDirectoryPath!, keyword, poolSize).catch((err: unknown) => {
           logger.warn(
@@ -950,7 +978,8 @@ export class HybridSearchArbiter {
         pinyinRankMap,
         pinyinVerifyMap,
         chunkTagMap,
-        stage3SegmentMap
+        stage3SegmentMap,
+        enablePinyin: pinyinEnabled
       })
       p1NameMap = p1.nameMap
       try {
@@ -1064,6 +1093,7 @@ export class HybridSearchArbiter {
       pinyinVerifyMap,
       chunkTagMap,
       stage3SegmentMap,
+      enablePinyin: pinyinEnabled,
       existingNameMap: p1NameMap,
       thresholds
     })
@@ -1359,9 +1389,17 @@ export class HybridSearchArbiter {
     identifiers: string[],
     whereClauses: string[],
     queryParams: any[],
-    poolSize: number
+    poolSize: number,
+    enablePinyin = true
   ): string[] {
-    return queryExactPhraseCandidatesImpl(this.db, identifiers, whereClauses, queryParams, poolSize)
+    return queryExactPhraseCandidatesImpl(
+      this.db,
+      identifiers,
+      whereClauses,
+      queryParams,
+      poolSize,
+      enablePinyin
+    )
   }
 
   private resolveWorkspaceClipTextEnabled(workspaceId: number, fallback: boolean): boolean {
@@ -1389,7 +1427,8 @@ export class HybridSearchArbiter {
     whereClauses: string[],
     queryParams: any[],
     poolSize: number,
-    shortHanWorkspaceId?: number
+    shortHanWorkspaceId?: number,
+    enablePinyin = true
   ): string[] | null {
     return queryFtsCandidatesImpl(
       this.getHost(),
@@ -1397,7 +1436,8 @@ export class HybridSearchArbiter {
       whereClauses,
       queryParams,
       poolSize,
-      shortHanWorkspaceId
+      shortHanWorkspaceId,
+      enablePinyin
     )
   }
 

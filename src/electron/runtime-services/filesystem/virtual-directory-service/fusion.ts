@@ -143,17 +143,18 @@ export function computeNameBoost(
   name: string | undefined,
   smartName: string | undefined,
   query: string,
-  analyzed?: AnalyzedSearchQuery
+  analyzed?: AnalyzedSearchQuery,
+  options?: { enablePinyin?: boolean }
 ): number {
   const q = (query || '').trim().toLowerCase()
   if (!q) return 0
   const candidates = [name, smartName].filter((s): s is string => !!s && typeof s === 'string')
   if (candidates.length === 0) return 0
 
-  // 1. 全串完全包含 / fzf 边界加权 / 拼音首字母匹配
+  // 1. 全串完全包含 / fzf 边界加权 / 拼音首字母匹配（仅中文语言启用拼音）
   let bestFzf = 0
   for (const cand of candidates) {
-    const fzfScore = calculateFzfScore(q, cand)
+    const fzfScore = calculateFzfScore(q, cand, options)
     if (fzfScore > bestFzf) bestFzf = fzfScore
   }
 

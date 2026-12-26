@@ -69,9 +69,12 @@ export function isWordBoundary(str: string, index: number): boolean {
 }
 
 /**
- * 提取目标文本的所有词首字符（包含拉丁单词首字母及汉字拼音首字母）
+ * 提取目标文本的所有词首字符（包含拉丁单词首字母，以及 enablePinyin=true 时的汉字拼音首字母）
  */
-export function getWordInitials(str: string): { initials: string; indices: number[] } {
+export function getWordInitials(
+  str: string,
+  enablePinyin = true
+): { initials: string; indices: number[] } {
   const initials: string[] = []
   const indices: number[] = []
   for (let i = 0; i < str.length; i++) {
@@ -80,13 +83,18 @@ export function getWordInitials(str: string): { initials: string; indices: numbe
       if (ALPHA_NUM_RE.test(char)) {
         initials.push(char.toLowerCase())
         indices.push(i)
-      } else if (CJK_CHAR_RE.test(char)) {
+      } else if (enablePinyin && CJK_CHAR_RE.test(char)) {
         initials.push(getPinyinInitial(char))
         indices.push(i)
       }
     }
   }
   return { initials: initials.join(''), indices }
+}
+
+export interface CalculateFzfScoreOptions {
+  /** 是否允许激活汉字拼音全拼/首字母匹配（非中文语言环境需传 false） */
+  enablePinyin?: boolean
 }
 
 /**
@@ -101,12 +109,17 @@ export function getWordInitials(str: string): { initials: string; indices: numbe
  * - 0.15 ~ 0.85: 普通子序列模糊匹配（按紧凑度、边界命中比与连续匹配加分）
  * - 0: 未匹配
  */
-export function calculateFzfScore(pattern: string, target: string): number {
+export function calculateFzfScore(
+  pattern: string,
+  target: string,
+  options?: CalculateFzfScoreOptions
+): number {
   const p = (pattern || '').trim().toLowerCase()
   if (!p) return 0
   const rawTarget = (target || '').trim()
   if (!rawTarget) return 0
   const t = rawTarget.toLowerCase()
+  const enablePinyin = options?.enablePinyin ?? true
 
   // 1. 全串完全包含 (最高等级)
   if (t.includes(p)) return 1.0
@@ -115,31 +128,37 @@ export function calculateFzfScore(pattern: string, target: string): number {
   const compactP = p.replace(/\s+/g, '')
   if (compactP.length >= 2 && t.includes(compactP)) return 1.0
 
-  // 2. 汉字全拼音节与拼音首字母匹配 (基于 pinyin-pro match 引擎，具备多音字与连续识别)
-  if (CJK_CHAR_RE.test(rawTarget)) {
-    const contMatch = match(rawTarget, p, { space: 'ignore', continuous: true })
-    if (contMatch && contMatch.length > 0) {
-      if (compactP.length >= 2) {
-        if (compactP.length > contMatch.length) {
-          // 全拼音节或前缀连续命中 (如 "caiwu" 命中 "财务报表" 产生 [0, 1]，长度 5 > 2)
-          return 0.96
+  // 2. 汉字全拼音节与拼音首字母匹配（仅在中文语言环境下激活）
+  let tPinyinInitials: string | null = null
+  if (enablePinyin) {
+    if (CJK_CHAR_RE.test(rawTarget)) {
+      const contMatch = match(rawTarget, p, { space: 'ignore', continuous: true })
+      if (contMatch && contMatch.length > 0) {
+        if (compactP.length >= 2) {
+          if (compactP.length > contMatch.length) {
+            // 全拼音节或前缀连续命中 (如 "caiwu" 命中 "财务报表" 产生 [0, 1]，长度 5 > 2)
+            return 0.96
+          }
+          // 拼音首字母紧凑命中 (如 "cwbb" 命中 "财务报表" 产生 [0, 1, 2, 3]，长度 4 === 4)
+          return 0.95
+        } else if (contMatch[0] === 0) {
+          return 0.9
         }
-        // 拼音首字母紧凑命中 (如 "cwbb" 命中 "财务报表" 产生 [0, 1, 2, 3]，长度 4 === 4)
-        return 0.95
-      } else if (contMatch[0] === 0) {
-        return 0.90
       }
+    }
+
+    // 兜底拼音首字母紧凑包含
+    tPinyinInitials = getPinyinInitials(rawTarget)
+    if (
+      tPinyinInitials.includes(p) ||
+      (compactP.length >= 2 && tPinyinInitials.includes(compactP))
+    ) {
+      return 0.95
     }
   }
 
-  // 兜底拼音首字母紧凑包含
-  const tPinyinInitials = getPinyinInitials(rawTarget)
-  if (tPinyinInitials.includes(p) || (compactP.length >= 2 && tPinyinInitials.includes(compactP))) {
-    return 0.95
-  }
-
   // 3. 词首字母缩写连续包含 (如 "vsc" 命中 "Visual Studio Code" 的 "vsc")
-  const { initials } = getWordInitials(rawTarget)
+  const { initials } = getWordInitials(rawTarget, enablePinyin)
   if (initials.includes(p) || (compactP.length >= 2 && initials.includes(compactP))) {
     return 0.92
   }
@@ -163,10 +182,13 @@ export function calculateFzfScore(pattern: string, target: string): number {
 
   for (let i = 0; i < rawTarget.length && pIdx < p.length; i++) {
     const charTarget = t[i]
-    const initialTarget = tPinyinInitials[i]
+    const initialTarget = tPinyinInitials ? tPinyinInitials[i] : undefined
     const charPattern = p[pIdx]
 
-    if (charTarget === charPattern || initialTarget === charPattern) {
+    if (
+      charTarget === charPattern ||
+      (initialTarget !== undefined && initialTarget === charPattern)
+    ) {
       if (firstMatch === -1) firstMatch = i
       lastMatch = i
 
