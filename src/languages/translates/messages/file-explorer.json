@@ -1604,8 +1604,8 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(6838-6844)",
       "src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(9120-9126)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14530-14536)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14578-14584)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14551-14557)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14599-14605)"
     ],
     "$id": 22311,
     "$reviewed": {
@@ -2032,8 +2032,8 @@
     "$files": [
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(13146-13154)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(13180-13188)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(17289-17297)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(17323-17331)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(17310-17318)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(17344-17352)"
     ],
     "$id": 41367,
     "$reviewed": {
@@ -3272,7 +3272,7 @@
     "de-DE": "Wiedergabefortschritt",
     "fr-FR": "Progression de la lecture",
     "ko-KR": "재생 진행률",
-    "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(10712-10720)"],
+    "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(10733-10741)"],
     "$id": 39466,
     "$reviewed": {
       "ar-EG": "298eee1a",
@@ -3296,7 +3296,7 @@
     "de-DE": "Untertitelintervall",
     "fr-FR": "Intervalle de sous-titres",
     "ko-KR": "자막 간격",
-    "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(12819-12827)"],
+    "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(12840-12848)"],
     "$id": 35477
   },
   "软解模式播放中": {
@@ -3310,8 +3310,8 @@
     "fr-FR": "Lecture en mode de compatibilité",
     "ko-KR": "호환 모드 재생 중",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(13193-13204)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14059-14070)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(13214-13225)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14080-14091)"
     ],
     "$id": 39472,
     "$reviewed": {
@@ -3338,8 +3338,8 @@
     "ko-KR": "놀다",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(6848-6854)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14540-14546)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14588-14594)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14561-14567)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14609-14615)"
     ],
     "$id": 39467,
     "$reviewed": {
@@ -3365,8 +3365,8 @@
     "fr-FR": "Rembobiner 10 secondes",
     "ko-KR": "10초 되감기",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14906-14917)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14939-14950)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14927-14938)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(14960-14971)"
     ],
     "$id": 41368,
     "$reviewed": {
@@ -3392,8 +3392,8 @@
     "fr-FR": "Avance rapide de 10 secondes",
     "ko-KR": "10초 빨리감기",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(15287-15298)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(15320-15331)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(15308-15319)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(15341-15352)"
     ],
     "$id": 41369,
     "$reviewed": {
@@ -3419,8 +3419,8 @@
     "fr-FR": "Désactiver le mode silencieux",
     "ko-KR": "음소거 해제",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16084-16092)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16132-16140)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16105-16113)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16153-16161)"
     ],
     "$id": 39468,
     "$reviewed": {
@@ -3446,8 +3446,8 @@
     "fr-FR": "Mute",
     "ko-KR": "음소거",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16096-16102)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16144-16150)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16117-16123)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(16165-16171)"
     ],
     "$id": 39469,
     "$reviewed": {
@@ -3472,7 +3472,7 @@
     "de-DE": "Lautstärke",
     "fr-FR": "Volume",
     "ko-KR": "볼륨",
-    "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(16462-16468)"],
+    "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(16483-16489)"],
     "$id": 39470,
     "$reviewed": {
       "ar-EG": "df40b830",
@@ -3497,8 +3497,8 @@
     "fr-FR": "Désactivez les sous-titres bilingues en temps réel",
     "ko-KR": "실시간 이중 언어 자막 끄기",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19797-19809)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19867-19879)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19818-19830)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19888-19900)"
     ],
     "$id": 35394
   },
@@ -3513,8 +3513,8 @@
     "fr-FR": "Activer les sous-titres bilingues en temps réel",
     "ko-KR": "실시간 이중 언어 자막 활성화",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19813-19825)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19883-19895)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19834-19846)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(19904-19916)"
     ],
     "$id": 35395
   },
@@ -3529,8 +3529,8 @@
     "fr-FR": "Quitter le mode plein écran",
     "ko-KR": "전체 화면 종료",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20635-20643)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20768-20776)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20656-20664)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20789-20797)"
     ],
     "$id": 32787,
     "$reviewed": {
@@ -3556,8 +3556,8 @@
     "fr-FR": "Lecture en plein écran",
     "ko-KR": "전체 화면 재생",
     "$files": [
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20647-20655)",
-      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20780-20788)"
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20668-20676)",
+      "src/renderer/components/file-explorer/StreamVideoControls.tsx(20801-20809)"
     ],
     "$id": 32788,
     "$reviewed": {
@@ -7699,78 +7699,6 @@
       "ru-RU": "ca8a4604"
     }
   },
-  "无法打开链接": {
-    "en-US": "Unable to open link",
-    "es-ES": "No se puede abrir el enlace",
-    "ar-EG": "غير قادر على فتح الرابط",
-    "pt-PT": "Não foi possível abrir o link",
-    "ru-RU": "Невозможно открыть ссылку",
-    "ja-JP": "リンクを開けません",
-    "de-DE": "Link kann nicht geöffnet werden",
-    "fr-FR": "Impossible d'ouvrir le lien",
-    "ko-KR": "링크를 열 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2815-2825)"],
-    "$id": 32789,
-    "$reviewed": {
-      "ar-EG": "10ae3810",
-      "de-DE": "14a1432e",
-      "en-US": "4d9a2e1c",
-      "es-ES": "211f3a8d",
-      "fr-FR": "76e9511d",
-      "ja-JP": "d8e500a1",
-      "ko-KR": "ac8d1fa6",
-      "pt-PT": "fb5eafe7",
-      "ru-RU": "0852e4d7"
-    }
-  },
-  "最新动态": {
-    "en-US": "Latest news",
-    "es-ES": "Últimas noticias",
-    "ar-EG": "آخر الأخبار",
-    "pt-PT": "Últimas notícias",
-    "ru-RU": "Последние новости",
-    "ja-JP": "最新ニュース",
-    "de-DE": "Neueste Nachrichten",
-    "fr-FR": "Dernières nouvelles",
-    "ko-KR": "최신 뉴스",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4696-4704)"],
-    "$id": 32790,
-    "$reviewed": {
-      "ar-EG": "17c515bc",
-      "de-DE": "a280005f",
-      "en-US": "d1339861",
-      "es-ES": "f5bda4ee",
-      "fr-FR": "f5a7cb56",
-      "ja-JP": "18b3fc19",
-      "ko-KR": "9e68992d",
-      "pt-PT": "f2e12cef",
-      "ru-RU": "725944d5"
-    }
-  },
-  "AI 摘要功能已上线!": {
-    "en-US": "AI summary function is now online!",
-    "es-ES": "¡La función de resumen de IA ya está en línea!",
-    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
-    "pt-PT": "A função de resumo de IA agora está online!",
-    "ru-RU": "Функция сводки AI теперь онлайн!",
-    "ja-JP": "AI要約機能はオンラインです！",
-    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
-    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
-    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(7151-7166)"],
-    "$id": 32791,
-    "$reviewed": {
-      "ar-EG": "f9ab666c",
-      "de-DE": "7d9958e7",
-      "en-US": "72376af4",
-      "es-ES": "fb9066d9",
-      "fr-FR": "32849ae4",
-      "ja-JP": "53c114be",
-      "ko-KR": "1f77045b",
-      "pt-PT": "83807fcb",
-      "ru-RU": "ca6e7e05"
-    }
-  },
   "推荐": {
     "en-US": "Recommend",
     "es-ES": "Recomendar",
@@ -8209,6 +8137,78 @@
       "ru-RU": "d4611f98"
     }
   },
+  "无法打开链接": {
+    "en-US": "Unable to open link",
+    "es-ES": "No se puede abrir el enlace",
+    "ar-EG": "غير قادر على فتح الرابط",
+    "pt-PT": "Não foi possível abrir o link",
+    "ru-RU": "Невозможно открыть ссылку",
+    "ja-JP": "リンクを開けません",
+    "de-DE": "Link kann nicht geöffnet werden",
+    "fr-FR": "Impossible d'ouvrir le lien",
+    "ko-KR": "링크를 열 수 없습니다",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2815-2825)"],
+    "$id": 32789,
+    "$reviewed": {
+      "ar-EG": "10ae3810",
+      "de-DE": "14a1432e",
+      "en-US": "4d9a2e1c",
+      "es-ES": "211f3a8d",
+      "fr-FR": "76e9511d",
+      "ja-JP": "d8e500a1",
+      "ko-KR": "ac8d1fa6",
+      "pt-PT": "fb5eafe7",
+      "ru-RU": "0852e4d7"
+    }
+  },
+  "最新动态": {
+    "en-US": "Latest news",
+    "es-ES": "Últimas noticias",
+    "ar-EG": "آخر الأخبار",
+    "pt-PT": "Últimas notícias",
+    "ru-RU": "Последние новости",
+    "ja-JP": "最新ニュース",
+    "de-DE": "Neueste Nachrichten",
+    "fr-FR": "Dernières nouvelles",
+    "ko-KR": "최신 뉴스",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4696-4704)"],
+    "$id": 32790,
+    "$reviewed": {
+      "ar-EG": "17c515bc",
+      "de-DE": "a280005f",
+      "en-US": "d1339861",
+      "es-ES": "f5bda4ee",
+      "fr-FR": "f5a7cb56",
+      "ja-JP": "18b3fc19",
+      "ko-KR": "9e68992d",
+      "pt-PT": "f2e12cef",
+      "ru-RU": "725944d5"
+    }
+  },
+  "AI 摘要功能已上线!": {
+    "en-US": "AI summary function is now online!",
+    "es-ES": "¡La función de resumen de IA ya está en línea!",
+    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
+    "pt-PT": "A função de resumo de IA agora está online!",
+    "ru-RU": "Функция сводки AI теперь онлайн!",
+    "ja-JP": "AI要約機能はオンラインです！",
+    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
+    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
+    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(7151-7166)"],
+    "$id": 32791,
+    "$reviewed": {
+      "ar-EG": "f9ab666c",
+      "de-DE": "7d9958e7",
+      "en-US": "72376af4",
+      "es-ES": "fb9066d9",
+      "fr-FR": "32849ae4",
+      "ja-JP": "53c114be",
+      "ko-KR": "1f77045b",
+      "pt-PT": "83807fcb",
+      "ru-RU": "ca6e7e05"
+    }
+  },
   "系统图标与元数据": {
     "en-US": "System icons and metadata",
     "es-ES": "Iconos y metadatos del sistema",
@@ -8231,6 +8231,30 @@
       "ko-KR": "f85043b7",
       "pt-PT": "e2a5db57",
       "ru-RU": "5dc820e3"
+    }
+  },
+  "打开文件失败: {message}": {
+    "en-US": "Failed to open file: {message}",
+    "es-ES": "No se pudo abrir el archivo: {message}",
+    "ar-EG": "فشل في فتح الملف: {message}",
+    "pt-PT": "Falha ao abrir o arquivo: {message}",
+    "ru-RU": "Не удалось открыть файл: {message}",
+    "ja-JP": "ファイルを開けませんでした: {message}",
+    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
+    "fr-FR": "Échec de l'ouverture du fichier : {message}",
+    "ko-KR": "파일을 열지 못했습니다: {message}",
+    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
+    "$id": 37478,
+    "$reviewed": {
+      "ar-EG": "66e3c1f8",
+      "de-DE": "230402ff",
+      "en-US": "39987501",
+      "es-ES": "620c4de8",
+      "fr-FR": "015b29bd",
+      "ja-JP": "c3ca944b",
+      "ko-KR": "171a69ce",
+      "pt-PT": "2b59a44c",
+      "ru-RU": "6f23ff84"
     }
   },
   "仅列表": {
@@ -8604,30 +8628,6 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
-    }
-  },
-  "打开文件失败: {message}": {
-    "en-US": "Failed to open file: {message}",
-    "es-ES": "No se pudo abrir el archivo: {message}",
-    "ar-EG": "فشل في فتح الملف: {message}",
-    "pt-PT": "Falha ao abrir o arquivo: {message}",
-    "ru-RU": "Не удалось открыть файл: {message}",
-    "ja-JP": "ファイルを開けませんでした: {message}",
-    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
-    "fr-FR": "Échec de l'ouverture du fichier : {message}",
-    "ko-KR": "파일을 열지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
-    "$id": 37478,
-    "$reviewed": {
-      "ar-EG": "66e3c1f8",
-      "de-DE": "230402ff",
-      "en-US": "39987501",
-      "es-ES": "620c4de8",
-      "fr-FR": "015b29bd",
-      "ja-JP": "c3ca944b",
-      "ko-KR": "171a69ce",
-      "pt-PT": "2b59a44c",
-      "ru-RU": "6f23ff84"
     }
   }
 }
