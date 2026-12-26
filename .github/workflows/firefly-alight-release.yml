@@ -215,10 +215,12 @@ jobs:
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
+          BUILD_ARCH: x64
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
+          pnpm run setup-resources
           pnpm run build:alight
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
@@ -336,11 +338,13 @@ jobs:
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
+          BUILD_ARCH: ${{ matrix.arch }}
           TARGET_ARCH: ${{ matrix.arch }}
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
+          pnpm run setup-resources
           pnpm run build:alight
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
@@ -449,11 +453,13 @@ jobs:
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
+          BUILD_ARCH: ${{ matrix.arch }}
           TARGET_ARCH: ${{ matrix.arch }}
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
+          pnpm run setup-resources
           pnpm run build:alight
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
