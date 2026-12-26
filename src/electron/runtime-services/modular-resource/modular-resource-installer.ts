@@ -358,10 +358,7 @@ export async function mrInstallerInstallModule(
                 if (!cur) {
                   throw new Error(`未找到模块定义: ${moduleId}`)
                 }
-                liveDao.modules.upsertModuleSync({
-                  id: moduleId,
-                  install_path: installed.modelDir
-                })
+                liveDao.modules.updateInstallPathSync(moduleId, installed.modelDir)
                 liveDao.modules.updateInstallStateSync(moduleId, 'active')
                 host.liveProgress.delete(moduleId)
                 const updated = liveDao.modules.findByIdSync(moduleId) ?? cur

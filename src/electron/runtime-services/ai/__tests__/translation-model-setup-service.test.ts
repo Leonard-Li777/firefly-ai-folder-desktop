@@ -11,6 +11,7 @@ import {
   buildTranslationCandidateUrls,
   isTranslationModelInstalledSync,
   resolveInstalledTranslationModelPaths,
+  resolveModelsDirFromStoredInstallPath,
   type TranslationModelFileSpec
 } from '../translation-model-setup-service'
 import { validateModelDownloadUrl } from '../av-enhance-setup-lock'
@@ -142,5 +143,53 @@ describe('TranslationModelSetupService (ModelScope + HuggingFace 双源下载)',
     await svc.uninstall(modelsDir)
     expect(isTranslationModelInstalledSync(modelsDir, testFiles)).toBe(false)
     expect(fs.existsSync(installed.modelDir)).toBe(false)
+  })
+
+  it('resolveModelsDirFromStoredInstallPath 可在引擎离线时从已落库 install_path 反推并通过磁盘校验', () => {
+    const payloads: Record<string, Buffer> = {
+      'Hy-MT3-1.8B-Q4_K_M.gguf': Buffer.from('mock-gguf'),
+      'chat_template.jinja': Buffer.from('mock-jinja'),
+      'tokenizer.json': Buffer.from('{"a":1}'),
+      'tokenizer_config.json': Buffer.from('{"b":2}')
+    }
+    const testFiles: TranslationModelFileSpec[] = Object.entries(payloads).map(([name, buf]) => ({
+      name,
+      size: buf.length,
+      sha256: sha256Of(buf),
+      hfRepo: 'tencent/Hy-MT3-1.8B',
+      hfRevision: 'main',
+      modelscopeRepo: 'Tencent-Hunyuan/Hy-MT3-1.8B',
+      modelscopeRevision: 'master'
+    }))
+
+    const modelDir = path.join(modelsDir, '_translation', 'hy-mt3-1.8b')
+    fs.mkdirSync(modelDir, { recursive: true })
+    for (const [name, buf] of Object.entries(payloads)) {
+      fs.writeFileSync(path.join(modelDir, name), buf)
+    }
+
+    expect(resolveModelsDirFromStoredInstallPath(modelDir, testFiles)).toBe(modelsDir)
+    // 尾部斜杠应被规范化后正常识别
+    expect(resolveModelsDirFromStoredInstallPath(`${modelDir}${path.sep}`, testFiles)).toBe(
+      modelsDir
+    )
+    expect(resolveModelsDirFromStoredInstallPath(null, testFiles)).toBeNull()
+    expect(resolveModelsDirFromStoredInstallPath('relative/path', testFiles)).toBeNull()
+    // 拒绝文件系统根目录 / 驱动器根以及非 _translation/hy-mt3-1.8b 层级路径
+    const fsRoot = path.parse(modelsDir).root
+    expect(resolveModelsDirFromStoredInstallPath(fsRoot, testFiles)).toBeNull()
+    expect(
+      resolveModelsDirFromStoredInstallPath(
+        path.join(fsRoot, '_translation', 'hy-mt3-1.8b'),
+        testFiles
+      )
+    ).toBeNull()
+    expect(
+      resolveModelsDirFromStoredInstallPath(path.join(modelsDir, 'other', 'wrong-dir'), testFiles)
+    ).toBeNull()
+
+    // 若磁盘文件缺失则不采信过时的 install_path
+    fs.unlinkSync(path.join(modelDir, 'chat_template.jinja'))
+    expect(resolveModelsDirFromStoredInstallPath(modelDir, testFiles)).toBeNull()
   })
 })

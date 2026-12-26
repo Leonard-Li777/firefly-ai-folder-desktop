@@ -223,6 +223,7 @@ export interface IBuiltinModuleDAO {
   upsertModuleSync(record: Partial<BuiltinModuleRecord> & { id: string }): boolean
   updateInstallState(id: string, state: ModuleInstallState, error?: string): Promise<void>
   updateInstallStateSync(id: string, state: ModuleInstallState, error?: string): void
+  updateInstallPathSync(id: string, installPath: string | null): void
   updateVariant(id: string, variant: string): Promise<void>
   updateVariantSync(id: string, variant: string): void
   updateUserConfig(id: string, userConfig: string | null): Promise<void>
@@ -427,20 +428,28 @@ export class BuiltinModuleDao implements IBuiltinModuleDAO {
       )
       return true
     } else {
-      // [IN-04] catalog_version 回退防御与警告机制
-      const incomingCatalogVersion = record.catalog_version ?? 1
+      // [IN-04] catalog_version 回退防御与警告机制：仅当调用方显式传入 catalog_version 时才执行版本回退判定，
+      // 避免本地局部字段更新（如离线导入局部字段写入）未传 catalog_version 时被误当作 v1 拦截；
+      // 云端同步（modular-resource-catalog）始终显式传入数值型 catalog_version，同时拦截 NaN/null 等非法值。
       const localCatalogVersion = existing.catalog_version ?? 1
-      if (incomingCatalogVersion < localCatalogVersion) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[catalog_version_regression] 云端下发元数据版本 (${incomingCatalogVersion}) 低于本地版本 (${localCatalogVersion})，忽略本次覆盖: ${record.id}`
-        )
-        return false
+      if (record.catalog_version !== undefined) {
+        if (
+          typeof record.catalog_version !== 'number' ||
+          !Number.isFinite(record.catalog_version) ||
+          record.catalog_version < localCatalogVersion
+        ) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[catalog_version_regression] 云端下发元数据版本 (${String(record.catalog_version)}) 低于或非法于本地版本 (${localCatalogVersion})，忽略本次覆盖: ${record.id}`
+          )
+          return false
+        }
       }
 
       const merged: BuiltinModuleRecord = {
         ...existing,
         ...record,
+        catalog_version: record.catalog_version ?? existing.catalog_version ?? 1,
         availability,
         delist_reason,
         // 关键防护：保留本地运行态与个性化配置，绝不被云端元数据静默覆盖
@@ -569,6 +578,12 @@ export class BuiltinModuleDao implements IBuiltinModuleDAO {
 
   async updateInstallState(id: string, state: ModuleInstallState, error?: string): Promise<void> {
     this.updateInstallStateSync(id, state, error)
+  }
+
+  updateInstallPathSync(id: string, installPath: string | null): void {
+    this.db
+      .prepare('UPDATE builtin_modules SET install_path = ? WHERE id = ?')
+      .run(installPath ?? null, id)
   }
 
   updateVariantSync(id: string, variant: string): void {

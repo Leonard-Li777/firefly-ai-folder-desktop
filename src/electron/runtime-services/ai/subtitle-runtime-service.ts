@@ -724,17 +724,57 @@ export class SubtitleRuntimeService {
 
       if (this.managedMtBrokerClient) {
         let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
+        let modelsDirAuthoritative = true
         if (effectiveBilingualMode) {
           try {
-            const modelsDir = await getTranslationModelSetupService().getModelsDir()
-            installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
+            const setupService = getTranslationModelSetupService()
+            if (typeof setupService.resolveModelsDirDetailed === 'function') {
+              const resolved = await setupService.resolveModelsDirDetailed()
+              modelsDirAuthoritative = resolved.authoritative
+              installedPaths = resolveInstalledTranslationModelPaths(resolved.modelsDir)
+            } else {
+              const modelsDir = await setupService.getModelsDir()
+              installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
+            }
           } catch (err) {
             logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 解析翻译模型路径失败:', err)
             installedPaths = null
+            modelsDirAuthoritative = false
           }
 
           if (!installedPaths) {
+            let pluginActiveInDb = false
+            if (!modelsDirAuthoritative) {
+              try {
+                const { modularResourceService } =
+                  await import('../system/modular-resource-service')
+                pluginActiveInDb =
+                  modularResourceService?.getModule?.('video_ai_bilingual_subtitle')
+                    ?.install_state === 'active'
+              } catch {
+                pluginActiveInDb = false
+              }
+            }
+
             const cachedCues = this.dao.getJoinedCuesForPlayback(sourceKey, req.tgtLang)
+            if (pluginActiveInDb && !modelsDirAuthoritative) {
+              logger.warn(
+                LogCategory.MAIN,
+                '[SubtitleRuntime] 翻译插件已激活但引擎未就绪（modelsDir 为非权威兜底），暂以 MODE_C(modeCReason=null) 保持缓存字幕而不误报 model_missing 或 resource_pressure'
+              )
+              return {
+                sessionId: '',
+                sessionEpoch: this.p0Manager.getCurrentEpoch(),
+                sourceKey,
+                executionMode: 'MODE_C',
+                modeCReason: null,
+                modelReadiness: 'ready',
+                cacheState: cachedCues.length > 0 ? 'partial' : 'none',
+                cachedCues,
+                needsUserPromptForQueue: false
+              }
+            }
+
             return {
               sessionId: '',
               sessionEpoch: this.p0Manager.getCurrentEpoch(),

@@ -557,4 +557,63 @@ describe('TC-SEED-ISO: 目录种子行级失败隔离与表级自愈重建（存
       ddlDb.close()
     }
   })
+
+  it('局部字段 upsertModuleSync 省略 catalog_version 时不触发版本回退拦截，且 updateInstallPathSync 可直接落盘 install_path', () => {
+    const memDb = new Database(':memory:')
+    try {
+      memDb.exec(GENESIS_V1_SCHEMA)
+      const dao = new BuiltinModuleDao(memDb)
+      dao.upsertModuleSync({
+        id: 'video_ai_bilingual_subtitle',
+        catalog_version: 3,
+        install_state: 'not_installed'
+      })
+
+      // 未传 catalog_version 的局部更新（例如自愈回填 install_path）应成功且保留 catalog_version=3
+      const partialOk = dao.upsertModuleSync({
+        id: 'video_ai_bilingual_subtitle',
+        install_path: 'D:\\llm\\_translation\\hy-mt3-1.8b'
+      })
+      expect(partialOk).toBe(true)
+      const afterPartial = dao.findByIdSync('video_ai_bilingual_subtitle')
+      expect(afterPartial?.install_path).toBe('D:\\llm\\_translation\\hy-mt3-1.8b')
+      expect(afterPartial?.catalog_version).toBe(3)
+
+      // 显式传入更低 catalog_version 或非法 NaN / null 时，依然严格拦截回退
+      const regressionBlocked = dao.upsertModuleSync({
+        id: 'video_ai_bilingual_subtitle',
+        catalog_version: 2,
+        install_path: 'C:\\should-not-overwrite'
+      })
+      expect(regressionBlocked).toBe(false)
+      const nanBlocked = dao.upsertModuleSync({
+        id: 'video_ai_bilingual_subtitle',
+        catalog_version: Number.NaN,
+        install_path: 'C:\\should-not-overwrite-nan'
+      })
+      expect(nanBlocked).toBe(false)
+      const nullBlocked = dao.upsertModuleSync({
+        id: 'video_ai_bilingual_subtitle',
+        catalog_version: null as unknown as number,
+        install_path: 'C:\\should-not-overwrite-null'
+      })
+      expect(nullBlocked).toBe(false)
+      expect(dao.findByIdSync('video_ai_bilingual_subtitle')?.install_path).toBe(
+        'D:\\llm\\_translation\\hy-mt3-1.8b'
+      )
+
+      // 专用 updateInstallPathSync 可直接更新与清空
+      dao.updateInstallPathSync(
+        'video_ai_bilingual_subtitle',
+        'E:\\models\\_translation\\hy-mt3-1.8b'
+      )
+      expect(dao.findByIdSync('video_ai_bilingual_subtitle')?.install_path).toBe(
+        'E:\\models\\_translation\\hy-mt3-1.8b'
+      )
+      dao.updateInstallPathSync('video_ai_bilingual_subtitle', null)
+      expect(dao.findByIdSync('video_ai_bilingual_subtitle')?.install_path).toBeNull()
+    } finally {
+      memDb.close()
+    }
+  })
 })

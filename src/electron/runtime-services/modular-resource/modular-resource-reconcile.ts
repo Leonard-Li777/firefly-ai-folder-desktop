@@ -570,10 +570,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
       if (installedOnDisk) {
         const expectedInstallPath = resolveTranslationModelDir(modelsDir)
         if (mod.install_path !== expectedInstallPath) {
-          dao.modules.upsertModuleSync({
-            id: mod.id,
-            install_path: expectedInstallPath
-          })
+          dao.modules.updateInstallPathSync(mod.id, expectedInstallPath)
         }
         // 磁盘 4 个核心文件与字节数均完整匹配：若 DB 因历史冷启动竞态停留在 not_installed / downloading，自动自愈为 active
         if (mod.install_state === 'not_installed' || mod.install_state === 'downloading') {

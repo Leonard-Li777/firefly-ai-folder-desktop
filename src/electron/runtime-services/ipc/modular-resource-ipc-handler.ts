@@ -169,31 +169,49 @@ export function registerModularResourceIpcHandlers(
         }
         const modules = service.listModules(listFilter)
 
-        // 冷启动竞态兜底：若冷启动对账早于 firefly-ai-engine 上线导致通用离线翻译仍停留在 not_installed，
-        // 当引擎就绪且磁盘 4 个模型文件已完整落盘时，在列表查询时即时自愈为 active 并回填 install_path
+        // 冷启动竞态与历史路径缺失自愈兜底：
+        // 1. 若冷启动对账早于 firefly-ai-engine 上线导致通用离线翻译仍停留在 not_installed；
+        // 2. 或历史版本因 catalog_version_regression 拦截导致 install_state='active' 但 install_path 为空；
+        // 当引擎就绪且磁盘 4 个模型文件已完整落盘时，即时回填 install_path 并自愈为 active。
         const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
         const translationMod = modules.find(m => m.id === TRANSLATION_PLUGIN_MODULE_ID)
-        if (!isTestEnv && translationMod?.install_state === 'not_installed') {
+        const needsTranslationSelfHeal =
+          translationMod?.install_state === 'not_installed' ||
+          (translationMod?.install_state === 'active' && !translationMod.install_path)
+        if (!isTestEnv && needsTranslationSelfHeal) {
           try {
-            const modelsDir = await getTranslationModelSetupService().getModelsDir()
+            const setupService = getTranslationModelSetupService()
+            const modelsDir =
+              typeof setupService.resolveModelsDirDetailed === 'function'
+                ? (await setupService.resolveModelsDirDetailed()).modelsDir
+                : await setupService.getModelsDir()
             if (modelsDir && isTranslationModelInstalledSync(modelsDir)) {
               const dao = (service as any).getDao?.()
               if (dao?.modules) {
                 const expectedInstallPath = resolveTranslationModelDir(modelsDir)
-                dao.modules.upsertModuleSync({
-                  id: TRANSLATION_PLUGIN_MODULE_ID,
-                  install_path: expectedInstallPath
-                })
-                dao.modules.updateInstallStateSync(TRANSLATION_PLUGIN_MODULE_ID, 'active')
-                logger.info(
-                  LogCategory.MAIN,
-                  `[ModularResourceIPC] list 检测到通用离线翻译模型已落盘 (${expectedInstallPath})，即时自愈为 active`
-                )
+                dao.modules.updateInstallPathSync(TRANSLATION_PLUGIN_MODULE_ID, expectedInstallPath)
+                if (translationMod?.install_state === 'not_installed') {
+                  dao.modules.updateInstallStateSync(TRANSLATION_PLUGIN_MODULE_ID, 'active')
+                  logger.info(
+                    LogCategory.MAIN,
+                    `[ModularResourceIPC] list 检测到通用离线翻译模型已落盘 (${expectedInstallPath})，即时自愈为 active`
+                  )
+                } else {
+                  logger.info(
+                    LogCategory.MAIN,
+                    `[ModularResourceIPC] list 检测到通用离线翻译 install_path 缺失，已自动回填 (${expectedInstallPath})`
+                  )
+                }
                 return service.listModules(listFilter)
               }
             }
-          } catch {
-            // 引擎未就绪时静默跳过，保持原列表
+          } catch (selfHealErr) {
+            logger.warn(
+              LogCategory.MAIN,
+              `[ModularResourceIPC] list 通用离线翻译自愈检查跳过: ${
+                selfHealErr instanceof Error ? selfHealErr.message : String(selfHealErr)
+              }`
+            )
           }
         }
 

@@ -18,7 +18,10 @@ vi.mock('../../system/modular-resource-service', () => ({
 }))
 
 import { TRANSLATION_MAX_INPUT_CHARS, TextTranslationService } from '../text-translation-service'
-import { TRANSLATION_HYMT3_RELATIVE_MODEL_ID } from '../translation-model-setup-service'
+import {
+  TRANSLATION_HYMT3_RELATIVE_MODEL_ID,
+  getTranslationModelSetupService
+} from '../translation-model-setup-service'
 
 describe('TextTranslationService (HY-MT3-1.8B 快速单次离线翻译)', () => {
   it('未安装或未启用通用离线翻译插件时返回 PLUGIN_NOT_INSTALLED 且不调用引擎', async () => {
@@ -132,5 +135,29 @@ describe('TextTranslationService (HY-MT3-1.8B 快速单次离线翻译)', () => 
     const sentPrompt = String(calls[1].body.messages[0].content)
     expect(sentPrompt).not.toContain('A'.repeat(TRANSLATION_MAX_INPUT_CHARS + 1))
     expect(sentPrompt).toContain('A'.repeat(TRANSLATION_MAX_INPUT_CHARS))
+  })
+
+  it('插件已激活但引擎未就绪导致 modelsDir 为非权威兜底时，返回 ENGINE_UNAVAILABLE 而非误报 PLUGIN_NOT_INSTALLED', async () => {
+    getModuleMock.mockReturnValue({ id: 'video_ai_bilingual_subtitle', install_state: 'active' })
+    const setupSpy = vi
+      .spyOn(getTranslationModelSetupService(), 'resolveModelsDirDetailed')
+      .mockResolvedValue({
+        modelsDir: 'C:\\non-existent-userdata-models',
+        source: 'userdata_fallback',
+        authoritative: false
+      })
+    const fetchMock = vi.fn()
+
+    try {
+      const service = new TextTranslationService({
+        fetchImpl: fetchMock as unknown as typeof fetch
+      })
+      const res = await service.translateText({ text: 'Hello world', targetLang: 'zh-CN' })
+      expect(res.success).toBe(false)
+      expect(res.errorCode).toBe('ENGINE_UNAVAILABLE')
+      expect(fetchMock).not.toHaveBeenCalled()
+    } finally {
+      setupSpy.mockRestore()
+    }
   })
 })
