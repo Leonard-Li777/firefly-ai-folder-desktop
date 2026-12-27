@@ -301,13 +301,22 @@ export const EDITION_MANIFEST = {
           autoActivateOnStartup: true,
           workspaceDefaultEnabled: true,
           requiredModelAssets: ['nsfw-mobilenetv2', 'nsfw-l3']
+        },
+        {
+          // 与 perception_nsfw 同构：随包内置 decision_model_cpu_onnx（按架构选 avx2/arm64 + 独立校准子资源）
+          id: 'decision_model_cpu_onnx',
+          autoActivateOnStartup: true,
+          workspaceDefaultEnabled: true,
+          requiredModelAssets: ['decision-model-cpu-onnx-avx2', 'decision-calibration-cpu-onnx']
         }
       ],
       bundledModelAssets: [
         'embeddinggemma-2-onnx',
         'sensevoice-onnx',
         'nsfw-mobilenetv2',
-        'nsfw-l3'
+        'nsfw-l3',
+        'decision-model-cpu-onnx-avx2',
+        'decision-calibration-cpu-onnx'
       ],
       excludedAssetGlobs: [
         'models/moss-tts/**',
@@ -321,7 +330,8 @@ export const EDITION_MANIFEST = {
             'bundled-plugins/_shared/emb-391b9a03/.ready.json',
             'bundled-plugins/_shared/nsfw-d1a5b4e4/.ready.json',
             'bundled-plugins/_shared/nsfw-71e9aaa6/.ready.json',
-            'bundled-plugins/_shared/asr-f3b8224c/.ready.json'
+            'bundled-plugins/_shared/asr-f3b8224c/.ready.json',
+            'bundled-plugins/_shared/decision-calibration-cpu-onnx/.ready.json'
           ],
           excludedAssetGlobs: []
         },

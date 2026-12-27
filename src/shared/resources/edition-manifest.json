@@ -154,13 +154,24 @@
             "nsfw-mobilenetv2",
             "nsfw-l3"
           ]
+        },
+        {
+          "id": "decision_model_cpu_onnx",
+          "autoActivateOnStartup": true,
+          "workspaceDefaultEnabled": true,
+          "requiredModelAssets": [
+            "decision-model-cpu-onnx-avx2",
+            "decision-calibration-cpu-onnx"
+          ]
         }
       ],
       "bundledModelAssets": [
         "embeddinggemma-2-onnx",
         "sensevoice-onnx",
         "nsfw-mobilenetv2",
-        "nsfw-l3"
+        "nsfw-l3",
+        "decision-model-cpu-onnx-avx2",
+        "decision-calibration-cpu-onnx"
       ],
       "excludedAssetGlobs": [
         "models/moss-tts/**",
@@ -174,7 +185,8 @@
             "bundled-plugins/_shared/emb-391b9a03/.ready.json",
             "bundled-plugins/_shared/nsfw-d1a5b4e4/.ready.json",
             "bundled-plugins/_shared/nsfw-71e9aaa6/.ready.json",
-            "bundled-plugins/_shared/asr-f3b8224c/.ready.json"
+            "bundled-plugins/_shared/asr-f3b8224c/.ready.json",
+            "bundled-plugins/_shared/decision-calibration-cpu-onnx/.ready.json"
           ],
           "excludedAssetGlobs": []
         },

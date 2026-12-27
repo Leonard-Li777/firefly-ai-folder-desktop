@@ -343,6 +343,13 @@ export async function rerankGrayZoneCandidates(params: {
       nextCandidates[slice.startIndex + i] = scored[i].item
     }
 
+    if (batchResult.tier === 'tier2_cpu_onnx') {
+      logger.info(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[DecisionSearchRerank] tier=tier2_cpu_onnx reranked=${slice.items.length} answered=${answeredCount} scoreKind=${scoreKind} queryLen=${safeQuery.length}`
+      )
+    }
+
     return {
       candidates: nextCandidates,
       applied: true,

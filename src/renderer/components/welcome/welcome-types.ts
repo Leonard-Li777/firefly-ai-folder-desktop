@@ -39,7 +39,9 @@ export const DEFAULT_WELCOME_SELECTION: WelcomeSelection = {
     // 内存不足的机器保持关闭；用户手动勾选后任何硬件回填都不得再改回未勾选
     asr_sensevoice_onnx: false,
     // 欢迎向导的「离线语音朗读」恒为单一插件，不提供二选一；插件中心不受影响
-    tts_m5_onnx: true
+    tts_m5_onnx: true,
+    // 本地通用决策模型体量小（~42.3 MiB），默认推荐勾选
+    decision_model_cpu_onnx: true
   },
   // 轻量CPU引擎（pocket-cpu-int8-onnx）已从生产发行版下架，新用户默认统一收敛为 local（萤核AI引擎）
   generativeEngineMode: 'local'

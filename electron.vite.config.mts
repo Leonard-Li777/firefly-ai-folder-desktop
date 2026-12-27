@@ -1440,9 +1440,17 @@ export default defineConfig(({ command, mode }) => {
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
-        __FIREFLY_EDITION__: JSON.stringify(
-          process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
-        ),
+        // 开发态 (command === 'serve') 下 Vite /@vite/env (env.mjs) 会执行 window[key] = value，
+        // 而 preload.ts 已通过 contextBridge.exposeInMainWorld('__FIREFLY_EDITION__', ...) 挂载只读属性，
+        // 两者冲突会抛出 Uncaught TypeError: Cannot assign to read only property '__FIREFLY_EDITION__'。
+        // 仅在 build 态保留编译期 define（用于 Rollup DCE），开发态由 preload 只读透传。
+        ...(command === 'build'
+          ? {
+              __FIREFLY_EDITION__: JSON.stringify(
+                process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+              )
+            }
+          : {}),
         __BUILD_CHANNEL__: JSON.stringify(
           isProd ? 'production' : mode === 'canary' || mode === 'staging' ? 'staging' : 'dev'
         ),

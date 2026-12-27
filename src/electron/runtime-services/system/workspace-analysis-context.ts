@@ -60,13 +60,20 @@ function withSearchFreeDefaultPlugins<T extends { pluginOverrides?: Record<strin
 ): T {
   if (!getEditionPolicy().isSearchFree) return configInput
   const overrides = configInput.pluginOverrides ?? {}
-  if (typeof overrides.perception_nsfw === 'boolean') return configInput
+  const nextOverrides = { ...overrides }
+  let changed = false
+  if (typeof nextOverrides.perception_nsfw !== 'boolean') {
+    nextOverrides.perception_nsfw = true
+    changed = true
+  }
+  if (typeof nextOverrides.decision_model_cpu_onnx !== 'boolean') {
+    nextOverrides.decision_model_cpu_onnx = true
+    changed = true
+  }
+  if (!changed) return configInput
   return {
     ...configInput,
-    pluginOverrides: {
-      ...overrides,
-      perception_nsfw: true
-    }
+    pluginOverrides: nextOverrides
   }
 }
 

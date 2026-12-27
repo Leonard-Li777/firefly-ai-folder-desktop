@@ -75,26 +75,26 @@ describe('Ticket 06: 渲染层启动包体瘦身、字体外置与运行期防�
       /^\s*import\s+\{[^}]*GlobalSearchOverlay[^}]*\}\s+from\s+['"]\.\/components\/file-explorer\/GlobalSearchOverlay['"]/m
     )
 
-    // material-icons.css 不含 base64 内联，保留本地外部 woff2 为第一源 + fonts.gstatic.com 作为 PostHog 回放兜底源
+    // material-icons.css 不含 base64 内联与外链（严格遵循本地 CSP font-src 'self' data:），
+    // 仅保留本地离线 woff2；PostHog 回放兜底字体由 posthog.ts 在启用录屏时按需注入
     const cssSrc = readFileSync(resolve(RENDERER_DIR, 'material-icons.css'), 'utf-8')
     expect(cssSrc).not.toContain('data:font/woff2;base64')
+    expect(cssSrc).not.toContain('fonts.gstatic.com')
     expect(cssSrc).toContain("url('./assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2')")
-    expect(cssSrc).toContain(
-      "url('https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2')"
-    )
-    expect(cssSrc.indexOf("url('./assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2')")).toBeLessThan(
-      cssSrc.indexOf("url('https://fonts.gstatic.com/s/materialicons/")
-    )
     expect(cssSrc).toContain('font-display: block')
     expect(existsSync(resolve(RENDERER_DIR, 'assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2'))).toBe(
       true
     )
 
-    // posthog.ts 无顶层 recorder import 且不使用内置全量录屏的 module.full.no-external
+    // posthog.ts 无顶层 recorder import 且不使用内置全量录屏的 module.full.no-external，
+    // 并在按需加载 posthog-recorder 时注入 fonts.gstatic.com 回放兜底字体
     const posthogSrc = readFileSync(resolve(RENDERER_DIR, 'lib/posthog.ts'), 'utf-8')
     expect(posthogSrc).not.toMatch(/^\s*import\s+['"]posthog-js\/dist\/posthog-recorder['"]/m)
     expect(posthogSrc).not.toContain('module.full.no-external')
     expect(posthogSrc).toContain("import('posthog-js/dist/posthog-recorder')")
+    expect(posthogSrc).toContain(
+      'https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2'
+    )
 
     // useFileListKeyboardNav.ts 无顶层 pinyin-pro import
     const navSrc = readFileSync(

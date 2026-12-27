@@ -1347,10 +1347,14 @@ const App: React.FC = () => {
 
         // 核心逻辑：欢迎向导强校验门禁（语言确认 + 基础 AI 引擎插件装配 + 正式完成标记）
         // 严禁在语言已确认时自动抹平 IS_FIRST_RUN，未完成第二步插件装配绝不允许进入主界面
+        // 语言未确认前主进程会延后 initializeFullServices（modular-resource:list 尚未注册），
+        // 且跳过插件门禁 / 无插件中心版本（如 Alight）无需查询，避免冷启动产生无意义的 IPC 报错
         let installedModules: WelcomeGateModuleLike[] | null = null
+        const needPluginGateQuery =
+          Boolean(config.languageConfirmed) && !skipPluginGate && hasPluginCenter
         const modularBridge =
           (window.electronAPI as any)?.modularResource || (window as any).modularResource
-        if (typeof modularBridge?.list === 'function') {
+        if (needPluginGateQuery && typeof modularBridge?.list === 'function') {
           try {
             const listRes = await modularBridge.list({ scope: 'installed' })
             if (Array.isArray(listRes)) {
@@ -1824,6 +1828,11 @@ const App: React.FC = () => {
 
   const prevInitPhaseRef = useRef<StartupPhase | null>(null)
   useEffect(() => {
+    // 门禁判定未完成前禁止抢跑 initializeApplication，避免本地残留 localStorage.languageConfirmed='true'
+    // 时在主进程延后 initializeFullServices 期间提前触发 AI 服务初始化报错
+    if (!hasDeterminedPhase) {
+      return
+    }
     const enteredInitializing =
       startupPhase === 'initializing' && prevInitPhaseRef.current !== 'initializing'
     prevInitPhaseRef.current = startupPhase
@@ -1837,7 +1846,7 @@ const App: React.FC = () => {
       clearTimeout(initAppRetryTimerRef.current)
       initAppRetryTimerRef.current = null
     }
-  }, [initializeApplication, startupPhase])
+  }, [hasDeterminedPhase, initializeApplication, startupPhase])
 
   // TM-W2 / J-02：废除原 15s 常驻轮询。模型 / 服务状态由 ai-model-status-changed
   // push 权威驱动（model-store / ai-service-store 模块级监听）；此处仅保留
