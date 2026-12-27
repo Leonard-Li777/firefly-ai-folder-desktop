@@ -11142,11 +11142,11 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       '.ptx': 0.03,
       '.rpp': 0.02,
       '.song': 0.01,
-      '.wav': 0.28,
+      '.wav': 0.12,
       '.aif': 0.04,
       '.aiff': 0.02,
       '.flac': 0.05,
-      '.mp3': 0.06,
+      '.mp3': 0.22,
       '.m4a': 0.02,
       '.ogg': 0.01,
       '.dsf': 0.01,
@@ -16641,7 +16641,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.media-collector-vault-exclusive-14',
+        id: 'builtin.workflow.media-collector-vault-common-19',
         type: 'extension',
         value: '.nfo',
         isActive: true,
@@ -17622,7 +17622,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.cross-device-transfer-vault-exclusive-1',
+        id: 'builtin.workflow.cross-device-transfer-vault-common-23',
         type: 'extension',
         value: '.heif',
         isActive: true,
@@ -20186,7 +20186,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.travelblogger-shoot-studio-exclusive-5',
+        id: 'builtin.workflow.travelblogger-shoot-studio-common-9',
         type: 'extension',
         value: '.psd',
         isActive: true,
@@ -21517,8 +21517,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     extensionWeights: {
-      '.wav': 0.11,
-      '.mp3': 0.25,
+      '.wav': 0.16,
+      '.mp3': 0.2,
       '.m4a': 0.05,
       '.aac': 0.02,
       '.ogg': 0.02,
