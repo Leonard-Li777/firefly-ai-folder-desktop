@@ -216,6 +216,11 @@ export class DecisionRuntimeSingleton {
         signal: controller.signal
       })
       if (!resp.ok) {
+        this.modelReady = false
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[DecisionRuntime] requestDecisionUnload HTTP ${resp.status}; degrading modelReady=false`
+        )
         return false
       }
       const data = (await resp.json()) as { unloaded?: unknown } | null
@@ -225,9 +230,10 @@ export class DecisionRuntimeSingleton {
       }
       return unloaded
     } catch (err) {
-      logger.debug(
+      this.modelReady = false
+      logger.warn(
         LogCategory.SYSTEM,
-        `[DecisionRuntime] requestDecisionUnload safe fallback false: ${
+        `[DecisionRuntime] requestDecisionUnload failed; degrading modelReady=false: ${
           err instanceof Error ? err.message : String(err)
         }`
       )

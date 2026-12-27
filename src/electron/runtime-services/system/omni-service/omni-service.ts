@@ -759,6 +759,13 @@ export class OmniService extends OmniServiceBase {
       this.gemmaTextState = 'cold_uninitialized'
       this.hasConfirmedGemmaState = false
       this.gemmaStateEpoch += 1
+      try {
+        const { getDecisionRuntimeSingleton } =
+          require('../../ai/decision-runtime-singleton') as typeof import('../../ai/decision-runtime-singleton')
+        getDecisionRuntimeSingleton().setReady(false)
+      } catch (decErr) {
+        logger.warn(LogCategory.SYSTEM, '[OmniService] 停机重置决策模型就绪态失败:', decErr)
+      }
     }
   }
 

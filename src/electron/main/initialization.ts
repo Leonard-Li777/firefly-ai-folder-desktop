@@ -1717,6 +1717,9 @@ export async function initializeFullServices(): Promise<void> {
               typeof modularResourceService.getModule === 'function'
                 ? modularResourceService.getModule(pluginId)
                 : null
+            if (record?.install_state === 'active') {
+              continue
+            }
             if (
               record?.install_state === 'installed_inactive' &&
               typeof modularResourceService.updateModuleState === 'function'

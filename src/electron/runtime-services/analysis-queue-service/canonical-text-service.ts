@@ -353,10 +353,10 @@ export class CanonicalTextService {
         resolvedVec = vecRes?.vectors?.[0]?.vector ?? null
       }
 
-      const { routeFileToAutoVirtualDirectories } =
+      const { routeFileToAutoVirtualDirectoriesWithFusion } =
         await import('@pro/smart-clustering/virtual-directory-centroid-service')
       for (const row of wsFiles) {
-        routeFileToAutoVirtualDirectories(db, {
+        await routeFileToAutoVirtualDirectoriesWithFusion(db, {
           workspaceId: row.workspaceId,
           fileId: row.fileId,
           fileFingerprint,

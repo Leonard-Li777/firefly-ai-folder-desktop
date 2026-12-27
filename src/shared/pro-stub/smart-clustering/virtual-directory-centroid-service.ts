@@ -40,6 +40,8 @@ export interface AutoRouteOutcome {
   routedPath: string
   matchedBy: 'explicit_axis' | 'centroid' | 'unclassified'
   similarity: number
+  fusionMode?: 'vector_only' | 'fused' | 'oos_vetoed'
+  oosVetoed?: boolean
 }
 
 export function l2NormalizeVector(vec: ArrayLike<number>): Float32Array {
@@ -77,6 +79,14 @@ export function routeFileToAutoVirtualDirectories(
   _db: Database.Database,
   _params: AutoRouteFileParams
 ): AutoRouteOutcome[] {
+  return []
+}
+
+export async function routeFileToAutoVirtualDirectoriesWithFusion(
+  _db: Database.Database,
+  _params: AutoRouteFileParams,
+  _fusionOptions?: Record<string, unknown>
+): Promise<AutoRouteOutcome[]> {
   return []
 }
 

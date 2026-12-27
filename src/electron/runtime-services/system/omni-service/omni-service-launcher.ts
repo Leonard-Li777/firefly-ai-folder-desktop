@@ -930,6 +930,27 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
     host.lastExpectedMounts = expectedMountsSnapshot
 
+    // 计算决策模型挂载态；待 Omni 进程启动并健康检查就绪后再同步单活就绪态
+    const hasDecisionModelMount = expectedMountResourceIds.some(
+      rid =>
+        rid === 'decision-model-cpu-onnx-avx2' ||
+        rid === 'decision-model-cpu-onnx-vnni' ||
+        rid === 'decision-model-cpu-onnx-arm64'
+    )
+    const syncDecisionRuntimeReady = async (ready: boolean): Promise<void> => {
+      try {
+        const { getDecisionRuntimeSingleton } = await import('../../ai/decision-runtime-singleton')
+        const decisionRuntime = getDecisionRuntimeSingleton()
+        decisionRuntime.setReady(ready)
+        logger.info(
+          LogCategory.SYSTEM,
+          `[OmniService] 同步决策模型运行时就绪态: ready=${ready} (mounts=${expectedMountResourceIds.filter(id => id.startsWith('decision-')).join(', ') || 'none'})`
+        )
+      } catch (decErr) {
+        logger.warn(LogCategory.SYSTEM, '[OmniService] 同步决策模型就绪态失败:', decErr)
+      }
+    }
+
     // 提取当前激活的多模态嵌入画像档位与 MRL 维度
     // 萤核千寻（search_free）内置 engine_gemma_unified，默认画像为 gemma_unified
     const { getEditionPolicy } = await import('../../../../shared/edition')
@@ -1352,11 +1373,13 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
             LogCategory.SYSTEM,
             `[OmniService] firefly-omni 子进程在就绪前因受控停机/重启中止 (gen=${launchCtx.generation}, exitCode=${child.exitCode}, killed=${child.killed}, intentionalKill=${launchCtx.intentionalKill}, stopping=${host.isIntentionalStopping})`
           )
+          await syncDecisionRuntimeReady(false)
           return false
         }
         const stderrSnippet = host.getLaunchStderrTail(launchCtx).trim().slice(-300)
         host.lastMountValidationError = `firefly-omni 子进程在就绪前退出或中止 (exitCode=${child.exitCode}, killed=${child.killed}, stopping=${host.isIntentionalStopping})${stderrSnippet ? `: ${stderrSnippet}` : ''}`
         logger.warn(LogCategory.SYSTEM, `[OmniService] ${host.lastMountValidationError}`)
+        await syncDecisionRuntimeReady(false)
         return false
       }
 
@@ -1406,6 +1429,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
           LogCategory.SYSTEM,
           `[OmniService] firefly-omni 服务就绪并在 ${host.baseUrl} 正常监听 (gen=${launchGeneration})`
         )
+        await syncDecisionRuntimeReady(hasDecisionModelMount)
         host.restartAttempts = 0
         // 探活就绪后，记录二进制签名，并开启开发态热更新监听
         host.spawnedBinarySignature = host.binarySignature(exePath)
@@ -1438,6 +1462,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       LogCategory.SYSTEM,
       `[OmniService] firefly-omni 启动探活超时 (80s)，终止当前未就绪子进程`
     )
+    await syncDecisionRuntimeReady(false)
     await host.stop({ internal: true })
     // 启动失败（探活超时），推送"未运行"状态
     host.pushStatus().catch(() => {})
@@ -1445,6 +1470,12 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
   } catch (err) {
     host.lastMountValidationError = `firefly-omni 启动异常: ${err instanceof Error ? err.message : String(err)}`
     logger.error(LogCategory.SYSTEM, '[OmniService] 启动服务发生异常:', err)
+    try {
+      const { getDecisionRuntimeSingleton } = await import('../../ai/decision-runtime-singleton')
+      getDecisionRuntimeSingleton().setReady(false)
+    } catch (decErr) {
+      logger.warn(LogCategory.SYSTEM, '[OmniService] 重置决策模型就绪态失败:', decErr)
+    }
     return false
   } finally {
     if (!spawned) {
