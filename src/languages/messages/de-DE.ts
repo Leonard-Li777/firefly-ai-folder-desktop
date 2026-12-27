@@ -12066,6 +12066,11 @@ export default {
   '35951': 'Feuerkern Chihiro',
   '35971': 'Schlank',
   '35976': 'Bereinigte Verzeichnisübersicht und Anpassungsanweisungen kopiert',
+  '35978': 'Lokales Entscheidungsmodell (CPU ONNX)',
+  '35979':
+    '[Tagüberprüfung mit geringem Vertrauen und intelligente Klassifizierung] Reiner lokaler CPU-Betrieb, keine zusätzliche Videospeichernutzung; greift automatisch auf die deterministische Regelbasis zurück, wenn es nicht installiert oder geschlossen wird.',
+  '35980': 'Reiner CPU-Betrieb · Unterstützt AVX2 / VNNI / Apple Silicon',
+  '35982': 'GPLv3-Lizenz',
   '35984': 'Generierte Ergebnisse & Vorschau',
   '35985': 'Verzeichnisregeln werden mit der aktuellen Engine generiert…',
   '35986': 'Warten auf die Generierung der Verzeichnisregeln',
@@ -12075,6 +12080,7 @@ export default {
   '35990': 'Tags',
   '35991':
     'Anonymisieren durch Entfernen der Dateinamen (verringert das Verständnis der KI für das Arbeitsverzeichnis)',
+  '35992': 'Besorgen Sie sich den entsprechenden Quellcode',
   '35999':
     'Das Lesen des Verzeichnisses ist langsam und die Statistiken sind noch nicht abgeschlossen.',
   '36000':

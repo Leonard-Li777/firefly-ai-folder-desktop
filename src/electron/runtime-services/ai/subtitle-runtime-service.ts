@@ -707,6 +707,16 @@ export class SubtitleRuntimeService {
     })
 
     try {
+      if (req.forceRefreshAsr) {
+        const purged = this.dao.purgeAsrTracksByFingerprint(req.fileFingerprint)
+        if (purged.deletedTrackCount > 0 || purged.deletedCueCount > 0) {
+          logger.info(
+            LogCategory.MAIN,
+            `[SubtitleRuntime] 切换原声语言强制刷新 ASR 缓存: file=${req.fileFingerprint}, srcLang=${req.srcLang ?? 'auto'}, tracks=${purged.deletedTrackCount}, cues=${purged.deletedCueCount}, translations=${purged.deletedTranslationCount}, jobs=${purged.deletedJobCount}`
+          )
+        }
+      }
+
       const existingTrack = this.dao.getTrack(sourceKey)
       const durationMs = this.deps.resolveVideoDurationMs
         ? await this.deps.resolveVideoDurationMs(req.filePath)

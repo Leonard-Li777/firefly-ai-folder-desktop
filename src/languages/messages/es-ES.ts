@@ -12036,6 +12036,11 @@ export default {
   '35971': 'Compacto',
   '35976':
     'Se copiaron el resumen anonimizado del directorio y las instrucciones de personalización',
+  '35978': 'Modelo de decisión local (CPU ONNX)',
+  '35979':
+    '[Revisión de etiquetas de baja confianza y clasificación inteligente] Operación local pura de la CPU, cero uso adicional de memoria de video; automáticamente vuelve a la línea base de la regla determinista cuando no está instalado o cerrado.',
+  '35980': 'Operación pura de CPU · Soporta AVX2 / VNNI / Apple Silicon',
+  '35982': 'Licencia GPLv3',
   '35984': 'Resultados generados y vista previa',
   '35985': 'Generando reglas de directorio con el motor actual…',
   '35986': 'Esperando para generar reglas de directorio',
@@ -12045,6 +12050,7 @@ export default {
   '35990': 'Etiquetas',
   '35991':
     'Anonimizar eliminando los nombres de archivo (reducirá la comprensión de la IA sobre el directorio de trabajo)',
+  '35992': 'Obtener el código fuente correspondiente',
   '35999': 'La lectura del directorio es lenta y las estadísticas aún no se han completado.',
   '36000':
     'Hay muchos archivos en el directorio actual o el disco está ocupado. Las estadísticas aún no se han completado. Puede seleccionar directamente el flujo de trabajo o volver a intentarlo más tarde.',

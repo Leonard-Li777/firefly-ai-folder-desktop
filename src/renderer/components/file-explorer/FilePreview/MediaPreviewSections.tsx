@@ -915,13 +915,14 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           </button>
         )}
         {expandedLines > 0 && onSourceLangChange && (
-          <label className={cn(controlBtnBase, controlBtnInactive, 'pr-1')} title={t('发音语言')}>
+          <label className={cn(controlBtnBase, controlBtnInactive, 'pr-1')} title={t('原声语言')}>
             <MaterialIcon icon="record_voice_over" className="text-[14px] pointer-events-none" />
+            <span className="whitespace-nowrap">{t('原声语言')}</span>
             <select
               data-testid="video-follow-subtitle-source-lang"
               value={sourceLang}
               onChange={e => onSourceLangChange(e.target.value)}
-              aria-label={t('发音语言')}
+              aria-label={t('原声语言')}
               className="bg-transparent text-[11px] text-current focus:outline-none cursor-pointer"
             >
               <option value="auto">{t('自动')}</option>

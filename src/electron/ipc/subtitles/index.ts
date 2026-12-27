@@ -243,6 +243,7 @@ export function registerSubtitleIPCHandlers(options: RegisterSubtitleIpcOptions)
     assertOptionalFiniteNumber(p.playheadMs, 'playheadMs')
     assertOptionalString(p.selectedTrack, 'selectedTrack')
     assertOptionalString(p.srcLang, 'srcLang')
+    assertOptionalBoolean(p.forceRefreshAsr, 'forceRefreshAsr')
 
     if (!event?.sender || event.sender.isDestroyed()) {
       if (event?.sender) {

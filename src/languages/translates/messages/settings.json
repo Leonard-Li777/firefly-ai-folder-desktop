@@ -1281,6 +1281,32 @@
       "ru-RU": "c59e55f8"
     }
   },
+  "GPLv3 许可证": {
+    "en-US": "GPLv3 license",
+    "es-ES": "Licencia GPLv3",
+    "ar-EG": "ترخيص GPLv3",
+    "pt-PT": "Licença GPLv3",
+    "ru-RU": "лицензия GPLv3",
+    "ja-JP": "GPLv3ライセンス",
+    "de-DE": "GPLv3-Lizenz",
+    "fr-FR": "Licence GPLv3",
+    "ko-KR": "GPLv3 라이센스",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(31819-31832)"],
+    "$id": 35982
+  },
+  "对应源码获取": {
+    "en-US": "Obtain the corresponding source code",
+    "es-ES": "Obtener el código fuente correspondiente",
+    "ar-EG": "احصل على كود المصدر المقابل",
+    "pt-PT": "Obtenha o código-fonte correspondente",
+    "ru-RU": "Получите соответствующий исходный код",
+    "ja-JP": "対応するソースコードを入手する",
+    "de-DE": "Besorgen Sie sich den entsprechenden Quellcode",
+    "fr-FR": "Obtenir le code source correspondant",
+    "ko-KR": "해당 소스 코드 얻기",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(32393-32403)"],
+    "$id": 35992
+  },
   "完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。": {
     "en-US": "The complete dependency list and license notices are governed by package.json in the source repository and each project's license.",
     "es-ES": "La lista completa de dependencias y las declaraciones de licencia se rigen por el archivo package.json del repositorio fuente y la licencia de cada proyecto.",
@@ -1291,7 +1317,7 @@
     "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.",
     "fr-FR": "La liste complète des dépendances et les mentions de licence font foi selon le fichier package.json du dépôt source et la licence de chaque projet.",
     "ko-KR": "전체 종속성 목록 및 라이선스 고지는 소스 저장소의 package.json과 각 프로젝트의 라이선스를 따릅니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(31050-31094)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(33307-33351)"],
     "$id": 35071,
     "$reviewed": {
       "ar-EG": "afffb0e0",
@@ -1316,7 +1342,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(31473-31479)",
+      "src/renderer/components/settings/about-dialog.tsx(33730-33736)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3397-3403)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",

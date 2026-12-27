@@ -221,21 +221,70 @@ export function buildRankedCandidates(
       }
     }
     if (lexicalChunks.length > 0) {
-      const seenKeys = new Set<string>()
-      const combined: MatchedChunkItem[] = []
-      for (const lc of lexicalChunks) {
-        const key = `${lc.source ?? 'lex'}:${Math.round(lc.startSec)}:${lc.chunkIndex}`
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key)
-          combined.push(lc)
+      // 跨来源切片去重：
+      // 1. 全来源共享时间轴：按 Math.round(startSec) 去重，保留高优先级来源（stage3 > chunk_tag > vec）；
+      // 2. 同属 file_video_chunks 编号空间（chunk_tag / gemma / 未标 source 的 vec）额外按合法非负 chunkIndex 去重，
+      //    同时避免与 stage3（seg_index）或 wemm_av（20s chunkIdx）的异构编号空间发生误撞。
+      const isVideoChunkIndexSpace = (source?: MatchedChunkItem['source']): boolean => {
+        if (source === undefined) return true
+        switch (source) {
+          case 'gemma':
+          case 'chunk_tag':
+            return true
+          case 'wemm_av':
+          case 'stage3_summary':
+          case 'stage3_speech':
+            return false
+          default: {
+            const _exhaustive: never = source
+            return _exhaustive
+          }
         }
       }
-      for (const vc of vec?.matchedChunks ?? []) {
-        const key = `${vc.source ?? 'vec'}:${Math.round(vc.startSec)}:${vc.chunkIndex}`
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key)
-          combined.push(vc)
+      const seenStartSecs = new Set<number>()
+      const seenVideoChunkIndices = new Set<number>()
+      const seenFallbackKeys = new Set<string>()
+      const combined: MatchedChunkItem[] = []
+      const pushUnique = (item: MatchedChunkItem): void => {
+        const startSecKey = Number.isFinite(item.startSec) ? Math.round(item.startSec) : undefined
+        const inVideoChunkSpace = isVideoChunkIndexSpace(item.source)
+        const chunkIndexKey =
+          inVideoChunkSpace && Number.isFinite(item.chunkIndex) && item.chunkIndex >= 0
+            ? item.chunkIndex
+            : undefined
+        const fallbackKey =
+          startSecKey === undefined && chunkIndexKey === undefined
+            ? `${item.source ?? 'unknown'}:${item.chunkIndex}`
+            : undefined
+
+        const dupByStart = startSecKey !== undefined && seenStartSecs.has(startSecKey)
+        const dupByChunkIdx =
+          chunkIndexKey !== undefined && seenVideoChunkIndices.has(chunkIndexKey)
+        const dupByFallback = fallbackKey !== undefined && seenFallbackKeys.has(fallbackKey)
+        if (dupByStart || dupByChunkIdx || dupByFallback) {
+          // 传递登记：若 chunk_tag 因同时间轴被 stage3 吸收，仍登记其 chunkIndex，
+          // 防止后续同 chunkIndex 但 startSec 存在小数四舍五入偏差的 gemma 切片漏网
+          if (chunkIndexKey !== undefined) {
+            seenVideoChunkIndices.add(chunkIndexKey)
+          }
+          return
         }
+        if (startSecKey !== undefined) {
+          seenStartSecs.add(startSecKey)
+        }
+        if (chunkIndexKey !== undefined) {
+          seenVideoChunkIndices.add(chunkIndexKey)
+        }
+        if (fallbackKey !== undefined) {
+          seenFallbackKeys.add(fallbackKey)
+        }
+        combined.push(item)
+      }
+      for (const lc of lexicalChunks) {
+        pushUnique(lc)
+      }
+      for (const vc of vec?.matchedChunks ?? []) {
+        pushUnique(vc)
       }
       mergedMatchedChunks = combined
         .slice(0, 12)
