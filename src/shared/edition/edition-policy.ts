@@ -19,6 +19,8 @@ import { resolveEditionFromRuntime } from './edition-resolver'
 
 export interface EditionPolicy {
   readonly edition: FireflyEdition
+  /** 是否为萤核千寻（search_free）免费极速版 */
+  readonly isSearchFree: boolean
   readonly identity: EditionIdentity
   readonly bundledPlugins: readonly EditionPluginManifestEntry[]
   /** 基于清单 capabilities 查表；未声明项一律 fail-closed 返回 false */
@@ -59,6 +61,7 @@ export function createEditionPolicy(edition: FireflyEdition): EditionPolicy {
 
   const policy: EditionPolicy = Object.freeze({
     edition,
+    isSearchFree: edition === 'search_free',
     identity,
     bundledPlugins,
     hasCapability(capability: EditionCapabilityId): boolean {
