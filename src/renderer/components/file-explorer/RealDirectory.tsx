@@ -1043,6 +1043,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
               }
             >
               <div
+                data-testid="real-dir-select-all-btn"
                 role="checkbox"
                 aria-checked={isAllSelected ? true : isIndeterminate ? 'mixed' : false}
                 onClick={toggleSelectAll}
@@ -1098,6 +1099,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
               visible={Boolean(currentWorkspaceDirectory?.path)}
             >
               <Button
+                data-testid="real-dir-batch-analyze-btn"
                 variant={selectedFiles.length ? 'default' : 'ghost'}
                 size="sm"
                 className={cn(
