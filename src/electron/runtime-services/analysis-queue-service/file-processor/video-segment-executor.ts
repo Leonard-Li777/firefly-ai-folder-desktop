@@ -22,6 +22,7 @@ import {
 } from './video-degraded-state-machine'
 import { aggregateVideoSegmentSafetyAfterCompletion } from './video-segment-safety-aggregator'
 import { aggregateVideoSegmentEnrichmentAfterCompletion } from './video-segment-enrichment-aggregator'
+import { resourceArbiter } from '../../resource-arbiter'
 
 export interface VideoSegmentDescriptor {
   fileFingerprint: string
@@ -181,36 +182,85 @@ export async function executeSingleVideoSegment(
       deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
       return { outcome: 'skipped', frameCount: 0, reason: 'quitting' }
     }
-    // 4. 纯 Stage 2 视觉感知（强制禁 ASR、禁文本分析、禁缩略图、禁 5W），并接入预算降级状态机
-    const perceiveOutcome = await runVideoPerceiveWithDegradedRetry(
-      () =>
-        deps.anydocService.perceive(filePath, {
-          ...perceptionParams,
-          enableAudioTranscript: false,
-          videoAsrDurationSec: 0,
-          audioAnalysisDuration: 0,
-          enableTextAnalysis: false,
-          generateThumbnail: false,
-          skip5wSynthesis: true,
-          videoAnalyzeStartSec: startPtsSec,
-          videoMaxAnalyzeSec: effectiveChunkEnd,
-          fileFingerprint,
-          signal
-        }),
-      {
-        filePath,
-        perceiveTimeoutSec:
-          perceptionParams.perceiveTimeoutSec ??
-          (perceptionParams.timeoutMs ? perceptionParams.timeoutMs / 1000 : null),
-        asrEstSec: 0,
-        signal,
-        sleep: deps.degradedRetrySleep
+    // 4. 纯 Stage 2 视觉感知（强制禁 ASR、禁文本分析、禁缩略图、禁 5W），接入 ResourceArbiter P3 准入与抢占取消
+    if (signal?.aborted) {
+      abortedByPreemption = true
+      settled = true
+      deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
+      return { outcome: 'aborted', frameCount: 0, reason: 'aborted' }
+    }
+
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    let segmentLease: { release: () => Promise<void> } | null = null
+    let perceiveOutcome: Awaited<ReturnType<typeof runVideoPerceiveWithDegradedRetry>>
+    try {
+      signal?.addEventListener('abort', onExternalAbort, { once: true })
+
+      const admission = await resourceArbiter.admit({
+        callerId: `video_segment_backfill:${fileFingerprint}:${segmentIndex}`,
+        priority: 'P3',
+        targets: ['omni_ort'],
+        targetModes: { omni_ort: 'mixed_dml' },
+        targetDemands: { omni_ort: { ramMb: 512, vramMb: 1024 } },
+        executionProvider: 'dml',
+        cancelable: true,
+        onPreempt: reason => combinedController.abort(reason)
+      })
+      if (!admission.admitted) {
+        abortedByPreemption = true
+        settled = true
+        deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
+        return {
+          outcome: 'aborted',
+          frameCount: 0,
+          reason: admission.reason ?? 'arbiter_denied'
+        }
       }
-    )
+      segmentLease = admission.lease
+
+      // admit() 挂起期间若外部 signal 或抢占已触发 abort，立即短路退出（finally 自动释放刚获取的租约）
+      if (combinedController.signal.aborted) {
+        abortedByPreemption = true
+        settled = true
+        deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
+        return { outcome: 'aborted', frameCount: 0, reason: 'aborted' }
+      }
+
+      perceiveOutcome = await runVideoPerceiveWithDegradedRetry(
+        () =>
+          deps.anydocService.perceive(filePath, {
+            ...perceptionParams,
+            enableAudioTranscript: false,
+            videoAsrDurationSec: 0,
+            audioAnalysisDuration: 0,
+            enableTextAnalysis: false,
+            generateThumbnail: false,
+            skip5wSynthesis: true,
+            videoAnalyzeStartSec: startPtsSec,
+            videoMaxAnalyzeSec: effectiveChunkEnd,
+            fileFingerprint,
+            signal: combinedController.signal
+          }),
+        {
+          filePath,
+          perceiveTimeoutSec:
+            perceptionParams.perceiveTimeoutSec ??
+            (perceptionParams.timeoutMs ? perceptionParams.timeoutMs / 1000 : null),
+          asrEstSec: 0,
+          signal: combinedController.signal,
+          sleep: deps.degradedRetrySleep
+        }
+      )
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      await segmentLease?.release().catch(() => {})
+    }
 
     if (
       perceiveOutcome.aborted ||
       signal?.aborted ||
+      combinedController.signal.aborted ||
       input.isPreempted?.() ||
       processReaper.isQuittingState()
     ) {
