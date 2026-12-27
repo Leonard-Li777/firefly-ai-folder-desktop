@@ -28,6 +28,8 @@ export interface DecisionCacheKeyVersions {
   templateVersion: string
   modelAssetHash: string
   calibrationHash: string
+  /** 多桶校准文件 `calibrations.json` 的 SHA-256（缺省为空串以向后兼容老调用方） */
+  calibrationsSha256?: string
 }
 
 export interface DecisionLruCacheEntry {
@@ -69,7 +71,8 @@ export function buildDecisionLruCacheKey(
     versions.taxonomyVersion,
     versions.templateVersion,
     versions.modelAssetHash,
-    versions.calibrationHash
+    versions.calibrationHash,
+    versions.calibrationsSha256 ?? ''
   ].join('|')
 }
 
@@ -91,6 +94,7 @@ export class DecisionLruCache {
   private readonly maxEntries: number
   private readonly map = new Map<string, DecisionLruCacheEntry>()
   private activeCalibrationHash: string | null = null
+  private activeCalibrationsSha256: string | null = null
   private activeModelAssetHash: string | null = null
 
   constructor(maxEntries = 1024) {
@@ -103,6 +107,10 @@ export class DecisionLruCache {
 
   public getActiveCalibrationHash(): string | null {
     return this.activeCalibrationHash
+  }
+
+  public getActiveCalibrationsSha256(): string | null {
+    return this.activeCalibrationsSha256
   }
 
   public getActiveModelAssetHash(): string | null {
@@ -145,13 +153,17 @@ export class DecisionLruCache {
     return true
   }
 
-  /** Atomic calibration hot-swap / variant switch: clear cache & switch active calibrationHash */
+  /** Atomic calibration hot-swap / variant switch: clear cache & switch active 3-tuple hashes */
   public invalidateAndSwapCalibration(
     nextCalibrationHash: string,
-    nextModelAssetHash?: string
+    nextModelAssetHash?: string,
+    nextCalibrationsSha256?: string
   ): void {
     this.map.clear()
     this.activeCalibrationHash = nextCalibrationHash
+    if (nextCalibrationsSha256 !== undefined) {
+      this.activeCalibrationsSha256 = nextCalibrationsSha256
+    }
     if (nextModelAssetHash !== undefined) {
       this.activeModelAssetHash = nextModelAssetHash
     }

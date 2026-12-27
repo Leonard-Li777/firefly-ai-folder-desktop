@@ -16,6 +16,7 @@ import {
 import {
   CachingDecisionRuntimePort,
   DecisionLruCache,
+  buildDecisionLruCacheKey,
   computeDecisionRequestFingerprint
 } from '../decision-lru-cache'
 import {
@@ -41,6 +42,7 @@ import {
   filterEligibleTextSingleSelectDimensions,
   isEligibleTextSingleSelectDimension,
   mapDecisionChoiceForPersistence,
+  resolveCanonicalDecisionOptionAlias,
   resolveMultiParentViaParentCode
 } from '../../taxonomy/decision-taxonomy-service'
 import {
@@ -774,5 +776,91 @@ describe('DecisionRuntimeSingleton & Lifecycle Host Hooks', () => {
     } finally {
       resetDecisionRuntimeSingletonForTest(null)
     }
+  })
+
+  it('Ticket 07: supports 3-tuple LRU/singleton integrity key with calibrationsSha256 and canonical Option aliases', () => {
+    // 1. 3 元键 (modelAssetHash, calibrationHash, calibrationsSha256) 在 calibrationsSha256 变更时失效
+    const baseKey = buildDecisionLruCacheKey('fp-1', {
+      taxonomyVersion: 'tax-v1',
+      templateVersion: 'decision-tpl-v1',
+      modelAssetHash: 'model-h1',
+      calibrationHash: 'cal-h1'
+    })
+    const sameLegacyKey = buildDecisionLruCacheKey('fp-1', {
+      taxonomyVersion: 'tax-v1',
+      templateVersion: 'decision-tpl-v1',
+      modelAssetHash: 'model-h1',
+      calibrationHash: 'cal-h1',
+      calibrationsSha256: ''
+    })
+    const multiBucketKeyV1 = buildDecisionLruCacheKey('fp-1', {
+      taxonomyVersion: 'tax-v1',
+      templateVersion: 'decision-tpl-v1',
+      modelAssetHash: 'model-h1',
+      calibrationHash: 'cal-h1',
+      calibrationsSha256: 'cals-sha-v1'
+    })
+    const multiBucketKeyV2 = buildDecisionLruCacheKey('fp-1', {
+      taxonomyVersion: 'tax-v1',
+      templateVersion: 'decision-tpl-v1',
+      modelAssetHash: 'model-h1',
+      calibrationHash: 'cal-h1',
+      calibrationsSha256: 'cals-sha-v2'
+    })
+    expect(baseKey).toBe(sameLegacyKey)
+    expect(multiBucketKeyV1).not.toBe(baseKey)
+    expect(multiBucketKeyV1).not.toBe(multiBucketKeyV2)
+
+    // 2. Singleton bindCalibrationAtomicActivate 同步原子清空 LRU 并更新 3 元键
+    const singleton = new DecisionRuntimeSingleton({ baseUrl: 'http://127.0.0.1:38200' })
+    singleton.lruCache.set(
+      multiBucketKeyV1,
+      'fp-1',
+      {
+        fileContentVersion: 'f-1',
+        taxonomyVersion: 'tax-v1',
+        templateVersion: 'decision-tpl-v1',
+        modelAssetHash: 'model-h1',
+        calibrationHash: 'cal-h1'
+      },
+      {
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          q1: {
+            questionId: 'q1',
+            type: 'choice',
+            choiceKey: 'a',
+            probabilities: { a: 0.95 },
+            confidence: 0.95,
+            route: 'auto',
+            stateTruncated: false
+          }
+        }
+      }
+    )
+    expect(singleton.lruCache.size).toBe(1)
+
+    singleton.bindCalibrationAtomicActivate('cal-h2', 'cals-sha-v2')
+    expect(singleton.lruCache.size).toBe(0)
+    expect(singleton.lruCache.getActiveCalibrationHash()).toBe('cal-h2')
+    expect(singleton.lruCache.getActiveCalibrationsSha256()).toBe('cals-sha-v2')
+    expect(singleton.getVersions().calibrationHash).toBe('cal-h2')
+    expect(singleton.getVersions().calibrationsSha256).toBe('cals-sha-v2')
+
+    // 3. Option 侧规范别名稳定（11 维全覆盖，不随 UI 语言漂移，支持 escape 键与自定义 fallback）
+    expect(TEXT_SINGLE_SELECT_DIMENSION_CODES).toHaveLength(11)
+    for (const dimCode of TEXT_SINGLE_SELECT_DIMENSION_CODES) {
+      const alias = resolveCanonicalDecisionOptionAlias(dimCode)
+      expect(alias).toContain('/')
+      expect(alias).not.toBe(dimCode)
+    }
+    expect(resolveCanonicalDecisionOptionAlias(DECISION_ESCAPE_OPTION_KEY)).toBe(
+      'None of the above / 以上均不符合'
+    )
+    expect(resolveCanonicalDecisionOptionAlias(ALL_AGES_TAG_CODE)).toBe('All Ages / 全年龄')
+    expect(resolveCanonicalDecisionOptionAlias('builtin.custom_invoice_type', '发票类型')).toBe(
+      'Custom Invoice Type / 发票类型'
+    )
   })
 })

@@ -3,7 +3,7 @@
  *
  * Covers:
  * 1. Low-confidence non-visual tag review (`Noul`, gray-zone `[0.35, 0.70]` + multi-select dimensions)
- * 2. 12 text-judgeable single-select dimensions (`Choice`):
+ * 2. 11 text-judgeable single-select dimensions (`Choice`):
  *    - Strictly excludes all 25 rule-owned dimensions (`classifyDimensionMutexScope(code) === 'single'`)
  *    - Excludes display-layer file-type mutex & visual-only single-select dimensions
  *    - Dynamically resolves `via_parent_code` for multi-parent `builtin.language_segmentation` via
@@ -30,7 +30,7 @@ import {
 } from '../ai/decision-runtime-port'
 
 // ============================================================================
-// 12 Text-Judgeable Single-Select Dimensions (§2.5)
+// 11 Text-Judgeable Single-Select Dimensions (§2.5)
 // ============================================================================
 
 export const TEXT_SINGLE_SELECT_DIMENSION_CODES: readonly string[] = [
@@ -70,7 +70,7 @@ export const LOW_CONFIDENCE_GRAY_ZONE_MAX = 0.7 as const
  * - Rejects display-layer mutex codes (e.g. `builtin.file_type`)
  * - Rejects all 25 rule-owned dimensions (`classifyDimensionMutexScope(code) === 'rule'`)
  * - Requires `classifyDimensionMutexScope(code) === 'single'`
- * - Requires membership in the 12 text-judgeable single-select dimensions
+ * - Requires membership in the 11 text-judgeable single-select dimensions
  */
 export function isEligibleTextSingleSelectDimension(dimensionCode?: string | null): boolean {
   if (!dimensionCode) return false
@@ -121,6 +121,86 @@ export function assertAllAgesCompleteness(
       `DecisionTaxonomyService: dimension "${dimensionCode}" missing required "${ALL_AGES_TAG_CODE}" option`
     )
   }
+}
+
+// ============================================================================
+// Option 侧稳定规范别名（不随 10 种 UI 语言漂移，严禁调用 getCanonicalConceptName）
+// ============================================================================
+
+/**
+ * 决策模型 Option 侧专用稳定 `en / zh` 规范描述映射表（对齐 spec §2.5 / v1.10.4）。
+ *
+ * - UI 展示仍由 `resolveTagDisplayNamesSSOT` 负责；
+ * - 严禁调用仅支持简中的 `tag-display-ssot.ts:getCanonicalConceptName`，避免 10 语种 UI 切换导致推理输入漂移。
+ */
+const CANONICAL_DECISION_OPTION_ALIASES: Readonly<Record<string, string>> = {
+  [DECISION_ESCAPE_OPTION_KEY]: 'None of the above / 以上均不符合',
+  'builtin.file_source': 'File Source / 文件来源',
+  'builtin.language_segmentation': 'Language / 语言分类',
+  'builtin.security_level': 'Security Level / 保密等级',
+  'builtin.document_quality': 'Document Quality / 文档质量',
+  'builtin.source_of_work': 'Source of Work / 作品来源',
+  'builtin.license_and_permit_categories': 'License and Permit Categories / 许可与证照类别',
+  'builtin.operating_platform': 'Operating Platform / 运行平台',
+  'builtin.runtime_framework': 'Runtime Framework / 运行框架',
+  'builtin.content_rating': 'Content Rating / 内容分级',
+  'builtin.erotic_scale': 'Erotic Scale / 尺度分级',
+  'builtin.time_season': 'Season / 季节时段',
+  [ALL_AGES_TAG_CODE]: 'All Ages / 全年龄',
+  'builtin.original_work': 'Original Work / 原创作品',
+  'builtin.reprint': 'Reprint / 转载副本',
+  'builtin.public': 'Public / 公开',
+  'builtin.internal': 'Internal / 内部',
+  'builtin.confidential': 'Confidential / 机密',
+  'builtin.chinese': 'Chinese / 中文',
+  'builtin.english': 'English / 英文',
+  'builtin.bilingual': 'Bilingual / 双语',
+  'builtin.windows': 'Windows / Windows 平台',
+  'builtin.macos': 'macOS / macOS 平台',
+  'builtin.linux': 'Linux / Linux 平台',
+  'builtin.android': 'Android / Android 平台',
+  'builtin.ios': 'iOS / iOS 平台',
+  'builtin.spring': 'Spring / 春季',
+  'builtin.summer': 'Summer / 夏季',
+  'builtin.autumn': 'Autumn / 秋季',
+  'builtin.winter': 'Winter / 冬季'
+}
+
+/**
+ * 为决策模型 Option 侧生成稳定、与 10 种 UI 语言无关的 `en / zh` 规范别名描述。
+ *
+ * - 优先命中内置受控规范表（覆盖 11 维文本单选维度、常见受控选项与 `none_of_the_above`）；
+ * - 未命中时按 code 语义段生成稳定英文短语，并在 `fallbackName` 提供额外语义时附加；
+ * - 严禁依赖 UI 语言包或 `getCanonicalConceptName`。
+ */
+export function resolveCanonicalDecisionOptionAlias(code: string, fallbackName?: string): string {
+  const normalizedCode = code.trim()
+  if (!normalizedCode) {
+    return fallbackName?.trim() || DECISION_ESCAPE_OPTION_KEY
+  }
+
+  const canonical = CANONICAL_DECISION_OPTION_ALIASES[normalizedCode]
+  if (canonical) {
+    return canonical
+  }
+
+  const slug = normalizedCode.replace(/^builtin\./i, '')
+  const readableEn = slug
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ')
+
+  const trimmedFallback = fallbackName?.trim() ?? ''
+  if (
+    trimmedFallback &&
+    trimmedFallback.toLowerCase() !== readableEn.toLowerCase() &&
+    trimmedFallback.toLowerCase() !== normalizedCode.toLowerCase()
+  ) {
+    return readableEn ? `${readableEn} / ${trimmedFallback}` : trimmedFallback
+  }
+
+  return readableEn || normalizedCode
 }
 
 // ============================================================================

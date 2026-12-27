@@ -64,6 +64,7 @@ export interface DecisionManifestSubset {
   arch?: string
   model_asset_hash?: string
   calibration_sha256?: string
+  calibrations_sha256?: string
   allow_calibration_fallback?: boolean
 }
 
@@ -197,18 +198,37 @@ export function verifyDecisionOfflineBundleSignature(params: {
 // 独立校准子资源热更新（保主权重目录 .ready.json 不可变）
 // ============================================================================
 
+export interface DecisionCalibrationExpectedBinding {
+  tokenizerSha256?: string
+  quantVariant?: string
+  templateVersion?: string
+  schemaVersion?: number
+}
+
 export interface CalibrationHotUpdateRequest {
   modelAssetHash: string
   calibrationSha256: string
+  /** 多桶校准文件 `calibrations.json` 的小写 SHA-256（缺省为空串以向后兼容老调用方） */
+  calibrationsSha256?: string
   calibrationDir: string
   allowFallback?: boolean
+  /** 可选 8 元契约期望值（传入时对 calibration.json 与 calibrations.json 强制执行全量 8 元校验） */
+  expectedBinding?: DecisionCalibrationExpectedBinding
   fetchCalibrationJson: () => Promise<{ status: number; body?: string }>
-  onAtomicActivate: (activeCalibrationHash: string, calibrationJson: string) => void | Promise<void>
+  /** 可选多桶拉取回调（当 `calibrationsSha256` 非空时必填） */
+  fetchCalibrationsJson?: () => Promise<{ status: number; body?: string }>
+  onAtomicActivate: (
+    activeCalibrationHash: string,
+    calibrationJson: string,
+    activeCalibrationsHash?: string,
+    calibrationsJson?: string
+  ) => void | Promise<void>
 }
 
 export interface CalibrationHotUpdateResult {
   status: 'updated' | 'fallback_previous' | 'circuit_broken'
   activeCalibrationHash: string | null
+  activeCalibrationsHash?: string | null
   attempts: number
   reason?: string
 }
@@ -216,11 +236,149 @@ export interface CalibrationHotUpdateResult {
 interface VerifiedCalibrationRecord {
   modelAssetHash: string
   calibrationSha256: string
+  calibrationsSha256?: string
   content: string
+  calibrationsContent?: string
 }
+
+const DECISION_CALIBRATION_SCHEMA_VERSION = 1
 
 function sha256Hex(content: string): string {
   return crypto.createHash('sha256').update(content, 'utf8').digest('hex')
+}
+
+function buildCalibrationIntegrityKey(
+  modelAssetHash: string,
+  calibrationSha256: string,
+  calibrationsSha256?: string
+): string {
+  return `${modelAssetHash}:${calibrationSha256}:${(calibrationsSha256 ?? '').trim()}`
+}
+
+function expectedBucketSpecForPrimitive(primitive: unknown): string | null {
+  if (primitive === 'choice') return 'k_2_12'
+  if (primitive === 'noul') return 'binary'
+  return null
+}
+
+function verifyCalibrationBucket8Tuple(
+  entry: unknown,
+  modelAssetHash: string,
+  expectedBinding?: DecisionCalibrationExpectedBinding
+): string | null {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+    return 'calibration_bucket_not_object'
+  }
+  const rec = entry as Record<string, unknown>
+  const expectedSchema = expectedBinding?.schemaVersion ?? DECISION_CALIBRATION_SCHEMA_VERSION
+  if (
+    typeof rec.model_asset_hash !== 'string' ||
+    rec.model_asset_hash.toLowerCase() !== modelAssetHash.toLowerCase()
+  ) {
+    return 'calibration_8tuple_mismatch:model_asset_hash'
+  }
+  if (typeof rec.tokenizer_sha256 !== 'string' || rec.tokenizer_sha256.trim().length === 0) {
+    return 'calibration_8tuple_mismatch:tokenizer_sha256'
+  }
+  if (
+    expectedBinding?.tokenizerSha256 &&
+    rec.tokenizer_sha256.toLowerCase() !== expectedBinding.tokenizerSha256.toLowerCase()
+  ) {
+    return 'calibration_8tuple_mismatch:tokenizer_sha256'
+  }
+  if (typeof rec.quant_variant !== 'string' || rec.quant_variant.trim().length === 0) {
+    return 'calibration_8tuple_mismatch:quant_variant'
+  }
+  if (expectedBinding?.quantVariant && rec.quant_variant !== expectedBinding.quantVariant) {
+    return 'calibration_8tuple_mismatch:quant_variant'
+  }
+  if (typeof rec.template_version !== 'string' || rec.template_version.trim().length === 0) {
+    return 'calibration_8tuple_mismatch:template_version'
+  }
+  if (
+    expectedBinding?.templateVersion &&
+    rec.template_version !== expectedBinding.templateVersion
+  ) {
+    return 'calibration_8tuple_mismatch:template_version'
+  }
+  if (typeof rec.language !== 'string' || rec.language.trim().length === 0) {
+    return 'calibration_8tuple_mismatch:language'
+  }
+  const expectedBucketSpec = expectedBucketSpecForPrimitive(rec.primitive)
+  if (!expectedBucketSpec) {
+    return 'calibration_8tuple_mismatch:primitive'
+  }
+  if (rec.bucket_spec !== expectedBucketSpec) {
+    return 'calibration_8tuple_mismatch:bucket_spec'
+  }
+  if (rec.schema_version !== expectedSchema) {
+    return 'calibration_8tuple_mismatch:schema_version'
+  }
+  if (
+    typeof rec.temperature !== 'number' ||
+    !Number.isFinite(rec.temperature) ||
+    rec.temperature <= 0
+  ) {
+    return 'calibration_invalid_temperature'
+  }
+  if (
+    typeof rec.reject_threshold !== 'number' ||
+    typeof rec.accept_threshold !== 'number' ||
+    !Number.isFinite(rec.reject_threshold) ||
+    !Number.isFinite(rec.accept_threshold) ||
+    rec.reject_threshold > rec.accept_threshold
+  ) {
+    return 'calibration_invalid_thresholds'
+  }
+  return null
+}
+
+function validateCalibrationJsonPayload(
+  body: string,
+  modelAssetHash: string,
+  expectedBinding?: DecisionCalibrationExpectedBinding
+): string | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  } catch {
+    return 'calibration_json_parse_error'
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return 'calibration_json_not_object'
+  }
+  const rec = parsed as Record<string, unknown>
+  // 当传入 expectedBinding 或 payload 本身包含 8 元绑定字段时强制执行完整 8 元校验
+  const hasBindingFields =
+    'model_asset_hash' in rec ||
+    'bucket_spec' in rec ||
+    'schema_version' in rec ||
+    expectedBinding !== undefined
+  if (hasBindingFields) {
+    return verifyCalibrationBucket8Tuple(rec, modelAssetHash, expectedBinding)
+  }
+  return null
+}
+
+function validateCalibrationsArrayPayload(
+  body: string,
+  modelAssetHash: string,
+  expectedBinding?: DecisionCalibrationExpectedBinding
+): string | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  } catch {
+    return 'calibrations_json_parse_error'
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return 'calibrations_json_empty_or_not_array'
+  }
+  for (const bucket of parsed) {
+    const err = verifyCalibrationBucket8Tuple(bucket, modelAssetHash, expectedBinding)
+    if (err) return err
+  }
+  return null
 }
 
 export class DecisionCalibrationHotUpdater {
@@ -232,12 +390,16 @@ export class DecisionCalibrationHotUpdater {
   public seedVerifiedCalibration(
     modelAssetHash: string,
     calibrationSha256: string,
-    content: string
+    content: string,
+    calibrationsSha256?: string,
+    calibrationsContent?: string
   ): void {
     this.lastVerifiedByModelHash.set(modelAssetHash, {
       modelAssetHash,
       calibrationSha256,
-      content
+      ...(calibrationsSha256 !== undefined ? { calibrationsSha256 } : {}),
+      content,
+      ...(calibrationsContent !== undefined ? { calibrationsContent } : {})
     })
   }
 
@@ -251,7 +413,11 @@ export class DecisionCalibrationHotUpdater {
   }
 
   public async hotUpdate(req: CalibrationHotUpdateRequest): Promise<CalibrationHotUpdateResult> {
-    const key = `${req.modelAssetHash}:${req.calibrationSha256}`
+    const key = buildCalibrationIntegrityKey(
+      req.modelAssetHash,
+      req.calibrationSha256,
+      req.calibrationsSha256
+    )
     const existing = this.inFlight.get(key)
     if (existing) {
       return existing
@@ -290,35 +456,118 @@ export class DecisionCalibrationHotUpdater {
         return this.fallbackOrBreak(req, attempts, 'calibration_sha256_mismatch')
       }
 
+      const calPayloadErr = validateCalibrationJsonPayload(
+        resp.body,
+        req.modelAssetHash,
+        req.expectedBinding
+      )
+      if (calPayloadErr) {
+        return this.fallbackOrBreak(req, attempts, calPayloadErr)
+      }
+
+      // 多桶 calibrations.json 同步拉取、哈希与 8 元绑定校验
+      const expectedCalibrationsSha = (req.calibrationsSha256 ?? '').trim()
+      let actualCalibrationsHash: string | undefined
+      let calibrationsBody: string | undefined
+
+      if (expectedCalibrationsSha.length > 0 || req.fetchCalibrationsJson) {
+        if (!req.fetchCalibrationsJson) {
+          return this.fallbackOrBreak(req, attempts, 'calibrations_fetcher_missing')
+        }
+        const calsResp = await req.fetchCalibrationsJson()
+        if (calsResp.status === 404) {
+          return this.fallbackOrBreak(req, attempts, 'calibrations_asset_404_evicted')
+        }
+        if (calsResp.status < 200 || calsResp.status >= 300 || typeof calsResp.body !== 'string') {
+          return this.fallbackOrBreak(req, attempts, `calibrations_http_${calsResp.status}`)
+        }
+        actualCalibrationsHash = sha256Hex(calsResp.body)
+        if (
+          expectedCalibrationsSha.length > 0 &&
+          actualCalibrationsHash !== expectedCalibrationsSha
+        ) {
+          return this.fallbackOrBreak(req, attempts, 'calibrations_sha256_mismatch')
+        }
+        const calsPayloadErr = validateCalibrationsArrayPayload(
+          calsResp.body,
+          req.modelAssetHash,
+          req.expectedBinding
+        )
+        if (calsPayloadErr) {
+          return this.fallbackOrBreak(req, attempts, calsPayloadErr)
+        }
+        calibrationsBody = calsResp.body
+      }
+
       // 独立子目录 + 独立 .ready.json 原子提交（严禁碰主权重目录）
       await fs.promises.mkdir(req.calibrationDir, { recursive: true })
       const calPath = path.join(req.calibrationDir, 'calibration.json')
-      const tmpPath = `${calPath}.tmp-${process.pid}-${Date.now()}`
-      await fs.promises.writeFile(tmpPath, resp.body, 'utf8')
-      await fs.promises.rename(tmpPath, calPath)
+      const calsPath = path.join(req.calibrationDir, 'calibrations.json')
+      const stamp = `${process.pid}-${Date.now()}`
+      const calTmpPath = `${calPath}.tmp-${stamp}`
+      const calsTmpPath = `${calsPath}.tmp-${stamp}`
 
-      const digestResult = await computeDirectoryReadyDigest(req.calibrationDir)
-      await writeReadyMarker(req.calibrationDir, {
-        resourceId: DECISION_CALIBRATION_SUBRESOURCE_ID,
-        sharedSubDir: DECISION_CALIBRATION_SUBRESOURCE_ID,
-        digestResult,
-        modelAssetHash: req.modelAssetHash,
-        calibrationSha256: actualHash
-      })
+      const prevCalBackup = fs.existsSync(calPath)
+        ? await fs.promises.readFile(calPath, 'utf8')
+        : null
+      const prevCalsBackup = fs.existsSync(calsPath)
+        ? await fs.promises.readFile(calsPath, 'utf8')
+        : null
+
+      try {
+        await fs.promises.writeFile(calTmpPath, resp.body, 'utf8')
+        if (calibrationsBody !== undefined) {
+          await fs.promises.writeFile(calsTmpPath, calibrationsBody, 'utf8')
+        }
+
+        await fs.promises.rename(calTmpPath, calPath)
+        if (calibrationsBody !== undefined) {
+          await fs.promises.rename(calsTmpPath, calsPath)
+        }
+
+        const digestResult = await computeDirectoryReadyDigest(req.calibrationDir)
+        await writeReadyMarker(req.calibrationDir, {
+          resourceId: DECISION_CALIBRATION_SUBRESOURCE_ID,
+          sharedSubDir: DECISION_CALIBRATION_SUBRESOURCE_ID,
+          digestResult,
+          modelAssetHash: req.modelAssetHash,
+          calibrationSha256: actualHash
+        })
+      } catch (commitErr) {
+        // 任一落盘或 .ready.json 提交失败，回滚磁盘上的旧校准文件
+        await fs.promises.rm(calTmpPath, { force: true }).catch(() => {})
+        await fs.promises.rm(calsTmpPath, { force: true }).catch(() => {})
+        if (prevCalBackup !== null) {
+          await fs.promises.writeFile(calPath, prevCalBackup, 'utf8').catch(() => {})
+        }
+        if (prevCalsBackup !== null) {
+          await fs.promises.writeFile(calsPath, prevCalsBackup, 'utf8').catch(() => {})
+        }
+        throw commitErr
+      }
 
       this.lastVerifiedByModelHash.set(req.modelAssetHash, {
         modelAssetHash: req.modelAssetHash,
         calibrationSha256: actualHash,
-        content: resp.body
+        ...(actualCalibrationsHash !== undefined
+          ? { calibrationsSha256: actualCalibrationsHash }
+          : {}),
+        content: resp.body,
+        ...(calibrationsBody !== undefined ? { calibrationsContent: calibrationsBody } : {})
       })
       this.circuitBrokenModels.delete(req.modelAssetHash)
 
-      // 原子切换校准版本 + 失效 LRU
-      await req.onAtomicActivate(actualHash, resp.body)
+      // 原子切换校准版本 + 失效 LRU（无多桶时保持 2 参调用兼容老调用方）
+      if (actualCalibrationsHash !== undefined) {
+        await req.onAtomicActivate(actualHash, resp.body, actualCalibrationsHash, calibrationsBody)
+      } else {
+        await req.onAtomicActivate(actualHash, resp.body)
+      }
 
       return {
         status: 'updated',
         activeCalibrationHash: actualHash,
+        activeCalibrationsHash: actualCalibrationsHash ?? null,
         attempts
       }
     } catch (err: any) {
@@ -338,10 +587,20 @@ export class DecisionCalibrationHotUpdater {
         LogCategory.SYSTEM,
         `[DecisionPlugin] 校准热更失败 (${reason})，回退同 model_asset_hash 上一版校准件: ${previous.calibrationSha256}`
       )
-      await req.onAtomicActivate(previous.calibrationSha256, previous.content)
+      if (previous.calibrationsSha256 !== undefined) {
+        await req.onAtomicActivate(
+          previous.calibrationSha256,
+          previous.content,
+          previous.calibrationsSha256,
+          previous.calibrationsContent
+        )
+      } else {
+        await req.onAtomicActivate(previous.calibrationSha256, previous.content)
+      }
       return {
         status: 'fallback_previous',
         activeCalibrationHash: previous.calibrationSha256,
+        activeCalibrationsHash: previous.calibrationsSha256 ?? null,
         attempts,
         reason
       }
@@ -354,6 +613,7 @@ export class DecisionCalibrationHotUpdater {
     return {
       status: 'circuit_broken',
       activeCalibrationHash: null,
+      activeCalibrationsHash: null,
       attempts,
       reason
     }

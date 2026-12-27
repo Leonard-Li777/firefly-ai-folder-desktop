@@ -647,4 +647,142 @@ describe('Ticket 03: decision_model_cpu_onnx plugin lifecycle', () => {
       expect(deactivateOrder).toContain('stop_process')
     })
   })
+
+  describe('Ticket 07: Expand-Contract Catalog & 3-Tuple Multi-Bucket Calibration Hot-Update', () => {
+    it('supports Expand-Contract dual requiredFileGroups while keeping model.onnx first and availability draft', () => {
+      const avx2 = BUILTIN_PLUGIN_CATALOG_META['decision-model-cpu-onnx-avx2']
+      const vnni = BUILTIN_PLUGIN_CATALOG_META['decision-model-cpu-onnx-vnni']
+      const arm64 = BUILTIN_PLUGIN_CATALOG_META['decision-model-cpu-onnx-arm64']
+      const cal = BUILTIN_PLUGIN_CATALOG_META['decision-calibration-cpu-onnx']
+
+      for (const variant of [avx2, vnni, arm64]) {
+        expect(variant.requiredFileGroups).toEqual([
+          [
+            'model.onnx',
+            'manifest.json',
+            'tokenizer.json',
+            'calibration.json',
+            'calibrations.json'
+          ],
+          ['model.onnx', 'manifest.json', 'tokenizer.json', 'calibration.json']
+        ])
+        expect(variant.requiredFileGroups[0][0]).toBe('model.onnx')
+        expect(variant.requiredFileGroups[1][0]).toBe('model.onnx')
+        expect(variant.minPrimaryFileBytes).toBe(1024)
+      }
+
+      expect(cal.requiredFileGroups).toEqual([
+        ['calibration.json', 'calibrations.json'],
+        ['calibration.json']
+      ])
+
+      const decisionModule = BUILTIN_MODULE_CATALOG_META[DECISION_MODULE_ID]
+      expect(decisionModule?.availability).toBe('draft')
+    })
+
+    it('atomically swaps calibration.json + calibrations.json on 3-tuple key and rolls back on tamper or 8-tuple mismatch', async () => {
+      const calDir = fs.mkdtempSync(path.join(os.tmpdir(), 'decision-cal-3tuple-'))
+      try {
+        const modelHash = 'model-hash-3tuple-v1'
+        const tokSha = 'tok-sha-3tuple-v1'
+        const makeBucket = (lang: string, primitive: 'choice' | 'noul', temp: number) => ({
+          model_asset_hash: modelHash,
+          tokenizer_sha256: tokSha,
+          quant_variant: 'selective_int8',
+          template_version: 'decision-tpl-v1',
+          language: lang,
+          primitive,
+          bucket_spec: primitive === 'choice' ? 'k_2_12' : 'binary',
+          schema_version: 1,
+          calibration_version: 1,
+          temperature: temp,
+          bias_oos: primitive === 'choice' ? 0.1 : null,
+          reject_threshold: 0.35,
+          accept_threshold: 0.85
+        })
+
+        const v1Cal = JSON.stringify(makeBucket('zh', 'choice', 1.1))
+        const v1CalSha = crypto.createHash('sha256').update(v1Cal, 'utf8').digest('hex')
+        const v1Cals = JSON.stringify([
+          makeBucket('zh', 'choice', 1.1),
+          makeBucket('en', 'choice', 1.2),
+          makeBucket('zh', 'noul', 1.3),
+          makeBucket('en', 'noul', 1.4)
+        ])
+        const v1CalsSha = crypto.createHash('sha256').update(v1Cals, 'utf8').digest('hex')
+
+        const updater = new DecisionCalibrationHotUpdater()
+        const activated: Array<{ cal: string; cals?: string }> = []
+
+        // 1. 首次 3 元热更成功并原子落盘 calibration.json + calibrations.json
+        const res1 = await updater.hotUpdate({
+          modelAssetHash: modelHash,
+          calibrationSha256: v1CalSha,
+          calibrationsSha256: v1CalsSha,
+          calibrationDir: calDir,
+          expectedBinding: {
+            tokenizerSha256: tokSha,
+            quantVariant: 'selective_int8',
+            templateVersion: 'decision-tpl-v1',
+            schemaVersion: 1
+          },
+          fetchCalibrationJson: async () => ({ status: 200, body: v1Cal }),
+          fetchCalibrationsJson: async () => ({ status: 200, body: v1Cals }),
+          onAtomicActivate: (calHash, _calBody, calsHash) => {
+            activated.push({ cal: calHash, cals: calsHash })
+          }
+        })
+        expect(res1.status).toBe('updated')
+        expect(res1.activeCalibrationHash).toBe(v1CalSha)
+        expect(res1.activeCalibrationsHash).toBe(v1CalsSha)
+        expect(fs.existsSync(path.join(calDir, 'calibration.json'))).toBe(true)
+        expect(fs.existsSync(path.join(calDir, 'calibrations.json'))).toBe(true)
+        expect(activated).toEqual([{ cal: v1CalSha, cals: v1CalsSha }])
+
+        // 2. calibrations.json SHA-256 篡改 -> 回退旧版本，不破坏磁盘
+        const badCals = JSON.stringify([makeBucket('zh', 'choice', 9.9)])
+        const expectedV2CalsSha = crypto
+          .createHash('sha256')
+          .update('expected-v2', 'utf8')
+          .digest('hex')
+        const res2 = await updater.hotUpdate({
+          modelAssetHash: modelHash,
+          calibrationSha256: v1CalSha,
+          calibrationsSha256: expectedV2CalsSha,
+          calibrationDir: calDir,
+          fetchCalibrationJson: async () => ({ status: 200, body: v1Cal }),
+          fetchCalibrationsJson: async () => ({ status: 200, body: badCals }),
+          onAtomicActivate: (calHash, _calBody, calsHash) => {
+            activated.push({ cal: calHash, cals: calsHash })
+          }
+        })
+        expect(res2.status).toBe('fallback_previous')
+        expect(res2.reason).toBe('calibrations_sha256_mismatch')
+        expect(res2.activeCalibrationHash).toBe(v1CalSha)
+        expect(res2.activeCalibrationsHash).toBe(v1CalsSha)
+
+        // 3. calibrations.json 8 元绑定失配（bucket_spec 为非法 "2-12"）-> 回退旧版本
+        const badSpecBucket = { ...makeBucket('zh', 'choice', 1.15), bucket_spec: '2-12' }
+        const badSpecCals = JSON.stringify([badSpecBucket])
+        const badSpecCalsSha = crypto.createHash('sha256').update(badSpecCals, 'utf8').digest('hex')
+        const res3 = await updater.hotUpdate({
+          modelAssetHash: modelHash,
+          calibrationSha256: v1CalSha,
+          calibrationsSha256: badSpecCalsSha,
+          calibrationDir: calDir,
+          fetchCalibrationJson: async () => ({ status: 200, body: v1Cal }),
+          fetchCalibrationsJson: async () => ({ status: 200, body: badSpecCals }),
+          onAtomicActivate: (calHash, _calBody, calsHash) => {
+            activated.push({ cal: calHash, cals: calsHash })
+          }
+        })
+        expect(res3.status).toBe('fallback_previous')
+        expect(res3.reason).toBe('calibration_8tuple_mismatch:bucket_spec')
+        expect(res3.activeCalibrationsHash).toBe(v1CalsSha)
+        expect(fs.readFileSync(path.join(calDir, 'calibrations.json'), 'utf8')).toBe(v1Cals)
+      } finally {
+        fs.rmSync(calDir, { recursive: true, force: true })
+      }
+    })
+  })
 })
