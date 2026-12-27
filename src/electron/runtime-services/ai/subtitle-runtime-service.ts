@@ -44,6 +44,7 @@ import type {
   SubtitleStopSessionRequest,
   VideoSubtitleJobRecord
 } from '@firefly/types'
+import { resourceArbiter, type ResourceLease } from '../resource-arbiter'
 import {
   AiEngineMtBrokerClient,
   OmniAsrHttpClient,
@@ -149,10 +150,16 @@ export class SubtitleRuntimeService {
 
   /** sessionId -> windowId 映射，供 webContents 销毁时精准自动 GC */
   private sessionWindowMap = new Map<string, number>()
+  /** Slice 2 红线：在 SubtitleRuntimeService 侧保留极薄的 activeP0Lease / isP0Active() 重入守卫，严禁在 ResourceArbiter.admit() 内静默复用 leaseId */
+  private activeP0Lease: ResourceLease | null = null
   private p0BrokerSlotHeld = false
   private p0BrokerSlotIsSuspendOnly = false
   private p0CoexistMode = false
   private p0GpuFullPrefetchEnabled = false
+
+  public isP0Active(): boolean {
+    return this.activeP0Lease !== null || this.p0BrokerSlotHeld
+  }
   private p0ActiveWorkspaceId: number | null = null
   private p0ActiveChatTemplatePath: string | undefined = undefined
   private p0ActiveBilingualMode = false
@@ -366,6 +373,17 @@ export class SubtitleRuntimeService {
     if (this.inFlightStartCount > 0 || this.p0Manager.isSubtitleForegroundActive()) return
     this.p0CoexistMode = false
     this.p0GpuFullPrefetchEnabled = false
+    if (this.activeP0Lease) {
+      const leaseToRelease = this.activeP0Lease
+      this.activeP0Lease = null
+      await leaseToRelease.release().catch(err => {
+        logger.warn(
+          LogCategory.MAIN,
+          '[SubtitleRuntime] 释放 P0 复合 ResourceArbiter 租约失败:',
+          err
+        )
+      })
+    }
     if (!this.p0BrokerSlotHeld) return
     this.p0BrokerSlotHeld = false
     this.p0BrokerSlotIsSuspendOnly = false
@@ -422,6 +440,24 @@ export class SubtitleRuntimeService {
     const alreadyHoldingExclusiveLease = this.p0BrokerSlotHeld
     this.p0BrokerAcquireInFlight = (async () => {
       try {
+        // Slice 2: 复合 P0 租约（omni_ort ASR + ai_engine_mt MT），已持有时通过重入守卫复用/透传 parentLeaseId
+        if (!this.activeP0Lease) {
+          const admission = await resourceArbiter.admit({
+            callerId: 'subtitle_p0_realtime',
+            priority: 'P0',
+            targets: wantSuspendOnly ? ['omni_ort'] : ['omni_ort', 'ai_engine_mt'],
+            targetModes: wantSuspendOnly
+              ? { omni_ort: 'gpu' }
+              : { omni_ort: 'gpu', ai_engine_mt: 'gpu' },
+            ep: 'gpu',
+            estimatedRamMb: 512,
+            estimatedVramMb: wantSuspendOnly ? 512 : 2048,
+            cancellable: false
+          })
+          if (admission.admitted && admission.lease) {
+            this.activeP0Lease = admission.lease
+          }
+        }
         const coexistence = alreadyHoldingExclusiveLease
           ? {
               canCoexist: false,

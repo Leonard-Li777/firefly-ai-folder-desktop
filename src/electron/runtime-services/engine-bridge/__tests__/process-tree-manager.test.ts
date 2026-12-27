@@ -290,5 +290,27 @@ describe('ProcessTreeManager (Ticket 02)', () => {
       const result = await waitPromise
       expect(result).toBe('timeout')
     })
+
+    it('isJobExited 返回 unknown 时回退到 PID 存活与启动时间核验，不再永久返回 unknown', () => {
+      const identity = {
+        pid: 4444,
+        startTimeMs: 100_000,
+        generation: 1,
+        treeHandle: 'Firefly_Job_firefly_ai_engine_gen_1_test'
+      }
+      driver.jobExitedMap.set(identity.treeHandle, 'unknown')
+      driver.pidAliveMap.set(4444, true)
+      driver.pidStartTimeMap.set(4444, 100_000)
+      expect(manager.isProcessTreeExited(identity)).toBe(false)
+
+      // 进程已退出时返回 true
+      driver.pidAliveMap.set(4444, false)
+      expect(manager.isProcessTreeExited(identity)).toBe(true)
+
+      // PID 被系统复用（启动时间明显晚于记录时间）时返回 true
+      driver.pidAliveMap.set(4444, true)
+      driver.pidStartTimeMap.set(4444, 200_000)
+      expect(manager.isProcessTreeExited(identity)).toBe(true)
+    })
   })
 })

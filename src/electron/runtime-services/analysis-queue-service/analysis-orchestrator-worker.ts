@@ -37,6 +37,8 @@ import { moduleHibernationCoordinator } from '../hibernation/module-hibernation-
 import { queueFtsSync } from './fts-sync-hooks'
 import type { OmniHttpAdapter } from './omni-http-adapter'
 import type { AnalysisItemStatusExtra } from './analysis-write-dispatcher'
+import { BoundedHandoverSemaphore } from './bounded-handover-semaphore'
+import { resourceArbiter } from '../resource-arbiter'
 
 /** 判定异常或信号是否为中止取消（兼容跨包鸭子类型） */
 function isAbortErrorLike(err: unknown, signal?: AbortSignal): boolean {
@@ -81,6 +83,21 @@ export class AnalysisOrchestratorWorker {
   private parallelItemPaths = new Map<number, string>()
   /** 当前并行批次所属工作空间 ID 集合（供 pause() 精确中止跨工作区并行双通道） */
   private activeParallelWorkspaceIds = new Set<number>()
+  /** Deep Module 3: CPU→GPU 交接背压信号量（可由测试注入以覆盖分档与压力收缩） */
+  private handoverSemaphore: BoundedHandoverSemaphore | null = null
+  /** 外部资源压力标志（由 ResourceArbiter / QueueYieldPort 触发收缩至 1） */
+  private handoverUnderPressure = false
+
+  /** 注入或覆写交接背压信号量（单测及运行时定制入口） */
+  setHandoverSemaphore(semaphore: BoundedHandoverSemaphore | null): void {
+    this.handoverSemaphore = semaphore
+  }
+
+  /** 动态更新交接背压压力态（压力激活时有效上限立即收缩至 1） */
+  setHandoverPressure(active: boolean): void {
+    this.handoverUnderPressure = active
+    this.handoverSemaphore?.setUnderPressure(active)
+  }
 
   constructor(
     private getQueueManager: () => QueueManager | undefined,
@@ -422,6 +439,28 @@ export class AnalysisOrchestratorWorker {
     const cpuSkippedOutcomes = new Map<number, CpuPhaseOutcome>()
     // 记录已被 GPU 消费者跳过/超时/完结的项，防止异步预检让出后滞后 CPU 再次将其加入 handoverPendingIds 造成批次内滞留
     const gpuSkippedOrDoneIds = new Set<number>()
+    // Deep Module 3: BoundedAnalysisPipeline — CPU→GPU 交接背压信号量（无跳空分档 + 压力收缩至 1）
+    const semaphore =
+      this.handoverSemaphore ??
+      new BoundedHandoverSemaphore({ underPressure: this.handoverUnderPressure })
+    const heldHandoverIds = new Set<number>()
+    const releaseHandoverPermit = (itemId: number): void => {
+      if (heldHandoverIds.delete(itemId)) {
+        semaphore.release()
+      }
+    }
+    const syncHandoverPressure = (): void => {
+      let arbiterUnderPressure = false
+      try {
+        const snap = resourceArbiter.getSnapshot?.()
+        arbiterUnderPressure = Boolean(
+          snap?.leases?.some(l => l.priority === 'P0' && l.state !== 'released')
+        )
+      } catch {
+        // 测试或未初始化场景忽略
+      }
+      semaphore.setUnderPressure(this.handoverUnderPressure || arbiterUnderPressure)
+    }
     // 按 (batchId, workspaceId) 批次局部缓存 resolveWorkspaceEffectiveConfig，避免逐文件重复读库
     const hasInstalledAiEngine = resolveHasInstalledAiEngine()
     const workspaceConfigCache = new Map<
@@ -544,6 +583,18 @@ export class AnalysisOrchestratorWorker {
           continue
         }
 
+        // Deep Module 3: 交接背压门禁 — 超出 MAX_INFLIGHT_HANDOVER 时挂起 CPU Producer，防内存无限堆积
+        syncHandoverPressure()
+        try {
+          await semaphore.acquire(signal)
+        } catch (acquireErr) {
+          if (isAbortErrorLike(acquireErr, signal)) {
+            break
+          }
+          throw acquireErr
+        }
+        heldHandoverIds.add(item.id)
+
         this.markActive(item.id)
         this.handoverPendingIds.add(item.id)
         try {
@@ -551,10 +602,12 @@ export class AnalysisOrchestratorWorker {
           const cpuOutcome = await this.fileProcessor.processFile(item, signal, 'cpu')
           if (cpuOutcome.outcome === 'terminal') {
             this.handoverPendingIds.delete(item.id)
+            releaseHandoverPermit(item.id)
           }
           notifier.notify(item.id, cpuOutcome)
         } catch (err: unknown) {
           this.handoverPendingIds.delete(item.id)
+          releaseHandoverPermit(item.id)
           const staleAction = (err as any)?.staleWriteResolution?.action
           if (staleAction === 'aborted_db_closed') {
             notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
@@ -604,6 +657,7 @@ export class AnalysisOrchestratorWorker {
           // 已被删除的项不得滞留交接保护集合，否则 isItemActive / 目录中止判定会持续误判
           gpuSkippedOrDoneIds.add(item.id)
           this.handoverPendingIds.delete(item.id)
+          releaseHandoverPermit(item.id)
           continue
         }
 
@@ -685,6 +739,7 @@ export class AnalysisOrchestratorWorker {
           gpuSkippedOrDoneIds.add(item.id)
           this.unmarkActive(item.id)
           this.handoverPendingIds.delete(item.id)
+          releaseHandoverPermit(item.id)
         }
 
         if (shouldBreak) break
@@ -716,6 +771,9 @@ export class AnalysisOrchestratorWorker {
             this.updateItemStatus(item.id, 'pending', 0)
           }
         }
+      }
+      for (const id of Array.from(heldHandoverIds)) {
+        releaseHandoverPermit(id)
       }
       this.activeParallelWorkspaceIds.clear()
       this.handoverPendingIds.clear()

@@ -13,6 +13,7 @@ import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { app, BrowserWindow, dialog, shell } from 'electron'
 import { existsAsync, statOrNull } from '../../../infra/fs'
+import { processTreeManager } from '../../engine-bridge/process-tree-manager'
 import { Agent as UndiciAgent, Dispatcher } from 'undici'
 import {
   ResourceLocator,
@@ -1088,12 +1089,26 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       }
     }
 
-    const child = spawn(exePath, spawnArgs, {
-      cwd: binDir,
-      env,
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true
+    let child!: ChildProcess
+    const treeResult = processTreeManager.createProcessTreeWithFailChain({
+      targetId: 'firefly-omni',
+      generation: launchGeneration,
+      spawnSuspendedProcess: () => {
+        child = spawn(exePath, spawnArgs, {
+          cwd: binDir,
+          env,
+          stdio: ['pipe', 'pipe', 'pipe'],
+          windowsHide: true
+        })
+        return { pid: child.pid ?? 0 }
+      }
     })
+    if ('error' in treeResult) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[OmniService] ProcessTreeManager 进程树登记失败 (gen=${launchGeneration})`
+      )
+    }
     spawned = true
     host.lastSpawnedExePath = exePath
     const launchCtx = host.createLaunchContext(launchGeneration, child, spawnedWithDml)
@@ -1234,6 +1249,13 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         const { processReaper } = require('../../../main/process-reaper')
         processReaper.unregisterChild(child.pid)
       } catch {}
+      if (child.pid) {
+        const currentIdent = processTreeManager.currentIdentity('firefly-omni')
+        if (currentIdent && currentIdent.pid === child.pid) {
+          processTreeManager.notifyProcessTreeExit(currentIdent)
+          processTreeManager.clearIdentity('firefly-omni')
+        }
+      }
     })
 
     // 统一延后到 child.on('close')（stderr 管道彻底排空后）做最终四分类崩溃归因与生命周期回调

@@ -742,7 +742,7 @@ export function getInitialPlugins(): PluginModuleItem[] {
         }
       },
       description: t(
-        '【录音与视频自动转文字】听懂视频和录音里的说话内容并提取原文字幕，可以直接搜索“某句话是谁说的”。轻量高效，普通电脑即可流畅运行。'
+        '【录音与视频自动转文字】听懂视频和录音里的说话内容并提取原文字幕，可以直接搜索“某句话是谁说的”（原语字幕和双语字幕必须）。轻量高效，普通电脑即可流畅运行。'
       ),
       hardware_requirement: {
         level: 'minimal',

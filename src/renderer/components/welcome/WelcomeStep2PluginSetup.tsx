@@ -11,7 +11,6 @@ import {
   ShieldAlert,
   Mic,
   Volume2,
-  Brain,
   Sparkles,
   Layers,
   Feather,
@@ -35,9 +34,7 @@ const RESOURCE_BYTES_MAP: Record<string, number> = {
   'sensevoice-onnx': 160304482,
   'moss-tts': 240822786,
   'm5-tts': 315205872,
-  'mobile-clip': 57910236,
-  'decision-model-cpu-onnx-avx2': 44403462,
-  'decision-calibration-cpu-onnx': 1067
+  'mobile-clip': 57910236
 }
 
 // 模块绑定的物理资源映射
@@ -46,8 +43,7 @@ const MODULE_RESOURCES_MAP: Record<string, string[]> = {
   engine_gemma_unified: ['embeddinggemma-2-onnx'],
   perception_nsfw: ['nsfw-mobilenetv2', 'nsfw-l3'],
   asr_sensevoice_onnx: ['sensevoice-onnx'],
-  tts_m5_onnx: ['m5-tts'],
-  decision_model_cpu_onnx: ['decision-model-cpu-onnx-avx2', 'decision-calibration-cpu-onnx']
+  tts_m5_onnx: ['m5-tts']
 }
 
 export interface WelcomeStep2PluginSetupProps {
@@ -344,7 +340,7 @@ export function WelcomeStep2PluginSetup({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {/* NSFW */}
           <div
             data-testid="welcome-perception-nsfw-card"
@@ -396,7 +392,7 @@ export function WelcomeStep2PluginSetup({
                 <Checkbox checked={selectedOptionals.asr_sensevoice_onnx} />
               </div>
               <div className="text-[11px] text-muted-foreground mt-2 leading-relaxed">
-                {t('听懂视频和录音里的对白并提取字幕，可以直接按台词找到对应视频')}
+                {t('听懂视频和录音里的对白并提取字幕，可以直接按台词找到对应视频（原语字幕和双语字幕必须）')}
               </div>
             </div>
             <div className="mt-3 flex justify-between items-center text-[11px]">
@@ -443,42 +439,6 @@ export function WelcomeStep2PluginSetup({
             <div className="mt-3 flex justify-between items-center text-[11px]">
               <span className="text-emerald-600 font-medium">{t('推荐勾选')}</span>
               <span className="font-mono text-muted-foreground">291.7 MiB</span>
-            </div>
-          </div>
-
-          {/* Decision Model */}
-          <div
-            data-testid="welcome-decision-model-card"
-            onClick={() => handleToggleOptional('decision_model_cpu_onnx')}
-            className={`p-3 rounded-lg border flex flex-col justify-between cursor-pointer transition-all ${
-              selectedOptionals.decision_model_cpu_onnx
-                ? 'border-emerald-500 bg-emerald-500/5'
-                : 'border-border bg-card'
-            }`}
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Brain className="w-4 h-4 text-sky-500 shrink-0" />
-                  <span
-                    className="text-xs font-semibold text-foreground truncate"
-                    title={t('智能分类辅助')}
-                  >
-                    {t('智能分类辅助')}
-                  </span>
-                </div>
-                <Checkbox checked={Boolean(selectedOptionals.decision_model_cpu_onnx)} />
-              </div>
-              <div
-                data-testid="welcome-decision-description"
-                className="text-[11px] text-muted-foreground mt-2 leading-relaxed"
-              >
-                {t('本地通用决策模型，覆盖全文件分类、标签审校、搜索精排与智能聚类')}
-              </div>
-            </div>
-            <div className="mt-3 flex justify-between items-center text-[11px]">
-              <span className="text-emerald-600 font-medium">{t('推荐勾选')}</span>
-              <span className="font-mono text-muted-foreground">42.3 MiB</span>
             </div>
           </div>
         </div>

@@ -351,12 +351,26 @@ export class OmniClientBase {
     return this._lastTaxonomyAliasesError
   }
 
-  /** 统一走 OmniService.omniFetch（兼容仅 mock 基础方法的既有单测） */
+  /**
+   * 统一走 OmniService.omniFetch（兼容仅 mock 基础方法的既有单测）
+   * @pitfall 严禁在此处包裹吞噬 AbortError / DOMException 的 try/catch（Slice 2 红线），
+   * 仅通过 headers 透传回环 FIREFLY_OMNI_TOKEN 鉴权头。
+   */
   protected fetchOmni(url: string, init?: OmniFetchOptions): Promise<Response> {
+    const token = process.env.FIREFLY_OMNI_TOKEN?.trim()
+    const mergedInit: OmniFetchOptions | undefined = token
+      ? {
+          ...init,
+          headers: {
+            'X-Omni-Token': token,
+            ...(init?.headers ?? {})
+          }
+        }
+      : init
     if (typeof omniService.omniFetch === 'function') {
-      return omniService.omniFetch(url, init)
+      return omniService.omniFetch(url, mergedInit)
     }
-    const { kind: _k, timeoutMs, internal: _i, signal, ...rest } = init ?? {}
+    const { kind: _k, timeoutMs, internal: _i, signal, ...rest } = mergedInit ?? {}
     const effectiveSignal =
       signal ??
       (typeof timeoutMs === 'number' && timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined)

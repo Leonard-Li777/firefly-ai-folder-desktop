@@ -21,6 +21,7 @@ import {
   normalizeWeMMQuotaPolicy,
   ResourceLocator
 } from '@firefly/shared'
+import { resourceArbiter, type ResourceLease } from '../resource-arbiter'
 import {
   DEFAULT_WEMM_QUOTA_POLICY,
   UserTier,
@@ -855,6 +856,8 @@ function createDefaultVramArbiter(
     }
   }
 
+  let activeArbiterLease: ResourceLease | null = null
+
   return {
     acquireLease: (workspaceId, jobId, ttlSec) =>
       enqueueOp(async () => {
@@ -869,6 +872,20 @@ function createDefaultVramArbiter(
               granted: false,
               holdingWorkspaceId: activeLease.workspaceId,
               reason: 'lease_held'
+            }
+          }
+          if (!activeArbiterLease) {
+            const admission = await resourceArbiter.admit({
+              callerId: `wemm_gpu:${jobId}`,
+              priority: 'P1',
+              targets: ['ai_engine_wemm'],
+              ep: 'gpu',
+              estimatedRamMb: 512,
+              estimatedVramMb: 2560,
+              cancellable: true
+            })
+            if (admission.admitted && admission.lease) {
+              activeArbiterLease = admission.lease
             }
           }
           const reqId = `${jobId}-acquire`
@@ -1064,6 +1081,11 @@ function createDefaultVramArbiter(
           } finally {
             if (activeLease && activeLease.jobId === jobId) {
               activeLease = null
+            }
+            if (activeArbiterLease) {
+              const toRelease = activeArbiterLease
+              activeArbiterLease = null
+              await toRelease.release().catch(() => {})
             }
           }
           void import('../hibernation/module-hibernation-coordinator')
