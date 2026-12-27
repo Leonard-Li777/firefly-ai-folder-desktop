@@ -458,7 +458,7 @@ export function WelcomeStep2PluginSetup({
           >
             <div>
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <Brain className="w-4 h-4 text-sky-500 shrink-0" />
                   <span
                     className="text-xs font-semibold text-foreground truncate"

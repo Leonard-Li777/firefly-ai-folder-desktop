@@ -749,16 +749,7 @@ export class OmniService extends OmniServiceBase {
    * 两阶段停机协议：同步段先捕获身份并断开 SSE / watcher -> SIGTERM 优雅落盘（<=1.5s）-> taskkill /T /F + SIGKILL -> 按 pid/instanceId 撤销发现文件
    */
   public async stop(options?: { internal?: boolean }): Promise<void> {
-    // 停机入口立即推进世代号并重置三态，阻断异步停机窗口期内 in-flight /health 或 clusterDocuments 响应回写陈旧 loaded
-    this.gemmaTextState = 'cold_uninitialized'
-    this.hasConfirmedGemmaState = false
-    this.gemmaStateEpoch += 1
-    try {
-      await omniLauncherStop(this, options)
-    } finally {
-      this.gemmaTextState = 'cold_uninitialized'
-      this.hasConfirmedGemmaState = false
-      this.gemmaStateEpoch += 1
+    const resetDecisionRuntimeReady = (): void => {
       try {
         const { getDecisionRuntimeSingleton } =
           require('../../ai/decision-runtime-singleton') as typeof import('../../ai/decision-runtime-singleton')
@@ -766,6 +757,19 @@ export class OmniService extends OmniServiceBase {
       } catch (decErr) {
         logger.warn(LogCategory.SYSTEM, '[OmniService] 停机重置决策模型就绪态失败:', decErr)
       }
+    }
+    // 停机入口立即推进世代号并重置三态与决策模型就绪态，阻断异步停机窗口期内 in-flight /health 或 clusterDocuments 响应回写陈旧 loaded
+    this.gemmaTextState = 'cold_uninitialized'
+    this.hasConfirmedGemmaState = false
+    this.gemmaStateEpoch += 1
+    resetDecisionRuntimeReady()
+    try {
+      await omniLauncherStop(this, options)
+    } finally {
+      this.gemmaTextState = 'cold_uninitialized'
+      this.hasConfirmedGemmaState = false
+      this.gemmaStateEpoch += 1
+      resetDecisionRuntimeReady()
     }
   }
 
