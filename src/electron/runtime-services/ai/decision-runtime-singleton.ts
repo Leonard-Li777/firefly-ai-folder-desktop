@@ -109,7 +109,8 @@ export class DecisionRuntimeSingleton {
     taxonomyVersion: 'default',
     templateVersion: '1.0.0',
     modelAssetHash: 'uninitialized',
-    calibrationHash: 'uninitialized'
+    calibrationHash: 'uninitialized',
+    calibrationsSha256: ''
   }
 
   constructor(options: DecisionRuntimeSingletonOptions = {}) {
@@ -240,13 +241,21 @@ export class DecisionRuntimeSingleton {
   }
 
   /**
-   * Bind calibration hot-updater atomic swap to clear the LRU cache and record the active hash.
+   * Bind calibration hot-updater atomic swap to clear the LRU cache and record the active 3-tuple hashes.
    */
-  public bindCalibrationAtomicActivate(activeCalibrationHash: string): void {
-    this.lruCache.invalidateAndSwapCalibration(activeCalibrationHash)
+  public bindCalibrationAtomicActivate(
+    activeCalibrationHash: string,
+    activeCalibrationsSha256?: string
+  ): void {
+    this.lruCache.invalidateAndSwapCalibration(
+      activeCalibrationHash,
+      undefined,
+      activeCalibrationsSha256
+    )
     this.versions = {
       ...this.versions,
-      calibrationHash: activeCalibrationHash
+      calibrationHash: activeCalibrationHash,
+      calibrationsSha256: activeCalibrationsSha256 ?? ''
     }
   }
 
