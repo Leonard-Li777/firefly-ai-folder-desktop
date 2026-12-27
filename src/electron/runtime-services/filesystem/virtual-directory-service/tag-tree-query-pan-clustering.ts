@@ -10,7 +10,7 @@ import { normalizeClusterPath } from './pan-cluster-persistence'
 import {
   buildOntologyParentPrototypes,
   buildOverrideLockSets,
-  runPostClusterPrototypeCompetition,
+  runPostClusterPrototypeCompetitionWithDecision,
   scheduleOntologyTagEmbeddingBackfill,
   syncAbsorbedOntologyAncestors,
   type ActiveLeafClusterTarget,
@@ -1095,7 +1095,7 @@ export const tagTreeQueryPanClusteringMixin = {
     const remainingForCompetition = unhierarchizedTags.filter(
       t => !assignedMemberTags.has(t) && !isTagOverrideLocked(t)
     )
-    runPostClusterPrototypeCompetition({
+    await runPostClusterPrototypeCompetitionWithDecision({
       db: (this as any).db,
       wsKey: wsKeyForOverrides,
       rootGroupCode,

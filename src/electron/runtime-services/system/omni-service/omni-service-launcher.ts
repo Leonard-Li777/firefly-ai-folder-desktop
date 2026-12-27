@@ -937,9 +937,20 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         rid === 'decision-model-cpu-onnx-vnni' ||
         rid === 'decision-model-cpu-onnx-arm64'
     )
-    const syncDecisionRuntimeReady = async (ready: boolean): Promise<void> => {
+    const syncDecisionRuntimeReady = async (
+      ready: boolean,
+      ctx?: typeof host.currentLaunchCtx
+    ): Promise<void> => {
       try {
         const { getDecisionRuntimeSingleton } = await import('../../ai/decision-runtime-singleton')
+        if (
+          ready &&
+          (host.isIntentionalStopping ||
+            ctx?.intentionalKill ||
+            host.currentLaunchCtx?.intentionalKill)
+        ) {
+          return
+        }
         const decisionRuntime = getDecisionRuntimeSingleton()
         decisionRuntime.setReady(ready)
         logger.info(
@@ -1429,7 +1440,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
           LogCategory.SYSTEM,
           `[OmniService] firefly-omni 服务就绪并在 ${host.baseUrl} 正常监听 (gen=${launchGeneration})`
         )
-        await syncDecisionRuntimeReady(hasDecisionModelMount)
+        await syncDecisionRuntimeReady(hasDecisionModelMount, launchCtx)
         host.restartAttempts = 0
         // 探活就绪后，记录二进制签名，并开启开发态热更新监听
         host.spawnedBinarySignature = host.binarySignature(exePath)

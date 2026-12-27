@@ -193,6 +193,7 @@ export class DecisionRuntimeSingleton {
 
   public async requestDecisionUnload(signal?: AbortSignal): Promise<boolean> {
     if (signal?.aborted) {
+      this.modelReady = false
       return false
     }
     const baseUrl = this.resolveOmniBaseUrl().replace(/\/+$/, '')
@@ -225,8 +226,12 @@ export class DecisionRuntimeSingleton {
       }
       const data = (await resp.json()) as { unloaded?: unknown } | null
       const unloaded = Boolean(data && data.unloaded === true)
-      if (unloaded) {
-        this.modelReady = false
+      this.modelReady = false
+      if (!unloaded) {
+        logger.warn(
+          LogCategory.AI_SERVICE,
+          `[DecisionRuntime] requestDecisionUnload returned HTTP ${resp.status} without unloaded=true; degrading modelReady=false`
+        )
       }
       return unloaded
     } catch (err) {

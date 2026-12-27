@@ -9,6 +9,12 @@
  */
 import { logger, LogCategory, type MediaDomain } from '@firefly/shared'
 import type { DimensionGroup, DimensionTag } from '@firefly/types'
+import { getDecisionRuntimeSingleton } from '../../ai/decision-runtime-singleton'
+import {
+  DECISION_ESCAPE_OPTION_KEY,
+  type DecisionOptionSpec,
+  type DecisionQuestion
+} from '../../ai/decision-runtime-port'
 import { normalizeCodePath } from './tag-tree-query-path-utils'
 import {
   computeOntologyPrototypeEmbedding,
@@ -488,12 +494,19 @@ export function buildOntologyParentPrototypes(params: {
   }
 }
 
-/**
- * Step 6：聚类后统一原型竞争吸附（同域本体原型 +0.03 权威偏置 vs 本轮活跃末级簇原始质心）。
- * 当残余孤儿竞争胜出聚类簇 C 并归入时，同步更新内存计数与 `pan_cluster_snapshots` 持久化快照，
- * 确保下次 SWR 冷加载不丢失被吸附成员。
- */
-export function runPostClusterPrototypeCompetition(params: {
+/** Step 6 原型竞争吸附阈值常量（同步与决策仲裁异步版共享单一事实源） */
+export const COMPETITION_MIN_SIM = 0.64
+export const COMPETITION_HIGH_CONF = 0.74
+export const COMPETITION_MARGIN = 0.03
+export const ONTOLOGY_AUTHORITY_BIAS = 0.03
+
+/** Step 6 灰区决策模型仲裁默认参数 */
+export const DECISION_ONTOLOGY_MIN_CONFIDENCE = 0.55
+export const DECISION_ONTOLOGY_MAX_ITEMS = 24
+export const DECISION_ONTOLOGY_TIMEOUT_MS = 600
+export const DECISION_ONTOLOGY_MAX_CANDIDATES = 4
+
+export interface PostClusterPrototypeCompetitionParams {
   db: any
   wsKey: string | undefined
   rootGroupCode: string
@@ -530,28 +543,43 @@ export function runPostClusterPrototypeCompetition(params: {
     profile: string,
     dim: number
   ) => Map<string, number[]>
-}): void {
+}
+
+export interface DecisionCompetitionOptions {
+  timeoutMs?: number
+  maxItems?: number
+  minConfidence?: number
+}
+
+type PrototypeCompetitor =
+  | { kind: 'ontology'; entry: OntologyParentEntry; rawSim: number; score: number }
+  | { kind: 'cluster'; target: ActiveLeafClusterTarget; rawSim: number; score: number }
+
+interface EvaluatedCompetitionItem {
+  tag: DimensionTag
+  domain: MediaDomain
+  candidates: PrototypeCompetitor[]
+  best: PrototypeCompetitor
+  secondScore: number
+  vectorWinner?: PrototypeCompetitor
+  isGrayZone: boolean
+}
+
+function evaluateCompetitionItems(
+  params: PostClusterPrototypeCompetitionParams
+): EvaluatedCompetitionItem[] {
   const {
     db,
-    wsKey,
-    rootGroupCode,
     embeddingProfile,
     embeddingDim,
     remainingForCompetition,
     tagDomainMap,
     ontologyParentsByDomain,
     activeLeafClustersByDomain,
-    assignedMemberTags,
-    absorbedIntoOntologyMap,
-    tagFilesMap,
-    pathCountMap,
-    recordAbsorbedUnderOntology,
-    attachMemberUnderCluster,
-    resolveMemberFileSetAndCount,
     loadCachedTagEmbeddings
   } = params
 
-  if (remainingForCompetition.length === 0 || !db) return
+  if (remainingForCompetition.length === 0 || !db) return []
 
   const remKeys: string[] = []
   for (const u of remainingForCompetition) {
@@ -559,13 +587,7 @@ export function runPostClusterPrototypeCompetition(params: {
     if (u.tagValue) remKeys.push(u.tagValue)
   }
   const remEmbCache = loadCachedTagEmbeddings(db, remKeys, embeddingProfile, embeddingDim)
-  const COMPETITION_MIN_SIM = 0.64
-  const COMPETITION_HIGH_CONF = 0.74
-  const COMPETITION_MARGIN = 0.03
-  const ONTOLOGY_AUTHORITY_BIAS = 0.03
-
-  // 记录命中持久化聚类簇的增量成员，结束后按域回写 pan_cluster_snapshots
-  const dirtyClusterMembersByDomain = new Map<MediaDomain, Map<string, string[]>>()
+  const evaluated: EvaluatedCompetitionItem[] = []
 
   for (const u of remainingForCompetition) {
     const uVec =
@@ -581,24 +603,13 @@ export function runPostClusterPrototypeCompetition(params: {
     const domainLeafClusters = activeLeafClustersByDomain.get(domain) || []
     if (domainOntos.length === 0 && domainLeafClusters.length === 0) continue
 
-    type Competitor =
-      | { kind: 'ontology'; entry: OntologyParentEntry; rawSim: number; score: number }
-      | { kind: 'cluster'; target: ActiveLeafClusterTarget; rawSim: number; score: number }
-    let best: Competitor | undefined
-    let secondScore = Number.NEGATIVE_INFINITY
-
+    const candidates: PrototypeCompetitor[] = []
     for (const entry of domainOntos) {
       const proto = entry.prototypeEmbedding
       if (!proto || proto.length !== uVec.length) continue
       const rawSim = cosineSimilarityDense(uVec, proto)
       if (!Number.isFinite(rawSim)) continue
-      const score = rawSim + ONTOLOGY_AUTHORITY_BIAS
-      if (!best || score > best.score) {
-        if (best) secondScore = Math.max(secondScore, best.score)
-        best = { kind: 'ontology', entry, rawSim, score }
-      } else {
-        secondScore = Math.max(secondScore, score)
-      }
+      candidates.push({ kind: 'ontology', entry, rawSim, score: rawSim + ONTOLOGY_AUTHORITY_BIAS })
     }
     for (const target of domainLeafClusters) {
       if (target.memberTags.length >= MAX_CLUSTER_LEAF_CAPACITY) continue
@@ -606,129 +617,430 @@ export function runPostClusterPrototypeCompetition(params: {
       if (!cent || cent.length !== uVec.length) continue
       const rawSim = cosineSimilarityDense(uVec, cent)
       if (!Number.isFinite(rawSim)) continue
-      const score = rawSim
-      if (!best || score > best.score) {
-        if (best) secondScore = Math.max(secondScore, best.score)
-        best = { kind: 'cluster', target, rawSim, score }
-      } else {
-        secondScore = Math.max(secondScore, score)
-      }
+      candidates.push({ kind: 'cluster', target, rawSim, score: rawSim })
     }
 
-    if (
-      best &&
+    if (candidates.length === 0) continue
+
+    candidates.sort((a, b) => b.score - a.score)
+    const best = candidates[0]
+    const secondScore = candidates.length > 1 ? candidates[1].score : Number.NEGATIVE_INFINITY
+    const hasLowMargin =
+      Number.isFinite(secondScore) && best.score - secondScore < COMPETITION_MARGIN
+    const inGraySimBand = best.rawSim >= COMPETITION_MIN_SIM && best.rawSim < COMPETITION_HIGH_CONF
+
+    const vectorWinner =
       best.rawSim >= COMPETITION_MIN_SIM &&
       (!Number.isFinite(secondScore) ||
         best.score - secondScore >= COMPETITION_MARGIN ||
         best.rawSim >= COMPETITION_HIGH_CONF)
-    ) {
-      if (best.kind === 'ontology') {
-        recordAbsorbedUnderOntology(best.entry.tag, u, domain)
-      } else {
-        assignedMemberTags.add(u)
-        const target = best.target
-        target.memberTags.push(u)
-        attachMemberUnderCluster(
-          u,
-          target.clusterCode,
-          target.clusterCodePath,
-          target.clusterNamePath,
-          target.memberLevel,
-          domain
-        )
-        const { fileSet: updSet, fileCount: updCount } = resolveMemberFileSetAndCount(
-          target.memberTags
-        )
-        target.clusterNode.fileCount = updCount
-        if (target.clusterNode.meta) {
-          target.clusterNode.meta.clusterMemberCount = target.memberTags.length
-        }
-        if (tagFilesMap && updSet.size > 0) {
-          tagFilesMap.set(target.clusterCode, updSet)
-        }
-        if (pathCountMap) {
-          const normC = normalizeCodePath(target.clusterCodePath)
-          if (normC) pathCountMap[normC] = updCount
-        }
-        if (target.parentGroupNode && target.parentGroupCode) {
-          if (target.parentIsOntology) {
-            let list = absorbedIntoOntologyMap.get(target.parentGroupNode)
-            if (!list) {
-              list = []
-              absorbedIntoOntologyMap.set(target.parentGroupNode, list)
-            }
-            list.push(u)
-          } else {
-            // 普通多级 L1 容器同步增量文件集与计数
-            const parentSet = new Set<string>(tagFilesMap?.get(target.parentGroupCode) || [])
-            for (const fp of updSet) parentSet.add(fp)
-            if (parentSet.size > 0) {
-              target.parentGroupNode.fileCount = parentSet.size
-              if (tagFilesMap) {
-                tagFilesMap.set(target.parentGroupCode, parentSet)
-              }
-              if (pathCountMap && target.parentGroupNode.codePath) {
-                const normP = normalizeCodePath(target.parentGroupNode.codePath)
-                if (normP) pathCountMap[normP] = parentSet.size
-              }
-            }
-            if (target.parentGroupNode.meta) {
-              target.parentGroupNode.meta.clusterMemberCount =
-                (Number(target.parentGroupNode.meta.clusterMemberCount) || 0) + 1
-            }
-          }
-        }
+        ? best
+        : undefined
 
-        const winClusterId =
-          target.clusterId || (target.clusterNode.meta?.clusterId as string | undefined)
-        const memberKey = u.code || u.tagValue
-        if (wsKey && winClusterId && memberKey) {
-          let domMap = dirtyClusterMembersByDomain.get(domain)
-          if (!domMap) {
-            domMap = new Map<string, string[]>()
-            dirtyClusterMembersByDomain.set(domain, domMap)
-          }
-          let mList = domMap.get(winClusterId)
-          if (!mList) {
-            mList = []
-            domMap.set(winClusterId, mList)
-          }
-          mList.push(memberKey)
+    const isGrayZone = best.rawSim >= COMPETITION_MIN_SIM && (hasLowMargin || inGraySimBand)
+
+    evaluated.push({
+      tag: u,
+      domain,
+      candidates,
+      best,
+      secondScore,
+      vectorWinner,
+      isGrayZone
+    })
+  }
+
+  return evaluated
+}
+
+function describeCompetitor(comp: PrototypeCompetitor): {
+  label: string
+  kind: 'ontology' | 'cluster'
+} {
+  if (comp.kind === 'ontology') {
+    return {
+      label: (comp.entry.tag.tagValue || comp.entry.tag.code || '').trim(),
+      kind: 'ontology'
+    }
+  }
+  return {
+    label: (comp.target.clusterNode.tagValue || comp.target.clusterCode || '').trim(),
+    kind: 'cluster'
+  }
+}
+
+function applyCompetitionWinner(
+  params: PostClusterPrototypeCompetitionParams,
+  u: DimensionTag,
+  domain: MediaDomain,
+  winner: PrototypeCompetitor,
+  dirtyClusterMembersByDomain: Map<MediaDomain, Map<string, string[]>>
+): void {
+  const {
+    wsKey,
+    assignedMemberTags,
+    absorbedIntoOntologyMap,
+    tagFilesMap,
+    pathCountMap,
+    recordAbsorbedUnderOntology,
+    attachMemberUnderCluster,
+    resolveMemberFileSetAndCount
+  } = params
+
+  if (winner.kind === 'ontology') {
+    recordAbsorbedUnderOntology(winner.entry.tag, u, domain)
+    return
+  }
+
+  assignedMemberTags.add(u)
+  const target = winner.target
+  target.memberTags.push(u)
+  attachMemberUnderCluster(
+    u,
+    target.clusterCode,
+    target.clusterCodePath,
+    target.clusterNamePath,
+    target.memberLevel,
+    domain
+  )
+  const { fileSet: updSet, fileCount: updCount } = resolveMemberFileSetAndCount(target.memberTags)
+  target.clusterNode.fileCount = updCount
+  if (target.clusterNode.meta) {
+    target.clusterNode.meta.clusterMemberCount = target.memberTags.length
+  }
+  if (tagFilesMap && updSet.size > 0) {
+    tagFilesMap.set(target.clusterCode, updSet)
+  }
+  if (pathCountMap) {
+    const normC = normalizeCodePath(target.clusterCodePath)
+    if (normC) pathCountMap[normC] = updCount
+  }
+  if (target.parentGroupNode && target.parentGroupCode) {
+    if (target.parentIsOntology) {
+      let list = absorbedIntoOntologyMap.get(target.parentGroupNode)
+      if (!list) {
+        list = []
+        absorbedIntoOntologyMap.set(target.parentGroupNode, list)
+      }
+      list.push(u)
+    } else {
+      // 普通多级 L1 容器同步增量文件集与计数
+      const parentSet = new Set<string>(tagFilesMap?.get(target.parentGroupCode) || [])
+      for (const fp of updSet) parentSet.add(fp)
+      if (parentSet.size > 0) {
+        target.parentGroupNode.fileCount = parentSet.size
+        if (tagFilesMap) {
+          tagFilesMap.set(target.parentGroupCode, parentSet)
         }
+        if (pathCountMap && target.parentGroupNode.codePath) {
+          const normP = normalizeCodePath(target.parentGroupNode.codePath)
+          if (normP) pathCountMap[normP] = parentSet.size
+        }
+      }
+      if (target.parentGroupNode.meta) {
+        target.parentGroupNode.meta.clusterMemberCount =
+          (Number(target.parentGroupNode.meta.clusterMemberCount) || 0) + 1
       }
     }
   }
 
-  // 回写受影响域的 pan_cluster_snapshots（确保下次 SWR 冷加载不丢失 Step 6 吸附成员）
-  if (wsKey && dirtyClusterMembersByDomain.size > 0) {
-    for (const [dom, clusterAdditions] of dirtyClusterMembersByDomain.entries()) {
-      const existingSnaps = loadPanClusterSnapshots(db, wsKey, rootGroupCode, dom, embeddingProfile)
-      if (existingSnaps.length === 0) continue
-      let changed = false
-      const updatedSnaps = existingSnaps.map(snap => {
-        const added = clusterAdditions.get(snap.clusterId)
-        const mergedKeys =
-          added && added.length > 0
-            ? Array.from(new Set([...snap.memberTagKeys, ...added]))
-            : snap.memberTagKeys
-        if (mergedKeys.length !== snap.memberTagKeys.length) {
-          changed = true
-        }
-        return {
-          clusterId: snap.clusterId,
-          folderName: snap.displayName,
-          path: snap.path,
-          conceptCode: snap.conceptCode,
-          namingTier: snap.namingTier,
-          centroidEmbedding: snap.centroidEmbedding,
-          fingerprints: mergedKeys
-        }
-      })
-      if (changed) {
-        savePanClusterSnapshots(db, wsKey, rootGroupCode, dom, embeddingProfile, updatedSnaps)
+  const winClusterId =
+    target.clusterId || (target.clusterNode.meta?.clusterId as string | undefined)
+  const memberKey = u.code || u.tagValue
+  if (wsKey && winClusterId && memberKey) {
+    let domMap = dirtyClusterMembersByDomain.get(domain)
+    if (!domMap) {
+      domMap = new Map<string, string[]>()
+      dirtyClusterMembersByDomain.set(domain, domMap)
+    }
+    let mList = domMap.get(winClusterId)
+    if (!mList) {
+      mList = []
+      domMap.set(winClusterId, mList)
+    }
+    mList.push(memberKey)
+  }
+}
+
+function flushDirtyClusterSnapshots(
+  params: PostClusterPrototypeCompetitionParams,
+  dirtyClusterMembersByDomain: Map<MediaDomain, Map<string, string[]>>
+): void {
+  const { db, wsKey, rootGroupCode, embeddingProfile } = params
+  if (!wsKey || dirtyClusterMembersByDomain.size === 0) return
+
+  for (const [dom, clusterAdditions] of dirtyClusterMembersByDomain.entries()) {
+    const existingSnaps = loadPanClusterSnapshots(db, wsKey, rootGroupCode, dom, embeddingProfile)
+    if (existingSnaps.length === 0) continue
+    let changed = false
+    const updatedSnaps = existingSnaps.map(snap => {
+      const added = clusterAdditions.get(snap.clusterId)
+      const mergedKeys =
+        added && added.length > 0
+          ? Array.from(new Set([...snap.memberTagKeys, ...added]))
+          : snap.memberTagKeys
+      if (mergedKeys.length !== snap.memberTagKeys.length) {
+        changed = true
       }
+      return {
+        clusterId: snap.clusterId,
+        folderName: snap.displayName,
+        path: snap.path,
+        conceptCode: snap.conceptCode,
+        namingTier: snap.namingTier,
+        centroidEmbedding: snap.centroidEmbedding,
+        fingerprints: mergedKeys
+      }
+    })
+    if (changed) {
+      savePanClusterSnapshots(db, wsKey, rootGroupCode, dom, embeddingProfile, updatedSnaps)
     }
   }
+}
+
+/**
+ * Step 6：聚类后统一原型竞争吸附（同域本体原型 +0.03 权威偏置 vs 本轮活跃末级簇原始质心）。
+ * 当残余孤儿竞争胜出聚类簇 C 并归入时，同步更新内存计数与 `pan_cluster_snapshots` 持久化快照，
+ * 确保下次 SWR 冷加载不丢失被吸附成员。
+ */
+export function runPostClusterPrototypeCompetition(
+  params: PostClusterPrototypeCompetitionParams
+): void {
+  const evaluated = evaluateCompetitionItems(params)
+  if (evaluated.length === 0) return
+
+  const dirtyClusterMembersByDomain = new Map<MediaDomain, Map<string, string[]>>()
+  for (const item of evaluated) {
+    if (item.vectorWinner) {
+      applyCompetitionWinner(
+        params,
+        item.tag,
+        item.domain,
+        item.vectorWinner,
+        dirtyClusterMembersByDomain
+      )
+    }
+  }
+  flushDirtyClusterSnapshots(params, dirtyClusterMembersByDomain)
+}
+
+function rejectOnDecisionAbort(signal: AbortSignal): Promise<never> {
+  if (signal.aborted) {
+    return Promise.reject(new Error('decision_timeout'))
+  }
+  return new Promise<never>((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('decision_timeout')), { once: true })
+  })
+}
+
+/**
+ * Step 6 增强版：在纯向量竞争结果之上，对灰区项（Top-1 与 Top-2 差值 < COMPETITION_MARGIN
+ * 或 Top-1 余弦落在 [COMPETITION_MIN_SIM, COMPETITION_HIGH_CONF)）启用决策模型批量仲裁。
+ * - 决策模型未就绪、超时（默认 600ms）、降级 tier3_deterministic_fallback 或抛错时透明回退纯向量结果。
+ */
+export async function runPostClusterPrototypeCompetitionWithDecision(
+  params: PostClusterPrototypeCompetitionParams,
+  decisionOptions: DecisionCompetitionOptions = {}
+): Promise<void> {
+  const evaluated = evaluateCompetitionItems(params)
+  if (evaluated.length === 0) return
+
+  const winners = new Map<EvaluatedCompetitionItem, PrototypeCompetitor | undefined>()
+  const grayItems: EvaluatedCompetitionItem[] = []
+
+  for (const item of evaluated) {
+    winners.set(item, item.vectorWinner)
+    if (item.isGrayZone) {
+      grayItems.push(item)
+    }
+  }
+
+  let decisionRuntime: ReturnType<typeof getDecisionRuntimeSingleton> | undefined
+  let isDecisionReady = false
+  if (grayItems.length > 0) {
+    try {
+      decisionRuntime = getDecisionRuntimeSingleton()
+      isDecisionReady = Boolean(decisionRuntime?.isReady())
+    } catch (err) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[DecisionOntologyFusion] Decision runtime unavailable; falling back to vector competition: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      )
+    }
+  }
+
+  if (grayItems.length > 0 && isDecisionReady && decisionRuntime) {
+    const startMs = Date.now()
+    const timeoutMs = decisionOptions.timeoutMs ?? DECISION_ONTOLOGY_TIMEOUT_MS
+    const maxItems = Math.max(1, decisionOptions.maxItems ?? DECISION_ONTOLOGY_MAX_ITEMS)
+    const minConfidence = decisionOptions.minConfidence ?? DECISION_ONTOLOGY_MIN_CONFIDENCE
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    timer.unref?.()
+
+    let arbitrated = 0
+    let flipped = 0
+    let vetoed = 0
+
+    try {
+      for (let offset = 0; offset < grayItems.length; offset += maxItems) {
+        if (controller.signal.aborted) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[DecisionOntologyFusion] Timed out after ${timeoutMs}ms before processing batch offset=${offset}; keeping vector fallback`
+          )
+          break
+        }
+        const chunk = grayItems.slice(offset, offset + maxItems)
+        const optionMaps: Array<Map<string, PrototypeCompetitor>> = []
+        const stateItems: Array<{
+          id: string
+          tag: string
+          domain: MediaDomain
+          candidates: Array<{
+            key: string
+            kind: 'ontology' | 'cluster'
+            label: string
+            score: number
+          }>
+        }> = []
+        const questions: DecisionQuestion[] = []
+
+        for (let idx = 0; idx < chunk.length; idx += 1) {
+          const item = chunk[idx]
+          const topCandidates = item.candidates.slice(0, DECISION_ONTOLOGY_MAX_CANDIDATES)
+          const optionMap = new Map<string, PrototypeCompetitor>()
+          const options: DecisionOptionSpec[] = []
+          const stateCandidates: Array<{
+            key: string
+            kind: 'ontology' | 'cluster'
+            label: string
+            score: number
+          }> = []
+
+          for (let cIdx = 0; cIdx < topCandidates.length; cIdx += 1) {
+            const comp = topCandidates[cIdx]
+            const optKey = `opt_${cIdx}`
+            const desc = describeCompetitor(comp)
+            optionMap.set(optKey, comp)
+            options.push({
+              key: optKey,
+              description: `${desc.kind}: ${desc.label}`
+            })
+            stateCandidates.push({
+              key: optKey,
+              kind: desc.kind,
+              label: desc.label,
+              score: Number(comp.score.toFixed(4))
+            })
+          }
+          options.push({
+            key: DECISION_ESCAPE_OPTION_KEY,
+            description: 'None of the candidate categories fit this tag'
+          })
+
+          optionMaps.push(optionMap)
+          stateItems.push({
+            id: `item_${idx}`,
+            tag: (item.tag.tagValue || item.tag.code || '').trim(),
+            domain: item.domain,
+            candidates: stateCandidates
+          })
+          questions.push({
+            id: `q_${idx}`,
+            type: 'choice',
+            instructions: `Select the best parent ontology node or leaf cluster for tag item_${idx}, or choose ${DECISION_ESCAPE_OPTION_KEY} if none fit.`,
+            options,
+            candidateTruncated: item.candidates.length > DECISION_ONTOLOGY_MAX_CANDIDATES
+          })
+        }
+
+        const batchResult = await Promise.race([
+          decisionRuntime.cachingPort.batchEvaluate(
+            { task: 'ontology_cluster_gray_zone_arbitration', items: stateItems },
+            questions,
+            { signal: controller.signal }
+          ),
+          rejectOnDecisionAbort(controller.signal)
+        ])
+
+        if (controller.signal.aborted) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[DecisionOntologyFusion] Batch aborted after ${timeoutMs}ms; keeping vector fallback`
+          )
+          break
+        }
+        if (!batchResult || batchResult.tier === 'tier3_deterministic_fallback') {
+          const reason = batchResult?.degradeChain?.[0]?.reason || 'tier3_deterministic_fallback'
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[DecisionOntologyFusion] Decision engine degraded (${reason}); keeping vector fallback`
+          )
+          continue
+        }
+
+        for (let idx = 0; idx < chunk.length; idx += 1) {
+          const item = chunk[idx]
+          const answer = batchResult.answers[`q_${idx}`]
+          if (!answer || answer.type !== 'choice' || !answer.choiceKey) continue
+
+          if (answer.choiceKey === DECISION_ESCAPE_OPTION_KEY) {
+            if (item.best.rawSim < COMPETITION_HIGH_CONF) {
+              const prevWinner = winners.get(item)
+              winners.set(item, undefined)
+              if (prevWinner) {
+                vetoed += 1
+              }
+            }
+            continue
+          }
+
+          const chosen = optionMaps[idx].get(answer.choiceKey)
+          if (chosen && Number.isFinite(answer.confidence) && answer.confidence >= minConfidence) {
+            const prevWinner = winners.get(item)
+            winners.set(item, chosen)
+            arbitrated += 1
+            if (chosen !== prevWinner) {
+              flipped += 1
+            }
+          }
+        }
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[DecisionOntologyFusion] Decision arbitration failed; falling back to vector competition: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      )
+    } finally {
+      clearTimeout(timer)
+    }
+
+    const elapsedMs = Date.now() - startMs
+    logger.info(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[DecisionOntologyFusion] grayItems=${grayItems.length} arbitrated=${arbitrated} flipped=${flipped} vetoed=${vetoed} elapsedMs=${elapsedMs}`
+    )
+  }
+
+  const dirtyClusterMembersByDomain = new Map<MediaDomain, Map<string, string[]>>()
+  for (const item of evaluated) {
+    const finalWinner = winners.get(item)
+    if (finalWinner) {
+      applyCompetitionWinner(
+        params,
+        item.tag,
+        item.domain,
+        finalWinner,
+        dirtyClusterMembersByDomain
+      )
+    }
+  }
+  flushDirtyClusterSnapshots(params, dirtyClusterMembersByDomain)
 }
 
 /**
