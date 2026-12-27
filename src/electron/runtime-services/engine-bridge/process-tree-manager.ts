@@ -63,7 +63,8 @@ export class DefaultPlatformProcessTreeDriver implements IPlatformProcessTreeDri
 
     try {
       if (this.isWindows()) {
-        const res = await runTaskkillAsync(pid, { tree: false, timeoutMs: 5000 })
+        // @pitfall: 必须传 tree: true（taskkill /T /F），禁止改回 tree: false，否则只杀父进程会遗留 llama-server/ffmpeg 孤儿孙进程
+        const res = await runTaskkillAsync(pid, { tree: true, timeoutMs: 5000 })
         if (res.error || res.timedOut) {
           logger.warn(
             LogCategory.SYSTEM,
@@ -74,11 +75,40 @@ export class DefaultPlatformProcessTreeDriver implements IPlatformProcessTreeDri
         }
         return res.exitCode === 0 || res.exitCode === 128
       } else {
-        process.kill(pid, 'SIGKILL')
-        return true
+        const sendSignal = (sig: NodeJS.Signals): boolean => {
+          try {
+            process.kill(-pid, sig)
+            return true
+          } catch (groupErr: any) {
+            if (groupErr?.code === 'ESRCH') {
+              try {
+                process.kill(pid, sig)
+                return true
+              } catch (pidErr: any) {
+                return pidErr?.code === 'ESRCH'
+              }
+            }
+            try {
+              process.kill(pid, sig)
+              return true
+            } catch (pidErr: any) {
+              return pidErr?.code === 'ESRCH'
+            }
+          }
+        }
+        sendSignal('SIGTERM')
+        await new Promise(resolve => setTimeout(resolve, 500))
+        if (this.isPidAlive(pid) === false) {
+          return true
+        }
+        return sendSignal('SIGKILL')
       }
     } catch (err) {
-      logger.warn(LogCategory.SYSTEM, `[ProcessTreeManager] terminateProcess 异常 (pid=${pid}):`, err)
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[ProcessTreeManager] terminateProcess 异常 (pid=${pid}):`,
+        err
+      )
       return false
     }
   }
@@ -239,13 +269,12 @@ export class ProcessTreeManager {
    */
   isProcessTreeExited(identity: ProcessTreeIdentity): boolean | 'unknown' {
     // 1. 若持有 JobObject 句柄，优先核验 JobObject 活跃进程计数
+    // @pitfall: 默认驱动无法跨边界读取原生 JobObject 活跃计数时会返回 'unknown'，必须 fall-through 到
+    // PID 存活 + 启动时间核验，禁止在此处直接 return 'unknown' 造成终止确认死等。
     if (identity.treeHandle) {
       const jobStatus = this.driver.isJobExited(identity.treeHandle)
       if (jobStatus === false) {
         return false // JobObject 中明确仍有活跃进程
-      }
-      if (jobStatus === 'unknown') {
-        return 'unknown'
       }
     }
 

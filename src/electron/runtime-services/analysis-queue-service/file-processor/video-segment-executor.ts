@@ -113,6 +113,8 @@ export interface ExecuteSingleVideoSegmentInput {
     | 'signal'
   >
   signal?: AbortSignal
+  /** 外部抢占让路谓词（如 ResourceArbiter / QueueYieldPort 触发，用于显式区分抢占中止与真实崩溃） */
+  isPreempted?: () => boolean
   deps: VideoSegmentExecutorDeps
 }
 
@@ -158,9 +160,13 @@ export async function executeSingleVideoSegment(
     return { outcome: 'skipped', frameCount: 0, reason: 'cas_not_claimed' }
   }
 
+  let settled = false
+  let abortedByPreemption = false
+
   // 3. 强制截断终点，防尾片 30s 容差合并 (FIN-14) 越过有效上限
   const effectiveChunkEnd = Math.min(endPtsSec, effectiveLimitSec)
   if (effectiveChunkEnd <= startPtsSec) {
+    settled = true
     deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
     return { outcome: 'skipped', frameCount: 0, reason: 'beyond_effective_limit' }
   }
@@ -171,6 +177,7 @@ export async function executeSingleVideoSegment(
         LogCategory.ANALYSIS_QUEUE,
         `[视频补全] 应用正在退出，短路跳过切片 ${segmentIndex} 感知请求: ${filePath}`
       )
+      settled = true
       deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
       return { outcome: 'skipped', frameCount: 0, reason: 'quitting' }
     }
@@ -201,14 +208,21 @@ export async function executeSingleVideoSegment(
       }
     )
 
-    if (perceiveOutcome.aborted || signal?.aborted || processReaper.isQuittingState()) {
+    if (
+      perceiveOutcome.aborted ||
+      signal?.aborted ||
+      input.isPreempted?.() ||
+      processReaper.isQuittingState()
+    ) {
+      abortedByPreemption = true
+      settled = true
       deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
       return {
         outcome: 'aborted',
         frameCount: 0,
         reason: processReaper.isQuittingState()
           ? 'quitting after perceive'
-          : 'aborted after perceive'
+          : 'aborted_by_preemption'
       }
     }
 
@@ -332,11 +346,26 @@ export async function executeSingleVideoSegment(
       queueFtsSync: deps.queueFtsSync
     })
 
+    settled = true
     return { outcome: 'completed', frameCount: chunkFrames.length }
   } catch (err: any) {
-    if (signal?.aborted || err?.name === 'AbortError') {
+    // @pitfall: 必须显式区分 isAbortedByPreemption（仅抢占/合作取消走零毒药 rollbackVideoSegmentProcessing），
+    // 真实崩溃/解码异常必须继续走 markVideoSegmentFailedOrPending 累加失败重试计数，严禁将真崩溃误回滚导致死循环。
+    const isAbortedByPreemption = Boolean(
+      signal?.aborted ||
+      input.isPreempted?.() ||
+      err?.name === 'AbortError' ||
+      err?.message === 'Aborted'
+    )
+    if (isAbortedByPreemption) {
+      abortedByPreemption = true
+      settled = true
       deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
-      return { outcome: 'aborted', frameCount: 0, reason: err?.message || 'aborted' }
+      return {
+        outcome: 'aborted',
+        frameCount: 0,
+        reason: err?.message || 'aborted_by_preemption'
+      }
     }
     const visualDecision = classifyVisualPerceptionError(err)
     const reason = err?.message || String(err)
@@ -442,7 +471,13 @@ export async function executeSingleVideoSegment(
       }
     }
     logger.warn(LogCategory.ANALYSIS_QUEUE, `[视频补全] 片段 ${segmentIndex} 分析异常: ${reason}`)
+    settled = true
     deps.databaseService.markVideoSegmentFailedOrPending(fileFingerprint, segmentIndex, reason)
     return { outcome: 'failed', frameCount: 0, reason }
+  } finally {
+    // @pitfall: finally 收口兜底 — 若因抢占中止提前退出且尚未落账，确保整片原子回滚为 pending 且不消耗毒药计数
+    if (!settled && (abortedByPreemption || signal?.aborted || input.isPreempted?.())) {
+      deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
+    }
   }
 }

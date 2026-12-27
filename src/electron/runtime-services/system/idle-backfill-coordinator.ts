@@ -124,6 +124,10 @@ export interface IdleBackfillCoordinatorDeps {
   enqueueAutoRecovery?: typeof enqueueRecovery
   setRendererThumbPausedByVram?: (paused: boolean) => void
   getRendererThumbPendingCount?: () => number
+  /** 外部资源压力到达时通知视频单切片回填器执行 <1s 合作取消让路 */
+  onYieldVideoBackfill?: (reason: string) => void
+  /** 外部资源压力到达时通知决策空闲回填队列执行 300ms 合作取消让路 */
+  onYieldDecisionBackfill?: (reason: string) => void
   now?: () => number
   debounceMs?: number
   cooldownMs?: number
@@ -188,6 +192,8 @@ export class IdleBackfillCoordinator {
   private evaluating = false
   private dispatching = false
   private evalEpoch = 0
+  /** 上游 QueueYieldPort / ResourceArbiter 外部压力标记（同步置位 + 递增 evalEpoch 防 TOCTOU） */
+  private externalPressureActive = false
   private pendingReevaluate = false
   private pendingReevaluateReason: IdleBackfillTriggerReason | null = null
   private pendingReevaluateSkipVideoStart = false
@@ -770,9 +776,59 @@ export class IdleBackfillCoordinator {
     return maxBudget
   }
 
+  public getEvalEpoch(): number {
+    return this.evalEpoch
+  }
+
+  public isExternalPressureActive(): boolean {
+    return this.externalPressureActive
+  }
+
+  /**
+   * 接入上游 QueueYieldPort 压力信号：
+   * 压力到达时同步置位 externalPressureActive 并同步递增 evalEpoch（防 TOCTOU），
+   * 级联通知 B 类视频切片、决策回填与渲染器补图（仅置 pausedByVramLease，不销毁在途隐藏 BrowserWindow）。
+   * 严格保留 B ⊥ D3 与 isUserPaused / isSystemQuotaPaused / isWeMMWaveActive 门禁。
+   */
+  public onExternalResourcePressure(active: boolean, reason = 'arbiter_pressure'): number {
+    this.externalPressureActive = active
+    if (active) {
+      this.evalEpoch += 1
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer)
+        this.debounceTimer = null
+      }
+      if (this.phase === 'debouncing' || this.phase === 'p2_env_recovery') {
+        this.setPhase('inactive')
+      }
+      const setThumbPaused =
+        this.deps.setRendererThumbPausedByVram ??
+        ((paused: boolean) => rendererThumbnailBackfillService.setPausedByVramLease(paused))
+      setThumbPaused(true)
+      this.deps.onYieldVideoBackfill?.(reason)
+      this.deps.onYieldDecisionBackfill?.(reason)
+    } else {
+      const setThumbPaused =
+        this.deps.setRendererThumbPausedByVram ??
+        ((paused: boolean) => rendererThumbnailBackfillService.setPausedByVramLease(paused))
+      setThumbPaused(false)
+    }
+    return this.evalEpoch
+  }
+
+  /** 订阅 LiveQueueYieldAdapter 等 QueueYieldPort 压力广播 */
+  public bindQueueYieldPort(port: {
+    subscribe: (listener: (epoch: number, reason: string) => void) => () => void
+  }): () => void {
+    return port.subscribe((_epoch, reason) => {
+      this.onExternalResourcePressure(true, reason)
+    })
+  }
+
   private isStillEligible(expectedEpoch: number): boolean {
     return (
       expectedEpoch === this.evalEpoch &&
+      !this.externalPressureActive &&
       !this.deps.isMainQueueActive() &&
       !this.deps.isUserPaused?.() &&
       !this.deps.isSystemQuotaPaused?.() &&
@@ -793,6 +849,7 @@ export class IdleBackfillCoordinator {
       return
     }
     if (
+      this.externalPressureActive ||
       this.deps.isMainQueueActive() ||
       this.deps.isUserPaused?.() ||
       this.deps.isSystemQuotaPaused?.() ||

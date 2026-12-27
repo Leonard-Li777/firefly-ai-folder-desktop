@@ -1,18 +1,15 @@
 /**
- * 单机算力二方互斥租约 (LocalInferenceLease, ADR-0086)
+ * 单机算力二方互斥租约薄语义 Facade (LocalInferenceLease, ADR-0086)
  *
- * 二方仲裁优先级：
- *   文件分析队列（队列级持有，owner = 'queue'） > 通道 B（用户显式触发规则生成，owner = 'channel_b'）
- *
- * 核心不变量：
- * 1. 文件分析队列抢占通道 B 时，仅向通道 B 触发中止（返回 ENGINE_BUSY）；
- * 2. 若底层推理引擎不支持硬取消（hardCancelable = false），绝不提前释放 lease，
- *    保持占位直至通道 B 推理的 finally 回调单次释放，避免底层显存双推理并发踩踏；
- * 3. 文件分析队列在等待通道 B 退出时执行有界等待（超时仅记录 logger.warn 并返回 busy 退避，绝不误判文件分析失败）；
- * 4. 维护 60s TTL 的 pendingCancelSignals 集合，妥善处理乱序到达的 cancel 请求防漏锁与内存泄漏。
+ * 将原独立状态机收口至 Deep Module 1 ResourceArbiter：
+ * - 队列 (owner = 'queue') -> P1；通道 B (owner = 'channel_b') -> P2；
+ * - tryAcquireForChannelB 经由纯内存 ResourceArbiter.tryAdmitSync 落账排他槽并暴露 leaseId（供下游 parentLeaseId 嵌套）；
+ * - acquireForQueue 具备首次 in-flight 等待 Promise 缓存，100% 保持 5s 有界等待、60s 乱序取消与并发重入契约。
  */
 
 import { LogCategory, logger } from '@firefly/shared'
+import { LeaseHandle, ResourceArbiter, resourceArbiter } from '../resource-arbiter'
+import { ChannelBCancelRegistry } from './channel-b-cancel-registry'
 
 export type InferenceLeaseOwner = 'queue' | 'channel_b'
 
@@ -23,84 +20,78 @@ export interface ActiveChannelBLease {
   preemptedByQueue: boolean
   cancelRequested: boolean
   released: boolean
+  arbiterLease: LeaseHandle
   releaseWaiters: Array<() => void>
 }
 
-const PENDING_CANCEL_TTL_MS = 60_000
+const EXCLUSIVE_SLOT = ['local_inference:exclusive'] as const
 
 export class LocalInferenceLease {
   private static instance: LocalInferenceLease
 
+  private readonly arbiter: ResourceArbiter
+  private readonly cancelRegistry = new ChannelBCancelRegistry()
   private queueHoldCount = 0
+  private queueArbiterLease: LeaseHandle | null = null
   private activeChannelB: ActiveChannelBLease | null = null
-  private readonly pendingCancelSignals = new Map<string, number>()
+  private inFlightQueueWait: Promise<boolean> | null = null
+
+  constructor(arbiter: ResourceArbiter = resourceArbiter) {
+    this.arbiter = arbiter
+  }
 
   static getInstance(): LocalInferenceLease {
     if (!LocalInferenceLease.instance) {
-      LocalInferenceLease.instance = new LocalInferenceLease()
+      LocalInferenceLease.instance = new LocalInferenceLease(resourceArbiter)
     }
     return LocalInferenceLease.instance
   }
 
-  private pruneExpiredCancelSignals(): void {
-    const now = Date.now()
-    for (const [id, expiresAt] of this.pendingCancelSignals.entries()) {
-      if (expiresAt <= now) {
-        this.pendingCancelSignals.delete(id)
-      }
-    }
-  }
-
-  /**
-   * 队列是否正在持有算力（支持队列级重入计数）
-   */
   isQueueActive(): boolean {
     return this.queueHoldCount > 0
   }
 
-  /**
-   * 通道 B 是否正在占位（含正在等待不可硬取消任务结束的阶段）
-   */
   isChannelBActive(): boolean {
     return this.activeChannelB !== null && !this.activeChannelB.released
   }
 
-  /**
-   * 文件分析队列申请租约：
-   * - 若通道 B 正在运行，立即发出抢占中止信号（仅通道 B 收到 ENGINE_BUSY）；
-   * - 始终等待通道 B 的 finally 单次释放完成后才交接给队列（有界等待，超时仅 logger.warn 并返回 acquired=false 供退避重试）。
-   */
+  getActiveQueueLeaseId(): string | undefined {
+    return this.queueArbiterLease && !this.queueArbiterLease.isReleased()
+      ? this.queueArbiterLease.leaseId
+      : undefined
+  }
+
   async acquireForQueue(
     waitTimeoutMs = 5_000
-  ): Promise<{ acquired: boolean; release: () => void }> {
+  ): Promise<{ acquired: boolean; leaseId?: string; release: () => void }> {
     if (this.activeChannelB && !this.activeChannelB.released) {
       const target = this.activeChannelB
       target.preemptedByQueue = true
       if (!target.abortController.signal.aborted) {
         target.abortController.abort(new Error('ENGINE_BUSY'))
       }
-
-      const waited = await new Promise<boolean>(resolve => {
-        let settled = false
-        const timer = setTimeout(() => {
-          if (!settled) {
-            settled = true
-            resolve(false)
-          }
-        }, waitTimeoutMs)
-        if (typeof timer.unref === 'function') {
-          timer.unref()
-        }
-
-        target.releaseWaiters.push(() => {
-          if (!settled) {
-            settled = true
-            clearTimeout(timer)
-            resolve(true)
-          }
+      if (!this.inFlightQueueWait) {
+        this.inFlightQueueWait = new Promise<boolean>(resolve => {
+          let settled = false
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true
+              resolve(false)
+            }
+          }, waitTimeoutMs)
+          if (typeof timer.unref === 'function') timer.unref()
+          target.releaseWaiters.push(() => {
+            if (!settled) {
+              settled = true
+              clearTimeout(timer)
+              resolve(true)
+            }
+          })
+        }).finally(() => {
+          this.inFlightQueueWait = null
         })
-      })
-
+      }
+      const waited = await this.inFlightQueueWait
       if (!waited && this.isChannelBActive()) {
         logger.warn(
           LogCategory.ANALYSIS_QUEUE,
@@ -110,44 +101,63 @@ export class LocalInferenceLease {
       }
     }
 
+    if (this.queueHoldCount === 0) {
+      const res = this.arbiter.tryAdmitSync({
+        callerId: 'analysis_queue',
+        priority: 'P1',
+        targets: [],
+        exclusiveSlotKeys: EXCLUSIVE_SLOT,
+        cancelable: true
+      })
+      if (!res.admitted) return { acquired: false, release: () => {} }
+      this.queueArbiterLease = res.lease
+    }
+
     this.queueHoldCount++
+    const leaseId = this.queueArbiterLease?.leaseId
     let released = false
     return {
       acquired: true,
+      leaseId,
       release: () => {
         if (released) return
         released = true
         this.queueHoldCount = Math.max(0, this.queueHoldCount - 1)
+        if (this.queueHoldCount === 0 && this.queueArbiterLease) {
+          const toRelease = this.queueArbiterLease
+          this.queueArbiterLease = null
+          void toRelease.release()
+        }
       }
     }
   }
 
-  /**
-   * 通道 B 申请租约：
-   * - 若文件分析队列正在占用或已有通道 B 运行，直接返回 ENGINE_BUSY；
-   * - 若该 signalId 已提前收到取消信号（乱序到达），直接消费并返回 GENERATION_ABORTED。
-   */
   tryAcquireForChannelB(
     signalId: string,
     options?: { hardCancelable?: boolean }
   ):
     | {
         acquired: true
+        leaseId: string
         abortController: AbortController
         isPreemptedByQueue: () => boolean
         release: () => void
       }
     | { acquired: false; errorCode: 'ENGINE_BUSY' | 'GENERATION_ABORTED' } {
-    this.pruneExpiredCancelSignals()
-
-    if (this.pendingCancelSignals.has(signalId)) {
-      this.pendingCancelSignals.delete(signalId)
+    if (this.cancelRegistry.consume(signalId)) {
       return { acquired: false, errorCode: 'GENERATION_ABORTED' }
     }
-
     if (this.queueHoldCount > 0 || this.isChannelBActive()) {
       return { acquired: false, errorCode: 'ENGINE_BUSY' }
     }
+    const admit = this.arbiter.tryAdmitSync({
+      callerId: `channel_b:${signalId}`,
+      priority: 'P2',
+      targets: [],
+      exclusiveSlotKeys: EXCLUSIVE_SLOT,
+      cancelable: options?.hardCancelable ?? false
+    })
+    if (!admit.admitted) return { acquired: false, errorCode: 'ENGINE_BUSY' }
 
     const lease: ActiveChannelBLease = {
       signalId,
@@ -156,42 +166,35 @@ export class LocalInferenceLease {
       preemptedByQueue: false,
       cancelRequested: false,
       released: false,
+      arbiterLease: admit.lease,
       releaseWaiters: []
     }
     this.activeChannelB = lease
 
-    // 严格单次释放，仅由调用方 finally 触发（即使不可硬取消也绝不提前释放）
     const release = () => {
       if (lease.released) return
       lease.released = true
-      if (this.activeChannelB === lease) {
-        this.activeChannelB = null
-      }
-      const waiters = lease.releaseWaiters.splice(0)
-      for (const wake of waiters) {
+      if (this.activeChannelB === lease) this.activeChannelB = null
+      void lease.arbiterLease.release()
+      for (const wake of lease.releaseWaiters.splice(0)) {
         try {
           wake()
-        } catch {
-          // 忽略唤醒回调异常
-        }
+        } catch {}
       }
     }
 
     return {
       acquired: true,
+      leaseId: admit.lease.leaseId,
       abortController: lease.abortController,
       isPreemptedByQueue: () => lease.preemptedByQueue,
       release
     }
   }
 
-  /**
-   * 取消指定 signalId 的通道 B 生成任务（支持乱序到达：登记至 60s TTL pendingCancelSignals）
-   */
   cancelChannelB(signalId: string): { cancelled: boolean; deferred?: boolean } {
-    this.pruneExpiredCancelSignals()
+    this.cancelRegistry.prune()
     if (!signalId) return { cancelled: false }
-
     if (
       this.activeChannelB &&
       this.activeChannelB.signalId === signalId &&
@@ -201,22 +204,24 @@ export class LocalInferenceLease {
       if (!this.activeChannelB.abortController.signal.aborted) {
         this.activeChannelB.abortController.abort(new Error('GENERATION_ABORTED'))
       }
-      return {
-        cancelled: true,
-        // 若底层不可硬取消，标记 deferred=true 供 UI 展示「正在停止」，租约仍在 finally 释放
-        ...(this.activeChannelB.hardCancelable ? {} : { deferred: true })
-      }
+      return { cancelled: true, ...(this.activeChannelB.hardCancelable ? {} : { deferred: true }) }
     }
-
-    // 乱序取消（cancel 先于 generate 到达）：登记 60s TTL
-    this.pendingCancelSignals.set(signalId, Date.now() + PENDING_CANCEL_TTL_MS)
+    this.cancelRegistry.defer(signalId)
     return { cancelled: true, deferred: true }
   }
 
   resetForTest(): void {
     this.queueHoldCount = 0
-    this.activeChannelB = null
-    this.pendingCancelSignals.clear()
+    if (this.queueArbiterLease) {
+      void this.queueArbiterLease.release()
+      this.queueArbiterLease = null
+    }
+    if (this.activeChannelB) {
+      void this.activeChannelB.arbiterLease.release()
+      this.activeChannelB = null
+    }
+    this.inFlightQueueWait = null
+    this.cancelRegistry.clear()
   }
 }
 

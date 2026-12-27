@@ -49,6 +49,7 @@ import {
   type DirectoryPlanOutput
 } from './task-specs'
 import { OmniService } from '../system/omni-service'
+import { resourceArbiter } from '../resource-arbiter'
 import { modularResourceService } from '../system/modular-resource-service'
 import { EngineBridgeService, engineBridgeService } from '../engine-bridge/engine-bridge-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
@@ -1100,17 +1101,36 @@ export class LlmGatewayService implements ILlmGatewayService {
       headers['Authorization'] = `Bearer ${token}`
     }
 
+    const admission = await resourceArbiter.admit({
+      callerId: 'llm_gateway_pocket_cpu',
+      priority: 'P1',
+      targets: ['omni_ort'],
+      ep: 'cpu',
+      estimatedRamMb: 380,
+      cancellable: true
+    })
+    const lease = admission.lease
+    const leaseSignal =
+      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
+    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
+
     let res: Response
     try {
       res = await fetch(`${baseUrl}/v1/chat/completions`, {
         method: 'POST',
         headers,
         body: JSON.stringify(reqBody),
-        signal
+        signal: combinedController.signal
       })
     } catch (err: any) {
-      if (signal?.aborted) {
-        if (signal.reason instanceof LlmGatewayError) {
+      if (signal?.aborted || combinedController.signal.aborted) {
+        if (signal?.reason instanceof LlmGatewayError) {
           throw signal.reason
         }
         throw new LlmGatewayError('CANCELLED', '请求已被取消')
@@ -1118,6 +1138,10 @@ export class LlmGatewayService implements ILlmGatewayService {
       this.cpuRuntimeState = 'failed'
       this.notifySnapshotChanged('cpu_connection_lost')
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      leaseSignal?.removeEventListener('abort', onLeaseAbort)
+      await lease?.release()
     }
 
     if (!res.ok) {
@@ -1306,17 +1330,36 @@ export class LlmGatewayService implements ILlmGatewayService {
       headers['Authorization'] = `Bearer ${token}`
     }
 
+    const admission = await resourceArbiter.admit({
+      callerId: 'llm_gateway_pocket_cpu',
+      priority: 'P1',
+      targets: ['omni_ort'],
+      ep: 'cpu',
+      estimatedRamMb: 380,
+      cancellable: true
+    })
+    const lease = admission.lease
+    const leaseSignal =
+      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
+    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
+
     let res: Response
     try {
       res = await fetch(`${baseUrl}/v1/chat/completions`, {
         method: 'POST',
         headers,
         body: JSON.stringify(reqBody),
-        signal
+        signal: combinedController.signal
       })
     } catch (err: any) {
-      if (signal?.aborted) {
-        if (signal.reason instanceof LlmGatewayError) {
+      if (signal?.aborted || combinedController.signal.aborted) {
+        if (signal?.reason instanceof LlmGatewayError) {
           throw signal.reason
         }
         throw new LlmGatewayError('CANCELLED', '请求已被取消')
@@ -1324,6 +1367,10 @@ export class LlmGatewayService implements ILlmGatewayService {
       this.cpuRuntimeState = 'failed'
       this.notifySnapshotChanged('cpu_connection_lost')
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      leaseSignal?.removeEventListener('abort', onLeaseAbort)
+      await lease?.release()
     }
 
     if (!res.ok) {
@@ -1421,41 +1468,67 @@ export class LlmGatewayService implements ILlmGatewayService {
     body: Record<string, unknown>,
     signal?: AbortSignal
   ): Promise<any> {
-    let localUrl = await this.ensureLocalEngineReady(signal, false)
+    const admission = await resourceArbiter.admit({
+      callerId: 'llm_gateway_local_engine',
+      priority: 'P1',
+      targets: ['ai_engine_llm'],
+      ep: 'gpu',
+      estimatedRamMb: 512,
+      estimatedVramMb: 2048,
+      cancellable: true
+    })
+    const lease = admission.lease
+    const leaseSignal =
+      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
+    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let res: Response
-      try {
-        res = await fetch(`${localUrl}/v1/chat/completions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          signal
-        })
-      } catch (err: any) {
-        if (signal?.aborted) {
-          if (signal.reason instanceof LlmGatewayError) {
-            throw signal.reason
+    try {
+      let localUrl = await this.ensureLocalEngineReady(combinedController.signal, false)
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let res: Response
+        try {
+          res = await fetch(`${localUrl}/v1/chat/completions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: combinedController.signal
+          })
+        } catch (err: any) {
+          if (signal?.aborted || combinedController.signal.aborted) {
+            if (signal?.reason instanceof LlmGatewayError) {
+              throw signal.reason
+            }
+            throw new LlmGatewayError('CANCELLED', '请求已被取消')
           }
-          throw new LlmGatewayError('CANCELLED', '请求已被取消')
+          throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
         }
-        throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
-      }
 
-      if (res.status === 503 && attempt === 0) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          '[LlmGateway] 本地高级引擎返回 503（可能刚休眠或重启），触发一次主动拉起后重试'
-        )
-        localUrl = await this.ensureLocalEngineReady(signal, true)
-        continue
-      }
+        if (res.status === 503 && attempt === 0) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            '[LlmGateway] 本地高级引擎返回 503（可能刚休眠或重启），触发一次主动拉起后重试'
+          )
+          localUrl = await this.ensureLocalEngineReady(combinedController.signal, true)
+          continue
+        }
 
-      if (!res.ok) {
-        throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
-      }
+        if (!res.ok) {
+          throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
+        }
 
-      return await res.json()
+        return await res.json()
+      }
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      leaseSignal?.removeEventListener('abort', onLeaseAbort)
+      await lease?.release()
     }
 
     throw new LlmGatewayError('ENGINE_CRASHED', '本地高级引擎推理失败 (status=503)')

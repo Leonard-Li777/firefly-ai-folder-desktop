@@ -480,14 +480,28 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         '--tray',
         ...(activeLanguage ? [`--lang=${activeLanguage}`] : [])
       ]
-      const child = spawn(exePath, spawnArgs, {
-        detached: true,
-        stdio: ['pipe', 'pipe', 'ignore'],
-        windowsHide: true,
-        env
-      })
-      this.process = child
+      let child!: ReturnType<typeof spawn>
       const childEpoch = ++this.spawnEpoch
+      const treeResult = this.processTreeManager.createProcessTreeWithFailChain({
+        targetId: 'firefly-ai-engine',
+        generation: childEpoch,
+        spawnSuspendedProcess: () => {
+          child = spawn(exePath, spawnArgs, {
+            detached: true,
+            stdio: ['pipe', 'pipe', 'ignore'],
+            windowsHide: true,
+            env
+          })
+          return { pid: child.pid ?? 0 }
+        }
+      })
+      if ('error' in treeResult) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineBridge] ProcessTreeManager 进程树登记失败 (gen=${childEpoch})`
+        )
+      }
+      this.process = child
       this.lastSelfKillAt = 0
       this.lastSpawnedExePath = exePath
       this.attachStdoutReadyListener(child)

@@ -157,6 +157,9 @@ export class VideoSegmentBackfillWorker {
   private lastReportedPctByFile = new Map<string, number>()
   /** 本轮回填中跨设备缺失的原文件跳过集，防止 missing_file 不改 DB 状态导致 50ms 热循环死锁 */
   private sessionMissingFiles = new Set<string>()
+  /** 纯内存连续抢占退避状态（Zero DB Migration：不新增表列，防止压力抖动时频繁启停空转） */
+  private consecutivePreemptCount = 0
+  private preemptBackoffUntilMs = 0
 
   constructor(private readonly deps: VideoSegmentBackfillWorkerDeps) {}
 
@@ -199,6 +202,13 @@ export class VideoSegmentBackfillWorker {
     if (!isManual && this.deps.isUserPaused?.()) {
       return false
     }
+    if (!isManual && Date.now() < this.preemptBackoffUntilMs) {
+      return false
+    }
+    if (isManual) {
+      this.consecutivePreemptCount = 0
+      this.preemptBackoffUntilMs = 0
+    }
     if (this.deps.isMainQueueActive()) {
       return false
     }
@@ -230,6 +240,45 @@ export class VideoSegmentBackfillWorker {
     if (this.running) {
       this.abortCurrent()
     }
+  }
+
+  /**
+   * 外部 ResourceArbiter / QueueYieldPort 压力抢占让路（< 1,000 ms 合作取消）：
+   * 立即触发 AbortController 中止在途切片并记录纯内存指数退避（1s → 2s → 4s… 上限 30s），
+   * 由 executeSingleVideoSegment 区分 isAbortedByPreemption 执行零毒药整片回滚。
+   *
+   * @pitfall: 退避状态严格保持纯内存（Zero DB Migration），且仅由外部压力抢占触发；
+   * 严禁把真实解码/推理崩溃误归类为抢占退避，防止毒药切片绕过重试熔断。
+   */
+  public requestPreemptionYield(reason = 'arbiter_pressure'): number {
+    this.consecutivePreemptCount += 1
+    const backoffMs = Math.min(30_000, 1_000 * Math.pow(2, this.consecutivePreemptCount - 1))
+    this.preemptBackoffUntilMs = Date.now() + backoffMs
+    logger.info(
+      LogCategory.ANALYSIS_QUEUE,
+      `[视频补全] 收到外部资源压力抢占 (${reason})，执行合作取消让路并退避 ${backoffMs}ms (连续第 ${this.consecutivePreemptCount} 次)`
+    )
+    if (this.running) {
+      this.abortCurrent()
+    }
+    return backoffMs
+  }
+
+  /** 读取当前纯内存连续抢占退避状态（供测试与诊断观测） */
+  public getPreemptionBackoffState(): {
+    consecutivePreemptCount: number
+    preemptBackoffUntilMs: number
+  } {
+    return {
+      consecutivePreemptCount: this.consecutivePreemptCount,
+      preemptBackoffUntilMs: this.preemptBackoffUntilMs
+    }
+  }
+
+  /** 成功完成或手动恢复后清零纯内存抢占退避计数 */
+  public resetPreemptionBackoff(): void {
+    this.consecutivePreemptCount = 0
+    this.preemptBackoffUntilMs = 0
   }
 
   /**

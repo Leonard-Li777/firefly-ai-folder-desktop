@@ -14,6 +14,13 @@ import type {
   DecisionRouteAction,
   DecisionRuntimePort
 } from '../ai/decision-runtime-port'
+import { resourceArbiter } from '../resource-arbiter'
+
+const MAX_INPROC_SLICE_MS = 30
+
+function yieldImmediate(): Promise<void> {
+  return new Promise(resolve => setImmediate(resolve))
+}
 
 export interface EdgeClusteringCandidateSample {
   sampleId: string
@@ -143,43 +150,81 @@ export async function arbitrateEdgeClusterMerges(
     }))
   }
 
-  const batch = await port.batchEvaluate(batchState, questions, { signal: options.signal })
-  const marginAllowed = options.noulLogitMarginAvailable === true
+  const admission = await resourceArbiter.admit({
+    callerId: 'decision_clustering_arbiter',
+    priority: 'P2',
+    targets: ['inproc_ram_burst'],
+    ep: 'cpu',
+    estimatedRamMb: Math.max(32, Math.ceil((pairs.length * 0.5) / 1)),
+    cancellable: true
+  })
+  const lease = admission.lease
+  const leaseSignal = lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
+  const combinedController = new AbortController()
+  const onExternalAbort = () => combinedController.abort(options.signal?.reason ?? 'aborted')
+  const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
+  if (options.signal?.aborted) combinedController.abort(options.signal.reason ?? 'aborted')
+  if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
+  options.signal?.addEventListener('abort', onExternalAbort, { once: true })
+  leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
-  const results: EdgeMergeArbitrationResult[] = pairs.map(pair => {
-    const answer = batch.answers[pair.pairId]
-    if (!answer || answer.type !== 'noul') {
-      return {
-        pairId: pair.pairId,
-        clusterAId: pair.clusterAId,
-        clusterBId: pair.clusterBId,
-        mergeApproved: false,
-        route: 'review',
-        rankScore: 0,
-        rankScoreKind: 'noul_probability',
-        forbidTransitiveCascade: true
+  try {
+    const batch = await port.batchEvaluate(batchState, questions, {
+      signal: combinedController.signal
+    })
+    const marginAllowed = options.noulLogitMarginAvailable === true
+
+    const results: EdgeMergeArbitrationResult[] = []
+    let sliceStart = Date.now()
+    for (let i = 0; i < pairs.length; i++) {
+      if (combinedController.signal.aborted) {
+        break
+      }
+      const pair = pairs[i]
+      const answer = batch.answers[pair.pairId]
+      if (!answer || answer.type !== 'noul') {
+        results.push({
+          pairId: pair.pairId,
+          clusterAId: pair.clusterAId,
+          clusterBId: pair.clusterBId,
+          mergeApproved: false,
+          route: 'review',
+          rankScore: 0,
+          rankScoreKind: 'noul_probability',
+          forbidTransitiveCascade: true
+        })
+      } else {
+        const { score, kind } = getSameBatchNoulRankScore(answer, marginAllowed)
+        results.push({
+          pairId: pair.pairId,
+          clusterAId: pair.clusterAId,
+          clusterBId: pair.clusterBId,
+          mergeApproved: answer.route === 'auto',
+          route: answer.route,
+          rankScore: score,
+          rankScoreKind: kind,
+          forbidTransitiveCascade: true
+        })
+      }
+      // Slice 2: 单片 <= 30ms + setImmediate 微让出，片边界检查 AbortSignal
+      if (Date.now() - sliceStart >= MAX_INPROC_SLICE_MS) {
+        await yieldImmediate()
+        sliceStart = Date.now()
       }
     }
-    const { score, kind } = getSameBatchNoulRankScore(answer, marginAllowed)
+
+    // Sort descending by same-batch rank score
+    results.sort((a, b) => b.rankScore - a.rankScore)
+
     return {
-      pairId: pair.pairId,
-      clusterAId: pair.clusterAId,
-      clusterBId: pair.clusterBId,
-      mergeApproved: answer.route === 'auto',
-      route: answer.route,
-      rankScore: score,
-      rankScoreKind: kind,
+      tier: batch.tier,
+      degradeChain: batch.degradeChain,
+      results,
       forbidTransitiveCascade: true
     }
-  })
-
-  // Sort descending by same-batch rank score
-  results.sort((a, b) => b.rankScore - a.rankScore)
-
-  return {
-    tier: batch.tier,
-    degradeChain: batch.degradeChain,
-    results,
-    forbidTransitiveCascade: true
+  } finally {
+    options.signal?.removeEventListener('abort', onExternalAbort)
+    leaseSignal?.removeEventListener('abort', onLeaseAbort)
+    await lease?.release()
   }
 }
