@@ -46,7 +46,9 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     }
   }, [])
 
-  const hasLicense = getEditionPolicy().hasCapability('license')
+  const editionPolicy = getEditionPolicy()
+  const isSearchFree = editionPolicy.isSearchFree
+  const hasLicense = editionPolicy.hasCapability('license')
   const hasQuota = hasLicense && quota !== undefined
 
   // 统计全局私有目录已分析文件数（登录建库后 hasQuota 就绪时自动补拉一次）

@@ -3,6 +3,7 @@
 // @pitfall: 必须作为 index.ts 首条静态 import 执行；打包态身份缺失/冲突须在访问 userData 前 fail-fast 退出，禁止静默降级
 import './edition-bootstrap'
 import { getEditionPolicy } from '../../shared/edition'
+import { resolveAlightBundledPluginsRoot } from './ai/alight-bundled-plugins-root'
 // 【紧随其后】在 logging-service / config-orchestrator 等模块「模块求值阶段」
 // 捕获 app.getPath('userData') 之前完成 userData 隔离，否则配置与日志会写入 Electron 默认
 // 共享裸目录，导致 clear:user-data 后语言确认状态残留、启动不再进入欢迎向导。
@@ -1168,12 +1169,6 @@ app.on('ready', async () => {
   let initialPluginsRoot: string
   let isReadOnlyBundledPluginsRoot = false
   if (getEditionPolicy().isSearchFree) {
-    const { resolveAlightBundledPluginsRoot } = require('./ai/alight-bundled-plugins-root') as {
-      resolveAlightBundledPluginsRoot: (opts?: {
-        resourcesPath?: string
-        appPath?: string
-      }) => string | null
-    }
     const bundledRoot = resolveAlightBundledPluginsRoot({
       resourcesPath: process.resourcesPath,
       appPath: app.getAppPath()
