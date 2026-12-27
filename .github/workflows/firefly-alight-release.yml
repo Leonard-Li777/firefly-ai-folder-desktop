@@ -538,19 +538,264 @@ jobs:
             out/make/**/*.AppImage
 
   # ==============================================================================
+  # Stage B.5: 全平台安装包端到端验收 (E2E Gate: PRIVATE 样本全选批量分析 -> 产出首个已分析文件)
+  # ==============================================================================
+  e2e-windows:
+    name: E2E 验收 Alight · Windows (x64)
+    needs: [plan, build-windows]
+    if: needs.plan.outputs.build_windows == 'true' && needs.build-windows.result == 'success'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install Playwright E2E Runner
+        shell: pwsh
+        run: npm --prefix pro/tests/e2e/release-pkg install --no-audit --no-fund
+
+      - name: Download Windows Alight Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: alight-artifacts-windows-x64
+          path: dist-e2e-win
+
+      - name: Silent Install Alight & Locate Executable
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path "dist-e2e-win" -Recurse -Filter "*.exe" | Where-Object { $_.Name -notlike "*uninstall*" } | Select-Object -First 1
+          if (-not $installer) { throw "未找到 Windows Alight 安装包 (.exe)" }
+          $installDir = "C:\TestAppAlight"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+          Write-Host "Silent installing $($installer.FullName) to $installDir..."
+          Start-Process -FilePath $installer.FullName -ArgumentList "/S", "/D=$installDir" -Wait
+          Start-Sleep -Seconds 6
+          $exe = Get-ChildItem -Path $installDir -Recurse -Filter "*.exe" | Where-Object { $_.Name -match "firefly|alight" -and $_.Name -notmatch "uninstall|elevate|update" } | Select-Object -First 1
+          if (-not $exe) {
+            Get-ChildItem -Path $installDir -Recurse | Select-Object FullName
+            throw "安装目录未找到 Alight 可执行文件: $installDir"
+          }
+          Write-Host "Located Alight executable: $($exe.FullName)"
+          "TEST_APP_EXECUTABLE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run Alight E2E Suite (PRIVATE Workspace -> Select All -> Batch Analyze)
+        shell: pwsh
+        run: npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.alight.config.ts
+
+      - name: Upload Windows Alight E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-e2e-report-windows-x64
+          retention-days: 14
+          path: |
+            pro/tests/e2e/release-pkg/reports/alight-html
+            pro/tests/e2e/release-pkg/reports/alight-logs
+
+  e2e-macos:
+    name: E2E 验收 Alight · macOS (${{ matrix.arch }})
+    needs: [plan, build-macos]
+    if: needs.plan.outputs.build_macos == 'true' && needs.build-macos.result == 'success'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install Playwright E2E Runner
+        shell: bash
+        run: npm --prefix pro/tests/e2e/release-pkg install --no-audit --no-fund
+
+      - name: Download macOS Alight Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: alight-artifacts-macos-${{ matrix.arch }}
+          path: dist-e2e-mac
+
+      - name: Mount DMG, Install App & Locate Executable
+        shell: bash
+        run: |
+          DMG_FILE=$(find dist-e2e-mac -type f -name "*.dmg" | head -n 1)
+          if [ -z "$DMG_FILE" ]; then
+            echo "::error::未找到 macOS Alight DMG 安装包"
+            exit 1
+          fi
+          hdiutil attach "$DMG_FILE" -mountpoint /tmp/alight-mount -nobrowse -quiet
+          APP_PATH=$(find /tmp/alight-mount -maxdepth 2 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::DMG 内未找到 .app"
+            exit 1
+          fi
+          APP_BASENAME=$(basename "$APP_PATH")
+          rm -rf "/Applications/$APP_BASENAME"
+          cp -R "$APP_PATH" /Applications/
+          hdiutil detach /tmp/alight-mount -quiet || true
+          INSTALLED_APP="/Applications/$APP_BASENAME"
+          EXEC_NAME=$(defaults read "$INSTALLED_APP/Contents/Info.plist" CFBundleExecutable 2>/dev/null || echo "firefly-alight")
+          EXECUTABLE="$INSTALLED_APP/Contents/MacOS/$EXEC_NAME"
+          chmod +x "$EXECUTABLE" || true
+          echo "Located Alight executable: $EXECUTABLE"
+          echo "TEST_APP_EXECUTABLE=$EXECUTABLE" >> "$GITHUB_ENV"
+
+      - name: Run Alight E2E Suite (PRIVATE Workspace -> Select All -> Batch Analyze)
+        shell: bash
+        run: npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.alight.config.ts
+
+      - name: Upload macOS Alight E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-e2e-report-macos-${{ matrix.arch }}
+          retention-days: 14
+          path: |
+            pro/tests/e2e/release-pkg/reports/alight-html
+            pro/tests/e2e/release-pkg/reports/alight-logs
+
+  e2e-linux:
+    name: E2E 验收 Alight · Linux (${{ matrix.arch }})
+    needs: [plan, build-linux]
+    if: needs.plan.outputs.build_linux == 'true' && needs.build-linux.result == 'success'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - name: Install Linux GUI/Xvfb Runtime Dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 libgtk-3-0 libnss3 libgbm1 libsecret-1-0 libnotify4 libxss1 libasound2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install Playwright E2E Runner
+        shell: bash
+        run: npm --prefix pro/tests/e2e/release-pkg install --no-audit --no-fund
+
+      - name: Download Linux Alight Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: alight-artifacts-linux-${{ matrix.arch }}
+          path: dist-e2e-linux
+
+      - name: Install DEB Package & Locate Executable
+        shell: bash
+        run: |
+          DEB_FILE=$(find dist-e2e-linux -type f -name "*.deb" | head -n 1)
+          if [ -z "$DEB_FILE" ]; then
+            echo "::error::未找到 Linux Alight DEB 安装包"
+            exit 1
+          fi
+          sudo dpkg -i "$DEB_FILE" || sudo apt-get install -f -y
+          APP_BIN=""
+          for candidate in /usr/bin/firefly-alight /opt/firefly-alight/firefly-alight /usr/lib/firefly-alight/firefly-alight; do
+            if [ -x "$candidate" ]; then
+              APP_BIN="$candidate"
+              break
+            fi
+          done
+          if [ -z "$APP_BIN" ]; then
+            APP_BIN=$(find /usr/bin /opt /usr/lib -maxdepth 3 -iname "*firefly-alight*" -type f -executable 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -z "$APP_BIN" ]; then
+            echo "::error::安装 DEB 后未找到 firefly-alight 可执行文件"
+            exit 1
+          fi
+          echo "Located Alight executable: $APP_BIN"
+          echo "TEST_APP_EXECUTABLE=$APP_BIN" >> "$GITHUB_ENV"
+
+      - name: Run Alight E2E Suite (PRIVATE Workspace -> Select All -> Batch Analyze)
+        shell: bash
+        run: |
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" \
+            npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.alight.config.ts
+
+      - name: Upload Linux Alight E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-e2e-report-linux-${{ matrix.arch }}
+          retention-days: 14
+          path: |
+            pro/tests/e2e/release-pkg/reports/alight-html
+            pro/tests/e2e/release-pkg/reports/alight-logs
+
+  # ==============================================================================
   # Stage C: 汇总全平台安装包 -> 生成 alight-latest.json -> 双通道隔离发布 (R2 + GitHub)
   # ==============================================================================
   finalize-publish:
     name: 汇总清单与双通道发布 (Stage C)
-    needs: [plan, build-windows, build-macos, build-linux]
+    needs: [plan, build-windows, build-macos, build-linux, e2e-windows, e2e-macos, e2e-linux]
     if: |
       always() &&
       needs.plan.result == 'success' &&
       (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') &&
       (needs.build-macos.result == 'success' || needs.build-macos.result == 'skipped') &&
       (needs.build-linux.result == 'success' || needs.build-linux.result == 'skipped') &&
+      (needs.e2e-windows.result == 'success' || needs.e2e-windows.result == 'skipped') &&
+      (needs.e2e-macos.result == 'success' || needs.e2e-macos.result == 'skipped') &&
+      (needs.e2e-linux.result == 'success' || needs.e2e-linux.result == 'skipped') &&
       !(needs.build-windows.result == 'failure' || needs.build-macos.result == 'failure' || needs.build-linux.result == 'failure') &&
-      !(needs.build-windows.result == 'cancelled' || needs.build-macos.result == 'cancelled' || needs.build-linux.result == 'cancelled')
+      !(needs.build-windows.result == 'cancelled' || needs.build-macos.result == 'cancelled' || needs.build-linux.result == 'cancelled') &&
+      !(needs.e2e-windows.result == 'failure' || needs.e2e-macos.result == 'failure' || needs.e2e-linux.result == 'failure') &&
+      !(needs.e2e-windows.result == 'cancelled' || needs.e2e-macos.result == 'cancelled' || needs.e2e-linux.result == 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
