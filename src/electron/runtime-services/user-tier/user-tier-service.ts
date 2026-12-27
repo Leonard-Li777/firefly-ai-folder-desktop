@@ -19,6 +19,7 @@ import { createSupabaseClient } from '../system/supabase-client-factory'
 import { t } from '@app/languages'
 import { net } from 'electron'
 import { emitRuntimeContextChange } from '../system/workspace-runtime-context-bus'
+import { getEditionPolicy } from '../../../shared/edition'
 
 export class UserTierService {
   private static instance: UserTierService
@@ -262,6 +263,15 @@ export class UserTierService {
     currentCount: number
     amount?: number
   }): Promise<any> {
+    if (getEditionPolicy().isSearchFree) {
+      // 萤核千寻（search_free）为免登录本地免费版，不派生云端密钥且无云端文件数配额上限
+      // （单工作区与 300s 视频时长上限由 EditionPolicy 独立门控）
+      return {
+        allowed: true,
+        current: operation.currentCount ?? 0,
+        limit: Number.MAX_SAFE_INTEGER
+      }
+    }
     const data = this.getDataManager().getData()
     const tierService = this.getTierService()
     return tierService.checkQuota(data, operation)

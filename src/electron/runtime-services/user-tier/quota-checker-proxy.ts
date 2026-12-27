@@ -1,8 +1,16 @@
 import { IQuotaChecker, QuotaType, QuotaResult } from '@firefly/types'
+import { getEditionPolicy } from '../../../shared/edition'
 import { userTierService } from './user-tier-service'
 
 export class QuotaCheckerProxy implements IQuotaChecker {
   async check(type: QuotaType, amount = 1): Promise<QuotaResult> {
+    if (getEditionPolicy().isSearchFree) {
+      return {
+        allowed: true,
+        current: 0,
+        limit: Number.MAX_SAFE_INTEGER
+      }
+    }
     // 渲染进程侧也可以调用，但这里是给主进程其他 service 用的 proxy 吗？
     // 根据需求：apps/desktop/src/electron/runtime-services/user-tier/quota-checker-proxy.ts：渲染进程侧 QuotaChecker 代理
     // 等等，如果是渲染进程侧代理，它应该在 renderer 目录下。
