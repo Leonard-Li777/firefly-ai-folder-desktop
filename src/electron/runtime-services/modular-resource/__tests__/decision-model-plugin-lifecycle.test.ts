@@ -65,7 +65,7 @@ describe('Ticket 03: decision_model_cpu_onnx plugin lifecycle', () => {
       expect(meta.capabilitySlot).toBe('tool')
       expect(meta.slotPolicy).toBe('multi_active')
       expect(meta.backendType).toBe('omni_onnx')
-      expect(meta.availability).toBe('draft')
+      expect(meta.availability).toBe('approved')
       expect(meta.resourceIds).toContain(DECISION_VARIANT_RESOURCE_IDS.avx2)
       expect(meta.resourceIds).toContain(DECISION_CALIBRATION_SUBRESOURCE_ID)
 
@@ -649,7 +649,7 @@ describe('Ticket 03: decision_model_cpu_onnx plugin lifecycle', () => {
   })
 
   describe('Ticket 07: Expand-Contract Catalog & 3-Tuple Multi-Bucket Calibration Hot-Update', () => {
-    it('supports Expand-Contract dual requiredFileGroups while keeping model.onnx first and availability draft', () => {
+    it('supports Expand-Contract dual requiredFileGroups while keeping model.onnx first and availability approved', () => {
       const avx2 = BUILTIN_PLUGIN_CATALOG_META['decision-model-cpu-onnx-avx2']
       const vnni = BUILTIN_PLUGIN_CATALOG_META['decision-model-cpu-onnx-vnni']
       const arm64 = BUILTIN_PLUGIN_CATALOG_META['decision-model-cpu-onnx-arm64']
@@ -677,7 +677,12 @@ describe('Ticket 03: decision_model_cpu_onnx plugin lifecycle', () => {
       ])
 
       const decisionModule = BUILTIN_MODULE_CATALOG_META[DECISION_MODULE_ID]
-      expect(decisionModule?.availability).toBe('draft')
+      expect(decisionModule?.availability).toBe('approved')
+      for (const variant of [avx2, vnni, arm64, cal]) {
+        expect(variant.expectedSha256).toMatch(/^[a-f0-9]{64}$/)
+        expect(variant.expectedSha256).not.toBe('0'.repeat(64))
+        expect(variant.expectedBytes).toBeGreaterThan(0)
+      }
     })
 
     it('atomically swaps calibration.json + calibrations.json on 3-tuple key and rolls back on tamper or 8-tuple mismatch', async () => {
