@@ -18,6 +18,7 @@ import {
   COMPETITION_HIGH_CONF,
   COMPETITION_MARGIN,
   COMPETITION_MIN_SIM,
+  MAX_CLUSTER_LEAF_CAPACITY,
   runPostClusterPrototypeCompetitionWithDecision,
   type ActiveLeafClusterTarget,
   type OntologyParentEntry
@@ -264,5 +265,201 @@ describe('runPostClusterPrototypeCompetitionWithDecision', () => {
       warnSpy.mock.calls.some(c => String(c[1] ?? '').includes('[DecisionOntologyFusion]'))
     ).toBe(true)
     warnSpy.mockRestore()
+  })
+
+  it('caps cluster member count at MAX_CLUSTER_LEAF_CAPACITY when multiple orphans win simultaneously', async () => {
+    const tagA = makeTag('_ext.orphan_a', 'Orphan A', 'image')
+    const tagB = makeTag('_ext.orphan_b', 'Orphan B', 'image')
+    const existingMembers = Array.from({ length: MAX_CLUSTER_LEAF_CAPACITY - 1 }, (_, i) =>
+      makeTag(`_ext.member_${i}`, `Member ${i}`, 'image')
+    )
+    const clusterNode = makeTag('theme.cluster_full', 'Almost Full', 'image')
+    const clusterTarget: ActiveLeafClusterTarget = {
+      domain: 'image',
+      clusterNode,
+      clusterCode: 'theme.cluster_full',
+      clusterCodePath: 'theme/theme.cluster_full',
+      clusterNamePath: 'Theme/Almost Full',
+      memberLevel: 2,
+      memberTags: [...existingMembers],
+      centroidEmbedding: [1, 0]
+    }
+    const assignedMemberTags = new Set<DimensionTag>()
+    const attachMemberUnderCluster = vi.fn()
+    const resolveMemberFileSetAndCount = vi.fn((members: DimensionTag[]) => ({
+      fileSet: new Set(members.map((_, i) => `fp_${i}`)),
+      fileCount: members.length
+    }))
+    const embMap = new Map<string, number[]>([
+      [tagA.code!, [1, 0]],
+      [tagB.code!, [1, 0]]
+    ])
+    mockIsReady.mockReturnValue(false)
+
+    await runPostClusterPrototypeCompetitionWithDecision({
+      db: {},
+      wsKey: undefined,
+      rootGroupCode: 'theme',
+      embeddingProfile: 'test-profile',
+      embeddingDim: 2,
+      remainingForCompetition: [tagA, tagB],
+      tagDomainMap: new Map([
+        [tagA.code!, 'image' as const],
+        [tagB.code!, 'image' as const]
+      ]),
+      ontologyParentsByDomain: new Map(),
+      activeLeafClustersByDomain: new Map([['image' as const, [clusterTarget]]]),
+      assignedMemberTags,
+      absorbedIntoOntologyMap: new Map(),
+      recordAbsorbedUnderOntology: vi.fn(),
+      attachMemberUnderCluster,
+      resolveMemberFileSetAndCount,
+      loadCachedTagEmbeddings: () => embMap
+    })
+
+    expect(clusterTarget.memberTags.length).toBe(MAX_CLUSTER_LEAF_CAPACITY)
+    expect(attachMemberUnderCluster).toHaveBeenCalledTimes(1)
+    expect(assignedMemberTags.size).toBe(1)
+  })
+
+  it('does not auto-flip gray-zone assignment when decision answer route is review', async () => {
+    const { params, tag, ontoParentTag, recordAbsorbedUnderOntology, attachMemberUnderCluster } =
+      buildBaseHarness({
+        tagVec: [1, 0],
+        ontoVec: makeUnitVecWithCosine(0.68),
+        clusterVec: makeUnitVecWithCosine(0.4)
+      })
+
+    mockIsReady.mockReturnValue(true)
+    mockBatchEvaluate.mockResolvedValue({
+      tier: 'tier2_cpu_onnx',
+      degradeChain: [],
+      answers: {
+        q_0: {
+          questionId: 'q_0',
+          type: 'choice',
+          choiceKey: 'opt_1',
+          probabilities: { opt_0: 0.15, opt_1: 0.82, [DECISION_ESCAPE_OPTION_KEY]: 0.03 },
+          confidence: 0.82,
+          route: 'review'
+        }
+      }
+    })
+
+    await runPostClusterPrototypeCompetitionWithDecision(params)
+
+    expect(mockBatchEvaluate).toHaveBeenCalledTimes(1)
+    expect(recordAbsorbedUnderOntology).toHaveBeenCalledWith(ontoParentTag, tag, 'image')
+    expect(attachMemberUnderCluster).not.toHaveBeenCalled()
+  })
+
+  it('preserves completed micro-batch decisions when a subsequent micro-batch times out', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn')
+    const infoSpy = vi.spyOn(logger, 'info')
+    const tags = Array.from({ length: 6 }, (_, i) =>
+      makeTag(`_ext.batch_tag_${i}`, `Batch Tag ${i}`, 'image')
+    )
+    const ontoParentTag = makeTag('omw.nature', 'Nature', 'image')
+    const ontoEntry: OntologyParentEntry = {
+      tag: ontoParentTag,
+      domain: 'image',
+      children: [],
+      prototypeEmbedding: makeUnitVecWithCosine(0.68)
+    }
+    const clusterNode = makeTag('theme.cluster_travel', 'Travel', 'image')
+    const clusterTarget: ActiveLeafClusterTarget = {
+      domain: 'image',
+      clusterNode,
+      clusterCode: 'theme.cluster_travel',
+      clusterCodePath: 'theme/theme.cluster_travel',
+      clusterNamePath: 'Theme/Travel',
+      memberLevel: 2,
+      memberTags: [],
+      centroidEmbedding: makeUnitVecWithCosine(0.4)
+    }
+    const assignedMemberTags = new Set<DimensionTag>()
+    const recordAbsorbedUnderOntology = vi.fn()
+    const attachMemberUnderCluster = vi.fn()
+    const resolveMemberFileSetAndCount = vi.fn((members: DimensionTag[]) => ({
+      fileSet: new Set(members.map((_, i) => `fp_${i}`)),
+      fileCount: members.length
+    }))
+    const embMap = new Map<string, number[]>(tags.map(t => [t.code!, [1, 0]]))
+
+    mockIsReady.mockReturnValue(true)
+    let callCount = 0
+    mockBatchEvaluate.mockImplementation(
+      async (_state: unknown, questions: Array<{ id: string }>) => {
+        callCount += 1
+        if (callCount === 1) {
+          return {
+            tier: 'tier2_cpu_onnx',
+            degradeChain: [],
+            answers: Object.fromEntries(
+              questions.map(q => [
+                q.id,
+                {
+                  questionId: q.id,
+                  type: 'choice',
+                  choiceKey: 'opt_1',
+                  probabilities: { opt_0: 0.2, opt_1: 0.78, [DECISION_ESCAPE_OPTION_KEY]: 0.02 },
+                  confidence: 0.78,
+                  route: 'auto'
+                }
+              ])
+            )
+          }
+        }
+        return new Promise(resolve => setTimeout(() => resolve(undefined), 200))
+      }
+    )
+
+    await runPostClusterPrototypeCompetitionWithDecision(
+      {
+        db: {},
+        wsKey: undefined,
+        rootGroupCode: 'theme',
+        embeddingProfile: 'test-profile',
+        embeddingDim: 2,
+        remainingForCompetition: tags,
+        tagDomainMap: new Map(tags.map(t => [t.code!, 'image' as const])),
+        ontologyParentsByDomain: new Map([['image' as const, [ontoEntry]]]),
+        activeLeafClustersByDomain: new Map([['image' as const, [clusterTarget]]]),
+        assignedMemberTags,
+        absorbedIntoOntologyMap: new Map(),
+        recordAbsorbedUnderOntology,
+        attachMemberUnderCluster,
+        resolveMemberFileSetAndCount,
+        loadCachedTagEmbeddings: () => embMap
+      },
+      { batchTimeoutMs: 40, totalBudgetMs: 500 }
+    )
+
+    expect(mockBatchEvaluate).toHaveBeenCalledTimes(2)
+    expect(attachMemberUnderCluster).toHaveBeenCalledTimes(4)
+    for (let i = 0; i < 4; i += 1) {
+      expect(attachMemberUnderCluster).toHaveBeenCalledWith(
+        tags[i],
+        clusterTarget.clusterCode,
+        clusterTarget.clusterCodePath,
+        clusterTarget.clusterNamePath,
+        clusterTarget.memberLevel,
+        'image'
+      )
+    }
+    expect(recordAbsorbedUnderOntology).toHaveBeenCalledTimes(2)
+    for (let i = 4; i < 6; i += 1) {
+      expect(recordAbsorbedUnderOntology).toHaveBeenCalledWith(ontoParentTag, tags[i], 'image')
+    }
+    expect(
+      infoSpy.mock.calls.some(call =>
+        String(call[1] ?? '').includes(
+          '[DecisionOntologyFusion] grayItems=6 arbitrated=4 flipped=4 vetoed=0'
+        )
+      )
+    ).toBe(true)
+    expect(warnSpy.mock.calls.some(call => String(call[1] ?? '').includes('timed out'))).toBe(true)
+    warnSpy.mockRestore()
+    infoSpy.mockRestore()
   })
 })

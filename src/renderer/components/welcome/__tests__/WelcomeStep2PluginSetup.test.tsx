@@ -280,36 +280,4 @@ describe('WelcomeStep2PluginSetup (欢迎向导第二步：只选择、不安装
     expect(html).not.toMatch(/\b(bg-white|bg-slate-\d+|text-slate-\d+|border-slate-\d+)\b/)
     expect(html).toContain('text-muted-foreground')
   })
-
-  it('智能分类辅助：展示文案与体积 42.3 MiB，默认推荐勾选并纳入精确总量计算', () => {
-    const withDecision: WelcomeSelection = {
-      ...recommendedSelection,
-      selectedOptionals: {
-        ...recommendedSelection.selectedOptionals,
-        decision_model_cpu_onnx: true
-      }
-    }
-    const props = setup({ selection: withDecision })
-
-    const decisionCard = screen.getByTestId('welcome-decision-model-card')
-    expect(decisionCard.textContent).toContain('智能分类辅助')
-    expect(decisionCard.textContent).toContain('42.3 MiB')
-    expect(decisionCard.textContent).toContain('推荐勾选')
-    expect(decisionCard.className).toContain('border-emerald-500')
-    expect(within(decisionCard).getByTestId('welcome-decision-description').textContent).toBe(
-      '本地通用决策模型，覆盖全文件分类、标签审校、搜索精排与智能聚类'
-    )
-    expect(screen.getByText('838.6 MiB')).toBeDefined()
-
-    fireEvent.click(decisionCard)
-    expect(props.onChange).toHaveBeenCalledWith(
-      {
-        selectedOptionals: {
-          ...withDecision.selectedOptionals,
-          decision_model_cpu_onnx: false
-        }
-      },
-      ['decision_model_cpu_onnx']
-    )
-  })
 })

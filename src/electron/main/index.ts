@@ -1184,12 +1184,21 @@ app.on('ready', async () => {
       initialPluginsRoot = path.join(app.getPath('userData'), 'modules')
     }
   } else {
+    const currentUserDataDir = app.getPath('userData')
+    const defaultPluginsRoot = path.join(currentUserDataDir, 'modules')
+    const trimmedConfigured =
+      configuredPluginsRoot && typeof configuredPluginsRoot === 'string'
+        ? configuredPluginsRoot.trim()
+        : ''
+    const resolvedConfigured = trimmedConfigured ? path.resolve(trimmedConfigured) : ''
+    // 防御性兜底：若当前 userData 已隔离到专属目录，但 configuredPluginsRoot 误落默认 Electron\modules，回退至当前 userData\modules
+    const isStaleElectronModulesRoot =
+      Boolean(resolvedConfigured) &&
+      path.basename(currentUserDataDir).toLowerCase() !== 'electron' &&
+      path.basename(resolvedConfigured).toLowerCase() === 'modules' &&
+      path.basename(path.dirname(resolvedConfigured)).toLowerCase() === 'electron'
     initialPluginsRoot =
-      configuredPluginsRoot &&
-      typeof configuredPluginsRoot === 'string' &&
-      configuredPluginsRoot.trim()
-        ? path.resolve(configuredPluginsRoot.trim())
-        : path.join(app.getPath('userData'), 'modules')
+      resolvedConfigured && !isStaleElectronModulesRoot ? resolvedConfigured : defaultPluginsRoot
   }
   PluginPathResolver.initialize(initialPluginsRoot)
   if (!isReadOnlyBundledPluginsRoot) {

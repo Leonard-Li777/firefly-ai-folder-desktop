@@ -249,6 +249,7 @@ export abstract class ModularResourceServiceBase {
   public readonly sourceRouter: DualTrackSourceRouter = new DualTrackSourceRouter()
 
   protected effectivePluginsRootDir: string | null = null
+  protected hasExplicitPluginsRootOverride = false
   protected dirRuntimePhase: DirRuntimePhase = 'STABLE'
   protected moduleSizeCalculator = new ModuleSizeCalculator()
   protected oldDirCleanupDismissed = false
@@ -838,20 +839,18 @@ export abstract class ModularResourceServiceBase {
    * 当前进程内存生效插件根目录 (IN-01: 生命周期内恒定不变，直至重启)
    */
   public getPluginsRootDir(): string {
-    if (this.effectivePluginsRootDir) {
+    if (this.hasExplicitPluginsRootOverride && this.effectivePluginsRootDir) {
       return this.effectivePluginsRootDir
     }
 
     if (this.customPluginsRootDir) {
-      this.effectivePluginsRootDir = this.customPluginsRootDir
-      process.env.FIREFLY_MODULES_ROOT = this.effectivePluginsRootDir
-      return this.effectivePluginsRootDir
+      process.env.FIREFLY_MODULES_ROOT = this.customPluginsRootDir
+      return this.customPluginsRootDir
     }
 
     try {
       const ssotRoot = PluginPathResolver.getPluginsRootDir()
       if (ssotRoot) {
-        this.effectivePluginsRootDir = ssotRoot
         process.env.FIREFLY_MODULES_ROOT = ssotRoot
         return ssotRoot
       }
@@ -864,12 +863,12 @@ export abstract class ModularResourceServiceBase {
       } catch {
         // 容错
       }
-      this.effectivePluginsRootDir =
+      const fallbackRoot =
         committedPath && typeof committedPath === 'string' && committedPath.trim()
           ? path.resolve(committedPath.trim())
           : path.join(this.customBaseDir, 'modules')
-      process.env.FIREFLY_MODULES_ROOT = this.effectivePluginsRootDir
-      return this.effectivePluginsRootDir
+      process.env.FIREFLY_MODULES_ROOT = fallbackRoot
+      return fallbackRoot
     }
 
     const resolved = PluginPathResolver.getPluginsRootDir()
@@ -882,6 +881,7 @@ export abstract class ModularResourceServiceBase {
    */
   public setPluginsRootDirForTesting(dir: string | null): void {
     this.effectivePluginsRootDir = dir ? path.resolve(dir) : null
+    this.hasExplicitPluginsRootOverride = Boolean(dir)
   }
 
   /**

@@ -335,4 +335,74 @@ describe('Plugin Shared SSOT Convergence & M5-TTS Spec Tests (TC-SSOT-01~36)', (
       })
     })
   })
+
+  describe('双模式 (Folder / Alight) 动态跟随与默认 Electron\\modules 错位防护', () => {
+    it('getPluginsRootDir 在 PluginPathResolver 初始化前不冻结默认路径，初始化/切换后动态跟随 Folder 与 Alight sharedDir', () => {
+      PluginPathResolver.resetForTesting()
+      const fakeElectronBase = path.join(tmpDir, 'Electron')
+      const folderRoot = path.join(tmpDir, 'firefly-ai-folder_v4_development', 'modules')
+      const alightRoot = path.join(tmpDir, 'firefly-alight_v1_development', 'modules')
+
+      const svc = new ModularResourceService({
+        db: testDb,
+        baseDir: fakeElectronBase
+      })
+
+      // 未初始化 PluginPathResolver 时仅临时回落 customBaseDir/modules，不冻结
+      expect(svc.getPluginsRootDir()).toBe(path.join(fakeElectronBase, 'modules'))
+
+      // Folder (full) 模式初始化后立即跟随，不粘滞 Electron\modules
+      PluginPathResolver.initialize(folderRoot)
+      expect(svc.getPluginsRootDir()).toBe(path.resolve(folderRoot))
+      expect(PluginPathResolver.getSharedDirForRoot(svc.getPluginsRootDir())).toBe(
+        path.join(path.resolve(folderRoot), '_shared')
+      )
+
+      // Alight (search_free) 模式重新初始化后同样动态跟随
+      PluginPathResolver.resetForTesting()
+      PluginPathResolver.initialize(alightRoot)
+      expect(svc.getPluginsRootDir()).toBe(path.resolve(alightRoot))
+      expect(PluginPathResolver.getSharedDirForRoot(svc.getPluginsRootDir())).toBe(
+        path.join(path.resolve(alightRoot), '_shared')
+      )
+      expect(process.env.FIREFLY_MODULES_ROOT).toBe(path.resolve(alightRoot))
+    })
+
+    it('reconcileOnStartup 在 baseDir 为专属目录但 pluginsRootDir 误落 Electron\\modules 时短路保护不重置已装模块', async () => {
+      const electronModules = path.join(tmpDir, 'Electron', 'modules')
+      const folderBase = path.join(tmpDir, 'firefly-ai-folder_v4_development')
+      fs.mkdirSync(path.join(electronModules, '_shared'), { recursive: true })
+      fs.mkdirSync(folderBase, { recursive: true })
+
+      const dao = new ModularResourceDao(testDb)
+      dao.modules.updateInstallStateSync('tts_m5_onnx', 'active')
+      const nowMs = Date.now()
+      testDb
+        .prepare(
+          `INSERT OR REPLACE INTO resource_downloads (resource_id, asset_name, target_local_path, active_source_key, expected_bytes, expected_sha256, actual_sha256, download_state, created_at, updated_at)
+           VALUES ('m5-tts', 'tts-e43ab9e3.zip', 'modules/_shared/tts-e43ab9e3', 'auto', 1024, 'sha', 'sha', 'completed', ?, ?)`
+        )
+        .run(nowMs, nowMs)
+      testDb
+        .prepare(
+          `INSERT OR IGNORE INTO module_resource_downloads (module_id, resource_id, created_at)
+           VALUES ('tts_m5_onnx', 'm5-tts', ?)`
+        )
+        .run(nowMs)
+
+      PluginPathResolver.resetForTesting()
+      PluginPathResolver.initialize(electronModules)
+      const svc = new ModularResourceService({
+        db: testDb,
+        baseDir: folderBase
+      })
+
+      const result = await svc.reconcileOnStartup()
+      expect(result.resetModules).toEqual([])
+      expect(result.resetDownloads).toEqual([])
+      expect(svc.isRootUnavailable()).toBe(true)
+      expect(dao.modules.findByIdSync('tts_m5_onnx')?.install_state).toBe('active')
+      expect(dao.resources.findByIdSync('m5-tts')?.download_state).toBe('completed')
+    })
+  })
 })

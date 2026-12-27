@@ -132,7 +132,7 @@ export const getCapabilityDisplayMeta = (id: ExternalApiCapabilityId): Capabilit
     case 'asr':
       return {
         name: t('语音转文字与台词提取'),
-        desc: t('听懂视频和音频录音里的说话内容，自动生成逐句文字台词'),
+        desc: t('听懂视频和音频录音里的说话内容，自动生成逐句文字台词（原语字幕和双语字幕必须）'),
         category: 'plugin_extension',
         requiredSlot: 'voice_asr'
       }

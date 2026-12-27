@@ -388,7 +388,7 @@ function renderPluginName(pluginId: string): string {
 function renderPluginBenefit(pluginId: string): string {
   switch (pluginId) {
     case 'asr_sensevoice_onnx':
-      return t('把语音和视频里的讲话自动转成文字，方便直接搜索和整理')
+      return t('把语音和视频里的讲话自动转成文字，方便直接搜索和整理（原语字幕和双语字幕必须）')
     case 'perception_nsfw':
       return t('自动识别不适宜公开的图文，帮您提前标记或过滤')
     case 'archive_vfs_parser':

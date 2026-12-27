@@ -503,7 +503,10 @@ export const ONTOLOGY_AUTHORITY_BIAS = 0.03
 /** Step 6 灰区决策模型仲裁默认参数 */
 export const DECISION_ONTOLOGY_MIN_CONFIDENCE = 0.55
 export const DECISION_ONTOLOGY_MAX_ITEMS = 24
-export const DECISION_ONTOLOGY_TIMEOUT_MS = 600
+export const DECISION_ONTOLOGY_BATCH_SIZE = 4
+export const DECISION_ONTOLOGY_BATCH_TIMEOUT_MS = 1500
+export const DECISION_ONTOLOGY_TOTAL_BUDGET_MS = 4500
+export const DECISION_ONTOLOGY_TIMEOUT_MS = DECISION_ONTOLOGY_TOTAL_BUDGET_MS
 export const DECISION_ONTOLOGY_MAX_CANDIDATES = 4
 
 export interface PostClusterPrototypeCompetitionParams {
@@ -547,6 +550,9 @@ export interface PostClusterPrototypeCompetitionParams {
 
 export interface DecisionCompetitionOptions {
   timeoutMs?: number
+  batchSize?: number
+  batchTimeoutMs?: number
+  totalBudgetMs?: number
   maxItems?: number
   minConfidence?: number
 }
@@ -692,6 +698,8 @@ function applyCompetitionWinner(
     return
   }
 
+  if (winner.target.memberTags.length >= MAX_CLUSTER_LEAF_CAPACITY) return
+
   assignedMemberTags.add(u)
   const target = winner.target
   target.memberTags.push(u)
@@ -824,19 +832,37 @@ export function runPostClusterPrototypeCompetition(
   flushDirtyClusterSnapshots(params, dirtyClusterMembersByDomain)
 }
 
-function rejectOnDecisionAbort(signal: AbortSignal): Promise<never> {
+function rejectOnDecisionAbort(signal: AbortSignal): {
+  promise: Promise<never>
+  cleanup: () => void
+} {
   if (signal.aborted) {
-    return Promise.reject(new Error('decision_timeout'))
+    return {
+      promise: Promise.reject(new Error('decision_timeout')),
+      cleanup: () => {}
+    }
   }
-  return new Promise<never>((_resolve, reject) => {
-    signal.addEventListener('abort', () => reject(new Error('decision_timeout')), { once: true })
+  let onAbort: (() => void) | undefined
+  const promise = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(new Error('decision_timeout'))
+    signal.addEventListener('abort', onAbort, { once: true })
   })
+  return {
+    promise,
+    cleanup: () => {
+      if (onAbort) {
+        signal.removeEventListener('abort', onAbort)
+        onAbort = undefined
+      }
+    }
+  }
 }
 
 /**
  * Step 6 增强版：在纯向量竞争结果之上，对灰区项（Top-1 与 Top-2 差值 < COMPETITION_MARGIN
  * 或 Top-1 余弦落在 [COMPETITION_MIN_SIM, COMPETITION_HIGH_CONF)）启用决策模型批量仲裁。
- * - 决策模型未就绪、超时（默认 600ms）、降级 tier3_deterministic_fallback 或抛错时透明回退纯向量结果。
+ * - 决策模型未就绪、超时（默认单批 1500ms / 总预算 4500ms）、降级 tier3_deterministic_fallback 或抛错时透明回退纯向量结果。
+ * - 按微批（默认 4 题/批）串行提交，已完成微批结果立即保留，后续微批超时或异常仅回退剩余项。
  */
 export async function runPostClusterPrototypeCompetitionWithDecision(
   params: PostClusterPrototypeCompetitionParams,
@@ -861,6 +887,12 @@ export async function runPostClusterPrototypeCompetitionWithDecision(
     try {
       decisionRuntime = getDecisionRuntimeSingleton()
       isDecisionReady = Boolean(decisionRuntime?.isReady())
+      if (!isDecisionReady) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[DecisionOntologyFusion] Decision runtime not ready; falling back to vector competition'
+        )
+      }
     } catch (err) {
       logger.warn(
         LogCategory.VIRTUAL_DIRECTORY,
@@ -873,151 +905,177 @@ export async function runPostClusterPrototypeCompetitionWithDecision(
 
   if (grayItems.length > 0 && isDecisionReady && decisionRuntime) {
     const startMs = Date.now()
-    const timeoutMs = decisionOptions.timeoutMs ?? DECISION_ONTOLOGY_TIMEOUT_MS
+    const totalBudgetMs = Math.max(
+      1,
+      decisionOptions.totalBudgetMs ??
+        decisionOptions.timeoutMs ??
+        DECISION_ONTOLOGY_TOTAL_BUDGET_MS
+    )
+    const batchTimeoutMs = Math.max(
+      1,
+      decisionOptions.batchTimeoutMs ?? Math.min(DECISION_ONTOLOGY_BATCH_TIMEOUT_MS, totalBudgetMs)
+    )
     const maxItems = Math.max(1, decisionOptions.maxItems ?? DECISION_ONTOLOGY_MAX_ITEMS)
+    const batchSize = Math.max(
+      1,
+      Math.min(decisionOptions.batchSize ?? DECISION_ONTOLOGY_BATCH_SIZE, maxItems)
+    )
     const minConfidence = decisionOptions.minConfidence ?? DECISION_ONTOLOGY_MIN_CONFIDENCE
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    timer.unref?.()
 
     let arbitrated = 0
     let flipped = 0
     let vetoed = 0
 
-    try {
-      for (let offset = 0; offset < grayItems.length; offset += maxItems) {
-        if (controller.signal.aborted) {
-          logger.warn(
-            LogCategory.VIRTUAL_DIRECTORY,
-            `[DecisionOntologyFusion] Timed out after ${timeoutMs}ms before processing batch offset=${offset}; keeping vector fallback`
-          )
-          break
-        }
-        const chunk = grayItems.slice(offset, offset + maxItems)
-        const optionMaps: Array<Map<string, PrototypeCompetitor>> = []
-        const stateItems: Array<{
-          id: string
-          tag: string
-          domain: MediaDomain
-          candidates: Array<{
-            key: string
-            kind: 'ontology' | 'cluster'
-            label: string
-            score: number
-          }>
+    for (let offset = 0; offset < grayItems.length; offset += batchSize) {
+      const remainingBudgetMs = totalBudgetMs - (Date.now() - startMs)
+      if (remainingBudgetMs <= 0) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[DecisionOntologyFusion] Total budget (${totalBudgetMs}ms) exhausted before processing batch offset=${offset}; keeping completed batches and vector fallback for remaining`
+        )
+        break
+      }
+      const effectiveBatchTimeoutMs = Math.min(batchTimeoutMs, remainingBudgetMs)
+      const chunk = grayItems.slice(offset, offset + batchSize)
+      const optionMaps: Array<Map<string, PrototypeCompetitor>> = []
+      const stateItems: Array<{
+        id: string
+        tag: string
+        domain: MediaDomain
+        candidates: Array<{
+          key: string
+          kind: 'ontology' | 'cluster'
+          label: string
+          score: number
+        }>
+      }> = []
+      const questions: DecisionQuestion[] = []
+
+      for (let idx = 0; idx < chunk.length; idx += 1) {
+        const item = chunk[idx]
+        const topCandidates = item.candidates.slice(0, DECISION_ONTOLOGY_MAX_CANDIDATES)
+        const optionMap = new Map<string, PrototypeCompetitor>()
+        const options: DecisionOptionSpec[] = []
+        const stateCandidates: Array<{
+          key: string
+          kind: 'ontology' | 'cluster'
+          label: string
+          score: number
         }> = []
-        const questions: DecisionQuestion[] = []
 
-        for (let idx = 0; idx < chunk.length; idx += 1) {
-          const item = chunk[idx]
-          const topCandidates = item.candidates.slice(0, DECISION_ONTOLOGY_MAX_CANDIDATES)
-          const optionMap = new Map<string, PrototypeCompetitor>()
-          const options: DecisionOptionSpec[] = []
-          const stateCandidates: Array<{
-            key: string
-            kind: 'ontology' | 'cluster'
-            label: string
-            score: number
-          }> = []
-
-          for (let cIdx = 0; cIdx < topCandidates.length; cIdx += 1) {
-            const comp = topCandidates[cIdx]
-            const optKey = `opt_${cIdx}`
-            const desc = describeCompetitor(comp)
-            optionMap.set(optKey, comp)
-            options.push({
-              key: optKey,
-              description: `${desc.kind}: ${desc.label}`
-            })
-            stateCandidates.push({
-              key: optKey,
-              kind: desc.kind,
-              label: desc.label,
-              score: Number(comp.score.toFixed(4))
-            })
-          }
+        for (let cIdx = 0; cIdx < topCandidates.length; cIdx += 1) {
+          const comp = topCandidates[cIdx]
+          const optKey = `opt_${cIdx}`
+          const desc = describeCompetitor(comp)
+          optionMap.set(optKey, comp)
           options.push({
-            key: DECISION_ESCAPE_OPTION_KEY,
-            description: 'None of the candidate categories fit this tag'
+            key: optKey,
+            description: `${desc.kind}: ${desc.label}`
           })
-
-          optionMaps.push(optionMap)
-          stateItems.push({
-            id: `item_${idx}`,
-            tag: (item.tag.tagValue || item.tag.code || '').trim(),
-            domain: item.domain,
-            candidates: stateCandidates
-          })
-          questions.push({
-            id: `q_${idx}`,
-            type: 'choice',
-            instructions: `Select the best parent ontology node or leaf cluster for tag item_${idx}, or choose ${DECISION_ESCAPE_OPTION_KEY} if none fit.`,
-            options,
-            candidateTruncated: item.candidates.length > DECISION_ONTOLOGY_MAX_CANDIDATES
+          stateCandidates.push({
+            key: optKey,
+            kind: desc.kind,
+            label: desc.label,
+            score: Number(comp.score.toFixed(4))
           })
         }
+        options.push({
+          key: DECISION_ESCAPE_OPTION_KEY,
+          description: 'None of the candidate categories fit this tag'
+        })
 
-        const batchResult = await Promise.race([
+        optionMaps.push(optionMap)
+        stateItems.push({
+          id: `item_${idx}`,
+          tag: (item.tag.tagValue || item.tag.code || '').trim(),
+          domain: item.domain,
+          candidates: stateCandidates
+        })
+        questions.push({
+          id: `q_${idx}`,
+          type: 'choice',
+          instructions: `Select the best parent ontology node or leaf cluster for tag item_${idx}, or choose ${DECISION_ESCAPE_OPTION_KEY} if none fit.`,
+          options,
+          candidateTruncated: item.candidates.length > DECISION_ONTOLOGY_MAX_CANDIDATES
+        })
+      }
+
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), effectiveBatchTimeoutMs)
+      timer.unref?.()
+      const abortRace = rejectOnDecisionAbort(controller.signal)
+      let batchResult: Awaited<ReturnType<typeof decisionRuntime.cachingPort.batchEvaluate>>
+      try {
+        batchResult = await Promise.race([
           decisionRuntime.cachingPort.batchEvaluate(
             { task: 'ontology_cluster_gray_zone_arbitration', items: stateItems },
             questions,
             { signal: controller.signal }
           ),
-          rejectOnDecisionAbort(controller.signal)
+          abortRace.promise
         ])
+      } catch (err) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          controller.signal.aborted
+            ? `[DecisionOntologyFusion] Batch offset=${offset} timed out after ${effectiveBatchTimeoutMs}ms; keeping completed batches and vector fallback for remaining`
+            : `[DecisionOntologyFusion] Batch offset=${offset} failed; keeping completed batches and vector fallback for remaining: ${
+                err instanceof Error ? err.message : String(err)
+              }`
+        )
+        break
+      } finally {
+        clearTimeout(timer)
+        abortRace.cleanup()
+      }
 
-        if (controller.signal.aborted) {
-          logger.warn(
-            LogCategory.VIRTUAL_DIRECTORY,
-            `[DecisionOntologyFusion] Batch aborted after ${timeoutMs}ms; keeping vector fallback`
-          )
-          break
-        }
-        if (!batchResult || batchResult.tier === 'tier3_deterministic_fallback') {
-          const reason = batchResult?.degradeChain?.[0]?.reason || 'tier3_deterministic_fallback'
-          logger.warn(
-            LogCategory.VIRTUAL_DIRECTORY,
-            `[DecisionOntologyFusion] Decision engine degraded (${reason}); keeping vector fallback`
-          )
+      if (controller.signal.aborted) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[DecisionOntologyFusion] Batch offset=${offset} aborted after ${effectiveBatchTimeoutMs}ms; keeping completed batches and vector fallback for remaining`
+        )
+        break
+      }
+      if (!batchResult || batchResult.tier === 'tier3_deterministic_fallback') {
+        const reason = batchResult?.degradeChain?.[0]?.reason || 'tier3_deterministic_fallback'
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[DecisionOntologyFusion] Decision engine degraded (${reason}); keeping vector fallback`
+        )
+        continue
+      }
+
+      for (let idx = 0; idx < chunk.length; idx += 1) {
+        const item = chunk[idx]
+        const answer = batchResult.answers[`q_${idx}`]
+        if (!answer || answer.type !== 'choice' || !answer.choiceKey) continue
+
+        if (answer.choiceKey === DECISION_ESCAPE_OPTION_KEY) {
+          if (item.best.rawSim < COMPETITION_HIGH_CONF) {
+            const prevWinner = winners.get(item)
+            winners.set(item, undefined)
+            if (prevWinner) {
+              vetoed += 1
+            }
+          }
           continue
         }
 
-        for (let idx = 0; idx < chunk.length; idx += 1) {
-          const item = chunk[idx]
-          const answer = batchResult.answers[`q_${idx}`]
-          if (!answer || answer.type !== 'choice' || !answer.choiceKey) continue
-
-          if (answer.choiceKey === DECISION_ESCAPE_OPTION_KEY) {
-            if (item.best.rawSim < COMPETITION_HIGH_CONF) {
-              const prevWinner = winners.get(item)
-              winners.set(item, undefined)
-              if (prevWinner) {
-                vetoed += 1
-              }
-            }
-            continue
-          }
-
-          const chosen = optionMaps[idx].get(answer.choiceKey)
-          if (chosen && Number.isFinite(answer.confidence) && answer.confidence >= minConfidence) {
-            const prevWinner = winners.get(item)
-            winners.set(item, chosen)
-            arbitrated += 1
-            if (chosen !== prevWinner) {
-              flipped += 1
-            }
+        const chosen = optionMaps[idx].get(answer.choiceKey)
+        if (
+          chosen &&
+          answer.route === 'auto' &&
+          Number.isFinite(answer.confidence) &&
+          answer.confidence >= minConfidence
+        ) {
+          const prevWinner = winners.get(item)
+          winners.set(item, chosen)
+          arbitrated += 1
+          if (chosen !== prevWinner) {
+            flipped += 1
           }
         }
       }
-    } catch (err) {
-      logger.warn(
-        LogCategory.VIRTUAL_DIRECTORY,
-        `[DecisionOntologyFusion] Decision arbitration failed; falling back to vector competition: ${
-          err instanceof Error ? err.message : String(err)
-        }`
-      )
-    } finally {
-      clearTimeout(timer)
     }
 
     const elapsedMs = Date.now() - startMs

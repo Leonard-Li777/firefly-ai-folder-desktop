@@ -35,6 +35,335 @@ import {
 } from './file-semantic-representation-service'
 import { isGemmaMrlDim, resolveGemmaDim } from '../../utils/embedding-dim'
 import { resourceArbiter } from '../resource-arbiter'
+import { getDecisionRuntimeSingleton } from '../ai/decision-runtime-singleton'
+import {
+  DECISION_ESCAPE_OPTION_KEY,
+  type DecisionOptionSpec,
+  type DecisionQuestion
+} from '../ai/decision-runtime-port'
+
+export const DECISION_ORGANIZE_GRAY_TOP1_THRESHOLD = 0.78
+export const DECISION_ORGANIZE_GRAY_MARGIN_THRESHOLD = 0.08
+export const DECISION_ORGANIZE_MIN_CONFIDENCE = 0.6
+export const DECISION_ORGANIZE_VETO_VECTOR_THRESHOLD = 0.72
+export const DECISION_ORGANIZE_BATCH_SIZE = 4
+export const DECISION_ORGANIZE_BATCH_TIMEOUT_MS = 1500
+export const DECISION_ORGANIZE_TOTAL_BUDGET_MS = 4500
+export const DECISION_ORGANIZE_MAX_ITEMS = 24
+export const DECISION_ORGANIZE_MAX_CANDIDATES = 5
+
+export interface DecisionOrganizeArbitrationOptions {
+  grayTop1Threshold?: number
+  grayMarginThreshold?: number
+  minConfidence?: number
+  vetoVectorThreshold?: number
+  batchSize?: number
+  batchTimeoutMs?: number
+  totalBudgetMs?: number
+  maxItems?: number
+  maxCandidates?: number
+}
+
+export interface DecisionOrganizeArbitrationStats {
+  grayItems: number
+  arbitrated: number
+  flipped: number
+  vetoed: number
+  elapsedMs: number
+}
+
+function rejectOnDecisionAbort(signal: AbortSignal): {
+  promise: Promise<never>
+  cleanup: () => void
+} {
+  if (signal.aborted) {
+    return {
+      promise: Promise.reject(new Error('decision_batch_aborted')),
+      cleanup: () => undefined
+    }
+  }
+  let onAbort: (() => void) | undefined
+  const promise = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(new Error('decision_batch_aborted'))
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+  return {
+    promise,
+    cleanup: () => {
+      if (onAbort) {
+        signal.removeEventListener('abort', onAbort)
+        onAbort = undefined
+      }
+    }
+  }
+}
+
+/**
+ * 工作流归类灰区决策仲裁：
+ * 对通过硬排他门禁后的 Top-K 候选目录，识别低分或分差接近的灰区文件，
+ * 按微批调用决策模型进行二次仲裁（选中采纳 / none_of_the_above 低分拒识 / 异常透明回退）。
+ */
+export async function arbitrateOrganizeGrayZoneWithDecision(
+  fileIds: number[],
+  results: Record<number, FilePathScoreResult>,
+  matches: Record<number, PathCandidateHit[]>,
+  fileMetaMap: Record<number, FileMetaItem>,
+  options: DecisionOrganizeArbitrationOptions = {}
+): Promise<DecisionOrganizeArbitrationStats> {
+  const startMs = Date.now()
+  const grayTop1Threshold = options.grayTop1Threshold ?? DECISION_ORGANIZE_GRAY_TOP1_THRESHOLD
+  const grayMarginThreshold = options.grayMarginThreshold ?? DECISION_ORGANIZE_GRAY_MARGIN_THRESHOLD
+  const minConfidence = options.minConfidence ?? DECISION_ORGANIZE_MIN_CONFIDENCE
+  const vetoVectorThreshold = options.vetoVectorThreshold ?? DECISION_ORGANIZE_VETO_VECTOR_THRESHOLD
+  const maxItems = Math.max(1, options.maxItems ?? DECISION_ORGANIZE_MAX_ITEMS)
+  const batchSize = Math.max(
+    1,
+    Math.min(options.batchSize ?? DECISION_ORGANIZE_BATCH_SIZE, maxItems)
+  )
+  const totalBudgetMs = Math.max(1, options.totalBudgetMs ?? DECISION_ORGANIZE_TOTAL_BUDGET_MS)
+  const batchTimeoutMs = Math.max(
+    1,
+    options.batchTimeoutMs ?? Math.min(DECISION_ORGANIZE_BATCH_TIMEOUT_MS, totalBudgetMs)
+  )
+  const maxCandidates = Math.max(2, options.maxCandidates ?? DECISION_ORGANIZE_MAX_CANDIDATES)
+
+  interface GrayItem {
+    fileId: number
+    allHits: PathCandidateHit[]
+    candidateHits: PathCandidateHit[]
+    top1Score: number
+  }
+
+  const grayItems: GrayItem[] = []
+  for (const fileId of fileIds) {
+    const scoreRes = results[fileId]
+    const allHits = (matches[fileId] ?? scoreRes?.candidates ?? []).filter(h => !h.isExcluded)
+    if (allHits.length === 0) continue
+
+    const leafHits = allHits.filter(h => h.isLeaf !== false)
+    const pool = leafHits.length > 0 ? leafHits : allHits
+    const top1Score = pool[0]?.score ?? 0
+    const top2Score = pool.length >= 2 ? pool[1].score : 0
+    const isGray =
+      top1Score < grayTop1Threshold ||
+      (pool.length >= 2 && top1Score - top2Score < grayMarginThreshold)
+
+    if (isGray) {
+      grayItems.push({
+        fileId,
+        allHits,
+        candidateHits: pool.slice(0, maxCandidates),
+        top1Score
+      })
+    }
+    if (grayItems.length >= maxItems) break
+  }
+
+  if (grayItems.length === 0) {
+    return { grayItems: 0, arbitrated: 0, flipped: 0, vetoed: 0, elapsedMs: Date.now() - startMs }
+  }
+
+  let decisionRuntime: ReturnType<typeof getDecisionRuntimeSingleton> | undefined
+  let isReady = false
+  try {
+    decisionRuntime = getDecisionRuntimeSingleton()
+    isReady = Boolean(decisionRuntime?.isReady())
+    if (!isReady) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        '[DecisionOrganizeRoute] Decision runtime not ready; keeping vector results'
+      )
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.FILE_ORGANIZATION,
+      `[DecisionOrganizeRoute] Decision runtime unavailable; keeping vector results: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
+
+  if (!isReady || !decisionRuntime) {
+    return {
+      grayItems: grayItems.length,
+      arbitrated: 0,
+      flipped: 0,
+      vetoed: 0,
+      elapsedMs: Date.now() - startMs
+    }
+  }
+
+  let arbitrated = 0
+  let flipped = 0
+  let vetoed = 0
+
+  for (let offset = 0; offset < grayItems.length; offset += batchSize) {
+    const remainingBudgetMs = totalBudgetMs - (Date.now() - startMs)
+    if (remainingBudgetMs <= 0) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[DecisionOrganizeRoute] Total budget (${totalBudgetMs}ms) exhausted at offset=${offset}; keeping completed batches and vector fallback for remaining`
+      )
+      break
+    }
+
+    const effectiveBatchTimeoutMs = Math.min(batchTimeoutMs, remainingBudgetMs)
+    const chunk = grayItems.slice(offset, offset + batchSize)
+    const optionMaps: Array<Map<string, PathCandidateHit>> = []
+    const stateItems: Array<{
+      id: string
+      fileName: string
+      extension: string
+      fileGroup: string
+      tags: string[]
+      candidates: Array<{ key: string; path: string; score: number; isLeaf: boolean }>
+    }> = []
+    const questions: DecisionQuestion[] = []
+
+    for (let idx = 0; idx < chunk.length; idx += 1) {
+      const item = chunk[idx]
+      const meta = fileMetaMap[item.fileId]
+      const optionMap = new Map<string, PathCandidateHit>()
+      const optionsSpec: DecisionOptionSpec[] = []
+      const stateCandidates: Array<{
+        key: string
+        path: string
+        score: number
+        isLeaf: boolean
+      }> = []
+
+      for (let cIdx = 0; cIdx < item.candidateHits.length; cIdx += 1) {
+        const hit = item.candidateHits[cIdx]
+        const optKey = `opt_${cIdx}`
+        optionMap.set(optKey, hit)
+        optionsSpec.push({
+          key: optKey,
+          description: hit.path
+        })
+        stateCandidates.push({
+          key: optKey,
+          path: hit.path,
+          score: Number(hit.score.toFixed(4)),
+          isLeaf: hit.isLeaf !== false
+        })
+      }
+
+      optionsSpec.push({
+        key: DECISION_ESCAPE_OPTION_KEY,
+        description: 'None of the candidate folders fit this file'
+      })
+
+      optionMaps.push(optionMap)
+      stateItems.push({
+        id: `item_${idx}`,
+        fileName: meta?.rawName || meta?.smartName || `file_${item.fileId}`,
+        extension: meta?.extension || '',
+        fileGroup: meta?.fileGroup || '',
+        tags: (meta?.tags || []).slice(0, 8),
+        candidates: stateCandidates
+      })
+      questions.push({
+        id: `q_${idx}`,
+        type: 'choice',
+        instructions: `Select the best target folder path for file item_${idx}, or choose ${DECISION_ESCAPE_OPTION_KEY} if none fit.`,
+        options: optionsSpec,
+        candidateTruncated: item.allHits.length > item.candidateHits.length
+      })
+    }
+
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), effectiveBatchTimeoutMs)
+    timer.unref?.()
+    const abortRace = rejectOnDecisionAbort(controller.signal)
+    let batchResult: Awaited<ReturnType<typeof decisionRuntime.cachingPort.batchEvaluate>>
+    try {
+      batchResult = await Promise.race([
+        decisionRuntime.cachingPort.batchEvaluate(
+          { task: 'organize_route_gray_zone_arbitration', items: stateItems },
+          questions,
+          { signal: controller.signal }
+        ),
+        abortRace.promise
+      ])
+    } catch (err) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        controller.signal.aborted
+          ? `[DecisionOrganizeRoute] Batch offset=${offset} timed out after ${effectiveBatchTimeoutMs}ms; keeping completed batches and vector fallback for remaining`
+          : `[DecisionOrganizeRoute] Batch offset=${offset} failed; keeping completed batches and vector fallback for remaining: ${
+              err instanceof Error ? err.message : String(err)
+            }`
+      )
+      break
+    } finally {
+      clearTimeout(timer)
+      abortRace.cleanup()
+    }
+
+    if (controller.signal.aborted) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[DecisionOrganizeRoute] Batch offset=${offset} aborted after ${effectiveBatchTimeoutMs}ms; keeping completed batches and vector fallback for remaining`
+      )
+      break
+    }
+
+    if (!batchResult || batchResult.tier === 'tier3_deterministic_fallback') {
+      const reason = batchResult?.degradeChain?.[0]?.reason || 'tier3_deterministic_fallback'
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[DecisionOrganizeRoute] Decision engine degraded (${reason}); keeping vector fallback`
+      )
+      continue
+    }
+
+    for (let idx = 0; idx < chunk.length; idx += 1) {
+      const item = chunk[idx]
+      const answer = batchResult.answers[`q_${idx}`]
+      if (!answer || answer.type !== 'choice' || !answer.choiceKey) continue
+      if (answer.route !== 'auto') continue
+
+      const prevTopPath = item.allHits[0]?.path
+      if (answer.choiceKey === DECISION_ESCAPE_OPTION_KEY) {
+        if (item.top1Score < vetoVectorThreshold) {
+          matches[item.fileId] = []
+          results[item.fileId] = {
+            fileId: item.fileId,
+            candidates: [],
+            topScore: 0,
+            isUnclassified: true
+          }
+          arbitrated += 1
+          vetoed += 1
+        }
+        continue
+      }
+
+      const chosen = optionMaps[idx].get(answer.choiceKey)
+      if (chosen && Number.isFinite(answer.confidence) && answer.confidence >= minConfidence) {
+        const reordered = [chosen, ...item.allHits.filter(h => h.path !== chosen.path)]
+        matches[item.fileId] = reordered
+        results[item.fileId] = {
+          fileId: item.fileId,
+          candidates: reordered,
+          topScore: chosen.score,
+          isUnclassified: false
+        }
+        arbitrated += 1
+        if (chosen.path !== prevTopPath) {
+          flipped += 1
+        }
+      }
+    }
+  }
+
+  const elapsedMs = Date.now() - startMs
+  logger.info(
+    LogCategory.FILE_ORGANIZATION,
+    `[DecisionOrganizeRoute] grayItems=${grayItems.length} arbitrated=${arbitrated} flipped=${flipped} vetoed=${vetoed} elapsedMs=${elapsedMs}`
+  )
+  return { grayItems: grayItems.length, arbitrated, flipped, vetoed, elapsedMs }
+}
 
 const FILE_VECTOR_LRU_LIMIT = 5000
 const PATH_VECTOR_LRU_LIMIT = 1000
@@ -1058,6 +1387,31 @@ export class OrganizeVectorMatchOrchestrator {
         ) {
           await yieldEventLoopTurn()
           lastYieldTime = Date.now()
+        }
+      }
+
+      if (!signal?.aborted) {
+        await arbitrateOrganizeGrayZoneWithDecision(
+          chunkFileIds,
+          chunkResults,
+          chunkMatches,
+          chunkFileMeta
+        )
+        for (const fId of chunkFileIds) {
+          const updatedRes = chunkResults[fId]
+          if (updatedRes) {
+            mergedResults[fId] = updatedRes
+          }
+          const updatedHits = chunkMatches[fId] ?? []
+          if (request.compact) {
+            compactMatches[fId] = updatedHits.map(hit => [
+              getOrAddPathIndex(hit.path),
+              hit.score,
+              hit.isLeaf ? 1 : 0
+            ])
+          } else {
+            mergedMatches[fId] = updatedHits
+          }
         }
       }
 

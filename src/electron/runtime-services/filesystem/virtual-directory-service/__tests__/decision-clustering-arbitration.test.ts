@@ -214,6 +214,74 @@ describe('SmartClusteringOrchestrator.rescueUnclassifiedFilesWithDecision', () =
     expect(mockCachingPort.batchEvaluate).toHaveBeenCalledTimes(1)
     expect(out).toBe(input)
   })
+
+  it('does not auto-rescue high-confidence file when answer route is review', async () => {
+    mockIsReady.mockReturnValue(true)
+    mockCachingPort.batchEvaluate.mockResolvedValue({
+      tier: 'tier2_cpu_onnx',
+      degradeChain: [],
+      answers: {
+        rescue_0: {
+          questionId: 'rescue_0',
+          type: 'choice',
+          choiceKey: 'cluster_0',
+          probabilities: { cluster_0: 0.92, cluster_1: 0.05, none_of_the_above: 0.03 },
+          confidence: 0.92,
+          route: 'review'
+        },
+        rescue_1: {
+          questionId: 'rescue_1',
+          type: 'choice',
+          choiceKey: 'cluster_1',
+          probabilities: { cluster_0: 0.1, cluster_1: 0.85, none_of_the_above: 0.05 },
+          confidence: 0.85,
+          route: 'review'
+        },
+        rescue_2: {
+          questionId: 'rescue_2',
+          type: 'choice',
+          choiceKey: 'none_of_the_above',
+          probabilities: { cluster_0: 0.05, cluster_1: 0.05, none_of_the_above: 0.9 },
+          confidence: 0.9,
+          route: 'auto'
+        }
+      }
+    })
+    const input = buildResultWithOutliers()
+
+    const out = await orchestrator.rescueUnclassifiedFilesWithDecision(
+      input,
+      buildFileMap(),
+      buildFpTagMap()
+    )
+
+    expect(mockCachingPort.batchEvaluate).toHaveBeenCalledTimes(1)
+    expect(out).toBe(input)
+    expect(out.unclassifiedFiles).toEqual(['fp_u1', 'fp_u2', 'fp_u3'])
+  })
+
+  it('preserves non-empty otherFiles in buildDirectoryStructure when unclassifiedFiles is empty', () => {
+    const structure = (orchestrator as any).buildDirectoryStructure(
+      {
+        clusters: [{ folderName: 'Finance', path: ['Finance'], fingerprints: ['fp_fin_1'] }],
+        unclassifiedFiles: [],
+        otherFiles: ['fp_other_1', 'fp_other_2'],
+        durationMs: 10
+      },
+      new Map<string, Array<{ id: number; name: string; path: string }>>([
+        ['fp_fin_1', [{ id: 1, name: 'inv.pdf', path: '/inv.pdf' }]],
+        ['fp_other_1', [{ id: 2, name: 'other1.txt', path: '/other1.txt' }]],
+        ['fp_other_2', [{ id: 3, name: 'other2.txt', path: '/other2.txt' }]]
+      ]),
+      new Map<string, string[]>()
+    )
+
+    const allFileIds = structure.directories.flatMap((d: any) =>
+      d.files.map((f: any) => f.fileId ?? f.id)
+    )
+    expect(allFileIds).toContain(2)
+    expect(allFileIds).toContain(3)
+  })
 })
 
 describe('SmartClusteringOrchestrator fast-path decision arbitration', () => {
