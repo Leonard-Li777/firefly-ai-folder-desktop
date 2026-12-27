@@ -1301,18 +1301,30 @@ const config: ForgeConfig = {
           )
           if (fs.existsSync(manifestScriptPath)) {
             const { writeAppUpdateYaml } = require(manifestScriptPath)
-            const appUpdatePath = writeAppUpdateYaml(resourcesDir, {
-              region: BUILD_REGION,
-              appName: APP_NAME
-            })
+            const appUpdatePath = writeAppUpdateYaml(
+              resourcesDir,
+              IS_SEARCH_FREE_EDITION
+                ? {
+                    channel: 'alight',
+                    appName: APP_NAME,
+                    r2BaseUrl: 'https://download.iocn.cn/firefly-alight',
+                    githubRepo: 'firefly-alight'
+                  }
+                : {
+                    region: BUILD_REGION,
+                    appName: APP_NAME
+                  }
+            )
             console.log(`[postPackage] ✅ 已生成 app-update.yml: ${appUpdatePath}`)
           } else {
-            const isIntl = BUILD_REGION === 'intl'
-            const channel = isIntl ? 'intl' : 'cn'
+            const isIntl = !IS_SEARCH_FREE_EDITION && BUILD_REGION === 'intl'
+            const channel = IS_SEARCH_FREE_EDITION ? 'alight' : isIntl ? 'intl' : 'cn'
             const updaterCacheDirName = `${APP_NAME}-updater`
-            const content = isIntl
-              ? `provider: github\nowner: Leonard-Li777\nrepo: firefly-ai-folder-desktop\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
-              : `provider: generic\nurl: https://download.iocn.cn/firefly-ai-folder\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+            const content = IS_SEARCH_FREE_EDITION
+              ? `provider: generic\nurl: https://download.iocn.cn/firefly-alight\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+              : isIntl
+                ? `provider: github\nowner: Leonard-Li777\nrepo: firefly-ai-folder-desktop\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+                : `provider: generic\nurl: https://download.iocn.cn/firefly-ai-folder\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
             fs.mkdirSync(resourcesDir, { recursive: true })
             fs.writeFileSync(path.join(resourcesDir, 'app-update.yml'), content, 'utf8')
             console.log(`[postPackage] ✅ 已使用内置模板生成 app-update.yml`)

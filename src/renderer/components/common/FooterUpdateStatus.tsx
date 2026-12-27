@@ -5,6 +5,7 @@ import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { openExternalLink } from '@/renderer/lib/external-link'
 import { buildOfficialUpdatesUrl } from '@/renderer/lib/marketing-link'
+import { getEditionPolicy } from '@/shared/edition'
 import { compareVersions, LogCategory, logger } from '@firefly/shared'
 import type { NextVersionInfo as ConfigNextVersionInfo } from '@firefly/types'
 import {
@@ -366,12 +367,16 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
           {status === 'downloaded' ? (
             <p>
               {displayVersion
-                ? t(
-                    '萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。',
-                    {
+                ? getEditionPolicy().isSearchFree
+                  ? t('萤核千寻 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。', {
                       version: displayVersion
-                    }
-                  )
+                    })
+                  : t(
+                      '萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。',
+                      {
+                        version: displayVersion
+                      }
+                    )
                 : t('新版本已下载完成，可立即重启更新或在下次启动时自动应用。')}
             </p>
           ) : (

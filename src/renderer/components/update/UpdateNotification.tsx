@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
-import { getOfficialSiteDomain } from '../../lib/marketing-link'
+import { ALIGHT_SITE_ORIGIN, getOfficialSiteDomain } from '../../lib/marketing-link'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { t } from '@app/languages'
 import { LogCategory, logger } from '@firefly/shared'
 import {
@@ -239,7 +240,11 @@ export const UpdateNotification: React.FC = () => {
             <Button
               variant="outline"
               className="w-full sm:w-auto"
-              onClick={() => openExternalLink(getOfficialSiteDomain())}
+              onClick={() =>
+                openExternalLink(
+                  getEditionPolicy().isSearchFree ? ALIGHT_SITE_ORIGIN : getOfficialSiteDomain()
+                )
+              }
             >
               <MaterialIcon icon="open_in_new" className="mr-2" />
               {t('官网手动下载')}

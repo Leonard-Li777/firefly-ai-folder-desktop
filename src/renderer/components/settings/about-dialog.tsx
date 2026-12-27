@@ -450,34 +450,52 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                       </Button>
                     )}
                     {(updateState?.status === 'downloaded' ||
-                      updateState?.status === 'installing') && (
-                      <Button
-                        type="button"
-                        variant="default"
-                        size="sm"
-                        className="h-7 text-xs px-2.5"
-                        disabled={updateState.status === 'installing'}
-                        onClick={() => {
-                          if (updateState.status === 'downloaded') {
-                            void window.electronAPI?.update?.quitAndInstall().catch(err => {
-                              console.warn('[AboutDialog] 触发重启安装失败:', err)
-                              setUpdateFeedback({
-                                type: 'error',
-                                text: t('重启安装失败，请稍后重试')
-                              })
-                            })
-                          }
-                        }}
-                      >
-                        <MaterialIcon
-                          icon={updateState.status === 'installing' ? 'sync' : 'restart_alt'}
-                          className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
-                        />
-                        {updateState.status === 'installing'
-                          ? t('正在准备安装...')
-                          : t('立即重启更新')}
-                      </Button>
-                    )}
+                      updateState?.status === 'installing') &&
+                      (() => {
+                        let isOverwriteGuidePlatform = false
+                        try {
+                          const p = window.electronAPI?.utils?.getPlatform?.()
+                          isOverwriteGuidePlatform = p === 'darwin' || p === 'linux'
+                        } catch {
+                          isOverwriteGuidePlatform = false
+                        }
+                        return (
+                          <Button
+                            type="button"
+                            variant="default"
+                            size="sm"
+                            className="h-7 text-xs px-2.5"
+                            disabled={updateState.status === 'installing'}
+                            onClick={() => {
+                              if (updateState.status === 'downloaded') {
+                                void window.electronAPI?.update?.quitAndInstall().catch(err => {
+                                  console.warn('[AboutDialog] 触发重启安装失败:', err)
+                                  setUpdateFeedback({
+                                    type: 'error',
+                                    text: t('重启安装失败，请稍后重试')
+                                  })
+                                })
+                              }
+                            }}
+                          >
+                            <MaterialIcon
+                              icon={
+                                updateState.status === 'installing'
+                                  ? 'sync'
+                                  : isOverwriteGuidePlatform
+                                    ? 'open_in_new'
+                                    : 'restart_alt'
+                              }
+                              className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
+                            />
+                            {updateState.status === 'installing'
+                              ? t('正在准备安装...')
+                              : isOverwriteGuidePlatform
+                                ? t('打开安装包完成更新')
+                                : t('立即重启更新')}
+                          </Button>
+                        )
+                      })()}
                   </div>
                 )}
             </div>

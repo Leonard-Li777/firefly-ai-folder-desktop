@@ -261,6 +261,8 @@ jobs:
           retention-days: 7
           path: |
             out/make/**/*.exe
+            out/make/**/*.blockmap
+            out/make/**/alight*.yml
             !out/make/**/*uninstall*
 
   # ==============================================================================
@@ -413,6 +415,8 @@ jobs:
           path: |
             out/make/**/*.dmg
             out/make/**/*.zip
+            out/make/**/*.blockmap
+            out/make/**/alight*.yml
 
   # ==============================================================================
   # Stage B-3: Linux (x64 + arm64) 构建 (FIREFLY_EDITION=search_free)
@@ -536,6 +540,8 @@ jobs:
             out/make/**/*.deb
             out/make/**/*.rpm
             out/make/**/*.AppImage
+            out/make/**/*.blockmap
+            out/make/**/alight*.yml
 
   # ==============================================================================
   # Stage B.5: 全平台安装包端到端验收 (E2E Gate: PRIVATE 样本全选批量分析 -> 产出首个已分析文件)
