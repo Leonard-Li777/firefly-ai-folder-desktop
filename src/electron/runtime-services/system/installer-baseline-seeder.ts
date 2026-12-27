@@ -27,6 +27,7 @@
  *   - 严禁静默降级：任何失败必须 logger.warn/error 显式上报（遵守 AGENTS.md 系统不变量）
  */
 import * as path from 'path'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import * as fs from 'fs'
 import { createHash } from 'crypto'
 import { createReadStream } from 'fs'
@@ -48,7 +49,10 @@ const INSTALLER_SUBDIR = 'installer'
  * 并在模块注释中锁定与生成侧的一致性契约。严禁在此私造第二套命名。
  */
 export function resolveUpdaterCacheDirName(): string {
-  // 与 generate-channel-manifest.js / forge.config.ts 保持同源：firefly-ai-folder_v4-updater
+  // 与 generate-channel-manifest.js / forge.config.ts 保持同源
+  if (getEditionPolicy().isSearchFree) {
+    return 'firefly-alight_v1-updater'
+  }
   const majorVersion = 'v4'
   const appName = `firefly-ai-folder_${majorVersion}`
   return `${appName}-updater`
