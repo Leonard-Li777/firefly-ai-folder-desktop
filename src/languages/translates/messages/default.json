@@ -170,7 +170,7 @@
     "de-DE": "Anwendungsumgebung wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de l'environnement d'application, veuillez patienter...",
     "ko-KR": "애플리케이션 환경을 준비 중입니다. 잠시 기다려 주십시오...",
-    "$files": ["src/renderer/App.tsx(74929-74948)"],
+    "$files": ["src/renderer/App.tsx(75421-75440)"],
     "$id": 38061,
     "$reviewed": {
       "ar-EG": "bcfc8e62",
@@ -194,7 +194,7 @@
     "de-DE": "Die Vorbereitung der Anwendung dauert länger als üblich",
     "fr-FR": "La préparation de l'application prend plus de temps que prévu",
     "ko-KR": "앱 준비에 시간이 오래 걸리고 있습니다",
-    "$files": ["src/renderer/App.tsx(75499-75511)"],
+    "$files": ["src/renderer/App.tsx(75991-76003)"],
     "$id": 54185,
     "$reviewed": {
       "ar-EG": "744a4ef8",
@@ -218,7 +218,7 @@
     "de-DE": "Anwendungsinitialisierung fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation de l'application",
     "ko-KR": "앱 초기화에 실패했습니다",
-    "$files": ["src/renderer/App.tsx(75515-75526)"],
+    "$files": ["src/renderer/App.tsx(76007-76018)"],
     "$id": 54186,
     "$reviewed": {
       "ar-EG": "88cb9bcb",
@@ -242,7 +242,7 @@
     "de-DE": "Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
     "ko-KR": "백그라운드에서 앱 환경을 계속 준비 중입니다. 잠시 기다려 주시거나(준비가 완료되면 자동으로 진입합니다) 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(75682-75723)"],
+    "$files": ["src/renderer/App.tsx(76174-76215)"],
     "$id": 54187,
     "$reviewed": {
       "ar-EG": "7b73e1fa",
@@ -266,7 +266,7 @@
     "de-DE": "Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 읽지 못했습니다. 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(75745-75770)"],
+    "$files": ["src/renderer/App.tsx(76237-76262)"],
     "$id": 54188,
     "$reviewed": {
       "ar-EG": "6bb3275f",
@@ -290,7 +290,7 @@
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(76272-76285)"],
+    "$files": ["src/renderer/App.tsx(76764-76777)"],
     "$id": 38064,
     "$reviewed": {
       "ar-EG": "f445040f",
@@ -314,7 +314,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(76289-76297)"],
+    "$files": ["src/renderer/App.tsx(76781-76789)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -338,7 +338,7 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(76829-76845)"],
+    "$files": ["src/renderer/App.tsx(77321-77337)"],
     "$id": 38066,
     "$reviewed": {
       "ar-EG": "a5a34444",
@@ -362,7 +362,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(76930-76970)"],
+    "$files": ["src/renderer/App.tsx(77422-77462)"],
     "$id": 38067,
     "$reviewed": {
       "ar-EG": "a09b0b6c",
@@ -386,7 +386,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(77509-77520)"],
+    "$files": ["src/renderer/App.tsx(78001-78012)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -410,7 +410,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(77524-77530)"],
+    "$files": ["src/renderer/App.tsx(78016-78022)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -434,7 +434,7 @@
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(78361-78369)"],
+    "$files": ["src/renderer/App.tsx(78853-78861)"],
     "$id": 38072,
     "$reviewed": {
       "ar-EG": "2c3f94f8",
@@ -458,7 +458,7 @@
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(79182-79190)"],
+    "$files": ["src/renderer/App.tsx(79674-79682)"],
     "$id": 38073,
     "$reviewed": {
       "ar-EG": "0c2b2845",
@@ -1399,8 +1399,8 @@
     "fr-FR": "L'exécution du cloud a échoué",
     "ko-KR": "클라우드 실행 실패",
     "$files": [
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(14580-14590)",
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(21439-21449)"
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(14923-14933)",
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(21782-21792)"
     ],
     "$id": 7663,
     "$reviewed": {
@@ -2563,7 +2563,7 @@
     "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
     "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(51738-51769)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(52229-52260)"
     ],
     "$id": 37466,
     "$reviewed": {

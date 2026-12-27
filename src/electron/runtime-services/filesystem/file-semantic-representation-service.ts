@@ -29,6 +29,32 @@ import { decompressText } from '../../utils/text-compressor'
 import { buildFilePrompt, type FileMetaItem } from '@firefly/core-engine'
 
 /**
+ * 安全解析 files.file_group 字段值（兼容 Magika JSON 对象与纯字符串两种存储形态）
+ */
+export function parseFileGroupValue(raw: string | null | undefined): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const trimmed = raw.trim()
+  if (!trimmed) return undefined
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed) as { group?: unknown }
+      if (typeof parsed?.group === 'string') {
+        const group = parsed.group.trim()
+        return group || undefined
+      }
+      return undefined
+    } catch (err: any) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[FileSemanticRepresentationService] 解析 file_group JSON 失败，回退 undefined: ${err?.message ?? err}`
+      )
+      return undefined
+    }
+  }
+  return trimmed
+}
+
+/**
  * 文件的标准语义证据对象（供聚类、整理、检索等下游消费）
  */
 export interface SemanticEvidence {
@@ -851,7 +877,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             tagCodes: [],
             codePaths: [],
             description: row.description || undefined,
-            fileGroup: row.file_group || undefined,
+            fileGroup: parseFileGroupValue(row.file_group),
             extension: row.extension || undefined
           }
           if (row.file_fingerprint) {

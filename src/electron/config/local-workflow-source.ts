@@ -14315,7 +14315,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         children: [
           {
             name: t('办公与聊天'),
-            conceptCodes: [concept('办公'), concept('聊天'), concept('文档')]
+            conceptCodes: [concept('办公'), concept('聊天')]
           },
           {
             name: t('上网与下载工具'),

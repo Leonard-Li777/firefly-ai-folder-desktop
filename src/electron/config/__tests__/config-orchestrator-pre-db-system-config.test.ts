@@ -236,4 +236,26 @@ describe('ConfigOrchestrator 无库态本地 system-config_<lang>.json 读取', 
     // DB 中 NEXT_VERSION 为 undefined 时，不应穿透回退到本地旧 JSON
     expect(orchestrator.getValue('NEXT_VERSION')).toBeNull()
   })
+
+  it('单例若早于 app.setPath(userData) 被首建，userData 重定向后 getInstance() 必须就地重绑并刷新 PLUGIN_MODULES_PATH', () => {
+    const earlyDir = path.join(tempRootDir, 'Electron')
+    const isolatedDir = path.join(tempRootDir, 'firefly-ai-folder_v4_development')
+    fs.mkdirSync(earlyDir, { recursive: true })
+    fs.mkdirSync(isolatedDir, { recursive: true })
+
+    tempUserDataDir = earlyDir
+    const earlyInstance = ConfigOrchestrator.getInstance()
+    expect(earlyInstance.getValue<string>('PLUGIN_MODULES_PATH')).toBe(
+      path.join(earlyDir, 'modules')
+    )
+
+    // 模拟 worktree-bootstrap 完成 app.setPath('userData', isolatedDir)
+    tempUserDataDir = isolatedDir
+    const reboundInstance = ConfigOrchestrator.getInstance()
+    expect(reboundInstance).toBe(earlyInstance)
+    expect(reboundInstance.getValue<string>('PLUGIN_MODULES_PATH')).toBe(
+      path.join(isolatedDir, 'modules')
+    )
+    expect(reboundInstance.getValue<string>('LOG_PATH')).toBe(path.join(isolatedDir, 'logs'))
+  })
 })

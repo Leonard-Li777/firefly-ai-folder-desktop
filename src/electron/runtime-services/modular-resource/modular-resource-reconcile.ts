@@ -274,6 +274,28 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
   }
   host.rootUnavailable = false
 
+  // 防护：若 userData 已重定向到专属目录（如 Folder/Alight 开发或正式目录），
+  // 但 pluginsRootDir 异常回落至默认 Electron\modules，必须短路对账，严禁将历史已装模块误重置为 not_installed。
+  const resolvedBaseDir = path.resolve(baseDir)
+  const resolvedPluginsRoot = path.resolve(pluginsRootDir)
+  const isDefaultElectronModules =
+    path.basename(resolvedPluginsRoot).toLowerCase() === 'modules' &&
+    path.basename(path.dirname(resolvedPluginsRoot)).toLowerCase() === 'electron' &&
+    path.basename(resolvedBaseDir).toLowerCase() !== 'electron'
+  if (isDefaultElectronModules) {
+    host.rootUnavailable = true
+    host.fastReadySnapshot.clear()
+    logger.error(
+      LogCategory.SYSTEM,
+      `[ModularResource] 检测到 pluginsRootDir 异常落入默认 Electron\\modules (baseDir=${resolvedBaseDir}, pluginsRootDir=${resolvedPluginsRoot})，保护性跳过启动对账`
+    )
+    return {
+      cleanedTombstones: 0,
+      resetModules: [],
+      resetDownloads: []
+    }
+  }
+
   let cleanedTombstones = 0
   cleanedTombstones += await cleanOrphanTombstones(baseDir)
   cleanedTombstones += await cleanOrphanTombstones(pluginsRootDir)

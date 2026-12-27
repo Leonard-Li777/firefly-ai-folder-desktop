@@ -112,8 +112,7 @@ export function WelcomeWizard({
             perception_nsfw: true,
             asr_sensevoice_onnx: isAsrRecommendedByHardware(hw),
             // 离线语音朗读恒为单一插件，不随硬件档位切换
-            tts_m5_onnx: true,
-            decision_model_cpu_onnx: true
+            tts_m5_onnx: true
           }
 
           setSelection(prev => {
