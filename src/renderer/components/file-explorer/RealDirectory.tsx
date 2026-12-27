@@ -8,6 +8,7 @@ import { DirectoryHeader } from './DirectoryHeader'
 import { FileDetailsPanel } from './FileDetailsPanel/index'
 import { FileList } from './FileList'
 import { runBatchAnalyze } from './batch-analyze'
+import { BatchAnalyzeSelectAllDialog } from './BatchAnalyzeSelectAllDialog'
 import { useSearchViewAutoSwitch } from './FileList/hooks/useSearchViewAutoSwitch'
 import { FileExplorerLayout } from './FileExplorerLayout'
 import { useRealDirectorySearch } from './hooks/useRealDirectorySearch'
@@ -54,6 +55,8 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const navigate = useNavigate()
   const location = useLocation()
   const [selectedItem, setSelectedItem] = useState<FileType | DirectoryItem | null>(null)
+  const [showBatchAnalyzeSelectAllDialog, setShowBatchAnalyzeSelectAllDialog] = useState(false)
+  const isConfirmingBatchAnalyzeRef = useRef(false)
 
   const pageStates = usePreviewOverlayStore(s => s.pageStates)
 
@@ -916,14 +919,63 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     }
   }, [currentPath, currentWorkspaceDirectory, selectedItem, setSelectedItem])
 
+  // 当前视图实际展示的条目（标签筛选态优先于普通过滤列表）
+  const visibleData = useMemo(() => {
+    const isTagFilterMatch = Boolean(
+      activeTagCodeFilter &&
+      tagFilteredResult &&
+      (window.electronAPI?.utils?.isPathEqual
+        ? window.electronAPI.utils.isPathEqual(activeTagCodeFilter.scopedDirPath, currentPath)
+        : activeTagCodeFilter.scopedDirPath === currentPath)
+    )
+    if (isTagFilterMatch && tagFilteredResult) {
+      return { files: tagFilteredResult.items, directories: [] as DirectoryItem[] }
+    }
+    return filteredData
+  }, [activeTagCodeFilter, tagFilteredResult, currentPath, filteredData])
+
+  // 切换目录时收起未确认的全选批量分析弹窗，避免跨目录误触发
+  useEffect(() => {
+    setShowBatchAnalyzeSelectAllDialog(false)
+  }, [currentPath, currentWorkspaceDirectory?.path])
+
   const handleBatchAnalyzeAction = useCallback(async () => {
     const { selectedFiles } = useFileExplorerStore.getState()
+    if (!selectedFiles || selectedFiles.length === 0) {
+      const allVisibleItems = [...visibleData.directories, ...visibleData.files]
+      if (allVisibleItems.length === 0) {
+        toast.warning(t('当前列表没有可分析的文件'))
+        return
+      }
+      setShowBatchAnalyzeSelectAllDialog(true)
+      return
+    }
     // 执行路径统一收敛到 runBatchAnalyze，与 FileList 右键菜单的「批量重新分析」共用同一实现
     await runBatchAnalyze({
       files: selectedFiles,
       currentPath: currentPath || currentWorkspaceDirectory?.path
     })
-  }, [currentPath, currentWorkspaceDirectory?.path])
+  }, [visibleData, currentPath, currentWorkspaceDirectory?.path])
+
+  const handleConfirmSelectAllAndBatchAnalyze = useCallback(async () => {
+    if (isConfirmingBatchAnalyzeRef.current) return
+    isConfirmingBatchAnalyzeRef.current = true
+    setShowBatchAnalyzeSelectAllDialog(false)
+    try {
+      const allVisibleItems = [...visibleData.directories, ...visibleData.files]
+      if (allVisibleItems.length === 0) {
+        toast.warning(t('当前列表没有可分析的文件'))
+        return
+      }
+      handleFileSelect(allVisibleItems, true)
+      await runBatchAnalyze({
+        files: allVisibleItems,
+        currentPath: currentPath || currentWorkspaceDirectory?.path
+      })
+    } finally {
+      isConfirmingBatchAnalyzeRef.current = false
+    }
+  }, [visibleData, handleFileSelect, currentPath, currentWorkspaceDirectory?.path])
 
   // 使用 useCallback 缓存工具栏渲染逻辑，避免父级重渲染时引起工具栏内的 SearchBar 和组件频繁重绘
   const renderToolbar = useCallback(
@@ -1111,7 +1163,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
                 onClick={handleBatchAnalyzeAction}
                 title={
                   selectedFiles.length === 0
-                    ? t('请先勾选或框选要分析的文件')
+                    ? t('点击批量分析（未勾选时可确认全选当前列表）')
                     : t('批量分析选中的 {count} 个文件', { count: selectedFiles.length })
                 }
               >
@@ -1319,30 +1371,8 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
               onContextMenuCapture={onResultContextMenuCapture}
             >
               <FileExplorerLayout
-                files={
-                  activeTagCodeFilter &&
-                  tagFilteredResult &&
-                  (window.electronAPI?.utils?.isPathEqual
-                    ? window.electronAPI.utils.isPathEqual(
-                        activeTagCodeFilter.scopedDirPath,
-                        currentPath
-                      )
-                    : activeTagCodeFilter.scopedDirPath === currentPath)
-                    ? tagFilteredResult.items
-                    : filteredData.files
-                }
-                directories={
-                  activeTagCodeFilter &&
-                  tagFilteredResult &&
-                  (window.electronAPI?.utils?.isPathEqual
-                    ? window.electronAPI.utils.isPathEqual(
-                        activeTagCodeFilter.scopedDirPath,
-                        currentPath
-                      )
-                    : activeTagCodeFilter.scopedDirPath === currentPath)
-                    ? []
-                    : filteredData.directories
-                }
+                files={visibleData.files}
+                directories={visibleData.directories}
                 onSelectTag={tag => {
                   const targetDir = currentPath || currentWorkspaceDirectory?.path || ''
                   if (!targetDir) return
@@ -1447,6 +1477,12 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
       ) : (
         <NoWorkspaceDirectoryMessage onAddWorkspaceDirectory={handleAddWorkspaceDirectory} />
       )}
+      <BatchAnalyzeSelectAllDialog
+        open={showBatchAnalyzeSelectAllDialog}
+        onOpenChange={setShowBatchAnalyzeSelectAllDialog}
+        itemCount={visibleData.directories.length + visibleData.files.length}
+        onConfirm={handleConfirmSelectAllAndBatchAnalyze}
+      />
     </div>
   )
 }
