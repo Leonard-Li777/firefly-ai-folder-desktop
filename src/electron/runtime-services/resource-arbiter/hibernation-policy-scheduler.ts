@@ -54,6 +54,10 @@ export class HibernationPolicyScheduler {
     return this.memoryPressureActive
   }
 
+  clearBackgroundPressure(reason: string): void {
+    this.queueYieldPort.clearBackgroundPressure?.(reason)
+  }
+
   getInprocBurstCooldownUntil(): number {
     return this.inprocBurstCooldownUntil
   }
@@ -84,8 +88,12 @@ export class HibernationPolicyScheduler {
     const commitUnderPressure =
       effCommitFree !== null && effCommitFree < this.commitFloorMb * releaseFactor
 
+    const wasUnderPressure = this.memoryPressureActive
     const underPressure = ramUnderPressure || vramUnderPressure || commitUnderPressure
     this.memoryPressureActive = underPressure
+    if (wasUnderPressure && !underPressure) {
+      this.queueYieldPort.clearBackgroundPressure?.('pressure_relieved')
+    }
     return { underPressure, ramUnderPressure, vramUnderPressure, commitUnderPressure }
   }
 

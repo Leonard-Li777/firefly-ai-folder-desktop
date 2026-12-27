@@ -862,6 +862,7 @@ function createDefaultVramArbiter(
     acquireLease: (workspaceId, jobId, ttlSec) =>
       enqueueOp(async () => {
         mutatingLease = true
+        let acquiredArbiterLeaseThisCall = false
         try {
           const now = Date.now()
           if (activeLease && activeLease.expiresAt <= now) {
@@ -879,14 +880,16 @@ function createDefaultVramArbiter(
               callerId: `wemm_gpu:${jobId}`,
               priority: 'P1',
               targets: ['ai_engine_wemm'],
-              ep: 'gpu',
-              estimatedRamMb: 512,
-              estimatedVramMb: 2560,
-              cancellable: true
+              targetModes: { ai_engine_wemm: 'gpu_heavy' },
+              targetDemands: { ai_engine_wemm: { ramMb: 512, vramMb: 2560 } },
+              executionProvider: 'cuda',
+              cancelable: true
             })
-            if (admission.admitted && admission.lease) {
-              activeArbiterLease = admission.lease
+            if (!admission.admitted) {
+              return { granted: false, reason: admission.reason }
             }
+            activeArbiterLease = admission.lease
+            acquiredArbiterLeaseThisCall = true
           }
           const reqId = `${jobId}-acquire`
           try {
@@ -956,6 +959,12 @@ function createDefaultVramArbiter(
             }
           }
         } finally {
+          // 防泄漏：本次新获取的 arbiter 租约若因 !res.ok / !parsed / catch 未建立 activeLease，必须立即归还
+          if (acquiredArbiterLeaseThisCall && !activeLease && activeArbiterLease) {
+            const toRelease = activeArbiterLease
+            activeArbiterLease = null
+            void toRelease.release().catch(() => {})
+          }
           mutatingLease = false
         }
       }),

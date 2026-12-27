@@ -265,7 +265,10 @@ export class OmniVaultHttpAdapter implements RuntimeTargetPort {
         residentMb,
         supported: true
       }
-    } catch {
+    } catch (err) {
+      if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') {
+        throw err
+      }
       return { residentMb: 0, supported: false }
     }
   }
@@ -339,13 +342,20 @@ export class OmniVaultHttpAdapter implements RuntimeTargetPort {
         )
         return { target: params.target, status: 'unsupported' }
       }
-      if (!resp.ok) {
+      if (!resp.ok && resp.status !== 409) {
         return { target: params.target, status: 'failed', error: `http_${resp.status}` }
       }
-      const data = (await resp.json()) as {
+      const data = (await resp.json().catch(() => ({}))) as {
         status?: 'evicted' | 'skipped_busy' | 'already_absent' | 'epoch_mismatch' | 'failed'
         released_bytes?: number
         released_mb?: number
+      }
+      if (resp.status === 409 && data.status !== 'skipped_busy') {
+        return {
+          target: params.target,
+          status: 'failed',
+          error: data.status ?? 'http_409'
+        }
       }
       const releasedMb =
         typeof data.released_bytes === 'number'
@@ -392,7 +402,11 @@ export class LiveProcessTreeAdapter implements ProcessTreePort {
     if (!identity) {
       return 'no_handle'
     }
-    return this.manager.killProcessTree(identity)
+    return this.manager.forceKillOldGeneration(
+      processTargetId,
+      identity.generation,
+      identity.treeHandle
+    )
   }
 }
 
@@ -401,9 +415,9 @@ export class LiveProcessTreeAdapter implements ProcessTreePort {
  */
 export class LiveQueueYieldAdapter implements QueueYieldPort {
   private evalEpoch = 1
-  private readonly listeners = new Set<(epoch: number, reason: string) => void>()
+  private readonly listeners = new Set<(epoch: number, reason: string, active: boolean) => void>()
 
-  subscribe(listener: (epoch: number, reason: string) => void): () => void {
+  subscribe(listener: (epoch: number, reason: string, active: boolean) => void): () => void {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
@@ -414,12 +428,22 @@ export class LiveQueueYieldAdapter implements QueueYieldPort {
     this.evalEpoch += 1
     for (const listener of this.listeners) {
       try {
-        listener(this.evalEpoch, reason)
+        listener(this.evalEpoch, reason, true)
       } catch {
         // 忽略单个监听器异常
       }
     }
     return this.evalEpoch
+  }
+
+  clearBackgroundPressure(reason = 'pressure_cleared'): void {
+    for (const listener of this.listeners) {
+      try {
+        listener(this.evalEpoch, reason, false)
+      } catch {
+        // 忽略单个监听器异常
+      }
+    }
   }
 
   getCurrentEvalEpoch(): number {

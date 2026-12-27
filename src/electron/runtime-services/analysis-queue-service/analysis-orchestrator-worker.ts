@@ -452,9 +452,9 @@ export class AnalysisOrchestratorWorker {
     const syncHandoverPressure = (): void => {
       let arbiterUnderPressure = false
       try {
-        const snap = resourceArbiter.getSnapshot?.()
+        const snap = resourceArbiter.snapshot()
         arbiterUnderPressure = Boolean(
-          snap?.leases?.some(l => l.priority === 'P0' && l.state !== 'released')
+          snap.activeLeases.some(l => l.priority === 'P0' && l.state !== 'released')
         )
       } catch {
         // 测试或未初始化场景忽略

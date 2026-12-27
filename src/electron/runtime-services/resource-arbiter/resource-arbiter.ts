@@ -307,9 +307,18 @@ export class ResourceArbiter {
     const existing = this.ledger.getLease(leaseId)
     if (!existing) return
     const wasInproc = existing.targets.includes('inproc_ram_burst')
+    const wasHighPriority = existing.priority === 'P0' || existing.priority === 'P1'
     this.ledger.releaseLease(leaseId)
     if (wasInproc) {
       this.scheduler.completeInprocHalfOpenProbe(true, this.nowFn())
+    }
+    if (wasHighPriority && !this.scheduler.isMemoryPressureActive()) {
+      const remainingHigh = this.ledger
+        .listLeaseViews(this.nowFn())
+        .some(l => l.state !== 'released' && (l.priority === 'P0' || l.priority === 'P1'))
+      if (!remainingHigh) {
+        this.scheduler.clearBackgroundPressure('high_priority_lease_released')
+      }
     }
     this.auditLogger?.log({
       event: 'lease_released',

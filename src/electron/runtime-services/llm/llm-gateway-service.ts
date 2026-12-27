@@ -1099,26 +1099,32 @@ export class LlmGatewayService implements ILlmGatewayService {
     const token = OmniService.getInstance().getOmniToken()
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
+      headers['X-Omni-Token'] = token
     }
+
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
 
     const admission = await resourceArbiter.admit({
       callerId: 'llm_gateway_pocket_cpu',
       priority: 'P1',
       targets: ['omni_ort'],
-      ep: 'cpu',
-      estimatedRamMb: 380,
-      cancellable: true
+      targetModes: { omni_ort: 'cpu_ram' },
+      targetDemands: { omni_ort: { ramMb: 380, vramMb: 0 } },
+      executionProvider: 'cpu',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
     })
+    if (!admission.admitted) {
+      signal?.removeEventListener('abort', onExternalAbort)
+      throw new LlmGatewayError(
+        'BUSY',
+        `Pocket CPU 资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
+      )
+    }
     const lease = admission.lease
-    const leaseSignal =
-      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
-    const combinedController = new AbortController()
-    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
-    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
-    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
-    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
-    signal?.addEventListener('abort', onExternalAbort, { once: true })
-    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
     let res: Response
     try {
@@ -1140,7 +1146,6 @@ export class LlmGatewayService implements ILlmGatewayService {
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
     } finally {
       signal?.removeEventListener('abort', onExternalAbort)
-      leaseSignal?.removeEventListener('abort', onLeaseAbort)
       await lease?.release()
     }
 
@@ -1328,26 +1333,32 @@ export class LlmGatewayService implements ILlmGatewayService {
     const token = OmniService.getInstance().getOmniToken()
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
+      headers['X-Omni-Token'] = token
     }
+
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
 
     const admission = await resourceArbiter.admit({
       callerId: 'llm_gateway_pocket_cpu',
       priority: 'P1',
       targets: ['omni_ort'],
-      ep: 'cpu',
-      estimatedRamMb: 380,
-      cancellable: true
+      targetModes: { omni_ort: 'cpu_ram' },
+      targetDemands: { omni_ort: { ramMb: 380, vramMb: 0 } },
+      executionProvider: 'cpu',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
     })
+    if (!admission.admitted) {
+      signal?.removeEventListener('abort', onExternalAbort)
+      throw new LlmGatewayError(
+        'BUSY',
+        `Pocket CPU 资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
+      )
+    }
     const lease = admission.lease
-    const leaseSignal =
-      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
-    const combinedController = new AbortController()
-    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
-    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
-    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
-    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
-    signal?.addEventListener('abort', onExternalAbort, { once: true })
-    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
     let res: Response
     try {
@@ -1369,7 +1380,6 @@ export class LlmGatewayService implements ILlmGatewayService {
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
     } finally {
       signal?.removeEventListener('abort', onExternalAbort)
-      leaseSignal?.removeEventListener('abort', onLeaseAbort)
       await lease?.release()
     }
 
@@ -1468,25 +1478,29 @@ export class LlmGatewayService implements ILlmGatewayService {
     body: Record<string, unknown>,
     signal?: AbortSignal
   ): Promise<any> {
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
+
     const admission = await resourceArbiter.admit({
       callerId: 'llm_gateway_local_engine',
       priority: 'P1',
       targets: ['ai_engine_llm'],
-      ep: 'gpu',
-      estimatedRamMb: 512,
-      estimatedVramMb: 2048,
-      cancellable: true
+      targetModes: { ai_engine_llm: 'gpu_heavy' },
+      targetDemands: { ai_engine_llm: { ramMb: 512, vramMb: 2048 } },
+      executionProvider: 'cuda',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
     })
+    if (!admission.admitted) {
+      signal?.removeEventListener('abort', onExternalAbort)
+      throw new LlmGatewayError(
+        'BUSY',
+        `本地高级引擎资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
+      )
+    }
     const lease = admission.lease
-    const leaseSignal =
-      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
-    const combinedController = new AbortController()
-    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
-    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
-    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
-    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
-    signal?.addEventListener('abort', onExternalAbort, { once: true })
-    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
     try {
       let localUrl = await this.ensureLocalEngineReady(combinedController.signal, false)
@@ -1527,7 +1541,6 @@ export class LlmGatewayService implements ILlmGatewayService {
       }
     } finally {
       signal?.removeEventListener('abort', onExternalAbort)
-      leaseSignal?.removeEventListener('abort', onLeaseAbort)
       await lease?.release()
     }
 
