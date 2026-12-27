@@ -11945,6 +11945,11 @@ export default {
   '35951': 'Núcleo de fogo Chihiro',
   '35971': 'Compacto',
   '35976': 'Resumo anonimizado do diretório e instruções de personalização copiados',
+  '35978': 'Modelo de decisão local (CPU ONNX)',
+  '35979':
+    '[Revisão de tags de baixa confiança e classificação inteligente] Operação local pura da CPU, zero uso adicional de memória de vídeo; volta automaticamente à linha de base da regra determinística quando não está instalado ou fechado.',
+  '35980': 'Operação pura da CPU · Suporta AVX2 / VNNI / Apple Silicon',
+  '35982': 'Licença GPLv3',
   '35984': 'Resultados gerados e pré-visualização',
   '35985': 'A gerar regras do diretório com o motor atual…',
   '35986': 'A aguardar a geração das regras do diretório',
@@ -11954,6 +11959,7 @@ export default {
   '35990': 'Etiquetas',
   '35991':
     'Anonimizar removendo os nomes dos ficheiros (reduzirá a compreensão da IA sobre o diretório de trabalho)',
+  '35992': 'Obtenha o código-fonte correspondente',
   '35999': 'A leitura do diretório é lenta e as estatísticas ainda não foram concluídas.',
   '36000':
     'Existem muitos ficheiros no diretório atual ou o disco está ocupado. As estatísticas ainda não foram concluídas. Pode selecionar diretamente o fluxo de trabalho ou tentar novamente mais tarde.',

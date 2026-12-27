@@ -3605,6 +3605,45 @@
       "ru-RU": "e248de63"
     }
   },
+  "本地决策模型（CPU ONNX）": {
+    "en-US": "Local decision model (CPU ONNX)",
+    "es-ES": "Modelo de decisión local (CPU ONNX)",
+    "ar-EG": "نموذج القرار المحلي (CPU ONNX)",
+    "pt-PT": "Modelo de decisão local (CPU ONNX)",
+    "ru-RU": "Модель локального принятия решений (ЦП ONNX)",
+    "ja-JP": "ローカル意思決定モデル (CPU ONNX)",
+    "de-DE": "Lokales Entscheidungsmodell (CPU ONNX)",
+    "fr-FR": "Modèle de décision local (CPU ONNX)",
+    "ko-KR": "로컬 결정 모델(CPU ONNX)",
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(35437-35457)"],
+    "$id": 35978
+  },
+  "【低置信度标签复核与智能归类】纯 CPU 本地运行，零额外显存占用；未安装或关闭时自动回退至确定性规则基线。": {
+    "en-US": "[Low-confidence tag review and intelligent classification] Pure CPU local operation, zero additional video memory usage; automatically falls back to the deterministic rule baseline when not installed or closed.",
+    "es-ES": "[Revisión de etiquetas de baja confianza y clasificación inteligente] Operación local pura de la CPU, cero uso adicional de memoria de video; automáticamente vuelve a la línea base de la regla determinista cuando no está instalado o cerrado.",
+    "ar-EG": "[مراجعة علامة منخفضة الثقة وتصنيف ذكي] تشغيل محلي خالص لوحدة المعالجة المركزية، بدون استخدام إضافي لذاكرة الفيديو؛ يعود تلقائيًا إلى خط الأساس للقاعدة الحتمية عند عدم تثبيته أو إغلاقه.",
+    "pt-PT": "[Revisão de tags de baixa confiança e classificação inteligente] Operação local pura da CPU, zero uso adicional de memória de vídeo; volta automaticamente à linha de base da regra determinística quando não está instalado ou fechado.",
+    "ru-RU": "[Просмотр тегов с низкой степенью достоверности и интеллектуальная классификация] Чистая локальная работа ЦП, нулевое использование дополнительной видеопамяти; автоматически возвращается к базовому состоянию детерминированного правила, если оно не установлено или не закрыто.",
+    "ja-JP": "[信頼性の低いタグのレビューとインテリジェントな分類] 純粋な CPU ローカル操作、追加のビデオ メモリ使用量はゼロ。インストールされていないか閉じられている場合は、自動的に決定論的なルールのベースラインに戻ります。",
+    "de-DE": "[Tagüberprüfung mit geringem Vertrauen und intelligente Klassifizierung] Reiner lokaler CPU-Betrieb, keine zusätzliche Videospeichernutzung; greift automatisch auf die deterministische Regelbasis zurück, wenn es nicht installiert oder geschlossen wird.",
+    "fr-FR": "[Examen des balises de faible confiance et classification intelligente] Fonctionnement local pur du processeur, aucune utilisation de mémoire vidéo supplémentaire ; revient automatiquement à la ligne de base de la règle déterministe lorsqu'il n'est pas installé ou fermé.",
+    "ko-KR": "[신뢰도가 낮은 태그 검토 및 지능형 분류] 순수 CPU 로컬 작동, 추가 비디오 메모리 사용량 없음; 설치되지 않거나 닫히면 자동으로 결정론적 규칙 기준으로 대체됩니다.",
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(35844-35911)"],
+    "$id": 35979
+  },
+  "纯 CPU 运行 · 支持 AVX2 / VNNI / Apple Silicon": {
+    "en-US": "Pure CPU operation · Supports AVX2 / VNNI / Apple Silicon",
+    "es-ES": "Operación pura de CPU · Soporta AVX2 / VNNI / Apple Silicon",
+    "ar-EG": "تشغيل خالص لوحدة المعالجة المركزية · يدعم AVX2 / VNNI / Apple Silicon",
+    "pt-PT": "Operação pura da CPU · Suporta AVX2 / VNNI / Apple Silicon",
+    "ru-RU": "Чистая работа ЦП · Поддержка AVX2 / VNNI / Apple Silicon",
+    "ja-JP": "ピュアCPU動作・AVX2/VNNI/Apple Siliconをサポート",
+    "de-DE": "Reiner CPU-Betrieb · Unterstützt AVX2 / VNNI / Apple Silicon",
+    "fr-FR": "Fonctionnement pur du processeur · Prend en charge AVX2 / VNNI / Apple Silicon",
+    "ko-KR": "순수 CPU 작동 · AVX2 / VNNI / Apple Silicon 지원",
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(35991-36036)"],
+    "$id": 35980
+  },
   "...": {
     "en-US": "...",
     "es-ES": "...",
@@ -3615,7 +3654,7 @@
     "de-DE": "...",
     "fr-FR": "...",
     "ko-KR": "...",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(36213-36220)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(36905-36912)"],
     "$id": 35592
   },
   "旧版文件清理等待重启应用，重启后可重新安装": {

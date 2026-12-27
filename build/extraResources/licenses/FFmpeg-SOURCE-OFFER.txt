@@ -1,0 +1,67 @@
+FFmpeg & FFprobe Corresponding Source Code Availability Notice (GPLv3 §6(d))
+=============================================================================
+
+Because Firefly AI Folder distributes the GPLv3-licensed static executables
+ffmpeg.exe and ffprobe.exe (version N-126303-g9f35e220ff-20260827) via network
+download, we provide direct, public, free-of-charge access to the Complete
+Corresponding Source Code in accordance with Section 6(d) of the GNU General
+Public License, version 3 (GPLv3).
+
+Note: Access to the Corresponding Source below does NOT require payment,
+registration, authentication, or a separate physical-media written offer under
+GPLv3 Section 6(b). It is publicly downloadable from the same network
+ecosystem for at least as long as the corresponding binaries are offered.
+
+1. Exact Upstream FFmpeg Source Code (commit 9f35e220ff)
+--------------------------------------------------------
+  - Commit URL (GitHub mirror):
+    https://github.com/FFmpeg/FFmpeg/commit/9f35e220ff
+  - Source tree snapshot (GitHub mirror):
+    https://github.com/FFmpeg/FFmpeg/tree/9f35e220ff
+  - Official Git repository:
+    https://git.ffmpeg.org/ffmpeg.git
+  - Checkout command:
+    git clone https://github.com/FFmpeg/FFmpeg.git
+    cd FFmpeg
+    git checkout 9f35e220ff
+
+2. Build Scripts & Third-Party GPL Dependency Recipes
+-----------------------------------------------------
+The static Windows x64 binaries (master-20260827, built with gcc 15.2.0 /
+crosstool-NG 1.28.0.23_185f348) are produced using the public BtbN/FFmpeg-Builds
+build system, which contains all dependency source fetches, patches, and
+build scripts for libx264, libx265, libxvid, libvidstab, and every other
+enabled library listed in FFmpeg-COPYING.txt:
+
+  - Build scripts & dependency definitions:
+    https://github.com/BtbN/FFmpeg-Builds
+  - Public binary & build release history:
+    https://github.com/BtbN/FFmpeg-Builds/releases
+
+3. Public Application Release & Source Compliance Reference
+-----------------------------------------------------------
+  - Firefly AI Folder desktop public releases:
+    https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases
+  - Firefly public resource mirror (offline & engine releases):
+    https://github.com/Leonard-Li777/firefly-resources/releases/tag/resources
+
+4. Bundled Artifact Verification (v4.3.1 / master-20260827)
+-----------------------------------------------------------
+Archive checksums (from resources.bom.json):
+  - ffmpeg-master-20260827-win32-x64.zip
+    Size:   56096345 bytes
+    SHA256: e39f97014143737827de6f9f91c3cfc283cea620f75c3fdef5d1f505c79171ff
+  - ffprobe-master-20260827-win32-x64.zip
+    Size:   55987464 bytes
+    SHA256: 04940a8c3162f5783a29cd9940e3a1296e4f148fdaef2be45eac20e8077b4ac8
+
+Extracted executable checksums:
+  - ffmpeg.exe
+    SHA256: D40504A58620655E5FF1C891E79AF5F94C140EE2A4559C043140803959C2C2F1
+  - ffprobe.exe
+    SHA256: 5647F92E454EBC1688EECDBA80DCD3E7A3FD78003831C56D7A975C553508F407
+
+5. Build Configuration Reference
+--------------------------------
+Please refer to FFmpeg-COPYING.txt in this same directory for the complete
+verbatim ./configure flags and library versions.

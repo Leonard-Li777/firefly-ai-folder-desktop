@@ -708,6 +708,54 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   </a>
                 ))}
               </div>
+              <div className="pt-2 border-t border-border/40 space-y-1 text-[11px] text-muted-foreground leading-relaxed">
+                <p>
+                  <strong className="font-medium text-foreground/85">FFmpeg / FFprobe</strong>{' '}
+                  <span className="font-mono opacity-80">(N-126303-g9f35e220ff-20260827)</span>
+                  {' — '}
+                  <a
+                    href="https://www.gnu.org/licenses/gpl-3.0.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => {
+                      e.preventDefault()
+                      openExternalLink('https://www.gnu.org/licenses/gpl-3.0.html')
+                    }}
+                    className="underline underline-offset-2 hover:text-primary transition-colors"
+                  >
+                    {t('GPLv3 许可证')}
+                  </a>
+                  {' · '}
+                  <a
+                    href="https://github.com/FFmpeg/FFmpeg/tree/9f35e220ff"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => {
+                      e.preventDefault()
+                      openExternalLink('https://github.com/FFmpeg/FFmpeg/tree/9f35e220ff')
+                    }}
+                    className="underline underline-offset-2 hover:text-primary transition-colors"
+                  >
+                    {t('对应源码获取')}
+                  </a>
+                  {' · '}
+                  <a
+                    href="https://github.com/BtbN/FFmpeg-Builds"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => {
+                      e.preventDefault()
+                      openExternalLink('https://github.com/BtbN/FFmpeg-Builds')
+                    }}
+                    className="underline underline-offset-2 hover:text-primary transition-colors"
+                  >
+                    BtbN/FFmpeg-Builds
+                  </a>
+                </p>
+                <p className="text-muted-foreground/70 font-mono text-[10px]">
+                  licenses/FFmpeg-GPLv3.txt · FFmpeg-COPYING.txt · FFmpeg-SOURCE-OFFER.txt
+                </p>
+              </div>
               <p className="text-[11px] text-muted-foreground/70 pt-0.5">
                 {t('完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。')}
               </p>

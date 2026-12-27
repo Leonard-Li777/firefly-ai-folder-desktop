@@ -75,17 +75,6 @@ allowBuilds:
   es5-ext: true
   extract-file-icon: false
   ffmpeg-static: false
-  '@ffmpeg-installer/ffmpeg': true
-  '@ffmpeg-installer/darwin-arm64': true
-  '@ffmpeg-installer/darwin-x64': true
-  '@ffmpeg-installer/darwin-ia32': true
-  '@ffmpeg-installer/win32-x64': true
-  '@ffmpeg-installer/win32-ia32': true
-  '@ffmpeg-installer/win32-arm64': true
-  '@ffmpeg-installer/linux-x64': true
-  '@ffmpeg-installer/linux-arm64': true
-  '@ffmpeg-installer/linux-ia32': true
-  '@ffmpeg-installer/linux-arm': true
   tesseract.js: true
 onlyBuiltDependencies:
   - better-sqlite3
@@ -94,17 +83,6 @@ onlyBuiltDependencies:
   - macos-alias
   - node-llama-cpp
   - '@flyfish-group/file-viewer-web'
-  - '@ffmpeg-installer/ffmpeg'
-  - '@ffmpeg-installer/darwin-arm64'
-  - '@ffmpeg-installer/darwin-x64'
-  - '@ffmpeg-installer/darwin-ia32'
-  - '@ffmpeg-installer/win32-x64'
-  - '@ffmpeg-installer/win32-ia32'
-  - '@ffmpeg-installer/win32-arm64'
-  - '@ffmpeg-installer/linux-x64'
-  - '@ffmpeg-installer/linux-arm64'
-  - '@ffmpeg-installer/linux-ia32'
-  - '@ffmpeg-installer/linux-arm'
 minimumReleaseAgeExclude:
   - '@file-viewer/core@2.2.9'
   - '@file-viewer/eda-layout@2.2.9'

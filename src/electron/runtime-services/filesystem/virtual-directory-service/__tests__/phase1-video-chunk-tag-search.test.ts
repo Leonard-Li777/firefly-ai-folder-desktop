@@ -191,6 +191,214 @@ describe('Phase 1 纯本地 SQLite 视频切片标签搜索（file_chunk_tags）
     expect(p2.candidates[0].matchedChunks?.map(c => c.chunkIndex)).toEqual([2, 5, 8])
   })
 
+  it('跨源去重隔离异构编号空间：Stage 3 与 chunk_tag 同索引不同时间不误撞，同时间轴保留 Stage 3 锚点，gemma 与 chunk_tag 同 chunkIndex 去重', () => {
+    const mockHost = {
+      queryNameMap: () =>
+        new Map<string, NameMapEntry>([
+          [
+            'fp_vid_1',
+            { name: 'vlog_001.mp4', smartName: '旅行记录', path: 'D:\\ws1\\vlog_001.mp4' }
+          ]
+        ])
+    } as unknown as HybridSearchHost
+
+    const { candidates } = buildRankedCandidates(mockHost, {
+      keyword: '日落',
+      ftsRankMap: new Map(),
+      exactRankMap: new Map(),
+      stage3SegmentMap: new Map([
+        [
+          'fp_vid_1',
+          {
+            rank: 1,
+            matchedChunk: {
+              chunkIndex: 2,
+              startSec: 45,
+              endSec: 75,
+              seekSec: 45,
+              source: 'stage3_speech',
+              stage3Kind: 'speech',
+              snippet: '海边日落讲解'
+            },
+            matchedChunks: [
+              {
+                chunkIndex: 2,
+                startSec: 45,
+                endSec: 75,
+                seekSec: 45,
+                source: 'stage3_speech',
+                stage3Kind: 'speech',
+                snippet: '海边日落讲解'
+              }
+            ],
+            stage3TextMatch: {
+              kind: 'speech',
+              startSec: 45,
+              endSec: 75,
+              snippet: '海边日落讲解'
+            }
+          }
+        ]
+      ]),
+      chunkTagMap: new Map([
+        [
+          'fp_vid_1',
+          {
+            rank: 2,
+            matchedChunk: { chunkIndex: 5, startSec: 50, endSec: 58, repPtsSec: 55 },
+            matchedChunks: [
+              { chunkIndex: 2, startSec: 20, endSec: 28, repPtsSec: 25 },
+              { chunkIndex: 5, startSec: 50, endSec: 58, repPtsSec: 55 }
+            ]
+          }
+        ]
+      ]),
+      vecRankMap: new Map([
+        [
+          'fp_vid_1',
+          {
+            rank: 1,
+            score: 0.85,
+            matchedChunk: {
+              chunkIndex: 2,
+              startSec: 45,
+              endSec: 65,
+              similarity: 0.85,
+              source: 'wemm_av'
+            },
+            matchedChunks: [
+              // 同时间轴 45s 应被 Stage 3 吸收保留其元数据
+              { chunkIndex: 2, startSec: 45, endSec: 65, similarity: 0.85, source: 'wemm_av' },
+              // 同 file_video_chunks.chunkIndex=5 即使 startSec 存在四舍五入偏差也应去重
+              { chunkIndex: 5, startSec: 50.6, endSec: 58.6, similarity: 0.72, source: 'gemma' },
+              // 新切片 80s 正常并入
+              { chunkIndex: 8, startSec: 80, endSec: 88, similarity: 0.68, source: 'gemma' }
+            ]
+          }
+        ]
+      ])
+    })
+
+    expect(candidates).toHaveLength(1)
+    const chunks = candidates[0].matchedChunks ?? []
+    expect(
+      chunks.map(c => ({ chunkIndex: c.chunkIndex, startSec: c.startSec, source: c.source }))
+    ).toEqual([
+      { chunkIndex: 2, startSec: 20, source: 'chunk_tag' },
+      { chunkIndex: 2, startSec: 45, source: 'stage3_speech' },
+      { chunkIndex: 5, startSec: 50, source: 'chunk_tag' },
+      { chunkIndex: 8, startSec: 80, source: 'gemma' }
+    ])
+    expect(chunks[1].snippet).toBe('海边日落讲解')
+    expect(chunks[1].stage3Kind).toBe('speech')
+  })
+
+  it('跨源去重边界：Stage 3 吸收同时间轴 chunk_tag 后传递抑制同 chunkIndex gemma，且非法 chunkIndex（NaN/-1）不污染其余切片', () => {
+    const mockHost = {
+      queryNameMap: () =>
+        new Map<string, NameMapEntry>([
+          [
+            'fp_vid_1',
+            { name: 'vlog_001.mp4', smartName: '旅行记录', path: 'D:\\ws1\\vlog_001.mp4' }
+          ]
+        ])
+    } as unknown as HybridSearchHost
+
+    const { candidates } = buildRankedCandidates(mockHost, {
+      keyword: '日落',
+      ftsRankMap: new Map(),
+      exactRankMap: new Map(),
+      stage3SegmentMap: new Map([
+        [
+          'fp_vid_1',
+          {
+            rank: 1,
+            matchedChunk: {
+              chunkIndex: 0,
+              startSec: 0,
+              endSec: 30,
+              seekSec: 0,
+              source: 'stage3_summary',
+              stage3Kind: 'summary',
+              snippet: '开场日落'
+            },
+            matchedChunks: [
+              {
+                chunkIndex: 0,
+                startSec: 0,
+                endSec: 30,
+                seekSec: 0,
+                source: 'stage3_summary',
+                stage3Kind: 'summary',
+                snippet: '开场日落'
+              }
+            ],
+            stage3TextMatch: {
+              kind: 'summary',
+              startSec: 0,
+              endSec: 30,
+              snippet: '开场日落'
+            }
+          }
+        ]
+      ]),
+      chunkTagMap: new Map([
+        [
+          'fp_vid_1',
+          {
+            rank: 2,
+            matchedChunk: { chunkIndex: 0, startSec: 0, endSec: 8 },
+            matchedChunks: [
+              // 同时间轴 0s 被 stage3_summary 吸收，但应传递登记 chunkIndex=0
+              { chunkIndex: 0, startSec: 0, endSec: 8 },
+              // 非法 chunkIndex（NaN）不应污染 seenVideoChunkIndices
+              { chunkIndex: Number.NaN, startSec: 12, endSec: 20 }
+            ]
+          }
+        ]
+      ]),
+      vecRankMap: new Map([
+        [
+          'fp_vid_1',
+          {
+            rank: 1,
+            score: 0.78,
+            matchedChunk: {
+              chunkIndex: 0,
+              startSec: 0.6,
+              endSec: 8.6,
+              similarity: 0.78,
+              source: 'gemma'
+            },
+            matchedChunks: [
+              // 与被吸收的 chunk_tag 同 chunkIndex=0，尽管 startSec=0.6 四舍五入为 1 仍应被传递去重
+              { chunkIndex: 0, startSec: 0.6, endSec: 8.6, similarity: 0.78, source: 'gemma' },
+              // 另一条 NaN chunkIndex 但不同 startSec=35s，不应被前一条 NaN 误吞
+              {
+                chunkIndex: Number.NaN,
+                startSec: 35,
+                endSec: 43,
+                similarity: 0.7,
+                source: 'gemma'
+              },
+              // wemm_av 与 chunk_tag 同 chunkIndex=0 但不同时间 60s，异构空间不误撞
+              { chunkIndex: 0, startSec: 60, endSec: 80, similarity: 0.81, source: 'wemm_av' }
+            ]
+          }
+        ]
+      ])
+    })
+
+    expect(candidates).toHaveLength(1)
+    const chunks = candidates[0].matchedChunks ?? []
+    expect(chunks.map(c => ({ startSec: c.startSec, source: c.source }))).toEqual([
+      { startSec: 0, source: 'stage3_summary' },
+      { startSec: 12, source: 'chunk_tag' },
+      { startSec: 35, source: 'gemma' },
+      { startSec: 60, source: 'wemm_av' }
+    ])
+  })
+
   it('UNION ALL + WHERE EXISTS 去重：tag_aliases 多别名同命中不重复行、私有标签命中且转义 %/_ 通配符', () => {
     // 1. 同 tag_code 多个别名同时匹配 '日落'，WHERE EXISTS 防止 JOIN 笛卡尔膨胀
     db.prepare(

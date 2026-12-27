@@ -327,4 +327,83 @@ describe('Ticket 03 — V7 Schema, 3-Layer Keys & SubtitleDao (AC-1 / AC-2 / AC-
     expect(keyJa).not.toBe(keyDefault)
     expect(keyEn).not.toBe(keyJa)
   })
+
+  it('purgeAsrTracksByFingerprint 原子清空同文件全部已落盘 ASR 轨与译文/队列，并保留软字幕轨', () => {
+    const fp = 'fp_purge_asr_video'
+    const asrAutoKey = computeSourceKey({
+      fileFingerprint: fp,
+      mediaRevision: 'v1',
+      audioOrSubtitleTrack: 'audio:0',
+      extractorOrAsrVer: 'sensevoice-small',
+      pipelineVer: 'v1'
+    })
+    const asrEnKey = computeSourceKey({
+      fileFingerprint: fp,
+      mediaRevision: 'v1',
+      audioOrSubtitleTrack: 'audio:0',
+      extractorOrAsrVer: 'sensevoice-small',
+      pipelineVer: 'v1',
+      srcLang: 'en'
+    })
+    const softKey = computeSourceKey({
+      fileFingerprint: fp,
+      mediaRevision: 'v1',
+      audioOrSubtitleTrack: 'embedded:subrip:0',
+      extractorOrAsrVer: 'ffmpeg-sub-v1',
+      pipelineVer: 'v1'
+    })
+
+    for (const [sourceKey, track, disposition] of [
+      [asrAutoKey, 'audio:0', 'asr_mt_fallback'],
+      [asrEnKey, 'audio:0', 'asr_mt_fallback'],
+      [softKey, 'embedded:subrip:0', 'soft_extracted']
+    ] as const) {
+      dao.upsertTrack({
+        sourceKey,
+        fileFingerprint: fp,
+        mediaRevision: 'v1',
+        audioOrSubtitleTrack: track,
+        extractorOrAsrVer: 'v1',
+        pipelineVer: 'v1',
+        trackDisposition: disposition,
+        sourceLang: null
+      })
+      const cues = assignDeterministicCueIds(sourceKey, [
+        { startMs: 1000, endMs: 2500, srcText: 'hello world' }
+      ])
+      dao.upsertCuesFromMachine(
+        sourceKey,
+        cues.map(c => ({ ...c, state: 'FINAL' as const }))
+      )
+      dao.upsertTranslationFromMachine({
+        sourceKey,
+        cueId: cues[0].cueId,
+        tgtLang: 'en',
+        mtKey: computeMtKey({
+          srcTextHash: computeSrcTextHash('hello world'),
+          tgtLang: 'en',
+          mtModelVer: 'hy-mt3',
+          promptGlossaryVer: 'v1'
+        }),
+        srcTextHash: computeSrcTextHash('hello world'),
+        mtModelVer: 'hy-mt3',
+        promptGlossaryVer: 'v1',
+        trStatus: 'TRANSLATED',
+        tgtText: 'hello world'
+      })
+    }
+
+    const purged = dao.purgeAsrTracksByFingerprint(fp)
+    expect(purged.deletedTrackCount).toBe(2)
+    expect(purged.deletedCueCount).toBe(2)
+    expect(purged.deletedTranslationCount).toBe(2)
+
+    expect(dao.getTrack(asrAutoKey)).toBeNull()
+    expect(dao.getTrack(asrEnKey)).toBeNull()
+    expect(dao.getCuesBySourceKey(asrAutoKey)).toHaveLength(0)
+    expect(dao.getCuesBySourceKey(asrEnKey)).toHaveLength(0)
+    // 内嵌软字幕轨与字幕必须完好保留
+    expect(dao.getTrack(softKey)).not.toBeNull()
+    expect(dao.getCuesBySourceKey(softKey)).toHaveLength(1)
+  })
 })

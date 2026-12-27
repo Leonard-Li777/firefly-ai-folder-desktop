@@ -183,6 +183,7 @@ export function useRealtimeVideoSubtitles({
   const lastDispatchedSeekRef = useRef<{ sec: number; atMs: number } | null>(null)
   const pendingSeekSecRef = useRef<number | null>(null)
   const srcLangFilePathRef = useRef<string>(filePath)
+  const pendingForceRefreshAsrRef = useRef<boolean>(false)
 
   // 文件切换当帧同步归零发音语种，避免会话 effect 先用旧文件的 srcLang 触发一次多余 startSession
   const effectiveSrcLang = srcLangFilePathRef.current === filePath ? srcLang : 'auto'
@@ -191,6 +192,7 @@ export function useRealtimeVideoSubtitles({
     (lang: string) => {
       const next = (lang || 'auto').trim() || 'auto'
       srcLangFilePathRef.current = filePath
+      pendingForceRefreshAsrRef.current = true
       setSrcLangState(next)
       setSubtitleCues([])
       sourceKeyRef.current = null
@@ -239,6 +241,7 @@ export function useRealtimeVideoSubtitles({
   // 切换视频文件时重置字幕与提示状态
   useEffect(() => {
     srcLangFilePathRef.current = filePath
+    pendingForceRefreshAsrRef.current = false
     setSubtitleCues([])
     setSrcLangState('auto')
     setSeekPending(false)
@@ -298,6 +301,9 @@ export function useRealtimeVideoSubtitles({
     setSessionStarting(true)
     setPromptDismissed(false)
 
+    const forceRefreshAsr = pendingForceRefreshAsrRef.current
+    pendingForceRefreshAsrRef.current = false
+
     const start = async () => {
       try {
         const res = await subtitleBridge.startSession({
@@ -306,6 +312,7 @@ export function useRealtimeVideoSubtitles({
           filePath,
           tgtLang: targetLang,
           ...(effectiveSrcLang !== 'auto' ? { srcLang: effectiveSrcLang } : {}),
+          ...(forceRefreshAsr ? { forceRefreshAsr: true } : {}),
           bilingualMode: hasBilingualSubtitle,
           playheadMs
         })

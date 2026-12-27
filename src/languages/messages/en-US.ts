@@ -11792,6 +11792,11 @@ export default {
   '35951': 'Firefly Chihiro',
   '35971': 'Slim',
   '35976': 'Copied sanitized directory overview and customization instructions',
+  '35978': 'Local decision model (CPU ONNX)',
+  '35979':
+    '[Low-confidence tag review and intelligent classification] Pure CPU local operation, zero additional video memory usage; automatically falls back to the deterministic rule baseline when not installed or closed.',
+  '35980': 'Pure CPU operation · Supports AVX2 / VNNI / Apple Silicon',
+  '35982': 'GPLv3 license',
   '35984': 'Generated rules & preview',
   '35985': 'Generating directory rules with current engine…',
   '35986': 'Waiting to generate directory rules',
@@ -11800,6 +11805,7 @@ export default {
   '35989': 'Classification dimension',
   '35990': 'Tags',
   '35991': "Anonymize by removing file names (reduces AI's understanding of the working directory)",
+  '35992': 'Obtain the corresponding source code',
   '35999': 'Directory reading is slow and statistics have not been completed yet.',
   '36000':
     'There are many files in the current directory or the disk is busy. Statistics have not been completed yet. You can directly select the workflow or try again later.',

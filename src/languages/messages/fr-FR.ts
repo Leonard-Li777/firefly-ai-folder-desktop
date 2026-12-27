@@ -12075,6 +12075,11 @@ export default {
   '35951': 'Noyau de feu Chihiro',
   '35971': 'Allégé',
   '35976': 'Aperçu anonymisé du répertoire et instructions de personnalisation copiés',
+  '35978': 'Modèle de décision local (CPU ONNX)',
+  '35979':
+    "[Examen des balises de faible confiance et classification intelligente] Fonctionnement local pur du processeur, aucune utilisation de mémoire vidéo supplémentaire ; revient automatiquement à la ligne de base de la règle déterministe lorsqu'il n'est pas installé ou fermé.",
+  '35980': 'Fonctionnement pur du processeur · Prend en charge AVX2 / VNNI / Apple Silicon',
+  '35982': 'Licence GPLv3',
   '35984': 'Résultats générés et aperçu',
   '35985': 'Génération des règles du répertoire par le moteur actuel…',
   '35986': 'En attente de génération des règles du répertoire',
@@ -12084,6 +12089,7 @@ export default {
   '35990': 'Étiquettes',
   '35991':
     "Anonymiser en retirant les noms de fichiers (réduit la compréhension du répertoire de travail par l'IA)",
+  '35992': 'Obtenir le code source correspondant',
   '35999': 'La lecture du répertoire est lente et les statistiques ne sont pas encore terminées.',
   '36000':
     'Il y a de nombreux fichiers dans le répertoire actuel ou le disque est occupé. Les statistiques ne sont pas encore terminées. Vous pouvez sélectionner directement le workflow ou réessayer plus tard.',
