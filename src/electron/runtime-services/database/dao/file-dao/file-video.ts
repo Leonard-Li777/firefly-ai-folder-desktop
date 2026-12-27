@@ -11,12 +11,19 @@ import {
   isControlledTagCode,
   normalizeViaParentCode,
   normalizeFileExtension,
-  coalesceTagIntervals,
   computeMedianChunkSpanSec,
   shouldCurateCoalescedTag,
   extractAnalysisElapsedMs,
   type TagProvenanceGroup
 } from '@firefly/shared'
+import {
+  coalesceTagIntervalsBySource,
+  getVideoChunkTagSourceOrder
+} from '../../../video/video-chunk-tag-coalescing'
+import {
+  replaceDecisionTextChunkTagsInDb,
+  type DecisionTextChunkTagWriteRow
+} from '../../../video/video-decision-text-tagger'
 import { t } from '@app/languages'
 import * as path from 'path'
 import * as fs from 'fs'
@@ -250,20 +257,49 @@ export class FileVideoMixin extends FileQueryMixin {
   }
 
   /**
-   * 按文件指纹删除所有切片记录
+   * 按文件指纹删除切片记录。
+   * - `scope: 'visual'`：仅清理视觉切片与 `source = 'visual'` 标签，保留 `decision_text`；
+   * - `scope: 'all'`（默认，向后兼容整文件删除）：全清该文件所有切片与标签。
    */
-  deleteVideoChunks(fileFingerprint: string): void {
+  deleteVideoChunks(fileFingerprint: string, options?: { scope?: 'visual' | 'all' }): void {
     if (!fileFingerprint) return
+    const scope = options?.scope ?? 'all'
     this.db.prepare(`DELETE FROM file_video_chunks WHERE file_fingerprint = ?`).run(fileFingerprint)
     try {
-      this.db.prepare(`DELETE FROM file_chunk_tags WHERE file_fingerprint = ?`).run(fileFingerprint)
+      if (scope === 'visual') {
+        // @pitfall: 仅清视觉切片时必须限定 source = 'visual'，避免误删 decision_text
+        this.db
+          .prepare(`DELETE FROM file_chunk_tags WHERE file_fingerprint = ? AND source = 'visual'`)
+          .run(fileFingerprint)
+      } else {
+        this.db
+          .prepare(`DELETE FROM file_chunk_tags WHERE file_fingerprint = ?`)
+          .run(fileFingerprint)
+      }
     } catch (err) {
       logger.warn(
         LogCategory.DATABASE,
-        `[FileVideoMixin] 清理 file_chunk_tags 失败 (fileFingerprint=${fileFingerprint}):`,
+        `[FileVideoMixin] 清理 file_chunk_tags 失败 (fileFingerprint=${fileFingerprint}, scope=${scope}):`,
         err
       )
     }
+  }
+
+  /**
+   * 仅清理视觉切片及 `source = 'visual'` 标签（保留 `source = 'decision_text'`）。
+   */
+  deleteVisualVideoChunks(fileFingerprint: string): void {
+    this.deleteVideoChunks(fileFingerprint, { scope: 'visual' })
+  }
+
+  /**
+   * 幂等替换某视频文件下 `source = 'decision_text'` 的切片标签（固定 `chunk_index = 1_000_000 + seg_index`）。
+   */
+  replaceDecisionTextChunkTags(
+    fileFingerprint: string,
+    rows: readonly DecisionTextChunkTagWriteRow[]
+  ): void {
+    replaceDecisionTextChunkTagsInDb(this.db, fileFingerprint, rows)
   }
 
   private deleteChunkTagsInRange(
@@ -278,19 +314,21 @@ export class FileVideoMixin extends FileQueryMixin {
         for (let i = 0; i < affectedChunkIndices.length; i += CHUNK_BATCH) {
           const slice = affectedChunkIndices.slice(i, i + CHUNK_BATCH)
           const placeholders = slice.map(() => '?').join(',')
+          // @pitfall: 视觉切片清理与 LEFT JOIN 必须限定 source = 'visual'，decision_text 使用 1_000_000 + seg_index 命名空间
           this.db
             .prepare(
               `DELETE FROM file_chunk_tags
-               WHERE file_fingerprint = ? AND chunk_index IN (${placeholders})`
+               WHERE file_fingerprint = ? AND source = 'visual' AND chunk_index IN (${placeholders})`
             )
             .run(fileFingerprint, ...slice)
         }
       }
-      // 兜底按时间半开区间 [startSec, endSec) 清理（覆盖无对应 chunks 行的孤立标签与零长度单帧切片，不误删右端点 start_sec = endSec）
+      // 兜底按时间半开区间 [startSec, endSec) 清理（仅清视觉切片，不误删右端点 start_sec = endSec 或 decision_text）
+      // @pitfall: 视觉切片清理与 LEFT JOIN 必须限定 source = 'visual'，decision_text 使用 1_000_000 + seg_index 命名空间
       this.db
         .prepare(
           `DELETE FROM file_chunk_tags
-           WHERE file_fingerprint = ? AND start_sec >= ? AND start_sec < ?`
+           WHERE file_fingerprint = ? AND source = 'visual' AND start_sec >= ? AND start_sec < ?`
         )
         .run(fileFingerprint, startSec, endSec)
     } catch (err) {
@@ -382,8 +420,11 @@ export class FileVideoMixin extends FileQueryMixin {
                     ELSE 0
                   END AS naturalBreakBefore
            FROM file_chunk_tags fct
+           -- @pitfall: 视觉切片清理与 LEFT JOIN 必须限定 source = 'visual'，decision_text 自然回退 fct.start_sec
            LEFT JOIN file_video_chunks fvc
-             ON fvc.file_fingerprint = fct.file_fingerprint AND fvc.chunk_index = fct.chunk_index
+             ON fvc.file_fingerprint = fct.file_fingerprint
+            AND fvc.chunk_index = fct.chunk_index
+            AND fct.source = 'visual'
            WHERE fct.file_fingerprint = ?
            ORDER BY fct.start_sec ASC, fct.chunk_index ASC`
         )
@@ -432,6 +473,7 @@ export class FileVideoMixin extends FileQueryMixin {
   ): Array<{
     tagCode: string
     viaParentCode: string
+    source: string
     frequency: number
     episodeCount: number
     maxConfidence: number
@@ -477,7 +519,7 @@ export class FileVideoMixin extends FileQueryMixin {
       // 缺表或最小测试夹具下平稳回退默认 5.0s
     }
 
-    const coalesced = coalesceTagIntervals(raw, { medianSpanSec, minConfidence })
+    const coalesced = coalesceTagIntervalsBySource(raw, { medianSpanSec, minConfidence })
 
     const filtered = coalesced.filter(item =>
       shouldCurateCoalescedTag({
@@ -493,13 +535,19 @@ export class FileVideoMixin extends FileQueryMixin {
 
     if (sortBy === 'score') {
       filtered.sort((a, b) => {
+        const srcDiff =
+          getVideoChunkTagSourceOrder(a.source) - getVideoChunkTagSourceOrder(b.source)
+        if (srcDiff !== 0) return srcDiff
         const scoreA = a.maxConfidence + Math.min(0.4, (a.episodeCount - 1) * 0.1)
         const scoreB = b.maxConfidence + Math.min(0.4, (b.episodeCount - 1) * 0.1)
         return scoreB - scoreA || a.firstStartSec - b.firstStartSec
       })
     } else {
       filtered.sort(
-        (a, b) => a.firstStartSec - b.firstStartSec || b.maxConfidence - a.maxConfidence
+        (a, b) =>
+          a.firstStartSec - b.firstStartSec ||
+          getVideoChunkTagSourceOrder(a.source) - getVideoChunkTagSourceOrder(b.source) ||
+          b.maxConfidence - a.maxConfidence
       )
     }
 
@@ -508,6 +556,7 @@ export class FileVideoMixin extends FileQueryMixin {
     return sliced.map(item => ({
       tagCode: item.tagCode,
       viaParentCode: item.viaParentCode,
+      source: item.source,
       frequency: item.episodeCount,
       episodeCount: item.episodeCount,
       maxConfidence: item.maxConfidence,

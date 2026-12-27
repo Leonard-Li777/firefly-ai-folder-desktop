@@ -510,9 +510,11 @@ export function queryVideoChunkTagCandidates(
           )
         ) matched
         JOIN workspace_files wf ON wf.file_fingerprint = matched.file_fingerprint
+        -- @pitfall: 视觉切片清理与 LEFT JOIN 必须限定 source = 'visual'（外层子查询别名为 matched，严禁引用未定义别名 fct），decision_text 自然回退 matched.start_sec
         LEFT JOIN file_video_chunks fvc
           ON fvc.file_fingerprint = matched.file_fingerprint
          AND fvc.chunk_index = matched.chunk_index
+         AND matched.source = 'visual'
         WHERE 1=1
         ${extraWhere}
         ORDER BY matched.confidence DESC, matched.start_sec ASC
@@ -540,13 +542,13 @@ export function queryVideoChunkTagCandidates(
 
     if (rows.length === 0) return result
 
-    // 按视频指纹聚合命中切片（同一 chunk_index 保留最高置信度）
+    // 按视频指纹聚合命中切片（键为 `${source}:${chunk_index}` 防止 visual 与 decision_text 跨源覆盖）
     const byFile = new Map<
       string,
       {
         maxConfidence: number
         chunks: Map<
-          number,
+          string,
           {
             chunkIndex: number
             startSec: number
@@ -578,9 +580,11 @@ export function queryVideoChunkTagCandidates(
       if (similarity > entry.maxConfidence) {
         entry.maxConfidence = similarity
       }
-      const prevChunk = entry.chunks.get(r.chunk_index)
+      // @pitfall: 聚合 Map 键必须包含 source 与 chunk_index，防止跨源互相覆盖
+      const chunkKey = `${r.source}:${r.chunk_index}`
+      const prevChunk = entry.chunks.get(chunkKey)
       if (!prevChunk || similarity > prevChunk.similarity) {
-        entry.chunks.set(r.chunk_index, {
+        entry.chunks.set(chunkKey, {
           chunkIndex: r.chunk_index,
           startSec,
           endSec,

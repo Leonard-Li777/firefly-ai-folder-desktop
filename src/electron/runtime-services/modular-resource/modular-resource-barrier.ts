@@ -168,6 +168,10 @@ import {
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
 import { filterMountableResourcesAcyclic } from './compat-reconcile-coordinator'
+import {
+  assertDecisionVariantCpuCompatible,
+  isDecisionModelResourceId
+} from './decision-plugin-lifecycle'
 
 /**
  * 冷启动纯异步快路径门禁 Barrier (Spec §2.3.4, §2.6)
@@ -305,6 +309,26 @@ export async function mrBarrierRunFastReadyBarrier(
         marker.sharedSubDir === sharedSubDir &&
         filesOk
       ) {
+        // 决策模型启动加载 CPUID 门禁：不兼容时 fail-closed 降级 Tier 3 并标 pending_repair
+        if (isDecisionModelResourceId(res.resource_id) && marker.quantVariant) {
+          const cpuGate = assertDecisionVariantCpuCompatible(
+            'startup_load',
+            { quant_variant: marker.quantVariant, arch: marker.arch },
+            host.cpuFeatures
+          )
+          if (!cpuGate.ok) {
+            settled.set(res.resource_id, {
+              resourceId: res.resource_id,
+              sharedSubDir,
+              physicalDir: null,
+              status: 'pending_repair',
+              validationLevel: 'full',
+              reason: cpuGate.reason,
+              checkedAt: Date.now()
+            })
+            return
+          }
+        }
         settled.set(res.resource_id, {
           resourceId: res.resource_id,
           sharedSubDir,
