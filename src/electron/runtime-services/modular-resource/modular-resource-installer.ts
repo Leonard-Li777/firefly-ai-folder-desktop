@@ -181,6 +181,7 @@ import {
   isDownloadCancelledError,
   mrFlightAcquireResourceDownloadLease
 } from './modular-resource-download-flight'
+import { DECISION_MODULE_ID, unloadDecisionModelSafely } from './decision-plugin-lifecycle'
 
 interface PendingResourceDownloadItem {
   spec: CatalogResourceSpec
@@ -1453,6 +1454,20 @@ export async function mrInstallerUninstallModule(
     host.liveProgress.delete(moduleId)
 
     // 阶段二：停机释放 Windows mmap 文件句柄后再物理清理
+    if (moduleId === DECISION_MODULE_ID) {
+      const unloadRes = await unloadDecisionModelSafely({
+        cancelInFlightTasks: () => host.cancelDecisionInFlightTasks?.(),
+        requestOmniUnload: signal =>
+          host.requestDecisionUnload ? host.requestDecisionUnload(signal) : Promise.resolve(false),
+        clearLruCache: () => host.clearDecisionLruCache?.()
+      })
+      if (unloadRes.unloadedViaApi) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[ModularResource] 决策模型已通过 /api/v1/decision/unload 释放句柄`
+        )
+      }
+    }
     if (wasActive || host.processManager.isRunning(moduleId)) {
       await host.processManager.stopProcess(moduleId)
     }

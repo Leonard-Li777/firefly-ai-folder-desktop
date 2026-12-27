@@ -428,5 +428,29 @@ export const DEFAULT_CATALOG_SEEDS: CatalogModuleEntry[] = [
     firecore_cost: 0,
     total_bytes: BUILTIN_MODULE_CATALOG_META.file_ai_cover.totalBytes,
     install_state: 'not_installed'
+  },
+  // Phase 1 Track A: 内置 CPU ONNX 决策模型插件 (IN-04 种子 SSOT)
+  {
+    id: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.id,
+    name: 'Local Decision Model (CPU ONNX)',
+    description: '',
+    icon: 'Scale',
+    kind: 'builtin-module',
+    version: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.version,
+    catalog_version: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.catalogVersion,
+    category: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.category,
+    capability_slot: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.capabilitySlot,
+    slot_policy: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.slotPolicy,
+    backend_type: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.backendType,
+    author_code: 'official',
+    author_name: null,
+    availability: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.availability,
+    delist_reason: null,
+    firecore_cost: 0,
+    total_bytes: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.totalBytes,
+    install_state: 'not_installed',
+    resources: BUILTIN_MODULE_CATALOG_META.decision_model_cpu_onnx.resourceIds.map(
+      buildResourceSpecFromCatalog
+    )
   }
 ]

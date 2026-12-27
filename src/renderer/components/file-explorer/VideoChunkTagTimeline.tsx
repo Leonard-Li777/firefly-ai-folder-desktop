@@ -15,6 +15,7 @@ export interface AggregatedVideoChunkTag {
   tagCode: string
   tagName: string
   viaParentCode: string | null
+  source?: string
   frequency: number
   episodeCount?: number
   maxConfidence: number
@@ -32,6 +33,7 @@ export interface VideoChunkSliceGroup {
     tagCode: string
     tagName: string
     confidence: number
+    source?: string
   }>
 }
 
@@ -42,6 +44,19 @@ export interface TimelineSliceRepresentativeTag {
   tagCode: string
   tagName: string
   confidence: number
+  source?: string
+}
+
+function normalizeTagSource(source?: string): string {
+  const normalized = (source ?? '').trim().toLowerCase()
+  return normalized || 'visual'
+}
+
+function getTagSourceSortOrder(source?: string): number {
+  const normalized = normalizeTagSource(source)
+  if (normalized === 'visual') return 0
+  if (normalized === 'decision_text') return 2
+  return 1
 }
 
 const CURATED_MIN_FREQUENCY = 2
@@ -128,12 +143,16 @@ export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChu
           group.chunkIndex = ts.chunkIndex
         }
       }
-      const existingTag = group.tags.find(item => item.tagCode === tag.tagCode)
+      const tagSource = normalizeTagSource(tag.source)
+      const existingTag = group.tags.find(
+        item => item.tagCode === tag.tagCode && normalizeTagSource(item.source) === tagSource
+      )
       if (!existingTag) {
         group.tags.push({
           tagCode: tag.tagCode,
           tagName: tag.tagName,
-          confidence: ts.confidence
+          confidence: ts.confidence,
+          source: tagSource
         })
       } else if (ts.confidence > existingTag.confidence) {
         existingTag.confidence = ts.confidence
@@ -145,7 +164,12 @@ export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChu
     .sort((a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex)
     .map(group => ({
       ...group,
-      tags: [...group.tags].sort((a, b) => b.confidence - a.confidence)
+      tags: [...group.tags].sort(
+        (a, b) =>
+          getTagSourceSortOrder(a.source) - getTagSourceSortOrder(b.source) ||
+          b.confidence - a.confidence ||
+          a.tagCode.localeCompare(b.tagCode)
+      )
     }))
 }
 
@@ -176,7 +200,8 @@ export function buildTimelineRepresentativeTags(
       endSec: slice.endSec,
       tagCode: primary.tagCode,
       tagName: primary.tagName,
-      confidence: primary.confidence
+      confidence: primary.confidence,
+      source: normalizeTagSource(primary.source)
     })
   }
   return result
@@ -689,22 +714,35 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
                   {formatTimestamp(slice.startSec)}：
                 </button>
                 <div className="flex flex-wrap items-center gap-1 min-w-0">
-                  {slice.tags.map(tag => (
-                    <button
-                      key={`${slice.chunkIndex}-${tag.tagCode}`}
-                      type="button"
-                      onClick={() => onJumpToTime(slice.startSec)}
-                      className={cn(
-                        'inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] border transition-colors',
-                        isSliceActive
-                          ? 'bg-primary/15 text-primary border-primary/40 font-medium'
-                          : 'bg-background/80 hover:bg-primary/10 hover:text-primary border-border/60'
-                      )}
-                      title={t('点击跳转到该画面出现的时间点')}
-                    >
-                      <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
-                    </button>
-                  ))}
+                  {slice.tags.map(tag => {
+                    const tagSource = normalizeTagSource(tag.source)
+                    const isDecisionText = tagSource === 'decision_text'
+                    return (
+                      <button
+                        key={`${slice.chunkIndex}-${tagSource}-${tag.tagCode}`}
+                        type="button"
+                        data-source={tagSource}
+                        onClick={() => onJumpToTime(slice.startSec)}
+                        className={cn(
+                          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] border transition-colors',
+                          isSliceActive
+                            ? 'bg-primary/15 text-primary border-primary/40 font-medium'
+                            : 'bg-background/80 hover:bg-primary/10 hover:text-primary border-border/60'
+                        )}
+                        title={t('点击跳转到该画面出现的时间点')}
+                      >
+                        <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
+                        {isDecisionText && (
+                          <span
+                            data-testid="video-tag-source-badge-decision-text"
+                            className="text-[9px] px-1 rounded bg-muted text-muted-foreground leading-tight"
+                          >
+                            {t('文本')}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             )
@@ -736,10 +774,13 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
         >
           {timelineSliceTags.map((item, itemIdx) => {
             const isItemActive = itemIdx === activeTimelineSliceIndex
+            const itemSource = normalizeTagSource(item.source)
+            const isDecisionText = itemSource === 'decision_text'
             return (
               <button
-                key={`${item.chunkIndex}-${item.startSec}-${item.tagCode}`}
+                key={`${item.chunkIndex}-${item.startSec}-${itemSource}-${item.tagCode}`}
                 type="button"
+                data-source={itemSource}
                 data-active={isItemActive ? 'true' : undefined}
                 onClick={() => onJumpToTime(item.startSec)}
                 className={cn(
@@ -759,6 +800,14 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
                   {formatTimestamp(item.startSec)}
                 </span>
                 <span className={cn(isPrivate && 'ph-mask')}>{item.tagName}</span>
+                {isDecisionText && (
+                  <span
+                    data-testid="video-tag-source-badge-decision-text"
+                    className="text-[9px] px-1 rounded bg-muted text-muted-foreground leading-tight"
+                  >
+                    {t('文本')}
+                  </span>
+                )}
               </button>
             )
           })}
@@ -784,11 +833,14 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
         >
           {curatedTags.map(tag => {
+            const tagSource = normalizeTagSource(tag.source)
+            const isDecisionText = tagSource === 'decision_text'
             const isTagActive = tag.tagCode === activeCuratedTagCode
             return (
               <button
-                key={tag.tagCode}
+                key={`${tagSource}-${tag.tagCode}`}
                 type="button"
+                data-source={tagSource}
                 data-active={isTagActive ? 'true' : undefined}
                 onClick={() => handleTagClick(tag)}
                 className={cn(
@@ -808,6 +860,14 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
                   {formatTimestamp(tag.firstStartSec)}
                 </span>
                 <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
+                {isDecisionText && (
+                  <span
+                    data-testid="video-tag-source-badge-decision-text"
+                    className="text-[9px] px-1 rounded bg-muted text-muted-foreground leading-tight"
+                  >
+                    {t('文本')}
+                  </span>
+                )}
               </button>
             )
           })}

@@ -167,6 +167,12 @@ import {
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-base'
 import { computeModuleRuntimeCompatStatus } from './compat-reconcile-coordinator'
+import {
+  DECISION_MODULE_ID,
+  handleDecisionVariantSwitch,
+  unloadDecisionModelSafely,
+  type DecisionQuantVariant
+} from './decision-plugin-lifecycle'
 
 export async function mrStateExecuteUpdateModuleState(
   host: any,
@@ -206,6 +212,17 @@ export async function mrStateExecuteUpdateModuleState(
 
   if (patch.selectedVariant !== undefined) {
     dao.modules.updateVariantSync(moduleId, patch.selectedVariant)
+    if (moduleId === DECISION_MODULE_ID) {
+      await handleDecisionVariantSwitch({
+        nextVariant: patch.selectedVariant as DecisionQuantVariant,
+        clearLruCache: async () => {
+          await host.clearDecisionLruCache?.()
+        },
+        revalidateCalibration: async nextResourceId => {
+          await host.revalidateDecisionCalibration?.(nextResourceId)
+        }
+      })
+    }
   }
 
   if (patch.userConsent !== undefined) {
@@ -365,6 +382,14 @@ export async function mrStateExecuteUpdateModuleState(
     }
 
     dao.modules.deactivateModuleSync(moduleId)
+    if (moduleId === DECISION_MODULE_ID) {
+      await unloadDecisionModelSafely({
+        cancelInFlightTasks: () => host.cancelDecisionInFlightTasks?.(),
+        requestOmniUnload: signal =>
+          host.requestDecisionUnload ? host.requestDecisionUnload(signal) : Promise.resolve(false),
+        clearLruCache: () => host.clearDecisionLruCache?.()
+      })
+    }
     await host.processManager.stopProcess(moduleId)
     await host
       .notifyRuntimePluginTopologyChanged({

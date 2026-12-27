@@ -100,6 +100,10 @@ import {
   type BuildRankedCandidatesOptions
 } from './hybrid-ranking-and-assembly'
 import { tryAugmentVecRankMapWithWeMMRoute5, type VecRankEntry } from './wemm-search-integration'
+import {
+  rerankGrayZoneCandidates,
+  type DecisionGrayZoneRerankConfig
+} from './decision-gray-zone-rerank'
 
 export * from './hybrid-search-constants'
 export * from './clip-gate'
@@ -481,6 +485,8 @@ export class HybridSearchArbiter {
   private lastClipWarmEpoch = -1
   /** 会话级去重：WeMM 单路降级告警键 (`${workspaceId}:${reason}`) */
   private readonly wemmDegradedWarnedKeys = new Set<string>()
+  /** 可选 Phase 2 灰区精排配置（零侵入 Phase 1） */
+  private readonly decisionRerank?: DecisionGrayZoneRerankConfig
 
   constructor(
     private readonly db: Database.Database,
@@ -500,6 +506,8 @@ export class HybridSearchArbiter {
       pinyinReconcileTimerFactory?: (cb: () => void, ms: number) => { clear: () => void }
       /** [J-09] 空闲通道注入（生产走 @pro/perf/scheduler 单例；测试可同步直跑） */
       idleScheduler?: PinyinIdleScheduler
+      /** 可选 Phase 2 灰区精排配置（严格在 onPhase1 后、zvec 融合池后执行） */
+      decisionRerank?: DecisionGrayZoneRerankConfig
     }
   ) {
     this.vectorBreaker = options?.vectorBreaker ?? new EndpointCircuitBreaker()
@@ -513,6 +521,7 @@ export class HybridSearchArbiter {
         CLIP_BREAKER_BACKOFF_FACTOR
       )
     this.networkSignals = options?.networkSignals ?? !isTestEnvironment()
+    this.decisionRerank = options?.decisionRerank
     this.pinyinIdleScheduler = options?.idleScheduler ?? {
       runWhenIdle: (id, fn, opts) =>
         getSchedulerService().runWhenIdle(id, fn, { priority: opts?.priority ?? 'normal' })
@@ -1097,18 +1106,33 @@ export class HybridSearchArbiter {
       existingNameMap: p1NameMap,
       thresholds
     })
+    let finalCandidates = p2.candidates
+    if (
+      this.decisionRerank &&
+      (this.decisionRerank.isEnabled?.() ?? true) &&
+      !context.signal?.aborted
+    ) {
+      const rerankResult = await rerankGrayZoneCandidates({
+        keyword,
+        candidates: p2.candidates,
+        config: this.decisionRerank,
+        externalSignal: context.signal,
+        nameMap: p2.nameMap
+      })
+      finalCandidates = rerankResult.candidates
+    }
     const unanalyzedHits = this.buildUnanalyzedHits({
       fsResult,
-      candidates: p2.candidates,
+      candidates: finalCandidates,
       nameMap: p2.nameMap,
       poolSize
     })
 
     return {
-      candidates: p2.candidates,
+      candidates: finalCandidates,
       unanalyzedHits,
       failures,
-      total: p2.candidates.length + unanalyzedHits.length,
+      total: finalCandidates.length + unanalyzedHits.length,
       // 工单 13：仅当冷态发起且未并入 phase2 时，才交出 pendingClip Promise；
       // 热态（clipJoined）或未启用/跳过时必须为 undefined，严禁传出假 Promise
       pendingClip: shouldRunClip && !clipJoined && clipPromise ? clipPromise : undefined,

@@ -1,0 +1,296 @@
+/**
+ * Process-level Decision Runtime Singleton (§2.3, §2.5, §6)
+ *
+ * Centralizes:
+ * - Bounded `DecisionLruCache`
+ * - `HttpDecisionRuntimePort` (dynamically resolving Omni baseUrl -> POST /api/v1/decision/evaluate)
+ * - `CachingDecisionRuntimePort` (sanitize-then-hash LRU wrapper)
+ * - `DecisionCalibrationHotUpdater` (atomic swap clears `lruCache`)
+ * - In-flight `AbortController` registry for safe uninstall / deactivate cancellation
+ * - `requestDecisionUnload(signal)` -> POST ${omniBaseUrl}/api/v1/decision/unload
+ * - `getDecisionLifecycleHostHooks()` for ModularResourceService lifecycle integration
+ */
+
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+import { logger, LogCategory } from '@firefly/shared'
+import {
+  HttpDecisionRuntimePort,
+  type DecisionFetchFn,
+  type DecisionRuntimeManifestSubset
+} from './decision-runtime-port'
+import {
+  CachingDecisionRuntimePort,
+  DecisionLruCache,
+  type DecisionCacheKeyVersions
+} from './decision-lru-cache'
+import { DecisionCalibrationHotUpdater } from '../modular-resource/decision-plugin-lifecycle'
+import { OmniService } from '../system/omni-service'
+
+export const DECISION_UNLOAD_ENDPOINT = '/api/v1/decision/unload' as const
+export const DECISION_UNLOAD_DRAIN_TIMEOUT_MS = 5000
+const DEFAULT_OMNI_BASE_URL = 'http://127.0.0.1:38200'
+
+export type DecisionUnloadFetchFn = (
+  url: string,
+  init: {
+    method: string
+    headers: Record<string, string>
+    body: string
+    signal?: AbortSignal
+  }
+) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
+
+export interface DecisionLifecycleHostHooks {
+  cancelDecisionInFlightTasks: () => number
+  requestDecisionUnload: (signal?: AbortSignal) => Promise<boolean>
+  clearDecisionLruCache: () => void
+  revalidateDecisionCalibration: (nextResourceId?: string) => Promise<void>
+}
+
+export interface DecisionRuntimeSingletonOptions {
+  baseUrl?: string
+  resolveOmniBaseUrl?: () => string
+  fetchFn?: DecisionFetchFn
+  unloadFetchFn?: DecisionUnloadFetchFn
+  lruMaxEntries?: number
+  getVersions?: () => DecisionCacheKeyVersions
+  getManifest?: () => DecisionRuntimeManifestSubset | undefined
+  isModelInstalled?: () => boolean
+  getCalibrationState?: () => 'ready' | 'unavailable' | 'corrupt'
+}
+
+/**
+ * Resolve dynamic Omni baseUrl (prefers OmniService singleton, then run/firefly-omni.json fallback).
+ */
+export function resolveDefaultOmniBaseUrl(): string {
+  try {
+    const omni = OmniService.getInstance()
+    const url = omni.getBaseUrl()
+    if (url && url.startsWith('http')) {
+      return url.replace(/\/+$/, '')
+    }
+  } catch {
+    // OmniService may not be initialized in tests or early startup
+  }
+
+  try {
+    // Lazy require electron to keep pure Node/unit test compatibility
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const electronMod = require('electron') as { app?: { getPath?: (name: string) => string } }
+    const userData = electronMod?.app?.getPath?.('userData')
+    if (userData) {
+      const runFile = path.join(userData, 'run', 'firefly-omni.json')
+      if (fs.existsSync(runFile)) {
+        const data = JSON.parse(fs.readFileSync(runFile, 'utf8')) as { port?: number | string }
+        if (data.port) {
+          return `http://127.0.0.1:${data.port}`
+        }
+      }
+    }
+  } catch {
+    // Ignore missing electron/run file
+  }
+
+  return DEFAULT_OMNI_BASE_URL
+}
+
+export class DecisionRuntimeSingleton {
+  public readonly lruCache: DecisionLruCache
+  public readonly httpPort: HttpDecisionRuntimePort
+  public readonly cachingPort: CachingDecisionRuntimePort
+  public readonly calibrationUpdater: DecisionCalibrationHotUpdater
+
+  private readonly resolveOmniBaseUrl: () => string
+  private readonly unloadFetchFn: DecisionUnloadFetchFn
+  private readonly inFlightControllers = new Set<AbortController>()
+  private modelReady = false
+  private versions: DecisionCacheKeyVersions = {
+    taxonomyVersion: 'default',
+    templateVersion: '1.0.0',
+    modelAssetHash: 'uninitialized',
+    calibrationHash: 'uninitialized'
+  }
+
+  constructor(options: DecisionRuntimeSingletonOptions = {}) {
+    this.resolveOmniBaseUrl =
+      options.resolveOmniBaseUrl ??
+      (options.baseUrl ? () => options.baseUrl!.replace(/\/+$/, '') : resolveDefaultOmniBaseUrl)
+
+    const baseFetch: DecisionFetchFn =
+      options.fetchFn ?? ((url, init) => globalThis.fetch(url, init))
+    this.unloadFetchFn = options.unloadFetchFn ?? baseFetch
+
+    this.lruCache = new DecisionLruCache(options.lruMaxEntries ?? 1024)
+    this.calibrationUpdater = new DecisionCalibrationHotUpdater()
+
+    const dynamicEvaluateFetch: DecisionFetchFn = (url, init) => {
+      const base = this.resolveOmniBaseUrl().replace(/\/+$/, '')
+      const targetUrl = url.startsWith('http') ? url : `${base}${url}`
+      return baseFetch(targetUrl, init)
+    }
+
+    this.httpPort = new HttpDecisionRuntimePort({
+      baseUrl: this.resolveOmniBaseUrl(),
+      isModelInstalled: options.isModelInstalled ?? (() => this.modelReady),
+      getCalibrationState: options.getCalibrationState ?? (() => 'ready'),
+      getManifest: options.getManifest,
+      fetchFn: dynamicEvaluateFetch
+    })
+
+    this.cachingPort = new CachingDecisionRuntimePort({
+      inner: this.httpPort,
+      cache: this.lruCache,
+      getVersions: options.getVersions ?? (() => this.versions),
+      getReservedTokens: () => options.getManifest?.()?.reservedTokens ?? []
+    })
+  }
+
+  public isReady(): boolean {
+    return this.modelReady
+  }
+
+  public setReady(ready: boolean): void {
+    this.modelReady = ready
+  }
+
+  public getVersions(): DecisionCacheKeyVersions {
+    return { ...this.versions }
+  }
+
+  public updateVersions(patch: Partial<DecisionCacheKeyVersions>): void {
+    this.versions = { ...this.versions, ...patch }
+  }
+
+  public registerInFlightController(controller: AbortController): () => void {
+    this.inFlightControllers.add(controller)
+    return () => {
+      this.inFlightControllers.delete(controller)
+    }
+  }
+
+  public getInFlightCount(): number {
+    return this.inFlightControllers.size
+  }
+
+  public cancelDecisionInFlightTasks(): number {
+    const controllers = Array.from(this.inFlightControllers)
+    this.inFlightControllers.clear()
+    let cancelled = 0
+    for (const controller of controllers) {
+      if (!controller.signal.aborted) {
+        controller.abort()
+        cancelled += 1
+      }
+    }
+    return cancelled
+  }
+
+  public clearDecisionLruCache(): void {
+    this.lruCache.clear()
+  }
+
+  public async requestDecisionUnload(signal?: AbortSignal): Promise<boolean> {
+    if (signal?.aborted) {
+      return false
+    }
+    const baseUrl = this.resolveOmniBaseUrl().replace(/\/+$/, '')
+    const url = `${baseUrl}${DECISION_UNLOAD_ENDPOINT}`
+
+    const controller = new AbortController()
+    const onExternalAbort = () => controller.abort()
+    if (signal) {
+      signal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+    const timer = setTimeout(() => {
+      controller.abort()
+    }, DECISION_UNLOAD_DRAIN_TIMEOUT_MS + 1000)
+    timer.unref?.()
+
+    try {
+      const resp = await this.unloadFetchFn(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ drainTimeoutMs: DECISION_UNLOAD_DRAIN_TIMEOUT_MS }),
+        signal: controller.signal
+      })
+      if (!resp.ok) {
+        return false
+      }
+      const data = (await resp.json()) as { unloaded?: unknown } | null
+      const unloaded = Boolean(data && data.unloaded === true)
+      if (unloaded) {
+        this.modelReady = false
+      }
+      return unloaded
+    } catch (err) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[DecisionRuntime] requestDecisionUnload safe fallback false: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      )
+      return false
+    } finally {
+      clearTimeout(timer)
+      if (signal) {
+        signal.removeEventListener('abort', onExternalAbort)
+      }
+    }
+  }
+
+  /**
+   * Bind calibration hot-updater atomic swap to clear the LRU cache and record the active hash.
+   */
+  public bindCalibrationAtomicActivate(activeCalibrationHash: string): void {
+    this.lruCache.invalidateAndSwapCalibration(activeCalibrationHash)
+    this.versions = {
+      ...this.versions,
+      calibrationHash: activeCalibrationHash
+    }
+  }
+
+  public async revalidateDecisionCalibration(nextResourceId?: string): Promise<void> {
+    this.calibrationUpdater.clearForModelSwitch()
+    this.lruCache.clear()
+    if (nextResourceId) {
+      this.versions = {
+        ...this.versions,
+        modelAssetHash: nextResourceId
+      }
+    }
+  }
+
+  public getLifecycleHostHooks(): DecisionLifecycleHostHooks {
+    return {
+      cancelDecisionInFlightTasks: () => this.cancelDecisionInFlightTasks(),
+      requestDecisionUnload: signal => this.requestDecisionUnload(signal),
+      clearDecisionLruCache: () => this.clearDecisionLruCache(),
+      revalidateDecisionCalibration: nextResourceId =>
+        this.revalidateDecisionCalibration(nextResourceId)
+    }
+  }
+}
+
+let singletonInstance: DecisionRuntimeSingleton | null = null
+
+export function getDecisionRuntimeSingleton(): DecisionRuntimeSingleton {
+  if (!singletonInstance) {
+    singletonInstance = new DecisionRuntimeSingleton()
+  }
+  return singletonInstance
+}
+
+export function resetDecisionRuntimeSingletonForTest(
+  replacement: DecisionRuntimeSingleton | null = null
+): void {
+  singletonInstance = replacement
+}
+
+export async function requestDecisionUnload(signal?: AbortSignal): Promise<boolean> {
+  return getDecisionRuntimeSingleton().requestDecisionUnload(signal)
+}
+
+export function getDecisionLifecycleHostHooks(): DecisionLifecycleHostHooks {
+  return getDecisionRuntimeSingleton().getLifecycleHostHooks()
+}
