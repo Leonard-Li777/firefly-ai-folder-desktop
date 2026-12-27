@@ -10,6 +10,7 @@ import { logger, LogCategory } from '@firefly/shared'
 import { MagikaFileCategory } from '@firefly/types'
 import { shouldTriggerRestartOnFetchError, STATUS_VERIFY_BACKOFF_MS } from './mount-verify-classify'
 import { engineHotUpdateService } from '../engine-hot-update-service'
+import { registerOmniEndpointProvider } from '../../resource-arbiter'
 import type { SlotRecord, HotSwapResult } from '@firefly/shared'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
@@ -1395,3 +1396,6 @@ export const omniService: OmniService = new Proxy({} as OmniService, {
     return Reflect.deleteProperty(OmniService.getInstance(), prop)
   }
 })
+
+// 向 ResourceArbiter 延迟注册 Omni 端点与 Token 读取器，避免反向静态依赖拉入 electron.app
+registerOmniEndpointProvider(omniService)
