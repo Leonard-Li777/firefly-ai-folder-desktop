@@ -1583,7 +1583,6 @@ export default {
     'After deleting this directory, the files originally belonging to this directory will be moved back to the "Uncategorized" folder.',
   '8687': 'Create a new root directory',
   '8688': 'Press Enter to confirm creation',
-  '8689': 'Confirm',
   '8691': 'Summary directory of files to be classified',
   '8692': 'High frequency tag',
   '8693': 'To be classified',
@@ -2345,7 +2344,6 @@ export default {
   '11231': 'Select All on Current Page (Ctrl+A)',
   '11232': 'All Selected ({count})',
   '11233': '{count} Items Selected',
-  '11234': 'Please select files to analyze first',
   '11235': 'Batch Analyze {count} Selected Files',
   '11237':
     'High-performance optimization transcoding is currently being performed on {count} videos; once the first one is complete, it will automatically move on to the next...',
@@ -11331,7 +11329,6 @@ export default {
   '35398': 'Expand two lines of subtitles',
   '35399': 'Close subtitles',
   '35400': 'Translation',
-  '35401': 'Pronunciation language',
   '35402': 'Automatic',
   '35408': 'Spanish',
   '35411': 'Subtitle font size',
@@ -11815,6 +11812,13 @@ export default {
     'Plugins or models are already installed in the current directory, so it cannot be switched directly during setup; please continue using the current directory and migrate to a new folder in Settings after entering the main interface.',
   '36007':
     'It is detected that there are already installed plug-ins or models in the current directory. The directory cannot be changed directly during the wizard. If you need to change, please enter the main interface and migrate in the settings.',
+  '36011': 'Select all and start batch analysis',
+  '36012':
+    'No files are currently selected. Do you want to select all {count} items in the current list and start batch analysis?',
+  '36013': 'Confirm',
+  '36014': 'There are no parsable files in the current list',
+  '36015': 'Click Batch Analysis (if unchecked, you can confirm to select all the current list)',
+  '36016': 'Original language',
   '36036':
     'Global default atomic unit recognition toggle and prompt (can be overridden per workspace directory)',
   '36037': 'Failed to save minimum unit recognition toggle',
