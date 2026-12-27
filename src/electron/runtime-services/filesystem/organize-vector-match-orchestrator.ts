@@ -608,24 +608,27 @@ export class OrganizeVectorMatchOrchestrator {
     options?: OrganizeVectorMatchExecuteOptions
   ): Promise<CalculateFilePathsCosineResponse> {
     const fileCount = Array.isArray(request.fileIds) ? request.fileIds.length : 0
+    const estimatedRamMb = Math.max(32, Math.ceil(fileCount * 0.08))
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(options?.signal?.reason ?? 'aborted')
+    if (options?.signal?.aborted) combinedController.abort(options.signal.reason ?? 'aborted')
+    options?.signal?.addEventListener('abort', onExternalAbort, { once: true })
+
     const admission = await resourceArbiter.admit({
       callerId: 'organize_vector_match',
       priority: 'P2',
       targets: ['inproc_ram_burst'],
-      ep: 'cpu',
-      estimatedRamMb: Math.max(32, Math.ceil(fileCount * 0.08)),
-      cancellable: true
+      targetModes: { inproc_ram_burst: 'cpu_ram' },
+      targetDemands: { inproc_ram_burst: { ramMb: estimatedRamMb, vramMb: 0 } },
+      executionProvider: 'cpu',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
     })
+    if (!admission.admitted) {
+      options?.signal?.removeEventListener('abort', onExternalAbort)
+      throw new Error(`RESOURCE_ARBITER_REJECTED:${admission.reason}`)
+    }
     const lease = admission.lease
-    const leaseSignal =
-      lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
-    const combinedController = new AbortController()
-    const onExternalAbort = () => combinedController.abort(options?.signal?.reason ?? 'aborted')
-    const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
-    if (options?.signal?.aborted) combinedController.abort(options.signal.reason ?? 'aborted')
-    if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
-    options?.signal?.addEventListener('abort', onExternalAbort, { once: true })
-    leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
     try {
       return await this.executeWithinLease(request, onProgress, {
@@ -635,8 +638,7 @@ export class OrganizeVectorMatchOrchestrator {
       })
     } finally {
       options?.signal?.removeEventListener('abort', onExternalAbort)
-      leaseSignal?.removeEventListener('abort', onLeaseAbort)
-      await lease?.release()
+      await lease.release()
     }
   }
 

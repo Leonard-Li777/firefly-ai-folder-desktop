@@ -150,23 +150,32 @@ export async function arbitrateEdgeClusterMerges(
     }))
   }
 
+  const estimatedRamMb = Math.max(32, Math.ceil((pairs.length * 0.5) / 1))
+  const combinedController = new AbortController()
+  const onExternalAbort = () => combinedController.abort(options.signal?.reason ?? 'aborted')
+  if (options.signal?.aborted) combinedController.abort(options.signal.reason ?? 'aborted')
+  options.signal?.addEventListener('abort', onExternalAbort, { once: true })
+
   const admission = await resourceArbiter.admit({
     callerId: 'decision_clustering_arbiter',
     priority: 'P2',
     targets: ['inproc_ram_burst'],
-    ep: 'cpu',
-    estimatedRamMb: Math.max(32, Math.ceil((pairs.length * 0.5) / 1)),
-    cancellable: true
+    targetModes: { inproc_ram_burst: 'cpu_ram' },
+    targetDemands: { inproc_ram_burst: { ramMb: estimatedRamMb, vramMb: 0 } },
+    executionProvider: 'cpu',
+    cancelable: true,
+    onPreempt: reason => combinedController.abort(reason)
   })
+  if (!admission.admitted) {
+    options.signal?.removeEventListener('abort', onExternalAbort)
+    return {
+      tier: 'tier2_cpu_onnx',
+      degradeChain: [],
+      results: [],
+      forbidTransitiveCascade: true
+    }
+  }
   const lease = admission.lease
-  const leaseSignal = lease?.abortSignal ?? (lease as { signal?: AbortSignal } | undefined)?.signal
-  const combinedController = new AbortController()
-  const onExternalAbort = () => combinedController.abort(options.signal?.reason ?? 'aborted')
-  const onLeaseAbort = () => combinedController.abort(leaseSignal?.reason ?? 'preempted')
-  if (options.signal?.aborted) combinedController.abort(options.signal.reason ?? 'aborted')
-  if (leaseSignal?.aborted) combinedController.abort(leaseSignal.reason ?? 'preempted')
-  options.signal?.addEventListener('abort', onExternalAbort, { once: true })
-  leaseSignal?.addEventListener('abort', onLeaseAbort, { once: true })
 
   try {
     const batch = await port.batchEvaluate(batchState, questions, {
@@ -224,7 +233,6 @@ export async function arbitrateEdgeClusterMerges(
     }
   } finally {
     options.signal?.removeEventListener('abort', onExternalAbort)
-    leaseSignal?.removeEventListener('abort', onLeaseAbort)
-    await lease?.release()
+    await lease.release()
   }
 }

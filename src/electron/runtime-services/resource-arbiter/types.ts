@@ -120,6 +120,9 @@ export interface LeaseHandle {
   isReleased: () => boolean
 }
 
+/** 对外兼容别名：等同于 LeaseHandle */
+export type ResourceLease = LeaseHandle
+
 export type AdmitDecision =
   | {
       readonly admitted: true
@@ -221,6 +224,8 @@ export interface ProcessTreePort {
 export interface QueueYieldPort {
   /** 同步推进 evalEpoch 并要求低优队列让路 */
   yieldBackgroundQueues(reason: string): number
+  /** 对称解除后台压力阻塞，恢复空闲回填调度 */
+  clearBackgroundPressure?(reason?: string): void
   getCurrentEvalEpoch(): number
 }
 

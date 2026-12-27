@@ -22,6 +22,7 @@ import {
   isVisualMediaExtensionOrPath,
   visualTaggerCoordinator
 } from '../analysis-queue-service/visual-tagger-coordinator'
+import { liveQueueYieldAdapter } from '../resource-arbiter'
 
 export type IdleBackfillTriggerReason =
   | 'queue_drained'
@@ -816,12 +817,12 @@ export class IdleBackfillCoordinator {
     return this.evalEpoch
   }
 
-  /** 订阅 LiveQueueYieldAdapter 等 QueueYieldPort 压力广播 */
+  /** 订阅 LiveQueueYieldAdapter 等 QueueYieldPort 压力广播（对称处理压力激活与解除） */
   public bindQueueYieldPort(port: {
-    subscribe: (listener: (epoch: number, reason: string) => void) => () => void
+    subscribe: (listener: (epoch: number, reason: string, active?: boolean) => void) => () => void
   }): () => void {
-    return port.subscribe((_epoch, reason) => {
-      this.onExternalResourcePressure(true, reason)
+    return port.subscribe((_epoch, reason, active = true) => {
+      this.onExternalResourcePressure(active, reason)
     })
   }
 
@@ -1081,3 +1082,4 @@ export const idleBackfillCoordinator = new IdleBackfillCoordinator({
   isMainQueueActive: () => false,
   startVideoBackfill: () => false
 })
+idleBackfillCoordinator.bindQueueYieldPort(liveQueueYieldAdapter)

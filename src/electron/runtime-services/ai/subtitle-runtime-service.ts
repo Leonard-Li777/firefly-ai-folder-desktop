@@ -376,7 +376,7 @@ export class SubtitleRuntimeService {
     if (this.activeP0Lease) {
       const leaseToRelease = this.activeP0Lease
       this.activeP0Lease = null
-      await leaseToRelease.release().catch(err => {
+      await leaseToRelease.release().catch((err: unknown) => {
         logger.warn(
           LogCategory.MAIN,
           '[SubtitleRuntime] 释放 P0 复合 ResourceArbiter 租约失败:',
@@ -439,6 +439,14 @@ export class SubtitleRuntimeService {
     // 若已持有方案 A 独占租约（LLM/WeMM 已被驱逐），跳过共存探针直接走 allowNestedOverride，避免空闲显存虚高导致误切共存并泄漏独占租约
     const alreadyHoldingExclusiveLease = this.p0BrokerSlotHeld
     this.p0BrokerAcquireInFlight = (async () => {
+      let acquiredP0LeaseThisCall = false
+      const rollbackAcquiredP0Lease = async (): Promise<void> => {
+        if (!acquiredP0LeaseThisCall || !this.activeP0Lease) return
+        const toRelease = this.activeP0Lease
+        this.activeP0Lease = null
+        acquiredP0LeaseThisCall = false
+        await toRelease.release().catch(() => {})
+      }
       try {
         // Slice 2: 复合 P0 租约（omni_ort ASR + ai_engine_mt MT），已持有时通过重入守卫复用/透传 parentLeaseId
         if (!this.activeP0Lease) {
@@ -447,15 +455,25 @@ export class SubtitleRuntimeService {
             priority: 'P0',
             targets: wantSuspendOnly ? ['omni_ort'] : ['omni_ort', 'ai_engine_mt'],
             targetModes: wantSuspendOnly
-              ? { omni_ort: 'gpu' }
-              : { omni_ort: 'gpu', ai_engine_mt: 'gpu' },
-            ep: 'gpu',
-            estimatedRamMb: 512,
-            estimatedVramMb: wantSuspendOnly ? 512 : 2048,
-            cancellable: false
+              ? { omni_ort: 'mixed_dml' }
+              : { omni_ort: 'mixed_dml', ai_engine_mt: 'gpu_heavy' },
+            targetDemands: wantSuspendOnly
+              ? { omni_ort: { ramMb: 512, vramMb: 512 } }
+              : {
+                  omni_ort: { ramMb: 512, vramMb: 512 },
+                  ai_engine_mt: { ramMb: 512, vramMb: 1536 }
+                },
+            executionProvider: 'dml',
+            cancelable: false
           })
-          if (admission.admitted && admission.lease) {
+          if (admission.admitted) {
             this.activeP0Lease = admission.lease
+            acquiredP0LeaseThisCall = true
+          } else {
+            logger.warn(
+              LogCategory.MAIN,
+              `[SubtitleRuntime] P0 复合租约准入受限 (${admission.reason})，继续由底层共存探针与 CPU 降级通道兜底`
+            )
           }
         }
         const coexistence = alreadyHoldingExclusiveLease
@@ -468,7 +486,10 @@ export class SubtitleRuntimeService {
               minHeadroomMb: 3072,
               translationWorkerRunning: false
             }
-          : await mtBrokerClient.checkCoexistence(this.defaultMtModelId)
+          : await mtBrokerClient.checkCoexistence(this.defaultMtModelId).catch(async err => {
+              await rollbackAcquiredP0Lease()
+              throw err
+            })
         if (coexistence.canCoexist) {
           logger.info(
             LogCategory.MAIN,
@@ -511,6 +532,7 @@ export class SubtitleRuntimeService {
             return true
           } catch (err) {
             this.p0CoexistMode = false
+            await rollbackAcquiredP0Lease()
             logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 共存模式拉起翻译侧车失败:', err)
             return false
           }
@@ -546,6 +568,7 @@ export class SubtitleRuntimeService {
           return true
         } catch (err) {
           // Broker 不可用或忙碌时交由 p0Manager.startSession 走既定降级路径
+          await rollbackAcquiredP0Lease()
           logger.warn(LogCategory.MAIN, '[SubtitleRuntime] acquireSlot 失败:', err)
           return false
         }
