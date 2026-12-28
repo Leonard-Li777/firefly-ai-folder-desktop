@@ -172,6 +172,8 @@ export function useVideoStreamPlayback({
   const nativeErrorHandledRef = useRef(false)
   /** 流式播放中触发 Seek 时记录播放意图，新流就绪后自动恢复播放（换 src 会被 HTML5 <video> 重置为 paused） */
   const resumePlayAfterSeekRef = useRef(false)
+  /** 记录用户在流式播放中是否已手动暂停，阻断在途 prepare/seek 落地后意外自动恢复出声 */
+  const streamUserPausedRef = useRef(false)
   /** 软解 Seek 切流期间的占位尺寸与尾帧快照，防止 <video> 换 src 瞬态塌缩为 300×150 空白 */
   const seekPlaceholderRef = useRef<StreamSeekPlaceholder | null>(null)
   const [seekPlaceholder, setSeekPlaceholder] = useState<StreamSeekPlaceholder | null>(null)
@@ -233,6 +235,7 @@ export function useVideoStreamPlayback({
     streamLoadedRef.current = false
     setStreamLoaded(false)
     resumePlayAfterSeekRef.current = false
+    streamUserPausedRef.current = false
     clearSeekPlaceholder()
     if (seekDebounceRef.current) clearTimeout(seekDebounceRef.current)
     nativeErrorHandledRef.current = false
@@ -257,6 +260,7 @@ export function useVideoStreamPlayback({
     streamLoadedRef.current = false
     setStreamLoaded(false)
     resumePlayAfterSeekRef.current = false
+    streamUserPausedRef.current = false
     clearSeekPlaceholder()
     // 原生 error 已写入的快照必须保留；只有 Stream 模式才用逻辑时间覆盖
     if (hadStreamSession && logicalTimeRef.current > 0) {
@@ -303,8 +307,8 @@ export function useVideoStreamPlayback({
       streamLoadedRef.current = false
       setStreamLoaded(false)
       clearSeekPlaceholder()
-      // 切换视频/首播启动时自动起播
-      resumePlayAfterSeekRef.current = true
+      // 切换视频/首播启动时自动起播（若用户在探测期间已手动暂停则保持暂停）
+      resumePlayAfterSeekRef.current = !streamUserPausedRef.current
       streamSessionRef.current = session
       setVideoDuration(session.durationSec ?? 0)
       setStreamSession(session)
@@ -316,8 +320,12 @@ export function useVideoStreamPlayback({
   }
 
   /** Seek 唯一入口：200ms 防抖，代际守卫 + 三错误码细分收敛 */
-  const handleStreamSeek = (targetSec: number) => {
+  const handleStreamSeek = (targetSec: number, options?: { forcePlay?: boolean }) => {
     if (!streamSessionRef.current) return
+    if (options?.forcePlay) {
+      streamUserPausedRef.current = false
+      resumePlayAfterSeekRef.current = true
+    }
     // 连续快速拖动时仅在首次发起 Seek 捕获有效画面与渲染尺寸，避免后续 src 切换态覆盖掉已有快照；全屏态下不锁像素宽高
     if (!seekPlaceholderRef.current) {
       const captured = captureStreamSeekPlaceholder(videoRef.current)
@@ -571,7 +579,7 @@ export function useVideoStreamPlayback({
 
   /** Seek 切换新流就绪后自动恢复播放（仅消费一次，避免与 loadeddata/canplay 双触发） */
   const tryResumeStreamPlay = (v: HTMLVideoElement) => {
-    if (!resumePlayAfterSeekRef.current) return
+    if (streamUserPausedRef.current || !resumePlayAfterSeekRef.current) return
     resumePlayAfterSeekRef.current = false
     try {
       const playPromise = v.play()
@@ -611,11 +619,13 @@ export function useVideoStreamPlayback({
     const video = videoRef.current
     if (!video) return
     if (video.paused) {
+      streamUserPausedRef.current = false
       void video.play().then(
         () => setStreamPlaying(true),
         () => fallbackToStatic()
       )
     } else {
+      streamUserPausedRef.current = true
       resumePlayAfterSeekRef.current = false
       video.pause()
       setStreamPlaying(false)

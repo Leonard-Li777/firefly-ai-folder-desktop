@@ -194,6 +194,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const [fileSize, setFileSize] = useState(0)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  /** 记录用户在当前原生视频内是否手动暂停，防止后续 canplay / loadedmetadata / seek 重新触发自动播放 */
+  const nativeUserPausedRef = useRef(false)
   /** 同步回调 ref：在 React 卸载或替换 <video> 节点瞬间同步切断媒体管线，杜绝脱离 DOM 后音轨继续播放 */
   const handleVideoElementRef = useCallback((node: HTMLVideoElement | null) => {
     const prev = videoRef.current
@@ -201,6 +203,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       releaseVideoElementMedia(prev)
     }
     videoRef.current = node
+  }, [])
+  /** 同步回调 ref：在 React 卸载或替换 <audio> 节点瞬间同步切断音频管线，避免切文件后残留音频继续出声 */
+  const handleAudioElementRef = useCallback((node: HTMLAudioElement | null) => {
+    const prev = audioRef.current
+    if (prev && prev !== node) {
+      releaseVideoElementMedia(prev)
+    }
+    audioRef.current = node
   }, [])
   /** 记录用户是否在当前音频预览内手动静音过，避免主动点播时误取消刚设置的静音 */
   const userMutedCurrentAudioRef = useRef(false)
@@ -323,6 +333,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const v = videoRef.current
     if (!v) return
     if (v.paused || v.ended) {
+      nativeUserPausedRef.current = false
       if (v.ended) {
         v.currentTime = 0
         lastSyncedPlaybackTimeRef.current = 0
@@ -331,6 +342,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       }
       tryPlayNative(v)
     } else {
+      nativeUserPausedRef.current = true
       v.pause()
     }
   }
@@ -500,6 +512,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     setImageNaturalSize(null)
     degradeSeekSnapshotRef.current = null
     userMutedCurrentAudioRef.current = false
+    nativeUserPausedRef.current = false
     // 防止本地视频在 React 被动 effect 刷新前已完成 loadedmetadata/play，
     // 若直接清零会导致后续不再触发 loadedmetadata，进度条永久停在不可拖动状态
     const liveVideo = category === FileCategory.VIDEO ? videoRef.current : null
@@ -638,11 +651,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const session = streamSessionRef.current
     if (session) {
       // 流式视频跳转切片：无论此前是否暂停，明确标记恢复播放
-      resumePlayAfterSeekRef.current = true
       const dur = session.durationSec ?? Number.POSITIVE_INFINITY
       const clamped = clampVideoTime(targetTime, dur)
       setPlaybackTimeSec(clamped)
-      handleStreamSeek(clamped)
+      handleStreamSeek(clamped, { forcePlay: true })
       return
     }
     if (!videoRef.current) {
@@ -666,6 +678,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     if (Math.abs(videoRef.current.playbackRate - mediaPlaybackRate) > 0.001) {
       videoRef.current.playbackRate = mediaPlaybackRate
     }
+    nativeUserPausedRef.current = false
     tryPlayNative(videoRef.current)
   }
 
@@ -752,7 +765,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     v.volume = mediaVolume
     v.muted = isMediaMuted
     v.playbackRate = mediaPlaybackRate
-    tryPlayNative(v)
+    if (!nativeUserPausedRef.current) {
+      tryPlayNative(v)
+    }
   }
 
   /** 将当前视频物理/逻辑播放时间立即刷新到时间轴标签与音画同步区（绕过常规节流，用于倍速切换与跳轴落定） */
@@ -879,7 +894,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       const safeTime = clampVideoTime(currentTime, validDuration)
       v.currentTime = safeTime
     }
-    tryPlayNative(v)
+    if (!nativeUserPausedRef.current) {
+      tryPlayNative(v)
+    }
   }
 
   // 监听外部跳转时间戳变化（如从搜索列表切换命中切片）
@@ -1414,7 +1431,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       crossOrigin="anonymous"
                       poster={seekPlaceholder?.poster}
                       controls={false}
-                      autoPlay
                       muted={isMediaMuted}
                       style={(() => {
                         const style: React.CSSProperties = isStreamFullscreen
@@ -1763,7 +1779,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     case FileCategory.AUDIO:
       return (
         <AudioPreviewSection
-          audioRef={audioRef}
+          audioRef={handleAudioElementRef}
           fileUrl={fileUrl}
           isPrivate={isPrivate}
           isMediaMuted={isMediaMuted}
