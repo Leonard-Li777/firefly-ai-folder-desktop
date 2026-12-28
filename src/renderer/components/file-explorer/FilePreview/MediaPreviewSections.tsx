@@ -185,7 +185,7 @@ export const ImagePreviewSection: React.FC<ImagePreviewSectionProps> = ({
 }
 
 export interface AudioPreviewSectionProps {
-  audioRef: React.RefObject<HTMLAudioElement | null>
+  audioRef: React.Ref<HTMLAudioElement>
   fileUrl: string
   isPrivate: boolean
   isMediaMuted: boolean
