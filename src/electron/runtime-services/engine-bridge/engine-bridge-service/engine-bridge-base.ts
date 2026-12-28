@@ -163,10 +163,22 @@ export abstract class EngineBridgeBase {
   protected lastAppliedRevision = 0
   /** 最近一次已采纳的引擎实例 ID（切换新实例时重置 lastAppliedRevision = 0） */
   protected lastAppliedInstanceId: string | null = null
+  /** 构造期显式注入的 userData 目录（单测隔离用）；未注入时动态读取 app.getPath('userData')，防模块加载早于 app.setPath('userData') 固化为默认 Electron 目录 */
+  private readonly explicitUserDataPath?: string
+  /** 当前桌面实例的 userData 目录路径缓存 */
+  private _userDataPath: string
+  /** 跨模块服务发现文件缓存（userData/run/engine-config.json） */
+  private _discoveryFile: ServiceDiscoveryFile
   /** 当前桌面实例的 userData 目录路径（用于 isPathEqual 同源校验与发现文件定位） */
-  protected readonly userDataPath: string
+  protected get userDataPath(): string {
+    this.syncUserDataPathIfChanged()
+    return this._userDataPath
+  }
   /** 跨模块服务发现文件（userData/run/engine-config.json） */
-  protected readonly discoveryFile: ServiceDiscoveryFile
+  protected get discoveryFile(): ServiceDiscoveryFile {
+    this.syncUserDataPathIfChanged()
+    return this._discoveryFile
+  }
   /** DirWatcher 订阅取消函数 */
   protected discoveryWatchUnsubscribe: (() => void) | null = null
   /** 退避 sleep 阶段的中止控制器（被 kickEventStreamReconnect / stop 立即打断） */
@@ -536,17 +548,18 @@ export abstract class EngineBridgeBase {
   protected readinessCheckerDisposer: (() => void) | null = null
 
   protected constructor(options?: EngineBridgeServiceOptions) {
-    this.userDataPath = this.resolveUserDataPath(options?.userDataPath)
+    this.explicitUserDataPath = options?.userDataPath
+    this._userDataPath = this.resolveUserDataPath(options?.userDataPath)
     this.onLifecycleFault = options?.onLifecycleFault
     this.wemmFooterProjection = new WemmFooterProjection({
       onBroadcast: payload => {
         this.broadcastRuntimeSlotFooterState(payload)
       }
     })
-    this.discoveryFile = new ServiceDiscoveryFile({
+    this._discoveryFile = new ServiceDiscoveryFile({
       fileName: 'engine-config.json',
       serviceId: 'firefly-engine-bridge',
-      userDataPath: this.userDataPath
+      userDataPath: this._userDataPath
     })
     // 构造期同步注入跨包传输门闩就绪检查器（零 Electron 依赖 DIP 桥接，使 Pro 包 HttpClient 感知宿主实态）
     this.readinessCheckerDisposer = registerEngineReadinessChecker({
@@ -595,6 +608,52 @@ export abstract class EngineBridgeBase {
     // 开发模式下开机常驻监听引擎二进制热更新（感知 engine:deploy:watch 重编译与部署）
     if (!options?.disableDevBinaryWatch && this.isDevMode()) {
       this.startDevBinaryWatch()
+    }
+  }
+
+  /**
+   * 当主进程在模块导入之后调用 app.setPath('userData', ...) 切换开发/打包数据目录时，
+   * 同步更新 _userDataPath 与 _discoveryFile，避免 FIREFLY_USER_DATA_DIR 固化为默认的 AppData/Roaming/Electron。
+   */
+  protected syncUserDataPathIfChanged(): void {
+    if (this.explicitUserDataPath && this.explicitUserDataPath.trim()) {
+      return
+    }
+    const latest = this.resolveUserDataPath()
+    if (!latest) {
+      return
+    }
+    const normLatest = path.resolve(latest)
+    const normCurrent = path.resolve(this._userDataPath)
+    const samePath =
+      process.platform === 'win32'
+        ? normLatest.toLowerCase() === normCurrent.toLowerCase()
+        : normLatest === normCurrent
+    if (samePath) {
+      return
+    }
+    const prev = this._userDataPath
+    this._userDataPath = latest
+    const hadWatcher = this.discoveryWatchUnsubscribe !== null
+    if (this.discoveryWatchUnsubscribe) {
+      try {
+        this.discoveryWatchUnsubscribe()
+      } catch {
+        // ignore watcher dispose error
+      }
+      this.discoveryWatchUnsubscribe = null
+    }
+    this._discoveryFile = new ServiceDiscoveryFile({
+      fileName: 'engine-config.json',
+      serviceId: 'firefly-engine-bridge',
+      userDataPath: latest
+    })
+    logger.info(
+      LogCategory.SYSTEM,
+      `[EngineBridge] 检测到 userData 目录更新，已同步发现文件与引擎工作目录: ${prev} -> ${latest}`
+    )
+    if (hadWatcher) {
+      this.armDiscoveryWatcher()
     }
   }
 
