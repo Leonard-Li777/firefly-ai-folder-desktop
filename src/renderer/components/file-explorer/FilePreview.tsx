@@ -870,6 +870,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       v.volume = mediaVolume
       if (Math.abs(v.playbackRate - mediaPlaybackRate) > 0.001) v.playbackRate = mediaPlaybackRate
       pendingSeekRef.current = false
+      tryResumeStreamPlay(v)
       return
     }
     // 对齐全局音视频音量、静音与播放倍速偏好
@@ -1431,6 +1432,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       src={streamSession.streamUrl}
                       crossOrigin="anonymous"
                       poster={seekPlaceholder?.poster}
+                      preload="auto"
                       controls={false}
                       muted={isMediaMuted}
                       style={(() => {
@@ -1504,6 +1506,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       key={`native-video-${filePath}`}
                       ref={handleVideoElementRef}
                       src={fileUrl}
+                      preload="auto"
                       controls={false}
                       muted={isMediaMuted}
                       style={
