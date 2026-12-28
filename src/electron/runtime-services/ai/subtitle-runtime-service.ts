@@ -1240,13 +1240,16 @@ export class SubtitleRuntimeService {
 
     const jobs: VideoSubtitleJobRecord[] = []
     for (const fp of req.fileFingerprints) {
-      const sourceKey = computeSourceKey({
-        fileFingerprint: fp,
-        mediaRevision: 'v1',
-        audioOrSubtitleTrack: 'audio:0',
-        extractorOrAsrVer: this.defaultAsrModelId,
-        pipelineVer: SUBTITLE_PIPELINE_VER
-      })
+      const preservedUserEditedTrack = this.findPreservedUserEditedTrack(fp, undefined, null)
+      const sourceKey =
+        preservedUserEditedTrack?.sourceKey ??
+        computeSourceKey({
+          fileFingerprint: fp,
+          mediaRevision: 'v1',
+          audioOrSubtitleTrack: 'audio:0',
+          extractorOrAsrVer: this.defaultAsrModelId,
+          pipelineVer: SUBTITLE_PIPELINE_VER
+        })
       const res = this.queue.enqueue({
         createdByWorkspaceId: req.workspaceId,
         fileFingerprint: fp,
