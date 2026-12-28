@@ -954,10 +954,6 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
               <option value="en">{t('英语')}</option>
               <option value="ja">{t('日语')}</option>
               <option value="ko">{t('韩语')}</option>
-              <option value="fr">{t('法语')}</option>
-              <option value="es">{t('西语')}</option>
-              <option value="de">{t('德语')}</option>
-              <option value="ru">{t('俄语')}</option>
             </select>
           </label>
         )}

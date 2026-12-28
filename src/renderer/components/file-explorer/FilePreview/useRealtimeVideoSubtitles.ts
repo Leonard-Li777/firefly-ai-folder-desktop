@@ -56,7 +56,7 @@ export interface UseRealtimeVideoSubtitlesResult {
   promptDismissed: boolean
   /** 通知后端播放进度已跳转 */
   notifySeek: (positionSec: number) => void
-  /** 当前视频发音语种（'auto' | 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'es' | 'de' | 'ru'） */
+  /** 当前视频发音语种（与本地 SenseVoice-Small 模型支持语种对齐：'auto' | 'zh' | 'en' | 'ja' | 'ko'） */
   srcLang: string
   /** 手动切换发音语种并重启实时识别会话 */
   setSrcLang: (lang: string) => void

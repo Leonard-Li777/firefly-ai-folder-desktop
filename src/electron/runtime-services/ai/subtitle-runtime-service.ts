@@ -53,6 +53,7 @@ import {
   SUBTITLE_PIPELINE_VER,
   SubtitleCapabilityCalibrator,
   SubtitleDao,
+  SubtitleEngineError,
   SubtitleExtractionQueue,
   computeSourceKey,
   probeTier0Tracks,
@@ -732,13 +733,24 @@ export class SubtitleRuntimeService {
         if (signal.aborted) {
           break
         }
+        const errMsg = err instanceof Error ? err.message : String(err)
+        const isUnsupportedLanguage =
+          (err instanceof SubtitleEngineError && err.code === 'UNSUPPORTED_LANGUAGE') ||
+          /UNSUPPORTED_LANGUAGE|Omni\s+ASR\s+HTTP\s+422/i.test(errMsg)
+        if (isUnsupportedLanguage) {
+          logger.warn(
+            LogCategory.MAIN,
+            `[SubtitleRuntime] P0 实时字幕语种不受当前本地 ASR 模型支持，终止窗口泵送 (session=${sessionId}, cursorMs=${cursorMs}):`,
+            errMsg
+          )
+          break
+        }
         consecutiveErrors++
         logger.warn(
           LogCategory.MAIN,
           `[SubtitleRuntime] P0 窗口泵送失败 (session=${sessionId}, cursorMs=${cursorMs}, consecutiveErrors=${consecutiveErrors}):`,
           err
         )
-        const errMsg = err instanceof Error ? err.message : String(err)
         const isBrokerDisrupted =
           /503\s+resource\s+pressure|not\s+ready\s+within|MT\s+HTTP\s+502|bad_gateway/i.test(errMsg)
         if (
