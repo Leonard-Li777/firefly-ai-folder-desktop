@@ -332,6 +332,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const handleNativeTogglePlay = () => {
     const v = videoRef.current
     if (!v) return
+    if (v.error) {
+      nativeUserPausedRef.current = false
+      degradeNativeVideoToStream(v, 'error')
+      return
+    }
     if (v.paused || v.ended) {
       nativeUserPausedRef.current = false
       if (v.ended) {
@@ -340,7 +345,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         setCurrentVideoPlaybackTime(0)
         setPlaybackTimeSec(0)
       }
-      tryPlayNative(v)
+      tryPlayNative(v, { degradeOnNotSupported: true })
     } else {
       nativeUserPausedRef.current = true
       v.pause()
@@ -502,9 +507,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   /** 记录上一次已执行外部定位的文件路径，避免同帧切换 filePath + currentTime 时被上一视频残留的 readyState 误消费 */
   const lastExternalFilePathRef = useRef<string>(filePath)
 
+  /** 记录上一次已完成流式状态复位的路径，避免首次挂载被动 effect 误杀先于 effect 落地的原生 onError -> prepareVideoStream */
+  const lastResetFilePathRef = useRef<string>(filePath)
+
   // 切换文件路径时重置视频时长、流式会话与抽帧降级状态
   useEffect(() => {
-    resetStreamState()
+    const fileChanged = lastResetFilePathRef.current !== filePath
+    lastResetFilePathRef.current = filePath
+    if (fileChanged) {
+      resetStreamState()
+    }
     appliedExternalSeekKeyRef.current = null
     setVideoControlsLocked(false)
     setHasVideoChunkTags(false)
@@ -533,6 +545,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         ? { width: liveVideo.videoWidth, height: liveVideo.videoHeight }
         : null
     )
+    // 兜底：若原生 <video> 已报错/无源，或属于 Chromium 必然无法原生解码的容器（AVI/WMV/FLV/RMVB 等），
+    // 直接切入 Level 2 本地转码流，避免早发 onError 被吞或停在 00:00 / 00:00 假死
+    if (liveVideo && !streamSessionRef.current && !nativeErrorHandledRef.current) {
+      const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+      const isGuaranteedNonNative =
+        !isJsdom && /^(avi|wmv|flv|rmvb|rm|vob|asf|divx|f4v|mpeg|mpg|m2ts)$/i.test(resolvedExt)
+      if (liveVideo.error || liveVideo.networkState === 3 || isGuaranteedNonNative) {
+        degradeNativeVideoToStream(liveVideo, 'error')
+      }
+    }
   }, [filePath])
 
   // 保持预览媒体的音量、静音与播放倍速与全局偏好一致（切文件、切换原生/软解流、分栏/全屏无缝延续）
@@ -619,21 +641,27 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }
 
-  /** 原生视频自动播放防御性尝试（静默忽略策略阻断、快切打断与待软解降级的无源报错） */
-  const tryPlayNative = (v: HTMLVideoElement) => {
+  /** 原生视频自动播放防御性尝试（静默忽略策略阻断、快切打断与无错误态 NotSupportedError；遇到错误态或用户手动点击且不支持容器则切入软解流） */
+  const tryPlayNative = (v: HTMLVideoElement, options?: { degradeOnNotSupported?: boolean }) => {
     if (!v.isConnected) return
+    if (v.error) {
+      degradeNativeVideoToStream(v, 'error')
+      return
+    }
     if (!v.paused || v.ended) return
     if (!v.currentSrc && !v.src) return
     try {
       const playPromise = v.play()
       if (playPromise && typeof playPromise.then === 'function') {
         void playPromise.catch(err => {
-          // 自动播放被策略阻止（NotAllowedError）、切换被打断（AbortError）或容器暂不被原生支持（NotSupportedError，后续由软解流接管）均属预期行为
-          if (
-            err?.name === 'AbortError' ||
-            err?.name === 'NotAllowedError' ||
-            err?.name === 'NotSupportedError'
-          ) {
+          if (err?.name === 'NotSupportedError') {
+            if (options?.degradeOnNotSupported || v.error) {
+              degradeNativeVideoToStream(v, 'error')
+            }
+            return
+          }
+          // 自动播放被策略阻止（NotAllowedError）、切换被打断（AbortError）均属预期行为
+          if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') {
             return
           }
           logger.warn(LogCategory.RENDERER, '[视频预览] 原生自动播放受阻:', err)
