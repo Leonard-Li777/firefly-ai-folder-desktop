@@ -250,12 +250,15 @@ export async function startDatabaseRuntimeWatchers(options?: {
         import('../../ipc/subtitles'),
         import('../../runtime-services/system/omni-service')
       ])
-    const resolveEngineBaseUrl = bilingualSupported
-      ? await import('../../runtime-services/engine-bridge').then(
-          ({ engineBridgeService }) =>
-            () =>
-              engineBridgeService.getBaseUrl()
-        )
+    const engineBridgeModule = bilingualSupported
+      ? await import('../../runtime-services/engine-bridge')
+      : null
+    const resolveEngineBaseUrl = engineBridgeModule
+      ? () => engineBridgeModule.engineBridgeService.getBaseUrl()
+      : undefined
+    const ensureEngineRunning = engineBridgeModule
+      ? () =>
+          engineBridgeModule.engineBridgeService.ensureRunning({ force: true, mode: 'language' })
       : undefined
     let releaseSubtitleYieldLease: (() => void) | null = null
     initSubtitleRuntimeService({
@@ -263,6 +266,7 @@ export async function startDatabaseRuntimeWatchers(options?: {
       broadcaster: createElectronSubtitleBroadcaster(),
       resolveOmniBaseUrl: () => omniService.getBaseUrl(),
       resolveEngineBaseUrl,
+      ensureEngineRunning,
       bilingualSupported,
       onForegroundStateChanged: async active => {
         if (active) {
