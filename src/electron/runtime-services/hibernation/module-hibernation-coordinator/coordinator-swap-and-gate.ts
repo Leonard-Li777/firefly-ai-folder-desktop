@@ -635,7 +635,7 @@ export abstract class CoordinatorSwapAndGateMixin extends CoordinatorProcessOpsM
    * 仅当群组无活跃业务租约且 analysis_suite 无在途 WeMM 波次/插件安装时允许优雅排空
    */
   isClusterDrainSafe(clusterId: 'analysis_suite' | 'tts_media'): boolean {
-    if (clusterId === 'analysis_suite' && this.isAvEnhanceActive()) {
+    if (clusterId === 'analysis_suite' && (this.isAvEnhanceActive() || this.isSubtitleActive())) {
       return false
     }
     if (!this.leaseRegistryInstance) return true

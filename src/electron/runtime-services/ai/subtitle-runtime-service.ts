@@ -163,7 +163,11 @@ export class SubtitleRuntimeService {
   private p0GpuFullPrefetchEnabled = false
 
   public isP0Active(): boolean {
-    return this.activeP0Lease !== null || this.p0BrokerSlotHeld
+    return (
+      this.activeP0Lease !== null ||
+      this.p0BrokerSlotHeld ||
+      (this.p0PumpAbortController !== null && !this.p0PumpAbortController.signal.aborted)
+    )
   }
   private p0ActiveWorkspaceId: number | null = null
   private p0ActiveChatTemplatePath: string | undefined = undefined
@@ -499,7 +503,11 @@ export class SubtitleRuntimeService {
       this.p0AnchorPlaybackMs,
       this.p0SessionDurationMs,
       controller.signal
-    )
+    ).finally(() => {
+      if (this.p0PumpAbortController === controller) {
+        this.p0PumpAbortController = null
+      }
+    })
   }
 
   private async acquireP0BrokerSlot(
@@ -770,7 +778,9 @@ export class SubtitleRuntimeService {
           err
         )
         const isBrokerDisrupted =
-          /503\s+resource\s+pressure|not\s+ready\s+within|MT\s+HTTP\s+502|bad_gateway/i.test(errMsg)
+          /503\s+resource\s+pressure|not\s+ready\s+within|MT\s+HTTP\s+502|bad_gateway|fetch\s+failed|ECONNREFUSED|socket\s+hang\s+up/i.test(
+            errMsg
+          )
         if (
           consecutiveErrors === 1 &&
           isBrokerDisrupted &&
@@ -779,13 +789,22 @@ export class SubtitleRuntimeService {
         ) {
           logger.warn(
             LogCategory.MAIN,
-            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 502/503，正在自动重新协商槽位（共存/方案 A）并恢复...'
+            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 502/503，正在自动唤醒引擎并重新协商槽位（共存/方案 A）...'
           )
           const hadHeldSlot = this.p0BrokerSlotHeld
           this.p0CoexistMode = false
           this.p0BrokerSlotHeld = false
           this.p0BrokerSlotIsSuspendOnly = false
           this.stopP0BrokerHeartbeat()
+          if (this.deps.ensureEngineRunning) {
+            await this.deps.ensureEngineRunning().catch(wakeErr => {
+              logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 自愈唤醒 AI 引擎宿主失败:', wakeErr)
+              return false
+            })
+            if (signal.aborted) {
+              break
+            }
+          }
           if (hadHeldSlot) {
             await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(relErr => {
               logger.warn(
@@ -807,6 +826,7 @@ export class SubtitleRuntimeService {
             return false
           })
           if (recovered && !signal.aborted) {
+            consecutiveErrors = 0
             const prefetchProbe = await this.managedMtBrokerClient
               .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
               .catch(() => ({

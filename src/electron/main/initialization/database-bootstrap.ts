@@ -261,7 +261,7 @@ export async function startDatabaseRuntimeWatchers(options?: {
           engineBridgeModule.engineBridgeService.ensureRunning({ force: true, mode: 'language' })
       : undefined
     let releaseSubtitleYieldLease: (() => void) | null = null
-    initSubtitleRuntimeService({
+    const subtitleService = initSubtitleRuntimeService({
       db: databaseService.db,
       broadcaster: createElectronSubtitleBroadcaster(),
       resolveOmniBaseUrl: () => omniService.getBaseUrl(),
@@ -291,6 +291,16 @@ export async function startDatabaseRuntimeWatchers(options?: {
         }
       }
     })
+    try {
+      const { moduleHibernationCoordinator } = await import('../../runtime-services/hibernation')
+      moduleHibernationCoordinator.setSubtitleActiveChecker(() => subtitleService.isP0Active())
+    } catch (hibErr) {
+      logger.warn(
+        LogCategory.MAIN,
+        '[Initialization] 绑定实时字幕休眠守卫失败（忽略继续）:',
+        hibErr
+      )
+    }
   } catch (err) {
     logger.warn(LogCategory.MAIN, '[Initialization] 初始化 SubtitleRuntimeService 异常:', err)
   }
