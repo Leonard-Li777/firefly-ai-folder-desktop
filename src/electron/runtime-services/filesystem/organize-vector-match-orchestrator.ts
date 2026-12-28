@@ -30,6 +30,7 @@ import { OmniService } from '../system/omni-service'
 import { omniClient, resolveQueryEncoderFilter } from '../../services/omni-client'
 import { canonicalTextService } from '../analysis-queue-service/canonical-text-service'
 import {
+  CANONICAL_TEXT_NULL_HASH_SENTINEL,
   FileSemanticRepresentationService,
   fileSemanticRepresentationService
 } from './file-semantic-representation-service'
@@ -41,16 +42,20 @@ import {
   type DecisionOptionSpec,
   type DecisionQuestion
 } from '../ai/decision-runtime-port'
+import { buildCanonicalFileCard } from '../ai/canonical-file-card'
+import {
+  UniversalDecisionRouter,
+  type UniversalDecisionTask
+} from '../ai/universal-decision-router'
 
 export const DECISION_ORGANIZE_GRAY_TOP1_THRESHOLD = 0.78
 export const DECISION_ORGANIZE_GRAY_MARGIN_THRESHOLD = 0.08
 export const DECISION_ORGANIZE_MIN_CONFIDENCE = 0.6
 export const DECISION_ORGANIZE_VETO_VECTOR_THRESHOLD = 0.72
-export const DECISION_ORGANIZE_BATCH_SIZE = 4
+export const DECISION_ORGANIZE_BATCH_SIZE = 12
 export const DECISION_ORGANIZE_BATCH_TIMEOUT_MS = 1500
 export const DECISION_ORGANIZE_TOTAL_BUDGET_MS = 4500
-export const DECISION_ORGANIZE_MAX_ITEMS = 24
-export const DECISION_ORGANIZE_MAX_CANDIDATES = 5
+export const DECISION_ORGANIZE_MAX_CANDIDATES = 11
 
 export interface DecisionOrganizeArbitrationOptions {
   grayTop1Threshold?: number
@@ -60,8 +65,11 @@ export interface DecisionOrganizeArbitrationOptions {
   batchSize?: number
   batchTimeoutMs?: number
   totalBudgetMs?: number
+  /** 可选最大灰区仲裁条目上限；默认不设 24 条硬顶，由 UniversalDecisionRouter 48KB/12条动态批控与总预算收敛 */
   maxItems?: number
   maxCandidates?: number
+  /** 可选注入自定义 UniversalDecisionRouter（默认基于 decisionRuntime.cachingPort 构建） */
+  router?: UniversalDecisionRouter
 }
 
 export interface DecisionOrganizeArbitrationStats {
@@ -115,7 +123,12 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
   const grayMarginThreshold = options.grayMarginThreshold ?? DECISION_ORGANIZE_GRAY_MARGIN_THRESHOLD
   const minConfidence = options.minConfidence ?? DECISION_ORGANIZE_MIN_CONFIDENCE
   const vetoVectorThreshold = options.vetoVectorThreshold ?? DECISION_ORGANIZE_VETO_VECTOR_THRESHOLD
-  const maxItems = Math.max(1, options.maxItems ?? DECISION_ORGANIZE_MAX_ITEMS)
+  const maxItems =
+    typeof options.maxItems === 'number' &&
+    Number.isFinite(options.maxItems) &&
+    options.maxItems > 0
+      ? Math.floor(options.maxItems)
+      : Number.POSITIVE_INFINITY
   const batchSize = Math.max(
     1,
     Math.min(options.batchSize ?? DECISION_ORGANIZE_BATCH_SIZE, maxItems)
@@ -163,34 +176,42 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
     return { grayItems: 0, arbitrated: 0, flipped: 0, vetoed: 0, elapsedMs: Date.now() - startMs }
   }
 
-  let decisionRuntime: ReturnType<typeof getDecisionRuntimeSingleton> | undefined
-  let isReady = false
-  try {
-    decisionRuntime = getDecisionRuntimeSingleton()
-    isReady = Boolean(decisionRuntime?.isReady())
-    if (!isReady) {
+  let router = options.router
+  if (!router) {
+    let decisionRuntime: ReturnType<typeof getDecisionRuntimeSingleton> | undefined
+    let isReady = false
+    try {
+      decisionRuntime = getDecisionRuntimeSingleton()
+      isReady = Boolean(decisionRuntime?.isReady())
+      if (!isReady) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          '[DecisionOrganizeRoute] Decision runtime not ready; keeping vector results'
+        )
+      }
+    } catch (err) {
       logger.warn(
         LogCategory.FILE_ORGANIZATION,
-        '[DecisionOrganizeRoute] Decision runtime not ready; keeping vector results'
+        `[DecisionOrganizeRoute] Decision runtime unavailable; keeping vector results: ${
+          err instanceof Error ? err.message : String(err)
+        }`
       )
     }
-  } catch (err) {
-    logger.warn(
-      LogCategory.FILE_ORGANIZATION,
-      `[DecisionOrganizeRoute] Decision runtime unavailable; keeping vector results: ${
-        err instanceof Error ? err.message : String(err)
-      }`
-    )
-  }
 
-  if (!isReady || !decisionRuntime) {
-    return {
-      grayItems: grayItems.length,
-      arbitrated: 0,
-      flipped: 0,
-      vetoed: 0,
-      elapsedMs: Date.now() - startMs
+    if (!isReady || !decisionRuntime) {
+      return {
+        grayItems: grayItems.length,
+        arbitrated: 0,
+        flipped: 0,
+        vetoed: 0,
+        elapsedMs: Date.now() - startMs
+      }
     }
+
+    router = new UniversalDecisionRouter({
+      port: decisionRuntime.cachingPort,
+      maxBatchItems: batchSize
+    })
   }
 
   let arbitrated = 0
@@ -210,27 +231,13 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
     const effectiveBatchTimeoutMs = Math.min(batchTimeoutMs, remainingBudgetMs)
     const chunk = grayItems.slice(offset, offset + batchSize)
     const optionMaps: Array<Map<string, PathCandidateHit>> = []
-    const stateItems: Array<{
-      id: string
-      fileName: string
-      extension: string
-      fileGroup: string
-      tags: string[]
-      candidates: Array<{ key: string; path: string; score: number; isLeaf: boolean }>
-    }> = []
-    const questions: DecisionQuestion[] = []
+    const tasks: UniversalDecisionTask[] = []
 
     for (let idx = 0; idx < chunk.length; idx += 1) {
       const item = chunk[idx]
       const meta = fileMetaMap[item.fileId]
       const optionMap = new Map<string, PathCandidateHit>()
       const optionsSpec: DecisionOptionSpec[] = []
-      const stateCandidates: Array<{
-        key: string
-        path: string
-        score: number
-        isLeaf: boolean
-      }> = []
 
       for (let cIdx = 0; cIdx < item.candidateHits.length; cIdx += 1) {
         const hit = item.candidateHits[cIdx]
@@ -240,12 +247,6 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
           key: optKey,
           description: hit.path
         })
-        stateCandidates.push({
-          key: optKey,
-          path: hit.path,
-          score: Number(hit.score.toFixed(4)),
-          isLeaf: hit.isLeaf !== false
-        })
       }
 
       optionsSpec.push({
@@ -254,20 +255,35 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
       })
 
       optionMaps.push(optionMap)
-      stateItems.push({
-        id: `item_${idx}`,
-        fileName: meta?.rawName || meta?.smartName || `file_${item.fileId}`,
+      const fileCard = buildCanonicalFileCard({
+        fileId: item.fileId,
+        rawName: meta?.rawName || meta?.smartName || `file_${item.fileId}`,
+        smartName: meta?.smartName,
         extension: meta?.extension || '',
         fileGroup: meta?.fileGroup || '',
+        fileCategory: meta?.fileGroup || 'other',
         tags: (meta?.tags || []).slice(0, 8),
-        candidates: stateCandidates
+        ancestorTagNames: [],
+        tagCodes: [],
+        codePaths: [],
+        canonicalTextHash: CANONICAL_TEXT_NULL_HASH_SENTINEL,
+        canonicalTextHashIsNull: true
       })
-      questions.push({
-        id: `q_${idx}`,
+      const questionId = `q_${offset + idx}`
+      const question: DecisionQuestion = {
+        id: questionId,
         type: 'choice',
-        instructions: `Select the best target folder path for file item_${idx}, or choose ${DECISION_ESCAPE_OPTION_KEY} if none fit.`,
+        instructions: `Select the best target folder path for file ${item.fileId}, or choose ${DECISION_ESCAPE_OPTION_KEY} if none fit.`,
         options: optionsSpec,
+        // 仅当存在非剪枝硬截断时标记 candidateTruncated（候选池未超 maxCandidates 时为 false）
         candidateTruncated: item.allHits.length > item.candidateHits.length
+      }
+      tasks.push({
+        taskId: `organize_${item.fileId}_${offset + idx}`,
+        fileId: item.fileId,
+        scenario: 'workflow_organize',
+        fileCard,
+        questions: [question]
       })
     }
 
@@ -275,14 +291,10 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
     const timer = setTimeout(() => controller.abort(), effectiveBatchTimeoutMs)
     timer.unref?.()
     const abortRace = rejectOnDecisionAbort(controller.signal)
-    let batchResult: Awaited<ReturnType<typeof decisionRuntime.cachingPort.batchEvaluate>>
+    let routerResults: Awaited<ReturnType<UniversalDecisionRouter['evaluateBatch']>>
     try {
-      batchResult = await Promise.race([
-        decisionRuntime.cachingPort.batchEvaluate(
-          { task: 'organize_route_gray_zone_arbitration', items: stateItems },
-          questions,
-          { signal: controller.signal }
-        ),
+      routerResults = await Promise.race([
+        router.evaluateBatch('workflow_organize', tasks, { signal: controller.signal }),
         abortRace.promise
       ])
     } catch (err) {
@@ -308,23 +320,22 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
       break
     }
 
-    if (!batchResult || batchResult.tier === 'tier3_deterministic_fallback') {
-      const reason = batchResult?.degradeChain?.[0]?.reason || 'tier3_deterministic_fallback'
-      logger.warn(
-        LogCategory.FILE_ORGANIZATION,
-        `[DecisionOrganizeRoute] Decision engine degraded (${reason}); keeping vector fallback`
-      )
-      continue
-    }
-
     for (let idx = 0; idx < chunk.length; idx += 1) {
       const item = chunk[idx]
-      const answer = batchResult.answers[`q_${idx}`]
-      if (!answer || answer.type !== 'choice' || !answer.choiceKey) continue
-      if (answer.route !== 'auto') continue
+      const task = tasks[idx]
+      const itemRes = routerResults[idx]
+      if (!itemRes || itemRes.tier === 'tier3_deterministic_fallback') {
+        continue
+      }
+      const guarded = itemRes.guardedAnswers[task.questions[0].id]
+      if (!guarded || !guarded.selectedId) continue
 
       const prevTopPath = item.allHits[0]?.path
-      if (answer.choiceKey === DECISION_ESCAPE_OPTION_KEY) {
+      // applyDecisionGuards 对 none_of_the_above 逃生项单调降级为 abstain，需优先处理拒识分支
+      if (
+        guarded.selectedId === DECISION_ESCAPE_OPTION_KEY &&
+        (guarded.route === 'abstain' || guarded.route === 'auto')
+      ) {
         if (item.top1Score < vetoVectorThreshold) {
           matches[item.fileId] = []
           results[item.fileId] = {
@@ -339,8 +350,14 @@ export async function arbitrateOrganizeGrayZoneWithDecision(
         continue
       }
 
-      const chosen = optionMaps[idx].get(answer.choiceKey)
-      if (chosen && Number.isFinite(answer.confidence) && answer.confidence >= minConfidence) {
+      if (guarded.route !== 'auto') continue
+
+      const chosen = optionMaps[idx].get(guarded.selectedId)
+      if (
+        chosen &&
+        Number.isFinite(guarded.baseProbability) &&
+        guarded.baseProbability >= minConfidence
+      ) {
         const reordered = [chosen, ...item.allHits.filter(h => h.path !== chosen.path)]
         matches[item.fileId] = reordered
         results[item.fileId] = {

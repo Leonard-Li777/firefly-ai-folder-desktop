@@ -16,6 +16,8 @@ import {
   type DecisionRouteAction,
   type DecisionRuntimePort
 } from '../ai/decision-runtime-port'
+import type { CanonicalFileCard } from '../ai/canonical-file-card'
+import { UniversalDecisionRouter } from '../ai/universal-decision-router'
 
 export const DEFAULT_ORGANIZE_K_CAP = 12 as const
 
@@ -30,6 +32,8 @@ export interface ControlledOrganizeInput {
   escapeDescription?: string
   /** Optional explicit truncation flag from upstream recall layer */
   upstreamTruncated?: boolean
+  /** T5: Semantic pre-recall pruned pool with clear margin (does NOT force review when candidateTruncated is false) */
+  candidatePoolPruned?: boolean
 }
 
 export interface ControlledOrganizeDecision {
@@ -37,6 +41,7 @@ export interface ControlledOrganizeDecision {
   isUnclassified: boolean
   route: DecisionRouteAction
   candidateTruncated: boolean
+  candidatePoolPruned?: boolean
   tier: DecisionBatchResult['tier']
   confidence: number
   degradeChain: DecisionBatchResult['degradeChain']
@@ -127,8 +132,60 @@ export async function evaluateControlledOrganize(
     isUnclassified: false,
     route: effectiveRoute,
     candidateTruncated,
+    candidatePoolPruned: input.candidatePoolPruned,
     tier: batch.tier,
     confidence: answer.confidence,
     degradeChain: batch.degradeChain
+  }
+}
+
+/**
+ * T5: 经由 `UniversalDecisionRouter` 冻结门面执行受控归类决策（强制经过 48KB 批控与 `applyDecisionGuards`）。
+ */
+export async function evaluateControlledOrganizeViaRouter(
+  router: UniversalDecisionRouter,
+  input: ControlledOrganizeInput & { fileId: number; fileCard: CanonicalFileCard },
+  options?: { signal?: AbortSignal }
+): Promise<ControlledOrganizeDecision> {
+  const { question, candidateTruncated } = buildControlledOrganizeQuestion(input)
+  const [itemRes] = await router.evaluateBatch(
+    'workflow_organize',
+    [
+      {
+        taskId: input.questionId,
+        fileId: input.fileId,
+        scenario: 'workflow_organize',
+        fileCard: input.fileCard,
+        questions: [question]
+      }
+    ],
+    options
+  )
+  const guarded = itemRes?.guardedAnswers[input.questionId]
+  if (!guarded) {
+    return {
+      targetPath: SENTINEL_NAMES.UNCLASSIFIED,
+      isUnclassified: true,
+      route: 'review',
+      candidateTruncated,
+      candidatePoolPruned: input.candidatePoolPruned,
+      tier: (itemRes?.tier as DecisionBatchResult['tier']) ?? 'tier3_deterministic_fallback',
+      confidence: 0,
+      degradeChain: []
+    }
+  }
+  const isUnclassified =
+    guarded.route === 'abstain' ||
+    !guarded.selectedId ||
+    guarded.selectedId === DECISION_ESCAPE_OPTION_KEY
+  return {
+    targetPath: isUnclassified ? SENTINEL_NAMES.UNCLASSIFIED : guarded.selectedId!,
+    isUnclassified,
+    route: guarded.route,
+    candidateTruncated: guarded.candidateTruncated,
+    candidatePoolPruned: input.candidatePoolPruned,
+    tier: (itemRes.tier as DecisionBatchResult['tier']) ?? 'tier2_cpu_onnx',
+    confidence: guarded.baseProbability,
+    degradeChain: []
   }
 }

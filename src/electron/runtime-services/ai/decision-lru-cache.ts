@@ -13,9 +13,10 @@
 import * as crypto from 'node:crypto'
 import {
   canonicalJsonSerialize,
+  normalizeDecisionQuestionImmutable,
   resolveDecisionTemplateLanguage,
   sanitizeDecisionState,
-  sanitizeUntrustedText,
+  type DecisionBatchEvalItem,
   type DecisionBatchResult,
   type DecisionQuestion,
   type DecisionRuntimePort,
@@ -24,6 +25,10 @@ import {
 } from './decision-runtime-port'
 
 export interface DecisionCacheKeyVersions {
+  /** 工作区 ID（8 字段缓存键第 1 段，缺省为 'default'） */
+  workspaceId?: string | number
+  /** i18n 模板内容哈希（8 字段缓存键第 2 段，缺省为 ''） */
+  i18nContentHash?: string
   taxonomyVersion: string
   templateVersion: string
   modelAssetHash: string
@@ -40,6 +45,11 @@ export interface DecisionLruCacheEntry {
   cachedAt: number
 }
 
+/**
+ * T3 稳定语义指纹：
+ * - 在不可变副本上对 `q.options` 按统一码点/字节序排列且 `DECISION_ESCAPE_OPTION_KEY` 置尾（绝不原地 mutate 入参）；
+ * - 白名单纳入 `q.targetText` 与按 key 字典序定点量化后的 `q.optionPriorLogits`（与 Rust T0a 逐位同构）。
+ */
 export function computeDecisionRequestFingerprint(params: {
   sanitizedState: string | Record<string, unknown>
   questions: readonly DecisionQuestion[]
@@ -47,26 +57,39 @@ export function computeDecisionRequestFingerprint(params: {
 }): string {
   const canonical = canonicalJsonSerialize({
     sanitizedState: params.sanitizedState,
-    questions: params.questions.map(q => ({
-      id: q.id,
-      type: q.type,
-      instructions: q.instructions,
-      ...(q.options
-        ? { options: q.options.map(o => ({ key: o.key, description: o.description })) }
-        : {}),
-      ...(q.candidateTruncated !== undefined ? { candidateTruncated: q.candidateTruncated } : {}),
-      ...(q.rubric ? { rubric: q.rubric } : {})
-    })),
+    questions: params.questions.map(q => {
+      const norm = normalizeDecisionQuestionImmutable(q)
+      return {
+        id: norm.id,
+        type: norm.type,
+        instructions: norm.instructions,
+        ...(norm.targetText !== undefined ? { targetText: norm.targetText } : {}),
+        ...(norm.options
+          ? { options: norm.options.map(o => ({ key: o.key, description: o.description })) }
+          : {}),
+        ...(norm.optionPriorLogits ? { optionPriorLogits: norm.optionPriorLogits } : {}),
+        ...(norm.candidateTruncated !== undefined
+          ? { candidateTruncated: norm.candidateTruncated }
+          : {}),
+        ...(norm.rubric ? { rubric: norm.rubric } : {})
+      }
+    }),
     language: params.language
   })
   return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex')
 }
 
+/**
+ * 8 字段内存 LRU 键（严禁纳入全局 `sidecarSeq`）：
+ * `{workspaceId}|{i18nContentHash}|{requestFingerprint}|{taxonomyVersion}|{templateVersion}|{modelAssetHash}|{calibrationHash}|{calibrationsSha256}`
+ */
 export function buildDecisionLruCacheKey(
   requestFingerprint: string,
   versions: DecisionCacheKeyVersions
 ): string {
   return [
+    String(versions.workspaceId ?? 'default'),
+    versions.i18nContentHash ?? '',
     requestFingerprint,
     versions.taxonomyVersion,
     versions.templateVersion,
@@ -77,14 +100,22 @@ export function buildDecisionLruCacheKey(
 }
 
 /**
- * Only cache terminal Tier 2 results with NO state truncation and NO review answers.
+ * 严格缓存门禁（T3）：
+ * 必须同时满足：
+ * - `tier === 'tier2_cpu_onnx'`
+ * - 全部答案 `a.source === 'model'`（严禁 `'fallback'` / `'prototype_broadcast'` 写缓存）
+ * - 全部答案无 `stateTruncated === true`
+ * - 全部答案 `a.degradedReason === undefined`
+ * - 全部答案 `route` 为 `'auto'` 或 `'abstain'`
  */
 export function isDecisionResultCacheable(result: DecisionBatchResult): boolean {
   if (result.tier !== 'tier2_cpu_onnx') return false
   const answers = Object.values(result.answers)
   if (answers.length === 0) return false
   for (const a of answers) {
+    if (a.source !== 'model') return false
     if (a.stateTruncated === true) return false
+    if (a.degradedReason !== undefined) return false
     if (a.route !== 'auto' && a.route !== 'abstain') return false
   }
   return true
@@ -212,10 +243,7 @@ export class CachingDecisionRuntimePort implements DecisionRuntimePort {
 
     const reserved = this.getReservedTokens()
     const sanitizedState = sanitizeDecisionState(state, reserved)
-    const sanitizedQuestions = questions.map(q => ({
-      ...q,
-      instructions: sanitizeUntrustedText(q.instructions, reserved)
-    }))
+    const sanitizedQuestions = questions.map(q => normalizeDecisionQuestionImmutable(q, reserved))
     const language = resolveDecisionTemplateLanguage(sanitizedState)
     const versions = this.getVersions()
 
@@ -249,5 +277,105 @@ export class CachingDecisionRuntimePort implements DecisionRuntimePort {
       )
     }
     return result
+  }
+
+  /**
+   * 单 Item 粒度 LRU 查/写（T3）：
+   * 仅将未命中 item 子集打包发起单次 `inner.batchEvaluateItems` 请求。
+   */
+  public async batchEvaluateItems(
+    items: readonly DecisionBatchEvalItem[],
+    options?: { signal?: AbortSignal }
+  ): Promise<Record<string, DecisionBatchResult>> {
+    const results: Record<string, DecisionBatchResult> = {}
+    if (items.length === 0) return results
+
+    const reserved = this.getReservedTokens()
+    const versions = this.getVersions()
+
+    const missed: Array<{
+      item: DecisionBatchEvalItem
+      cacheKey?: string
+      fingerprint?: string
+    }> = []
+
+    for (const rawItem of items) {
+      if (rawItem.questions.length === 0) {
+        results[rawItem.itemId] = { tier: 'tier2_cpu_onnx', degradeChain: [], answers: {} }
+        continue
+      }
+      const sanitizedState = sanitizeDecisionState(rawItem.state, reserved)
+      const sanitizedQuestions = rawItem.questions.map(q =>
+        normalizeDecisionQuestionImmutable(q, reserved)
+      )
+      const language = rawItem.language ?? resolveDecisionTemplateLanguage(sanitizedState)
+
+      let cacheKey: string | undefined
+      let fingerprint: string | undefined
+      try {
+        fingerprint = computeDecisionRequestFingerprint({
+          sanitizedState,
+          questions: sanitizedQuestions,
+          language
+        })
+        cacheKey = buildDecisionLruCacheKey(fingerprint, versions)
+        const hit = this.cache.get(cacheKey)
+        if (hit) {
+          results[rawItem.itemId] = structuredClone(hit.result)
+          continue
+        }
+      } catch {
+        // Non-canonical input bypasses LRU
+      }
+
+      missed.push({
+        item: {
+          itemId: rawItem.itemId,
+          state: sanitizedState,
+          questions: sanitizedQuestions,
+          language
+        },
+        cacheKey,
+        fingerprint
+      })
+    }
+
+    if (missed.length === 0) return results
+
+    let fetched: Record<string, DecisionBatchResult>
+    if (this.inner.batchEvaluateItems) {
+      fetched = await this.inner.batchEvaluateItems(
+        missed.map(m => m.item),
+        options
+      )
+    } else {
+      fetched = {}
+      const entries = await Promise.all(
+        missed.map(async m => {
+          const r = await this.inner.batchEvaluate(m.item.state, m.item.questions, options)
+          return [m.item.itemId, r] as const
+        })
+      )
+      for (const [id, r] of entries) fetched[id] = r
+    }
+
+    for (const m of missed) {
+      const res = fetched[m.item.itemId]
+      if (!res) continue
+      results[m.item.itemId] = res
+      if (m.cacheKey && m.fingerprint && isDecisionResultCacheable(res)) {
+        this.cache.set(
+          m.cacheKey,
+          m.fingerprint,
+          {
+            fileContentVersion: this.getFileContentVersion(),
+            ...versions
+          },
+          res
+        )
+      }
+    }
+
+    return results
   }
 }

@@ -159,20 +159,36 @@ describe('P0/P1 文件归类错分根治回归测试', () => {
       4: { fileId: 4, candidates: matches[4], topScore: 0.52, isUnclassified: false }
     }
 
-    mockBatchEvaluate.mockResolvedValueOnce({
-      tier: 'tier1_decision_model',
-      answers: {
-        q_0: { type: 'choice', choiceKey: 'opt_1', confidence: 0.88, route: 'auto' },
-        q_1: { type: 'choice', choiceKey: 'opt_1', confidence: 0.91, route: 'auto' },
-        q_2: { type: 'choice', choiceKey: 'opt_1', confidence: 0.84, route: 'auto' },
-        q_3: {
-          type: 'choice',
-          choiceKey: DECISION_ESCAPE_OPTION_KEY,
-          confidence: 0.79,
-          route: 'auto'
+    const mockedAnswers: Record<string, { choiceKey: string; confidence: number }> = {
+      q_0: { choiceKey: 'opt_1', confidence: 0.88 },
+      q_1: { choiceKey: 'opt_1', confidence: 0.91 },
+      q_2: { choiceKey: 'opt_1', confidence: 0.84 },
+      q_3: { choiceKey: DECISION_ESCAPE_OPTION_KEY, confidence: 0.79 }
+    }
+    mockBatchEvaluate.mockImplementation(
+      async (_state: unknown, questions: Array<{ id: string }>) => {
+        const answers: Record<string, unknown> = {}
+        for (const q of questions) {
+          const picked = mockedAnswers[q.id]
+          if (picked) {
+            answers[q.id] = {
+              questionId: q.id,
+              type: 'choice',
+              choiceKey: picked.choiceKey,
+              probabilities: { [picked.choiceKey]: picked.confidence },
+              confidence: picked.confidence,
+              route: 'auto',
+              source: 'model'
+            }
+          }
+        }
+        return {
+          tier: 'tier2_cpu_onnx',
+          degradeChain: [],
+          answers
         }
       }
-    })
+    )
 
     const stats = await arbitrateOrganizeGrayZoneWithDecision(
       fileIds,

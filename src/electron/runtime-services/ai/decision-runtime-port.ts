@@ -66,8 +66,16 @@ export interface DecisionQuestion {
   options?: DecisionOptionSpec[]
   /** Choice required: explicitly set by trusted recall layer; only explicit false is treated as complete */
   candidateTruncated?: boolean
+  /** Noul Siamese right-tower target text (T0a / T3) */
+  targetText?: string
+  /** Optional calibrated prior logits keyed by option key (quantized identically to Rust T0a) */
+  optionPriorLogits?: Record<string, number>
+  /** Optional temperature tau for optionPriorLogits clamping (default 1.0, limit = min(tau, 1.0)) */
+  optionPriorTau?: number
   rubric?: string[] // score reserved
 }
+
+export type DecisionAnswerSource = 'model' | 'fallback' | 'prototype_broadcast'
 
 export interface DecisionAnswer {
   questionId: string
@@ -81,6 +89,10 @@ export interface DecisionAnswer {
   route: DecisionRouteAction
   candidateTruncated?: boolean
   stateTruncated?: boolean
+  /** Answer provenance for LRU cache gating (only 'model' is cacheable) */
+  source?: DecisionAnswerSource
+  /** Per-question degrade/isolation reason (e.g. 'context_limit_single_question', 'schema_invalid') */
+  degradedReason?: string
 }
 
 export interface DecisionDegradeEntry {
@@ -96,12 +108,23 @@ export interface DecisionBatchResult {
   answers: Record<string, DecisionAnswer>
 }
 
+export interface DecisionBatchEvalItem {
+  itemId: string
+  state: string | Record<string, unknown>
+  questions: DecisionQuestion[]
+  language?: DecisionTemplateLanguage
+}
+
 export interface DecisionRuntimePort {
   batchEvaluate(
     state: string | Record<string, unknown>,
     questions: DecisionQuestion[],
     options?: { signal?: AbortSignal }
   ): Promise<DecisionBatchResult>
+  batchEvaluateItems?(
+    items: readonly DecisionBatchEvalItem[],
+    options?: { signal?: AbortSignal }
+  ): Promise<Record<string, DecisionBatchResult>>
 }
 
 /** 5-tuple snapshot used for LRU keying & atomic CAS writeback verification (§2.2 / §2.5) */
@@ -125,6 +148,105 @@ export interface DecisionRuntimeManifestSubset {
   templateVersion?: string
   modelAssetHash?: string
   calibrationHash?: string
+  scorerArchitecture?: string
+  scorer_architecture?: string
+}
+
+// ============================================================================
+// T3: Immutable Option Sorting & Fixed-Point optionPriorLogits Quantization
+// ============================================================================
+
+const OPTION_PRIOR_QUANT_SCALE = 10_000
+
+function compareCodePointOrder(a: string, b: string): number {
+  if (a === b) return 0
+  return a < b ? -1 : 1
+}
+
+/**
+ * 在不可变副本上按统一码点/字节序排列非逃生选项，并将 `DECISION_ESCAPE_OPTION_KEY` 固定置尾。
+ * 严禁原地修改调用方传入的 `options` 数组。
+ */
+export function sortDecisionOptionsImmutable(
+  options: readonly DecisionOptionSpec[]
+): DecisionOptionSpec[] {
+  const nonEscape: DecisionOptionSpec[] = []
+  const escapeItems: DecisionOptionSpec[] = []
+  for (const opt of options) {
+    const copy: DecisionOptionSpec = { key: opt.key, description: opt.description }
+    if (opt.key === DECISION_ESCAPE_OPTION_KEY) {
+      escapeItems.push(copy)
+    } else {
+      nonEscape.push(copy)
+    }
+  }
+  nonEscape.sort((a, b) => compareCodePointOrder(a.key, b.key))
+  return [...nonEscape, ...escapeItems]
+}
+
+/**
+ * 与 Omni Rust (`T0a` decision_runtime.rs) 逐位一致的定点量化规则：
+ * - `limit = min(tau, 1.0)`
+ * - `clamped = clamp(v, -limit, limit)`
+ * - `units = floor(clamped * 10000 + 0.5)`
+ * - `units === 0 ? 0 : units / 10000`（彻底消除 `-0.0` 与 `1e-12` 浮点抖动）
+ */
+export function quantizeOptionPriorLogit(value: number, tau = 1.0): number {
+  if (!Number.isFinite(value)) return 0
+  const effectiveTau = Number.isFinite(tau) && tau > 0 ? tau : 1.0
+  const limit = Math.min(effectiveTau, 1.0)
+  const clamped = Math.max(-limit, Math.min(limit, value))
+  const units = Math.floor(clamped * OPTION_PRIOR_QUANT_SCALE + 0.5)
+  return units === 0 ? 0 : units / OPTION_PRIOR_QUANT_SCALE
+}
+
+/** 按 key 字典序归一化并定点量化 `optionPriorLogits` */
+export function canonicalizeOptionPriorLogits(
+  priors: Record<string, number> | undefined,
+  tau = 1.0
+): Record<string, number> | undefined {
+  if (!priors) return undefined
+  const keys = Object.keys(priors).sort(compareCodePointOrder)
+  const out: Record<string, number> = {}
+  for (const k of keys) {
+    const v = priors[k]
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      out[k] = quantizeOptionPriorLogit(v, tau)
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+/** 在不可变副本上完成文本清洗、选项排序与先验定点量化 */
+export function normalizeDecisionQuestionImmutable(
+  q: DecisionQuestion,
+  reservedTokens: readonly string[] = []
+): DecisionQuestion {
+  return {
+    ...q,
+    instructions: sanitizeUntrustedText(q.instructions, reservedTokens),
+    ...(q.targetText !== undefined
+      ? { targetText: sanitizeUntrustedText(q.targetText, reservedTokens) }
+      : {}),
+    ...(q.options
+      ? {
+          options: sortDecisionOptionsImmutable(
+            q.options.map(o => ({
+              key: o.key,
+              description: sanitizeUntrustedText(o.description, reservedTokens)
+            }))
+          )
+        }
+      : {}),
+    ...(q.optionPriorLogits
+      ? {
+          optionPriorLogits: canonicalizeOptionPriorLogits(
+            q.optionPriorLogits,
+            q.optionPriorTau ?? 1.0
+          )
+        }
+      : {})
+  }
 }
 
 // ============================================================================
@@ -356,48 +478,48 @@ function isFiniteUnitProb(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1
 }
 
-function defaultRecomputeRoute(
-  question: DecisionQuestion,
-  answer: DecisionAnswer
-): DecisionRouteAction {
-  if (question.type === 'choice') {
-    // §3.2: candidateTruncated missing or true ALWAYS forces review regardless of confidence
-    if (question.candidateTruncated !== false || answer.candidateTruncated === true) {
-      return 'review'
-    }
-    if (answer.choiceKey === DECISION_ESCAPE_OPTION_KEY) {
-      return 'abstain'
-    }
-    const topProb = answer.choiceKey ? (answer.probabilities[answer.choiceKey] ?? 0) : 0
-    return topProb >= 0.7 ? 'auto' : 'review'
+function isValidDecisionRoute(v: unknown): v is DecisionRouteAction {
+  return v === 'auto' || v === 'review' || v === 'abstain'
+}
+
+function makeIsolatedQuestionAnswer(
+  q: DecisionQuestion,
+  degradedReason: string,
+  stateTruncated?: boolean
+): DecisionAnswer {
+  return {
+    questionId: q.id,
+    type: q.type,
+    probabilities: {},
+    confidence: 0,
+    route: 'review',
+    source: 'fallback',
+    degradedReason,
+    ...(q.type === 'choice' ? { candidateTruncated: q.candidateTruncated !== false } : {}),
+    ...(typeof stateTruncated === 'boolean' ? { stateTruncated } : {})
   }
-  if (question.type === 'noul') {
-    const p = answer.noulProbability ?? 0.5
-    if (p > 0.7) return 'auto'
-    if (p < 0.3) return 'abstain'
-    return 'review'
-  }
-  return 'review'
 }
 
 /**
- * Strongly validates a raw DecisionBatchResult against request questions.
- * - Rejects forbidden Phase 1 tiers (`tier0_gpu_high`, `tier1_gpu_6gb`)
- * - Enforces exact 1-to-1 `questionId` match
- * - Enforces primitive field mutual exclusion
- * - Rejects NaN / Infinity / out-of-range / sum != 1 probabilities
- * - Forces `route = 'review'` when `choice.candidateTruncated !== false`
- * - Fails safe the entire batch to Tier 3 (`subReason: 'schema_invalid'`) on ANY violation
+ * Strongly validates a raw DecisionBatchResult against request questions (T3 5-Step Protocol):
+ * 1. Top-level response structure (only top-level corruption fails the entire batch to Tier 3).
+ * 2. `questionId` membership & uniqueness (no array-index pairing; missing IDs isolated per-question as review + schema_invalid).
+ * 3. `type` matches request question.
+ * 4. `degradedReason === 'CONTEXT_LIMIT_EXCEEDED'` short-circuits probability/sum/choiceKey/noulProbability checks
+ *    and maps to `degradedReason = 'context_limit_single_question'`.
+ * 5. Remaining questions validate finite [0,1] probabilities, whitelist, simplex sum, mutex, and strong enum `route`;
+ *    valid answers directly trust Omni's authoritative `a.route` (never overridden by hardcoded 0.7/0.3), while enforcing
+ *    forced `review` when `choice.candidateTruncated !== false`. Single-question schema errors isolate only that question.
  */
 export function validateDecisionBatchResponse(
   questions: readonly DecisionQuestion[],
   raw: unknown,
   options: ValidateDecisionResponseOptions = {}
-): { result: DecisionBatchResult; valid: boolean; error?: string } {
+): { result: DecisionBatchResult; valid: boolean; error?: string; isolatedQuestionIds?: string[] } {
   const tolerance = options.probSumTolerance ?? 1e-3
-  const recomputeRoute = options.recomputeRoute ?? defaultRecomputeRoute
+  const customRecomputeRoute = options.recomputeRoute
 
-  const fail = (error: string) => ({
+  const failBatch = (error: string) => ({
     result: createDecisionTier3FallbackResult(
       questions,
       'RUNTIME_INFERENCE_ERROR',
@@ -407,158 +529,26 @@ export function validateDecisionBatchResponse(
     error
   })
 
+  // Step 1: Top-level structure
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return fail('response_not_object')
+    return failBatch('response_not_object')
   }
 
   const rawObj = raw as Record<string, unknown>
   if (typeof rawObj.tier !== 'string') {
-    return fail('missing_tier')
+    return failBatch('missing_tier')
   }
   try {
     assertPhase1RuntimeTierAllowed(rawObj.tier)
   } catch (err) {
-    return fail(err instanceof Error ? err.message : 'invalid_tier')
+    return failBatch(err instanceof Error ? err.message : 'invalid_tier')
   }
 
   const rawAnswers = rawObj.answers
   if (!rawAnswers || typeof rawAnswers !== 'object' || Array.isArray(rawAnswers)) {
-    return fail('answers_not_object')
+    return failBatch('answers_not_object')
   }
   const answersMap = rawAnswers as Record<string, unknown>
-
-  const questionById = new Map<string, DecisionQuestion>()
-  for (const q of questions) {
-    if (questionById.has(q.id)) {
-      return fail(`duplicate_request_question_id:${q.id}`)
-    }
-    questionById.set(q.id, q)
-  }
-
-  const answerKeys = Object.keys(answersMap)
-  if (answerKeys.length !== questionById.size) {
-    return fail(`question_id_count_mismatch:expected=${questionById.size},got=${answerKeys.length}`)
-  }
-
-  const validatedAnswers: Record<string, DecisionAnswer> = {}
-
-  for (const key of answerKeys) {
-    const q = questionById.get(key)
-    if (!q) {
-      return fail(`unexpected_question_id:${key}`)
-    }
-    const item = answersMap[key]
-    if (!item || typeof item !== 'object' || Array.isArray(item)) {
-      return fail(`answer_not_object:${key}`)
-    }
-    const a = item as Record<string, unknown>
-    if (a.questionId !== key) {
-      return fail(`answer_question_id_mismatch:${key}`)
-    }
-    if (a.type !== q.type) {
-      return fail(`answer_type_mismatch:${key}`)
-    }
-    if (!isFiniteUnitProb(a.confidence)) {
-      return fail(`invalid_confidence:${key}`)
-    }
-    if (!a.probabilities || typeof a.probabilities !== 'object' || Array.isArray(a.probabilities)) {
-      return fail(`invalid_probabilities_map:${key}`)
-    }
-
-    const probs: Record<string, number> = {}
-    let sum = 0
-    for (const [pk, pv] of Object.entries(a.probabilities as Record<string, unknown>)) {
-      if (!isFiniteUnitProb(pv)) {
-        return fail(`invalid_probability_value:${key}:${pk}`)
-      }
-      probs[pk] = pv
-      sum += pv
-    }
-
-    if (rawObj.tier === 'tier2_cpu_onnx') {
-      if (Math.abs(sum - 1) > tolerance) {
-        return fail(`probability_sum_not_one:${key}:${sum}`)
-      }
-    }
-
-    if (q.type === 'choice') {
-      if (a.noulProbability !== undefined || a.expectedScore !== undefined) {
-        return fail(`choice_field_mutex_violation:${key}`)
-      }
-      if (typeof a.choiceKey !== 'string') {
-        return fail(`choice_missing_choiceKey:${key}`)
-      }
-      const allowedKeys = new Set((q.options ?? []).map(o => o.key))
-      allowedKeys.add(DECISION_ESCAPE_OPTION_KEY)
-      if (!allowedKeys.has(a.choiceKey)) {
-        return fail(`choice_key_not_in_options:${key}:${a.choiceKey}`)
-      }
-      const answer: DecisionAnswer = {
-        questionId: key,
-        type: 'choice',
-        choiceKey: a.choiceKey,
-        probabilities: probs,
-        confidence: a.confidence,
-        route: 'review',
-        candidateTruncated: q.candidateTruncated !== false || a.candidateTruncated === true,
-        ...(typeof a.stateTruncated === 'boolean' ? { stateTruncated: a.stateTruncated } : {})
-      }
-      // Enforce forced review when candidateTruncated is missing or true
-      answer.route =
-        q.candidateTruncated !== false || answer.candidateTruncated === true
-          ? 'review'
-          : recomputeRoute(q, answer)
-      validatedAnswers[key] = answer
-    } else if (q.type === 'noul') {
-      if (a.choiceKey !== undefined || a.expectedScore !== undefined) {
-        return fail(`noul_field_mutex_violation:${key}`)
-      }
-      if (!isFiniteUnitProb(a.noulProbability)) {
-        return fail(`noul_invalid_probability:${key}`)
-      }
-      if (!('true' in probs) || !('false' in probs)) {
-        return fail(`noul_missing_true_false_probs:${key}`)
-      }
-      if (
-        a.noulLogitMargin !== undefined &&
-        (typeof a.noulLogitMargin !== 'number' || !Number.isFinite(a.noulLogitMargin))
-      ) {
-        return fail(`noul_invalid_logit_margin:${key}`)
-      }
-      const answer: DecisionAnswer = {
-        questionId: key,
-        type: 'noul',
-        noulProbability: a.noulProbability,
-        ...(typeof a.noulLogitMargin === 'number' ? { noulLogitMargin: a.noulLogitMargin } : {}),
-        probabilities: probs,
-        confidence: a.confidence,
-        route: 'review',
-        ...(typeof a.stateTruncated === 'boolean' ? { stateTruncated: a.stateTruncated } : {})
-      }
-      answer.route = recomputeRoute(q, answer)
-      validatedAnswers[key] = answer
-    } else {
-      // score reserved
-      if (a.choiceKey !== undefined || a.noulProbability !== undefined) {
-        return fail(`score_field_mutex_violation:${key}`)
-      }
-      if (
-        a.expectedScore !== undefined &&
-        (typeof a.expectedScore !== 'number' || !Number.isFinite(a.expectedScore))
-      ) {
-        return fail(`score_invalid_expectedScore:${key}`)
-      }
-      validatedAnswers[key] = {
-        questionId: key,
-        type: 'score',
-        ...(typeof a.expectedScore === 'number' ? { expectedScore: a.expectedScore } : {}),
-        probabilities: probs,
-        confidence: a.confidence,
-        route: 'review',
-        ...(typeof a.stateTruncated === 'boolean' ? { stateTruncated: a.stateTruncated } : {})
-      }
-    }
-  }
 
   const rawDegrade = Array.isArray(rawObj.degradeChain) ? rawObj.degradeChain : []
   const degradeChain: DecisionDegradeEntry[] = []
@@ -570,7 +560,7 @@ export function validateDecisionBatchResponse(
         PHASE1_FORBIDDEN_TIERS.has(dd.from) ||
         (typeof dd.to === 'string' && PHASE1_FORBIDDEN_TIERS.has(dd.to))
       ) {
-        return fail(`degrade_chain_contains_forbidden_tier`)
+        return failBatch('degrade_chain_contains_forbidden_tier')
       }
       degradeChain.push({
         from: dd.from as DecisionRuntimeTier,
@@ -581,8 +571,221 @@ export function validateDecisionBatchResponse(
     }
   }
 
+  // Step 2: Build request question map (detect duplicate request IDs)
+  const questionById = new Map<string, DecisionQuestion>()
+  for (const q of questions) {
+    if (questionById.has(q.id)) {
+      return failBatch(`duplicate_request_question_id:${q.id}`)
+    }
+    questionById.set(q.id, q)
+  }
+
+  const validatedAnswers: Record<string, DecisionAnswer> = {}
+  const isolatedErrors: string[] = []
+  const isolatedQuestionIds: string[] = []
+
+  const isolate = (
+    q: DecisionQuestion,
+    reason: string,
+    errDetail: string,
+    stateTruncated?: boolean
+  ) => {
+    validatedAnswers[q.id] = makeIsolatedQuestionAnswer(q, reason, stateTruncated)
+    isolatedErrors.push(errDetail)
+    isolatedQuestionIds.push(q.id)
+  }
+
+  // Detect unexpected / unknown answer keys (never pair by array index)
+  for (const key of Object.keys(answersMap)) {
+    if (!questionById.has(key)) {
+      isolatedErrors.push(`unexpected_question_id:${key}`)
+    }
+  }
+
+  for (const q of questions) {
+    const key = q.id
+    if (!Object.prototype.hasOwnProperty.call(answersMap, key)) {
+      isolate(q, 'schema_invalid', `missing_question_id:${key}`)
+      continue
+    }
+    const item = answersMap[key]
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      isolate(q, 'schema_invalid', `answer_not_object:${key}`)
+      continue
+    }
+    const a = item as Record<string, unknown>
+    if (a.questionId !== key) {
+      isolate(q, 'schema_invalid', `answer_question_id_mismatch:${key}`)
+      continue
+    }
+
+    // Step 3: Primitive type match
+    if (a.type !== q.type) {
+      isolate(q, 'schema_invalid', `answer_type_mismatch:${key}`)
+      continue
+    }
+
+    const stateTruncated = typeof a.stateTruncated === 'boolean' ? a.stateTruncated : undefined
+
+    // Step 4: CONTEXT_LIMIT_EXCEEDED short-circuit (exempt from prob/sum/choiceKey/noulProbability checks)
+    const rawDegradedReason = typeof a.degradedReason === 'string' ? a.degradedReason : undefined
+    if (
+      rawDegradedReason === 'CONTEXT_LIMIT_EXCEEDED' ||
+      rawDegradedReason === 'context_limit_single_question'
+    ) {
+      validatedAnswers[key] = makeIsolatedQuestionAnswer(
+        q,
+        'context_limit_single_question',
+        stateTruncated
+      )
+      continue
+    }
+
+    // Step 5: Probability, whitelist, mutex, and authoritative route enum validation
+    if (!isValidDecisionRoute(a.route)) {
+      isolate(q, 'schema_invalid', `invalid_route:${key}:${String(a.route)}`, stateTruncated)
+      continue
+    }
+    if (!isFiniteUnitProb(a.confidence)) {
+      isolate(q, 'schema_invalid', `invalid_confidence:${key}`, stateTruncated)
+      continue
+    }
+    if (!a.probabilities || typeof a.probabilities !== 'object' || Array.isArray(a.probabilities)) {
+      isolate(q, 'schema_invalid', `invalid_probabilities_map:${key}`, stateTruncated)
+      continue
+    }
+
+    const probs: Record<string, number> = {}
+    let sum = 0
+    let probErr: string | undefined
+    for (const [pk, pv] of Object.entries(a.probabilities as Record<string, unknown>)) {
+      if (!isFiniteUnitProb(pv)) {
+        probErr = `invalid_probability_value:${key}:${pk}`
+        break
+      }
+      probs[pk] = pv
+      sum += pv
+    }
+    if (probErr) {
+      isolate(q, 'schema_invalid', probErr, stateTruncated)
+      continue
+    }
+
+    if (rawObj.tier === 'tier2_cpu_onnx' && Math.abs(sum - 1) > tolerance) {
+      isolate(q, 'schema_invalid', `probability_sum_not_one:${key}:${sum}`, stateTruncated)
+      continue
+    }
+
+    const resolvedSource: DecisionAnswerSource =
+      a.source === 'fallback' || a.source === 'prototype_broadcast' || a.source === 'model'
+        ? a.source
+        : rawObj.tier === 'tier2_cpu_onnx'
+          ? 'model'
+          : 'fallback'
+
+    if (q.type === 'choice') {
+      if (a.noulProbability !== undefined || a.expectedScore !== undefined) {
+        isolate(q, 'schema_invalid', `choice_field_mutex_violation:${key}`, stateTruncated)
+        continue
+      }
+      if (typeof a.choiceKey !== 'string') {
+        isolate(q, 'schema_invalid', `choice_missing_choiceKey:${key}`, stateTruncated)
+        continue
+      }
+      const allowedKeys = new Set((q.options ?? []).map(o => o.key))
+      allowedKeys.add(DECISION_ESCAPE_OPTION_KEY)
+      if (!allowedKeys.has(a.choiceKey)) {
+        isolate(
+          q,
+          'schema_invalid',
+          `choice_key_not_in_options:${key}:${a.choiceKey}`,
+          stateTruncated
+        )
+        continue
+      }
+      const isTruncated = q.candidateTruncated !== false || a.candidateTruncated === true
+      const answer: DecisionAnswer = {
+        questionId: key,
+        type: 'choice',
+        choiceKey: a.choiceKey,
+        probabilities: probs,
+        confidence: a.confidence,
+        route: isTruncated ? 'review' : a.route,
+        candidateTruncated: isTruncated,
+        source: resolvedSource,
+        ...(rawDegradedReason ? { degradedReason: rawDegradedReason } : {}),
+        ...(stateTruncated !== undefined ? { stateTruncated } : {})
+      }
+      if (!isTruncated && customRecomputeRoute) {
+        answer.route = customRecomputeRoute(q, answer)
+      }
+      validatedAnswers[key] = answer
+    } else if (q.type === 'noul') {
+      if (a.choiceKey !== undefined || a.expectedScore !== undefined) {
+        isolate(q, 'schema_invalid', `noul_field_mutex_violation:${key}`, stateTruncated)
+        continue
+      }
+      if (!isFiniteUnitProb(a.noulProbability)) {
+        isolate(q, 'schema_invalid', `noul_invalid_probability:${key}`, stateTruncated)
+        continue
+      }
+      if (!('true' in probs) || !('false' in probs)) {
+        isolate(q, 'schema_invalid', `noul_missing_true_false_probs:${key}`, stateTruncated)
+        continue
+      }
+      if (
+        a.noulLogitMargin !== undefined &&
+        (typeof a.noulLogitMargin !== 'number' || !Number.isFinite(a.noulLogitMargin))
+      ) {
+        isolate(q, 'schema_invalid', `noul_invalid_logit_margin:${key}`, stateTruncated)
+        continue
+      }
+      const answer: DecisionAnswer = {
+        questionId: key,
+        type: 'noul',
+        noulProbability: a.noulProbability,
+        ...(typeof a.noulLogitMargin === 'number' ? { noulLogitMargin: a.noulLogitMargin } : {}),
+        probabilities: probs,
+        confidence: a.confidence,
+        route: a.route,
+        source: resolvedSource,
+        ...(rawDegradedReason ? { degradedReason: rawDegradedReason } : {}),
+        ...(stateTruncated !== undefined ? { stateTruncated } : {})
+      }
+      if (customRecomputeRoute) {
+        answer.route = customRecomputeRoute(q, answer)
+      }
+      validatedAnswers[key] = answer
+    } else {
+      if (a.choiceKey !== undefined || a.noulProbability !== undefined) {
+        isolate(q, 'schema_invalid', `score_field_mutex_violation:${key}`, stateTruncated)
+        continue
+      }
+      if (
+        a.expectedScore !== undefined &&
+        (typeof a.expectedScore !== 'number' || !Number.isFinite(a.expectedScore))
+      ) {
+        isolate(q, 'schema_invalid', `score_invalid_expectedScore:${key}`, stateTruncated)
+        continue
+      }
+      validatedAnswers[key] = {
+        questionId: key,
+        type: 'score',
+        ...(typeof a.expectedScore === 'number' ? { expectedScore: a.expectedScore } : {}),
+        probabilities: probs,
+        confidence: a.confidence,
+        route: a.route,
+        source: resolvedSource,
+        ...(rawDegradedReason ? { degradedReason: rawDegradedReason } : {}),
+        ...(stateTruncated !== undefined ? { stateTruncated } : {})
+      }
+    }
+  }
+
   return {
-    valid: true,
+    valid: isolatedErrors.length === 0,
+    ...(isolatedErrors.length > 0 ? { error: isolatedErrors.join('; ') } : {}),
+    ...(isolatedQuestionIds.length > 0 ? { isolatedQuestionIds } : {}),
     result: {
       tier: rawObj.tier,
       degradeChain,
@@ -760,14 +963,14 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       return fallback
     }
 
+    const normalizedQuestions = questions.map(q =>
+      normalizeDecisionQuestionImmutable(q, reservedTokens)
+    )
     const payload = {
       state: sanitizedState,
       serializedState,
       language,
-      questions: questions.map(q => ({
-        ...q,
-        instructions: sanitizeUntrustedText(q.instructions, reservedTokens)
-      }))
+      questions: normalizedQuestions
     }
 
     const controller = new AbortController()
@@ -830,6 +1033,167 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
         )
       }
       return fallback
+    } finally {
+      clearTimeout(timer)
+      if (options?.signal) {
+        options.signal.removeEventListener('abort', onExternalAbort)
+      }
+    }
+  }
+
+  /**
+   * 批量多锚点评估（T0a / T3）：单次 HTTP 请求下发 `batchItems`，
+   * 逐 item 独立校验响应，严禁将单 item 或单题错误连坐到同批其他 item。
+   */
+  public async batchEvaluateItems(
+    items: readonly DecisionBatchEvalItem[],
+    options?: { signal?: AbortSignal }
+  ): Promise<Record<string, DecisionBatchResult>> {
+    const out: Record<string, DecisionBatchResult> = {}
+    if (items.length === 0) return out
+
+    const failAll = (reason: DecisionDegradeReason, subReason?: string) => {
+      for (const item of items) {
+        const fb = createDecisionTier3FallbackResult(item.questions, reason, subReason)
+        this.ratioTracker.record(fb)
+        out[item.itemId] = fb
+      }
+      return out
+    }
+
+    if (options?.signal?.aborted) {
+      return failAll('RUNTIME_INFERENCE_ERROR', 'aborted')
+    }
+    if (!this.isModelInstalled()) {
+      return failAll('MODEL_NOT_INSTALLED')
+    }
+    const calState = this.getCalibrationState()
+    if (calState === 'unavailable') return failAll('CALIBRATION_UNAVAILABLE')
+    if (calState === 'corrupt') return failAll('CALIBRATION_ASSET_CORRUPT')
+
+    const manifest = this.getManifest()
+    const reservedTokens = manifest?.reservedTokens ?? []
+    const wireItems: Array<{
+      itemId: string
+      state: string | Record<string, unknown>
+      serializedState: string
+      language: DecisionTemplateLanguage
+      questions: DecisionQuestion[]
+    }> = []
+    const normalizedByItemId = new Map<string, DecisionQuestion[]>()
+
+    for (const item of items) {
+      const sanitizedState = sanitizeDecisionState(item.state, reservedTokens)
+      const language = item.language ?? resolveDecisionTemplateLanguage(sanitizedState)
+      let serializedState: string
+      try {
+        serializedState =
+          typeof sanitizedState === 'string'
+            ? sanitizedState
+            : canonicalJsonSerialize(sanitizedState, this.canonicalLimits)
+      } catch (err) {
+        const fb = createDecisionTier3FallbackResult(
+          item.questions,
+          'CONTEXT_LIMIT_EXCEEDED',
+          err instanceof Error ? err.message : 'canonical_serialize_failed'
+        )
+        this.recordAndLogDegrade(fb, item.questions.length)
+        out[item.itemId] = fb
+        continue
+      }
+      const normQs = item.questions.map(q => normalizeDecisionQuestionImmutable(q, reservedTokens))
+      normalizedByItemId.set(item.itemId, normQs)
+      wireItems.push({
+        itemId: item.itemId,
+        state: sanitizedState,
+        serializedState,
+        language,
+        questions: normQs
+      })
+    }
+
+    if (wireItems.length === 0) return out
+
+    const controller = new AbortController()
+    let timedOut = false
+    const onExternalAbort = () => controller.abort()
+    if (options?.signal) {
+      options.signal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+    const timer = setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, this.timeoutMs)
+    timer.unref?.()
+
+    try {
+      const resp = await this.fetchFn(`${this.baseUrl}${DECISION_EVALUATE_ENDPOINT}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ batchItems: wireItems }),
+        signal: controller.signal
+      })
+
+      if (!resp.ok) {
+        for (const w of wireItems) {
+          const fb = createDecisionTier3FallbackResult(
+            w.questions,
+            'RUNTIME_INFERENCE_ERROR',
+            `http_${resp.status}`
+          )
+          this.recordAndLogDegrade(fb, w.questions.length)
+          out[w.itemId] = fb
+        }
+        return out
+      }
+
+      const rawJson = (await resp.json()) as Record<string, unknown> | null
+      const rawItemsMap =
+        rawJson &&
+        typeof rawJson === 'object' &&
+        !Array.isArray(rawJson) &&
+        rawJson.items &&
+        typeof rawJson.items === 'object'
+          ? (rawJson.items as Record<string, unknown>)
+          : null
+
+      for (const w of wireItems) {
+        const rawItem = rawItemsMap ? rawItemsMap[w.itemId] : undefined
+        const qs = normalizedByItemId.get(w.itemId) ?? w.questions
+        const { result, valid, error } = validateDecisionBatchResponse(
+          qs,
+          rawItem,
+          this.validateOptions
+        )
+        if (!valid) {
+          this.recordAndLogDegrade(result, qs.length, error)
+        } else {
+          this.ratioTracker.record(result)
+        }
+        out[w.itemId] = result
+      }
+      return out
+    } catch (err) {
+      const isAborted = Boolean(options?.signal?.aborted)
+      const subReason = isAborted ? 'aborted' : timedOut ? 'timeout' : 'network_error'
+      for (const w of wireItems) {
+        const fb = createDecisionTier3FallbackResult(
+          w.questions,
+          'RUNTIME_INFERENCE_ERROR',
+          subReason
+        )
+        if (isAborted) {
+          this.ratioTracker.record(fb)
+        } else {
+          this.recordAndLogDegrade(
+            fb,
+            w.questions.length,
+            err instanceof Error ? err.message : undefined
+          )
+        }
+        out[w.itemId] = fb
+      }
+      return out
     } finally {
       clearTimeout(timer)
       if (options?.signal) {

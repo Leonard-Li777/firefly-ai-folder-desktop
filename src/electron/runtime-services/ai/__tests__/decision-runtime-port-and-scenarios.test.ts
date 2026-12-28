@@ -192,8 +192,10 @@ describe('DecisionRuntimePort (§3.2)', () => {
       }
     })
     expect(badSum.valid).toBe(false)
-    expect(badSum.result.tier).toBe('tier3_deterministic_fallback')
-    expect(badSum.result.degradeChain[0].subReason).toBe('schema_invalid')
+    // T3 逐题隔离：异常题 n1 降级为 review + schema_invalid，健康兄弟题 c1 保持有效
+    expect(badSum.result.answers.n1.route).toBe('review')
+    expect(badSum.result.answers.n1.degradedReason).toBe('schema_invalid')
+    expect(badSum.result.answers.c1.route).toBe('auto')
 
     // Missing questionId
     const missingId = validateDecisionBatchResponse(questions, {
@@ -211,7 +213,8 @@ describe('DecisionRuntimePort (§3.2)', () => {
       }
     })
     expect(missingId.valid).toBe(false)
-    expect(missingId.result.degradeChain[0].subReason).toBe('schema_invalid')
+    expect(missingId.result.answers.c1.route).toBe('review')
+    expect(missingId.result.answers.c1.degradedReason).toBe('schema_invalid')
 
     // Field mutual exclusion violation
     const mutexErr = validateDecisionBatchResponse(questions, {
@@ -238,7 +241,8 @@ describe('DecisionRuntimePort (§3.2)', () => {
       }
     })
     expect(mutexErr.valid).toBe(false)
-    expect(mutexErr.result.degradeChain[0].subReason).toBe('schema_invalid')
+    expect(mutexErr.result.answers.n1.route).toBe('review')
+    expect(mutexErr.result.answers.n1.degradedReason).toBe('schema_invalid')
   })
 
   it('tracks decision_tier3_ratio_1h and excludes active cancellations', async () => {
@@ -288,6 +292,7 @@ describe('DecisionLruCache & CachingDecisionRuntimePort (§2.5)', () => {
                 q.id === 'review_q' ? { true: 0.5, false: 0.5 } : { true: 0.9, false: 0.1 },
               confidence: q.id === 'review_q' ? 0.5 : 0.9,
               route: q.id === 'review_q' ? 'review' : 'auto',
+              source: 'model',
               stateTruncated: q.id === 'trunc_q'
             }
           }
@@ -834,6 +839,7 @@ describe('DecisionRuntimeSingleton & Lifecycle Host Hooks', () => {
             probabilities: { a: 0.95 },
             confidence: 0.95,
             route: 'auto',
+            source: 'model',
             stateTruncated: false
           }
         }
