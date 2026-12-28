@@ -887,25 +887,32 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
         expect(screen.getByTestId('video-follow-subtitle-bar')).toBeTruthy()
       })
 
-      // t=2s（无字幕时段）：显示当前切片描述
-      expect(
-        screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-display-mode')
-      ).toBe('summary')
-      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain(
-        '海边日落航拍镜头'
-      )
+      // t=2s（无字幕时段）：显示当前切片描述，具备画面描述专属视觉样式与徽标
+      const barAtSummary = screen.getByTestId('video-follow-subtitle-bar')
+      const textAtSummary = screen.getByTestId('video-follow-subtitle-text')
+      expect(barAtSummary.getAttribute('data-display-mode')).toBe('summary')
+      expect(barAtSummary.className).toContain('border-dashed')
+      expect(textAtSummary.className).toContain('italic')
+      expect(textAtSummary.className).toContain('text-muted-foreground')
+      expect(screen.getByTestId('video-follow-subtitle-summary-badge')).toBeTruthy()
+      expect(textAtSummary.textContent).toContain('海边日落航拍镜头')
 
-      // 播入 t=10.5s：精确切换为第一条对话字幕
+      // 播入 t=10.5s：精确切换为第一条对话字幕，样式切换为正体高对比度且无画面徽标
       const videoEl = container.querySelector('video') as HTMLVideoElement
       expect(videoEl).toBeTruthy()
       act(() => {
         videoEl.currentTime = 10.5
         fireEvent(videoEl, new Event('timeupdate'))
       })
-      expect(
-        screen.getByTestId('video-follow-subtitle-bar').getAttribute('data-display-mode')
-      ).toBe('subtitle')
-      expect(screen.getByTestId('video-follow-subtitle-text').textContent).toContain('欢迎来到这里')
+      const barAtSubtitle = screen.getByTestId('video-follow-subtitle-bar')
+      const textAtSubtitle = screen.getByTestId('video-follow-subtitle-text')
+      expect(barAtSubtitle.getAttribute('data-display-mode')).toBe('subtitle')
+      expect(barAtSubtitle.className).not.toContain('border-dashed')
+      expect(textAtSubtitle.className).not.toContain('italic')
+      expect(textAtSubtitle.className).toContain('font-medium')
+      expect(textAtSubtitle.className).toContain('text-foreground')
+      expect(screen.queryByTestId('video-follow-subtitle-summary-badge')).toBeNull()
+      expect(textAtSubtitle.textContent).toContain('欢迎来到这里')
 
       // 字幕时间（含后余量）过去后 t=15s：自动回显切片描述
       act(() => {
