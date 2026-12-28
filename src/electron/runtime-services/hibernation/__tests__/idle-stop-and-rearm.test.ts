@@ -198,4 +198,25 @@ describe('Ticket 04 (S5): ModuleHibernationCoordinator 空转止血与重武装'
       coordinator.setAvEnhanceActiveChecker(() => false)
     }
   })
+
+  it('实时字幕 P0 活跃时阻止 analysis_suite 空闲排空并重新武装定时器', async () => {
+    store.update('firefly-ai-engine', d => {
+      d.state = 'resident'
+    })
+    const drainSpy = vi.spyOn(coordinator, 'drainClusterResidentTargets')
+    const scheduleSpy = vi.spyOn(coordinator, 'scheduleIdleHibernation')
+
+    coordinator.setSubtitleActiveChecker(() => true)
+    try {
+      expect(coordinator.isClusterDrainSafe('analysis_suite')).toBe(false)
+      expect(coordinator.isClusterDrainSafe('tts_media')).toBe(true)
+      await (coordinator as any).handleClusterIdleTimeout('analysis_suite')
+      expect(drainSpy).not.toHaveBeenCalled()
+      expect(scheduleSpy).toHaveBeenCalledTimes(1)
+      expect(scheduleSpy).toHaveBeenCalledWith('analysis_suite')
+    } finally {
+      coordinator.setSubtitleActiveChecker(() => false)
+    }
+    expect(coordinator.isClusterDrainSafe('analysis_suite')).toBe(true)
+  })
 })

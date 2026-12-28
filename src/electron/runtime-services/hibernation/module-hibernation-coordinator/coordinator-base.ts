@@ -114,6 +114,7 @@ export abstract class ModuleHibernationCoordinatorBase {
   protected analysisQueueServiceInstance?: any
   protected ttsActiveChecker?: () => boolean
   protected avEnhanceActiveChecker?: () => boolean
+  protected subtitleActiveChecker?: () => boolean
   protected readonly lazyLoadAttempted = {
     engineBridge: false,
     analysisQueue: false,
@@ -190,6 +191,24 @@ export abstract class ModuleHibernationCoordinatorBase {
   /** 注入或绑定 WeMM 影音深度增强活跃状态查询函数（用于防空闲/锁屏误杀引擎） */
   setAvEnhanceActiveChecker(checker: () => boolean): void {
     this.avEnhanceActiveChecker = checker
+  }
+
+  /** 注入或绑定实时字幕 P0 活跃状态查询函数（用于防空闲/锁屏误杀 AI 引擎与 ASR 模型） */
+  setSubtitleActiveChecker(checker: () => boolean): void {
+    this.subtitleActiveChecker = checker
+  }
+
+  /**
+   * 检查当前是否存在活跃的实时字幕 P0 会话或泵送任务。
+   * 仅作只读探查，绝不触发懒初始化或抛错。
+   */
+  protected isSubtitleActive(): boolean {
+    if (!this.subtitleActiveChecker) return false
+    try {
+      return Boolean(this.subtitleActiveChecker())
+    } catch {
+      return false
+    }
   }
 
   /**

@@ -74,7 +74,7 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
         LogCategory.SYSTEM,
         `[HibernationDiag] 群组仍有活跃任务，取消空闲排空: clusterId=${clusterId}`
       )
-      if (clusterId === 'analysis_suite' && this.isAvEnhanceActive()) {
+      if (clusterId === 'analysis_suite' && (this.isAvEnhanceActive() || this.isSubtitleActive())) {
         this.scheduleIdleHibernation(clusterId)
       }
       return
@@ -455,9 +455,15 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
       // 对 firefly-ai-engine 的决议：若引擎在线、分析队列在跑或 WeMM 影音增强活跃，必须常驻
       // 萤核千寻（search_free）不启停生成式引擎，跳过该模块常驻对账
       const avEnhanceActive = this.isAvEnhanceActive()
+      const subtitleActive = this.isSubtitleActive()
       if (
         getEditionPolicy().hasCapability('generative_llm') &&
-        (engineOnline || queueBusy || queueRunning || queueHasPending || avEnhanceActive)
+        (engineOnline ||
+          queueBusy ||
+          queueRunning ||
+          queueHasPending ||
+          avEnhanceActive ||
+          subtitleActive)
       ) {
         const rt = this.runtimeStore.get('firefly-ai-engine')
         if (rt && rt.state !== 'resident') {
