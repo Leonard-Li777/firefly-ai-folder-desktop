@@ -685,12 +685,16 @@ export class SubtitleRuntimeService {
         signal.addEventListener('abort', onAbort, { once: true })
       })
 
-    // 从当前播放点前 2 秒开始首窗，确保拖动进度条后立即识别当前句而非等待整段 15 秒前文
-    let cursorMs = Math.max(0, startPositionMs - 2_000)
+    // 从当前播放点前 2 秒开始首窗，确保拖动进度条后立即识别当前句而非等待整段 15 秒前文；
+    // 独显全量预取模式下到达片尾后自动绕回 [0, initialCursorMs) 补齐视频开头（如中途切换原声语言清缓存后）。
+    const initialCursorMs = Math.max(0, startPositionMs - 2_000)
+    let cursorMs = initialCursorMs
+    let segmentEndMs = durationMs
+    let wrappedToHead = false
     let consecutiveErrors = 0
     let consecutiveEmpty = 0
 
-    while (!signal.aborted && cursorMs < durationMs) {
+    while (!signal.aborted && cursorMs < segmentEndMs) {
       const active = this.p0Manager.getActiveSessionInfo()
       if (!active || active.sessionId !== sessionId || active.sessionEpoch !== sessionEpoch) {
         break
@@ -708,7 +712,7 @@ export class SubtitleRuntimeService {
         continue
       }
 
-      const coreEndMs = Math.min(durationMs, cursorMs + WINDOW_MS)
+      const coreEndMs = Math.min(segmentEndMs, cursorMs + WINDOW_MS)
       try {
         const res = await this.p0Manager.processWindow({
           coreStartMs: cursorMs,
@@ -726,6 +730,18 @@ export class SubtitleRuntimeService {
           consecutiveEmpty = 0
         }
         cursorMs = coreEndMs
+        if (
+          cursorMs >= segmentEndMs &&
+          !wrappedToHead &&
+          this.p0GpuFullPrefetchEnabled &&
+          initialCursorMs > 0
+        ) {
+          wrappedToHead = true
+          cursorMs = 0
+          segmentEndMs = initialCursorMs
+          consecutiveEmpty = 0
+          continue
+        }
         if (consecutiveEmpty >= MAX_CONSECUTIVE_EMPTY) {
           break
         }
