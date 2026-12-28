@@ -620,4 +620,43 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
       moduleSpy.mockRestore()
     }
   })
+
+  it('P0 窗口泵遇到 422 UNSUPPORTED_LANGUAGE 时立即终止，不再循环重试', async () => {
+    let asrCalls = 0
+    const svc = new SubtitleRuntimeService({
+      db,
+      bilingualSupported: false,
+      asrEngine: {
+        async transcribeWindow() {
+          asrCalls++
+          throw new Error(
+            'Omni ASR HTTP 422: {"error":"Language \'es\' is not supported","code":"UNSUPPORTED_LANGUAGE"}'
+          )
+        }
+      },
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      resolveVideoDurationMs: async () => 60_000,
+      broadcaster: {
+        sendCuePatch: () => {},
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      }
+    })
+
+    const res = await svc.startSession(88, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_unsupported_lang_stop',
+      filePath: 'D:\\unsupported-lang.mp4',
+      srcLang: 'es',
+      tgtLang: 'zh-CN',
+      bilingualMode: false,
+      playheadMs: 0
+    })
+    expect(res.sessionId).toBeTruthy()
+
+    await new Promise(r => setTimeout(r, 120))
+    expect(asrCalls).toBe(1)
+
+    await svc.stopSession({ sessionId: res.sessionId })
+  })
 })
