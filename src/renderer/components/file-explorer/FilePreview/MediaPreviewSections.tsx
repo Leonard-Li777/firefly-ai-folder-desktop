@@ -839,10 +839,18 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
         resolved.cue.tgtText.trim() && resolved.cue.srcText.trim() !== resolved.cue.tgtText.trim()
           ? resolved.cue.srcText.trim()
           : undefined
+      const willShowBilingual = showBilingual && Boolean(secondaryRaw)
+      // 仅在「单语 + 两行展开模式」下启用 Netflix 两行手动换行；
+      // 单行模式或双语模式（每行均为 line-clamp-1）不插入 `\n`，避免 whitespace-pre-line 在第 9~10 字处提前截断
+      const primaryDisplay =
+        expandedLines === 2 && !willShowBilingual
+          ? wrapSubtitleLineNetflix(primaryRaw).join('\n')
+          : primaryRaw.replace(/\s+/g, ' ').trim()
+      const secondaryDisplay = secondaryRaw ? secondaryRaw.replace(/\s+/g, ' ').trim() : undefined
       display = {
         mode: 'subtitle',
-        text: wrapSubtitleLineNetflix(primaryRaw).join('\n'),
-        ...(secondaryRaw ? { originalText: wrapSubtitleLineNetflix(secondaryRaw).join('\n') } : {}),
+        text: primaryDisplay,
+        ...(secondaryDisplay ? { originalText: secondaryDisplay } : {}),
         timestampSec: resolved.cue.displayStartMs / 1000,
         cueIndex: 0
       }
