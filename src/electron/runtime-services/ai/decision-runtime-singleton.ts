@@ -103,6 +103,7 @@ export class DecisionRuntimeSingleton {
 
   private readonly resolveOmniBaseUrl: () => string
   private readonly unloadFetchFn: DecisionUnloadFetchFn
+  private readonly manifestGetter: () => DecisionRuntimeManifestSubset | undefined
   private readonly inFlightControllers = new Set<AbortController>()
   private modelReady = false
   private versions: DecisionCacheKeyVersions = {
@@ -121,6 +122,7 @@ export class DecisionRuntimeSingleton {
     const baseFetch: DecisionFetchFn =
       options.fetchFn ?? ((url, init) => globalThis.fetch(url, init))
     this.unloadFetchFn = options.unloadFetchFn ?? baseFetch
+    this.manifestGetter = options.getManifest ?? (() => undefined)
 
     this.lruCache = new DecisionLruCache(options.lruMaxEntries ?? 1024)
     this.calibrationUpdater = new DecisionCalibrationHotUpdater()
@@ -157,6 +159,12 @@ export class DecisionRuntimeSingleton {
 
   public getVersions(): DecisionCacheKeyVersions {
     return { ...this.versions }
+  }
+
+  /** 暴露当前运行时 manifest 快照（供 T10 搜索重排惰性读取 noulLogitMarginAvailable 与 scorer_architecture） */
+  public getManifest(): DecisionRuntimeManifestSubset | undefined {
+    const m = this.manifestGetter()
+    return m ? { ...m } : undefined
   }
 
   public updateVersions(patch: Partial<DecisionCacheKeyVersions>): void {
