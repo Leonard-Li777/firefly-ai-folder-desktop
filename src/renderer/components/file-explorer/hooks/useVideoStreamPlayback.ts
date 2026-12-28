@@ -273,9 +273,12 @@ export function useVideoStreamPlayback({
   }
 
   /** 原生解码失败后进入 Level 2；任一失败都直接回落 Level 3 */
-  const startStreamPlayback = async (startSec: number) => {
+  const startStreamPlayback = async (startSec: number, options?: { paused?: boolean }) => {
     if (nativeErrorHandledRef.current) return
     nativeErrorHandledRef.current = true
+    if (options?.paused) {
+      streamUserPausedRef.current = true
+    }
     const myOpGen = ++seekOpGenRef.current
     try {
       const result = await window.electronAPI?.utils?.prepareVideoStream?.(filePath, startSec)

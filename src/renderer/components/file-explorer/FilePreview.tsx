@@ -344,6 +344,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     } else {
       nativeUserPausedRef.current = true
       v.pause()
+      setIsNativePlaying(false)
     }
   }
 
@@ -714,7 +715,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         ? `[视频预览] 浏览器原生仅解码出音频轨道（无视频画面），尝试流式播放: ${filePath} @ ${startSec}s`
         : `[视频预览] 浏览器无法解码视频，尝试流式播放: ${filePath} @ ${startSec}s`
     )
-    void startStreamPlayback(startSec)
+    void startStreamPlayback(startSec, { paused: nativeUserPausedRef.current })
   }
 
   const syncNativeVideoDuration = (v: HTMLVideoElement) => {
@@ -1504,7 +1505,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       ref={handleVideoElementRef}
                       src={fileUrl}
                       controls={false}
-                      autoPlay
                       muted={isMediaMuted}
                       style={
                         isStreamFullscreen

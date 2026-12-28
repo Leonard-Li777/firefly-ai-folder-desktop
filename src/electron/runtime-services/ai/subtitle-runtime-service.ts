@@ -89,6 +89,8 @@ export interface SubtitleRuntimeServiceDeps {
   onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void | Promise<void>
   resolveOmniBaseUrl?: () => string | null | undefined
   resolveEngineBaseUrl?: () => string | null | undefined
+  /** 双语字幕启动前按需确保 Tier 2 AI 引擎宿主在线（冷启动或休眠后唤醒，避免未就绪直接 fetch failed 落入 MODE_C） */
+  ensureEngineRunning?: () => Promise<boolean>
   /** 是否允许双语翻译（萤核千寻 search_free 下固定 false，仅保留原声 ASR 字幕且不连接生成式引擎） */
   bilingualSupported?: boolean
   isUserPausedBackground?: () => boolean
@@ -903,6 +905,29 @@ export class SubtitleRuntimeService {
       const effectiveBilingualMode = this.bilingualSupported ? Boolean(req.bilingualMode) : false
 
       if (this.managedMtBrokerClient) {
+        if (effectiveBilingualMode && this.deps.ensureEngineRunning) {
+          const engineReady = await this.deps.ensureEngineRunning().catch(err => {
+            logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 按需唤醒 AI 引擎宿主失败:', err)
+            return false
+          })
+          if (!engineReady) {
+            logger.warn(
+              LogCategory.MAIN,
+              '[SubtitleRuntime] AI 引擎宿主未就绪，继续由模型目录兜底与降级通道处理'
+            )
+          }
+          if (myStartSeq !== this.startSessionSeq) {
+            return makeCancelledModeCResponse()
+          }
+          if (
+            this.windowDestroyedSeq !== destroyedSeqBefore &&
+            !this.p0Manager.isSubtitleForegroundActive()
+          ) {
+            shouldReleaseOnExit = true
+            return makeCancelledModeCResponse()
+          }
+        }
+
         let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
         let modelsDirAuthoritative = true
         if (effectiveBilingualMode) {
