@@ -42,13 +42,15 @@ import type {
   SubtitleStartSessionRequest,
   SubtitleStartSessionResponse,
   SubtitleStopSessionRequest,
-  VideoSubtitleJobRecord
+  VideoSubtitleJobRecord,
+  VideoSubtitleTrackRecord
 } from '@firefly/types'
 import { resourceArbiter, type ResourceLease } from '../resource-arbiter'
 import {
   AiEngineMtBrokerClient,
   OmniAsrHttpClient,
   P0RealtimeSessionManager,
+  SUBTITLE_PIPELINE_VER,
   SubtitleCapabilityCalibrator,
   SubtitleDao,
   SubtitleExtractionQueue,
@@ -287,6 +289,80 @@ export class SubtitleRuntimeService {
     return this.p0Manager.isSubtitleForegroundActive()
   }
 
+  /**
+   * 检查指定轨道是否存在人工精校记录（`user_edited = 1`，含原文精校与译文精校）。
+   * 用于管线升级至 `SUBTITLE_PIPELINE_VER` 时保护历史 `v1` 人工精校成果不被隐藏或覆盖（Spec v1.3 §2.5）。
+   */
+  private hasUserEditedRecords(sourceKey: string): boolean {
+    const cueEdited = this.deps.db
+      .prepare(
+        `SELECT 1 AS hit FROM video_subtitle_cues WHERE source_key = ? AND user_edited = 1 LIMIT 1`
+      )
+      .get(sourceKey)
+    if (cueEdited) return true
+    const trEdited = this.deps.db
+      .prepare(
+        `SELECT 1 AS hit FROM video_subtitle_translations WHERE source_key = ? AND user_edited = 1 LIMIT 1`
+      )
+      .get(sourceKey)
+    return Boolean(trEdited)
+  }
+
+  /**
+   * 按确定性优先级选取主轨道（Spec v1.3 §2.5）：
+   * 1. 优先命中包含 `user_edited = 1` 人工精校记录的轨道（同为人工精校时优先当前 `SUBTITLE_PIPELINE_VER`）；
+   * 2. 其次命中 `pipelineVer === SUBTITLE_PIPELINE_VER` 的轨道；
+   * 3. 否则返回 `null`（视作未命中当前版本缓存）。
+   */
+  private selectPrimaryTrack(
+    fileFingerprint: string,
+    selectedTrack?: string
+  ): VideoSubtitleTrackRecord | null {
+    const existingTracks = this.dao.listTracksByFingerprint(fileFingerprint)
+    const candidates = selectedTrack
+      ? existingTracks.filter(t => t.audioOrSubtitleTrack === selectedTrack)
+      : existingTracks
+    if (candidates.length === 0) return null
+
+    const userEditedTracks = candidates.filter(t => this.hasUserEditedRecords(t.sourceKey))
+    if (userEditedTracks.length > 0) {
+      return (
+        userEditedTracks.find(t => t.pipelineVer === SUBTITLE_PIPELINE_VER) ?? userEditedTracks[0]
+      )
+    }
+
+    return candidates.find(t => t.pipelineVer === SUBTITLE_PIPELINE_VER) ?? null
+  }
+
+  /**
+   * 在 `startSession` 未传 `forceRefreshAsr` 时，查找应沿用的历史 `user_edited = 1` 人工精校轨道，
+   * 确保 `probeTracks` 与 `startSession` 100% 一致、零双写分裂脑。
+   */
+  private findPreservedUserEditedTrack(
+    fileFingerprint: string,
+    selectedTrack: string | undefined,
+    explicitSrcLang: string | null
+  ): VideoSubtitleTrackRecord | null {
+    const existingTracks = this.dao.listTracksByFingerprint(fileFingerprint)
+    const candidates = selectedTrack
+      ? existingTracks.filter(t => t.audioOrSubtitleTrack === selectedTrack)
+      : existingTracks
+    const userEditedTracks = candidates.filter(t => {
+      if (!this.hasUserEditedRecords(t.sourceKey)) return false
+      if (explicitSrcLang && t.sourceLang) {
+        const trackLang = normalizeSpokenLanguageCode(t.sourceLang)
+        if (trackLang && trackLang !== explicitSrcLang) {
+          return false
+        }
+      }
+      return true
+    })
+    if (userEditedTracks.length === 0) return null
+    return (
+      userEditedTracks.find(t => t.pipelineVer === SUBTITLE_PIPELINE_VER) ?? userEditedTracks[0]
+    )
+  }
+
   public async probeTracks(req: SubtitleProbeTracksRequest): Promise<SubtitleProbeTracksResponse> {
     const tgtLang = req.tgtLang ?? this.defaultTargetLang
     const probe = this.deps.tier0Runner
@@ -302,8 +378,7 @@ export class SubtitleRuntimeService {
           hasEffectiveAudio: true
         }
 
-    const existingTracks = this.dao.listTracksByFingerprint(req.fileFingerprint)
-    const primaryTrack = existingTracks[0] ?? null
+    const primaryTrack = this.selectPrimaryTrack(req.fileFingerprint)
     const sourceKey =
       primaryTrack?.sourceKey ??
       computeSourceKey({
@@ -311,7 +386,7 @@ export class SubtitleRuntimeService {
         mediaRevision: 'v1',
         audioOrSubtitleTrack: 'audio:0',
         extractorOrAsrVer: this.defaultAsrModelId,
-        pipelineVer: 'v1'
+        pipelineVer: SUBTITLE_PIPELINE_VER
       })
 
     const cachedLanguages = primaryTrack ? this.dao.listCachedLanguages(sourceKey) : []
@@ -744,14 +819,19 @@ export class SubtitleRuntimeService {
     let shouldReleaseOnExit = false
 
     const explicitSrcLang = normalizeSpokenLanguageCode(req.srcLang)
-    const sourceKey = computeSourceKey({
-      fileFingerprint: req.fileFingerprint,
-      mediaRevision: 'v1',
-      audioOrSubtitleTrack: req.selectedTrack ?? 'audio:0',
-      extractorOrAsrVer: this.defaultAsrModelId,
-      pipelineVer: 'v1',
-      ...(explicitSrcLang ? { srcLang: explicitSrcLang } : {})
-    })
+    const preservedUserEditedTrack = req.forceRefreshAsr
+      ? null
+      : this.findPreservedUserEditedTrack(req.fileFingerprint, req.selectedTrack, explicitSrcLang)
+    const sourceKey =
+      preservedUserEditedTrack?.sourceKey ??
+      computeSourceKey({
+        fileFingerprint: req.fileFingerprint,
+        mediaRevision: 'v1',
+        audioOrSubtitleTrack: req.selectedTrack ?? 'audio:0',
+        extractorOrAsrVer: this.defaultAsrModelId,
+        pipelineVer: SUBTITLE_PIPELINE_VER,
+        ...(explicitSrcLang ? { srcLang: explicitSrcLang } : {})
+      })
 
     const makeCancelledModeCResponse = (): SubtitleStartSessionResponse => ({
       sessionId: '',
@@ -962,6 +1042,7 @@ export class SubtitleRuntimeService {
         startPositionMs: req.playheadMs ?? 0,
         asrModelId: this.defaultAsrModelId,
         mtModelId: this.defaultMtModelId,
+        pipelineVer: existingTrack?.pipelineVer ?? SUBTITLE_PIPELINE_VER,
         bilingualMode: effectiveBilingualMode,
         autoBgExtractEnabled: this.autoBgExtractEnabled
       })
@@ -1164,7 +1245,7 @@ export class SubtitleRuntimeService {
         mediaRevision: 'v1',
         audioOrSubtitleTrack: 'audio:0',
         extractorOrAsrVer: this.defaultAsrModelId,
-        pipelineVer: 'v1'
+        pipelineVer: SUBTITLE_PIPELINE_VER
       })
       const res = this.queue.enqueue({
         createdByWorkspaceId: req.workspaceId,
