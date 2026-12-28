@@ -290,7 +290,7 @@ describe('定价页区域域名分流', () => {
       )
     })
 
-    it('buildEnterprisePricingUrl: 在开发模式下总是输出本机局域网 IP (192.168.3.123:38800)', () => {
+    it('buildEnterprisePricingUrl: 在开发模式下总是输出本机局域网 IP (192.168.3.60:38800)', () => {
       ;(window as any).electronAPI = { isPackaged: false }
       const devUrl = buildEnterprisePricingUrl({
         region: 'cn',
@@ -298,7 +298,7 @@ describe('定价页区域域名分流', () => {
         forceProductionDomain: true
       })
       expect(devUrl).toBe(
-        `http://192.168.3.123:38800/zh-CN/pricing?action=enterprise&tier=enterprise&product_id=ent_year&ident_code=${encodeURIComponent(
+        `http://192.168.3.60:38800/zh-CN/pricing?action=enterprise&tier=enterprise&product_id=ent_year&ident_code=${encodeURIComponent(
           validIdentCode
         )}#enterprise`
       )
@@ -419,7 +419,7 @@ describe('定价页区域域名分流', () => {
         ;(window as any).electronAPI = { isPackaged: false }
         setRegion('cn')
         expect(buildOfficialUpdatesUrl('4.2.0', { activeLanguage: 'ja-JP' })).toBe(
-          'http://192.168.3.123:38800/ja-JP/updates#v4.2.0'
+          'http://192.168.3.60:38800/ja-JP/updates#v4.2.0'
         )
         expect(
           buildOfficialUpdatesUrl('4.2.0', {

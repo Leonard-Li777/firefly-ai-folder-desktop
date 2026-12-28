@@ -65,7 +65,7 @@ export function resolveDevMarketingUrl(targetUrl: URL): URL {
 
   const metaEnv = (import.meta as any)?.env
   const devPort = metaEnv?.VITE_MARKETING_PORT || '38800'
-  const devHost = metaEnv?.VITE_MARKETING_HOST || '192.168.3.123'
+  const devHost = metaEnv?.VITE_MARKETING_HOST || '192.168.3.60'
   const devUrl = new URL(`http://${devHost}:${devPort}`)
 
   // 保证路径包含当前活跃语言，例如 /zh-CN/pricing
@@ -603,7 +603,7 @@ export interface EnterprisePricingUrlOptions {
 
 /**
  * 构造企业版专属落地页 URL（纯同步函数，零网络请求）
- * 开发模式下总是使用本地 marketing-home 开发端口访问（默认本机局域网 IP 192.168.3.123 便于手机扫码联调）；非开发/打包模式下使用公网官网域名。
+ * 开发模式下总是使用本地 marketing-home 开发端口访问（默认本机局域网 IP 192.168.3.60 便于手机扫码联调）；非开发/打包模式下使用公网官网域名。
  */
 export function buildEnterprisePricingUrl(options: EnterprisePricingUrlOptions): string {
   const validCode = validateIdentCode(options.identCode)

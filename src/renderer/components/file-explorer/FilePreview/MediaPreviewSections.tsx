@@ -703,14 +703,25 @@ export type SubtitleFontSize = 'sm' | 'md' | 'lg'
 
 const SUBTITLE_FONT_SIZE_CLASSES: Record<
   SubtitleFontSize,
-  { containerHeight: string; primary: string; secondary: string }
+  { containerHeight: string; primary: string; secondary: string; summary: string }
 > = {
-  sm: { containerHeight: 'h-12', primary: 'text-xs leading-4', secondary: 'text-[11px] leading-4' },
-  md: { containerHeight: 'h-[52px]', primary: 'text-sm leading-5', secondary: 'text-xs leading-4' },
+  sm: {
+    containerHeight: 'h-12',
+    primary: 'text-xs leading-4',
+    secondary: 'text-[11px] leading-4',
+    summary: 'text-[11px] leading-4'
+  },
+  md: {
+    containerHeight: 'h-[52px]',
+    primary: 'text-sm leading-5',
+    secondary: 'text-xs leading-4',
+    summary: 'text-xs leading-4'
+  },
   lg: {
     containerHeight: 'h-[60px]',
     primary: 'text-base leading-6',
-    secondary: 'text-sm leading-5'
+    secondary: 'text-sm leading-5',
+    summary: 'text-sm leading-5'
   }
 }
 
@@ -865,6 +876,8 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   const toggleTitle =
     expandedLines === 0 ? t('显示字幕') : expandedLines === 1 ? t('展开两行字幕') : t('关闭字幕')
 
+  const isSummaryMode = display?.mode === 'summary'
+
   return (
     <div
       data-testid="video-follow-subtitle-bar"
@@ -872,7 +885,10 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
       data-display-mode={display?.mode ?? 'empty'}
       data-font-size={fontSize}
       className={cn(
-        'group relative w-full max-w-2xl shrink-0 px-3 py-1.5 bg-muted/45 rounded-md border border-border/50 flex items-center overflow-hidden',
+        'group relative w-full max-w-2xl shrink-0 px-3 py-1.5 rounded-md border flex items-center overflow-hidden transition-colors',
+        isSummaryMode
+          ? 'bg-amber-500/[0.06] dark:bg-amber-400/[0.07] border-dashed border-amber-500/30 dark:border-amber-400/25'
+          : 'bg-muted/45 border-border/50',
         fontClasses.containerHeight,
         isPrivate && 'ph-mask'
       )}
@@ -974,8 +990,9 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           title={subtitleTooltip}
           className={cn(
             'w-full h-full min-w-0 flex flex-col justify-center whitespace-pre-line overflow-hidden',
-            fontClasses.primary,
-            display?.mode === 'subtitle' ? 'text-foreground font-medium' : 'text-foreground/85',
+            isSummaryMode
+              ? cn(fontClasses.summary, 'font-normal italic text-muted-foreground')
+              : cn(fontClasses.primary, 'text-foreground font-medium'),
             isPrivate && 'ph-mask'
           )}
         >
@@ -995,6 +1012,29 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
                 >
                   {display.originalText}
                 </div>
+              </div>
+            ) : isSummaryMode ? (
+              <div
+                className={cn(
+                  'flex gap-1.5 min-w-0',
+                  expandedLines === 2 ? 'items-start' : 'items-center'
+                )}
+              >
+                <span
+                  data-testid="video-follow-subtitle-summary-badge"
+                  className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded text-[10px] leading-none font-medium not-italic bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25 select-none"
+                >
+                  <MaterialIcon icon="movie" className="text-[11px]" />
+                  <span>{t('画面')}</span>
+                </span>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1',
+                    expandedLines === 2 ? 'line-clamp-2' : 'line-clamp-1'
+                  )}
+                >
+                  {display.text}
+                </span>
               </div>
             ) : (
               <div className={expandedLines === 2 ? 'line-clamp-2' : 'line-clamp-1'}>
