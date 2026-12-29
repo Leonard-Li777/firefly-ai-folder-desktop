@@ -14,6 +14,7 @@ import MakerNSIS from '@felixrieseberg/electron-forge-maker-nsis'
 import { FusesPlugin } from '@electron-forge/plugin-fuses'
 import { FuseV1Options, FuseVersion } from '@electron/fuses'
 import { NotaryToolPasswordCredentials } from '@electron/notarize/lib/types'
+import { FULL_ONLY_EXTERNAL_DEPENDENCIES } from './src/shared/edition/edition-manifest'
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const packageJson = require('./package.json')
@@ -149,7 +150,9 @@ const FLAGS = {
 // 外部依赖列表 - 仅包含原生模块及主进程需要在运行时 require() 的包
 // 注意：纯前端/JS 包（react、voerkai18n、zustand 等）不应在此列表中，
 //       它们由 Vite 打包进 chunk，通过 FRONTEND_IGNORE_MODULES 从 ASAR 中排除
-const EXTERNAL_DEPENDENCIES = [
+const FULL_ONLY_DEP_SET = new Set<string>(FULL_ONLY_EXTERNAL_DEPENDENCIES)
+
+const CORE_EXTERNAL_DEPENDENCIES = [
   'electron-log',
   'electron-conf',
   'better-sqlite3',
@@ -181,21 +184,12 @@ const EXTERNAL_DEPENDENCIES = [
   '@img/colour',
   'canvas',
   'lodash-es',
-  'llamaindex',
-  '@llamaindex/openai',
-  '@llamaindex/env',
-  '@llamaindex/core',
   'ajv',
   'fast-deep-equal',
   'fast-uri',
   'json-schema-traverse',
   'require-from-string', // ajv 必需
-  'js-tiktoken', // llamaindex 必需
   'base64-js', // 缓冲区处理必需
-  '@anthropic-ai/sdk',
-  'openai',
-  'cohere-ai',
-  'portkey-ai',
   'process',
   '@supabase/supabase-js',
   // @supabase/supabase-js 的运行时子包：supabase-js 在运行时 require 它们，
@@ -252,6 +246,11 @@ const EXTERNAL_DEPENDENCIES = [
   'uuid',
   'yauzl'
 ]
+
+// 按当前构建版本动态拼装 EXTERNAL_DEPENDENCIES：search_free 彻底剥离 FULL_ONLY_EXTERNAL_DEPENDENCIES（Spec §2.3.1）
+const EXTERNAL_DEPENDENCIES = IS_SEARCH_FREE_EDITION
+  ? [...CORE_EXTERNAL_DEPENDENCIES]
+  : [...CORE_EXTERNAL_DEPENDENCIES, ...FULL_ONLY_EXTERNAL_DEPENDENCIES]
 
 // ======================================================================
 // 前端模块智能忽略算法（基于 pnpm-lock.yaml 双向传递依赖分析）
@@ -622,54 +621,161 @@ function computeExpandedIgnoreSet(
   return ignoredSet
 }
 
-// EXTERNAL_DEPENDENCIES 中的包是原生/必需运行时包，永远不能被忽略
-const KEEP_PACKAGES_SET = new Set<string>(EXTERNAL_DEPENDENCIES)
-
-// 自动并入 Vite 打包期导出的 build/.external-requires.json（覆盖 protected-*.jsc 字节码外置依赖），
-// 确保任何主进程运行时 require() 的外置包自动纳入白名单闭包，杜绝漏打
-const EXTERNAL_REQUIRES_MANIFEST_PATH = path.resolve(__dirname, 'build/.external-requires.json')
-if (fs.existsSync(EXTERNAL_REQUIRES_MANIFEST_PATH)) {
-  try {
-    const manifest = JSON.parse(fs.readFileSync(EXTERNAL_REQUIRES_MANIFEST_PATH, 'utf8'))
-    if (manifest && manifest.packages && typeof manifest.packages === 'object') {
-      for (const pkgName of Object.keys(manifest.packages)) {
-        if (pkgName && !pkgName.startsWith('.') && !pkgName.startsWith('/')) {
-          KEEP_PACKAGES_SET.add(pkgName)
-        }
-      }
-    }
-  } catch (err: any) {
-    console.warn(
-      `[forge] ⚠️ 读取 .external-requires.json 失败（将继续使用 EXTERNAL_DEPENDENCIES 基线）: ${err?.message || err}`
-    )
-  }
-}
-
 // pnpm-lock.yaml 路径（优先 Monorepo 根目录，兜底当前目录）
 const PNPM_LOCK_PATH = fs.existsSync(path.resolve(__dirname, '../../pnpm-lock.yaml'))
   ? path.resolve(__dirname, '../../pnpm-lock.yaml')
   : path.resolve(__dirname, 'pnpm-lock.yaml')
-
-// 计算白名单传递依赖闭包（#127）：仅放行 KEEP_PACKAGES_SET 及其传递依赖，默认拒绝其他所有 node_modules 包
+const EXTERNAL_REQUIRES_MANIFEST_PATH = path.resolve(__dirname, 'build/.external-requires.json')
 const lockfileDepsMap = parsePnpmLockfileDepsMap(PNPM_LOCK_PATH)
-const keepClosureSet: Set<string> = computeKeepClosureSet(lockfileDepsMap, KEEP_PACKAGES_SET)
-const keepAllowedScopes: Set<string> = extractAllowedScopes(keepClosureSet)
-if (keepClosureSet.size > 0) {
-  console.log(
-    `[forge] 白名单闭包模式已激活: 核心保留包 ${KEEP_PACKAGES_SET.size} 个 -> 传递依赖闭包共 ${keepClosureSet.size} 个包放行，其余 node_modules 默认拒绝`
-  )
-} else {
-  console.warn(
-    `[forge] ⚠️ 未能从 pnpm-lock.yaml 构建白名单闭包（路径: ${PNPM_LOCK_PATH}），回退到黑名单过滤模式`
-  )
+
+interface AsarFilterState {
+  keepPackagesSet: Set<string>
+  keepClosureSet: Set<string>
+  keepAllowedScopes: Set<string>
+  expandedFrontendIgnoreSet: Set<string>
 }
 
-// 兼容无 pnpm-lock.yaml 独立仓降级场景的扩展忽略集合
-const expandedFrontendIgnoreSet = computeExpandedIgnoreSet(
-  FRONTEND_IGNORE_MODULES,
-  PNPM_LOCK_PATH,
-  KEEP_PACKAGES_SET
-)
+// 惰性解析 ASAR 过滤闭包，并在 prePackage 阶段失效重建：
+// 避免在模块加载期读到前一次 full 构建残留的 build/.external-requires.json（Spec §2.3.1）
+let cachedAsarFilterState: AsarFilterState | null = null
+
+function invalidateAsarFilterState(): void {
+  cachedAsarFilterState = null
+}
+
+function getAsarFilterState(): AsarFilterState {
+  if (cachedAsarFilterState) {
+    return cachedAsarFilterState
+  }
+
+  const keepPackagesSet = new Set<string>(EXTERNAL_DEPENDENCIES)
+  const currentEdition = IS_SEARCH_FREE_EDITION ? 'search_free' : 'full'
+
+  if (fs.existsSync(EXTERNAL_REQUIRES_MANIFEST_PATH)) {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(EXTERNAL_REQUIRES_MANIFEST_PATH, 'utf8'))
+      const expectedBuildId = (process.env.ALIGHT_BUILD_ID || process.env.GITHUB_SHA || '').trim()
+      if (manifest?.edition && manifest.edition !== currentEdition) {
+        console.warn(
+          `[forge] ⚠️ 忽略跨版本 .external-requires.json (manifest.edition=${manifest.edition}, current=${currentEdition})`
+        )
+      } else if (expectedBuildId && manifest?.buildId && manifest.buildId !== expectedBuildId) {
+        console.warn(
+          `[forge] ⚠️ 忽略陈旧 buildId 的 .external-requires.json (manifest.buildId=${manifest.buildId}, expected=${expectedBuildId})`
+        )
+      } else if (manifest && manifest.packages && typeof manifest.packages === 'object') {
+        for (const pkgName of Object.keys(manifest.packages)) {
+          if (!pkgName || pkgName.startsWith('.') || pkgName.startsWith('/')) continue
+          if (IS_SEARCH_FREE_EDITION && FULL_ONLY_DEP_SET.has(pkgName)) {
+            console.warn(
+              `[forge] ⚠️ search_free 过滤掉 .external-requires.json 中的仅 Full 依赖: ${pkgName}`
+            )
+            continue
+          }
+          keepPackagesSet.add(pkgName)
+        }
+      }
+    } catch (err: any) {
+      console.warn(
+        `[forge] ⚠️ 读取 .external-requires.json 失败（将继续使用 EXTERNAL_DEPENDENCIES 基线）: ${err?.message || err}`
+      )
+    }
+  }
+
+  if (IS_SEARCH_FREE_EDITION) {
+    for (const fullOnlyPkg of FULL_ONLY_DEP_SET) {
+      keepPackagesSet.delete(fullOnlyPkg)
+    }
+  }
+
+  const keepClosureSet = computeKeepClosureSet(lockfileDepsMap, keepPackagesSet)
+  if (IS_SEARCH_FREE_EDITION) {
+    for (const fullOnlyPkg of FULL_ONLY_DEP_SET) {
+      keepClosureSet.delete(fullOnlyPkg)
+    }
+  }
+  const keepAllowedScopes = extractAllowedScopes(keepClosureSet)
+  if (keepClosureSet.size > 0) {
+    console.log(
+      `[forge] 白名单闭包模式已激活 (${currentEdition}): 核心保留包 ${keepPackagesSet.size} 个 -> 传递依赖闭包共 ${keepClosureSet.size} 个包放行，其余 node_modules 默认拒绝`
+    )
+  } else {
+    console.warn(
+      `[forge] ⚠️ 未能从 pnpm-lock.yaml 构建白名单闭包（路径: ${PNPM_LOCK_PATH}），回退到黑名单过滤模式`
+    )
+  }
+
+  const expandedFrontendIgnoreSet = computeExpandedIgnoreSet(
+    FRONTEND_IGNORE_MODULES,
+    PNPM_LOCK_PATH,
+    keepPackagesSet
+  )
+
+  cachedAsarFilterState = {
+    keepPackagesSet,
+    keepClosureSet,
+    keepAllowedScopes,
+    expandedFrontendIgnoreSet
+  }
+  return cachedAsarFilterState
+}
+
+function writeAppUpdateYamlToResources(resourcesDir: string, logPrefix = '[postPackage]'): void {
+  try {
+    const manifestScriptPath = path.join(__dirname, 'pro/scripts/generate-channel-manifest.js')
+    if (fs.existsSync(manifestScriptPath)) {
+      const { writeAppUpdateYaml } = require(manifestScriptPath)
+      const appUpdatePath = writeAppUpdateYaml(
+        resourcesDir,
+        IS_SEARCH_FREE_EDITION
+          ? {
+              channel: 'alight',
+              appName: APP_NAME,
+              r2BaseUrl: 'https://download.iocn.cn/firefly-alight',
+              githubRepo: 'firefly-alight'
+            }
+          : {
+              region: BUILD_REGION,
+              appName: APP_NAME
+            }
+      )
+      console.log(`${logPrefix} ✅ 已生成 app-update.yml: ${appUpdatePath}`)
+    } else {
+      const isIntl = !IS_SEARCH_FREE_EDITION && BUILD_REGION === 'intl'
+      const channel = IS_SEARCH_FREE_EDITION ? 'alight' : isIntl ? 'intl' : 'cn'
+      const updaterCacheDirName = `${APP_NAME}-updater`
+      const content = IS_SEARCH_FREE_EDITION
+        ? `provider: generic\nurl: https://download.iocn.cn/firefly-alight\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+        : isIntl
+          ? `provider: github\nowner: Leonard-Li777\nrepo: firefly-ai-folder-desktop\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+          : `provider: generic\nurl: https://download.iocn.cn/firefly-ai-folder\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(resourcesDir, 'app-update.yml'), content, 'utf8')
+      console.log(`${logPrefix} ✅ 已使用内置模板生成 app-update.yml`)
+    }
+  } catch (err: any) {
+    console.warn(`${logPrefix} ⚠️ 生成 app-update.yml 失败: ${err.message}`)
+  }
+}
+
+// @pitfall: macOS 上 @electron/packager@18.3.5 的执行顺序为 afterCopyExtraResources(this.stagingPath) -> osxSign -> hooks.postPackage。
+// 任何对 <App>.app/Contents/Resources 内文件的增删改或 chmod 必须且只能在 afterCopyExtraResources（签名之前）完成；
+// 若移入 hooks.postPackage 会直接破坏 osxSign 已封装的 CodeResources 密封哈希，导致公证与 Gatekeeper 启动校验失败。
+// 此外，bin/firefly-ai-engine/ 下存在共享 fastfetch/ 与 ORT/DML/VC 运行时，必须按白名单保留，严禁整目录删除，
+// 且严禁误删 models/、bundled-plugins/ 或 configs/text-nsfw-*.json。
+// 核心瘦身实现下沉至 Pro 私仓 `pro/scripts/prune-search-free-resources.js`，公开仓仅保留薄调度壳。
+export function pruneSearchFreeExtraResourcesPreSign(
+  resourcesDir: string,
+  platform: string
+): { removed: string[] } {
+  const {
+    pruneSearchFreeExtraResourcesPreSign: runPrune
+  } = require('./pro/scripts/prune-search-free-resources')
+  return runPrune(resourcesDir, platform, {
+    onWriteAppUpdateYaml: (dir: string) =>
+      writeAppUpdateYamlToResources(dir, '[afterCopyExtraResources]')
+  })
+}
 
 // Windows 签名配置
 const windowsSign: any = {
@@ -870,6 +976,9 @@ const config: ForgeConfig = {
     },
     // 打包前执行的钩子
     prePackage: async () => {
+      // 每次打包前重置 ASAR 白名单闭包缓存，强制重读当次构建刚生成的 build/.external-requires.json
+      invalidateAsarFilterState()
+
       const resolveResourcePath = (relativePath: string): string => {
         const cleanRel = relativePath.replace(/^build[/\\]/, '')
         const proCandidates = [
@@ -933,6 +1042,21 @@ const config: ForgeConfig = {
         )
       }
 
+      // search_free 双向 fail-closed 断言（无条件执行，不受 binDir 是否存在影响）：严禁存在 bundles/bin.7z
+      if (IS_SEARCH_FREE_EDITION) {
+        const stagingBin7zCandidates = [
+          path.join(__dirname, 'build/extraResources/bundles/bin.7z'),
+          resolveResourcePath('build/extraResources/bundles/bin.7z')
+        ]
+        for (const candidate of stagingBin7zCandidates) {
+          if (fs.existsSync(candidate)) {
+            throw new Error(
+              `[prePackage] ❌ search_free 严禁携带 bundles/bin.7z，请清理后重试: ${candidate}`
+            )
+          }
+        }
+      }
+
       const binDir = resolveResourcePath('build/extraResources/bin')
       if (!fs.existsSync(binDir)) {
         console.warn(
@@ -965,23 +1089,48 @@ const config: ForgeConfig = {
         }
 
         // slice-3：同步与校验 Tier 2 引擎二进制 (firefly-ai-engine)
+        // search_free 版已移除 Tier 2 引擎，改为校验共享硬件检测工具 fastfetch（Spec §2.3.1）
         const engineBinDir = path.join(binDir, 'firefly-ai-engine')
-        const engineExeName =
-          process.platform === 'win32' ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
-        const hasDeployedExe = fs.existsSync(path.join(engineBinDir, engineExeName))
-
-        if (hasDeployedExe) {
-          console.log(`[prePackage] ✅ Tier 2 引擎已就绪并内嵌: ${engineBinDir}`)
-        } else {
-          const errMsg = `[prePackage] ❌ 未在 bin 目录找到 Tier 2 引擎可执行文件 (${engineExeName})，请确保先执行 setup-resources`
-          if (
-            process.env.CI ||
-            process.env.GITHUB_ACTIONS ||
-            process.env.NODE_ENV === 'production'
-          ) {
-            throw new Error(errMsg)
+        if (IS_SEARCH_FREE_EDITION) {
+          const fastfetchExeName = process.platform === 'win32' ? 'fastfetch.exe' : 'fastfetch'
+          const fastfetchCandidates = [
+            path.join(binDir, 'fastfetch', fastfetchExeName),
+            path.join(engineBinDir, 'build', 'extraResources', 'bin', 'fastfetch', fastfetchExeName)
+          ]
+          const hasFastfetch = fastfetchCandidates.some(p => fs.existsSync(p))
+          if (hasFastfetch) {
+            console.log(`[prePackage] ✅ search_free 已豁免 firefly-ai-engine，fastfetch 就绪`)
           } else {
-            console.warn(`[prePackage] ⚠️ ${errMsg}`)
+            const errMsg = `[prePackage] ❌ search_free 未在预备 bin 目录发现 ${fastfetchExeName}，请确保先执行 setup-resources`
+            if (
+              process.env.CI ||
+              process.env.GITHUB_ACTIONS ||
+              process.env.NODE_ENV === 'production'
+            ) {
+              throw new Error(errMsg)
+            }
+            console.warn(
+              `[prePackage] ⚠️ search_free 未在预备 bin 目录发现 ${fastfetchExeName}（将在 postPackage 门禁中继续严格校验）`
+            )
+          }
+        } else {
+          const engineExeName =
+            process.platform === 'win32' ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
+          const hasDeployedExe = fs.existsSync(path.join(engineBinDir, engineExeName))
+
+          if (hasDeployedExe) {
+            console.log(`[prePackage] ✅ Tier 2 引擎已就绪并内嵌: ${engineBinDir}`)
+          } else {
+            const errMsg = `[prePackage] ❌ 未在 bin 目录找到 Tier 2 引擎可执行文件 (${engineExeName})，请确保先执行 setup-resources`
+            if (
+              process.env.CI ||
+              process.env.GITHUB_ACTIONS ||
+              process.env.NODE_ENV === 'production'
+            ) {
+              throw new Error(errMsg)
+            } else {
+              console.warn(`[prePackage] ⚠️ ${errMsg}`)
+            }
           }
         }
       }
@@ -1258,14 +1407,24 @@ const config: ForgeConfig = {
           ? path.join(outputPath, `${APP_NAME}.app`, 'Contents', 'Resources')
           : path.join(outputPath, 'resources')
 
-        // 修复可执行权限
+        // search_free 三端对称双向 fail-closed 断言：严禁携带 bundles/bin.7z
+        if (IS_SEARCH_FREE_EDITION) {
+          const bin7zPathAllPlatforms = path.join(resourcesDir, 'bundles', 'bin.7z')
+          if (fs.existsSync(bin7zPathAllPlatforms)) {
+            throw new Error(
+              `[postPackage] ❌ search_free 严禁携带 bundles/bin.7z: ${bin7zPathAllPlatforms}`
+            )
+          }
+        }
+
+        // 修复可执行权限（macOS search_free 已在签名之前的 afterCopyExtraResources 完成，postPackage 对 Contents/Resources 严格只读）
         if (isDarwin || isLinux) {
           const bundlesDir = path.join(resourcesDir, 'bundles')
           const bin7zPath = path.join(bundlesDir, 'bin.7z')
           const binDir = path.join(resourcesDir, 'bin')
           const { execSync } = require('child_process')
 
-          if (fs.existsSync(bin7zPath)) {
+          if (!IS_SEARCH_FREE_EDITION && fs.existsSync(bin7zPath)) {
             console.log(`[postPackage] 检测到静态资源包 ${bin7zPath}，正在解压到 ${binDir}...\n`)
             try {
               if (!fs.existsSync(binDir)) {
@@ -1283,7 +1442,7 @@ const config: ForgeConfig = {
             }
           }
 
-          if (fs.existsSync(binDir)) {
+          if (!(isDarwin && IS_SEARCH_FREE_EDITION) && fs.existsSync(binDir)) {
             console.log(`[postPackage] 正在通过文件头魔数嗅探精准修复目录权限: ${binDir}\n`)
             const { applyPreciseBinPermissions } = require('./pro/scripts/lib/bin-permissions')
             applyPreciseBinPermissions(binDir)
@@ -1294,43 +1453,9 @@ const config: ForgeConfig = {
         }
 
         // 生成 electron-updater 客户端所需的 resources/app-update.yml
-        try {
-          const manifestScriptPath = path.join(
-            __dirname,
-            'pro/scripts/generate-channel-manifest.js'
-          )
-          if (fs.existsSync(manifestScriptPath)) {
-            const { writeAppUpdateYaml } = require(manifestScriptPath)
-            const appUpdatePath = writeAppUpdateYaml(
-              resourcesDir,
-              IS_SEARCH_FREE_EDITION
-                ? {
-                    channel: 'alight',
-                    appName: APP_NAME,
-                    r2BaseUrl: 'https://download.iocn.cn/firefly-alight',
-                    githubRepo: 'firefly-alight'
-                  }
-                : {
-                    region: BUILD_REGION,
-                    appName: APP_NAME
-                  }
-            )
-            console.log(`[postPackage] ✅ 已生成 app-update.yml: ${appUpdatePath}`)
-          } else {
-            const isIntl = !IS_SEARCH_FREE_EDITION && BUILD_REGION === 'intl'
-            const channel = IS_SEARCH_FREE_EDITION ? 'alight' : isIntl ? 'intl' : 'cn'
-            const updaterCacheDirName = `${APP_NAME}-updater`
-            const content = IS_SEARCH_FREE_EDITION
-              ? `provider: generic\nurl: https://download.iocn.cn/firefly-alight\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
-              : isIntl
-                ? `provider: github\nowner: Leonard-Li777\nrepo: firefly-ai-folder-desktop\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
-                : `provider: generic\nurl: https://download.iocn.cn/firefly-ai-folder\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
-            fs.mkdirSync(resourcesDir, { recursive: true })
-            fs.writeFileSync(path.join(resourcesDir, 'app-update.yml'), content, 'utf8')
-            console.log(`[postPackage] ✅ 已使用内置模板生成 app-update.yml`)
-          }
-        } catch (err: any) {
-          console.warn(`[postPackage] ⚠️ 生成 app-update.yml 失败: ${err.message}`)
+        // macOS search_free 已在签名之前（afterCopyExtraResources）写入，严禁在签名之后写 Contents/Resources
+        if (!(isDarwin && IS_SEARCH_FREE_EDITION)) {
+          writeAppUpdateYamlToResources(resourcesDir, '[postPackage]')
         }
 
         // P1 产物瘦身：裁剪无关 Chromium 语言包、Windows exiftool 混入的 Unix 源码与 .pod、以及 firefly-ai-engine 重复版本目录
@@ -1436,7 +1561,8 @@ const config: ForgeConfig = {
           'extraResources',
           'bin'
         )
-        if (fs.existsSync(engineExtraBinDir)) {
+        // macOS search_free 已在签名之前的 afterCopyExtraResources 中完成裁剪，postPackage 严禁修改 Contents/Resources
+        if (!(isDarwin && IS_SEARCH_FREE_EDITION) && fs.existsSync(engineExtraBinDir)) {
           const canonicalToolDirs = ['fastfetch', 'llama-model-download']
           let removedEngineDupes = 0
           for (const tool of canonicalToolDirs) {
@@ -1465,7 +1591,10 @@ const config: ForgeConfig = {
           const verifyRes = runVerifyBundleIntegrity({
             out: outputPath,
             platform,
-            arch,
+            arch: resolvedArch,
+            edition: IS_SEARCH_FREE_EDITION ? 'search_free' : 'full',
+            product: IS_SEARCH_FREE_EDITION ? 'alight' : 'desktop',
+            packageKind: ALIGHT_PACKAGE_KIND,
             desktopRoot: __dirname,
             externalManifestPath: path.join(__dirname, 'build', '.external-requires.json'),
             expectSigned: FLAGS.IS_CODESIGNING_ENABLED && platform === 'win32'
@@ -1572,6 +1701,32 @@ const config: ForgeConfig = {
         callback()
       }
     ],
+    // 签名之前执行的单一串行 extraResources 瘦身钩子（Spec §2.3.1 / Ticket 07）：
+    // 在 osxSign 封印 Contents/Resources 之前清理 search_free 死资产、校验无 bundles/bin.7z 并完成权限与 app-update.yml 落盘。
+    afterCopyExtraResources: [
+      (
+        buildPath: string,
+        _electronVersion: string,
+        platform: string,
+        _arch: string,
+        callback: (err?: Error | null) => void
+      ) => {
+        if (!IS_SEARCH_FREE_EDITION) {
+          callback()
+          return
+        }
+        try {
+          const {
+            resolvePackagedResourcesDir
+          } = require('./pro/scripts/prune-search-free-resources')
+          const resourcesDir = resolvePackagedResourcesDir(buildPath, platform, APP_NAME)
+          pruneSearchFreeExtraResourcesPreSign(resourcesDir, platform)
+          callback()
+        } catch (err) {
+          callback(err instanceof Error ? err : new Error(String(err)))
+        }
+      }
+    ],
     // 覆盖已存在的输出目录
     overwrite: true,
     // 强制解析并复制符号链接的实际内容，避免平台差异导致的错误
@@ -1616,7 +1771,8 @@ const config: ForgeConfig = {
     },
 
     // extraResources 配置 - 由 products/desktop.resources.json 唯一权威清单自动派生顶层资源目录；
-    // search_free offline 离线整包模式额外挂载只读预解压内置插件目录 build/extraResources/bundled-plugins
+    // search_free offline 离线整包模式仅挂载只读预解压内置插件目录 build/extraResources/bundled-plugins
+    // （零拷贝直读 _shared/emb-391b9a03，不再挂载冗余的 bundled-models 目录，Spec §2.3.3）
     extraResource: (() => {
       if (!IS_SEARCH_FREE_EDITION || ALIGHT_PACKAGE_KIND !== 'offline') {
         return DERIVED_EXTRA_RESOURCES
@@ -1624,9 +1780,6 @@ const config: ForgeConfig = {
       const extras = [...DERIVED_EXTRA_RESOURCES]
       if (fs.existsSync(path.resolve(__dirname, 'build/extraResources/bundled-plugins'))) {
         extras.push('build/extraResources/bundled-plugins')
-      }
-      if (fs.existsSync(path.resolve(__dirname, 'build/extraResources/bundled-models'))) {
-        extras.push('build/extraResources/bundled-models')
       }
       return extras
     })(),
@@ -1711,9 +1864,19 @@ const config: ForgeConfig = {
           return true
         }
 
+        // search_free 硬拦截：即使在降级路径下也严禁任何 FULL_ONLY_EXTERNAL_DEPENDENCIES 进入 app.asar
+        if (IS_SEARCH_FREE_EDITION) {
+          const allPkgsInPathForFullOnly = extractAllPkgNamesFromRelPath(relativePath)
+          for (const pkg of allPkgsInPathForFullOnly) {
+            if (FULL_ONLY_DEP_SET.has(pkg)) return true
+          }
+        }
+
         // 白名单闭包优先模式（#127）：若已从 pnpm-lock.yaml 计算出有效传递依赖闭包，
-        // 仅放行 KEEP_PACKAGES_SET 及其传递依赖，彻底免疫 pnpm 升级或新增前端包导致的 ASAR 泄漏；
+        // 仅放行 keepPackagesSet 及其传递依赖，彻底免疫 pnpm 升级或新增前端包导致的 ASAR 泄漏；
         // 无锁文件降级场景返回 null，平滑回退到既有黑名单与模式匹配。
+        const { keepPackagesSet, keepClosureSet, keepAllowedScopes, expandedFrontendIgnoreSet } =
+          getAsarFilterState()
         const whitelistDecision = shouldIgnoreNodeModulesByWhitelist(relativePath, {
           keepClosureSet,
           allowedScopes: keepAllowedScopes
@@ -1737,7 +1900,7 @@ const config: ForgeConfig = {
           if (
             shouldIgnorePnpmVdirPath(relativePath, {
               expandedIgnoreSet: expandedFrontendIgnoreSet,
-              keepPackagesSet: KEEP_PACKAGES_SET,
+              keepPackagesSet,
               baseIgnorePatterns: FRONTEND_IGNORE_MODULES,
               matchesIgnorePattern
             })
@@ -1994,11 +2157,15 @@ const config: ForgeConfig = {
             ? `firefly-alight-${packageJson.version}-setup-${process.arch}.exe`
             : `firefly-ai-folder-${packageJson.version}-setup-full-${process.arch}.exe`,
           differentialPackage: true, // 开启差分包生成 (.blockmap)，安装包已控制在 1GB 安全水位线内
-          displayLanguageSelector: false
+          displayLanguageSelector: false,
+          // 熵分级压缩（Spec §2.3.1）：search_free offline 携带高熵密文 *.ffpc / semantic.pack，
+          // 避免 maximum LZMA 在不可压缩密文上空耗数分钟构建时间
+          ...(IS_SEARCH_FREE_EDITION ? { compression: 'normal' } : {})
         },
         getAppBuilderConfig: async () => ({
           productName: IS_SEARCH_FREE_EDITION ? 'firefly-alight' : 'firefly-ai-folder',
           copyright: 'Copyright © 2026 李伦',
+          ...(IS_SEARCH_FREE_EDITION ? { compression: 'normal' } : {}),
           win: {
             executableName: EXECUTABLE_NAME
           },

@@ -17,6 +17,62 @@ import {
   getOccupiedTcpPortsSync,
   selectAvailablePortInSlotSync
 } from './pro/packages/shared/src/utils/port-utils'
+import { FULL_ONLY_EXTERNAL_DEPENDENCIES } from './src/shared/edition/edition-manifest'
+
+const FULL_ONLY_DEP_SET = new Set<string>(FULL_ONLY_EXTERNAL_DEPENDENCIES)
+
+function extractPackageNameFromSpecifier(spec: string): string | null {
+  if (!spec || spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('\0')) {
+    return null
+  }
+  return spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]
+}
+
+// search_free 全链路仅 Full 依赖阻断插件（Spec §2.3.1 / Ticket 07）：
+// 覆盖 main / preload / renderer，将任何漏网的 FULL_ONLY_EXTERNAL_DEPENDENCIES 重定向至
+// 运行时延迟抛错虚拟桩（仅在实际调用/构造时抛出 EDITION_NOT_SUPPORTED，避免顶层导入崩溃）。
+function createSearchFreeFullOnlyStubPlugin() {
+  const STUB_PREFIX = '\0search-free-full-only-stub:'
+  return {
+    name: 'strip-search-free-full-only-deps',
+    enforce: 'pre' as const,
+    resolveId(source: string) {
+      if (process.env.FIREFLY_EDITION !== 'search_free') return null
+      const pkgName = extractPackageNameFromSpecifier(source)
+      if (pkgName && FULL_ONLY_DEP_SET.has(pkgName)) {
+        return `${STUB_PREFIX}${pkgName}`
+      }
+      return null
+    },
+    load(id: string) {
+      if (!id.startsWith(STUB_PREFIX)) return null
+      const pkgName = id.slice(STUB_PREFIX.length)
+      return {
+        code: [
+          `const __pkg = ${JSON.stringify(pkgName)};`,
+          `function __editionNotSupported() {`,
+          `  const err = new Error('EDITION_NOT_SUPPORTED: "' + __pkg + '" is not available in search_free edition');`,
+          `  err.code = 'EDITION_NOT_SUPPORTED';`,
+          `  throw err;`,
+          `}`,
+          `const __stub = new Proxy(function () { __editionNotSupported(); }, {`,
+          `  apply() { __editionNotSupported(); },`,
+          `  construct() { __editionNotSupported(); },`,
+          `  get(_target, prop) {`,
+          `    if (prop === '__esModule') return true;`,
+          `    if (prop === 'default') return __stub;`,
+          `    if (prop === Symbol.toStringTag) return 'SearchFreeEditionStub';`,
+          `    if (prop === 'then') return undefined;`,
+          `    return __stub;`,
+          `  }`,
+          `});`,
+          `export default __stub;`
+        ].join('\n'),
+        syntheticNamedExports: true
+      }
+    }
+  }
+}
 
 const require = createRequire(import.meta.url)
 const jszipMinPath = require.resolve('jszip/dist/jszip.min.js')
@@ -692,6 +748,19 @@ export default defineConfig(({ command, mode }) => {
           name: 'ff-main-bundle-audit',
           apply: 'build',
           enforce: 'pre',
+          buildStart() {
+            // 每次构建启动前先删除陈旧的 build/.external-requires.json，杜绝 full -> search_free 串联串味
+            const staleManifestPath = path.resolve(__dirname, 'build', '.external-requires.json')
+            try {
+              if (fs.existsSync(staleManifestPath)) {
+                fs.unlinkSync(staleManifestPath)
+              }
+            } catch (err) {
+              console.warn(
+                `[vite-config] ⚠️ 清理陈旧 .external-requires.json 失败: ${(err as Error).message}`
+              )
+            }
+          },
           generateBundle(_options, bundle) {
             const dangling: string[] = []
             const builtins = new Set([
@@ -825,6 +894,13 @@ export default defineConfig(({ command, mode }) => {
             const manifestDir = path.resolve(__dirname, 'build')
             fs.mkdirSync(manifestDir, { recursive: true })
             const manifestPath = path.join(manifestDir, '.external-requires.json')
+            const currentEdition =
+              process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+            const buildId =
+              process.env.ALIGHT_BUILD_ID ||
+              process.env.GITHUB_SHA ||
+              process.env.BUILD_ID ||
+              `build-${Date.now()}`
             const serializedPackages: Record<string, string[]> = {}
             for (const pkg of Object.keys(packagesMap).sort()) {
               serializedPackages[pkg] = Array.from(packagesMap[pkg]).sort()
@@ -833,7 +909,9 @@ export default defineConfig(({ command, mode }) => {
               manifestPath,
               JSON.stringify(
                 {
-                  schemaVersion: 1,
+                  schemaVersion: 2,
+                  edition: currentEdition,
+                  buildId,
                   generatedAt: new Date().toISOString(),
                   protectedChunks: Array.from(protectedChunks).sort(),
                   packages: serializedPackages
@@ -843,6 +921,15 @@ export default defineConfig(({ command, mode }) => {
               ),
               'utf8'
             )
+
+            if (currentEdition === 'search_free') {
+              const leakedFullOnly = Object.keys(serializedPackages).filter(pkg =>
+                FULL_ONLY_DEP_SET.has(pkg)
+              )
+              if (leakedFullOnly.length > 0) {
+                this.error(`[search_free] main 产物泄漏仅 Full 依赖: ${leakedFullOnly.join(', ')}`)
+              }
+            }
 
             if (dangling.length > 0) {
               const detail = dangling.join('、')
@@ -866,6 +953,7 @@ export default defineConfig(({ command, mode }) => {
             }
           }
         },
+        createSearchFreeFullOnlyStubPlugin(),
         {
           // search_free 构建期隔离：electron-llamaIndex-service 桶文件同时导出共享 infra 与生成式单例，
           // full-generative-adapter 已被编译期 DCE 剔除，此处通过 resolveId/load 将 LlamaIndexAIService
@@ -1151,7 +1239,9 @@ export default defineConfig(({ command, mode }) => {
             // 必须声明为 external 以防止打包器将其原生二进制文件（.node）错误地捆绑进构建产物，
             // 否则在 Windows 上运行时会报 "not a valid Win32 application" 错误
             'fsevents'
-          ]
+          ].filter(
+            dep => process.env.FIREFLY_EDITION !== 'search_free' || !FULL_ONLY_DEP_SET.has(dep)
+          )
         }
       }
     },
@@ -1230,7 +1320,7 @@ export default defineConfig(({ command, mode }) => {
           'react-dom': resolveNodeModule('react-dom')
         }
       },
-      plugins: [rewriteRelativeRequire],
+      plugins: [createSearchFreeFullOnlyStubPlugin(), rewriteRelativeRequire],
       build: {
         emptyOutDir: command === 'build',
         sourcemap: !isProd,
@@ -1409,7 +1499,8 @@ export default defineConfig(({ command, mode }) => {
         patchGltfDracoPlugin({
           publicDir: path.resolve(__dirname, 'public'),
           outViewerDir: path.resolve(__dirname, outDirName, 'renderer', 'file-viewer')
-        })
+        }),
+        createSearchFreeFullOnlyStubPlugin()
       ].filter(Boolean) as any,
       // 当 NO_MAIN_RESTART=true 时禁用 HMR 热更新
       // 强制 IPv4 地址避免 Windows 下 IPv6 (::1) 绑定权限问题

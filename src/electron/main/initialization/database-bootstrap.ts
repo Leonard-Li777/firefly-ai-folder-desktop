@@ -4,7 +4,7 @@
  */
 
 import { app } from 'electron'
-import { logger, LogCategory } from '@firefly/shared'
+import { logger, LogCategory, PluginPathResolver } from '@firefly/shared'
 import type { LanguageCode } from '@firefly/types'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
@@ -41,6 +41,135 @@ import { getEditionPolicy, type EditionPolicy } from '../../../shared/edition'
 import { bootstrapAlightBundledModel } from '../ai/alight-bundled-model-bootstrap'
 import { resolveAlightSourceDbPath } from '../migration/alight-inheritance'
 import * as fs from 'fs'
+
+export interface AlightEpoch1AnchorResult {
+  ok: boolean
+  anchored: boolean
+  skippedReason?: string
+  verifyMode?: string
+  copiedBytes: 0
+  existingServingEpoch?: number
+  error?: string
+}
+
+/**
+ * 萤核千寻（search_free）零拷贝 Trust-Ready 校验与单事务幂等 Epoch 1 锚定。
+ *
+ * 契约（Post-v1.8 Spec §2.3.1）：
+ * 1. 通过已初始化的 PluginPathResolver 解析只读共享根 `_shared/emb-391b9a03`（零拷盘）；
+ * 2. 先通过 Trust-Ready（.ready.json + stat.size + buildId，失败回退全量流式 SHA-256，仍失败 fail-closed）校验；
+ * 3. 在单一 SQLite IMMEDIATE 事务内检查是否存在任何 `status = 'serving'` epoch：
+ *    仅当不存在任何 `serving` epoch 时激活 `engine_gemma_unified` 并写入 `epoch = 1 (768, 768, 'serving')`，
+ *    若已存在则保持原状绝不覆盖。
+ */
+export function anchorAlightEpoch1IfNeeded(
+  db: NonNullable<typeof databaseService.db>,
+  options?: {
+    pluginsRootDir?: string
+    expectedBuildId?: string
+  }
+): AlightEpoch1AnchorResult {
+  let pluginsRoot: string
+  try {
+    pluginsRoot = options?.pluginsRootDir ?? PluginPathResolver.getPluginsRootDir()
+  } catch (err) {
+    return {
+      ok: false,
+      anchored: false,
+      copiedBytes: 0,
+      skippedReason: 'plugin_path_resolver_uninitialized',
+      error: err instanceof Error ? err.message : String(err)
+    }
+  }
+
+  const gemmaSharedDir = PluginPathResolver.getSharedResourceDirForRoot(pluginsRoot, 'emb-391b9a03')
+  if (!fs.existsSync(path.join(gemmaSharedDir, '.ready.json'))) {
+    return {
+      ok: false,
+      anchored: false,
+      copiedBytes: 0,
+      skippedReason: 'ready_marker_missing',
+      error: `Missing bundled _shared/emb-391b9a03/.ready.json under ${pluginsRoot}`
+    }
+  }
+
+  const bootRes = bootstrapAlightBundledModel({
+    bundledDir: gemmaSharedDir,
+    expectedBuildId: options?.expectedBuildId
+  })
+  if (!bootRes.ok) {
+    return {
+      ok: false,
+      anchored: false,
+      copiedBytes: 0,
+      verifyMode: bootRes.verifyMode,
+      error: bootRes.error || 'Trust-Ready verification failed'
+    }
+  }
+
+  const tx = db.transaction(() => {
+    const existingServing = db
+      .prepare(
+        "SELECT epoch, module_id, text_dim, image_dim FROM embedding_epochs WHERE status = 'serving' LIMIT 1"
+      )
+      .get() as
+      | { epoch: number; module_id: string; text_dim: number; image_dim: number }
+      | undefined
+
+    if (existingServing) {
+      return {
+        anchored: false,
+        existingServingEpoch: existingServing.epoch
+      }
+    }
+
+    const now = Date.now()
+    // 排他槽同步：仅在无 serving epoch 时确保 engine_gemma_unified 为唯一 active base_embedding
+    try {
+      db.prepare(
+        "UPDATE builtin_modules SET install_state = 'installed', updated_at = ? WHERE capability_slot = 'base_embedding' AND install_state = 'active' AND id != 'engine_gemma_unified'"
+      ).run(now)
+      db.prepare(
+        "UPDATE builtin_modules SET install_state = 'active', updated_at = ? WHERE id = 'engine_gemma_unified'"
+      ).run(now)
+    } catch (modErr) {
+      logger.warn(
+        LogCategory.MAIN,
+        '[AlightBootstrap] 同步激活 builtin_modules.engine_gemma_unified 失败（继续锚定 Epoch 1）:',
+        modErr
+      )
+    }
+
+    const existingEpoch1 = db
+      .prepare('SELECT epoch, status FROM embedding_epochs WHERE epoch = 1 LIMIT 1')
+      .get() as { epoch: number; status: string } | undefined
+
+    if (existingEpoch1) {
+      db.prepare(
+        "UPDATE embedding_epochs SET module_id = 'engine_gemma_unified', text_dim = 768, image_dim = 768, status = 'serving', reindex_cursor = NULL WHERE epoch = 1"
+      ).run()
+    } else {
+      db.prepare(
+        "INSERT INTO embedding_epochs (epoch, module_id, text_dim, image_dim, status, created_at, reindex_cursor) VALUES (1, 'engine_gemma_unified', 768, 768, 'serving', ?, NULL)"
+      ).run(now)
+    }
+
+    return {
+      anchored: true,
+      existingServingEpoch: undefined
+    }
+  })
+
+  const txResult = tx.immediate()
+  return {
+    ok: true,
+    anchored: txResult.anchored,
+    copiedBytes: 0,
+    verifyMode: bootRes.verifyMode,
+    existingServingEpoch: txResult.existingServingEpoch,
+    ...(txResult.anchored ? {} : { skippedReason: 'serving_epoch_exists' })
+  }
+}
 
 /**
  * 初始化数据库及依赖于数据库的服务
@@ -118,33 +247,37 @@ export async function initDatabaseCore(
 
     unifiedModelManager.ensureLoaded(true)
 
-    // 萤核千寻（search_free）冷启动：若内置 engine_gemma_unified 模型包存在，执行哈希校验并锚定 Epoch 1
-    if (getEditionPolicy().isSearchFree) {
+    // 萤核千寻（search_free）冷启动：通过 PluginPathResolver 执行零拷贝 Trust-Ready 校验并单事务幂等锚定 Epoch 1
+    if (getEditionPolicy().isSearchFree && databaseService.db) {
       try {
-        const bundledDir = path.join(
-          process.resourcesPath || app.getAppPath(),
-          'bundled-models',
-          'engine_gemma_unified'
-        )
-        const targetModelsDir = path.join(app.getPath('userData'), 'models')
-        if (fs.existsSync(path.join(bundledDir, 'manifest.json'))) {
-          const bootRes = bootstrapAlightBundledModel({ bundledDir, targetModelsDir })
-          if (!bootRes.ok) {
+        const expectedBuildId =
+          (process.env.ALIGHT_BUILD_ID || process.env.GITHUB_SHA || '').trim() ||
+          (typeof app?.getVersion === 'function' ? app.getVersion() : undefined)
+        const anchorRes = anchorAlightEpoch1IfNeeded(databaseService.db, {
+          expectedBuildId
+        })
+        if (!anchorRes.ok) {
+          if (anchorRes.skippedReason !== 'ready_marker_missing') {
             logger.warn(
               LogCategory.MAIN,
-              `[AlightBootstrap] 内置模型校验未通过: ${bootRes.error || 'unknown'}`
-            )
-          } else {
-            logger.info(
-              LogCategory.MAIN,
-              `[AlightBootstrap] 已锚定内置模型 ${bootRes.moduleId}@${bootRes.version} (dim=${bootRes.dim}, epoch=${bootRes.epoch})`
+              `[AlightBootstrap] 内置模型 Trust-Ready 校验未通过: ${anchorRes.error || anchorRes.skippedReason || 'unknown'}`
             )
           }
+        } else if (anchorRes.anchored) {
+          logger.info(
+            LogCategory.MAIN,
+            `[AlightBootstrap] 零拷贝校验通过 (${anchorRes.verifyMode}) 并已单事务锚定 Epoch 1 (engine_gemma_unified, 768d/768d, copiedBytes=0)`
+          )
+        } else {
+          logger.debug(
+            LogCategory.MAIN,
+            `[AlightBootstrap] 检测到已有 serving epoch=${anchorRes.existingServingEpoch}，保持原状跳过覆写 (${anchorRes.verifyMode})`
+          )
         }
       } catch (bootErr) {
         logger.warn(LogCategory.MAIN, '[AlightBootstrap] 内置模型冷启检查异常:', bootErr)
       }
-    } else if (region) {
+    } else if (!getEditionPolicy().isSearchFree && region) {
       // 完整版冷启动：探测同机是否存在萤核千寻源库以供纯净空库热继承链路感知
       try {
         const appDataDir = app.getPath('appData')
