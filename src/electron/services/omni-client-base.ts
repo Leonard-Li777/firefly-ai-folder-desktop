@@ -9,6 +9,7 @@
  *    （TaxonomyAliasCache 内存总线已按主设计废除，展示别名一律分表直查）
  */
 
+import { FFV1_CONTENT_TYPE, decodeFfv1VectorResponse, isFfv1ContentType } from '@pro'
 import { LogCategory, logger } from '@firefly/shared'
 import { processReaper } from '../main/process-reaper'
 import { omniService, type OmniFetchOptions } from '../runtime-services/system/omni-service'
@@ -924,12 +925,16 @@ export class OmniClientBase {
     }
     try {
       const includeVectors = options?.includeVectors ?? true
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(includeVectors ? { Accept: `${FFV1_CONTENT_TYPE}, application/json` } : {})
+      }
       const res = await this.fetchOmni(`${this.getBaseUrl()}/api/v1/vector/get`, {
         method: 'POST',
         kind: 'call',
         timeoutMs,
         signal: options?.signal,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(
           includeVectors
             ? { fileFingerprints, dim }
@@ -942,6 +947,25 @@ export class OmniClientBase {
           `[OmniClient] HTTP ${res.status} /api/v1/vector/get`
         )
         return null
+      }
+      const contentType = res.headers?.get?.('content-type')
+      if (includeVectors && isFfv1ContentType(contentType)) {
+        const rawBuf = new Uint8Array(await res.arrayBuffer())
+        const decoded = decodeFfv1VectorResponse(rawBuf)
+        const vectors: Array<{ fileFingerprint: string; vector: number[]; encoderId: number }> = []
+        for (let i = 0; i < decoded.entries.length && i < fileFingerprints.length; i++) {
+          const entry = decoded.entries[i]
+          if (!entry) continue
+          vectors.push({
+            fileFingerprint: fileFingerprints[i],
+            vector: Array.from(entry.vector),
+            encoderId: entry.encoderId
+          })
+        }
+        return {
+          vectors,
+          count: vectors.length
+        }
       }
       return (await res.json()) as OmniVectorGetResponse
     } catch (err) {

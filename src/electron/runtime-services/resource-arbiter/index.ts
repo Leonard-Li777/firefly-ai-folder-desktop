@@ -30,7 +30,6 @@ export function registerOmniEndpointProvider(provider: OmniEndpointProvider): vo
 }
 
 export const liveQueueYieldAdapter = new LiveQueueYieldAdapter()
-export const liveTelemetryAdapter = new LiveHostAndEngineTelemetryAdapter()
 export const liveProcessTreeAdapter = new LiveProcessTreeAdapter()
 export const liveOmniVaultAdapter = new OmniVaultHttpAdapter({
   getBaseUrl: () => {
@@ -52,8 +51,13 @@ export const liveOmniVaultAdapter = new OmniVaultHttpAdapter({
     return process.env.FIREFLY_OMNI_TOKEN?.trim() || null
   }
 })
+export const liveTelemetryAdapter = new LiveHostAndEngineTelemetryAdapter(undefined, {
+  probeOmniMemoryMb: () => liveOmniVaultAdapter.probeTargetMemoryMb('omni_ort'),
+  probeOmniHostSystem: () => liveOmniVaultAdapter.probeHostSystemTelemetry()
+})
 
-const defaultShadowMode = process.env.FIREFLY_RESOURCE_ARBITER_MODE !== 'enforced'
+// Post-v1.8 切入 enforced 默认模式；仅当显式配置 FIREFLY_RESOURCE_ARBITER_MODE=shadow 时退回观测模式
+const defaultShadowMode = process.env.FIREFLY_RESOURCE_ARBITER_MODE === 'shadow'
 
 export const resourceArbiter = new ResourceArbiter({
   telemetryPort: liveTelemetryAdapter,

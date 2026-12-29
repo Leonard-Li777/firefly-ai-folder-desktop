@@ -12,12 +12,14 @@ export const PRIORITY_RANK: Readonly<Record<Priority, number>> = {
   P3: 3
 }
 
-export type TargetId =
+export type BuiltinTargetId =
   | 'ai_engine_llm'
   | 'ai_engine_mt'
   | 'ai_engine_wemm'
   | 'omni_ort'
   | 'inproc_ram_burst'
+
+export type TargetId = BuiltinTargetId | `plugin:${string}`
 
 export type ExecutionProvider = 'cuda' | 'vulkan' | 'dml' | 'cpu'
 
@@ -31,6 +33,34 @@ export type ResidencyState = 'absent' | 'loading' | 'ready' | 'evicting'
 
 /** 分维遥测新鲜度四态 */
 export type TelemetryFreshness = 'live' | 'stale' | 'unknown' | 'unsupported'
+
+/** 适配器/目标级统一内存架构三态 */
+export type UmaStatus = 'confirmed_uma' | 'confirmed_discrete' | 'unknown'
+
+/** 目标级显存归属桶（单活跃 dGPU 模型：RAM 桶或 dGPU 独立 VRAM 桶） */
+export type VramDomainBucket = 'ram' | 'dgpu_vram'
+
+export interface PerAdapterVramTelemetry {
+  readonly adapterIndex: number
+  readonly name: string
+  readonly luid: string
+  readonly dedicatedTotalMb: number
+  readonly dedicatedUsedMb: number | null
+  readonly sharedSystemMb: number
+  readonly umaStatus: UmaStatus
+  readonly isDiscrete: boolean
+}
+
+export interface HostSystemTelemetry {
+  readonly platform: string
+  readonly totalRamMb: number
+  readonly availableRamMb: number
+  readonly commitLimitMb: number | null
+  readonly commitUsedMb: number | null
+  readonly commitFreeMb: number | null
+  readonly perAdapterVram: readonly PerAdapterVramTelemetry[]
+  readonly globalUnifiedMemory: boolean
+}
 
 export interface TelemetryDimension {
   readonly freeMb: number | null
@@ -47,6 +77,10 @@ export interface ResourceTelemetrySnapshot {
   readonly vram: TelemetryDimension
   readonly commitCharge: TelemetryDimension
   readonly unifiedMemory: boolean
+  /** 宿主机全平台系统内存与多适配器 LUID 探针快照（来自 Omni /v1/runtime/memory） */
+  readonly hostSystem?: HostSystemTelemetry
+  /** 当前活跃默认 GPU 适配器 LUID（混合双卡本场景按目标区分 iGPU / dGPU） */
+  readonly activeAdapterLuid?: string
   /** 目标级实时驻留估算（MB），用于采样纪元围栏核销 */
   readonly perTargetResidentMb?: Partial<Record<TargetId, number>>
   /** 目标级当前物理状态快照 */
@@ -60,6 +94,12 @@ export interface TargetDemandEstimate {
   readonly mode?: TargetResourceMode
   /** 用于 historicalPeakEstimate 查找的键，如 `omni_ort:clip_zh` */
   readonly profileKey?: string
+  /** 目标是否使用 GPU（显式 false 时强制 vramMb = 0） */
+  readonly targetUsesGpu?: boolean
+  /** 目标绑定的 GPU 适配器 LUID（混合双卡本精准归属 iGPU UMA 或 dGPU） */
+  readonly adapterLuid?: string
+  /** 目标级显式 UMA 三态覆盖（优先于全局 unifiedMemory） */
+  readonly umaStatus?: UmaStatus
 }
 
 export interface AdmitRequest {
@@ -103,6 +143,7 @@ export type RejectReason =
   | 'telemetry_unknown_blocked'
   | 'p0_conflict'
   | 'arbiter_not_initialized'
+  | 'plugin_mem_guard_cap_exceeded'
 
 export interface LeaseHandle {
   readonly leaseId: string
@@ -115,7 +156,7 @@ export interface LeaseHandle {
   readonly admittedAt: number
   readonly deadlineAt: number
   release: () => Promise<void>
-  markReady: (target?: TargetId, actualResidentMb?: number) => void
+  markReady: (target?: TargetId, actualResidentMb?: number, sampleAt?: number) => void
   touchHeartbeat: () => void
   isReleased: () => boolean
 }
@@ -186,10 +227,10 @@ export interface ArbiterSnapshot {
   readonly memoryPressureActive: boolean
 }
 
-/** 驱逐结果（区分真实释放、忙碌跳过与不可中断例外） */
+/** 驱逐结果（区分真实释放、已缺席、忙碌跳过与不可中断例外） */
 export interface TargetEvictResult {
   readonly target: TargetId
-  readonly status: 'evicted' | 'skipped_busy' | 'unsupported' | 'failed'
+  readonly status: 'evicted' | 'already_absent' | 'skipped_busy' | 'unsupported' | 'failed'
   readonly releasedMb?: number
   readonly expectedEpochMatched?: boolean
   readonly error?: string
@@ -208,6 +249,9 @@ export interface RuntimeTargetPort {
     expectedEpoch: number
     deadlineAt: number
     reason: string
+    deficitMb?: number
+    forceTopology?: boolean
+    allowedSlotIds?: readonly string[]
   }): Promise<TargetEvictResult>
   probeTargetMemoryMb?(target: TargetId): Promise<{ residentMb: number; supported: boolean }>
 }
@@ -246,3 +290,7 @@ export const DEFAULT_LEASE_TTL_MS = 60_000
 export const DEFAULT_RAM_SAFETY_FLOOR_MB = 1024
 export const DEFAULT_VRAM_SAFETY_FLOOR_MB = 512
 export const DEFAULT_COMMIT_SAFETY_FLOOR_MB = 1024
+/** 非 UMA 独显在 VRAM 遥测 unknown/unsupported 时的静态保守预算（MB），避免 enforced 模式误杀 */
+export const CONSERVATIVE_STATIC_VRAM_BUDGET_MB = 4096
+/** UMA 统一内存小资源池阈值（16GiB 及以下共享内存池触发 gpu:heavy 互斥） */
+export const SMALL_UMA_RAM_THRESHOLD_MB = 16384

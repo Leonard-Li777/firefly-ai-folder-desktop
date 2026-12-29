@@ -17,6 +17,165 @@ export const PLAN_CHUNK_SIZE = 256
 export const DISPATCH_WINDOW_SIZE = 64
 /** Wave 2：热态全就绪快照短 TTL（30s），期间同能力同代际窗口跳过冗余 warmup HTTP 往返 */
 export const WARMUP_HOT_TTL_MS = 30_000
+/** Ticket 03 (AC-4)：低内存机型（<= 10 GiB）启用消费侧波次槽位驱逐阈值 */
+export const LOW_RAM_CONSUMER_EVICT_THRESHOLD_MB = 10_240
+
+/** 256 规划窗模型亲和 4 簇（稳定排序：文本/代码 -> 静态图片 -> 文档 OCR -> 音视频） */
+export type MediaAffinityCluster = 'text' | 'image' | 'doc_ocr' | 'media'
+
+const CLUSTER_ORDER: Readonly<Record<MediaAffinityCluster, number>> = {
+  text: 0,
+  image: 1,
+  doc_ocr: 2,
+  media: 3
+}
+
+/** 各波次独有的可驱逐 tier2/tier3 槽位（不含常驻免驱逐 vision_gemma_aux 与 decision_student_cpu） */
+export const CLUSTER_EXCLUSIVE_EVICTABLE_SLOTS: Readonly<
+  Record<MediaAffinityCluster, readonly string[]>
+> = {
+  text: ['text_nsfw_l3'],
+  image: ['vision_nsfw', 'vision_magika', 'vision_clip_zh', 'vision_clip_en'],
+  doc_ocr: ['ocr_det', 'ocr_rec'],
+  media: ['audio_asr', 'audio_m5_tts', 'audio_moss_tts']
+}
+
+/** 将队列项稳定归入 4 大亲和簇之一 */
+export function classifyMediaAffinityCluster(
+  item: AnalysisQueueItem,
+  effectiveConfig?: EffectiveWorkspaceAIConfigResult
+): MediaAffinityCluster {
+  if (item.itemType === 'directory') return 'text'
+  const filePath = (item as any).file_path || item.path || item.name || ''
+  const cat = getFileCategory(filePath)
+  const ext = path.extname(filePath).toLowerCase()
+  if (cat === FileCategory.IMAGE) return 'image'
+  if (cat === FileCategory.VIDEO || cat === FileCategory.AUDIO) return 'media'
+  if (
+    (cat === FileCategory.DOCUMENT || OFFICE_EXTS.has(ext)) &&
+    (effectiveConfig
+      ? effectiveConfig.effectiveParams.enableImageOcr &&
+        effectiveConfig.effectiveParams.maxDocumentOcrItems !== 0
+      : true)
+  ) {
+    return 'doc_ocr'
+  }
+  return 'text'
+}
+
+/**
+ * 在 256 规划窗内按「文本/代码 -> 静态图片 -> 文档 OCR -> 音视频」稳定划分为 4 个子波次，
+ * 保持同簇内部原有相对顺序不变（目录项跟随 text 簇先行入库）。
+ */
+export function partitionWindowByAffinityClusters(
+  items: ReadonlyArray<AnalysisQueueItem>,
+  effectiveConfig?: EffectiveWorkspaceAIConfigResult
+): AnalysisQueueItem[] {
+  if (items.length <= 1) return [...items]
+  const buckets: Record<MediaAffinityCluster, AnalysisQueueItem[]> = {
+    text: [],
+    image: [],
+    doc_ocr: [],
+    media: []
+  }
+  for (const item of items) {
+    const cluster = classifyMediaAffinityCluster(item, effectiveConfig)
+    buckets[cluster].push(item)
+  }
+  return [...buckets.text, ...buckets.image, ...buckets.doc_ocr, ...buckets.media]
+}
+
+export interface ConsumerWaveEvictOutcome {
+  evicted: string[]
+  skippedBusy: string[]
+}
+
+/**
+ * 消费侧波次模型驱逐器（Spec §2.4.1 / AC-4）：
+ * 在 `totalRamMb <= 10240` 机型上追踪 256 规划窗内各亲和簇的剩余引用计数；
+ * 当某一波次最后一个文件在消费侧落盘后（剩余引用归零），best-effort 驱逐该波独有的 tier2/tier3 槽位，
+ * 遇 `SkippedBusy` 立即跳过不阻塞下一波。
+ */
+export class ConsumerSideWaveEvictor {
+  private readonly remainingByCluster = new Map<MediaAffinityCluster, number>()
+  private readonly evictedClusters = new Set<MediaAffinityCluster>()
+
+  constructor(
+    windowItems: ReadonlyArray<AnalysisQueueItem>,
+    private readonly totalRamMb: number,
+    private readonly effectiveConfig?: EffectiveWorkspaceAIConfigResult,
+    private readonly evictSlotsFn?: (slotIds: string[]) => Promise<{
+      evicted?: string[]
+      skippedBusy?: string[]
+    }>
+  ) {
+    for (const item of windowItems) {
+      if (item.itemType === 'directory') continue
+      const cluster = classifyMediaAffinityCluster(item, effectiveConfig)
+      this.remainingByCluster.set(cluster, (this.remainingByCluster.get(cluster) ?? 0) + 1)
+    }
+  }
+
+  isEnabled(): boolean {
+    return this.totalRamMb > 0 && this.totalRamMb <= LOW_RAM_CONSUMER_EVICT_THRESHOLD_MB
+  }
+
+  getRemainingCount(cluster: MediaAffinityCluster): number {
+    return this.remainingByCluster.get(cluster) ?? 0
+  }
+
+  /**
+   * 消费侧完成单文件后调用；若该文件所属波次剩余引用归零且属于低内存机型，
+   * 触发该波独有 tier2/tier3 槽位的 best-effort 驱逐。
+   */
+  async onItemConsumed(item: AnalysisQueueItem): Promise<ConsumerWaveEvictOutcome> {
+    if (item.itemType === 'directory') {
+      return { evicted: [], skippedBusy: [] }
+    }
+    const cluster = classifyMediaAffinityCluster(item, this.effectiveConfig)
+    const prev = this.remainingByCluster.get(cluster) ?? 0
+    const next = Math.max(0, prev - 1)
+    this.remainingByCluster.set(cluster, next)
+
+    if (next > 0 || this.evictedClusters.has(cluster) || !this.isEnabled()) {
+      return { evicted: [], skippedBusy: [] }
+    }
+    this.evictedClusters.add(cluster)
+
+    // 计算仍在后续未完成波次中仍需使用的槽位，避免误驱逐共享槽位
+    const stillNeededSlots = new Set<string>()
+    for (const [otherCluster, count] of this.remainingByCluster.entries()) {
+      if (count > 0 && otherCluster !== cluster) {
+        for (const s of CLUSTER_EXCLUSIVE_EVICTABLE_SLOTS[otherCluster]) {
+          stillNeededSlots.add(s)
+        }
+      }
+    }
+    const candidateSlots = CLUSTER_EXCLUSIVE_EVICTABLE_SLOTS[cluster].filter(
+      s => !stillNeededSlots.has(s)
+    )
+    if (candidateSlots.length === 0 || !this.evictSlotsFn) {
+      return { evicted: [], skippedBusy: [] }
+    }
+
+    try {
+      const res = await this.evictSlotsFn(candidateSlots)
+      return {
+        evicted: res?.evicted ?? [],
+        skippedBusy: res?.skippedBusy ?? []
+      }
+    } catch (err) {
+      logger.debug(
+        LogCategory.ANALYSIS_QUEUE,
+        `[ConsumerSideWaveEvictor] 波次 ${cluster} 槽位 best-effort 驱逐异常（已跳过）:`,
+        err
+      )
+      return { evicted: [], skippedBusy: candidateSlots }
+    }
+  }
+}
+
+export { CLUSTER_ORDER }
 
 const OFFICE_EXTS = new Set([
   '.doc',
@@ -155,6 +314,21 @@ export class BatchPlanSession {
   ): AnalysisQueueItem[] {
     if (pendingItems.length === 0) return []
     return pendingItems.slice(0, Math.max(1, limit))
+  }
+
+  /**
+   * 256 规划窗模型亲和子波次切分（Spec §2.4.1 / AC-4）：
+   * 先取前 256 项规划窗按 4 大亲和簇稳定重排，再截取前 `limit`（默认 64）项派发。
+   */
+  takeAffinityWindow(
+    pendingItems: ReadonlyArray<AnalysisQueueItem>,
+    effectiveConfig?: EffectiveWorkspaceAIConfigResult,
+    limit = DISPATCH_WINDOW_SIZE
+  ): AnalysisQueueItem[] {
+    if (pendingItems.length === 0) return []
+    const planSlice = pendingItems.slice(0, PLAN_CHUNK_SIZE)
+    const clustered = partitionWindowByAffinityClusters(planSlice, effectiveConfig)
+    return clustered.slice(0, Math.max(1, limit))
   }
 }
 

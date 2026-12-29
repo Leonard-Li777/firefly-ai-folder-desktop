@@ -10,7 +10,10 @@
  */
 
 import * as crypto from 'node:crypto'
+import { isPluginTargetId, resolveColdStartPluginDemand } from '@pro'
 import {
+  AdmitRequest,
+  BuiltinTargetId,
   DEFAULT_LEASE_TTL_MS,
   ExecutionProvider,
   LeaseRecordView,
@@ -23,9 +26,12 @@ import {
   SKIPPED_BUSY_QUARANTINE_MS,
   SKIPPED_BUSY_QUARANTINE_THRESHOLD,
   SMALL_GPU_THRESHOLD_MB,
+  SMALL_UMA_RAM_THRESHOLD_MB,
   TargetDemandEstimate,
   TargetId,
-  TargetResourceMode
+  TargetResourceMode,
+  UmaStatus,
+  VramDomainBucket
 } from './types'
 
 export interface InternalLeaseRecord {
@@ -46,9 +52,10 @@ export interface InternalLeaseRecord {
   lastHeartbeatAt: number
   reservedRamMb: number
   reservedVramMb: number
-  /** 每个目标的预留拆分，用于目标级采样纪元核销 */
+  /** 每个目标的预留拆分，用于目标级采样纪元核销与单桶不变量校验 */
   perTargetReservedRamMb: Map<TargetId, number>
   perTargetReservedVramMb: Map<TargetId, number>
+  perTargetVramBucket: Map<TargetId, VramDomainBucket>
   /** 已经过采样纪元核销的目标集合 */
   reconciledTargets: Set<TargetId>
 }
@@ -64,7 +71,7 @@ export interface InternalResidencyRecord {
   quarantinedUntil: number
 }
 
-const ALL_TARGETS: readonly TargetId[] = [
+const BUILTIN_TARGETS: readonly BuiltinTargetId[] = [
   'ai_engine_llm',
   'ai_engine_mt',
   'ai_engine_wemm',
@@ -72,21 +79,178 @@ const ALL_TARGETS: readonly TargetId[] = [
   'inproc_ram_burst'
 ]
 
+/** 显式内置目标默认资源需求表（Spec §2.1.2） */
+export const DEFAULT_TARGET_DEMANDS: Readonly<
+  Record<BuiltinTargetId, { ramMb: number; vramMb: number }>
+> = {
+  ai_engine_llm: { ramMb: 512, vramMb: 2048 },
+  ai_engine_mt: { ramMb: 384, vramMb: 1024 },
+  ai_engine_wemm: { ramMb: 512, vramMb: 1536 },
+  omni_ort: { ramMb: 320, vramMb: 256 },
+  inproc_ram_burst: { ramMb: 256, vramMb: 0 }
+}
+
+export interface ResolvedTargetResourceDemand {
+  readonly ramMb: number
+  readonly vramMb: number
+  readonly vramDomainBucket: VramDomainBucket
+  readonly umaStatus: UmaStatus
+  readonly targetUsesGpu: boolean
+  /** unknown 态非 P0 双保险同时计入静态 VRAM 预算的增量 */
+  readonly dualInsuranceVramMb: number
+}
+
 /**
- * 根据目标集合、EP、模式与 GPU 显存总容量推导排他槽集合（交集非空即互斥）
+ * 单点纯函数：解析单个目标的 RAM / VRAM 需求与单桶归属（Spec v1.6.3 §2.1.2）。
+ *
+ * 规则：
+ * 1. 目标 `ramMb` 恒记 RAM 桶，`vramDomainBucket: 'ram' | 'dgpu_vram'` 仅决定 VRAM 归属；
+ * 2. `targetUsesGpu === false`（含 `inproc_ram_burst` / `cpu_ram` / `cpu` EP / `vramMb <= 0`）强制 `vramMb = 0, vramDomainBucket = 'ram'`；
+ * 3. `confirmed_uma`（含混合双卡本绑定 iGPU 的目标）在本函数内一次性将 `vramMb` 折入 `ramMb` 并置 `vramMb = 0, vramDomainBucket = 'ram'`；
+ * 4. `confirmed_discrete` 保持独立 VRAM（`vramDomainBucket = 'dgpu_vram'`）；
+ * 5. `unknown` 走 fail-closed 双保险：P0 放行（仅计 RAM 不阻断未知 VRAM），非 P0 同时计入 RAM 与保守静态 VRAM 预算。
+ */
+export function resolveTargetResourceDemand(params: {
+  request: Pick<AdmitRequest, 'targetModes' | 'targetDemands' | 'executionProvider' | 'priority'>
+  target: TargetId
+  telemetry?: ResourceTelemetrySnapshot | null
+  historicalPeak?: { ramMb: number; vramMb: number }
+}): ResolvedTargetResourceDemand {
+  const { request, target, telemetry, historicalPeak } = params
+  const demand = request.targetDemands?.[target]
+  const mode = demand?.mode ?? request.targetModes?.[target]
+  const ep = demand?.executionProvider ?? request.executionProvider
+  const pluginUsesGpu =
+    demand?.targetUsesGpu === true ||
+    mode === 'gpu_heavy' ||
+    mode === 'mixed_dml' ||
+    (ep !== undefined && ep !== 'cpu')
+  const fallback = isPluginTargetId(target)
+    ? resolveColdStartPluginDemand(pluginUsesGpu)
+    : (DEFAULT_TARGET_DEMANDS[target as BuiltinTargetId] ?? { ramMb: 256, vramMb: 0 })
+
+  const rawRamMb = demand
+    ? Math.max(0, Math.max(demand.ramMb, historicalPeak?.ramMb ?? 0))
+    : Math.max(0, historicalPeak?.ramMb ?? fallback.ramMb)
+  const rawVramMb = demand
+    ? Math.max(0, Math.max(demand.vramMb, historicalPeak?.vramMb ?? 0))
+    : Math.max(0, historicalPeak?.vramMb ?? fallback.vramMb)
+
+  const targetUsesGpu =
+    demand?.targetUsesGpu !== undefined
+      ? demand.targetUsesGpu && rawVramMb > 0
+      : target !== 'inproc_ram_burst' && mode !== 'cpu_ram' && ep !== 'cpu' && rawVramMb > 0
+
+  if (!targetUsesGpu) {
+    return {
+      ramMb: rawRamMb,
+      vramMb: 0,
+      vramDomainBucket: 'ram',
+      umaStatus: 'confirmed_uma',
+      targetUsesGpu: false,
+      dualInsuranceVramMb: 0
+    }
+  }
+
+  // 解析目标级 UMA 三态（混合双卡本优先按 adapterLuid 精确查表）
+  let umaStatus: UmaStatus = 'unknown'
+  if (demand?.umaStatus) {
+    umaStatus = demand.umaStatus
+  } else {
+    const requestedLuid = demand?.adapterLuid ?? telemetry?.activeAdapterLuid
+    const adapters = telemetry?.hostSystem?.perAdapterVram
+    if (requestedLuid) {
+      const matched = adapters?.find(a => a.luid.toLowerCase() === requestedLuid.toLowerCase())
+      // 指定了 LUID 但适配器列表无匹配时严禁猜 UMA，保持 unknown 走双保险
+      umaStatus = matched ? matched.umaStatus : 'unknown'
+    } else if (
+      telemetry?.unifiedMemory === true ||
+      telemetry?.hostSystem?.globalUnifiedMemory === true
+    ) {
+      umaStatus = 'confirmed_uma'
+    } else if (telemetry?.unifiedMemory === false) {
+      if (adapters && adapters.length > 0) {
+        const discreteAdapters = adapters.filter(a => a.umaStatus === 'confirmed_discrete')
+        if (discreteAdapters.length > 0) {
+          umaStatus = 'confirmed_discrete'
+        } else if (adapters.every(a => a.umaStatus === 'confirmed_uma')) {
+          umaStatus = 'confirmed_uma'
+        } else {
+          umaStatus = 'unknown'
+        }
+      } else {
+        umaStatus = 'confirmed_discrete'
+      }
+    }
+  }
+
+  if (umaStatus === 'confirmed_uma') {
+    return {
+      ramMb: rawRamMb + rawVramMb,
+      vramMb: 0,
+      vramDomainBucket: 'ram',
+      umaStatus: 'confirmed_uma',
+      targetUsesGpu: true,
+      dualInsuranceVramMb: 0
+    }
+  }
+
+  if (umaStatus === 'confirmed_discrete') {
+    return {
+      ramMb: rawRamMb,
+      vramMb: rawVramMb,
+      vramDomainBucket: 'dgpu_vram',
+      umaStatus: 'confirmed_discrete',
+      targetUsesGpu: true,
+      dualInsuranceVramMb: 0
+    }
+  }
+
+  // unknown 态：fail-closed 双保险
+  if (request.priority === 'P0') {
+    return {
+      ramMb: rawRamMb,
+      vramMb: 0,
+      vramDomainBucket: 'ram',
+      umaStatus: 'unknown',
+      targetUsesGpu: true,
+      dualInsuranceVramMb: 0
+    }
+  }
+  return {
+    ramMb: rawRamMb + rawVramMb,
+    vramMb: rawVramMb,
+    vramDomainBucket: 'dgpu_vram',
+    umaStatus: 'unknown',
+    targetUsesGpu: true,
+    dualInsuranceVramMb: rawVramMb
+  }
+}
+
+/**
+ * 根据目标集合、EP、模式与资源池档位（小显存 dGPU 或小内存 UMA 统一池）推导排他槽集合
  */
 export function computeExclusiveSlotKeys(params: {
   targets: readonly TargetId[]
   targetModes?: Partial<Record<TargetId, TargetResourceMode>>
   executionProvider?: ExecutionProvider
   gpuTotalMb?: number | null
+  ramTotalMb?: number | null
+  unifiedMemory?: boolean
   explicitKeys?: readonly string[]
 }): string[] {
   const keys = new Set<string>(params.explicitKeys ?? [])
-  const isSmallGpu =
+  const isSmallDiscreteGpu =
+    !params.unifiedMemory &&
     typeof params.gpuTotalMb === 'number' &&
     params.gpuTotalMb > 0 &&
     params.gpuTotalMb <= SMALL_GPU_THRESHOLD_MB
+  const isSmallUmaPool =
+    params.unifiedMemory === true &&
+    typeof params.ramTotalMb === 'number' &&
+    params.ramTotalMb > 0 &&
+    params.ramTotalMb <= SMALL_UMA_RAM_THRESHOLD_MB
+  const isSmallResourcePool = isSmallDiscreteGpu || isSmallUmaPool
 
   for (const target of params.targets) {
     const mode = params.targetModes?.[target]
@@ -94,13 +258,13 @@ export function computeExclusiveSlotKeys(params: {
 
     if (target === 'ai_engine_llm') {
       keys.add('ai_engine:llm')
-      if (!isCpuOnly && isSmallGpu) {
+      if (!isCpuOnly && isSmallResourcePool) {
         keys.add('gpu:heavy')
       }
     } else if (target === 'ai_engine_mt') {
-      // ai_engine_mt 拥有独立槽，允许与大显存 LLM 共存；<=8GiB 且非 CPU 时追加 gpu:heavy 互斥
+      // ai_engine_mt 拥有独立槽，允许与大显存 LLM 共存；小资源池且非 CPU 时追加 gpu:heavy 互斥
       keys.add('ai_engine:mt')
-      if (!isCpuOnly && isSmallGpu) {
+      if (!isCpuOnly && isSmallResourcePool) {
         keys.add('gpu:heavy')
       }
     } else if (target === 'ai_engine_wemm') {
@@ -110,7 +274,7 @@ export function computeExclusiveSlotKeys(params: {
       }
     } else if (target === 'omni_ort') {
       if (mode === 'gpu_heavy' || mode === 'mixed_dml' || params.executionProvider === 'dml') {
-        if (isSmallGpu) {
+        if (isSmallResourcePool) {
           keys.add('gpu:heavy')
         }
       }
@@ -123,13 +287,15 @@ export function computeExclusiveSlotKeys(params: {
 export class LeaseAndResidencyLedger {
   private readonly leases = new Map<string, InternalLeaseRecord>()
   private readonly residencies = new Map<TargetId, InternalResidencyRecord>()
+  /** 动态目标注册表（内置 5 目标 + 动态 'plugin:*'） */
+  private readonly registeredTargets = new Set<TargetId>(BUILTIN_TARGETS)
   /** 预热至内存的历史峰值估算表（key -> { ramMb, vramMb }），保证 tryAdmitSync 零 I/O */
   private readonly historicalPeakEstimates = new Map<string, { ramMb: number; vramMb: number }>()
   private initialized = false
   private currentSampleSeq = 0
 
   constructor() {
-    for (const target of ALL_TARGETS) {
+    for (const target of BUILTIN_TARGETS) {
       this.residencies.set(target, {
         target,
         state: 'absent',
@@ -141,6 +307,112 @@ export class LeaseAndResidencyLedger {
         quarantinedUntil: 0
       })
     }
+  }
+
+  /** 注册动态目标（如 'plugin:cad'） */
+  registerTarget(target: TargetId): void {
+    this.registeredTargets.add(target)
+    this.getResidency(target)
+  }
+
+  /**
+   * 在同一同步账本域内原子注销动态目标：
+   * 仅当 activeLeases === 0 && !resident && exited 时允许移除；内置目标不可注销。
+   */
+  unregisterTarget(
+    target: TargetId,
+    opts?: { exited?: boolean }
+  ): { unregistered: boolean; reason?: string } {
+    if ((BUILTIN_TARGETS as readonly string[]).includes(target)) {
+      return { unregistered: false, reason: 'builtin_target' }
+    }
+    const activeLeases = this.getActiveLeasesForTarget(target)
+    if (activeLeases.length > 0) {
+      return { unregistered: false, reason: 'active_leases_present' }
+    }
+    const res = this.residencies.get(target)
+    const isResident = !!res && (res.state !== 'absent' || res.residentMb > 0)
+    if (isResident) {
+      return { unregistered: false, reason: 'target_still_resident' }
+    }
+    const exited = opts?.exited ?? (!res || res.state === 'absent')
+    if (!exited) {
+      return { unregistered: false, reason: 'process_not_exited' }
+    }
+    this.registeredTargets.delete(target)
+    this.residencies.delete(target)
+    return { unregistered: true }
+  }
+
+  /** 账本全量目标视图：取 registered ∪ leased ∪ resident 并集 */
+  getAllTrackedTargets(): TargetId[] {
+    const union = new Set<TargetId>(this.registeredTargets)
+    for (const lease of this.leases.values()) {
+      if (!this.isLeaseLive(lease)) continue
+      for (const t of lease.targets) {
+        union.add(t)
+      }
+    }
+    for (const [t, rec] of this.residencies.entries()) {
+      if (rec.state !== 'absent' || rec.residentMb > 0) {
+        union.add(t)
+      }
+    }
+    return Array.from(union)
+  }
+
+  /**
+   * 统计全插件（'plugin:*'）聚合内存占用（MB）：
+   * 取 registered ∪ leased ∪ resident 并集，同一插件的租约预留与物理驻留取 max 绝不双算。
+   */
+  getPluginAggregateRamMb(incoming?: ReadonlyArray<{ target: TargetId; ramMb: number }>): {
+    totalMb: number
+    perPluginMb: Map<TargetId, number>
+  } {
+    const perPluginMb = new Map<TargetId, number>()
+    for (const target of this.getAllTrackedTargets()) {
+      if (!isPluginTargetId(target)) continue
+      const res = this.residencies.get(target)
+      const residentMb = res && res.state !== 'absent' ? Math.max(0, res.residentMb) : 0
+      let pendingLeaseMb = 0
+      for (const lease of this.leases.values()) {
+        if (!this.isLeaseLive(lease)) continue
+        if (!lease.reconciledTargets.has(target)) {
+          pendingLeaseMb += lease.perTargetReservedRamMb.get(target) ?? 0
+        }
+      }
+      const effectiveMb = Math.max(residentMb, pendingLeaseMb)
+      if (effectiveMb > 0) {
+        perPluginMb.set(target, effectiveMb)
+      }
+    }
+    if (incoming) {
+      for (const item of incoming) {
+        if (!isPluginTargetId(item.target)) continue
+        const existing = perPluginMb.get(item.target) ?? 0
+        perPluginMb.set(item.target, Math.max(existing, Math.max(0, item.ramMb)))
+      }
+    }
+    let totalMb = 0
+    for (const mb of perPluginMb.values()) {
+      totalMb += mb
+    }
+    return { totalMb, perPluginMb }
+  }
+
+  /** 查找当前无活跃租约的空闲驻留插件（按 lastUpdatedAt 升序，LRU 优先回收） */
+  findIdleResidentPlugins(): TargetId[] {
+    const idle: InternalResidencyRecord[] = []
+    for (const target of this.getAllTrackedTargets()) {
+      if (!isPluginTargetId(target)) continue
+      const res = this.residencies.get(target)
+      if (!res || (res.state === 'absent' && res.residentMb <= 0)) continue
+      if (this.getActiveLeasesForTarget(target).length === 0) {
+        idle.push(res)
+      }
+    }
+    idle.sort((a, b) => a.lastUpdatedAt - b.lastUpdatedAt)
+    return idle.map(r => r.target)
   }
 
   /** 在 init() 阶段从 KV/持久化源预热历史峰值估算到内存 Map */
@@ -255,38 +527,36 @@ export class LeaseAndResidencyLedger {
     return conflicts
   }
 
-  /** 计算单个目标的需求估算（优先显式 demand，其次内存预热的 historicalPeakEstimate） */
+  /** 计算单个目标的需求估算（委托单点纯函数 resolveTargetResourceDemand） */
   resolveTargetDemand(
     target: TargetId,
-    demand?: TargetDemandEstimate
-  ): { ramMb: number; vramMb: number } {
-    if (demand) {
-      const peak = demand.profileKey
-        ? this.historicalPeakEstimates.get(demand.profileKey)
-        : undefined
-      return {
-        ramMb: Math.max(demand.ramMb, peak?.ramMb ?? 0),
-        vramMb: Math.max(demand.vramMb, peak?.vramMb ?? 0)
-      }
+    demand?: TargetDemandEstimate,
+    context?: {
+      request?: Pick<
+        AdmitRequest,
+        'targetModes' | 'targetDemands' | 'executionProvider' | 'priority'
+      >
+      telemetry?: ResourceTelemetrySnapshot | null
     }
-    const peak = this.historicalPeakEstimates.get(target)
-    if (peak) return { ...peak }
-    // 默认保守估算
-    switch (target) {
-      case 'ai_engine_llm':
-        return { ramMb: 512, vramMb: 2048 }
-      case 'ai_engine_mt':
-        return { ramMb: 384, vramMb: 1024 }
-      case 'ai_engine_wemm':
-        return { ramMb: 512, vramMb: 1536 }
-      case 'omni_ort':
-        return { ramMb: 320, vramMb: 256 }
-      case 'inproc_ram_burst':
-        return { ramMb: 256, vramMb: 0 }
+  ): ResolvedTargetResourceDemand {
+    const peakKey = demand?.profileKey ?? target
+    const historicalPeak = this.historicalPeakEstimates.get(peakKey)
+    const request: Pick<
+      AdmitRequest,
+      'targetModes' | 'targetDemands' | 'executionProvider' | 'priority'
+    > = context?.request ?? {
+      priority: 'P1',
+      targetDemands: demand ? { [target]: demand } : undefined
     }
+    return resolveTargetResourceDemand({
+      request,
+      target,
+      telemetry: context?.telemetry ?? null,
+      historicalPeak
+    })
   }
 
-  /** 计算当前全部未核销的在途预留总量（MB） */
+  /** 计算当前全部未核销的在途预留总量（MB），按单桶（RAM / dGPU VRAM）精确累加 */
   getPendingReservations(): { ramMb: number; vramMb: number } {
     let ramMb = 0
     let vramMb = 0
@@ -298,12 +568,58 @@ export class LeaseAndResidencyLedger {
         }
       }
       for (const [target, v] of lease.perTargetReservedVramMb.entries()) {
-        if (!lease.reconciledTargets.has(target)) {
+        if (
+          !lease.reconciledTargets.has(target) &&
+          lease.perTargetVramBucket.get(target) === 'dgpu_vram'
+        ) {
           vramMb += v
         }
       }
     }
     return { ramMb, vramMb }
+  }
+
+  /**
+   * 校验账本单桶不变量（Σ per-target reserved == bucket total），供 debug/CI 与单测断言
+   */
+  assertBucketInvariants(): { ramTotalMb: number; dgpuVramTotalMb: number } {
+    let ramSum = 0
+    let dgpuVramSum = 0
+    for (const lease of this.leases.values()) {
+      if (!this.isLeaseLive(lease)) continue
+      let leaseRam = 0
+      let leaseVram = 0
+      for (const [target, r] of lease.perTargetReservedRamMb.entries()) {
+        leaseRam += r
+        if (!lease.reconciledTargets.has(target)) {
+          ramSum += r
+        }
+      }
+      for (const [target, v] of lease.perTargetReservedVramMb.entries()) {
+        const bucket = lease.perTargetVramBucket.get(target) ?? 'ram'
+        if (bucket === 'ram' && v !== 0) {
+          throw new Error(
+            `Ledger invariant violated: target=${target} bucket=ram but reservedVramMb=${v}`
+          )
+        }
+        leaseVram += v
+        if (!lease.reconciledTargets.has(target) && bucket === 'dgpu_vram') {
+          dgpuVramSum += v
+        }
+      }
+      if (leaseRam !== lease.reservedRamMb || leaseVram !== lease.reservedVramMb) {
+        throw new Error(
+          `Ledger invariant violated: lease=${lease.leaseId} sum(${leaseRam},${leaseVram}) != recorded(${lease.reservedRamMb},${lease.reservedVramMb})`
+        )
+      }
+    }
+    const pending = this.getPendingReservations()
+    if (pending.ramMb !== ramSum || pending.vramMb !== dgpuVramSum) {
+      throw new Error(
+        `Ledger bucket total mismatch: pending=(${pending.ramMb},${pending.vramMb}) != sum=(${ramSum},${dgpuVramSum})`
+      )
+    }
+    return { ramTotalMb: ramSum, dgpuVramTotalMb: dgpuVramSum }
   }
 
   /**
@@ -315,6 +631,8 @@ export class LeaseAndResidencyLedger {
     targets: readonly TargetId[]
     targetModes?: Partial<Record<TargetId, TargetResourceMode>>
     targetDemands?: Partial<Record<TargetId, TargetDemandEstimate>>
+    executionProvider?: ExecutionProvider
+    telemetry?: ResourceTelemetrySnapshot | null
     exclusiveSlotKeys: readonly string[]
     parentLeaseId?: string
     cancelable: boolean
@@ -328,18 +646,29 @@ export class LeaseAndResidencyLedger {
     const parent = params.parentLeaseId ? this.leases.get(params.parentLeaseId) : undefined
     const perTargetRam = new Map<TargetId, number>()
     const perTargetVram = new Map<TargetId, number>()
+    const perTargetVramBucket = new Map<TargetId, VramDomainBucket>()
     let totalRam = 0
     let totalVram = 0
 
     for (const target of params.targets) {
-      const est = this.resolveTargetDemand(target, params.targetDemands?.[target])
+      const resolved = this.resolveTargetDemand(target, params.targetDemands?.[target], {
+        request: {
+          priority: params.priority,
+          targetModes: params.targetModes,
+          targetDemands: params.targetDemands,
+          executionProvider: params.executionProvider
+        },
+        telemetry: params.telemetry
+      })
       const parentRam = parent?.perTargetReservedRamMb.get(target) ?? 0
       const parentVram = parent?.perTargetReservedVramMb.get(target) ?? 0
       // 实施期红线：parentLeaseId 子请求仅记增量预留 max(0, childEstimate - parentReserved)
-      const deltaRam = Math.max(0, est.ramMb - parentRam)
-      const deltaVram = Math.max(0, est.vramMb - parentVram)
+      const deltaRam = Math.max(0, resolved.ramMb - parentRam)
+      const deltaVram =
+        resolved.vramDomainBucket === 'dgpu_vram' ? Math.max(0, resolved.vramMb - parentVram) : 0
       perTargetRam.set(target, deltaRam)
       perTargetVram.set(target, deltaVram)
+      perTargetVramBucket.set(target, deltaVram > 0 ? 'dgpu_vram' : 'ram')
       totalRam += deltaRam
       totalVram += deltaVram
 
@@ -370,19 +699,28 @@ export class LeaseAndResidencyLedger {
       reservedVramMb: totalVram,
       perTargetReservedRamMb: perTargetRam,
       perTargetReservedVramMb: perTargetVram,
+      perTargetVramBucket,
       reconciledTargets: new Set()
     }
 
     this.leases.set(lease.leaseId, lease)
+    if (process.env.NODE_ENV !== 'production') {
+      this.assertBucketInvariants()
+    }
     return lease
   }
 
   /** 标记某租约的指定目标已进入 ready，绑定当前遥测 sampleSeq 作为核销围栏 */
-  markTargetReady(leaseId: string, target?: TargetId, actualResidentMb?: number): void {
+  markTargetReady(
+    leaseId: string,
+    target?: TargetId,
+    actualResidentMb?: number,
+    sampleAt?: number
+  ): void {
     const lease = this.leases.get(leaseId)
     if (!lease || lease.state === 'released') return
     const targetsToMark = target ? [target] : lease.targets
-    const now = Date.now()
+    const now = typeof sampleAt === 'number' && sampleAt > 0 ? sampleAt : Date.now()
     for (const t of targetsToMark) {
       const res = this.getResidency(t)
       if (res.state !== 'evicting') {
@@ -410,6 +748,7 @@ export class LeaseAndResidencyLedger {
     lease.state = 'released'
     lease.perTargetReservedRamMb.clear()
     lease.perTargetReservedVramMb.clear()
+    lease.perTargetVramBucket.clear()
     lease.reconciledTargets.clear()
     this.leases.delete(leaseId)
     return true
@@ -424,7 +763,7 @@ export class LeaseAndResidencyLedger {
     if (snapshot.sampleSeq <= this.currentSampleSeq) return
     this.currentSampleSeq = snapshot.sampleSeq
 
-    for (const target of ALL_TARGETS) {
+    for (const target of this.getAllTrackedTargets()) {
       const res = this.getResidency(target)
       const reportedResident = snapshot.perTargetResidentMb?.[target]
       if (typeof reportedResident === 'number' && reportedResident >= 0) {
@@ -534,7 +873,7 @@ export class LeaseAndResidencyLedger {
   }
 
   listResidencyViews(): ResidencyRecordView[] {
-    return ALL_TARGETS.map(t => {
+    return this.getAllTrackedTargets().map(t => {
       const r = this.getResidency(t)
       return {
         target: r.target,

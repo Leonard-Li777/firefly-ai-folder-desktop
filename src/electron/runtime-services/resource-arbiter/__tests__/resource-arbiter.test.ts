@@ -12,8 +12,11 @@ import {
   FakeTelemetryAdapter,
   INPROC_BURST_PROBE_COOLDOWN_MS,
   isZeroPoisonArbiterError,
+  normalizeVaultSlotId,
   OmniVaultHttpAdapter,
-  ResourceArbiter
+  ResourceArbiter,
+  resolveTargetResourceDemand,
+  VAULT_SLOT_ALIAS_TO_RUNTIME_ID
 } from '../index'
 
 function createHarness(opts?: { shadowMode?: boolean; now?: () => number }) {
@@ -397,5 +400,267 @@ describe('Deep Module 1: ResourceArbiter 关键故障注入 8 件套', () => {
       await shadowRes.lease.release()
     }
     expect(auditLogs.some(e => e.event === 'shadow_bypass_async')).toBe(true)
+  })
+
+  it('9. UMA / 混合双卡四防单测与账本单桶不变量（Σ per-target == bucket total）', async () => {
+    const { arbiter, telemetry } = createHarness()
+
+    // ① 纯 UMA 跳过独立 VRAM 门（即使 vram.freeMb = 64MB 且 ram 充裕）
+    telemetry.setSnapshot({
+      ram: { freeMb: 8192, totalMb: 16384, freshness: 'live' },
+      vram: { freeMb: 64, totalMb: 128, freshness: 'live' },
+      unifiedMemory: true
+    })
+    const umaRes = await arbiter.admit({
+      callerId: 'uma-llm',
+      priority: 'P2',
+      targets: ['ai_engine_llm'],
+      targetDemands: { ai_engine_llm: { ramMb: 512, vramMb: 2048 } }
+    })
+    expect(umaRes.admitted).toBe(true)
+    if (umaRes.admitted) {
+      const snap = arbiter.snapshot()
+      const view = snap.activeLeases.find(l => l.leaseId === umaRes.lease.leaseId)!
+      expect(view.reservedRamMb).toBe(2560)
+      expect(view.reservedVramMb).toBe(0)
+      expect(arbiter.assertLedgerBucketInvariants()).toEqual({
+        ramTotalMb: 2560,
+        dgpuVramTotalMb: 0
+      })
+      await umaRes.lease.release()
+    }
+
+    // ② 纯 CPU 与混合租约 CPU 目标 reservedVramMb === 0
+    telemetry.setSnapshot({
+      ram: { freeMb: 8192, totalMb: 16384, freshness: 'live' },
+      vram: { freeMb: 6000, totalMb: 8192, freshness: 'live' },
+      unifiedMemory: false
+    })
+    const cpuOnlyRes = await arbiter.admit({
+      callerId: 'mixed-cpu-gpu',
+      priority: 'P1',
+      targets: ['omni_ort', 'ai_engine_mt'],
+      targetModes: { omni_ort: 'cpu_ram', ai_engine_mt: 'gpu_heavy' },
+      targetDemands: {
+        omni_ort: { ramMb: 300, vramMb: 256, mode: 'cpu_ram' },
+        ai_engine_mt: { ramMb: 400, vramMb: 1000, mode: 'gpu_heavy' }
+      }
+    })
+    expect(cpuOnlyRes.admitted).toBe(true)
+    if (cpuOnlyRes.admitted) {
+      const snap = arbiter.snapshot()
+      const view = snap.activeLeases.find(l => l.leaseId === cpuOnlyRes.lease.leaseId)!
+      expect(view.reservedRamMb).toBe(700)
+      expect(view.reservedVramMb).toBe(1000)
+      expect(arbiter.assertLedgerBucketInvariants()).toEqual({
+        ramTotalMb: 700,
+        dgpuVramTotalMb: 1000
+      })
+      await cpuOnlyRes.lease.release()
+    }
+
+    // ③ 128MB 核显 UMA 架构 vramUnderPressure === false
+    const pressureEval = arbiter.getScheduler().evaluatePressure({
+      sampleSeq: 99,
+      sampledAt: Date.now(),
+      ram: { freeMb: 8192, totalMb: 16384, freshness: 'live' },
+      vram: { freeMb: 64, totalMb: 128, freshness: 'live' },
+      commitCharge: { freeMb: 12000, totalMb: 24000, freshness: 'live' },
+      unifiedMemory: true
+    })
+    expect(pressureEval.vramUnderPressure).toBe(false)
+    expect(pressureEval.underPressure).toBe(false)
+
+    // ④ 混合双卡本（unifiedMemory: false）：分别验证 iGPU UMA / dGPU / CPU / 未知 LUID
+    const hybridTelemetry = {
+      sampleSeq: 100,
+      sampledAt: Date.now(),
+      ram: { freeMb: 8192, totalMb: 16384, freshness: 'live' as const },
+      vram: { freeMb: 1500, totalMb: 6144, freshness: 'live' as const },
+      commitCharge: { freeMb: 10000, totalMb: 24000, freshness: 'live' as const },
+      unifiedMemory: false,
+      hostSystem: {
+        platform: 'windows',
+        totalRamMb: 16384,
+        availableRamMb: 8192,
+        commitLimitMb: 24000,
+        commitUsedMb: 14000,
+        commitFreeMb: 10000,
+        globalUnifiedMemory: false,
+        perAdapterVram: [
+          {
+            adapterIndex: 0,
+            name: 'Intel Iris Xe',
+            luid: '0x00000000_0x00010001',
+            dedicatedTotalMb: 128,
+            dedicatedUsedMb: null,
+            sharedSystemMb: 8192,
+            umaStatus: 'confirmed_uma' as const,
+            isDiscrete: false
+          },
+          {
+            adapterIndex: 1,
+            name: 'NVIDIA RTX 4060',
+            luid: '0x00000000_0x00020002',
+            dedicatedTotalMb: 8192,
+            dedicatedUsedMb: 6692,
+            sharedSystemMb: 8192,
+            umaStatus: 'confirmed_discrete' as const,
+            isDiscrete: true
+          }
+        ]
+      }
+    }
+    telemetry.setSnapshot(hybridTelemetry)
+
+    // 4a. iGPU UMA 目标扣减 RAM/Commit，不触发独立 VRAM 假阳（要求 2000MB VRAM，但 dGPU 仅剩 1500MB）
+    const igpuRes = await arbiter.admit({
+      callerId: 'hybrid-igpu',
+      priority: 'P2',
+      targets: ['omni_ort'],
+      targetDemands: {
+        omni_ort: { ramMb: 300, vramMb: 2000, adapterLuid: '0x00000000_0x00010001' }
+      }
+    })
+    expect(igpuRes.admitted).toBe(true)
+    if (igpuRes.admitted) {
+      expect(arbiter.assertLedgerBucketInvariants()).toEqual({
+        ramTotalMb: 2300,
+        dgpuVramTotalMb: 0
+      })
+      await igpuRes.lease.release()
+    }
+
+    // 4b. dGPU 目标独立 VRAM 水位生效（需 1500 + 512 floor > 1500 -> insufficient_vram）
+    const dgpuRes = await arbiter.admit({
+      callerId: 'hybrid-dgpu',
+      priority: 'P2',
+      targets: ['ai_engine_llm'],
+      targetDemands: {
+        ai_engine_llm: { ramMb: 400, vramMb: 1500, adapterLuid: '0x00000000_0x00020002' }
+      }
+    })
+    expect(dgpuRes.admitted).toBe(false)
+    if (!dgpuRes.admitted) expect(dgpuRes.reason).toBe('insufficient_vram')
+
+    // 4c. 未知 LUID 走 fail-closed 双保险不误判 UMA
+    const unknownLuidDemand = resolveTargetResourceDemand({
+      request: {
+        priority: 'P2',
+        targetDemands: {
+          omni_ort: { ramMb: 300, vramMb: 600, adapterLuid: '0xdeadbeef_0x00009999' }
+        }
+      },
+      target: 'omni_ort',
+      telemetry: hybridTelemetry
+    })
+    expect(unknownLuidDemand.umaStatus).toBe('unknown')
+    expect(unknownLuidDemand.vramDomainBucket).toBe('dgpu_vram')
+    expect(unknownLuidDemand.ramMb).toBe(900)
+    expect(unknownLuidDemand.vramMb).toBe(600)
+  })
+
+  it('10. 结构化 404 / 裸 404 / 实例变更复位三态 + normalizeVaultSlotId 全量覆盖 + enforced 非 UMA 未知态零误杀', async () => {
+    // normalizeVaultSlotId 覆盖全量 Spec §3.2 别名
+    for (const [alias, canonical] of Object.entries(VAULT_SLOT_ALIAS_TO_RUNTIME_ID)) {
+      expect(normalizeVaultSlotId(alias)).toBe(canonical)
+      expect(normalizeVaultSlotId(canonical)).toBe(canonical)
+    }
+
+    // 结构化 404（含匹配 slot_id + status='not_found'）映射 already_absent 且不熔断
+    let instanceId = 'omni-inst-1'
+    let mode: 'structured_404' | 'bare_404' | 'ok' = 'structured_404'
+    const mockFetch = vi.fn().mockImplementation(async (url: string) => {
+      const headers = new Headers({ 'x-omni-instance-id': instanceId })
+      if (url.endsWith('/v1/runtime/memory')) {
+        return {
+          status: 200,
+          ok: true,
+          headers,
+          json: async () => ({ process_rss_bytes: 128 * 1024 * 1024, slots: [] })
+        }
+      }
+      if (mode === 'structured_404') {
+        return {
+          status: 404,
+          ok: false,
+          headers,
+          json: async () => ({ slot_id: 'vision_nsfw', status: 'not_found' })
+        }
+      }
+      if (mode === 'bare_404') {
+        return {
+          status: 404,
+          ok: false,
+          headers,
+          json: async () => {
+            throw new Error('plain text 404')
+          }
+        }
+      }
+      return {
+        status: 200,
+        ok: true,
+        headers,
+        json: async () => ({ status: 'evicted', released_bytes: 64 * 1024 * 1024 })
+      }
+    })
+    const adapter = new OmniVaultHttpAdapter({
+      getBaseUrl: () => 'http://127.0.0.1:38200',
+      fetchFn: mockFetch as any
+    })
+
+    const r1 = await adapter.evictSlotDirect({
+      slotId: 'vision.nsfw',
+      expectedEpoch: 1,
+      deadlineAt: Date.now() + 1000,
+      reason: 'test'
+    })
+    expect(r1.status).toBe('already_absent')
+    expect(adapter.isEvictApiUnsupported()).toBe(false)
+
+    // 裸 404 熔断 evictApiUnsupported，且同实例 GET /v1/runtime/memory 200 绝不复位
+    mode = 'bare_404'
+    const r2 = await adapter.evictSlotDirect({
+      slotId: 'vision_nsfw',
+      expectedEpoch: 1,
+      deadlineAt: Date.now() + 1000,
+      reason: 'test'
+    })
+    expect(r2.status).toBe('unsupported')
+    expect(adapter.isEvictApiUnsupported()).toBe(true)
+
+    await adapter.probeTargetMemoryMb('omni_ort')
+    expect(adapter.isEvictApiUnsupported()).toBe(true)
+
+    // 新实例 X-Omni-Instance-Id 变更后复位熔断并成功驱逐
+    instanceId = 'omni-inst-2'
+    mode = 'ok'
+    await adapter.probeTargetMemoryMb('omni_ort')
+    expect(adapter.isEvictApiUnsupported()).toBe(false)
+    const r3 = await adapter.evictSlotDirect({
+      slotId: 'vision_nsfw',
+      expectedEpoch: 1,
+      deadlineAt: Date.now() + 1000,
+      reason: 'test'
+    })
+    expect(r3.status).toBe('evicted')
+    expect(r3.releasedMb).toBe(64)
+
+    // enforced 模式下非 UMA 独显 VRAM unknown 走静态保守预算，零 telemetry_unknown_blocked 误杀
+    const { arbiter, telemetry } = createHarness({ shadowMode: false })
+    telemetry.setSnapshot({
+      ram: { freeMb: 8192, totalMb: 16384, freshness: 'live' },
+      vram: { freeMb: null, totalMb: null, freshness: 'unknown' },
+      unifiedMemory: false
+    })
+    const enforcedRes = await arbiter.admit({
+      callerId: 'enforced-unknown-vram',
+      priority: 'P2',
+      targets: ['omni_ort'],
+      targetDemands: { omni_ort: { ramMb: 320, vramMb: 512 } }
+    })
+    expect(enforcedRes.admitted).toBe(true)
+    if (enforcedRes.admitted) await enforcedRes.lease.release()
   })
 })

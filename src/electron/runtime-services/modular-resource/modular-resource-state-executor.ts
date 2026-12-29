@@ -174,6 +174,138 @@ import {
   type DecisionQuantVariant
 } from './decision-plugin-lifecycle'
 
+/**
+ * 单飞合并队列（last-writer-wins）：
+ * 在途热切槽/拓扑变更期间，后发写入仅更新待执行的 candidate 快照，
+ * 确保每次落盘都持有完整的 `(oldManifestSnapshot, oldEmbeddingProfile)` 与
+ * `(candidateManifest, candidateProfile)`，避免并发切换撕裂挂载清单。
+ */
+export interface TopologySwitchSnapshotPair<TManifest = unknown> {
+  oldManifestSnapshot: TManifest
+  oldEmbeddingProfile: string
+  candidateManifest: TManifest
+  candidateProfile: string
+}
+
+export class SingleFlightTopologyCoalescer<TManifest = unknown> {
+  private inFlight: Promise<void> | null = null
+  private pending: {
+    pair: TopologySwitchSnapshotPair<TManifest>
+    resolvers: Array<{ resolve: () => void; reject: (err: unknown) => void }>
+  } | null = null
+
+  constructor(
+    private readonly executor: (pair: TopologySwitchSnapshotPair<TManifest>) => Promise<void>
+  ) {}
+
+  enqueue(pair: TopologySwitchSnapshotPair<TManifest>): Promise<void> {
+    if (!this.inFlight) {
+      return this.startBatch(pair, [])
+    }
+    return new Promise<void>((resolve, reject) => {
+      if (this.pending) {
+        // last-writer-wins：保留最老基准 old，覆盖最新目标 candidate
+        this.pending.pair = {
+          oldManifestSnapshot: this.pending.pair.oldManifestSnapshot,
+          oldEmbeddingProfile: this.pending.pair.oldEmbeddingProfile,
+          candidateManifest: pair.candidateManifest,
+          candidateProfile: pair.candidateProfile
+        }
+        this.pending.resolvers.push({ resolve, reject })
+      } else {
+        this.pending = { pair, resolvers: [{ resolve, reject }] }
+      }
+    })
+  }
+
+  private startBatch(
+    pair: TopologySwitchSnapshotPair<TManifest>,
+    resolvers: Array<{ resolve: () => void; reject: (err: unknown) => void }>
+  ): Promise<void> {
+    const run = (async () => {
+      try {
+        await this.executor(pair)
+        for (const r of resolvers) r.resolve()
+      } catch (err) {
+        for (const r of resolvers) r.reject(err)
+        throw err
+      } finally {
+        this.inFlight = null
+        if (this.pending) {
+          const next = this.pending
+          this.pending = null
+          void this.startBatch(next.pair, next.resolvers).catch(() => {})
+        }
+      }
+    })()
+    this.inFlight = run
+    return run
+  }
+}
+
+export interface StartupProfileReconcileInput {
+  servingEpochModuleId: string | null
+  buildingEpochModuleId: string | null
+  persistedTargetProfile: string | null
+  manifestProfile: string | null
+  configProfile: string | null
+}
+
+export interface StartupProfileReconcilePlan {
+  action: 'resume_target_rebuild' | 'align_to_serving' | 'noop'
+  servingProfile: 'classic_light' | 'gemma_unified'
+  targetProfile: 'classic_light' | 'gemma_unified' | null
+  searchFallbackMode: 'keyword_only' | 'hybrid'
+  shouldRewriteManifestAndConfig: boolean
+}
+
+function moduleIdToEmbeddingProfile(
+  moduleId: string | null | undefined
+): 'classic_light' | 'gemma_unified' {
+  return moduleId === 'engine_gemma_unified' ? 'gemma_unified' : 'classic_light'
+}
+
+/**
+ * 启动期三方对账（DB epoch / manifest / embedding_profile）：
+ * - 区分 `servingProfile` 与持久化的进行中 `targetProfile`；
+ * - 存在进行中 `targetProfile`（building epoch 或持久化切换目标）时续做重建，绝不撤销用户切换，
+ *   并在 `targetProfile !== servingProfile` 过渡期将搜索切至关键词降级避免混基向量结果；
+ * - 无 `targetProfile` 时以 DB `serving epoch` 反推并原子回写漂移的 manifest 与 embedding_profile。
+ */
+export function reconcileStartupEmbeddingProfile(
+  input: StartupProfileReconcileInput
+): StartupProfileReconcilePlan {
+  const servingProfile = moduleIdToEmbeddingProfile(input.servingEpochModuleId)
+  const inProgressTarget: 'classic_light' | 'gemma_unified' | null = input.buildingEpochModuleId
+    ? moduleIdToEmbeddingProfile(input.buildingEpochModuleId)
+    : input.persistedTargetProfile === 'gemma_unified' ||
+        input.persistedTargetProfile === 'classic_light'
+      ? input.persistedTargetProfile
+      : null
+
+  if (inProgressTarget && inProgressTarget !== servingProfile) {
+    return {
+      action: 'resume_target_rebuild',
+      servingProfile,
+      targetProfile: inProgressTarget,
+      searchFallbackMode: 'keyword_only',
+      shouldRewriteManifestAndConfig: false
+    }
+  }
+
+  const drifted =
+    (input.manifestProfile !== null && input.manifestProfile !== servingProfile) ||
+    (input.configProfile !== null && input.configProfile !== servingProfile)
+
+  return {
+    action: drifted ? 'align_to_serving' : 'noop',
+    servingProfile,
+    targetProfile: null,
+    searchFallbackMode: 'hybrid',
+    shouldRewriteManifestAndConfig: drifted
+  }
+}
+
 export async function mrStateExecuteUpdateModuleState(
   host: any,
   moduleId: string,

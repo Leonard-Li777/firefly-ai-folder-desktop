@@ -6,8 +6,9 @@
  * 通过 Getter 延迟读取 QueueManager，避免服务构造阶段未 initialize 导致绑定 `undefined`。
  */
 
+import path from 'node:path'
 import { AnalysisQueueItem } from '@firefly/types'
-import { LogCategory, logger } from '@firefly/shared'
+import { FileCategory, LogCategory, getFileCategory, logger } from '@firefly/shared'
 import { StageNotifier, Stage2TimeoutError } from './stage-notifier'
 import { AIServiceManager, type Stage3CapabilityLease } from './ai-service-manager'
 import { QueueManager } from './queue-manager'
@@ -39,6 +40,338 @@ import type { OmniHttpAdapter } from './omni-http-adapter'
 import type { AnalysisItemStatusExtra } from './analysis-write-dispatcher'
 import { BoundedHandoverSemaphore } from './bounded-handover-semaphore'
 import { resourceArbiter } from '../resource-arbiter'
+
+/** Ticket 03 (Spec §2.4.1): 目录项在 BoundedReadyQueue 中的最大待消费上限 */
+export const MAX_PENDING_DIRS = 256
+const DEFAULT_DIR_PUSH_TIMEOUT_MS = 5_000
+const DEFAULT_PRODUCER_SHUTDOWN_TIMEOUT_MS = 5_000
+
+const SLOW_DOC_EXTS = new Set(['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx'])
+
+/** 判定队列项是否归属慢车道（音视频与重文档 OCR；目录项恒归快车道） */
+export function isSlowLaneItem(item: AnalysisQueueItem): boolean {
+  if (item.itemType === 'directory') return false
+  const filePath = (item as any).file_path || item.path || item.name || ''
+  const cat = getFileCategory(filePath)
+  if (cat === FileCategory.VIDEO || cat === FileCategory.AUDIO) return true
+  const ext = path.extname(filePath).toLowerCase()
+  return SLOW_DOC_EXTS.has(ext)
+}
+
+/**
+ * 独立快慢车道配额切分（Spec §2.4.1）：
+ * - 强制 `fastCap + slowCap <= totalBudget` 防止 8GB 机型峰值翻倍；
+ * - 当 `totalBudget < 2` 时自动退回单车道，杜绝任一车道配额为 0 引发挂死。
+ */
+export function splitDualLaneBudget(totalBudget: number): {
+  dualLane: boolean
+  fastCap: number
+  slowCap: number
+} {
+  const safeTotal = Math.max(1, Math.floor(totalBudget))
+  if (safeTotal < 2) {
+    return { dualLane: false, fastCap: safeTotal, slowCap: 0 }
+  }
+  const slowCap = 1
+  const fastCap = Math.max(1, safeTotal - slowCap)
+  return { dualLane: true, fastCap, slowCap }
+}
+
+/** 轻量可取消定容信号量（供双车道 fastSemaphore / slowSemaphore 独立配额隔离） */
+export class LanePermitSemaphore {
+  private capacity: number
+  private inFlight = 0
+  private readonly waiters: Array<{
+    resolve: () => void
+    reject: (err: Error) => void
+    cleanup: () => void
+  }> = []
+
+  constructor(capacity: number) {
+    this.capacity = Math.max(0, Math.floor(capacity))
+  }
+
+  getCapacity(): number {
+    return this.capacity
+  }
+
+  setCapacity(nextCapacity: number): void {
+    const normalized = Math.max(0, Math.floor(nextCapacity))
+    if (normalized === this.capacity) return
+    this.capacity = normalized
+    while (this.inFlight < this.capacity && this.waiters.length > 0) {
+      const next = this.waiters.shift()!
+      this.inFlight += 1
+      next.resolve()
+    }
+  }
+
+  getInFlight(): number {
+    return this.inFlight
+  }
+
+  acquire(signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) {
+      const err = new Error('Aborted')
+      err.name = 'AbortError'
+      return Promise.reject(err)
+    }
+    if (this.inFlight < this.capacity) {
+      this.inFlight += 1
+      return Promise.resolve()
+    }
+    return new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        const idx = this.waiters.indexOf(waiter)
+        if (idx >= 0) this.waiters.splice(idx, 1)
+        waiter.cleanup()
+        const err = new Error('Aborted')
+        err.name = 'AbortError'
+        reject(err)
+      }
+      const waiter = {
+        resolve: () => {
+          waiter.cleanup()
+          resolve()
+        },
+        reject: (err: Error) => {
+          waiter.cleanup()
+          reject(err)
+        },
+        cleanup: () => {
+          signal?.removeEventListener('abort', onAbort)
+        }
+      }
+      signal?.addEventListener('abort', onAbort, { once: true })
+      this.waiters.push(waiter)
+    })
+  }
+
+  release(): void {
+    if (this.inFlight > 0) {
+      this.inFlight -= 1
+    }
+    while (this.inFlight < this.capacity && this.waiters.length > 0) {
+      const next = this.waiters.shift()!
+      this.inFlight += 1
+      next.resolve()
+    }
+  }
+}
+
+export type ReadyQueueEntry =
+  | { kind: 'directory'; item: AnalysisQueueItem }
+  | {
+      kind: 'file'
+      item: AnalysisQueueItem
+      cpuOutcome: CpuPhaseOutcome
+      lane: 'fast' | 'slow' | 'single'
+    }
+
+/**
+ * 零死锁有界就绪队列（Spec §2.4.1）：
+ * - 目录项免占文件 handover permit，但受 `MAX_PENDING_DIRS = 256` 有界上限约束，
+ *   满队列等待严格绑定 `producerSignal` 与有界超时；
+ * - 支持 `stopAccepting()` 与 `close()` 两阶段关闭，以及 `drainRemaining()` 供批次收口回滚。
+ */
+export class BoundedReadyQueue {
+  private readonly items: ReadyQueueEntry[] = []
+  private pendingDirs = 0
+  private accepting = true
+  private closed = false
+  private readonly popWaiters: Array<{
+    resolve: (res: ReadyQueueEntry | { kind: 'eof' }) => void
+    reject: (err: Error) => void
+    cleanup: () => void
+  }> = []
+  private readonly dirSpaceWaiters: Array<{
+    resolve: () => void
+    reject: (err: Error) => void
+    cleanup: () => void
+  }> = []
+
+  constructor(private readonly maxPendingDirs: number = MAX_PENDING_DIRS) {}
+
+  isAccepting(): boolean {
+    return this.accepting
+  }
+
+  getPendingDirCount(): number {
+    return this.pendingDirs
+  }
+
+  getLength(): number {
+    return this.items.length
+  }
+
+  /** 停止接收新元素并立即唤醒阻塞的目录推送等待者（消费者早退先置 queueAccepting = false） */
+  stopAccepting(): void {
+    if (!this.accepting) return
+    this.accepting = false
+    const err = new Error('Queue stopped accepting')
+    err.name = 'AbortError'
+    while (this.dirSpaceWaiters.length > 0) {
+      const w = this.dirSpaceWaiters.shift()!
+      w.reject(err)
+    }
+  }
+
+  /** 关闭队列：向所有等待消费者投递 EOF */
+  close(): void {
+    this.stopAccepting()
+    if (this.closed) return
+    this.closed = true
+    while (this.popWaiters.length > 0) {
+      const w = this.popWaiters.shift()!
+      w.resolve({ kind: 'eof' })
+    }
+  }
+
+  /** 推送普通文件就绪项；队列不再接收时同步返回 false 供调用方就地释放 permit */
+  pushFile(entry: Extract<ReadyQueueEntry, { kind: 'file' }>): boolean {
+    if (!this.accepting || this.closed) return false
+    if (this.popWaiters.length > 0) {
+      const w = this.popWaiters.shift()!
+      w.resolve(entry)
+      return true
+    }
+    this.items.push(entry)
+    return true
+  }
+
+  /**
+   * 推送目录项（受 MAX_PENDING_DIRS 约束）；满载时等待绑定 producerSignal 与有界超时，
+   * 消费者早退或中止可立即唤醒，杜绝互等死锁。
+   */
+  async pushDirectory(
+    item: AnalysisQueueItem,
+    producerSignal: AbortSignal,
+    timeoutMs: number = DEFAULT_DIR_PUSH_TIMEOUT_MS
+  ): Promise<boolean> {
+    while (this.pendingDirs >= this.maxPendingDirs) {
+      if (!this.accepting || this.closed || producerSignal.aborted) {
+        return false
+      }
+      await new Promise<void>((resolve, reject) => {
+        let timer: ReturnType<typeof setTimeout> | null = null
+        const onAbort = () => {
+          const idx = this.dirSpaceWaiters.indexOf(waiter)
+          if (idx >= 0) this.dirSpaceWaiters.splice(idx, 1)
+          waiter.cleanup()
+          const err = new Error('Aborted')
+          err.name = 'AbortError'
+          reject(err)
+        }
+        const waiter = {
+          resolve: () => {
+            waiter.cleanup()
+            resolve()
+          },
+          reject: (err: Error) => {
+            waiter.cleanup()
+            reject(err)
+          },
+          cleanup: () => {
+            if (timer) clearTimeout(timer)
+            producerSignal.removeEventListener('abort', onAbort)
+          }
+        }
+        timer = setTimeout(() => {
+          const idx = this.dirSpaceWaiters.indexOf(waiter)
+          if (idx >= 0) this.dirSpaceWaiters.splice(idx, 1)
+          waiter.cleanup()
+          reject(new Error(`MAX_PENDING_DIRS_WAIT_TIMEOUT(${timeoutMs}ms)`))
+        }, timeoutMs)
+        timer.unref?.()
+        producerSignal.addEventListener('abort', onAbort, { once: true })
+        this.dirSpaceWaiters.push(waiter)
+      })
+    }
+
+    if (!this.accepting || this.closed || producerSignal.aborted) {
+      return false
+    }
+    const entry: ReadyQueueEntry = { kind: 'directory', item }
+    if (this.popWaiters.length > 0) {
+      const w = this.popWaiters.shift()!
+      w.resolve(entry)
+      return true
+    }
+    this.pendingDirs += 1
+    this.items.push(entry)
+    return true
+  }
+
+  /** 消费者拉取下一项或读取 EOF */
+  pop(signal: AbortSignal): Promise<ReadyQueueEntry | { kind: 'eof' }> {
+    if (this.items.length > 0) {
+      const next = this.items.shift()!
+      if (next.kind === 'directory') {
+        this.pendingDirs = Math.max(0, this.pendingDirs - 1)
+        this.wakeOneDirWaiter()
+      }
+      return Promise.resolve(next)
+    }
+    if (this.closed) {
+      return Promise.resolve({ kind: 'eof' })
+    }
+    if (signal.aborted) {
+      const err = new Error('Aborted')
+      err.name = 'AbortError'
+      return Promise.reject(err)
+    }
+    return new Promise<ReadyQueueEntry | { kind: 'eof' }>((resolve, reject) => {
+      const onAbort = () => {
+        const idx = this.popWaiters.indexOf(waiter)
+        if (idx >= 0) this.popWaiters.splice(idx, 1)
+        waiter.cleanup()
+        const err = new Error('Aborted')
+        err.name = 'AbortError'
+        reject(err)
+      }
+      const waiter = {
+        resolve: (res: ReadyQueueEntry | { kind: 'eof' }) => {
+          waiter.cleanup()
+          resolve(res)
+        },
+        reject: (err: Error) => {
+          waiter.cleanup()
+          reject(err)
+        },
+        cleanup: () => {
+          signal.removeEventListener('abort', onAbort)
+        }
+      }
+      signal.addEventListener('abort', onAbort, { once: true })
+      this.popWaiters.push(waiter)
+    })
+  }
+
+  /** 排空全部尚未被消费者取走的残留项（含普通文件与未认领目录项） */
+  drainRemaining(): ReadyQueueEntry[] {
+    const drained = this.items.splice(0, this.items.length)
+    this.pendingDirs = 0
+    return drained
+  }
+
+  private wakeOneDirWaiter(): void {
+    if (this.pendingDirs < this.maxPendingDirs && this.dirSpaceWaiters.length > 0) {
+      const w = this.dirSpaceWaiters.shift()!
+      w.resolve()
+    }
+  }
+}
+
+export interface RunParallelOptions {
+  /** 可选覆盖 MAX_PENDING_DIRS（供测试边界验证） */
+  maxPendingDirs?: number
+  /** 可选覆盖目录推送满载超时（ms） */
+  dirPushTimeoutMs?: number
+  /** 可选覆盖消费者早退后等待生产者落定的超时（ms） */
+  producerShutdownTimeoutMs?: number
+  /** 可选消费侧波次驱逐回调（AC-4 低内存机型） */
+  onItemConsumed?: (item: AnalysisQueueItem) => Promise<void> | void
+}
 
 /** 判定异常或信号是否为中止取消（兼容跨包鸭子类型） */
 function isAbortErrorLike(err: unknown, signal?: AbortSignal): boolean {
@@ -433,22 +766,38 @@ export class AnalysisOrchestratorWorker {
     pendingItems: AnalysisQueueItem[],
     signal: AbortSignal,
     stage2WaitTimeoutMs: number,
-    precomputedDecisions?: ReadonlyMap<number, import('@firefly/types').StageReuseDecision>
+    precomputedDecisions?: ReadonlyMap<number, import('@firefly/types').StageReuseDecision>,
+    options?: RunParallelOptions
   ) {
-    const notifier = new StageNotifier()
-    const cpuSkippedOutcomes = new Map<number, CpuPhaseOutcome>()
-    // 记录已被 GPU 消费者跳过/超时/完结的项，防止异步预检让出后滞后 CPU 再次将其加入 handoverPendingIds 造成批次内滞留
+    // 保留 StageNotifier 类型引用兼容性（双车道路径改走 BoundedReadyQueue 零队头阻塞交接）
+    void stage2WaitTimeoutMs
+    void StageNotifier
+    // 记录已被 GPU 消费者跳过/超时/完结的项，防止滞后 CPU 再次将其加入 handoverPendingIds
     const gpuSkippedOrDoneIds = new Set<number>()
-    // Deep Module 3: BoundedAnalysisPipeline — CPU→GPU 交接背压信号量（无跳空分档 + 压力收缩至 1）
     const semaphore =
       this.handoverSemaphore ??
       new BoundedHandoverSemaphore({ underPressure: this.handoverUnderPressure })
-    const heldHandoverIds = new Set<number>()
+
+    // 计算快慢独立配额（强制 fastCap + slowCap <= 原总预算；总预算 < 2 自动退回单车道）
+    const totalBudget = semaphore.getEffectiveCapacity()
+    const laneBudget = splitDualLaneBudget(totalBudget)
+    const fastSemaphore = laneBudget.dualLane ? new LanePermitSemaphore(laneBudget.fastCap) : null
+    const slowSemaphore = laneBudget.dualLane ? new LanePermitSemaphore(laneBudget.slowCap) : null
+
+    // 幂等 permit 释放闸：记录 itemId -> 归属信号量，严格以 heldHandoverIds.delete(id) === true 控制
+    const heldHandoverIds = new Map<number, 'fast' | 'slow' | 'single'>()
     const releaseHandoverPermit = (itemId: number): void => {
-      if (heldHandoverIds.delete(itemId)) {
+      const owner = heldHandoverIds.get(itemId)
+      if (!owner || !heldHandoverIds.delete(itemId)) return
+      if (owner === 'fast') {
+        fastSemaphore?.release()
+      } else if (owner === 'slow') {
+        slowSemaphore?.release()
+      } else {
         semaphore.release()
       }
     }
+
     const syncHandoverPressure = (): void => {
       let arbiterUnderPressure = false
       try {
@@ -459,8 +808,38 @@ export class AnalysisOrchestratorWorker {
       } catch {
         // 测试或未初始化场景忽略
       }
-      semaphore.setUnderPressure(this.handoverUnderPressure || arbiterUnderPressure)
+      const underPressure = this.handoverUnderPressure || arbiterUnderPressure
+      semaphore.setUnderPressure(underPressure)
+      if (laneBudget.dualLane && fastSemaphore && slowSemaphore) {
+        if (underPressure) {
+          fastSemaphore.setCapacity(1)
+          slowSemaphore.setCapacity(0)
+        } else {
+          fastSemaphore.setCapacity(laneBudget.fastCap)
+          slowSemaphore.setCapacity(laneBudget.slowCap)
+        }
+      }
     }
+
+    const readyQueue = new BoundedReadyQueue(options?.maxPendingDirs ?? MAX_PENDING_DIRS)
+    const dirPushTimeoutMs = options?.dirPushTimeoutMs ?? DEFAULT_DIR_PUSH_TIMEOUT_MS
+    const producerShutdownTimeoutMs =
+      options?.producerShutdownTimeoutMs ?? DEFAULT_PRODUCER_SHUTDOWN_TIMEOUT_MS
+
+    // @pitfall: 必须绑定 consumerExitController 联动取消，消费者遇 aborted_db_closed 单侧 break 时
+    // 外部 signal 未中止，若不主动 abort producerSignal 唤醒信号量/目录队列等待，Promise.all 将永久死锁。
+    const consumerExitController = new AbortController()
+    const laneErrorController = new AbortController()
+    const producerSignal = AbortSignal.any([
+      signal,
+      consumerExitController.signal,
+      laneErrorController.signal
+    ])
+
+    let abortedDbClosed = false
+    let unconfirmedProducerShutdown = false
+    const inFlightProducedItemIds = new Set<number>()
+
     // 按 (batchId, workspaceId) 批次局部缓存 resolveWorkspaceEffectiveConfig，避免逐文件重复读库
     const hasInstalledAiEngine = resolveHasInstalledAiEngine()
     const workspaceConfigCache = new Map<
@@ -489,21 +868,31 @@ export class AnalysisOrchestratorWorker {
       return stage >= 2
     }
 
-    const runCPUProducer = async () => {
-      for (const item of pendingItems) {
-        if (signal.aborted) break
+    const runLane = async (
+      laneItems: AnalysisQueueItem[],
+      laneKind: 'fast' | 'slow' | 'single'
+    ): Promise<void> => {
+      for (const item of laneItems) {
+        if (producerSignal.aborted || !readyQueue.isAccepting()) break
+
         const qm = this.getQueueManager()
         const liveStatus =
           qm?.getItemStatus?.(item.id) ??
           qm?.getSnapshot?.()?.items?.find(i => i.id === item.id)?.status ??
           item.status
         if (!qm?.hasItem(item.id) || liveStatus !== 'pending') {
-          notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
           continue
         }
 
+        // @pitfall: 目录项免占文件 handover permit，必须直推 BoundedReadyQueue（受 MAX_PENDING_DIRS 约束）
         if (item.itemType === 'directory') {
-          notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
+          try {
+            const pushed = await readyQueue.pushDirectory(item, producerSignal, dirPushTimeoutMs)
+            if (!pushed) break
+          } catch (dirErr) {
+            if (isAbortErrorLike(dirErr, producerSignal)) break
+            throw dirErr
+          }
           continue
         }
 
@@ -515,7 +904,6 @@ export class AnalysisOrchestratorWorker {
             shouldSkipCpu = preplanned.skipCpu
             skippedFingerprint = preplanned.fingerprint ?? ''
           } else {
-            // [OBS-02] 基于队列项所属工作区解析有效配置（批次内缓存），完整性判定与 file-processor 同源
             const workspaceEffectiveConfig = await getCachedWorkspaceConfig(
               item.workspaceId ?? null
             )
@@ -528,8 +916,6 @@ export class AnalysisOrchestratorWorker {
                 item.workspaceId!,
                 item.path
               )
-              // 重新分析（forceReanalyze === true 或已分析文件再次入队）严禁跳过 Stage 2；
-              // reuseBasicAnalysisData 仅控制 Stage 2 内部跳过文件内容萃取，不跳过 Stage 2 标签提取。
               if (item.forceReanalyze === true || dbAnalyzedState.isAnalyzed) {
                 shouldSkipCpu = false
               } else if (!reuseBasicAnalysisData) {
@@ -561,80 +947,116 @@ export class AnalysisOrchestratorWorker {
         }
 
         if (shouldSkipCpu) {
+          if (producerSignal.aborted || !readyQueue.isAccepting()) break
           const skipOutcome: CpuPhaseOutcome = {
             outcome: 'proceed',
             fingerprint: skippedFingerprint,
             cpuSkipped: true
           }
-          cpuSkippedOutcomes.set(item.id, skipOutcome)
           this.updateItemStatus(item.id, 'pending', 50, undefined, { analysisStage: 2 })
-          notifier.notify(item.id, skipOutcome)
+          if (
+            !readyQueue.pushFile({ kind: 'file', item, cpuOutcome: skipOutcome, lane: laneKind })
+          ) {
+            break
+          }
           continue
         }
 
-        // 异步预检（checkBasicDataCompleteness）可能让出事件循环：
-        // 若期间批次已中止、任务已被删除或 GPU 已超时跳过，严禁再加入 handoverPendingIds 导致批次内滞留误判
         if (
-          signal.aborted ||
+          producerSignal.aborted ||
+          !readyQueue.isAccepting() ||
           !this.getQueueManager()?.hasItem(item.id) ||
           gpuSkippedOrDoneIds.has(item.id)
         ) {
-          notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
           continue
         }
 
-        // Deep Module 3: 交接背压门禁 — 超出 MAX_INFLIGHT_HANDOVER 时挂起 CPU Producer，防内存无限堆积
         syncHandoverPressure()
         try {
-          await semaphore.acquire(signal)
+          if (laneKind === 'fast' && fastSemaphore) {
+            await fastSemaphore.acquire(producerSignal)
+          } else if (laneKind === 'slow' && slowSemaphore) {
+            await slowSemaphore.acquire(producerSignal)
+          } else {
+            await semaphore.acquire(producerSignal)
+          }
         } catch (acquireErr) {
-          if (isAbortErrorLike(acquireErr, signal)) {
+          if (isAbortErrorLike(acquireErr, producerSignal)) {
             break
           }
           throw acquireErr
         }
-        heldHandoverIds.add(item.id)
+        heldHandoverIds.set(item.id, laneKind)
+
+        if (producerSignal.aborted || !readyQueue.isAccepting()) {
+          releaseHandoverPermit(item.id)
+          break
+        }
 
         this.markActive(item.id)
         this.handoverPendingIds.add(item.id)
+        inFlightProducedItemIds.add(item.id)
         try {
           this.updateItemStatus(item.id, 'analyzing', 10, undefined, { analysisStage: 2 })
-          const cpuOutcome = await this.fileProcessor.processFile(item, signal, 'cpu')
+          const cpuOutcome = await this.fileProcessor.processFile(item, producerSignal, 'cpu')
           if (cpuOutcome.outcome === 'terminal') {
             this.handoverPendingIds.delete(item.id)
+            inFlightProducedItemIds.delete(item.id)
             releaseHandoverPermit(item.id)
+          } else {
+            const pushed = readyQueue.pushFile({
+              kind: 'file',
+              item,
+              cpuOutcome,
+              lane: laneKind
+            })
+            if (!pushed) {
+              this.handoverPendingIds.delete(item.id)
+              releaseHandoverPermit(item.id)
+              break
+            }
           }
-          notifier.notify(item.id, cpuOutcome)
         } catch (err: unknown) {
           this.handoverPendingIds.delete(item.id)
           releaseHandoverPermit(item.id)
           const staleAction = (err as any)?.staleWriteResolution?.action
           if (staleAction === 'aborted_db_closed') {
-            notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
+            abortedDbClosed = true
+            inFlightProducedItemIds.delete(item.id)
+            laneErrorController.abort()
             break
           }
           if (staleAction === 'requeued') {
+            inFlightProducedItemIds.delete(item.id)
             this.updateItemStatus(item.id, 'pending', 0)
-            notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
             continue
           }
-          if (isAbortErrorLike(err, signal)) {
-            this.updateItemStatus(item.id, 'pending', 0)
-            notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
-          } else if (isTransientInfraError(err)) {
+          if ((err as any)?.fatalLaneError) {
+            // 不可恢复的致命车道异常：必须在 isAbortErrorLike 之前判别，避免兄弟车道先 abort 导致双车道错误被吞
+            laneErrorController.abort()
+            throw err
+          }
+          if (isAbortErrorLike(err, producerSignal)) {
+            if (!abortedDbClosed) {
+              this.updateItemStatus(item.id, 'pending', 0)
+            }
+            inFlightProducedItemIds.delete(item.id)
+            break
+          }
+          if (isTransientInfraError(err)) {
             const nextRetries = databaseService.incrementQueueRetryCount(item.id)
             ;(item as any).retryCount = nextRetries
+            inFlightProducedItemIds.delete(item.id)
             if (nextRetries <= 3) {
               await new Promise(resolve => setTimeout(resolve, Math.min(5000, 1000 * nextRetries)))
               this.updateItemStatus(item.id, 'pending', 0)
-              notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
             } else {
               this.updateItemStatus(item.id, 'failed', 100, t('AI 服务暂时繁忙，请稍后重试'), {
                 isTimeout: isTimeoutError(err)
               })
-              notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'failed' })
             }
           } else {
+            inFlightProducedItemIds.delete(item.id)
             this.updateItemStatus(
               item.id,
               'failed',
@@ -642,7 +1064,6 @@ export class AnalysisOrchestratorWorker {
               err instanceof Error ? err.message : String(err),
               { isTimeout: isTimeoutError(err) }
             )
-            notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'failed' })
           }
         } finally {
           this.unmarkActive(item.id)
@@ -650,99 +1071,194 @@ export class AnalysisOrchestratorWorker {
       }
     }
 
-    const runGPUConsumer = async () => {
+    // 启动双车道或单车道生产者，并在全部落定后关闭队列（正常 EOF 路径）
+    let lanePromises: Promise<void>[]
+    if (laneBudget.dualLane) {
+      const fastItems: AnalysisQueueItem[] = []
+      const slowItems: AnalysisQueueItem[] = []
       for (const item of pendingItems) {
-        if (signal.aborted) break
-        if (!this.getQueueManager()?.hasItem(item.id)) {
-          // 已被删除的项不得滞留交接保护集合，否则 isItemActive / 目录中止判定会持续误判
-          gpuSkippedOrDoneIds.add(item.id)
-          this.handoverPendingIds.delete(item.id)
-          releaseHandoverPermit(item.id)
-          continue
+        if (isSlowLaneItem(item)) {
+          slowItems.push(item)
+        } else {
+          fastItems.push(item)
         }
+      }
+      lanePromises = [runLane(fastItems, 'fast'), runLane(slowItems, 'slow')]
+    } else {
+      lanePromises = [runLane(pendingItems, 'single')]
+    }
 
-        if (item.itemType === 'directory') {
-          this.markActive(item.id)
+    const producersSettledPromise = Promise.allSettled(lanePromises).then(results => {
+      // 正常完成路径：双车道全部落定后置 queueAccepting = false 并 close() 投递 EOF
+      readyQueue.close()
+      return results
+    })
+
+    const runGPUConsumer = async (): Promise<void> => {
+      let earlyExited = false
+      try {
+        while (true) {
+          if (signal.aborted) {
+            earlyExited = true
+            break
+          }
+          let entry: ReadyQueueEntry | { kind: 'eof' }
           try {
-            this.updateItemStatus(item.id, 'analyzing', 0)
-            await this.directoryProcessor.processDirectory(item)
+            entry = await readyQueue.pop(signal)
+          } catch (popErr) {
+            if (isAbortErrorLike(popErr, signal)) {
+              earlyExited = true
+              break
+            }
+            throw popErr
+          }
+          if (entry.kind === 'eof') break
+
+          const item = entry.item
+          if (!this.getQueueManager()?.hasItem(item.id)) {
+            gpuSkippedOrDoneIds.add(item.id)
+            this.handoverPendingIds.delete(item.id)
+            inFlightProducedItemIds.delete(item.id)
+            releaseHandoverPermit(item.id)
+            continue
+          }
+
+          if (entry.kind === 'directory') {
+            this.markActive(item.id)
+            try {
+              this.updateItemStatus(item.id, 'analyzing', 0)
+              await this.directoryProcessor.processDirectory(item)
+            } catch (dirErr: unknown) {
+              const staleAction = (dirErr as any)?.staleWriteResolution?.action
+              if (staleAction === 'aborted_db_closed') {
+                abortedDbClosed = true
+                earlyExited = true
+                break
+              }
+              if (isAbortErrorLike(dirErr, signal)) {
+                if (!abortedDbClosed) this.updateItemStatus(item.id, 'pending', 0)
+                earlyExited = true
+                break
+              }
+              this.updateItemStatus(
+                item.id,
+                'failed',
+                100,
+                dirErr instanceof Error ? dirErr.message : String(dirErr)
+              )
+            } finally {
+              gpuSkippedOrDoneIds.add(item.id)
+              this.unmarkActive(item.id)
+            }
+            continue
+          }
+
+          this.markActive(item.id)
+          let shouldBreak = false
+          try {
+            const cpuOutcome = entry.cpuOutcome
+            if (!this.getQueueManager()?.hasItem(item.id)) continue
+            if (cpuOutcome.outcome === 'terminal') continue
+            if (item.status === 'failed' || item.status === 'completed') continue
+
+            let effectiveMode: AnalysisMode
+            try {
+              const wsConfig = await getCachedWorkspaceConfig(item.workspaceId ?? null)
+              effectiveMode = wsConfig.effectiveParams.analysisMode
+            } catch (cfgErr) {
+              logger.warn(
+                LogCategory.ANALYSIS_QUEUE,
+                `[并行队列:GPU通道] 解析工作区有效模式失败，回退全局有效模式: ${item.name}`,
+                cfgErr
+              )
+              effectiveMode = resolveEffectiveAnalysisMode(hasInstalledAiEngine)
+            }
+
+            const aiResult = await this.runAiPhaseWithFallback(item, signal, {
+              effectiveMode,
+              cpuSkipped: cpuOutcome.cpuSkipped,
+              fingerprint: cpuOutcome.fingerprint
+            })
+            if (aiResult === 'aborted') {
+              if (!signal.aborted) {
+                abortedDbClosed = true
+              }
+              shouldBreak = true
+            }
+          } catch (err: unknown) {
+            const errObj = err as { name?: string; message?: string } | null
+            const staleAction = (err as any)?.staleWriteResolution?.action
+            const isAbort = isAbortErrorLike(err, signal)
+            const isStage2Timeout =
+              err instanceof Stage2TimeoutError || errObj?.name === 'Stage2TimeoutError'
+
+            if (staleAction === 'aborted_db_closed') {
+              abortedDbClosed = true
+              shouldBreak = true
+            } else if (staleAction === 'requeued') {
+              this.updateItemStatus(item.id, 'pending', 0)
+            } else if (isAbort) {
+              this.updateItemStatus(item.id, 'pending', 0)
+              shouldBreak = true
+            } else if (isStage2Timeout) {
+              this.updateItemStatus(item.id, 'pending', 0)
+            } else {
+              this.updateItemStatus(
+                item.id,
+                'failed',
+                100,
+                err instanceof Error ? err.message : String(err),
+                { isTimeout: isTimeoutError(err) }
+              )
+            }
           } finally {
             gpuSkippedOrDoneIds.add(item.id)
+            inFlightProducedItemIds.delete(item.id)
             this.unmarkActive(item.id)
+            this.handoverPendingIds.delete(item.id)
+            releaseHandoverPermit(item.id)
           }
-          continue
+
+          if (options?.onItemConsumed) {
+            try {
+              await options.onItemConsumed(item)
+            } catch {
+              // 消费侧 best-effort 波次驱逐失败绝不阻断下一文件
+            }
+          }
+
+          if (shouldBreak) {
+            earlyExited = true
+            break
+          }
         }
-
-        this.markActive(item.id)
-        let shouldBreak = false
-        try {
-          const cpuOutcome = await notifier.waitForStage2(
-            item.id,
-            () => cpuSkippedOutcomes.get(item.id) ?? false,
-            signal,
-            stage2WaitTimeoutMs
-          )
-
-          if (!this.getQueueManager()?.hasItem(item.id)) continue
-          // 仅当 CPU 阶段明确返回 proceed 时才推进至 AI 阶段；terminal 终态（cache_hit/空文件/simple/failed/skipped）直接跳过
-          if (cpuOutcome.outcome === 'terminal') continue
-          if (item.status === 'failed' || item.status === 'completed') continue
-
-          let effectiveMode: AnalysisMode
-          try {
-            const wsConfig = await getCachedWorkspaceConfig(item.workspaceId ?? null)
-            effectiveMode = wsConfig.effectiveParams.analysisMode
-          } catch (cfgErr) {
+      } catch (consumerErr) {
+        earlyExited = true
+        throw consumerErr
+      } finally {
+        if (earlyExited || signal.aborted || abortedDbClosed) {
+          // 消费者早退路径：先置 queueAccepting = false + consumerExitController.abort()，
+          // 语义分离 abort 与 producersSettled 确认（超时记为 unconfirmedProducerShutdown 不伪造已终止）
+          readyQueue.stopAccepting()
+          consumerExitController.abort()
+          let shutdownTimer: ReturnType<typeof setTimeout> | null = null
+          const settledOrTimeout = await Promise.race([
+            producersSettledPromise.then(() => 'settled' as const),
+            new Promise<'timeout'>(resolve => {
+              shutdownTimer = setTimeout(() => resolve('timeout'), producerShutdownTimeoutMs)
+              shutdownTimer.unref?.()
+            })
+          ])
+          if (shutdownTimer) clearTimeout(shutdownTimer)
+          if (settledOrTimeout === 'timeout') {
+            unconfirmedProducerShutdown = true
             logger.warn(
               LogCategory.ANALYSIS_QUEUE,
-              `[并行队列:GPU通道] 解析工作区有效模式失败，回退全局有效模式: ${item.name}`,
-              cfgErr
-            )
-            effectiveMode = resolveEffectiveAnalysisMode(hasInstalledAiEngine)
-          }
-
-          const aiResult = await this.runAiPhaseWithFallback(item, signal, {
-            effectiveMode,
-            cpuSkipped: cpuOutcome.cpuSkipped,
-            fingerprint: cpuOutcome.fingerprint
-          })
-          if (aiResult === 'aborted') {
-            shouldBreak = true
-          }
-          // 'done' 严格 continue（严禁 return 导致后续文件漏处理）
-        } catch (err: unknown) {
-          const errObj = err as { name?: string; message?: string } | null
-          const staleAction = (err as any)?.staleWriteResolution?.action
-          const isAbort = isAbortErrorLike(err, signal)
-          const isStage2Timeout =
-            err instanceof Stage2TimeoutError || errObj?.name === 'Stage2TimeoutError'
-
-          if (staleAction === 'aborted_db_closed') {
-            shouldBreak = true
-          } else if (staleAction === 'requeued') {
-            this.updateItemStatus(item.id, 'pending', 0)
-          } else if (isAbort) {
-            this.updateItemStatus(item.id, 'pending', 0)
-            shouldBreak = true
-          } else if (isStage2Timeout) {
-            this.updateItemStatus(item.id, 'pending', 0)
-          } else {
-            this.updateItemStatus(
-              item.id,
-              'failed',
-              100,
-              err instanceof Error ? err.message : String(err),
-              { isTimeout: isTimeoutError(err) }
+              `[并行队列] 生产者退出确认超时 (${producerShutdownTimeoutMs}ms)，已转入强杀清理态`
             )
           }
-        } finally {
-          gpuSkippedOrDoneIds.add(item.id)
-          this.unmarkActive(item.id)
-          this.handoverPendingIds.delete(item.id)
-          releaseHandoverPermit(item.id)
+          readyQueue.close()
         }
-
-        if (shouldBreak) break
       }
     }
 
@@ -758,26 +1274,81 @@ export class AnalysisOrchestratorWorker {
         this.activeParallelWorkspaceIds.add(item.workspaceId)
       }
     }
+
+    let primaryError: unknown = null
     try {
-      await Promise.all([runCPUProducer(), runGPUConsumer()])
+      let consumerError: unknown = null
+      try {
+        await runGPUConsumer()
+      } catch (err) {
+        consumerError = err
+      }
+
+      let laneResults: PromiseSettledResult<void>[] = []
+      if (!unconfirmedProducerShutdown) {
+        laneResults = await producersSettledPromise
+      }
+      const laneErrors = laneResults
+        .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+        .map(r => r.reason)
+
+      if (laneErrors.length >= 2) {
+        primaryError = new AggregateError(laneErrors, 'Dual-lane CPU producer failed in both lanes')
+      } else if (laneErrors.length === 1) {
+        primaryError = laneErrors[0]
+      } else if (consumerError) {
+        primaryError = consumerError
+      }
     } finally {
-      // 中止退出时，将所有尚未经 GPU 消费者收口且处于非终态的已提取项统一回滚 pending(0)
-      if (signal.aborted) {
-        for (const item of pendingItems) {
-          if (item.itemType === 'directory') continue
-          if (gpuSkippedOrDoneIds.has(item.id)) continue
-          if (!this.getQueueManager()?.hasItem(item.id)) continue
-          if (item.status !== 'completed' && item.status !== 'failed') {
-            this.updateItemStatus(item.id, 'pending', 0)
+      // 批次级 finally：严格按「独立 try/catch 回滚未完成残留项 -> close -> 幂等释放 permit」顺序收尾，
+      // 回滚异常绝不掩盖 primaryError
+      const drained = readyQueue.drainRemaining()
+      if (!abortedDbClosed) {
+        try {
+          const rollbackIds = new Set<number>()
+          for (const entry of drained) {
+            rollbackIds.add(entry.item.id)
           }
+          if (signal.aborted || primaryError !== null || unconfirmedProducerShutdown) {
+            for (const item of pendingItems) {
+              if (!gpuSkippedOrDoneIds.has(item.id)) {
+                rollbackIds.add(item.id)
+              }
+            }
+          }
+          for (const id of inFlightProducedItemIds) {
+            if (!gpuSkippedOrDoneIds.has(id)) {
+              rollbackIds.add(id)
+            }
+          }
+          for (const item of pendingItems) {
+            if (!rollbackIds.has(item.id)) continue
+            if (!this.getQueueManager()?.hasItem(item.id)) continue
+            if (item.status !== 'completed' && item.status !== 'failed') {
+              this.updateItemStatus(item.id, 'pending', 0)
+            }
+          }
+        } catch (rollbackErr) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[并行队列] 批次收口回滚未完成项异常（不掩盖主错误）:',
+            rollbackErr
+          )
         }
       }
-      for (const id of Array.from(heldHandoverIds)) {
+
+      readyQueue.close()
+
+      for (const id of Array.from(heldHandoverIds.keys())) {
         releaseHandoverPermit(id)
       }
       this.activeParallelWorkspaceIds.clear()
       this.handoverPendingIds.clear()
       this.parallelItemPaths.clear()
+    }
+
+    if (primaryError !== null) {
+      throw primaryError
     }
   }
 }

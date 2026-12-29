@@ -39,6 +39,7 @@ import {
   SseWatchdogTimeoutError,
   isTestEnvironment
 } from '@firefly/shared'
+import { FFV1_CONTENT_TYPE, decodeFfv1VectorResponse, isFfv1ContentType } from '@pro'
 import { MagikaFileCategory } from '@firefly/types'
 import { resolveAnalysisTimeoutBudget } from '../analysis-timeout-policy'
 import {
@@ -1019,7 +1020,10 @@ export async function omniAiBatchEmbedText(
     const res = await host.omniFetch(`${host.baseUrl}/api/v1/vector/batch-embed-text`, {
       kind: 'call',
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: `${FFV1_CONTENT_TYPE}, application/json`
+      },
       body: JSON.stringify(reqBody),
       signal: controller.signal,
       timeoutMs
@@ -1051,6 +1055,26 @@ export async function omniAiBatchEmbedText(
         throw err
       }
       throw new Error(`HTTP ${res.status}: ${res.statusText}${detail ? ` - ${detail}` : ''}`)
+    }
+    const contentType = res.headers?.get?.('content-type')
+    if (isFfv1ContentType(contentType)) {
+      const rawBuf = new Uint8Array(await res.arrayBuffer())
+      const decoded = decodeFfv1VectorResponse(rawBuf)
+      const vectors: number[][] = decoded.entries.map((entry, idx) => {
+        if (!entry) {
+          throw new Error(`FFV1_MISSING_EMBEDDING: batch-embed-text 第 ${idx} 项返回 0xFF 未命中`)
+        }
+        return Array.from(entry.vector)
+      })
+      const headerProfile = res.headers?.get?.('x-omni-profile')
+      const headerDuration = Number(res.headers?.get?.('x-omni-duration-ms') ?? 0)
+      return {
+        vectors,
+        count: decoded.requestedCount,
+        dim: decoded.dim,
+        profile: headerProfile || (isGemmaTarget ? 'gemma_unified' : 'classic_light'),
+        durationMs: Number.isFinite(headerDuration) ? headerDuration : 0
+      }
     }
     return (await res.json()) as {
       vectors: number[][]

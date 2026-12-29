@@ -5,6 +5,11 @@
  */
 
 import {
+  DEFAULT_PLUGIN_COLD_START_ALLOWANCE_MS,
+  PLUGIN_EXIT_UNCONFIRMED_CODE,
+  wrapArbiterPreemptedError
+} from '@pro'
+import {
   ExitClassification,
   ExitDetails,
   ExitFacts,
@@ -12,6 +17,7 @@ import {
   IPluginUtilityProcess,
   NATIVE_CRASH_CODES,
   PayloadTooLargeError,
+  PluginHostState,
   PluginManifest,
   TaskState,
   UtilityProcessFactory,
@@ -41,6 +47,19 @@ export interface PluginHostOptions {
   watchdogGuard?: PluginWatchdogGuard
   /** 握手超时时间（毫秒），默认 20,000 (20s) */
   handshakeTimeoutMs?: number
+  /** 首次冷启任务额外超时宽限（毫秒），默认 15,000 (15s) */
+  coldStartAllowanceMs?: number
+  /** 抢占退出看门狗等待超时（毫秒），默认 3,000 (3s) */
+  preemptWatchdogMs?: number
+  /** EXIT_UNCONFIRMED 低频收割重试间隔（毫秒），默认 15,000 (15s) */
+  exitUnconfirmedReaperIntervalMs?: number
+  /** 旧代预算占用状态变更回调（EXIT_UNCONFIRMED 保留旧代预算，迟到 OS exit 后释放） */
+  onBudgetStateChange?: (info: {
+    pluginId: string
+    generation: number
+    state: PluginHostState
+    holdsOldGenBudget: boolean
+  }) => void
   /** 自定义日志记录器 */
   logger?: {
     debug: (...args: any[]) => void
@@ -93,6 +112,15 @@ export class PluginHost {
 
   private readonly utilityProcessFactory?: UtilityProcessFactory
   private readonly handshakeTimeoutMs: number
+  private readonly coldStartAllowanceMs: number
+  private readonly preemptWatchdogMs: number
+  private readonly exitUnconfirmedReaperIntervalMs: number
+  private readonly onBudgetStateChange?: (info: {
+    pluginId: string
+    generation: number
+    state: PluginHostState
+    holdsOldGenBudget: boolean
+  }) => void
   private readonly logger: {
     debug: (...args: any[]) => void
     info: (...args: any[]) => void
@@ -102,6 +130,7 @@ export class PluginHost {
 
   private currentProcess: IPluginUtilityProcess | null = null
   private spawnPromise: Promise<void> | null = null
+  private rejectPendingSpawn: ((err: any) => void) | null = null
   private handshakeTimer: any = null
 
   /**
@@ -132,6 +161,28 @@ export class PluginHost {
   /** 累计处理任务数（用于周期回收） */
   private taskCount: number = 0
 
+  /** 代际退出确认 Promise（同代绑定，确保 TERMINATING/RETIRING 并发重入不忙等） */
+  private exitSettledPromise: Promise<'stopped' | 'unconfirmed'> | null = null
+  private resolveExitSettled: ((result: 'stopped' | 'unconfirmed') => void) | null = null
+  private preemptPromise: Promise<'killed' | 'no_handle' | 'unknown'> | null = null
+
+  /** 同代原子先写胜出退出归类锁（真崩溃先落定时不被后到的抢占覆写） */
+  private exitCauseLatch: {
+    cause: 'ARBITER_PREEMPTED' | 'NATIVE_CRASH'
+    ts: number
+    rawErr?: unknown
+  } | null = null
+  private preemptInitiatedAt: number | null = null
+  private nativeCrashAt: number | null = null
+
+  /** EXIT_UNCONFIRMED 防双实例与旧代预算持续保留状态 */
+  private unconfirmedGeneration: number | null = null
+  private unconfirmedProcess: IPluginUtilityProcess | null = null
+  private exitUnconfirmedReaperTimer: any = null
+
+  /** 刚完成冷启后的首个任务待叠加 coldStartAllowanceMs */
+  private isColdStartTaskPending: boolean = false
+
   constructor(options: PluginHostOptions) {
     this.manifest = options.manifest
     this.utilityProcessFactory = options.utilityProcessFactory
@@ -139,11 +190,34 @@ export class PluginHost {
     this.reverseProxyGateway = options.reverseProxyGateway ?? new PluginReverseProxyGateway()
     this.stateMachine = new PluginHostStateMachine()
     this.handshakeTimeoutMs = options.handshakeTimeoutMs ?? 20_000
+    this.coldStartAllowanceMs =
+      options.coldStartAllowanceMs ?? DEFAULT_PLUGIN_COLD_START_ALLOWANCE_MS
+    this.preemptWatchdogMs = options.preemptWatchdogMs ?? 3_000
+    this.exitUnconfirmedReaperIntervalMs = options.exitUnconfirmedReaperIntervalMs ?? 15_000
+    this.onBudgetStateChange = options.onBudgetStateChange
     this.logger = options.logger ?? console
     this.watchdogGuard = options.watchdogGuard ?? pluginWatchdogGuard
 
     // 自动接入看门狗与内存监控守护
     this.watchdogGuard?.registerHost(this)
+  }
+
+  /** 是否正处于 EXIT_UNCONFIRMED 并持续保留旧代 mem_guard_cap 占用 */
+  public isHoldingOldGenBudget(): boolean {
+    return this.stateMachine.state === 'EXIT_UNCONFIRMED' && this.unconfirmedGeneration !== null
+  }
+
+  /** 观测当前代际的退出归类锁时间戳 */
+  public getExitCauseTimestamps(): {
+    preemptInitiatedAt: number | null
+    nativeCrashAt: number | null
+    latchedCause: 'ARBITER_PREEMPTED' | 'NATIVE_CRASH' | null
+  } {
+    return {
+      preemptInitiatedAt: this.preemptInitiatedAt,
+      nativeCrashAt: this.nativeCrashAt,
+      latchedCause: this.exitCauseLatch?.cause ?? null
+    }
   }
 
   public get state() {
@@ -164,21 +238,50 @@ export class PluginHost {
 
   /**
    * 单飞拉起宿主进程 (Single-Flight Spawn)
-   * 并发调用共享同一单例 Promise，仅 spawn 一次
+   * 并发调用共享同一单例 Promise，仅 spawn 一次；
+   * TERMINATING/RETIRING/CLEANING 态等待代际 exitSettledPromise 后重读状态；
+   * EXIT_UNCONFIRMED 态拒启双实例并立即返回可重试错误，严禁忙等。
    */
   public async ensureHost(): Promise<void> {
-    const currentState = this.stateMachine.state
+    while (true) {
+      const currentState = this.stateMachine.state
 
-    if (currentState === 'READY' || currentState === 'BUSY') {
-      return
-    }
+      if (currentState === 'READY' || currentState === 'BUSY') {
+        return
+      }
 
-    if (currentState === 'STARTING' && this.spawnPromise) {
-      return this.spawnPromise
-    }
+      if (currentState === 'STARTING' && this.spawnPromise) {
+        return this.spawnPromise
+      }
 
-    if (currentState !== 'STOPPED') {
-      throw new Error(`Cannot ensureHost from state: ${currentState}`)
+      if (
+        currentState === 'TERMINATING' ||
+        currentState === 'RETIRING' ||
+        currentState === 'CLEANING'
+      ) {
+        const waitPromise = this.exitSettledPromise ?? this.retirePromise
+        if (waitPromise) {
+          await waitPromise
+          // 每轮 await 后强制重读状态机，防止跳过 EXIT_UNCONFIRMED 或重复孵化
+          continue
+        }
+        throw new Error(`Cannot ensureHost from state: ${currentState}`)
+      }
+
+      if (currentState === 'EXIT_UNCONFIRMED') {
+        const err = new Error(
+          `Plugin ${this.manifest.id} previous generation exit is unconfirmed; refusing to spawn duplicate instance`
+        )
+        ;(err as any).code = PLUGIN_EXIT_UNCONFIRMED_CODE
+        ;(err as any).retryable = true
+        throw err
+      }
+
+      if (currentState !== 'STOPPED') {
+        throw new Error(`Cannot ensureHost from state: ${currentState}`)
+      }
+
+      break
     }
 
     this.stateMachine.transitionTo('STARTING')
@@ -189,9 +292,26 @@ export class PluginHost {
     this.isRetiring = false
     this.retirePromise = null
     this.retireAfterCurrentTask = false
+    this.preemptPromise = null
+    this.exitCauseLatch = null
+    this.preemptInitiatedAt = null
+    this.nativeCrashAt = null
+    this.isColdStartTaskPending = true
+
+    this.exitSettledPromise = new Promise<'stopped' | 'unconfirmed'>(resolve => {
+      this.resolveExitSettled = resolve
+    })
 
     this.spawnPromise = new Promise<void>((resolve, reject) => {
       let spawnReject: ((err: any) => void) | null = reject
+      this.rejectPendingSpawn = (err: any) => {
+        if (spawnReject) {
+          const fn = spawnReject
+          spawnReject = null
+          this.rejectPendingSpawn = null
+          fn(err)
+        }
+      }
 
       try {
         const generation = this.stateMachine.bumpGeneration()
@@ -199,7 +319,9 @@ export class PluginHost {
 
         const entryPath = this.manifest.entry
         if (!entryPath) {
-          throw new Error(`[PluginHost:${this.manifest.id}] 缺少 manifest.entry，无法启动 UtilityProcess`)
+          throw new Error(
+            `[PluginHost:${this.manifest.id}] 缺少 manifest.entry，无法启动 UtilityProcess`
+          )
         }
 
         let proc: IPluginUtilityProcess
@@ -245,6 +367,11 @@ export class PluginHost {
 
         // 监听进程退出
         proc.on('exit', (code: number) => {
+          // 迟到 OS 退出自愈：EXIT_UNCONFIRMED 收到旧代进程最终退出后，立即原子切回 STOPPED 并释放旧代预算
+          if (this.stateMachine.state === 'EXIT_UNCONFIRMED' && this.unconfirmedProcess === proc) {
+            this.handleLateUnconfirmedExit(generation, code)
+            return
+          }
           // 代际守卫：旧代际进程的迟到 exit 不得结算当前进程的退出屏障
           if (this.currentProcess && this.currentProcess !== proc) {
             this.logger.warn(
@@ -255,12 +382,14 @@ export class PluginHost {
           const wasStarting = this.stateMachine.state === 'STARTING'
           const details = this.handleProcessExit(code, null)
           if (wasStarting && spawnReject) {
-            spawnReject(
+            const fn = spawnReject
+            spawnReject = null
+            this.rejectPendingSpawn = null
+            fn(
               new Error(
                 `Process crashed during startup with code ${code} (${details.classification})`
               )
             )
-            spawnReject = null
           }
         })
 
@@ -276,8 +405,10 @@ export class PluginHost {
             this.clearHandshakeTimer()
             this.handleProcessExit(-1, 'SPAWN_ERROR')
             if (spawnReject) {
-              spawnReject(err)
+              const fn = spawnReject
               spawnReject = null
+              this.rejectPendingSpawn = null
+              fn(err)
             }
           }
         })
@@ -301,8 +432,10 @@ export class PluginHost {
             } catch (_) {}
             const err = new Error(`Plugin handshake timeout (${this.handshakeTimeoutMs}ms)`)
             if (spawnReject) {
-              spawnReject(err)
+              const fn = spawnReject
               spawnReject = null
+              this.rejectPendingSpawn = null
+              fn(err)
             }
           }
         }, this.handshakeTimeoutMs)
@@ -313,8 +446,9 @@ export class PluginHost {
           if (this.stateMachine.state === 'STARTING') {
             this.stateMachine.transitionTo('READY')
             this.logger.info(`[PluginHost:${this.manifest.id}] Ready at generation ${generation}`)
-            resolve()
             spawnReject = null
+            this.rejectPendingSpawn = null
+            resolve()
           }
         }
 
@@ -324,13 +458,20 @@ export class PluginHost {
       } catch (err) {
         this.clearHandshakeTimer()
         this.stateMachine.transitionTo('STOPPED', 'Spawn failure')
+        const resolveSettled = this.resolveExitSettled
+        this.resolveExitSettled = null
+        this.exitSettledPromise = null
+        resolveSettled?.('stopped')
         if (spawnReject) {
-          spawnReject(err)
+          const fn = spawnReject
           spawnReject = null
+          this.rejectPendingSpawn = null
+          fn(err)
         }
       }
     }).finally(() => {
       this.spawnPromise = null
+      this.rejectPendingSpawn = null
     })
 
     return this.spawnPromise
@@ -371,12 +512,28 @@ export class PluginHost {
     const currentState = this.stateMachine.state
     const isStarting = currentState === 'STARTING'
 
-    // 1. 分类退出四态（严格按优先级判别）
+    // 1. 分类退出五态（严格按优先级与同代原子先写胜出锁判别）
     let classification: ExitClassification
     let isDegraded = false
     let shouldRetry = false
 
-    if (this.isRetiring) {
+    const isNativeCrashCode =
+      unsignedCode === NATIVE_CRASH_CODES.STATUS_ACCESS_VIOLATION ||
+      unsignedCode === NATIVE_CRASH_CODES.STATUS_STACK_OVERFLOW ||
+      unsignedCode === NATIVE_CRASH_CODES.STATUS_STACK_BUFFER_OVERRUN ||
+      unsignedCode >= 0xc0000000
+
+    if (this.exitCauseLatch?.cause === 'NATIVE_CRASH') {
+      // 真崩溃已先落定：即使后续发起抢占也必须保留原崩溃分类
+      classification = 'NATIVE_CRASH'
+      shouldRetry = false
+      isDegraded = true
+    } else if (this.exitCauseLatch?.cause === 'ARBITER_PREEMPTED') {
+      // 仲裁抢占先落定：零毒药穿透，豁免降级与崩溃记账
+      classification = 'ARBITER_PREEMPTED'
+      shouldRetry = true
+      isDegraded = false
+    } else if (this.isRetiring) {
       // 1. 正常回收：只要标记了 isRetiring，无论退出码是否为 0 均归类 RETIRING (Spec §3.4 / §7.1.1 #5)
       classification = 'RETIRING'
       shouldRetry = false
@@ -398,25 +555,28 @@ export class PluginHost {
         shouldRetry = !isRetryTask
         isDegraded = isRetryTask
       }
-    } else if (
-      unsignedCode === NATIVE_CRASH_CODES.STATUS_ACCESS_VIOLATION ||
-      unsignedCode === NATIVE_CRASH_CODES.STATUS_STACK_OVERFLOW ||
-      unsignedCode === NATIVE_CRASH_CODES.STATUS_STACK_BUFFER_OVERRUN ||
-      unsignedCode >= 0xc0000000
-    ) {
-      // 4. 原生确定性崩溃：0 次重试，直接 degraded
+    } else if (isNativeCrashCode) {
+      // 4. 原生确定性崩溃：0 次重试，直接 degraded，并原子先写落锁
+      this.nativeCrashAt = this.nativeCrashAt ?? Date.now()
+      this.exitCauseLatch = { cause: 'NATIVE_CRASH', ts: this.nativeCrashAt }
       classification = 'NATIVE_CRASH'
       shouldRetry = false
       isDegraded = true
     } else {
       // 其它未知非正常退出默认按崩溃处理
+      this.nativeCrashAt = this.nativeCrashAt ?? Date.now()
+      this.exitCauseLatch = { cause: 'NATIVE_CRASH', ts: this.nativeCrashAt }
       classification = 'NATIVE_CRASH'
       shouldRetry = false
       isDegraded = true
     }
 
     // 计算客观退出事实 (Spec §3.4)
-    const exitFacts = deriveExitFacts(rawCode, signal, this.isRetiring)
+    const exitFacts = deriveExitFacts(
+      rawCode,
+      signal,
+      this.isRetiring || classification === 'ARBITER_PREEMPTED'
+    )
 
     const currentTask = this.stateMachine.currentTask
 
@@ -425,49 +585,67 @@ export class PluginHost {
     if (currentTask) {
       this.reverseProxyGateway.unregisterTask(currentTask.taskId)
 
-      const exitOutcome: TaskState = isDegraded ? 'degraded' : 'crashed'
-      let err: Error
-      if (this.watchdogReason === 'mem_guard' && this.memGuardError) {
-        err = this.memGuardError
+      if (classification === 'ARBITER_PREEMPTED') {
+        // 严禁原地修改外部冻结错误对象，统一构造内部可写包装错误对象并置 isDegraded = false
+        const wrappedErr = wrapArbiterPreemptedError(
+          this.exitCauseLatch?.rawErr ??
+            new Error(`Plugin ${this.manifest.id} preempted by ResourceArbiter`),
+          {
+            pluginId: this.manifest.id,
+            generation: this.stateMachine.processGeneration
+          }
+        )
+        ;(wrappedErr as any).exitCode = rawCode
+        ;(wrappedErr as any).unsignedCode = unsignedCode
+        ;(wrappedErr as any).exitFacts = exitFacts
+        ;(wrappedErr as any).taskOutcome = 'failed'
+        this.stateMachine.settleTask('failed', wrappedErr)
       } else {
-        err = new Error(
-          `Process exited unexpectedly with code ${rawCode} (${classification}). ${this.stderrBuffer ? `Stderr: ${this.stderrBuffer}` : ''}`
-        )
-      }
-      if (classification !== 'RETIRING' && !(err as any).code) {
-        ;(err as any).code = 'E_PLUGIN_PROCESS_CRASHED'
-      }
-      ;(err as any).exitCode = rawCode
-      ;(err as any).unsignedCode = unsignedCode
-      ;(err as any).classification = classification
-      ;(err as any).watchdogReason = this.watchdogReason
-      ;(err as any).stderr = this.stderrBuffer
-      ;(err as any).isDegraded = isDegraded
-      ;(err as any).taskOutcome = exitOutcome
-      ;(err as any).exitFacts = exitFacts
+        const exitOutcome: TaskState = isDegraded ? 'degraded' : 'crashed'
+        let err: Error
+        if (this.watchdogReason === 'mem_guard' && this.memGuardError) {
+          err = this.memGuardError
+        } else {
+          err = new Error(
+            `Process exited unexpectedly with code ${rawCode} (${classification}). ${this.stderrBuffer ? `Stderr: ${this.stderrBuffer}` : ''}`
+          )
+        }
+        if (classification !== 'RETIRING' && !(err as any).code) {
+          ;(err as any).code = 'E_PLUGIN_PROCESS_CRASHED'
+        }
+        ;(err as any).exitCode = rawCode
+        ;(err as any).unsignedCode = unsignedCode
+        ;(err as any).classification = classification
+        ;(err as any).watchdogReason = this.watchdogReason
+        ;(err as any).stderr = this.stderrBuffer
+        ;(err as any).isDegraded = isDegraded
+        ;(err as any).taskOutcome = exitOutcome
+        ;(err as any).exitFacts = exitFacts
 
-      this.stateMachine.settleTask(exitOutcome, err)
+        this.stateMachine.settleTask(exitOutcome, err)
 
-      // 更新文件级熔断
-      if (isDegraded && currentTask.fileFingerprint) {
-        this.circuitBreaker.markFileDegraded(
-          currentTask.fileFingerprint,
-          this.manifest.id,
-          this.manifest.version
-        )
+        // 更新文件级熔断（ARBITER_PREEMPTED 彻底豁免）
+        if (isDegraded && currentTask.fileFingerprint) {
+          this.circuitBreaker.markFileDegraded(
+            currentTask.fileFingerprint,
+            this.manifest.id,
+            this.manifest.version
+          )
+        }
       }
     }
 
-    // (2) 更新插件级熔断账本
+    // (2) 更新插件级熔断账本（RETIRING 与 ARBITER_PREEMPTED 彻底豁免）
     if (classification === 'PRE_HANDSHAKE') {
       this.circuitBreaker.recordCrash(true)
-    } else if (classification !== 'RETIRING') {
+    } else if (classification !== 'RETIRING' && classification !== 'ARBITER_PREEMPTED') {
       this.circuitBreaker.recordCrash(false)
     }
 
-    // (2.1) 广播插件崩溃事件 (Spec §3.4 / onPluginCrash)
+    // (2.1) 广播插件崩溃事件（ARBITER_PREEMPTED 彻底豁免）
     if (
       classification !== 'RETIRING' &&
+      classification !== 'ARBITER_PREEMPTED' &&
       (exitFacts.isAbnormalExit ||
         classification === 'NATIVE_CRASH' ||
         classification === 'PRE_HANDSHAKE')
@@ -502,7 +680,7 @@ export class PluginHost {
     // (3) 清理进程引用与通信通道
     this.currentProcess = null
 
-    // (4) 显式经由 CLEANING 状态平滑收敛至 STOPPED（绝不自动重拉）
+    // (4) 先切 STOPPED，再 resolve exitSettledPromise（保证重入 ensureHost() 读到最新状态）
     try {
       if (this.stateMachine.state !== 'STOPPED') {
         if (this.stateMachine.canTransitionTo('CLEANING')) {
@@ -512,6 +690,25 @@ export class PluginHost {
       }
     } catch (_) {
       this.stateMachine.forceReset()
+    } finally {
+      const pendingSpawnReject = this.rejectPendingSpawn
+      this.rejectPendingSpawn = null
+      const resolveSettled = this.resolveExitSettled
+      this.resolveExitSettled = null
+      this.exitSettledPromise = null
+      this.preemptPromise = null
+      if (pendingSpawnReject) {
+        const spawnErr =
+          classification === 'ARBITER_PREEMPTED'
+            ? wrapArbiterPreemptedError(
+                this.exitCauseLatch?.rawErr ??
+                  new Error(`Plugin ${this.manifest.id} preempted during startup`),
+                { pluginId: this.manifest.id, generation: this.stateMachine.processGeneration }
+              )
+            : new Error(`Process exited during startup with code ${rawCode} (${classification})`)
+        pendingSpawnReject(spawnErr)
+      }
+      resolveSettled?.('stopped')
     }
 
     const details: ExitDetails = {
@@ -573,7 +770,8 @@ export class PluginHost {
       throw err
     }
 
-    // 3. 保证宿主拉起 (单飞)
+    // 3. 保证宿主拉起 (单飞)，并记录是否触发冷启以叠加首任务 coldStartAllowanceMs
+    const wasColdStart = this.stateMachine.state === 'STOPPED' || this.isColdStartTaskPending
     if (this.stateMachine.state !== 'READY') {
       try {
         await this.ensureHost()
@@ -587,6 +785,9 @@ export class PluginHost {
       this.circuitBreaker.releaseHalfOpenProbe()
       throw new Error(`Cannot execute task: host is in state ${this.stateMachine.state}`)
     }
+
+    const applyColdStartAllowance = wasColdStart || this.isColdStartTaskPending
+    this.isColdStartTaskPending = false
 
     // 4. 任务级重置 stderr 缓冲，保证采样纯净
     this.stderrBuffer = ''
@@ -609,13 +810,14 @@ export class PluginHost {
     return new Promise<TResult>((resolve, reject) => {
       const currentGen = this.stateMachine.processGeneration
 
-      // 动态计算超时时间（若为重试任务，超时预算自动放宽 1.5 倍）
+      // 动态计算超时时间（若为重试任务放宽 1.5 倍；首次冷启任务叠加 coldStartAllowanceMs）
       const timeoutSec = calculateTaskTimeoutSec(
         input.fileSize,
         this.manifest.timeoutProfile,
         isRetry
       )
-      const timeoutMs = timeoutSec * 1000
+      const timeoutMs =
+        timeoutSec * 1000 + (applyColdStartAllowance ? this.coldStartAllowanceMs : 0)
 
       let remainingDeadlineMs = timeoutMs
       let lastStartedAt = Date.now()
@@ -940,11 +1142,197 @@ export class PluginHost {
   }
 
   /**
+   * 仲裁器目标级抢占终结（Ticket 04 / Spec §2.5.1）：
+   * - 连续调用幂等复用同一 Promise；
+   * - 同代原子先写胜出锁：若尚未发生真实 NATIVE_CRASH，则落锁 ARBITER_PREEMPTED；
+   * - 看门狗超时严禁伪造 STOPPED：升级强杀后若仍未收到 OS 退出，原子切入 EXIT_UNCONFIRMED
+   *   并 resolve exitSettledPromise（破除 ensureHost 忙等），持续保留旧代预算与 OS 退出监听，
+   *   辅以低频 reaper 重试强杀直至迟到 OS exit 触发自愈。
+   */
+  public async preemptTerminate(opts?: {
+    reason?: string
+    rawErr?: unknown
+    watchdogMs?: number
+  }): Promise<'killed' | 'no_handle' | 'unknown'> {
+    const state = this.stateMachine.state
+    if (state === 'STOPPED') return 'no_handle'
+    if (state === 'EXIT_UNCONFIRMED') return 'unknown'
+    if (this.preemptPromise) return this.preemptPromise
+
+    const proc = this.currentProcess
+    if (!proc) return 'no_handle'
+
+    const now = Date.now()
+    if (!this.preemptInitiatedAt) {
+      this.preemptInitiatedAt = now
+    }
+    if (!this.exitCauseLatch) {
+      this.exitCauseLatch = {
+        cause: 'ARBITER_PREEMPTED',
+        ts: now,
+        rawErr: opts?.rawErr
+      }
+    }
+
+    if (this.stateMachine.canTransitionTo('TERMINATING')) {
+      this.stateMachine.transitionTo('TERMINATING', opts?.reason ?? 'Arbiter preemption')
+    }
+
+    const generation = this.stateMachine.processGeneration
+    const watchdogMs = opts?.watchdogMs ?? this.preemptWatchdogMs
+    const settledPromise = this.exitSettledPromise
+
+    this.preemptPromise = (async (): Promise<'killed' | 'no_handle' | 'unknown'> => {
+      try {
+        proc.kill()
+      } catch (_) {}
+
+      if (!settledPromise) {
+        return this.stateMachine.state === 'STOPPED' ? 'killed' : 'unknown'
+      }
+
+      let timer: any = null
+      const outcome = await Promise.race([
+        settledPromise,
+        new Promise<'timeout'>(resolve => {
+          timer = setTimeout(() => resolve('timeout'), watchdogMs)
+          if (typeof timer.unref === 'function') timer.unref()
+        })
+      ])
+      if (timer) clearTimeout(timer)
+
+      if (outcome === 'stopped') {
+        return 'killed'
+      }
+      if (outcome === 'unconfirmed') {
+        return 'unknown'
+      }
+
+      // 看门狗超时：二次升级强杀并短暂复核，仍未确认则原子切入 EXIT_UNCONFIRMED（严禁伪造 STOPPED）
+      try {
+        proc.kill()
+      } catch (_) {}
+
+      if (
+        this.stateMachine.state === 'STOPPED' ||
+        this.stateMachine.processGeneration !== generation
+      ) {
+        return 'killed'
+      }
+
+      this.enterExitUnconfirmed(generation, proc, opts?.rawErr)
+      return 'unknown'
+    })()
+
+    return this.preemptPromise
+  }
+
+  private enterExitUnconfirmed(
+    generation: number,
+    proc: IPluginUtilityProcess,
+    rawErr?: unknown
+  ): void {
+    this.unconfirmedGeneration = generation
+    this.unconfirmedProcess = proc
+
+    // 结清在途任务（零毒药包装，避免任务永久悬挂）
+    const currentTask = this.stateMachine.currentTask
+    if (currentTask) {
+      this.reverseProxyGateway.unregisterTask(currentTask.taskId)
+      const wrapped = wrapArbiterPreemptedError(
+        rawErr ?? new Error(`Plugin ${this.manifest.id} preempted (exit unconfirmed)`),
+        { pluginId: this.manifest.id, generation }
+      )
+      ;(wrapped as any).taskOutcome = 'failed'
+      this.stateMachine.settleTask('failed', wrapped)
+    }
+
+    if (this.stateMachine.canTransitionTo('EXIT_UNCONFIRMED')) {
+      this.stateMachine.transitionTo(
+        'EXIT_UNCONFIRMED',
+        `Preempt watchdog timeout for generation ${generation}`
+      )
+    }
+
+    this.onBudgetStateChange?.({
+      pluginId: this.manifest.id,
+      generation,
+      state: 'EXIT_UNCONFIRMED',
+      holdsOldGenBudget: true
+    })
+
+    // 启动低频 reaper 重试强杀，直至迟到 OS exit 到达
+    this.clearExitUnconfirmedReaper()
+    this.exitUnconfirmedReaperTimer = setInterval(() => {
+      if (this.stateMachine.state !== 'EXIT_UNCONFIRMED' || !this.unconfirmedProcess) {
+        this.clearExitUnconfirmedReaper()
+        return
+      }
+      try {
+        this.unconfirmedProcess.kill()
+      } catch (_) {}
+    }, this.exitUnconfirmedReaperIntervalMs)
+    if (typeof this.exitUnconfirmedReaperTimer.unref === 'function') {
+      this.exitUnconfirmedReaperTimer.unref()
+    }
+
+    // 切入 EXIT_UNCONFIRMED 后再结算挂起的 spawnPromise 与 exitSettledPromise，破除 ensureHost() 忙等
+    const pendingSpawnReject = this.rejectPendingSpawn
+    this.rejectPendingSpawn = null
+    const resolveSettled = this.resolveExitSettled
+    this.resolveExitSettled = null
+    this.exitSettledPromise = null
+    this.preemptPromise = null
+    if (pendingSpawnReject) {
+      pendingSpawnReject(
+        wrapArbiterPreemptedError(
+          rawErr ??
+            new Error(`Plugin ${this.manifest.id} preempted during startup (exit unconfirmed)`),
+          { pluginId: this.manifest.id, generation }
+        )
+      )
+    }
+    resolveSettled?.('unconfirmed')
+  }
+
+  private handleLateUnconfirmedExit(generation: number, code: number): void {
+    this.logger.info(
+      `[PluginHost:${this.manifest.id}] Late OS exit confirmed for generation ${generation} (code=${code}); healing EXIT_UNCONFIRMED -> STOPPED`
+    )
+    this.clearExitUnconfirmedReaper()
+    this.unconfirmedGeneration = null
+    this.unconfirmedProcess = null
+    this.currentProcess = null
+    this.exitBarrierSettled = true
+
+    if (this.stateMachine.canTransitionTo('STOPPED')) {
+      this.stateMachine.transitionTo('STOPPED', `Late OS exit confirmed (code=${code})`)
+    } else {
+      this.stateMachine.forceReset()
+    }
+
+    this.onBudgetStateChange?.({
+      pluginId: this.manifest.id,
+      generation,
+      state: 'STOPPED',
+      holdsOldGenBudget: false
+    })
+  }
+
+  private clearExitUnconfirmedReaper(): void {
+    if (this.exitUnconfirmedReaperTimer) {
+      clearInterval(this.exitUnconfirmedReaperTimer)
+      this.exitUnconfirmedReaperTimer = null
+    }
+  }
+
+  /**
    * 强制销毁
    */
   public dispose(): void {
     this.watchdogGuard?.unregisterHost(this)
     this.clearHandshakeTimer()
+    this.clearExitUnconfirmedReaper()
     try {
       this.currentProcess?.kill()
     } catch (_) {}

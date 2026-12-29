@@ -69,6 +69,7 @@ export class PluginProcessManager {
 
   /**
    * 业务侧判定是否物理可用 (按 backend_type 分层判定，根除非进程类模块假死)
+   * 注意：保持既有物理进程存活语义不变（utility_process 必查 s.running === true）。
    */
   public isUsable(moduleId: string): boolean {
     const dao = this.getDao()
@@ -92,6 +93,22 @@ export class PluginProcessManager {
 
     // omni_onnx (Omni 内存管理) 与 builtin (Node 内置服务)：只要 active 且无挂起即物理可用
     return true
+  }
+
+  /**
+   * 懒拉起路由判据（Ticket 04 / Spec §2.5.1）：
+   * 仅校验模块已激活（install_state === 'active'）且无挂起原因（holdReasons 为空），
+   * 不要求 utility_process 物理子进程预先孵化；首次任务到达时再触发单飞冷启。
+   */
+  public isActivatedForRouting(moduleId: string): boolean {
+    const dao = this.getDao()
+    if (!dao?.modules) return false
+    const record = dao.modules.findByIdSync(moduleId)
+    if (!record || record.install_state !== 'active') {
+      return false
+    }
+    const s = this.runningStates.get(moduleId)
+    return (s?.holdReasons.size ?? 0) === 0
   }
 
   /**
@@ -210,10 +227,16 @@ export class PluginProcessManager {
       return { success: false, error: decision.blockReason }
     }
 
-    // 4. 执行拉起
+    // 4. 执行拉起（Ticket 04：utility_process 激活期 0 孵化，交由首次任务单飞冷启）
     try {
       if (record.backend_type === 'utility_process') {
-        await this.spawnProcess(moduleId)
+        let s = this.runningStates.get(moduleId)
+        if (!s) {
+          s = { running: false, holdReasons: new Set() }
+          this.runningStates.set(moduleId, s)
+        } else {
+          s.holdReasons.clear()
+        }
       } else {
         // omni_onnx 与 builtin 模块直接转入运行态
         let s = this.runningStates.get(moduleId)
@@ -330,7 +353,28 @@ export class PluginProcessManager {
   }
 
   /**
-   * 冷启动幂等对账
+   * 仲裁器目标级抢占终结（Ticket 04 / Spec §2.5.1）：
+   * 委派给独占 PluginHost.preemptTerminate()，零毒药穿透且绝不误伤主引擎进程。
+   */
+  public async preemptTerminate(
+    moduleId: string,
+    reason = 'arbiter_preempted'
+  ): Promise<'killed' | 'no_handle' | 'unknown'> {
+    const host = this.hostManager.getHost(moduleId)
+    if (!host) {
+      return 'no_handle'
+    }
+    const result = await host.preemptTerminate({ reason })
+    const s = this.runningStates.get(moduleId)
+    if (s && result === 'killed') {
+      s.running = false
+      s.pid = undefined
+    }
+    return result
+  }
+
+  /**
+   * 冷启动幂等对账（Ticket 04：utility_process 仅清理挂起标记，激活期 0 孵化）
    */
   public async reconcileOnStartup(): Promise<void> {
     logger.info(LogCategory.SYSTEM, '[PluginProcessManager] 正在执行应用冷启动幂等对账...')
@@ -343,13 +387,13 @@ export class PluginProcessManager {
 
       if (decision.shouldRun) {
         if (row.backend_type === 'utility_process') {
-          await this.spawnProcess(row.id).catch(err => {
-            logger.warn(
-              LogCategory.SYSTEM,
-              `[PluginProcessManager] 冷启动拉起 ${row.id} 失败:`,
-              err
-            )
-          })
+          let s = this.runningStates.get(row.id)
+          if (!s) {
+            s = { running: false, holdReasons: new Set() }
+            this.runningStates.set(row.id, s)
+          } else {
+            s.holdReasons.clear()
+          }
         } else {
           let s = this.runningStates.get(row.id)
           if (!s) {

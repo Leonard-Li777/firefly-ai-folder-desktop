@@ -22,7 +22,7 @@ export type {
 }
 
 /**
- * 宿主显式 7 态生命周期状态
+ * 宿主显式 8 态生命周期状态（纯增量追加 EXIT_UNCONFIRMED 以防看门狗超时伪造 STOPPED 诱发双实例）
  */
 export type PluginHostState =
   | 'STOPPED'
@@ -32,11 +32,17 @@ export type PluginHostState =
   | 'TERMINATING'
   | 'CLEANING'
   | 'RETIRING'
+  | 'EXIT_UNCONFIRMED'
 
 /**
- * 进程退出四态分类
+ * 进程退出五态分类（纯增量追加 ARBITER_PREEMPTED 零毒药仲裁抢占）
  */
-export type ExitClassification = 'RETIRING' | 'WATCHDOG' | 'NATIVE_CRASH' | 'PRE_HANDSHAKE'
+export type ExitClassification =
+  | 'RETIRING'
+  | 'WATCHDOG'
+  | 'NATIVE_CRASH'
+  | 'PRE_HANDSHAKE'
+  | 'ARBITER_PREEMPTED'
 
 /**
  * 进程退出客观事实记录 (Spec §3.4 / ExitFacts)

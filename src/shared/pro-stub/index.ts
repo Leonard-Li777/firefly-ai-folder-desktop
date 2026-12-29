@@ -208,3 +208,90 @@ export {
   type TagAdmissibilityInput,
   type TagAdmissibilityVerdict
 } from '@firefly/shared'
+
+export const FFV1_CONTENT_TYPE = 'application/x-firefly-f32vec'
+export const FFV1_ENCODER_MISSING = 0xff
+export const FFV1_MAX_ENCODER_ID = 15
+export const FFV1_MAX_VALID_ENCODER_ID = FFV1_MAX_ENCODER_ID
+
+export interface Ffv1DecodedEntry {
+  index: number
+  encoderId: number
+  vector: Float32Array
+}
+
+export interface Ffv1DecodeResult {
+  requestedCount: number
+  dim: number
+  hitCount: number
+  entries: Array<Ffv1DecodedEntry | null>
+}
+
+export type Ffv1DecodedVectorItem = Ffv1DecodedEntry
+export type Ffv1DecodedResponse = Ffv1DecodeResult
+
+export function isFfv1ContentType(contentType: string | null | undefined): boolean {
+  return Boolean(contentType && contentType.toLowerCase().includes(FFV1_CONTENT_TYPE))
+}
+
+export function decodeFfv1VectorResponse(_raw: Uint8Array | ArrayBuffer): Ffv1DecodeResult {
+  throw new Error('FFV1 binary codec requires Pro module')
+}
+
+export const ARBITER_PREEMPTED_CODE = 'ARBITER_PREEMPTED' as const
+export const PLUGIN_EXIT_UNCONFIRMED_CODE = 'E_PLUGIN_EXIT_UNCONFIRMED' as const
+export const DEFAULT_PLUGIN_COLD_START_ALLOWANCE_MS = 15_000
+export const PLUGIN_MEM_GUARD_CAP_MAX_MB = 4096
+
+export interface ArbiterPreemptedError extends Error {
+  code: typeof ARBITER_PREEMPTED_CODE
+  classification: 'ARBITER_PREEMPTED'
+  isDegraded: false
+  shouldRetry: true
+  pluginId?: string
+  generation?: number
+  cause?: unknown
+}
+
+export function wrapArbiterPreemptedError(
+  rawErr: unknown,
+  meta?: { pluginId?: string; generation?: number; reason?: string }
+): ArbiterPreemptedError {
+  const wrapped = new Error(
+    rawErr instanceof Error ? rawErr.message : meta?.reason || 'Plugin preempted'
+  ) as ArbiterPreemptedError
+  wrapped.name = 'ArbiterPreemptedError'
+  wrapped.code = ARBITER_PREEMPTED_CODE
+  wrapped.classification = 'ARBITER_PREEMPTED'
+  wrapped.isDegraded = false
+  wrapped.shouldRetry = true
+  if (meta?.pluginId !== undefined) wrapped.pluginId = meta.pluginId
+  if (meta?.generation !== undefined) wrapped.generation = meta.generation
+  if (rawErr !== undefined) wrapped.cause = rawErr
+  return wrapped
+}
+
+export function isZeroPoisonArbiterError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false
+  const e = err as Record<string, unknown>
+  return e.code === ARBITER_PREEMPTED_CODE || e.classification === ARBITER_PREEMPTED_CODE
+}
+
+export function computePluginAggregateMemGuardCapMb(totalSystemRamMb: number): number {
+  if (!Number.isFinite(totalSystemRamMb) || totalSystemRamMb <= 0) return 1024
+  return Math.min(PLUGIN_MEM_GUARD_CAP_MAX_MB, Math.floor(0.25 * totalSystemRamMb))
+}
+
+export function isPluginTargetId(target: string): target is `plugin:${string}` {
+  return (
+    typeof target === 'string' && target.startsWith('plugin:') && target.length > 'plugin:'.length
+  )
+}
+
+export function extractPluginIdFromTarget(target: string): string | null {
+  return isPluginTargetId(target) ? target.slice('plugin:'.length) : null
+}
+
+export function resolveColdStartPluginDemand(usesGpu: boolean): { ramMb: number; vramMb: number } {
+  return usesGpu ? { ramMb: 512, vramMb: 512 } : { ramMb: 512, vramMb: 0 }
+}

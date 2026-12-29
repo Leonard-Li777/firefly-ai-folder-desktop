@@ -12,6 +12,7 @@
  *   - tryAdmitSync(request)   — 100% 纯内存零 I/O 同步快路径（供 LocalInferenceLease ADR-0086 使用）
  */
 
+import { computePluginAggregateMemGuardCapMb, isPluginTargetId } from '@pro'
 import { HibernationPolicyScheduler } from './hibernation-policy-scheduler'
 import {
   computeExclusiveSlotKeys,
@@ -23,6 +24,7 @@ import {
   AdmitRequest,
   ArbiterSnapshot,
   AuditLoggerPort,
+  CONSERVATIVE_STATIC_VRAM_BUDGET_MB,
   DEFAULT_COMMIT_SAFETY_FLOOR_MB,
   DEFAULT_P0_BUDGET_MS,
   DEFAULT_RAM_SAFETY_FLOOR_MB,
@@ -61,7 +63,9 @@ export const ZERO_POISON_ARBITER_ERROR_CODES = new Set<string>([
   'TARGET_EVICTING',
   'INSUFFICIENT_RAM',
   'INSUFFICIENT_VRAM',
-  'INSUFFICIENT_COMMIT_CHARGE'
+  'INSUFFICIENT_COMMIT_CHARGE',
+  'PLUGIN_MEM_GUARD_CAP_EXCEEDED',
+  'E_PLUGIN_EXIT_UNCONFIRMED'
 ])
 
 export function isZeroPoisonArbiterError(err: unknown): boolean {
@@ -84,6 +88,7 @@ export class ResourceArbiter {
   private readonly ledger: LeaseAndResidencyLedger
   private readonly scheduler: HibernationPolicyScheduler
   private readonly telemetryPort: TelemetryPort
+  private readonly processTreePort: ProcessTreePort
   private readonly auditLogger?: AuditLoggerPort
   private readonly ramFloorMb: number
   private readonly vramFloorMb: number
@@ -95,6 +100,7 @@ export class ResourceArbiter {
 
   constructor(options: ResourceArbiterOptions) {
     this.telemetryPort = options.telemetryPort
+    this.processTreePort = options.processTreePort
     this.auditLogger = options.auditLogger
     this.shadowMode = options.shadowMode ?? false
     this.ramFloorMb = options.ramSafetyFloorMb ?? DEFAULT_RAM_SAFETY_FLOOR_MB
@@ -141,6 +147,11 @@ export class ResourceArbiter {
     return this.scheduler
   }
 
+  /** 供单测与 CI 断言账本单桶不变量（Σ per-target reserved == bucket total） */
+  assertLedgerBucketInvariants(): { ramTotalMb: number; dgpuVramTotalMb: number } {
+    return this.ledger.assertBucketInvariants()
+  }
+
   /**
    * 纯内存同步准入快路径（100% 零 I/O、零 await，专供 LocalInferenceLease ADR-0086 同步契约调用）
    */
@@ -160,7 +171,9 @@ export class ResourceArbiter {
       targets: request.targets,
       targetModes: request.targetModes,
       executionProvider: request.executionProvider,
-      gpuTotalMb: this.lastTelemetry?.vram.totalMb,
+      gpuTotalMb: this.resolveConservativeDiscreteVramTotalMb(this.lastTelemetry),
+      ramTotalMb: this.lastTelemetry?.ram.totalMb,
+      unifiedMemory: this.lastTelemetry?.unifiedMemory,
       explicitKeys: request.exclusiveSlotKeys
     })
 
@@ -205,13 +218,33 @@ export class ResourceArbiter {
       targets: request.targets,
       targetModes: request.targetModes,
       executionProvider: request.executionProvider,
-      gpuTotalMb: this.lastTelemetry?.vram.totalMb,
+      gpuTotalMb: this.resolveConservativeDiscreteVramTotalMb(this.lastTelemetry),
+      ramTotalMb: this.lastTelemetry?.ram.totalMb,
+      unifiedMemory: this.lastTelemetry?.unifiedMemory,
       explicitKeys: request.exclusiveSlotKeys
     })
 
     // 2. 首轮门禁检查
     let rejection = this.checkAdmissionGatesSync(request, slotKeys, this.nowFn())
     let evictedTargets: TargetId[] = []
+
+    // 2.5 若命中全插件聚合 mem_guard_cap 上限，先优先回收空闲驻留插件；仍满则排队不标 degraded
+    if (rejection === 'plugin_mem_guard_cap_exceeded' && !this.shadowMode) {
+      const idlePlugins = this.ledger.findIdleResidentPlugins()
+      for (const idleTarget of idlePlugins) {
+        if (request.targets.includes(idleTarget)) continue
+        if (this.nowFn() >= deadlineAt) break
+        const killRes = await this.processTreePort
+          .terminateTargetTree(idleTarget, deadlineAt)
+          .catch(() => 'unknown' as const)
+        if (killRes === 'killed' || killRes === 'no_handle') {
+          this.ledger.completeEvict(idleTarget, true)
+          evictedTargets.push(idleTarget)
+          rejection = this.checkAdmissionGatesSync(request, slotKeys, this.nowFn())
+          if (!rejection) break
+        }
+      }
+    }
 
     // 3. 若因槽位冲突或资源不足被拒，且请求优先级高于在途持有者，启动统一 deadlineAt 下的两波抢占
     if (
@@ -283,7 +316,9 @@ export class ResourceArbiter {
       const retryAfterMs =
         rejection === 'inproc_burst_cooldown'
           ? Math.max(500, this.scheduler.getInprocBurstCooldownUntil() - this.nowFn())
-          : undefined
+          : rejection === 'plugin_mem_guard_cap_exceeded'
+            ? 1000
+            : undefined
       return { admitted: false, reason: rejection, retryAfterMs }
     }
 
@@ -427,41 +462,35 @@ export class ResourceArbiter {
 
     const pending = this.ledger.getPendingReservations()
     const parent = request.parentLeaseId ? this.ledger.getLease(request.parentLeaseId) : undefined
+    const snap = this.lastTelemetry
     let reqRamMb = 0
     let reqVramMb = 0
-    let needsGpu = false
+    let needsDiscreteVram = false
 
     for (const target of request.targets) {
-      const est = this.ledger.resolveTargetDemand(target, request.targetDemands?.[target])
+      const resolved = this.ledger.resolveTargetDemand(target, request.targetDemands?.[target], {
+        request,
+        telemetry: snap
+      })
       const parentRam = parent?.perTargetReservedRamMb.get(target) ?? 0
       const parentVram = parent?.perTargetReservedVramMb.get(target) ?? 0
-      reqRamMb += Math.max(0, est.ramMb - parentRam)
-      const deltaVram = Math.max(0, est.vramMb - parentVram)
-      reqVramMb += deltaVram
-      if (
-        deltaVram > 0 &&
-        request.targetModes?.[target] !== 'cpu_ram' &&
-        request.executionProvider !== 'cpu'
-      ) {
-        needsGpu = true
+      reqRamMb += Math.max(0, resolved.ramMb - parentRam)
+      if (resolved.vramDomainBucket === 'dgpu_vram') {
+        const deltaVram = Math.max(0, resolved.vramMb - parentVram)
+        reqVramMb += deltaVram
+        if (deltaVram > 0) {
+          needsDiscreteVram = true
+        }
       }
     }
 
-    const snap = this.lastTelemetry
-
-    // 分维四态遥测：RAM/VRAM 为 unknown 时，低优（P2/P3）阻断，P0 允许降级放行避免误死锁
+    // 分维四态遥测：RAM 为 unknown 时低优（P2/P3）阻断，P0/P1 放行；
+    // 非 UMA 独显 VRAM 为 unknown/unsupported 时不再触发 telemetry_unknown_blocked 误杀，改为静态保守预算门控
     if (snap.ram.freshness === 'unknown' && PRIORITY_RANK[request.priority] >= PRIORITY_RANK.P2) {
       return 'telemetry_unknown_blocked'
     }
-    if (
-      needsGpu &&
-      snap.vram.freshness === 'unknown' &&
-      PRIORITY_RANK[request.priority] >= PRIORITY_RANK.P2
-    ) {
-      return 'telemetry_unknown_blocked'
-    }
 
-    // RAM 余量检查
+    // RAM 余量检查（UMA 目标显存需求已由 resolveTargetResourceDemand 单点折入 reqRamMb）
     if (
       (snap.ram.freshness === 'live' || snap.ram.freshness === 'stale') &&
       typeof snap.ram.freeMb === 'number'
@@ -485,21 +514,65 @@ export class ResourceArbiter {
       }
     }
 
-    // VRAM 余量检查（统一内存架构下共享 RAM 预算池，不重复扣减）
-    if (
-      needsGpu &&
-      !snap.unifiedMemory &&
-      (snap.vram.freshness === 'live' || snap.vram.freshness === 'stale') &&
-      typeof snap.vram.freeMb === 'number'
-    ) {
-      const effectiveFreeVram = snap.vram.freeMb - pending.vramMb
+    // 独立 dGPU VRAM 余量检查（仅对 vramDomainBucket === 'dgpu_vram' 目标生效）
+    if (needsDiscreteVram) {
       const requiredVram = reqVramMb + (request.priority === 'P0' ? 0 : this.vramFloorMb)
-      if (effectiveFreeVram < requiredVram) {
-        return 'insufficient_vram'
+      if (
+        (snap.vram.freshness === 'live' || snap.vram.freshness === 'stale') &&
+        typeof snap.vram.freeMb === 'number'
+      ) {
+        const effectiveFreeVram = snap.vram.freeMb - pending.vramMb
+        if (effectiveFreeVram < requiredVram) {
+          return 'insufficient_vram'
+        }
+      } else {
+        // 非 UMA 未知/不支持态：采用静态保守单卡 VRAM 预算（多 dGPU 取最小），杜绝 telemetry_unknown_blocked 误杀
+        const conservativeBudget =
+          this.resolveConservativeDiscreteVramTotalMb(snap) ?? CONSERVATIVE_STATIC_VRAM_BUDGET_MB
+        const effectiveStaticVram =
+          Math.min(conservativeBudget, CONSERVATIVE_STATIC_VRAM_BUDGET_MB) - pending.vramMb
+        if (effectiveStaticVram < requiredVram) {
+          return 'insufficient_vram'
+        }
+      }
+    }
+
+    // 3.5 全插件（'plugin:*'）聚合 mem_guard_cap 门控：min(4096 MB, floor(0.25 * totalSystemRamMb))
+    const incomingPluginDemands: Array<{ target: TargetId; ramMb: number }> = []
+    for (const target of request.targets) {
+      if (!isPluginTargetId(target)) continue
+      const resolved = this.ledger.resolveTargetDemand(target, request.targetDemands?.[target], {
+        request,
+        telemetry: snap
+      })
+      incomingPluginDemands.push({ target, ramMb: resolved.ramMb })
+    }
+    if (incomingPluginDemands.length > 0) {
+      const totalSystemRamMb = snap.hostSystem?.totalRamMb ?? snap.ram.totalMb ?? 16384
+      const capMb = computePluginAggregateMemGuardCapMb(totalSystemRamMb)
+      const agg = this.ledger.getPluginAggregateRamMb(incomingPluginDemands)
+      if (agg.totalMb > capMb) {
+        return 'plugin_mem_guard_cap_exceeded'
       }
     }
 
     return null
+  }
+
+  /** 多 dGPU 时退回保守单卡最小预算（Spec §2.1.2） */
+  private resolveConservativeDiscreteVramTotalMb(
+    snap: ResourceTelemetrySnapshot | null
+  ): number | null {
+    const adapters = snap?.hostSystem?.perAdapterVram
+    if (adapters && adapters.length > 0) {
+      const discreteTotals = adapters
+        .filter(a => a.umaStatus === 'confirmed_discrete' && a.dedicatedTotalMb > 0)
+        .map(a => a.dedicatedTotalMb)
+      if (discreteTotals.length > 0) {
+        return Math.min(...discreteTotals)
+      }
+    }
+    return snap?.vram.totalMb ?? null
   }
 
   private materializeLease(
@@ -516,6 +589,8 @@ export class ResourceArbiter {
       targets: request.targets,
       targetModes: request.targetModes,
       targetDemands: request.targetDemands,
+      executionProvider: request.executionProvider,
+      telemetry: this.lastTelemetry,
       exclusiveSlotKeys: slotKeys,
       parentLeaseId: request.parentLeaseId,
       cancelable: request.cancelable ?? request.priority !== 'P0',
@@ -539,8 +614,8 @@ export class ResourceArbiter {
       release: async () => {
         await this.release(record.leaseId)
       },
-      markReady: (target?: TargetId, actualResidentMb?: number) => {
-        this.ledger.markTargetReady(record.leaseId, target, actualResidentMb)
+      markReady: (target?: TargetId, actualResidentMb?: number, sampleAt?: number) => {
+        this.ledger.markTargetReady(record.leaseId, target, actualResidentMb, sampleAt)
       },
       touchHeartbeat: () => {
         this.ledger.touchHeartbeat(record.leaseId, this.nowFn())

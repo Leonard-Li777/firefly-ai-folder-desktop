@@ -5,9 +5,13 @@
  */
 
 import { nativeImage, type NativeImage } from 'electron'
+import { execFile } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import * as fs from 'fs/promises'
+import os from 'node:os'
 import sharp from 'sharp'
 import * as path from 'path'
+import { ffmpegService } from '../runtime-services/system/ffmpeg-service'
 import type {
   IAIAdapter,
   IAIInferenceRequest,
@@ -50,6 +54,272 @@ export const MAX_IMAGE_FILE_BYTES = 100 * 1024 * 1024
 
 /** 备路径 OS 缩略图解码调用等待超时上限（8s），防止异常 Windows Shell 缩略图处理器永久挂死 */
 export const THUMBNAIL_FALLBACK_TIMEOUT_MS = 8000
+
+/** Ticket 03 (Spec §2.4.2): 视频/音频多模态有界 Data URI 硬预算 */
+export const VIDEO_MAX_KEYFRAMES = 4
+export const VIDEO_FRAME_MAX_EDGE = 768
+export const VIDEO_FRAME_MAX_BYTES = 256 * 1024
+export const VIDEO_TOTAL_PAYLOAD_MAX_BYTES = 1024 * 1024
+export const AUDIO_PREVIEW_MAX_DURATION_SEC = 60
+export const AUDIO_MAX_PAYLOAD_BYTES = 2 * 1024 * 1024
+
+export interface BoundedVideoKeyframeBudget {
+  maxFrames?: number
+  maxEdgePx?: number
+  maxFrameBytes?: number
+  maxTotalBytes?: number
+  cachedFramePaths?: readonly string[]
+}
+
+/**
+ * 校验单帧/总载荷硬边界并在解码编码边界前置拒绝（防大视频整文件 Base64 OOM）。
+ */
+export function validateBoundedKeyframeBuffers(
+  frames: ReadonlyArray<Buffer>,
+  budget?: Pick<BoundedVideoKeyframeBudget, 'maxFrames' | 'maxFrameBytes' | 'maxTotalBytes'>
+): Buffer[] {
+  const maxFrames = Math.min(
+    VIDEO_MAX_KEYFRAMES,
+    Math.max(1, budget?.maxFrames ?? VIDEO_MAX_KEYFRAMES)
+  )
+  const maxFrameBytes = budget?.maxFrameBytes ?? VIDEO_FRAME_MAX_BYTES
+  const maxTotalBytes = budget?.maxTotalBytes ?? VIDEO_TOTAL_PAYLOAD_MAX_BYTES
+
+  if (frames.length === 0) {
+    throw new Error('VIDEO_KEYFRAMES_EMPTY: no keyframes extracted')
+  }
+  if (frames.length > maxFrames) {
+    throw new Error(`VIDEO_KEYFRAMES_LIMIT_EXCEEDED: ${frames.length} > ${maxFrames}`)
+  }
+
+  let totalBytes = 0
+  const validated: Buffer[] = []
+  for (let i = 0; i < frames.length; i++) {
+    const buf = frames[i]
+    if (!buf || buf.byteLength === 0) {
+      throw new Error(`VIDEO_KEYFRAME_EMPTY: frame[${i}]`)
+    }
+    if (buf.byteLength > maxFrameBytes) {
+      throw new Error(
+        `VIDEO_KEYFRAME_TOO_LARGE: frame[${i}] ${buf.byteLength}B > ${maxFrameBytes}B`
+      )
+    }
+    totalBytes += buf.byteLength
+    if (totalBytes > maxTotalBytes) {
+      throw new Error(`VIDEO_TOTAL_PAYLOAD_TOO_LARGE: ${totalBytes}B > ${maxTotalBytes}B`)
+    }
+    validated.push(buf)
+  }
+  return validated
+}
+
+/**
+ * 视频抽 1~4 帧缩放 JPEG（优先复用缓存关键帧，无缓存时经 FFmpeg 抽取并严格有界校验）。
+ */
+export async function extractBoundedVideoKeyframes(
+  videoPath: string,
+  budget?: BoundedVideoKeyframeBudget
+): Promise<Buffer[]> {
+  const maxFrames = Math.min(
+    VIDEO_MAX_KEYFRAMES,
+    Math.max(1, budget?.maxFrames ?? VIDEO_MAX_KEYFRAMES)
+  )
+  const maxEdgePx = Math.min(
+    VIDEO_FRAME_MAX_EDGE,
+    Math.max(128, budget?.maxEdgePx ?? VIDEO_FRAME_MAX_EDGE)
+  )
+  const maxFrameBytes = budget?.maxFrameBytes ?? VIDEO_FRAME_MAX_BYTES
+  const maxTotalBytes = budget?.maxTotalBytes ?? VIDEO_TOTAL_PAYLOAD_MAX_BYTES
+
+  if (budget?.cachedFramePaths && budget.cachedFramePaths.length > 0) {
+    const loaded: Buffer[] = []
+    for (const p of budget.cachedFramePaths.slice(0, maxFrames)) {
+      const scaled = await sharp(p)
+        .resize(maxEdgePx, maxEdgePx, { fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: 80 })
+        .toBuffer()
+      loaded.push(scaled)
+    }
+    return validateBoundedKeyframeBuffers(loaded, { maxFrames, maxFrameBytes, maxTotalBytes })
+  }
+
+  const ffmpegPath = ffmpegService.getFfmpegPath()
+  if (!ffmpegPath) {
+    throw new Error('FFMPEG_UNAVAILABLE: cannot extract bounded video keyframes')
+  }
+
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'firefly-vid-frames-'))
+  try {
+    const outPattern = path.join(tempDir, 'frame_%02d.jpg')
+    const args = [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-i',
+      videoPath,
+      '-vf',
+      `fps=1/5,scale='min(${maxEdgePx},iw)':'min(${maxEdgePx},ih)':force_original_aspect_ratio=decrease`,
+      '-frames:v',
+      String(maxFrames),
+      '-q:v',
+      '5',
+      outPattern
+    ]
+    await new Promise<void>((resolve, reject) => {
+      execFile(ffmpegPath, args, { timeout: 20_000 }, err => {
+        if (err) reject(err)
+        else resolve()
+      })
+    })
+    const files = (await fs.readdir(tempDir))
+      .filter(f => f.endsWith('.jpg'))
+      .sort()
+      .slice(0, maxFrames)
+
+    if (files.length === 0) {
+      // 极短视频回退抽取首帧
+      const fallbackPath = path.join(tempDir, 'frame_01.jpg')
+      await new Promise<void>((resolve, reject) => {
+        execFile(
+          ffmpegPath,
+          [
+            '-hide_banner',
+            '-loglevel',
+            'error',
+            '-i',
+            videoPath,
+            '-vf',
+            `scale='min(${maxEdgePx},iw)':'min(${maxEdgePx},ih)':force_original_aspect_ratio=decrease`,
+            '-frames:v',
+            '1',
+            '-q:v',
+            '5',
+            fallbackPath
+          ],
+          { timeout: 15_000 },
+          err => (err ? reject(err) : resolve())
+        )
+      })
+      files.push('frame_01.jpg')
+    }
+
+    const buffers: Buffer[] = []
+    for (const file of files) {
+      buffers.push(await fs.readFile(path.join(tempDir, file)))
+    }
+    return validateBoundedKeyframeBuffers(buffers, { maxFrames, maxFrameBytes, maxTotalBytes })
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+  }
+}
+
+/**
+ * 音频 FFmpeg 输出侧强制 `-t 60 -ar 16000 -ac 1` 生成 16kHz 单声道 PCM WAV，
+ * 读取有界缓冲后在 `finally` 清理临时文件，严禁泄漏临时 WAV。
+ */
+export async function convertAudioToBoundedPreviewWav(
+  inputPath: string,
+  maxDurationSec: number = AUDIO_PREVIEW_MAX_DURATION_SEC
+): Promise<{ buffer: Buffer; truncatedDurationSec: number }> {
+  const durationSec = Math.min(
+    AUDIO_PREVIEW_MAX_DURATION_SEC,
+    Math.max(1, Math.floor(maxDurationSec))
+  )
+  const ffmpegPath = ffmpegService.getFfmpegPath()
+  if (!ffmpegPath) {
+    // 无 FFmpeg 时回退 audioConverter（同样校验体积上限）
+    const standardWavPath = await audioConverter.convertToStandard(inputPath)
+    const buffer = await fs.readFile(standardWavPath)
+    if (buffer.byteLength > AUDIO_MAX_PAYLOAD_BYTES) {
+      throw new Error(
+        `AUDIO_PAYLOAD_TOO_LARGE: ${buffer.byteLength}B > ${AUDIO_MAX_PAYLOAD_BYTES}B`
+      )
+    }
+    return { buffer, truncatedDurationSec: durationSec }
+  }
+
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'firefly-audio-preview-'))
+  const outWav = path.join(tempDir, `${randomBytes(8).toString('hex')}.wav`)
+  try {
+    await new Promise<void>((resolve, reject) => {
+      execFile(
+        ffmpegPath,
+        [
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-y',
+          '-i',
+          inputPath,
+          '-t',
+          String(durationSec),
+          '-ar',
+          '16000',
+          '-ac',
+          '1',
+          '-c:a',
+          'pcm_s16le',
+          outWav
+        ],
+        { timeout: 30_000 },
+        err => (err ? reject(err) : resolve())
+      )
+    })
+    const buffer = await fs.readFile(outWav)
+    if (buffer.byteLength === 0) {
+      throw new Error('AUDIO_PREVIEW_EMPTY')
+    }
+    if (buffer.byteLength > AUDIO_MAX_PAYLOAD_BYTES) {
+      throw new Error(
+        `AUDIO_PAYLOAD_TOO_LARGE: ${buffer.byteLength}B > ${AUDIO_MAX_PAYLOAD_BYTES}B`
+      )
+    }
+    return { buffer, truncatedDurationSec: durationSec }
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+  }
+}
+
+/**
+ * `cover_output_dir` 安全 Staging 校验与原子入库（Spec §2.4.2）：
+ * - 拒绝 `..` / 绝对路径 / 符号链接逃逸；
+ * - 校验 `X-File-Fingerprint` 与非空内容后原子 rename 进受管 CAS 缓存。
+ */
+export async function promoteStagedCoverToCas(options: {
+  stagingDir: string
+  stagedFileName: string
+  expectedFingerprint: string
+  responseFingerprint: string
+  casTargetPath: string
+}): Promise<void> {
+  if (!options.expectedFingerprint || options.responseFingerprint !== options.expectedFingerprint) {
+    throw new Error('COVER_STAGING_FINGERPRINT_MISMATCH')
+  }
+  if (
+    !options.stagedFileName ||
+    path.isAbsolute(options.stagedFileName) ||
+    options.stagedFileName.includes('..') ||
+    options.stagedFileName.includes('/') ||
+    options.stagedFileName.includes('\\')
+  ) {
+    throw new Error('COVER_STAGING_PATH_TRAVERSAL_REJECTED')
+  }
+  const resolvedStagingRoot = await fs.realpath(options.stagingDir)
+  const candidatePath = path.join(resolvedStagingRoot, options.stagedFileName)
+  const stat = await fs.lstat(candidatePath)
+  if (stat.isSymbolicLink()) {
+    throw new Error('COVER_STAGING_SYMLINK_REJECTED')
+  }
+  if (!stat.isFile() || stat.size <= 0) {
+    throw new Error('COVER_STAGING_EMPTY_OR_INVALID')
+  }
+  const resolvedCandidate = await fs.realpath(candidatePath)
+  if (!isSubPath(resolvedStagingRoot, resolvedCandidate)) {
+    throw new Error('COVER_STAGING_ESCAPE_REJECTED')
+  }
+  await fs.mkdir(path.dirname(options.casTargetPath), { recursive: true })
+  await fs.rename(resolvedCandidate, options.casTargetPath)
+}
 
 // 模块初始化一次性禁用进程级 libvips 缓存，避免 Windows 下延迟释放文件句柄导致后续重命名/移动触发 EBUSY
 if (typeof sharp?.cache === 'function') {
@@ -356,24 +626,46 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
               image_url: { url: `data:image/jpeg;base64,${buffer.toString('base64')}` }
             }
           } else if (isCategory(request.filePath, FileCategory.VIDEO)) {
-            const buffer = await fs.readFile(request.filePath)
-            mediaPart = {
-              type: 'video_url',
-              video_url: { url: `data:${mimeType};base64,${buffer.toString('base64')}` }
+            // Ticket 03 (Spec §2.4.2): 严禁整文件 readFile Base64 OOM，改抽 1~4 帧有界缩放 JPEG
+            const keyframes = await extractBoundedVideoKeyframes(request.filePath)
+            const frameBase64List = keyframes.map(buf => buf.toString('base64'))
+            if (isOllama) {
+              let lastUserMsgIndex = -1
+              for (let i = messages.length - 1; i >= 0; i--) {
+                if (messages[i].role === 'user') {
+                  lastUserMsgIndex = i
+                  break
+                }
+              }
+              if (lastUserMsgIndex !== -1) {
+                messages[lastUserMsgIndex].images = [
+                  ...(messages[lastUserMsgIndex].images || []),
+                  ...frameBase64List
+                ]
+              } else {
+                messages.push({ role: 'user', content: '', images: frameBase64List })
+              }
+            } else {
+              mediaPart = frameBase64List.map(b64 => ({
+                type: 'image_url',
+                image_url: { url: `data:image/jpeg;base64,${b64}` }
+              }))
             }
           } else if (isCategory(request.filePath, FileCategory.AUDIO)) {
-            // 统一音频处理：所有音频格式（包括 ape, flac 等）都统一转换为标准 WAV
+            // Ticket 03 (Spec §2.4.2): 输出侧强制 -t 60 -ar 16000 -ac 1 生成 16kHz 单声道 PCM WAV 并在 finally 清理
             logger.info(
               LogCategory.AI_SERVICE,
-              `[LlamaIndexAIAdapter] 开始将音频转换为标准格式: ${request.filePath}`
+              `[LlamaIndexAIAdapter] 开始将音频转换为 60s 预览标准 WAV: ${request.filePath}`
             )
             const startTimeConv = Date.now()
-            const standardWavPath = await audioConverter.convertToStandard(request.filePath)
-            const buffer = await fs.readFile(standardWavPath)
+            const { buffer, truncatedDurationSec } = await convertAudioToBoundedPreviewWav(
+              request.filePath,
+              AUDIO_PREVIEW_MAX_DURATION_SEC
+            )
             const audioBase64 = buffer.toString('base64')
             logger.info(
               LogCategory.AI_SERVICE,
-              `[LlamaIndexAIAdapter] 音频转换完成，耗时: ${Date.now() - startTimeConv}ms`
+              `[LlamaIndexAIAdapter] 音频 60s 预览转换完成 (${truncatedDurationSec}s, ${buffer.byteLength}B)，耗时: ${Date.now() - startTimeConv}ms`
             )
 
             if (isOllama) {
@@ -396,15 +688,19 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
                 messages.push({ role: 'user', content: '', images: [audioBase64] })
               }
             } else {
-              // 非 Ollama 引擎（如 llama-server 或 Cloud）使用标准数据 URL
+              // 非 Ollama 引擎（如 llama-server 或 Cloud）使用标准数据 URL，并明示 60s 预览截断
               mediaPart = {
                 type: 'audio_url',
-                audio_url: { url: `data:audio/wav;base64,${audioBase64}` }
+                audio_url: {
+                  url: `data:audio/wav;base64,${audioBase64}`,
+                  previewTruncatedSec: truncatedDurationSec
+                }
               }
             }
           }
 
           if (mediaPart) {
+            const mediaParts = Array.isArray(mediaPart) ? mediaPart : [mediaPart]
             // 找到最后一条用户消息
             let lastUserMsgIndex = -1
             for (let i = messages.length - 1; i >= 0; i--) {
@@ -424,7 +720,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
                 newContent = [...lastMsg.content]
               }
 
-              newContent.push(mediaPart)
+              newContent.push(...mediaParts)
 
               // 更新消息
               messages[lastUserMsgIndex] = {
@@ -435,7 +731,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
               // 如果没有用户消息，创建一个新的
               messages.push({
                 role: 'user',
-                content: [mediaPart]
+                content: mediaParts
               })
             }
           }

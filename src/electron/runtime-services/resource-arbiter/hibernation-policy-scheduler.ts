@@ -69,12 +69,14 @@ export class HibernationPolicyScheduler {
     const releaseFactor = this.memoryPressureActive ? HYSTERESIS_RATIO : 1.0
     const pending = this.ledger.getPendingReservations()
 
+    const isGlobalUma =
+      snapshot.unifiedMemory === true || snapshot.hostSystem?.globalUnifiedMemory === true
     const effRamFree =
       snapshot.ram.freshness === 'live' || snapshot.ram.freshness === 'stale'
         ? (snapshot.ram.freeMb ?? 0) - pending.ramMb
         : null
     const effVramFree =
-      snapshot.vram.freshness === 'live' || snapshot.vram.freshness === 'stale'
+      !isGlobalUma && (snapshot.vram.freshness === 'live' || snapshot.vram.freshness === 'stale')
         ? (snapshot.vram.freeMb ?? 0) - pending.vramMb
         : null
     // Windows Commit Charge 仅在 live/stale 时生效；unsupported/unknown 显式降级不误判为 0
@@ -84,7 +86,10 @@ export class HibernationPolicyScheduler {
         : null
 
     const ramUnderPressure = effRamFree !== null && effRamFree < this.ramFloorMb * releaseFactor
-    const vramUnderPressure = effVramFree !== null && effVramFree < this.vramFloorMb * releaseFactor
+    // UMA 架构（含 128MB 核显）共享系统 RAM/Commit 池，严禁触发独立 VRAM 假阳压力
+    const vramUnderPressure = isGlobalUma
+      ? false
+      : effVramFree !== null && effVramFree < this.vramFloorMb * releaseFactor
     const commitUnderPressure =
       effCommitFree !== null && effCommitFree < this.commitFloorMb * releaseFactor
 
@@ -168,16 +173,17 @@ export class HibernationPolicyScheduler {
         reason: params.reason
       })
 
-      if (res.status === 'evicted') {
+      if (res.status === 'evicted' || res.status === 'already_absent') {
         this.ledger.completeEvict(params.target, true)
         this.auditLogger?.log({
           event: 'target_evicted',
           target: params.target,
           expectedEpoch: params.expectedEpoch,
           releasedMb: res.releasedMb ?? 0,
-          reason: params.reason
+          reason: params.reason,
+          status: res.status
         })
-        return { ok: true, status: 'evicted', releasedMb: res.releasedMb }
+        return { ok: true, status: res.status, releasedMb: res.releasedMb }
       }
 
       this.ledger.completeEvict(params.target, false)

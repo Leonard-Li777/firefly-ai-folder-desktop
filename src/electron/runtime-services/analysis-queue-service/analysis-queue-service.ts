@@ -38,12 +38,15 @@ import { AnalysisStatsCollector } from './analysis-stats-collector'
 import type { DirectoryProcessor } from './directory-processor'
 import type { FileProcessor } from './file-processor'
 import { resolveTargetProfileAndDim } from './file-processor/stage-reuse-planner'
+import * as os from 'node:os'
 import {
   AnalysisWarmupBarrier,
   BatchPlanSession,
+  ConsumerSideWaveEvictor,
   deriveWindowWarmupPlan,
   isWarmupAbortError
 } from './analysis-warmup-barrier'
+import { liveOmniVaultAdapter } from '../resource-arbiter'
 import { canonicalMaintenanceService } from './canonical-maintenance-service'
 import type { VideoSegmentBackfillWorker } from './video-segment-backfill-worker'
 import { visualTaggerCoordinator, isVisualMediaExtensionOrPath } from './visual-tagger-coordinator'
@@ -359,6 +362,20 @@ export class AnalysisQueueService {
       isSystemQuotaPaused: () => this.systemQuotaPaused,
       isVideoBackfillRunning: () => this.videoSegmentBackfillWorker.isRunning(),
       startVideoBackfill: reason => this.videoSegmentBackfillWorker.scheduleStart(reason),
+      onYieldVideoBackfill: reason => {
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[IdleBackfill] ResourceArbiter 触发视频后台补全让路: ${reason}`
+        )
+        this.videoSegmentBackfillWorker.requestYield()
+      },
+      onYieldDecisionBackfill: reason => {
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[IdleBackfill] ResourceArbiter 触发决策后台补全让路: ${reason}`
+        )
+        this.videoSegmentBackfillWorker.requestSafeBoundaryYield()
+      },
       resumeCanonicalIfPending: (wsId, maxBatch) =>
         canonicalMaintenanceService.resumeCanonicalIfPending(wsId, maxBatch),
       listAllWorkspaceIds: async () => {
@@ -1082,7 +1099,10 @@ export class AnalysisQueueService {
             effectiveConfig
           )
         }
-        const windowItems = this.batchPlanSession.takeWindow(dispatchablePendingItems)
+        const windowItems = this.batchPlanSession.takeAffinityWindow(
+          dispatchablePendingItems,
+          effectiveConfig
+        )
         const isParallel = !isCpuEngine && isAiStageEnabled(analysisMode)
 
         // 基于同一 windowItems 推导本窗口精准预热计划
@@ -1164,11 +1184,40 @@ export class AnalysisQueueService {
         })
 
         if (isParallel) {
+          const totalRamMb = Math.floor(os.totalmem() / (1024 * 1024))
+          const waveEvictor = new ConsumerSideWaveEvictor(
+            windowItems,
+            totalRamMb,
+            effectiveConfig,
+            async slotIds => {
+              const evicted: string[] = []
+              const skippedBusy: string[] = []
+              for (const slotId of slotIds) {
+                const res = await liveOmniVaultAdapter.evictSlotDirect({
+                  slotId,
+                  expectedEpoch: 0,
+                  deadlineAt: Date.now() + 2000,
+                  reason: 'consumer_wave_evict'
+                })
+                if (res.status === 'evicted') {
+                  evicted.push(slotId)
+                } else {
+                  skippedBusy.push(slotId)
+                }
+              }
+              return { evicted, skippedBusy }
+            }
+          )
           await this.orchestratorWorker.runParallel(
             windowItems,
             localController.signal,
             this.stage2WaitTimeoutMs,
-            this.batchPlanSession.decisions
+            this.batchPlanSession.decisions,
+            {
+              onItemConsumed: async item => {
+                await waveEvictor.onItemConsumed(item)
+              }
+            }
           )
           this.aiServiceManager.flushDegradeLogSummary()
         } else {
