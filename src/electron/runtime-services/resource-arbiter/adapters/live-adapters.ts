@@ -839,9 +839,9 @@ export class LiveProcessTreeAdapter implements ProcessTreePort {
       case 'omni_ort':
         processTargetId = 'firefly-omni'
         break
-      case 'ai_engine_llama':
+      case 'ai_engine_llm':
       case 'ai_engine_mt':
-      case 'wemm_gpu':
+      case 'ai_engine_wemm':
         processTargetId = 'firefly-ai-engine'
         break
       default:

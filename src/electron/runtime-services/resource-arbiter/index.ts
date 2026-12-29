@@ -69,6 +69,45 @@ export const liveOmniVaultAdapter = new OmniVaultHttpAdapter({
       // ignore in isolated unit tests
     }
     return process.env.FIREFLY_OMNI_TOKEN?.trim() || null
+  },
+  evictAiEngineTarget: async ({ target, deadlineAt }) => {
+    const endpoint =
+      target === 'ai_engine_llm'
+        ? '/api/engine/stop'
+        : target === 'ai_engine_wemm'
+          ? '/api/wemm/focus/release'
+          : target === 'ai_engine_mt'
+            ? '/api/model-broker/stop-translation'
+            : null
+    if (!endpoint) return { target, status: 'unsupported', releasedMb: 0 }
+    const ac = new AbortController()
+    const timer = setTimeout(
+      () => ac.abort(),
+      Math.max(500, Math.min(8_000, deadlineAt - Date.now()))
+    )
+    try {
+      const resp = await globalThis.fetch(`${resolveAiEngineBaseUrl()}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ac.signal
+      })
+      if (resp.status === 404) return { target, status: 'unsupported', releasedMb: 0 }
+      if (resp.status === 409) return { target, status: 'skipped_busy', releasedMb: 0 }
+      if (!resp.ok) return { target, status: 'failed', releasedMb: 0 }
+      if (target === 'ai_engine_mt') {
+        const data = (await resp.json().catch(() => null)) as {
+          reclaimed?: boolean
+          stopped?: boolean
+        } | null
+        if (data?.reclaimed === false) return { target, status: 'skipped_busy', releasedMb: 0 }
+        if (data?.stopped === false) return { target, status: 'already_absent', releasedMb: 0 }
+      }
+      return { target, status: 'evicted', releasedMb: 0 }
+    } catch {
+      return { target, status: 'failed', releasedMb: 0 }
+    } finally {
+      clearTimeout(timer)
+    }
   }
 })
 export const liveProcessTreeAdapter = new LiveProcessTreeAdapter(undefined, {
@@ -121,11 +160,11 @@ export const liveProcessTreeAdapter = new LiveProcessTreeAdapter(undefined, {
   },
   hasActiveSiblingTargets: (processTargetId, excludingTarget) => {
     // 当前 firefly-omni 进程仅承载 omni_ort 单一顶层目标（内部多模型槽位统一经 OmniSessionVault 槽级驱逐）；
-    // firefly-ai-engine 进程共享 ai_engine_llama / ai_engine_mt / wemm_gpu 三个兄弟目标。
+    // firefly-ai-engine 进程共享 ai_engine_llm / ai_engine_mt / ai_engine_wemm 三个兄弟目标。
     const siblingSet =
       processTargetId === 'firefly-omni'
         ? new Set<string>(['omni_ort'])
-        : new Set<string>(['ai_engine_llama', 'ai_engine_mt', 'wemm_gpu'])
+        : new Set<string>(['ai_engine_llm', 'ai_engine_mt', 'ai_engine_wemm'])
     const snap = resourceArbiter.snapshot()
     const hasLeaseSibling = snap.activeLeases.some(
       lease =>

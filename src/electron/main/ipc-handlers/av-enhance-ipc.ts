@@ -40,6 +40,10 @@ import {
   type VideoAvEnhancementDao
 } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
+import {
+  probeTopExternalVramConsumers,
+  type VramConsumerInfo
+} from '@firefly/core-engine/av-enhance/vram-top-consumers'
 import type { WeMMEngineClient } from '@firefly/core-engine/av-enhance/wemm-engine-client'
 import type {
   AvEnhanceEntitlementActor,
@@ -101,6 +105,7 @@ export type AvEnhanceIpcError = {
   code: WeMMIpcErrorCode | 'ERR_NOT_INITIALIZED' | 'ERR_INTERNAL'
   reason?: string
   holdingWorkspaceId?: string
+  topVramConsumers?: VramConsumerInfo[]
   message: string
 }
 
@@ -1050,8 +1055,12 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         )
         if (res.ok) {
           notifyEngineActiveForAvEnhance()
-        } else if (woke) {
-          rearmEngineIdleHibernationForAvEnhance()
+        } else {
+          if (woke) rearmEngineIdleHibernationForAvEnhance()
+          if (res.code === 'ERR_VRAM_BUSY') {
+            const topVramConsumers = await probeTopExternalVramConsumers(3).catch(() => [])
+            if (topVramConsumers.length > 0) return { ...res, topVramConsumers }
+          }
         }
         return res
       } catch (err) {
@@ -1110,11 +1119,16 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
           if (woke) {
             rearmEngineIdleHibernationForAvEnhance()
           }
+          const topVramConsumers =
+            res.code === 'ERR_VRAM_BUSY'
+              ? await probeTopExternalVramConsumers(3).catch(() => [])
+              : []
           return {
             ok: false,
             code: res.code,
             reason: res.reason,
             holdingWorkspaceId: res.holdingWorkspaceId,
+            ...(topVramConsumers.length > 0 ? { topVramConsumers } : {}),
             message: res.message
           }
         }

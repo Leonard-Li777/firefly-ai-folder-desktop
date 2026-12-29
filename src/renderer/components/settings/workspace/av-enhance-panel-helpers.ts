@@ -25,15 +25,39 @@ export function toSetupModuleId(moduleId: WeMMModuleId): AvEnhanceModuleId {
 
 export type AvEnhanceGuideState = 'HARDWARE_BLOCKED' | 'NOT_INSTALLED' | 'DOWNLOADING' | 'READY'
 
+export interface VramConsumerHint {
+  name: string
+  vramMb: number
+}
+
 /** IPC 错误 key → 显式内联静态 t('...') 大白话映射（严禁动态 t(变量) 或顶层静态对象） */
-export function resolveAvEnhanceErrorMessage(errorKey: string | null | undefined): string {
+export function resolveAvEnhanceErrorMessage(
+  errorKey: string | null | undefined,
+  topVramConsumers?: readonly VramConsumerHint[]
+): string {
+  const apps = (topVramConsumers ?? [])
+    .filter(c => c?.name?.trim() && c.vramMb > 0)
+    .slice(0, 3)
+    .map(c =>
+      c.vramMb >= 1024
+        ? `${c.name} (${(c.vramMb / 1024).toFixed(1)} GB)`
+        : `${c.name} (${c.vramMb} MB)`
+    )
+    .join('、')
   switch (errorKey) {
     case 'av_enhance.error.pro_required':
       return t('当前为免费版体验范围，升级 Pro 后可解锁整部视频的影音深度增强与优先处理。')
     case 'av_enhance.error.vram_busy':
-      return t('当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。')
+      return apps
+        ? t('当前显卡显存占用较高，已自动暂停。占用较高的应用：{apps}，建议关闭后重试。', { apps })
+        : t('当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。')
     case 'av_enhance.error.stage3_vram_insufficient':
-      return t('当前可用显存不足，暂无法启动长视频深度理解，请关闭占用显存的应用后重试。')
+      return apps
+        ? t(
+            '当前可用显存不足，暂无法启动长视频深度理解。占用较高的应用：{apps}，建议关闭后重试。',
+            { apps }
+          )
+        : t('当前可用显存不足，暂无法启动长视频深度理解，请关闭占用显存的应用后重试。')
     case 'av_enhance.error.hardware_unsupported':
       return t('当前系统或显卡硬件暂不支持影音深度增强。')
     case 'av_enhance.error.module_missing':

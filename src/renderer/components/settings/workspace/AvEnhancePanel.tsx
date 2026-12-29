@@ -77,6 +77,7 @@ interface AvEnhanceErrorEnvelope {
   code: string
   reason?: string
   holdingWorkspaceId?: string
+  topVramConsumers?: Array<{ name: string; vramMb: number }>
   message: string
 }
 
@@ -537,7 +538,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
           await loadConfigAndItems()
         } else {
           if (res.code === 'ERR_MODULE_MISSING') setDrawerOpen(true)
-          toast.error(resolveAvEnhanceErrorMessage(res.message))
+          toast.error(resolveAvEnhanceErrorMessage(res.message, res.topVramConsumers))
           if (res.code === 'ERR_VRAM_BUSY') {
             await loadConfigAndItems()
           }
@@ -595,7 +596,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         if (res.ok) {
           toast.success(t('已重新启动影音深度增强'))
           await loadConfigAndItems()
-        } else toast.error(resolveAvEnhanceErrorMessage(res.message))
+        } else toast.error(resolveAvEnhanceErrorMessage(res.message, res.topVramConsumers))
       }),
     [runBusy, workspaceIdStr, loadConfigAndItems]
   )
