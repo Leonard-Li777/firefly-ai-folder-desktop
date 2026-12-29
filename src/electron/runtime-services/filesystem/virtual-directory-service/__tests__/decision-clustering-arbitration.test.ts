@@ -3,9 +3,32 @@ import '../../../../../../pro/tests/mocks/electron-mock'
 import Database from 'better-sqlite3'
 
 const mockIsReady = vi.fn<() => boolean>()
-const mockCachingPort = { batchEvaluate: vi.fn() }
+const mockCachingPort = {
+  batchEvaluate: vi.fn(),
+  batchEvaluateItems: vi.fn()
+}
 const mockArbitrateEdgeClusterMerges = vi.fn()
 const mockClusterDocuments = vi.fn()
+
+function buildBatchItemsResult(
+  items: Array<{ itemId: string; questions: Array<{ id: string }> }>,
+  batchResult: { tier: string; degradeChain: unknown[]; answers: Record<string, unknown> }
+) {
+  return Object.fromEntries(
+    items.map(item => [
+      item.itemId,
+      {
+        tier: batchResult.tier,
+        degradeChain: batchResult.degradeChain,
+        answers: Object.fromEntries(
+          item.questions
+            .filter(q => q.id in batchResult.answers)
+            .map(q => [q.id, batchResult.answers[q.id]])
+        )
+      }
+    ])
+  )
+}
 
 vi.mock('@runtime/ai/decision-runtime-singleton', () => ({
   getDecisionRuntimeSingleton: () => ({
@@ -14,9 +37,15 @@ vi.mock('@runtime/ai/decision-runtime-singleton', () => ({
   })
 }))
 
-vi.mock('@runtime/clustering/decision-clustering-arbiter', () => ({
-  arbitrateEdgeClusterMerges: (...args: unknown[]) => mockArbitrateEdgeClusterMerges(...args)
-}))
+vi.mock('@runtime/clustering/decision-clustering-arbiter', async () => {
+  const actual = await vi.importActual<
+    typeof import('@runtime/clustering/decision-clustering-arbiter')
+  >('@runtime/clustering/decision-clustering-arbiter')
+  return {
+    ...actual,
+    arbitrateEdgeClusterMerges: (...args: unknown[]) => mockArbitrateEdgeClusterMerges(...args)
+  }
+})
 
 vi.mock('@runtime/system/omni-service', () => ({
   omniService: {
@@ -65,10 +94,40 @@ describe('SmartClusteringOrchestrator.arbitrateClustersWithDecision', () => {
     mockIsReady.mockReturnValue(true)
     mockArbitrateEdgeClusterMerges.mockResolvedValue({
       tier: 'tier2_cpu_onnx',
+      degradeChain: [],
       results: [
-        { pairId: 'merge_0_1', mergeApproved: true },
-        { pairId: 'merge_1_2', mergeApproved: true }
-      ]
+        {
+          pairId: 'merge_0_1',
+          clusterAId: '0',
+          clusterBId: '1',
+          mergeApproved: true,
+          route: 'auto',
+          rankScore: 0.92,
+          rankScoreKind: 'noul_probability',
+          forbidTransitiveCascade: true
+        },
+        {
+          pairId: 'merge_1_2',
+          clusterAId: '1',
+          clusterBId: '2',
+          mergeApproved: true,
+          route: 'auto',
+          rankScore: 0.85,
+          rankScoreKind: 'noul_probability',
+          forbidTransitiveCascade: true
+        },
+        {
+          pairId: 'merge_0_2',
+          clusterAId: '0',
+          clusterBId: '2',
+          mergeApproved: false,
+          route: 'auto',
+          rankScore: 0.12,
+          rankScoreKind: 'noul_probability',
+          forbidTransitiveCascade: true
+        }
+      ],
+      forbidTransitiveCascade: true
     })
 
     const input = buildResult()
@@ -139,36 +198,38 @@ describe('SmartClusteringOrchestrator.rescueUnclassifiedFilesWithDecision', () =
 
   it('moves high-confidence unclassified file into matching cluster and leaves escape/low-confidence files intact', async () => {
     mockIsReady.mockReturnValue(true)
-    mockCachingPort.batchEvaluate.mockResolvedValue({
-      tier: 'tier2_cpu_onnx',
-      degradeChain: [],
-      answers: {
-        rescue_0: {
-          questionId: 'rescue_0',
-          type: 'choice',
-          choiceKey: 'cluster_0',
-          probabilities: { cluster_0: 0.86, cluster_1: 0.08, none_of_the_above: 0.06 },
-          confidence: 0.86,
-          route: 'auto'
-        },
-        rescue_1: {
-          questionId: 'rescue_1',
-          type: 'choice',
-          choiceKey: 'cluster_1',
-          probabilities: { cluster_0: 0.2, cluster_1: 0.55, none_of_the_above: 0.25 },
-          confidence: 0.55,
-          route: 'review'
-        },
-        rescue_2: {
-          questionId: 'rescue_2',
-          type: 'choice',
-          choiceKey: 'none_of_the_above',
-          probabilities: { cluster_0: 0.05, cluster_1: 0.05, none_of_the_above: 0.9 },
-          confidence: 0.9,
-          route: 'auto'
+    mockCachingPort.batchEvaluateItems.mockImplementation(async items =>
+      buildBatchItemsResult(items, {
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          rescue_0: {
+            questionId: 'rescue_0',
+            type: 'choice',
+            choiceKey: 'cluster_0',
+            probabilities: { cluster_0: 0.86, cluster_1: 0.08, none_of_the_above: 0.06 },
+            confidence: 0.86,
+            route: 'auto'
+          },
+          rescue_1: {
+            questionId: 'rescue_1',
+            type: 'choice',
+            choiceKey: 'cluster_1',
+            probabilities: { cluster_0: 0.2, cluster_1: 0.55, none_of_the_above: 0.25 },
+            confidence: 0.55,
+            route: 'review'
+          },
+          rescue_2: {
+            questionId: 'rescue_2',
+            type: 'choice',
+            choiceKey: 'none_of_the_above',
+            probabilities: { cluster_0: 0.05, cluster_1: 0.05, none_of_the_above: 0.9 },
+            confidence: 0.9,
+            route: 'auto'
+          }
         }
-      }
-    })
+      })
+    )
 
     const out = await orchestrator.rescueUnclassifiedFilesWithDecision(
       buildResultWithOutliers(),
@@ -176,7 +237,7 @@ describe('SmartClusteringOrchestrator.rescueUnclassifiedFilesWithDecision', () =
       buildFpTagMap()
     )
 
-    expect(mockCachingPort.batchEvaluate).toHaveBeenCalledTimes(1)
+    expect(mockCachingPort.batchEvaluateItems).toHaveBeenCalledTimes(1)
     expect(out.clusters[0].fingerprints).toEqual(['fp_fin_1', 'fp_u1'])
     expect(out.clusters[1].fingerprints).toEqual(['fp_code_1'])
     expect(out.unclassifiedFiles).toEqual(['fp_u2', 'fp_u3'])
@@ -192,13 +253,13 @@ describe('SmartClusteringOrchestrator.rescueUnclassifiedFilesWithDecision', () =
       buildFpTagMap()
     )
 
-    expect(mockCachingPort.batchEvaluate).not.toHaveBeenCalled()
+    expect(mockCachingPort.batchEvaluateItems).not.toHaveBeenCalled()
     expect(out).toBe(input)
   })
 
   it('transparently falls back when batchEvaluate times out', async () => {
     mockIsReady.mockReturnValue(true)
-    mockCachingPort.batchEvaluate.mockImplementation(
+    mockCachingPort.batchEvaluateItems.mockImplementation(
       () => new Promise(resolve => setTimeout(resolve, 200))
     )
     const input = buildResultWithOutliers()
@@ -211,42 +272,44 @@ describe('SmartClusteringOrchestrator.rescueUnclassifiedFilesWithDecision', () =
       { timeoutMs: 25 }
     )
 
-    expect(mockCachingPort.batchEvaluate).toHaveBeenCalledTimes(1)
+    expect(mockCachingPort.batchEvaluateItems).toHaveBeenCalledTimes(1)
     expect(out).toBe(input)
   })
 
   it('does not auto-rescue high-confidence file when answer route is review', async () => {
     mockIsReady.mockReturnValue(true)
-    mockCachingPort.batchEvaluate.mockResolvedValue({
-      tier: 'tier2_cpu_onnx',
-      degradeChain: [],
-      answers: {
-        rescue_0: {
-          questionId: 'rescue_0',
-          type: 'choice',
-          choiceKey: 'cluster_0',
-          probabilities: { cluster_0: 0.92, cluster_1: 0.05, none_of_the_above: 0.03 },
-          confidence: 0.92,
-          route: 'review'
-        },
-        rescue_1: {
-          questionId: 'rescue_1',
-          type: 'choice',
-          choiceKey: 'cluster_1',
-          probabilities: { cluster_0: 0.1, cluster_1: 0.85, none_of_the_above: 0.05 },
-          confidence: 0.85,
-          route: 'review'
-        },
-        rescue_2: {
-          questionId: 'rescue_2',
-          type: 'choice',
-          choiceKey: 'none_of_the_above',
-          probabilities: { cluster_0: 0.05, cluster_1: 0.05, none_of_the_above: 0.9 },
-          confidence: 0.9,
-          route: 'auto'
+    mockCachingPort.batchEvaluateItems.mockImplementation(async items =>
+      buildBatchItemsResult(items, {
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          rescue_0: {
+            questionId: 'rescue_0',
+            type: 'choice',
+            choiceKey: 'cluster_0',
+            probabilities: { cluster_0: 0.92, cluster_1: 0.05, none_of_the_above: 0.03 },
+            confidence: 0.92,
+            route: 'review'
+          },
+          rescue_1: {
+            questionId: 'rescue_1',
+            type: 'choice',
+            choiceKey: 'cluster_1',
+            probabilities: { cluster_0: 0.1, cluster_1: 0.85, none_of_the_above: 0.05 },
+            confidence: 0.85,
+            route: 'review'
+          },
+          rescue_2: {
+            questionId: 'rescue_2',
+            type: 'choice',
+            choiceKey: 'none_of_the_above',
+            probabilities: { cluster_0: 0.05, cluster_1: 0.05, none_of_the_above: 0.9 },
+            confidence: 0.9,
+            route: 'auto'
+          }
         }
-      }
-    })
+      })
+    )
     const input = buildResultWithOutliers()
 
     const out = await orchestrator.rescueUnclassifiedFilesWithDecision(
@@ -255,7 +318,7 @@ describe('SmartClusteringOrchestrator.rescueUnclassifiedFilesWithDecision', () =
       buildFpTagMap()
     )
 
-    expect(mockCachingPort.batchEvaluate).toHaveBeenCalledTimes(1)
+    expect(mockCachingPort.batchEvaluateItems).toHaveBeenCalledTimes(1)
     expect(out).toBe(input)
     expect(out.unclassifiedFiles).toEqual(['fp_u1', 'fp_u2', 'fp_u3'])
   })
@@ -327,28 +390,43 @@ describe('SmartClusteringOrchestrator fast-path decision arbitration', () => {
     mockIsReady.mockReturnValue(true)
     mockArbitrateEdgeClusterMerges.mockResolvedValue({
       tier: 'tier2_cpu_onnx',
-      results: [{ pairId: 'merge_0_1', mergeApproved: true }]
-    })
-    mockCachingPort.batchEvaluate.mockResolvedValue({
-      tier: 'tier2_cpu_onnx',
       degradeChain: [],
-      answers: {
-        rescue_0: {
-          questionId: 'rescue_0',
-          type: 'choice',
-          choiceKey: 'cluster_0',
-          probabilities: { cluster_0: 0.9, cluster_1: 0.05, none_of_the_above: 0.05 },
-          confidence: 0.9,
-          route: 'auto'
+      results: [
+        {
+          pairId: 'merge_0_1',
+          clusterAId: '0',
+          clusterBId: '1',
+          mergeApproved: true,
+          route: 'auto',
+          rankScore: 0.92,
+          rankScoreKind: 'noul_probability',
+          forbidTransitiveCascade: true
         }
-      }
+      ],
+      forbidTransitiveCascade: true
     })
+    mockCachingPort.batchEvaluateItems.mockImplementation(async items =>
+      buildBatchItemsResult(items, {
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          rescue_0: {
+            questionId: 'rescue_0',
+            type: 'choice',
+            choiceKey: 'cluster_0',
+            probabilities: { cluster_0: 0.9, cluster_1: 0.05, none_of_the_above: 0.05 },
+            confidence: 0.9,
+            route: 'auto'
+          }
+        }
+      })
+    )
 
     const outcome = await orchestrator.generateSchemeWithMeta(1)
 
     expect(outcome.ok).toBe(true)
     expect(mockClusterDocuments).toHaveBeenCalledTimes(1)
     expect(mockArbitrateEdgeClusterMerges).toHaveBeenCalledTimes(1)
-    expect(mockCachingPort.batchEvaluate).toHaveBeenCalledTimes(1)
+    expect(mockCachingPort.batchEvaluateItems).toHaveBeenCalledTimes(1)
   })
 })
