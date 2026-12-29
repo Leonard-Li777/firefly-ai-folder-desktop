@@ -30,7 +30,7 @@ export type DecisionRuntimeTier =
 export type DecisionDegradeReason =
   | 'MODEL_NOT_INSTALLED'
   | 'VRAM_BUDGET_EXCEEDED' // Phase 2 reserved
-  | 'ENGINE_SLOT_BUSY_OR_TIMEOUT' // Phase 2 reserved
+  | 'ENGINE_SLOT_BUSY_OR_TIMEOUT' // T0b interactive fast-lane busy skip
   | 'MODEL_COOLDOWN_ACTIVE' // Phase 2 reserved
   | 'ENGINE_PROTOCOL_UNSUPPORTED' // Phase 2 reserved
   | 'ENGINE_SHARED_PREFIX_DEGRADED' // Phase 2 reserved

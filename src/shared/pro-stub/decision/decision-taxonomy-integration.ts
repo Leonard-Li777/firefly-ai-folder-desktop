@@ -5,8 +5,22 @@
  */
 
 import type { DecisionRuntimePort } from '@runtime/ai/decision-runtime-port'
+import { DecisionIdleBackfillQueue, type DecisionIdleBackfillTask } from './decision-idle-backfill'
 
 export const DECISION_TAXONOMY_DEFAULT_TIMEOUT_MS = 2500
+
+let taxonomyIdleBackfillQueue: DecisionIdleBackfillQueue | null = null
+
+export function getTaxonomyIdleBackfillQueue(): DecisionIdleBackfillQueue {
+  if (!taxonomyIdleBackfillQueue) {
+    taxonomyIdleBackfillQueue = new DecisionIdleBackfillQueue()
+  }
+  return taxonomyIdleBackfillQueue
+}
+
+export function enqueueTaxonomyIdleBackfill(_task: DecisionIdleBackfillTask): void {
+  // CE 存根：安全空操作降级
+}
 
 export interface DecisionTaxonomyReconciliationInput {
   fileFingerprint: string

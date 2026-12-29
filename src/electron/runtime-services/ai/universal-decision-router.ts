@@ -33,6 +33,11 @@ import {
   type DecisionRuntimeTier
 } from './decision-runtime-port'
 import {
+  runBranchBeamSearch,
+  type BranchBeamSearchInput,
+  type BranchBeamSearchResult
+} from '@pro/decision/decision-branch-beam-search'
+import {
   applyThreeSourceGraphSmoothing,
   solveSuperNodeUnits,
   type SuperNodeAndGraphSmoothingOptions
@@ -129,8 +134,10 @@ export interface UniversalDecisionRouterOptions extends Omit<
  */
 export class UniversalDecisionRouter {
   private readonly executor: DecisionBatchExecutor
+  private readonly port: DecisionRuntimePort
 
   constructor(options: UniversalDecisionRouterOptions) {
+    this.port = options.port
     this.executor = new DecisionBatchExecutor(options.port, {
       maxBatchItems: options.maxBatchItems,
       maxSerializedBytes: options.maxSerializedBytes
@@ -439,5 +446,19 @@ export class UniversalDecisionRouter {
       ...(itemDegradedReason ? { degradedReason: itemDegradedReason } : {}),
       isFastLaneBusySkip
     }
+  }
+
+  /**
+   * 大目录树（`M > 11`）分分支多跳束搜索统一入口（T15）：
+   * - 经由 `UniversalDecisionRouter` 门面调用 `@pro/decision/decision-branch-beam-search` 的 `runBranchBeamSearch`；
+   * - CE 构建下自动路由至 `pro-stub` 保守降级存根。
+   */
+  public async evaluateBranchBeamSearch(
+    input: Omit<BranchBeamSearchInput, 'port'>
+  ): Promise<BranchBeamSearchResult> {
+    return runBranchBeamSearch({
+      ...input,
+      port: this.port
+    })
   }
 }

@@ -93,6 +93,24 @@ export interface EditionUpgradeSlotConfig {
 
 export type PackagingVariant = 'offline' | 'app-only'
 
+export type SupportedPackageArch = 'x64' | 'arm64' | 'universal'
+
+/**
+ * 仅 full 版本需要打包进 ASAR 的外部依赖（search_free 通过 Vite 虚拟桩隔离并从 ASAR 剥离）。
+ * 100% 纯字符串数组，保持浏览器安全（零 node:* / Electron / t() 导入）。
+ */
+export const FULL_ONLY_EXTERNAL_DEPENDENCIES = [
+  'llamaindex',
+  '@llamaindex/openai',
+  '@llamaindex/env',
+  '@llamaindex/core',
+  'js-tiktoken',
+  '@anthropic-ai/sdk',
+  'openai',
+  'cohere-ai',
+  'portkey-ai'
+] as const
+
 /** 构建/打包校验正交上下文（contractEdition 与 edition 严禁混用） */
 export interface EditionBuildContext {
   readonly edition: FireflyEdition
@@ -120,7 +138,51 @@ export interface EditionIpcPolicy {
 
 export interface EditionPackagingVariantRule {
   readonly requiredFiles?: readonly string[]
+  readonly requiredFilesByArch?: Readonly<Partial<Record<SupportedPackageArch, readonly string[]>>>
   readonly excludedAssetGlobs?: readonly string[]
+}
+
+/**
+ * 规范化打包目标架构（纯函数，严禁读取 process.arch）。
+ * 仅接受 x64 / arm64 / universal（含常见别名 amd64 / x86_64 / aarch64），未知架构返回 null 由调用方 fail-closed 拒绝。
+ */
+export function normalizeSupportedPackageArch(
+  rawArch?: string | null
+): SupportedPackageArch | null {
+  if (typeof rawArch !== 'string') return null
+  const norm = rawArch.trim().toLowerCase()
+  if (norm === 'x64' || norm === 'amd64' || norm === 'x86_64') return 'x64'
+  if (norm === 'arm64' || norm === 'aarch64') return 'arm64'
+  if (norm === 'universal') return 'universal'
+  return null
+}
+
+/**
+ * 按显式传入的目标架构解析 packagingVariant 的完整 requiredFiles 集合。
+ * 当规则声明了 requiredFilesByArch 时，遇到未知或未声明架构立即抛错（fail-closed）。
+ */
+export function resolveVariantRequiredFilesForArch(
+  rule: EditionPackagingVariantRule | null | undefined,
+  arch?: string | null
+): string[] {
+  const base = Array.isArray(rule?.requiredFiles) ? [...rule.requiredFiles] : []
+  const byArch = rule?.requiredFilesByArch
+  if (!byArch || Object.keys(byArch).length === 0) {
+    return base
+  }
+  const normalizedArch = normalizeSupportedPackageArch(arch)
+  if (!normalizedArch) {
+    throw new Error(
+      `[edition-manifest] 非法或缺失目标架构 "${String(arch ?? '')}"，无法解析 requiredFilesByArch（仅允许 x64 / arm64 / universal）`
+    )
+  }
+  const archFiles = byArch[normalizedArch]
+  if (!Array.isArray(archFiles) || archFiles.length === 0) {
+    throw new Error(
+      `[edition-manifest] requiredFilesByArch 未声明架构 "${normalizedArch}" 的必需资产清单`
+    )
+  }
+  return Array.from(new Set([...base, ...archFiles]))
 }
 
 export interface EditionManifestProfile {
@@ -147,6 +209,7 @@ export interface EditionManifestProfile {
 
 export interface EditionBundleManifest {
   readonly schemaVersion: 1
+  readonly fullOnlyExternalDependencies: readonly string[]
   readonly editions: Readonly<Record<FireflyEdition, EditionManifestProfile>>
 }
 
@@ -186,6 +249,7 @@ const SEARCH_FREE_IDENTITY: EditionIdentity = {
 
 export const EDITION_MANIFEST = {
   schemaVersion: 1,
+  fullOnlyExternalDependencies: FULL_ONLY_EXTERNAL_DEPENDENCIES,
   editions: {
     full: {
       identity: FULL_IDENTITY,
@@ -307,7 +371,11 @@ export const EDITION_MANIFEST = {
           id: 'decision_model_cpu_onnx',
           autoActivateOnStartup: true,
           workspaceDefaultEnabled: true,
-          requiredModelAssets: ['decision-model-cpu-onnx-avx2', 'decision-calibration-cpu-onnx']
+          requiredModelAssets: [
+            'decision-model-cpu-onnx-avx2',
+            'decision-model-cpu-onnx-arm64',
+            'decision-calibration-cpu-onnx'
+          ]
         }
       ],
       bundledModelAssets: [
@@ -316,6 +384,7 @@ export const EDITION_MANIFEST = {
         'nsfw-mobilenetv2',
         'nsfw-l3',
         'decision-model-cpu-onnx-avx2',
+        'decision-model-cpu-onnx-arm64',
         'decision-calibration-cpu-onnx'
       ],
       excludedAssetGlobs: [
@@ -333,6 +402,14 @@ export const EDITION_MANIFEST = {
             'bundled-plugins/_shared/asr-f3b8224c/.ready.json',
             'bundled-plugins/_shared/decision-calibration-cpu-onnx/.ready.json'
           ],
+          requiredFilesByArch: {
+            x64: ['bundled-plugins/_shared/decision-onnx-avx2/.ready.json'],
+            arm64: ['bundled-plugins/_shared/decision-onnx-arm64/.ready.json'],
+            universal: [
+              'bundled-plugins/_shared/decision-onnx-avx2/.ready.json',
+              'bundled-plugins/_shared/decision-onnx-arm64/.ready.json'
+            ]
+          },
           excludedAssetGlobs: []
         },
         'app-only': {
