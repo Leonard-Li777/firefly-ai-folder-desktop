@@ -110,6 +110,8 @@ export interface DecisionAnswer {
   baseSelectedId?: string
   baseRoute?: DecisionRouteAction
   baseProbability?: number
+  /** T14b：叠加 optionPriorLogits 前的完整基础分布（供 Group-CRC 离线分位门控，免受在线先验扰动） */
+  baseProbabilities?: Record<string, number>
 }
 
 export interface DecisionDegradeEntry {
@@ -154,8 +156,18 @@ export interface DecisionVersionSnapshot {
 }
 
 /** Runtime subset of manifest.json consumed by Desktop (never carries EpPolicy) */
+export type DecisionScorerArchitecture = 'siamese' | 'cross_encoder' | 'listwise_schema'
+
+/** scorer_architecture 到搜索重排架构的确定性映射（§3.2） */
+export type DecisionRerankArchitecture = 'late-interaction' | 'early-fusion'
+
 export interface DecisionRuntimeManifestSubset {
+  /** 单 item 编码上下文上限（与 maxSeqLen / max_seq_len 独立配置，严禁隐式自动联动） */
   maxCtxTokens?: number
+  max_ctx_tokens?: number
+  /** S1+ 模型序列长度预算（v1.0 默认 96，v1.5/v2.0 为 256；与 maxCtxTokens 独立解耦） */
+  maxSeqLen?: number
+  max_seq_len?: number
   maxOptionsPerChoice?: number
   calibrationMode?: 'external' | 'builtin'
   noulLogitMarginAvailable?: boolean
@@ -165,8 +177,41 @@ export interface DecisionRuntimeManifestSubset {
   templateVersion?: string
   modelAssetHash?: string
   calibrationHash?: string
-  scorerArchitecture?: string
-  scorer_architecture?: string
+  scorerArchitecture?: DecisionScorerArchitecture | string
+  scorer_architecture?: DecisionScorerArchitecture | string
+  /** S1+ v1.5 `[N+U]` 共享句向量矩阵快路径标志（缺省 false 走 v1.0 兼容分支） */
+  supportsSharedOptionEmbs?: boolean
+  supports_shared_option_embs?: boolean
+}
+
+/**
+ * 计算单题卡片模板 Token 预算（`floor(0.85 * max_seq_len)`），严格与 `max_ctx_tokens` 解耦：
+ * - v1.0 `max_seq_len = 96` -> `80`（与 DECISION_CARD_V10_MAX_TOKENS 对齐）
+ * - v1.5/v2.0 `max_seq_len = 256` -> `216`（与 DECISION_CARD_V15_MAX_TOKENS 对齐）
+ */
+export function computeDecisionCardTokenBudget(maxSeqLen?: number): number {
+  const effectiveSeq =
+    typeof maxSeqLen === 'number' && Number.isFinite(maxSeqLen) && maxSeqLen >= 16
+      ? Math.floor(maxSeqLen)
+      : 96
+  if (effectiveSeq === 96) return 80
+  if (effectiveSeq === 256) return 216
+  return Math.max(16, Math.floor(0.85 * effectiveSeq))
+}
+
+/**
+ * 归一化 `scorer_architecture` 到 `DecisionRerankArchitecture`：
+ * - `'cross_encoder'` / `'listwise_schema'` -> `'early-fusion'`（<= 4 条）
+ * - `'siamese'` / 缺省 / 历史 `'siamese_*'` -> `'late-interaction'`（默认 10 条）
+ */
+export function resolveDecisionRerankArchitecture(
+  scorerArchitecture?: string | null
+): DecisionRerankArchitecture {
+  const normalized = (scorerArchitecture ?? '').trim().toLowerCase()
+  if (normalized === 'cross_encoder' || normalized === 'listwise_schema') {
+    return 'early-fusion'
+  }
+  return 'late-interaction'
 }
 
 // ============================================================================
@@ -730,6 +775,25 @@ export function validateDecisionBatchResponse(
           ? (a.baseRoute as DecisionRouteAction)
           : undefined
       const validBaseProb = isFiniteUnitProb(a.baseProbability) ? a.baseProbability : undefined
+      let validBaseProbs: Record<string, number> | undefined
+      if (
+        a.baseProbabilities !== null &&
+        typeof a.baseProbabilities === 'object' &&
+        !Array.isArray(a.baseProbabilities)
+      ) {
+        const bp: Record<string, number> = {}
+        let bpValid = true
+        for (const [k, v] of Object.entries(a.baseProbabilities as Record<string, unknown>)) {
+          if (typeof v !== 'number' || !isFiniteUnitProb(v)) {
+            bpValid = false
+            break
+          }
+          bp[k] = v
+        }
+        if (bpValid && Object.keys(bp).length > 0) {
+          validBaseProbs = bp
+        }
+      }
       const answer: DecisionAnswer = {
         questionId: key,
         type: 'choice',
@@ -743,7 +807,8 @@ export function validateDecisionBatchResponse(
         ...(stateTruncated !== undefined ? { stateTruncated } : {}),
         ...(validBaseSelectedId !== undefined ? { baseSelectedId: validBaseSelectedId } : {}),
         ...(validBaseRoute !== undefined ? { baseRoute: validBaseRoute } : {}),
-        ...(validBaseProb !== undefined ? { baseProbability: validBaseProb } : {})
+        ...(validBaseProb !== undefined ? { baseProbability: validBaseProb } : {}),
+        ...(validBaseProbs !== undefined ? { baseProbabilities: validBaseProbs } : {})
       }
       if (!isTruncated && customRecomputeRoute) {
         answer.route = customRecomputeRoute(q, answer)

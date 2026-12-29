@@ -37,6 +37,13 @@ import {
   solveSuperNodeUnits,
   type SuperNodeAndGraphSmoothingOptions
 } from './decision-super-node-and-graph-smoothing'
+import {
+  evaluateGroupCrcCoverage,
+  formatDepthBucket,
+  formatKBucket,
+  type GroupConformalRiskConfig,
+  type GroupCrcKeyParts
+} from './decision-group-crc'
 import type { DecisionTemplateLocale } from '@firefly/i18n-content/decision-card-templates'
 
 export type UniversalDecisionScenario =
@@ -63,9 +70,18 @@ export interface UniversalDecisionTask {
       | 'smoothedSelectedId'
       | 'smoothedDistribution'
       | 'crcPass'
+      | 'conformalSetSize'
+      | 'crcReason'
       | 'uncalibratedDepthReview'
     >
   >
+  /** T14b：可选 Group-Conditional CRC 标定上下文（严禁以在线确认改写 baseProbabilities） */
+  crcContext?: {
+    config: GroupConformalRiskConfig
+    keyParts?: Partial<GroupCrcKeyParts>
+    depth?: number
+    activeCalibrationVersion?: string
+  }
 }
 
 export interface UniversalDecisionItemResult {
@@ -220,15 +236,55 @@ export class UniversalDecisionRouter {
                   ? (ans.noulProbability ?? ans.confidence)
                   : ans.confidence
 
+          let resolvedCrcPass = task.guardOverrides?.crcPass
+          let resolvedConformalSetSize = task.guardOverrides?.conformalSetSize
+          let resolvedCrcReason = task.guardOverrides?.crcReason
+
+          const hasOptionPriors =
+            q.type === 'choice' &&
+            q.optionPriorLogits !== undefined &&
+            Object.keys(q.optionPriorLogits).length > 0
+          // T14b 铁律：带先验的 Choice 题严禁回退至先验后 `ans.probabilities`，缺失时交由 CRC 返回 missing_base_distribution 降级 review
+          const crcBaseProbs = hasOptionPriors
+            ? ans.baseProbabilities
+            : (ans.baseProbabilities ?? ans.probabilities)
+          if (resolvedCrcPass === undefined && task.crcContext) {
+            const kCount =
+              q.type === 'choice'
+                ? (q.options?.length ?? Object.keys(crcBaseProbs ?? ans.probabilities ?? {}).length)
+                : Object.keys(crcBaseProbs ?? ans.probabilities ?? {}).length
+            const crcEval = evaluateGroupCrcCoverage({
+              config: task.crcContext.config,
+              keyParts: {
+                scenario: task.crcContext.keyParts?.scenario ?? task.scenario,
+                mediaDomain:
+                  task.crcContext.keyParts?.mediaDomain ?? task.fileCard.fileGroup ?? 'general',
+                depthBucket:
+                  task.crcContext.keyParts?.depthBucket ??
+                  formatDepthBucket(task.crcContext.depth ?? 1),
+                kBucket: task.crcContext.keyParts?.kBucket ?? formatKBucket(kCount)
+              },
+              baseProbabilities: crcBaseProbs,
+              baseSelectedId,
+              selectedId: postPriorSelectedId ?? baseSelectedId,
+              activeCalibrationVersion: task.crcContext.activeCalibrationVersion
+            })
+            resolvedCrcPass = crcEval.crcPass
+            resolvedConformalSetSize = crcEval.conformalSetSize
+            resolvedCrcReason = crcEval.reason
+          }
+
           const guarded = applyDecisionGuards({
             baseRoute,
             baseSelectedId,
             baseProbability: baseProb,
-            baseProbabilities: ans.probabilities,
+            baseProbabilities: crcBaseProbs,
             postPriorSelectedId,
             smoothedSelectedId: task.guardOverrides?.smoothedSelectedId,
             smoothedDistribution: task.guardOverrides?.smoothedDistribution,
-            crcPass: task.guardOverrides?.crcPass,
+            crcPass: resolvedCrcPass,
+            conformalSetSize: resolvedConformalSetSize,
+            crcReason: resolvedCrcReason,
             escapeSelected: (postPriorSelectedId ?? baseSelectedId) === DECISION_ESCAPE_OPTION_KEY,
             stateTruncated: ans.stateTruncated === true,
             candidateTruncated:

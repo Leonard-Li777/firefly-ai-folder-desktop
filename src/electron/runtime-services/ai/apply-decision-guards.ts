@@ -52,6 +52,10 @@ export interface DecisionGuardInput {
   smoothedDistribution?: Record<string, number>
   /** CRC 覆盖校验结果（缺省为 true） */
   crcPass?: boolean
+  /** T14b：CRC 预测集大小（供可观测审计与多集低 margin 诊断） */
+  conformalSetSize?: number
+  /** T14b：CRC 校验失败原因（仅在 `crcPass === false` 时记录） */
+  crcReason?: string
   /** 显式逃生标志（或 selectedId === DECISION_ESCAPE_OPTION_KEY） */
   escapeSelected?: boolean
   /** 仅允许单调 false -> true */
@@ -77,6 +81,7 @@ export interface GuardedDecisionResult {
   readonly smoothingFlipped: boolean
   readonly stateTruncated: boolean
   readonly candidateTruncated: boolean
+  readonly conformalSetSize?: number
   readonly source: DecisionAnswerSource
   readonly degradedReason?: string
   readonly guardReasons: readonly string[]
@@ -97,6 +102,7 @@ interface GuardContext {
   smoothingFlipped: boolean
   stateTruncated: boolean
   candidateTruncated: boolean
+  conformalSetSize?: number
   source: DecisionAnswerSource
   degradedReason?: string
   guardReasons: string[]
@@ -154,9 +160,15 @@ const FROZEN_DECISION_GUARDS: ReadonlyArray<readonly [DecisionGuardStageName, Gu
     [
       'crc_coverage',
       (ctx, input) => {
+        if (input.conformalSetSize !== undefined) {
+          ctx.conformalSetSize = input.conformalSetSize
+        }
         if (input.crcPass === false) {
           ctx.route = demoteDecisionRoute(ctx.route, 'review')
           ctx.guardReasons.push('crc_coverage_failed')
+          if (input.crcReason) {
+            ctx.guardReasons.push(`crc:${input.crcReason}`)
+          }
         }
       }
     ],
@@ -241,6 +253,7 @@ export function applyDecisionGuards(input: DecisionGuardInput): GuardedDecisionR
     smoothingFlipped: ctx.smoothingFlipped,
     stateTruncated: ctx.stateTruncated,
     candidateTruncated: ctx.candidateTruncated,
+    ...(ctx.conformalSetSize !== undefined ? { conformalSetSize: ctx.conformalSetSize } : {}),
     source: ctx.source,
     ...(ctx.degradedReason !== undefined ? { degradedReason: ctx.degradedReason } : {}),
     guardReasons: Object.freeze([...ctx.guardReasons]),
