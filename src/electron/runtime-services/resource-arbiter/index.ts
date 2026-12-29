@@ -23,14 +23,34 @@ export interface OmniEndpointProvider {
   getOmniToken?: () => string | null | undefined
 }
 
+export interface EngineEndpointProvider {
+  getBaseUrl?: () => string | null | undefined
+}
+
 let omniEndpointProvider: OmniEndpointProvider | null = null
+let engineEndpointProvider: EngineEndpointProvider | null = null
 
 export function registerOmniEndpointProvider(provider: OmniEndpointProvider): void {
   omniEndpointProvider = provider
 }
 
+export function registerEngineEndpointProvider(provider: EngineEndpointProvider): void {
+  engineEndpointProvider = provider
+}
+
+function resolveAiEngineBaseUrl(): string {
+  try {
+    const url = engineEndpointProvider?.getBaseUrl?.()?.trim()
+    if (url) return url.replace(/\/+$/, '')
+  } catch {
+    // ignore in isolated unit tests
+  }
+  const envUrl = process.env.FIREFLY_AI_ENGINE_URL?.trim()
+  if (envUrl) return envUrl.replace(/\/+$/, '')
+  return 'http://127.0.0.1:18765'
+}
+
 export const liveQueueYieldAdapter = new LiveQueueYieldAdapter()
-export const liveProcessTreeAdapter = new LiveProcessTreeAdapter()
 export const liveOmniVaultAdapter = new OmniVaultHttpAdapter({
   getBaseUrl: () => {
     try {
@@ -49,6 +69,73 @@ export const liveOmniVaultAdapter = new OmniVaultHttpAdapter({
       // ignore in isolated unit tests
     }
     return process.env.FIREFLY_OMNI_TOKEN?.trim() || null
+  }
+})
+export const liveProcessTreeAdapter = new LiveProcessTreeAdapter(undefined, {
+  evictOmniVaultSlot: async deadlineAt => {
+    const res = await liveOmniVaultAdapter.evictTarget('omni_ort', {
+      reason: 'arbiter_preempt',
+      deadlineAt
+    })
+    if (res.status === 'evicted') return 'evicted'
+    if (res.status === 'already_absent') return 'already_absent'
+    if (res.status === 'skipped_busy') return 'skipped_busy'
+    if (res.status === 'unsupported') return 'unsupported'
+    return 'failed'
+  },
+  stopAiEngineTranslation: async deadlineAt => {
+    const remainingMs = deadlineAt - Date.now()
+    if (remainingMs <= 0) return 'failed'
+    const timeoutMs = Math.max(500, Math.min(8_000, remainingMs))
+    const ac = new AbortController()
+    const timer = setTimeout(() => ac.abort(), timeoutMs)
+    try {
+      const resp = await globalThis.fetch(
+        `${resolveAiEngineBaseUrl()}/api/model-broker/stop-translation`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ac.signal
+        }
+      )
+      if (resp.status === 404) return 'not_found'
+      if (resp.status === 409) return 'skipped_busy'
+      if (!resp.ok) return 'failed'
+      const data = (await resp.json().catch(() => null)) as {
+        reclaimed?: boolean
+        stopped?: boolean
+      } | null
+      if (data?.reclaimed === true) {
+        return data.stopped === false ? 'already_absent' : 'stopped'
+      }
+      // reclaimed === false 时按未回收处理，严禁穿透强杀整进程
+      if (data?.reclaimed === false) {
+        return 'skipped_busy'
+      }
+      return 'failed'
+    } catch {
+      return 'failed'
+    } finally {
+      clearTimeout(timer)
+    }
+  },
+  hasActiveSiblingTargets: (processTargetId, excludingTarget) => {
+    // 当前 firefly-omni 进程仅承载 omni_ort 单一顶层目标（内部多模型槽位统一经 OmniSessionVault 槽级驱逐）；
+    // firefly-ai-engine 进程共享 ai_engine_llama / ai_engine_mt / wemm_gpu 三个兄弟目标。
+    const siblingSet =
+      processTargetId === 'firefly-omni'
+        ? new Set<string>(['omni_ort'])
+        : new Set<string>(['ai_engine_llama', 'ai_engine_mt', 'wemm_gpu'])
+    const snap = resourceArbiter.snapshot()
+    const hasLeaseSibling = snap.activeLeases.some(
+      lease =>
+        lease.state !== 'released' &&
+        lease.targets.some(t => t !== excludingTarget && siblingSet.has(t))
+    )
+    if (hasLeaseSibling) return true
+    return snap.residencies.some(
+      r => r.target !== excludingTarget && siblingSet.has(r.target) && r.state !== 'absent'
+    )
   }
 })
 export const liveTelemetryAdapter = new LiveHostAndEngineTelemetryAdapter(undefined, {
@@ -90,7 +177,6 @@ export const resourceArbiter = new ResourceArbiter({
       }
     }
   },
-  // 按 Slice 2 灰度约定默认启用 Shadow 观测模式，仅当显式配置 FIREFLY_RESOURCE_ARBITER_MODE=enforced 时强制拦截
   shadowMode: defaultShadowMode
 })
 resourceArbiter.init()

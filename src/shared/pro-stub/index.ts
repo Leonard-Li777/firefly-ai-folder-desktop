@@ -209,6 +209,7 @@ export {
   type TagAdmissibilityVerdict
 } from '@firefly/shared'
 
+export const FFV1_CODEC_AVAILABLE = false
 export const FFV1_CONTENT_TYPE = 'application/x-firefly-f32vec'
 export const FFV1_ENCODER_MISSING = 0xff
 export const FFV1_MAX_ENCODER_ID = 15

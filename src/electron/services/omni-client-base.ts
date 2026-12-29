@@ -9,7 +9,12 @@
  *    （TaxonomyAliasCache 内存总线已按主设计废除，展示别名一律分表直查）
  */
 
-import { FFV1_CONTENT_TYPE, decodeFfv1VectorResponse, isFfv1ContentType } from '@pro'
+import {
+  FFV1_CODEC_AVAILABLE,
+  FFV1_CONTENT_TYPE,
+  decodeFfv1VectorResponse,
+  isFfv1ContentType
+} from '@pro'
 import { LogCategory, logger } from '@firefly/shared'
 import { processReaper } from '../main/process-reaper'
 import { omniService, type OmniFetchOptions } from '../runtime-services/system/omni-service'
@@ -927,7 +932,9 @@ export class OmniClientBase {
       const includeVectors = options?.includeVectors ?? true
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        ...(includeVectors ? { Accept: `${FFV1_CONTENT_TYPE}, application/json` } : {})
+        ...(includeVectors && FFV1_CODEC_AVAILABLE
+          ? { Accept: `${FFV1_CONTENT_TYPE}, application/json` }
+          : { Accept: 'application/json' })
       }
       const res = await this.fetchOmni(`${this.getBaseUrl()}/api/v1/vector/get`, {
         method: 'POST',
@@ -949,7 +956,7 @@ export class OmniClientBase {
         return null
       }
       const contentType = res.headers?.get?.('content-type')
-      if (includeVectors && isFfv1ContentType(contentType)) {
+      if (includeVectors && FFV1_CODEC_AVAILABLE && isFfv1ContentType(contentType)) {
         const rawBuf = new Uint8Array(await res.arrayBuffer())
         const decoded = decodeFfv1VectorResponse(rawBuf)
         const vectors: Array<{ fileFingerprint: string; vector: number[]; encoderId: number }> = []

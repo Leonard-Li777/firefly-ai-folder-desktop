@@ -39,7 +39,12 @@ import {
   SseWatchdogTimeoutError,
   isTestEnvironment
 } from '@firefly/shared'
-import { FFV1_CONTENT_TYPE, decodeFfv1VectorResponse, isFfv1ContentType } from '@pro'
+import {
+  FFV1_CODEC_AVAILABLE,
+  FFV1_CONTENT_TYPE,
+  decodeFfv1VectorResponse,
+  isFfv1ContentType
+} from '@pro'
 import { MagikaFileCategory } from '@firefly/types'
 import { resolveAnalysisTimeoutBudget } from '../analysis-timeout-policy'
 import {
@@ -1022,7 +1027,7 @@ export async function omniAiBatchEmbedText(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Accept: `${FFV1_CONTENT_TYPE}, application/json`
+        Accept: FFV1_CODEC_AVAILABLE ? `${FFV1_CONTENT_TYPE}, application/json` : 'application/json'
       },
       body: JSON.stringify(reqBody),
       signal: controller.signal,
@@ -1057,7 +1062,7 @@ export async function omniAiBatchEmbedText(
       throw new Error(`HTTP ${res.status}: ${res.statusText}${detail ? ` - ${detail}` : ''}`)
     }
     const contentType = res.headers?.get?.('content-type')
-    if (isFfv1ContentType(contentType)) {
+    if (FFV1_CODEC_AVAILABLE && isFfv1ContentType(contentType)) {
       const rawBuf = new Uint8Array(await res.arrayBuffer())
       const decoded = decodeFfv1VectorResponse(rawBuf)
       const vectors: number[][] = decoded.entries.map((entry, idx) => {

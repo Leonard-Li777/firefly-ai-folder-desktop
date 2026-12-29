@@ -714,9 +714,11 @@ export interface LiveProcessTreeAdapterOptions {
   /** 优先走 OmniSessionVault 槽级驱逐，避免误杀共享进程兄弟目标 */
   evictOmniVaultSlot?: (
     deadlineAt: number
-  ) => Promise<'evicted' | 'skipped_busy' | 'unsupported' | 'failed'>
-  /** 优先走 POST /api/model-broker/stop-translation 停止翻译模型（404 优雅回退） */
-  stopAiEngineTranslation?: (deadlineAt: number) => Promise<'stopped' | 'not_found' | 'failed'>
+  ) => Promise<'evicted' | 'already_absent' | 'skipped_busy' | 'unsupported' | 'failed'>
+  /** 优先走 POST /api/model-broker/stop-translation 停止翻译模型（404 优雅回退，409 skipped_busy 严禁穿透强杀） */
+  stopAiEngineTranslation?: (
+    deadlineAt: number
+  ) => Promise<'stopped' | 'already_absent' | 'skipped_busy' | 'not_found' | 'failed'>
   /** 插件目标直连 PluginProcessManager / PluginHost.preemptTerminate() */
   preemptPlugin?: (pluginId: string, reason: string) => Promise<'killed' | 'no_handle' | 'unknown'>
   /** 检查同一物理进程下是否存在活跃兄弟目标（存在时严禁盲杀整进程） */
@@ -758,33 +760,45 @@ export class LiveProcessTreeAdapter implements ProcessTreePort {
       return getPluginProcessManager().preemptTerminate(pluginId, 'arbiter_preempted')
     }
 
-    // 2. omni_ort：优先走 Vault 槽级驱逐
+    // 2. omni_ort：优先走 Vault 槽级驱逐（仅 unsupported 且无活跃兄弟时才允许回退整进程终止）
     if (target === 'omni_ort' && this.options.evictOmniVaultSlot) {
       const vaultRes = await this.options
         .evictOmniVaultSlot(deadlineAt)
         .catch(() => 'failed' as const)
-      if (vaultRes === 'evicted') {
+      if (vaultRes === 'evicted' || vaultRes === 'already_absent') {
         return 'killed'
       }
-      if (this.options.hasActiveSiblingTargets?.('firefly-omni', target)) {
+      if (vaultRes === 'skipped_busy' || vaultRes === 'failed') {
         return 'unknown'
       }
     }
 
-    // 3. ai_engine_mt：优先走 stop-translation 端点（404 时优雅回退）
+    // 3. ai_engine_mt：优先走 stop-translation 端点（409/reclaimed=false/瞬态失败均禁强杀；仅 404 旧版无活跃兄弟时优雅回退）
     if (target === 'ai_engine_mt' && this.options.stopAiEngineTranslation) {
       const mtRes = await this.options
         .stopAiEngineTranslation(deadlineAt)
         .catch(() => 'failed' as const)
-      if (mtRes === 'stopped') {
+      if (mtRes === 'stopped' || mtRes === 'already_absent') {
         return 'killed'
       }
-      if (this.options.hasActiveSiblingTargets?.('firefly-ai-engine', target)) {
+      if (mtRes === 'skipped_busy' || mtRes === 'failed') {
         return 'unknown'
       }
     }
 
-    const processTargetId = target === 'omni_ort' ? 'firefly-omni' : 'firefly-ai-engine'
+    let processTargetId: 'firefly-omni' | 'firefly-ai-engine'
+    switch (target) {
+      case 'omni_ort':
+        processTargetId = 'firefly-omni'
+        break
+      case 'ai_engine_llama':
+      case 'ai_engine_mt':
+      case 'wemm_gpu':
+        processTargetId = 'firefly-ai-engine'
+        break
+      default:
+        return 'no_handle'
+    }
     if (this.options.hasActiveSiblingTargets?.(processTargetId, target)) {
       return 'unknown'
     }
