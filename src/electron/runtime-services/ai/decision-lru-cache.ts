@@ -18,6 +18,7 @@ import {
   sanitizeDecisionState,
   type DecisionBatchEvalItem,
   type DecisionBatchResult,
+  type DecisionEvaluateOptions,
   type DecisionQuestion,
   type DecisionRuntimePort,
   type DecisionTemplateLanguage,
@@ -235,7 +236,7 @@ export class CachingDecisionRuntimePort implements DecisionRuntimePort {
   public async batchEvaluate(
     state: string | Record<string, unknown>,
     questions: DecisionQuestion[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<DecisionBatchResult> {
     if (questions.length === 0) {
       return { tier: 'tier2_cpu_onnx', degradeChain: [], answers: {} }
@@ -285,7 +286,7 @@ export class CachingDecisionRuntimePort implements DecisionRuntimePort {
    */
   public async batchEvaluateItems(
     items: readonly DecisionBatchEvalItem[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<Record<string, DecisionBatchResult>> {
     const results: Record<string, DecisionBatchResult> = {}
     if (items.length === 0) return results

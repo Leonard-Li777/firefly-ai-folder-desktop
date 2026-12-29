@@ -22,6 +22,7 @@ import { FilteredFilesResponse, SelectedTag, VirtualDirectoryFilter } from '@fir
 import { HybridSearchArbiter } from './HybridSearchArbiter'
 import { HybridSearchSession } from './hybrid-search-session'
 import { getDecisionRuntimeSingleton } from '../../ai/decision-runtime-singleton'
+import { UniversalDecisionRouter } from '../../ai/universal-decision-router'
 import { escapeLikePrefixWindows, normalizeCodePath } from './tag-tree-query-path-utils'
 import { OMNI_MAP_TTL } from './tag-tree-query-shared'
 import { tagTreeQueryAdjacencyMixin } from './tag-tree-query-adjacency'
@@ -134,8 +135,10 @@ export class TagTreeQuery implements TagTreeQuery {
       hybridArbiter ??
       new HybridSearchArbiter(db, {
         decisionRerank: {
+          router: new UniversalDecisionRouter({ port: decisionRuntime.cachingPort }),
           port: decisionRuntime.cachingPort,
-          isEnabled: () => decisionRuntime.isReady()
+          isEnabled: () => decisionRuntime.isReady(),
+          getManifest: () => decisionRuntime.getManifest()
         }
       })
     // 混合检索编排（ADR-0039）公开收口：Session 负责编排与回退策略，本类作为数据访问协作者注入

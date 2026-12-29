@@ -11,17 +11,24 @@ vi.mock('../../../../config/config-orchestrator', () => ({
 
 import {
   DECISION_RERANK_TIMEOUT_MS,
+  mapScorerToRerankArch,
   rerankGrayZoneCandidates,
   resolveEffectiveRerankK,
   selectGrayZoneSlice
 } from '../decision-gray-zone-rerank'
 import { HybridSearchArbiter } from '../HybridSearchArbiter'
 import type { HybridRankedCandidate } from '../hybrid-search-host'
-import type {
-  DecisionBatchResult,
-  DecisionQuestion,
-  DecisionRuntimePort
+import {
+  DecisionTier3RatioTracker,
+  ENGINE_SLOT_BUSY_OR_TIMEOUT,
+  HttpDecisionRuntimePort,
+  type DecisionBatchResult,
+  type DecisionEvaluateOptions,
+  type DecisionQuestion,
+  type DecisionRuntimeManifestSubset,
+  type DecisionRuntimePort
 } from '../../../ai/decision-runtime-port'
+import { UniversalDecisionRouter } from '../../../ai/universal-decision-router'
 
 function makeCandidate(
   fp: string,
@@ -286,5 +293,287 @@ describe('decision-gray-zone-rerank', () => {
 
     expect(callsDuringPhase1).toBe(0)
     db.close()
+  })
+
+  // ============================================================================
+  // Stage 3 — T0b & T10 & Regression Case 6
+  // ============================================================================
+
+  it('Case 6: acyclic semantic anchoring slices [1..6] when candidates[0] is exact 0.20 and semantic tail is 0.042..0.035', () => {
+    const candidates = [
+      makeCandidate('exact_top', 0.2, { exactRank: 1, realNameBoost: 1.0 }),
+      makeCandidate('sem_1', 0.042),
+      makeCandidate('sem_2', 0.041),
+      makeCandidate('sem_3', 0.039),
+      makeCandidate('sem_4', 0.038),
+      makeCandidate('sem_5', 0.036),
+      makeCandidate('sem_6', 0.035)
+    ]
+    const slice = selectGrayZoneSlice(candidates, { kRerank: 10 })
+    expect(slice).not.toBeNull()
+    expect(slice!.startIndex).toBe(1)
+    expect(slice!.endIndex).toBe(7)
+    expect(slice!.items.map(c => c.fileFingerprint)).toEqual([
+      'sem_1',
+      'sem_2',
+      'sem_3',
+      'sem_4',
+      'sem_5',
+      'sem_6'
+    ])
+  })
+
+  it('handles degeneration table cleanly (all exact hits, <2 semantic candidates, zero anchor) without infinite loop', () => {
+    // 1. 全精确命中 -> null
+    expect(
+      selectGrayZoneSlice(
+        [
+          makeCandidate('e1', 0.9, { exactRank: 1 }),
+          makeCandidate('e2', 0.8, { realNameBoost: 0.9 })
+        ],
+        { kRerank: 10 }
+      )
+    ).toBeNull()
+
+    // 2. 精确命中后仅剩 1 条语义候选 -> null
+    expect(
+      selectGrayZoneSlice([makeCandidate('e1', 0.9, { exactRank: 1 }), makeCandidate('s1', 0.04)], {
+        kRerank: 10
+      })
+    ).toBeNull()
+
+    // 3. anchorScore <= 0 -> null
+    expect(
+      selectGrayZoneSlice([makeCandidate('s1', 0), makeCandidate('s2', 0)], { kRerank: 10 })
+    ).toBeNull()
+
+    // 4. 第二条语义候选低于 anchorScore * lowRatio -> 不足 2 条返回 null
+    expect(
+      selectGrayZoneSlice([makeCandidate('s1', 0.5), makeCandidate('s2', 0.05)], {
+        kRerank: 10,
+        grayZoneLowRatio: 0.25
+      })
+    ).toBeNull()
+
+    // 5. 全高分同簇（全部 >= 0.95）-> 直通 RRF 返回 null
+    expect(
+      selectGrayZoneSlice(
+        [makeCandidate('h1', 0.98), makeCandidate('h2', 0.97), makeCandidate('h3', 0.95)],
+        { kRerank: 10 }
+      )
+    ).toBeNull()
+  })
+
+  it('T10: mapScorerToRerankArch + lazy getManifest() dynamically switches arch & margin without static freeze', async () => {
+    expect(mapScorerToRerankArch('siamese')).toBe('late-interaction')
+    expect(mapScorerToRerankArch('cross_encoder')).toBe('early-fusion')
+    expect(mapScorerToRerankArch('listwise_schema')).toBe('early-fusion')
+    expect(mapScorerToRerankArch(undefined)).toBe('late-interaction')
+
+    let currentManifest: DecisionRuntimeManifestSubset = {
+      scorer_architecture: 'siamese',
+      noulLogitMarginAvailable: true
+    }
+    const receivedCounts: number[] = []
+    const receivedOptions: Array<DecisionEvaluateOptions | undefined> = []
+
+    const port: DecisionRuntimePort = {
+      async batchEvaluate(_state, questions, options) {
+        receivedCounts.push(questions.length)
+        receivedOptions.push(options)
+        return {
+          tier: 'tier2_cpu_onnx',
+          degradeChain: [],
+          answers: Object.fromEntries(
+            questions.map((q, i) => [
+              q.id,
+              {
+                questionId: q.id,
+                type: 'noul' as const,
+                noulProbability: 0.5 + i * 0.01,
+                noulLogitMargin: 10 - i,
+                probabilities: { true: 0.6, false: 0.4 },
+                confidence: 0.6,
+                route: 'auto' as const,
+                source: 'model' as const
+              }
+            ])
+          )
+        }
+      }
+    }
+
+    const router = new UniversalDecisionRouter({ port })
+    const config = {
+      router,
+      getManifest: () => currentManifest
+    }
+    const candidates = Array.from({ length: 12 }, (_, i) =>
+      makeCandidate(`f${i}`, 0.05 - i * 0.001)
+    )
+
+    // 第一次：siamese -> late-interaction (默认 K=10), margin=true
+    const res1 = await rerankGrayZoneCandidates({
+      keyword: '季度财报',
+      candidates,
+      config
+    })
+    expect(res1.applied).toBe(true)
+    expect(res1.rankScoreKind).toBe('noul_logit_margin')
+    expect(receivedCounts[0]).toBe(10)
+    expect(receivedOptions[0]?.priority).toBe('interactive')
+
+    // 热切换 manifest -> cross_encoder + margin=false（不重建 config）
+    currentManifest = {
+      scorer_architecture: 'cross_encoder',
+      noulLogitMarginAvailable: false
+    }
+    const res2 = await rerankGrayZoneCandidates({
+      keyword: '季度财报',
+      candidates,
+      config
+    })
+    expect(res2.applied).toBe(true)
+    expect(res2.rankScoreKind).toBe('noul_probability')
+    expect(receivedCounts[1]).toBe(4)
+  })
+
+  it('T10: sends single [1+M] Noul request via UniversalDecisionRouter with rich minimal candidate card targetText', async () => {
+    let capturedState: unknown
+    let capturedQuestions: DecisionQuestion[] = []
+    let capturedPriority: string | undefined
+
+    const port: DecisionRuntimePort = {
+      async batchEvaluate(state, questions, options) {
+        capturedState = state
+        capturedQuestions = questions
+        capturedPriority = options?.priority
+        return {
+          tier: 'tier2_cpu_onnx',
+          degradeChain: [],
+          answers: Object.fromEntries(
+            questions.map((q, i) => [
+              q.id,
+              {
+                questionId: q.id,
+                type: 'noul' as const,
+                noulProbability: i === 1 ? 0.92 : 0.4,
+                probabilities: { true: i === 1 ? 0.92 : 0.4, false: i === 1 ? 0.08 : 0.6 },
+                confidence: i === 1 ? 0.92 : 0.4,
+                route: 'auto' as const,
+                source: 'model' as const
+              }
+            ])
+          )
+        }
+      }
+    }
+
+    const router = new UniversalDecisionRouter({ port })
+    const candidates = [makeCandidate('fp_a', 0.045), makeCandidate('fp_b', 0.042)]
+    const nameMap = new Map([
+      ['fp_a', { name: 'report.pdf', smartName: '2026Q1财报', path: '/docs/finance/report.pdf' }],
+      ['fp_b', { name: 'invoice.pdf', path: '/docs/tax/invoice.pdf' }]
+    ])
+    const richMeta = new Map([
+      [
+        'fp_a',
+        { summary: '第一季度营收与利润摘要', tags: ['财务', '季报', '2026', '营收', '多余标签5'] }
+      ],
+      ['fp_b', { summary: '增值税专用发票清单', tags: ['税务', '发票'] }]
+    ])
+
+    const res = await rerankGrayZoneCandidates({
+      keyword: '增值税发票',
+      candidates,
+      nameMap,
+      loadCandidateRichMetadata: () => richMeta,
+      config: { router }
+    })
+
+    expect(res.applied).toBe(true)
+    expect(res.candidates.map(c => c.fileFingerprint)).toEqual(['fp_b', 'fp_a'])
+    expect(capturedState).toBe('增值税发票')
+    expect(capturedPriority).toBe('interactive')
+    expect(capturedQuestions).toHaveLength(2)
+    expect(capturedQuestions[0].type).toBe('noul')
+    expect(capturedQuestions[0].targetText).toContain('name:report.pdf')
+    expect(capturedQuestions[0].targetText).toContain('ext:.pdf')
+    expect(capturedQuestions[0].targetText).toContain('summary:第一季度营收与利润摘要')
+    expect(capturedQuestions[0].targetText).toContain('tags:财务,季报,2026,营收')
+    expect(capturedQuestions[0].targetText).not.toContain('多余标签5')
+  })
+
+  it('T0b + T10: ENGINE_SLOT_BUSY_OR_TIMEOUT falls back to RRF immediately without polluting decision_tier3_ratio_1h', async () => {
+    const tracker = new DecisionTier3RatioTracker()
+    const capturedBodies: Array<Record<string, unknown>> = []
+
+    const httpPort = new HttpDecisionRuntimePort({
+      baseUrl: 'http://127.0.0.1:38200',
+      ratioTracker: tracker,
+      fetchFn: async (_url, init) => {
+        capturedBodies.push(JSON.parse(init.body) as Record<string, unknown>)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            items: {
+              search_rerank: {
+                tier: 'tier3_deterministic_fallback',
+                degradeChain: [
+                  {
+                    from: 'tier2_cpu_onnx',
+                    to: 'tier3_deterministic_fallback',
+                    reason: 'RUNTIME_INFERENCE_ERROR',
+                    subReason: ENGINE_SLOT_BUSY_OR_TIMEOUT
+                  }
+                ],
+                answers: {}
+              }
+            }
+          })
+        }
+      }
+    })
+
+    const router = new UniversalDecisionRouter({ port: httpPort })
+    const candidates = [makeCandidate('c1', 0.042), makeCandidate('c2', 0.041)]
+
+    const res = await rerankGrayZoneCandidates({
+      keyword: '合同模板',
+      candidates,
+      config: { router }
+    })
+
+    expect(res.applied).toBe(false)
+    expect(res.reason).toBe('fast_lane_busy_skip')
+    expect(res.candidates.map(c => c.fileFingerprint)).toEqual(['c1', 'c2'])
+    expect(capturedBodies[0]?.priority).toBe('interactive')
+
+    // 关键指标隔离验收：decision_tier3_ratio_1h 必须保持 0，而 fastLaneBusySkip / busySkipRatio 独立统计
+    expect(tracker.getRatio()).toBe(0)
+    expect(tracker.getFastLaneBusySkipCount()).toBe(1)
+    expect(tracker.getBusySkipRatio()).toBe(1)
+    expect(tracker.getCounts()).toEqual({
+      total: 0,
+      tier3: 0,
+      ratio: 0
+    })
+    expect(tracker.getBusySkipMetrics()).toEqual({
+      fastLaneBusySkip: 1,
+      busySkipRatio: 1,
+      alert: true
+    })
+
+    // 正常非 busy 的 Tier2 成功 + Tier3 故障仍正常计入 decision_tier3_ratio_1h
+    tracker.record({ tier: 'tier2_cpu_onnx', degradeChain: [], answers: {} })
+    tracker.record({
+      tier: 'tier3_deterministic_fallback',
+      degradeChain: [{ from: 'tier2_cpu_onnx', reason: 'MODEL_NOT_INSTALLED' }],
+      answers: {}
+    })
+    expect(tracker.getRatio()).toBeCloseTo(0.5, 6)
+    expect(tracker.getFastLaneBusySkipCount()).toBe(1)
+    expect(tracker.getBusySkipRatio()).toBeCloseTo(1 / 3, 6)
   })
 })

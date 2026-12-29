@@ -21,10 +21,22 @@ import {
 import { DecisionBatchExecutor, type DecisionBatchExecutorOptions } from './decision-batch-executor'
 import {
   DECISION_ESCAPE_OPTION_KEY,
+  ENGINE_SLOT_BUSY_OR_TIMEOUT,
+  isFastLaneBusySkipResult,
+  sanitizeUntrustedText,
   type DecisionBatchEvalItem,
+  type DecisionBatchResult,
+  type DecisionDegradeEntry,
+  type DecisionEvaluateOptions,
   type DecisionQuestion,
-  type DecisionRuntimePort
+  type DecisionRuntimePort,
+  type DecisionRuntimeTier
 } from './decision-runtime-port'
+import {
+  applyThreeSourceGraphSmoothing,
+  solveSuperNodeUnits,
+  type SuperNodeAndGraphSmoothingOptions
+} from './decision-super-node-and-graph-smoothing'
 import type { DecisionTemplateLocale } from '@firefly/i18n-content/decision-card-templates'
 
 export type UniversalDecisionScenario =
@@ -62,8 +74,30 @@ export interface UniversalDecisionItemResult {
   scenario: UniversalDecisionScenario
   /** 逐题经 applyDecisionGuards 治理后的品牌化裁决结果 */
   guardedAnswers: Record<string, GuardedDecisionResult>
-  tier: string
+  tier: DecisionRuntimeTier
+  degradeChain?: DecisionDegradeEntry[]
   degradedReason?: string
+  /** 是否因 T0b 交互快车道忙/超时（ENGINE_SLOT_BUSY_OR_TIMEOUT）瞬退 */
+  isFastLaneBusySkip?: boolean
+}
+
+export interface UniversalQueryAnchorTask {
+  taskId: string
+  scenario: 'search_rerank'
+  queryText: string
+  questions: DecisionQuestion[]
+  locale?: DecisionTemplateLocale
+}
+
+export interface UniversalQueryAnchorResult {
+  taskId: string
+  scenario: 'search_rerank'
+  rawResult?: DecisionBatchResult
+  guardedAnswers: Record<string, GuardedDecisionResult>
+  tier: DecisionRuntimeTier
+  degradeChain: DecisionDegradeEntry[]
+  degradedReason?: string
+  isFastLaneBusySkip: boolean
 }
 
 export interface UniversalDecisionRouterOptions extends Omit<
@@ -95,7 +129,9 @@ export class UniversalDecisionRouter {
   public async evaluateBatch(
     scenario: UniversalDecisionScenario,
     tasks: readonly UniversalDecisionTask[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions & {
+      superNodeAndSmoothing?: SuperNodeAndGraphSmoothingOptions
+    }
   ): Promise<UniversalDecisionItemResult[]> {
     if (tasks.length === 0) return []
 
@@ -125,9 +161,13 @@ export class UniversalDecisionRouter {
       }
     })
 
-    const batchResults = await this.executor.execute(evalItems, { signal: options?.signal })
+    const batchResults = await this.executor.execute(evalItems, {
+      signal: options?.signal,
+      priority: options?.priority,
+      timeoutMs: options?.timeoutMs
+    })
 
-    return tasks.map(task => {
+    const initialResults: UniversalDecisionItemResult[] = tasks.map(task => {
       const raw = batchResults[task.taskId]
       const guardedAnswers: Record<string, GuardedDecisionResult> = {}
       let itemDegradedReason: string | undefined
@@ -157,7 +197,7 @@ export class UniversalDecisionRouter {
             itemDegradedReason = itemDegradedReason ?? 'missing_question_answer'
             continue
           }
-          const baseSelectedId =
+          const postChoiceSelectedId =
             ans.type === 'choice'
               ? ans.choiceKey
               : ans.type === 'noul'
@@ -165,23 +205,31 @@ export class UniversalDecisionRouter {
                   ? 'true'
                   : 'false'
                 : undefined
+          const hasDualBase =
+            ans.type === 'choice' && ans.baseSelectedId !== undefined && ans.baseRoute !== undefined
+          const baseSelectedId = hasDualBase ? ans.baseSelectedId : postChoiceSelectedId
+          const baseRoute = hasDualBase ? ans.baseRoute! : ans.route
+          const postPriorSelectedId =
+            task.guardOverrides?.postPriorSelectedId ?? (hasDualBase ? ans.choiceKey : undefined)
           const baseProb =
-            ans.type === 'choice' && ans.choiceKey
-              ? (ans.probabilities?.[ans.choiceKey] ?? ans.confidence)
-              : ans.type === 'noul'
-                ? (ans.noulProbability ?? ans.confidence)
-                : ans.confidence
+            hasDualBase && ans.baseProbability !== undefined
+              ? ans.baseProbability
+              : ans.type === 'choice' && ans.choiceKey
+                ? (ans.probabilities?.[ans.choiceKey] ?? ans.confidence)
+                : ans.type === 'noul'
+                  ? (ans.noulProbability ?? ans.confidence)
+                  : ans.confidence
 
           const guarded = applyDecisionGuards({
-            baseRoute: ans.route,
+            baseRoute,
             baseSelectedId,
             baseProbability: baseProb,
             baseProbabilities: ans.probabilities,
-            postPriorSelectedId: task.guardOverrides?.postPriorSelectedId,
+            postPriorSelectedId,
             smoothedSelectedId: task.guardOverrides?.smoothedSelectedId,
             smoothedDistribution: task.guardOverrides?.smoothedDistribution,
             crcPass: task.guardOverrides?.crcPass,
-            escapeSelected: ans.choiceKey === DECISION_ESCAPE_OPTION_KEY,
+            escapeSelected: (postPriorSelectedId ?? baseSelectedId) === DECISION_ESCAPE_OPTION_KEY,
             stateTruncated: ans.stateTruncated === true,
             candidateTruncated:
               q.type === 'choice'
@@ -198,14 +246,142 @@ export class UniversalDecisionRouter {
         }
       }
 
+      const isFastLaneBusySkip = raw ? isFastLaneBusySkipResult(raw) : false
+      if (isFastLaneBusySkip) {
+        itemDegradedReason = ENGINE_SLOT_BUSY_OR_TIMEOUT
+      } else if (!itemDegradedReason && raw && raw.tier === 'tier3_deterministic_fallback') {
+        const primary = raw.degradeChain[0]
+        itemDegradedReason = primary?.subReason ?? primary?.reason
+      }
+
       return {
         taskId: task.taskId,
         fileId: task.fileId,
         scenario: task.scenario,
         guardedAnswers,
         tier: raw?.tier ?? 'tier3_deterministic_fallback',
-        ...(itemDegradedReason ? { degradedReason: itemDegradedReason } : {})
+        ...(raw?.degradeChain ? { degradeChain: raw.degradeChain } : {}),
+        ...(itemDegradedReason ? { degradedReason: itemDegradedReason } : {}),
+        ...(isFastLaneBusySkip ? { isFastLaneBusySkip: true } : {})
       }
     })
+
+    if (!options?.superNodeAndSmoothing) {
+      return initialResults
+    }
+
+    const { results: unitSolved, unitDescriptors } = solveSuperNodeUnits(
+      tasks,
+      initialResults,
+      options.superNodeAndSmoothing
+    )
+    return applyThreeSourceGraphSmoothing(
+      tasks,
+      unitSolved,
+      options.superNodeAndSmoothing,
+      unitDescriptors
+    )
+  }
+
+  /**
+   * 搜索灰区精排单查询锚点评估（T10 / T0b）：
+   * - 严禁绕过 UniversalDecisionRouter 直连底层端口；
+   * - 左塔为清洗后的用户查询词 `queryText`，右塔为 `M` 个 `Noul.targetText`（单次 `[1+M]` ORT Run）；
+   * - 默认走 `priority: 'interactive'` 快车道，并在 `ENGINE_SLOT_BUSY_OR_TIMEOUT` 时标记 `isFastLaneBusySkip: true`。
+   */
+  public async evaluateQueryAnchor(
+    task: UniversalQueryAnchorTask,
+    options?: DecisionEvaluateOptions
+  ): Promise<UniversalQueryAnchorResult> {
+    if (task.scenario !== 'search_rerank') {
+      throw new Error(
+        `UniversalDecisionRouter.evaluateQueryAnchor: unsupported scenario=${String(task.scenario)}`
+      )
+    }
+    const safeQuery = sanitizeUntrustedText(task.queryText)
+    const evalItem: DecisionBatchEvalItem = {
+      itemId: task.taskId,
+      state: safeQuery,
+      questions: task.questions,
+      language: task.locale
+    }
+    const batchResults = await this.executor.execute([evalItem], {
+      ...options,
+      priority: options?.priority ?? 'interactive'
+    })
+    const raw = batchResults[task.taskId]
+    const guardedAnswers: Record<string, GuardedDecisionResult> = {}
+    let itemDegradedReason: string | undefined
+
+    if (!raw) {
+      itemDegradedReason = 'missing_batch_result'
+      for (const q of task.questions) {
+        guardedAnswers[q.id] = applyDecisionGuards({
+          baseRoute: 'review',
+          baseProbability: 0,
+          source: 'fallback',
+          degradedReason: 'missing_batch_result',
+          candidateTruncated: q.type === 'choice' ? q.candidateTruncated !== false : false
+        })
+      }
+    } else {
+      for (const q of task.questions) {
+        const ans = raw.answers[q.id]
+        if (!ans) {
+          guardedAnswers[q.id] = applyDecisionGuards({
+            baseRoute: 'review',
+            baseProbability: 0,
+            source: 'fallback',
+            degradedReason: 'missing_question_answer',
+            candidateTruncated: q.type === 'choice' ? q.candidateTruncated !== false : false
+          })
+          itemDegradedReason = itemDegradedReason ?? 'missing_question_answer'
+          continue
+        }
+        const baseSelectedId =
+          ans.type === 'noul'
+            ? (ans.noulProbability ?? 0) >= 0.5
+              ? 'true'
+              : 'false'
+            : ans.choiceKey
+        const baseProb =
+          ans.type === 'noul' ? (ans.noulProbability ?? ans.confidence) : ans.confidence
+        guardedAnswers[q.id] = applyDecisionGuards({
+          baseRoute: ans.route,
+          baseSelectedId,
+          baseProbability: baseProb,
+          baseProbabilities: ans.probabilities,
+          stateTruncated: ans.stateTruncated === true,
+          candidateTruncated:
+            q.type === 'choice'
+              ? q.candidateTruncated !== false || ans.candidateTruncated === true
+              : false,
+          source: ans.source ?? (raw.tier === 'tier2_cpu_onnx' ? 'model' : 'fallback'),
+          degradedReason: ans.degradedReason
+        })
+        if (ans.degradedReason && !itemDegradedReason) {
+          itemDegradedReason = ans.degradedReason
+        }
+      }
+    }
+
+    const isFastLaneBusySkip = raw ? isFastLaneBusySkipResult(raw) : false
+    if (isFastLaneBusySkip) {
+      itemDegradedReason = ENGINE_SLOT_BUSY_OR_TIMEOUT
+    } else if (!itemDegradedReason && raw && raw.tier === 'tier3_deterministic_fallback') {
+      const primary = raw.degradeChain[0]
+      itemDegradedReason = primary?.subReason ?? primary?.reason
+    }
+
+    return {
+      taskId: task.taskId,
+      scenario: task.scenario,
+      rawResult: raw,
+      guardedAnswers,
+      tier: raw?.tier ?? 'tier3_deterministic_fallback',
+      degradeChain: raw?.degradeChain ?? [],
+      ...(itemDegradedReason ? { degradedReason: itemDegradedReason } : {}),
+      isFastLaneBusySkip
+    }
   }
 }

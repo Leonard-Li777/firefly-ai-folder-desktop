@@ -44,6 +44,19 @@ export const DECISION_ESCAPE_OPTION_KEY = 'none_of_the_above' as const
 
 export const DECISION_EVALUATE_ENDPOINT = '/api/v1/decision/evaluate' as const
 
+/** T0b 快车道槽位忙/超时精确子原因码（严禁计入 decision_tier3_ratio_1h 异常故障率） */
+export const ENGINE_SLOT_BUSY_OR_TIMEOUT = 'ENGINE_SLOT_BUSY_OR_TIMEOUT' as const
+
+/** T0b 决策推理优先级：interactive 走 try_acquire 瞬退快车道，background 走后台排队 */
+export type DecisionPriority = 'interactive' | 'background'
+
+export interface DecisionEvaluateOptions {
+  signal?: AbortSignal
+  priority?: DecisionPriority
+  /** 可选单次请求超时（毫秒）；未指定时使用端口默认 timeoutMs */
+  timeoutMs?: number
+}
+
 export const PHASE1_FORBIDDEN_TIERS: ReadonlySet<string> = new Set([
   'tier0_gpu_high',
   'tier1_gpu_6gb'
@@ -93,6 +106,10 @@ export interface DecisionAnswer {
   source?: DecisionAnswerSource
   /** Per-question degrade/isolation reason (e.g. 'context_limit_single_question', 'schema_invalid') */
   degradedReason?: string
+  /** Omni Choice dual-output pre-prior baseline fields (zero extra forward pass) */
+  baseSelectedId?: string
+  baseRoute?: DecisionRouteAction
+  baseProbability?: number
 }
 
 export interface DecisionDegradeEntry {
@@ -119,11 +136,11 @@ export interface DecisionRuntimePort {
   batchEvaluate(
     state: string | Record<string, unknown>,
     questions: DecisionQuestion[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<DecisionBatchResult>
   batchEvaluateItems?(
     items: readonly DecisionBatchEvalItem[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<Record<string, DecisionBatchResult>>
 }
 
@@ -704,6 +721,15 @@ export function validateDecisionBatchResponse(
         continue
       }
       const isTruncated = q.candidateTruncated !== false || a.candidateTruncated === true
+      const validBaseSelectedId =
+        typeof a.baseSelectedId === 'string' && allowedKeys.has(a.baseSelectedId)
+          ? a.baseSelectedId
+          : undefined
+      const validBaseRoute =
+        a.baseRoute === 'auto' || a.baseRoute === 'review' || a.baseRoute === 'abstain'
+          ? (a.baseRoute as DecisionRouteAction)
+          : undefined
+      const validBaseProb = isFiniteUnitProb(a.baseProbability) ? a.baseProbability : undefined
       const answer: DecisionAnswer = {
         questionId: key,
         type: 'choice',
@@ -714,7 +740,10 @@ export function validateDecisionBatchResponse(
         candidateTruncated: isTruncated,
         source: resolvedSource,
         ...(rawDegradedReason ? { degradedReason: rawDegradedReason } : {}),
-        ...(stateTruncated !== undefined ? { stateTruncated } : {})
+        ...(stateTruncated !== undefined ? { stateTruncated } : {}),
+        ...(validBaseSelectedId !== undefined ? { baseSelectedId: validBaseSelectedId } : {}),
+        ...(validBaseRoute !== undefined ? { baseRoute: validBaseRoute } : {}),
+        ...(validBaseProb !== undefined ? { baseProbability: validBaseProb } : {})
       }
       if (!isTruncated && customRecomputeRoute) {
         answer.route = customRecomputeRoute(q, answer)
@@ -805,8 +834,16 @@ interface MetricSample {
   isTier3: boolean
 }
 
+/** 判断结果是否属于 T0b 交互快车道忙瞬退（ENGINE_SLOT_BUSY_OR_TIMEOUT） */
+export function isFastLaneBusySkipResult(result: DecisionBatchResult): boolean {
+  return result.degradeChain.some(
+    e => e.reason === ENGINE_SLOT_BUSY_OR_TIMEOUT || e.subReason === ENGINE_SLOT_BUSY_OR_TIMEOUT
+  )
+}
+
 export class DecisionTier3RatioTracker {
   private readonly samples: MetricSample[] = []
+  private readonly fastLaneBusySkipTimestamps: number[] = []
   private readonly now: () => number
 
   constructor(now: () => number = () => Date.now()) {
@@ -819,6 +856,11 @@ export class DecisionTier3RatioTracker {
     if (isAborted) return
     const ts = this.now()
     this.prune(ts)
+    // T0b / §2.3.3: ENGINE_SLOT_BUSY_OR_TIMEOUT 必须独立计入 fast_lane_busy_skip，严禁污染异常故障率
+    if (isFastLaneBusySkipResult(result)) {
+      this.fastLaneBusySkipTimestamps.push(ts)
+      return
+    }
     this.samples.push({
       ts,
       isTier3: result.tier === 'tier3_deterministic_fallback'
@@ -832,21 +874,64 @@ export class DecisionTier3RatioTracker {
     return tier3Count / this.samples.length
   }
 
-  public getCounts(): { total: number; tier3: number; ratio: number } {
+  public getFastLaneBusySkipCount(): number {
+    this.prune(this.now())
+    return this.fastLaneBusySkipTimestamps.length
+  }
+
+  public getBusySkipRatio(): number {
+    this.prune(this.now())
+    const skip = this.fastLaneBusySkipTimestamps.length
+    const denom = this.samples.length + skip
+    return denom === 0 ? 0 : skip / denom
+  }
+
+  public getBusySkipMetrics(): {
+    fastLaneBusySkip: number
+    busySkipRatio: number
+    alert: boolean
+  } {
+    this.prune(this.now())
+    const fastLaneBusySkip = this.fastLaneBusySkipTimestamps.length
+    const denom = this.samples.length + fastLaneBusySkip
+    const busySkipRatio = denom === 0 ? 0 : fastLaneBusySkip / denom
+    return {
+      fastLaneBusySkip,
+      busySkipRatio,
+      alert: busySkipRatio > 0.2
+    }
+  }
+
+  public getCounts(): {
+    total: number
+    tier3: number
+    ratio: number
+  } {
     this.prune(this.now())
     const total = this.samples.length
     const tier3 = this.samples.filter(s => s.isTier3).length
-    return { total, tier3, ratio: total === 0 ? 0 : tier3 / total }
+    return {
+      total,
+      tier3,
+      ratio: total === 0 ? 0 : tier3 / total
+    }
   }
 
   public reset(): void {
     this.samples.length = 0
+    this.fastLaneBusySkipTimestamps.length = 0
   }
 
   private prune(nowTs: number): void {
     const cutoff = nowTs - ONE_HOUR_MS
     while (this.samples.length > 0 && this.samples[0].ts < cutoff) {
       this.samples.shift()
+    }
+    while (
+      this.fastLaneBusySkipTimestamps.length > 0 &&
+      this.fastLaneBusySkipTimestamps[0] < cutoff
+    ) {
+      this.fastLaneBusySkipTimestamps.shift()
     }
   }
 }
@@ -908,7 +993,7 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
   public async batchEvaluate(
     state: string | Record<string, unknown>,
     questions: DecisionQuestion[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<DecisionBatchResult> {
     if (questions.length === 0) {
       return { tier: 'tier2_cpu_onnx', degradeChain: [], answers: {} }
@@ -966,10 +1051,12 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
     const normalizedQuestions = questions.map(q =>
       normalizeDecisionQuestionImmutable(q, reservedTokens)
     )
+    const priority: DecisionPriority = options?.priority ?? 'background'
     const payload = {
       state: sanitizedState,
       serializedState,
       language,
+      priority,
       questions: normalizedQuestions
     }
 
@@ -979,10 +1066,11 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
     if (options?.signal) {
       options.signal.addEventListener('abort', onExternalAbort, { once: true })
     }
+    const effectiveTimeoutMs = options?.timeoutMs ?? this.timeoutMs
     const timer = setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, this.timeoutMs)
+    }, effectiveTimeoutMs)
     timer.unref?.()
 
     try {
@@ -1017,13 +1105,19 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       return result
     } catch (err) {
       const isAborted = Boolean(options?.signal?.aborted)
-      const subReason = isAborted ? 'aborted' : timedOut ? 'timeout' : 'network_error'
-      const fallback = createDecisionTier3FallbackResult(
-        questions,
-        'RUNTIME_INFERENCE_ERROR',
-        subReason
-      )
-      if (isAborted) {
+      const isInteractiveTimeout = !isAborted && timedOut && priority === 'interactive'
+      const reason: DecisionDegradeReason = isInteractiveTimeout
+        ? ENGINE_SLOT_BUSY_OR_TIMEOUT
+        : 'RUNTIME_INFERENCE_ERROR'
+      const subReason = isAborted
+        ? 'aborted'
+        : isInteractiveTimeout
+          ? ENGINE_SLOT_BUSY_OR_TIMEOUT
+          : timedOut
+            ? 'timeout'
+            : 'network_error'
+      const fallback = createDecisionTier3FallbackResult(questions, reason, subReason)
+      if (isAborted || isInteractiveTimeout) {
         this.ratioTracker.record(fallback)
       } else {
         this.recordAndLogDegrade(
@@ -1047,7 +1141,7 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
    */
   public async batchEvaluateItems(
     items: readonly DecisionBatchEvalItem[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<Record<string, DecisionBatchResult>> {
     const out: Record<string, DecisionBatchResult> = {}
     if (items.length === 0) return out
@@ -1077,6 +1171,7 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       itemId: string
       state: string | Record<string, unknown>
       serializedState: string
+      stateText: string
       language: DecisionTemplateLanguage
       questions: DecisionQuestion[]
     }> = []
@@ -1107,6 +1202,7 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
         itemId: item.itemId,
         state: sanitizedState,
         serializedState,
+        stateText: serializedState,
         language,
         questions: normQs
       })
@@ -1114,23 +1210,25 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
 
     if (wireItems.length === 0) return out
 
+    const priority: DecisionPriority = options?.priority ?? 'background'
     const controller = new AbortController()
     let timedOut = false
     const onExternalAbort = () => controller.abort()
     if (options?.signal) {
       options.signal.addEventListener('abort', onExternalAbort, { once: true })
     }
+    const effectiveTimeoutMs = options?.timeoutMs ?? this.timeoutMs
     const timer = setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, this.timeoutMs)
+    }, effectiveTimeoutMs)
     timer.unref?.()
 
     try {
       const resp = await this.fetchFn(`${this.baseUrl}${DECISION_EVALUATE_ENDPOINT}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batchItems: wireItems }),
+        body: JSON.stringify({ batchItems: wireItems, priority }),
         signal: controller.signal
       })
 
@@ -1156,10 +1254,32 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
         typeof rawJson.items === 'object'
           ? (rawJson.items as Record<string, unknown>)
           : null
+      const isFlatBatchResult =
+        !rawItemsMap &&
+        rawJson !== null &&
+        typeof rawJson === 'object' &&
+        !Array.isArray(rawJson) &&
+        typeof rawJson.tier === 'string' &&
+        rawJson.answers !== null &&
+        typeof rawJson.answers === 'object'
 
       for (const w of wireItems) {
-        const rawItem = rawItemsMap ? rawItemsMap[w.itemId] : undefined
         const qs = normalizedByItemId.get(w.itemId) ?? w.questions
+        let rawItem: unknown = rawItemsMap ? rawItemsMap[w.itemId] : undefined
+        if (rawItem === undefined && isFlatBatchResult && rawJson) {
+          const allAnswers = rawJson.answers as Record<string, unknown>
+          const itemAnswers: Record<string, unknown> = {}
+          for (const q of qs) {
+            if (Object.prototype.hasOwnProperty.call(allAnswers, q.id)) {
+              itemAnswers[q.id] = allAnswers[q.id]
+            }
+          }
+          rawItem = {
+            tier: rawJson.tier,
+            degradeChain: rawJson.degradeChain ?? [],
+            answers: itemAnswers
+          }
+        }
         const { result, valid, error } = validateDecisionBatchResponse(
           qs,
           rawItem,
@@ -1175,14 +1295,20 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       return out
     } catch (err) {
       const isAborted = Boolean(options?.signal?.aborted)
-      const subReason = isAborted ? 'aborted' : timedOut ? 'timeout' : 'network_error'
+      const isInteractiveTimeout = !isAborted && timedOut && priority === 'interactive'
+      const reason: DecisionDegradeReason = isInteractiveTimeout
+        ? ENGINE_SLOT_BUSY_OR_TIMEOUT
+        : 'RUNTIME_INFERENCE_ERROR'
+      const subReason = isAborted
+        ? 'aborted'
+        : isInteractiveTimeout
+          ? ENGINE_SLOT_BUSY_OR_TIMEOUT
+          : timedOut
+            ? 'timeout'
+            : 'network_error'
       for (const w of wireItems) {
-        const fb = createDecisionTier3FallbackResult(
-          w.questions,
-          'RUNTIME_INFERENCE_ERROR',
-          subReason
-        )
-        if (isAborted) {
+        const fb = createDecisionTier3FallbackResult(w.questions, reason, subReason)
+        if (isAborted || isInteractiveTimeout) {
           this.ratioTracker.record(fb)
         } else {
           this.recordAndLogDegrade(

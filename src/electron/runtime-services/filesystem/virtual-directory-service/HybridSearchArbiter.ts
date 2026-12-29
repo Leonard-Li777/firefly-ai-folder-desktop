@@ -102,6 +102,7 @@ import {
 import { tryAugmentVecRankMapWithWeMMRoute5, type VecRankEntry } from './wemm-search-integration'
 import {
   rerankGrayZoneCandidates,
+  type CandidateRichMetadata,
   type DecisionGrayZoneRerankConfig
 } from './decision-gray-zone-rerank'
 
@@ -1117,7 +1118,8 @@ export class HybridSearchArbiter {
         candidates: p2.candidates,
         config: this.decisionRerank,
         externalSignal: context.signal,
-        nameMap: p2.nameMap
+        nameMap: p2.nameMap,
+        loadCandidateRichMetadata: fps => this.loadGrayZoneCandidateRichMetadata(fps)
       })
       finalCandidates = rerankResult.candidates
     }
@@ -1388,6 +1390,58 @@ export class HybridSearchArbiter {
   }
 
   // ---- 薄委派门面（保持内部方法名与测试可访问钩子 100% 兼容） ----
+
+  private loadGrayZoneCandidateRichMetadata(
+    fingerprints: readonly string[]
+  ): Map<string, CandidateRichMetadata> {
+    const out = new Map<string, CandidateRichMetadata>()
+    if (fingerprints.length === 0) return out
+    try {
+      const placeholders = fingerprints.map(() => '?').join(', ')
+      const rows = this.db
+        .prepare(
+          `SELECT file_fingerprint, description, tags FROM file_analysis WHERE file_fingerprint IN (${placeholders})`
+        )
+        .all(...fingerprints) as Array<{
+        file_fingerprint: string
+        description: string | null
+        tags: string | null
+      }>
+      for (const r of rows) {
+        let parsedTags: string[] | undefined
+        if (r.tags) {
+          const trimmed = r.tags.trim()
+          if (trimmed.startsWith('[')) {
+            try {
+              const arr = JSON.parse(trimmed)
+              if (Array.isArray(arr)) {
+                parsedTags = arr
+                  .map(v => (typeof v === 'string' ? v.trim() : ''))
+                  .filter(Boolean)
+                  .slice(0, 4)
+              }
+            } catch {
+              // Fall back to delimiter split
+            }
+          }
+          if (!parsedTags) {
+            parsedTags = trimmed
+              .split(/[,，、;；|]/)
+              .map(s => s.trim())
+              .filter(Boolean)
+              .slice(0, 4)
+          }
+        }
+        out.set(r.file_fingerprint, {
+          summary: r.description?.trim() || undefined,
+          tags: parsedTags && parsedTags.length > 0 ? parsedTags : undefined
+        })
+      }
+    } catch {
+      // 极简测试库可能不含 file_analysis 全部列，安全退化
+    }
+    return out
+  }
 
   private buildRankedCandidates(opts: BuildRankedCandidatesOptions): {
     candidates: HybridRankedCandidate[]

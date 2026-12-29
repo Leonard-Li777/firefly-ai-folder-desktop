@@ -12,6 +12,7 @@ import {
   type DecisionAnswer,
   type DecisionBatchEvalItem,
   type DecisionBatchResult,
+  type DecisionEvaluateOptions,
   type DecisionQuestion,
   type DecisionRuntimePort
 } from './decision-runtime-port'
@@ -235,7 +236,7 @@ export class DecisionBatchExecutor {
 
   public async execute(
     rawItems: readonly DecisionBatchEvalItem[],
-    options?: { signal?: AbortSignal }
+    options?: DecisionEvaluateOptions
   ): Promise<Record<string, DecisionBatchResult>> {
     const out: Record<string, DecisionBatchResult> = {}
     if (rawItems.length === 0) return out
@@ -273,7 +274,7 @@ export class DecisionBatchExecutor {
     if (current.length > 0) chunks.push(current)
 
     for (const chunk of chunks) {
-      await this.dispatchChunkWithBinarySplit(chunk, out, options?.signal)
+      await this.dispatchChunkWithBinarySplit(chunk, out, options)
     }
 
     return out
@@ -282,7 +283,7 @@ export class DecisionBatchExecutor {
   private async dispatchChunkWithBinarySplit(
     chunk: Array<{ item: DecisionBatchEvalItem; preTrimmed: boolean }>,
     out: Record<string, DecisionBatchResult>,
-    signal?: AbortSignal
+    options?: DecisionEvaluateOptions
   ): Promise<void> {
     if (chunk.length === 0) return
     const items = chunk.map(c => c.item)
@@ -298,21 +299,21 @@ export class DecisionBatchExecutor {
         return
       }
       const mid = Math.floor(chunk.length / 2)
-      await this.dispatchChunkWithBinarySplit(chunk.slice(0, mid), out, signal)
-      await this.dispatchChunkWithBinarySplit(chunk.slice(mid), out, signal)
+      await this.dispatchChunkWithBinarySplit(chunk.slice(0, mid), out, options)
+      await this.dispatchChunkWithBinarySplit(chunk.slice(mid), out, options)
       return
     }
 
     let rawResults: Record<string, DecisionBatchResult>
     if (this.port.batchEvaluateItems) {
-      rawResults = await this.port.batchEvaluateItems(items, { signal })
+      rawResults = await this.port.batchEvaluateItems(items, options)
     } else {
       rawResults = {}
       for (const entry of chunk) {
         rawResults[entry.item.itemId] = await this.port.batchEvaluate(
           entry.item.state,
           entry.item.questions,
-          { signal }
+          options
         )
       }
     }
