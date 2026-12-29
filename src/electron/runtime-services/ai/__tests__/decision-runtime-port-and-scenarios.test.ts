@@ -1,4 +1,39 @@
 import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => '/tmp',
+    isPackaged: false,
+    getAppPath: () => '/tmp'
+  }
+}))
+
+vi.mock('electron-conf', () => ({
+  Conf: class MockConf<T extends Record<string, unknown>> {
+    private data: Record<string, unknown> = {}
+    constructor(options?: { defaults?: Record<string, unknown> }) {
+      this.data = options?.defaults ? structuredClone(options.defaults) : {}
+    }
+    get store(): T {
+      return this.data as T
+    }
+    get(keyPath: string): unknown {
+      return keyPath
+        .split('.')
+        .reduce<any>((acc, seg) => (acc == null ? undefined : acc[seg]), this.data)
+    }
+    set(keyPath: string, value: unknown): void {
+      const segs = keyPath.split('.')
+      let cur: any = this.data
+      for (let i = 0; i < segs.length - 1; i++) {
+        if (!cur[segs[i]] || typeof cur[segs[i]] !== 'object') cur[segs[i]] = {}
+        cur = cur[segs[i]]
+      }
+      cur[segs[segs.length - 1]] = value
+    }
+  }
+}))
+
 import { SENTINEL_NAMES, getMultiParentRule } from '@firefly/shared'
 import {
   DECISION_ESCAPE_OPTION_KEY,
