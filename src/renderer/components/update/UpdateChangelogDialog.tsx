@@ -12,7 +12,8 @@ import { MaterialIcon } from '@/renderer/lib/utils'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { openExternalLink } from '@/renderer/lib/external-link'
-import { getOfficialSiteOrigin } from '@/renderer/lib/marketing-link'
+import { ALIGHT_SITE_ORIGIN, getOfficialSiteOrigin } from '@/renderer/lib/marketing-link'
+import { getEditionPolicy } from '@/shared/edition'
 import { LogCategory, logger } from '@firefly/shared'
 import {
   MS_STORE_PDP_URI,
@@ -124,7 +125,9 @@ export function UpdateChangelogDialog({
         <DialogHeader className="text-foreground/80">
           <DialogTitle className="flex items-center gap-2">
             <MaterialIcon icon="update" className="text-blue-500" />
-            {t('萤核智能文件夹 - 更新日志')}
+            {getEditionPolicy().isSearchFree
+              ? t('萤核千寻 - 更新日志')
+              : t('萤核智能文件夹 - 更新日志')}
           </DialogTitle>
           <DialogDescription>
             {t('最新版本: v{version}', { version: targetVersion })}
@@ -199,7 +202,10 @@ export function UpdateChangelogDialog({
               <Button
                 variant="outline"
                 onClick={() => {
-                  openExternalLink(`${getOfficialSiteOrigin(activeRegion)}/download`, {
+                  const downloadUrl = getEditionPolicy().isSearchFree
+                    ? ALIGHT_SITE_ORIGIN
+                    : `${getOfficialSiteOrigin(activeRegion)}/download`
+                  openExternalLink(downloadUrl, {
                     errorTitle: t('无法打开下载页面')
                   })
                   handleOpenChange(false)

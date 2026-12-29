@@ -17,10 +17,13 @@ import { moduleHibernationCoordinator } from '../runtime-services/hibernation/mo
 import { isDeferredTTSActive } from './ipc-handlers'
 import {
   llamaServerService,
-  LlamaIndexAIService,
   multiModalModelService,
   ConfigOrchestrator as AIPackageConfigOrchestrator
 } from '@firefly/electron-llamaIndex-service'
+import {
+  ensureGenerativeServiceInstance,
+  resolveGenerativeRuntimePort
+} from './runtime-composition'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
 import { DirectoryContextService } from '../runtime-services/filesystem/directory-context-service'
 import { fileWatcherService } from '../runtime-services/filesystem/file-watcher-service'
@@ -33,6 +36,7 @@ import { hardwareDetectionService } from '../runtime-services/system/hardware-de
 import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
 import { userTierService } from '../runtime-services/user-tier/user-tier-service'
 import { networkInterceptorService } from '../services/network-interceptor-service'
+import { getEditionPolicy, type EditionPolicy, type FireflyEdition } from '../../shared/edition'
 import { omniService, setOmniConfigValueProvider } from '../runtime-services/system/omni-service'
 import { invitationService } from '../runtime-services/invitation/invitation-service'
 import { modelMigrationService } from '../runtime-services/llama/model-migration-service'
@@ -96,6 +100,18 @@ export {
   initDatabaseAndDependentServices,
   registerServiceHealthChecks
 }
+
+/**
+ * 主进程唯一运行时装配根契约（Ticket 02 / Spec §3.3）：
+ * 统一按 EditionPolicy 对所有非 LLM 后台副作用子系统执行 construct-or-skip 裁决，
+ * 并在 Ticket 03 中进一步挂载 GenerativeRuntimePort。
+ */
+export {
+  composeRuntime,
+  getRuntimeComposition,
+  type RuntimeComposition
+} from './runtime-composition'
+import { composeRuntime, getRuntimeComposition } from './runtime-composition'
 
 /**
  * 幂等记录已绑定钩子与监听器的 LlamaIndexAIService 实例，
@@ -171,7 +187,7 @@ function ensureEngineCtxSyncBound(): void {
 }
 
 export function ensureLlamaIndexServiceBound(
-  service: ILlamaIndexAIService | LlamaIndexAIService | null | undefined
+  service: ILlamaIndexAIService | null | undefined
 ): void {
   if (!service) {
     return
@@ -182,7 +198,12 @@ export function ensureLlamaIndexServiceBound(
   }
   boundLlamaIndexServices.add(service as unknown as object)
 
-  const emitter = service as unknown as LlamaIndexAIService
+  const emitter = service as unknown as {
+    on?: (event: string, listener: (...args: any[]) => void) => void
+    listenerCount?: (event: string) => number
+    onStatusChange?: (listener: (...args: any[]) => void) => void
+    setEnsureLocalServerHandler?: (handler: () => Promise<boolean>) => void
+  }
 
   if (typeof emitter.on === 'function') {
     emitter.on('memory-cache-save', (data: any) => {
@@ -542,16 +563,9 @@ export async function initializeMinimalServices(options?: {
         settleGateOk('dbReady')
       }
 
-      // 构造轻量 LlamaIndexAIService 实例供阶段 A 注入 DirectoryContextService，
-      // 并同步幂等绑定外部引擎预热钩子与监听器，避免首次运行结束提前 initialize() 时漏绑 setEnsureLocalServerHandler 导致 38400 端口 30s 超时
+      // 通过编译期+运行时双门禁端口装配生成式运行时（search_free 下返回 null，零实例化）
       if (!globalLlamaIndexService) {
-        const service = LlamaIndexAIService.getInstance(
-          ConfigOrchestrator.getInstance(),
-          llamaServerService,
-          ConfigOrchestrator.getInstance()
-        )
-        setGlobalLlamaIndexService(service)
-        ensureLlamaIndexServiceBound(service)
+        await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
       } else {
         ensureLlamaIndexServiceBound(globalLlamaIndexService)
       }
@@ -626,14 +640,21 @@ export async function initializeMinimalServices(options?: {
     }
 
     try {
-      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
-      const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-      if (!isExternalEngineDisabledMode(initMode)) {
-        const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
-        mark(tier2Online ? 'engine:ready' : 'engine:failed')
-      } else {
+      const runtime = composeRuntime()
+      if (!runtime.enabledSubsystems.generativeRuntime) {
         markEngineSkippedIfUnset()
+      } else {
+        const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+        if (runtime.enabledSubsystems.moduleHibernation) {
+          moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+        }
+        const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+        if (!isExternalEngineDisabledMode(initMode)) {
+          const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
+          mark(tier2Online ? 'engine:ready' : 'engine:failed')
+        } else {
+          markEngineSkippedIfUnset()
+        }
       }
     } catch (bridgeError) {
       mark('engine:failed')
@@ -920,6 +941,23 @@ async function runLaneA(epoch: number): Promise<void> {
 
   laneAInFlight = true
   try {
+    const runtime = getRuntimeComposition()
+    if (!runtime.enabledSubsystems.cloudAccountAndLicense) {
+      // 萤核千寻（search_free）无云端账号/许可刷新/云端设备注册能力，跳过联网初始化并放行下游信号
+      myTierSignal?.resolve()
+      if (!isGateSettled('cloudReady') && epoch === warmupEpoch) {
+        settleGateFailed('cloudReady', new Error('EDITION_CLOUD_DISABLED'))
+      }
+      if (!shouldAbort()) {
+        try {
+          await initializeHardwareDetection()
+        } catch (err) {
+          recordWarmupFailure(epoch, 'A', 'initializeHardwareDetection', err)
+        }
+      }
+      return
+    }
+
     // 1. userTierService.initialize()（保持第 1 步确保 onLicenseConfirmed 已绑定，无论成败均 resolve tierReady）
     try {
       if (shouldAbort()) return
@@ -1041,17 +1079,29 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
 
     // 2. 外部 AI 引擎桥接、模型迁移与 LlamaIndexAIService.initialize()
     if (shouldStop()) return
+    const runtimeB = getRuntimeComposition()
     // 无条件绑定引擎桥接至休眠协调器，确保云端启动后运行期切回本地模式时仍具备休眠控制能力
-    try {
-      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
-    } catch (err) {
-      recordWarmupFailure(epoch, 'B', 'engineBridgeService.bindHibernation', err)
+    if (
+      runtimeB.enabledSubsystems.moduleHibernation &&
+      runtimeB.enabledSubsystems.generativeRuntime
+    ) {
+      try {
+        const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+        moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+      } catch (err) {
+        recordWarmupFailure(epoch, 'B', 'engineBridgeService.bindHibernation', err)
+      }
     }
 
     if (shouldStop()) return
     const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-    if (isExternalEngineDisabledMode(fullInitMode)) {
+    if (!runtimeB.enabledSubsystems.generativeRuntime) {
+      markEngineSkippedIfUnset()
+      logger.debug(
+        LogCategory.MAIN,
+        '萤核千寻（search_free）仅使用检索式引擎，跳过生成式引擎连接与拉起'
+      )
+    } else if (isExternalEngineDisabledMode(fullInitMode)) {
       markEngineSkippedIfUnset()
       logger.debug(LogCategory.MAIN, `当前为 ${fullInitMode} 模式，跳过本地 AI 引擎初始化`)
     } else if (shouldSkipAIServiceInTest()) {
@@ -1129,16 +1179,35 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
     }
 
     if (shouldStop()) return
-    if (globalLlamaIndexService) {
+    const generativePort = await resolveGenerativeRuntimePort({
+      bindService: ensureLlamaIndexServiceBound
+    })
+    if (!generativePort.enabled || !runtimeB.enabledSubsystems.generativeRuntime) {
+      logger.debug(
+        LogCategory.MAIN,
+        '萤核千寻（search_free）跳过生成式运行时初始化与语言模型健康检查'
+      )
+    } else if (globalLlamaIndexService) {
       try {
         if (!globalLlamaIndexService.isInitialized()) {
           if (shouldSkipAIServiceInTest()) {
             logger.debug(LogCategory.MAIN, '[Test] 集成测试环境跳过 AI 服务初始化')
           } else {
-            await globalLlamaIndexService.initialize()
+            const initResult = await generativePort.initialize()
+            if (!initResult.ok) {
+              const initErr = new Error(
+                initResult.message || 'Generative runtime init failed'
+              ) as Error & {
+                code?: string
+              }
+              initErr.code = initResult.code
+              throw initErr
+            }
           }
+          logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
+        } else {
+          logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
         }
-        logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
       } catch (error) {
         const errCode = (error as any)?.code
         let targetError = ErrorNormalizer.normalize(
@@ -1160,7 +1229,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
         } else {
           recordWarmupFailure(epoch, 'B', 'llamaIndexAIService.initialize', error)
           try {
-            const service = LlamaIndexAIService.getInstance() as any
+            const service = globalLlamaIndexService as any
 
             if (service && service.lastInitError) {
               const priorityMap: Record<string, number> = {
@@ -1620,6 +1689,76 @@ export async function initializeFullServices(): Promise<void> {
           await import('../runtime-services/system/modular-resource-service')
         modularResourceService.reconcileBuiltinModuleBindingsSync()
         await modularResourceService.reconcileOnStartup()
+        // 按 EditionPolicy 清单 bundledPlugins.autoActivateOnStartup 自动激活内置插件；
+        // app-only 瘦包下若本地缺资产则静默跳过，不阻塞启动
+        const runtimeMod = getRuntimeComposition()
+        const autoActivatePlugins = (runtimeMod.policy?.bundledPlugins ?? []).filter(
+          p => p.autoActivateOnStartup
+        )
+        for (const bundledPlugin of autoActivatePlugins) {
+          const pluginId = bundledPlugin.id
+          const slotKey =
+            pluginId === 'engine_gemma_unified'
+              ? 'embedding_engine'
+              : pluginId === 'asr_sensevoice_onnx'
+                ? 'voice_asr'
+                : pluginId === 'perception_nsfw'
+                  ? 'perception_nsfw'
+                  : null
+          if (
+            slotKey &&
+            typeof modularResourceService.getActiveModuleBySlot === 'function' &&
+            modularResourceService.getActiveModuleBySlot(slotKey)?.id === pluginId
+          ) {
+            continue
+          }
+          try {
+            const record =
+              typeof modularResourceService.getModule === 'function'
+                ? modularResourceService.getModule(pluginId)
+                : null
+            if (record?.install_state === 'active') {
+              continue
+            }
+            if (
+              record?.install_state === 'installed_inactive' &&
+              typeof modularResourceService.updateModuleState === 'function'
+            ) {
+              await modularResourceService.updateModuleState(pluginId, { active: true })
+              logger.info(
+                LogCategory.MAIN,
+                `[ModularResource] 启动期已自动激活内置插件 (${pluginId})`
+              )
+            } else if (typeof modularResourceService.installModule === 'function') {
+              const installPromise = modularResourceService
+                .installModule(pluginId)
+                .then(() => {
+                  logger.info(
+                    LogCategory.MAIN,
+                    `[ModularResource] 启动期已完成内置插件安装与激活 (${pluginId})`
+                  )
+                })
+                .catch(installErr => {
+                  // app-only 瘦包缺资产时静默降级跳过
+                  logger.debug(
+                    LogCategory.MAIN,
+                    `[ModularResource] 内置插件 ${pluginId} 自动安装跳过（可能为 app-only 缺资产）:`,
+                    installErr
+                  )
+                })
+              await Promise.race([
+                installPromise,
+                new Promise<void>(resolve => setTimeout(resolve, 4000))
+              ])
+            }
+          } catch (autoErr) {
+            logger.debug(
+              LogCategory.MAIN,
+              `[ModularResource] 内置插件 ${pluginId} 自动激活检查异常（已静默跳过）:`,
+              autoErr
+            )
+          }
+        }
         try {
           const { hydrateActivePluginPreviewers } =
             await import('../runtime-services/preview/plugin-previewer-bridge')
@@ -1654,22 +1793,17 @@ export async function initializeFullServices(): Promise<void> {
         throw modInitErr
       }
 
-      // Phase 1.3（致命）：模型管理器与 LlamaIndexAIService 同步对象装配（不 await initialize()），确保 DirectoryContextService 零空指针
+      // Phase 1.3：模型管理器与生成式运行时端口装配（search_free 下零构造，full 下确保 DirectoryContextService 零空指针）
       multiModalModelService.setModelManager(unifiedModelManager)
 
-      if (!globalLlamaIndexService) {
-        const service = LlamaIndexAIService.getInstance(
-          ConfigOrchestrator.getInstance(),
-          llamaServerService,
-          ConfigOrchestrator.getInstance()
-        )
-
-        if (!service) {
-          logger.error(LogCategory.MAIN, '无法获取 LlamaIndexAIService 实例')
-          throw new Error('无法获取 LlamaIndexAIService 实例')
+      if (getEditionPolicy().hasCapability('generative_llm')) {
+        if (!globalLlamaIndexService) {
+          const service = await ensureGenerativeServiceInstance(ensureLlamaIndexServiceBound)
+          if (!service) {
+            logger.error(LogCategory.MAIN, '无法获取生成式 AI 服务实例')
+            throw new Error('无法获取生成式 AI 服务实例')
+          }
         }
-
-        setGlobalLlamaIndexService(service)
       }
 
       if (globalLlamaIndexService) {

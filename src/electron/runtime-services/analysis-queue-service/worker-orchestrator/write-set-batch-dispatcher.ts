@@ -14,6 +14,7 @@ import type { Database, Statement } from 'better-sqlite3'
 import { LogCategory, logger, ensureTagPath, isControlledTagCode } from '@firefly/shared'
 import { getCachedStatement } from '@pro/perf/statement-cache'
 import { CanonicalDao } from '../../database/dao/canonical-dao'
+import { resolveMergedFileGroupInTx } from '../../database/dao/file-dao/file-crud'
 import {
   ensureSmartNameExtension,
   resolveUniqueSmartNameWithDb
@@ -535,6 +536,12 @@ export class WriteSetBatchDispatcher {
                 )
               : normalizedMachineName
             : null
+          // @pitfall: 覆写 file_group 必须经 resolveMergedFileGroupInTx 合并保留 user_ignored_extensions，且保留 user 更名后的 extension | 详见 docs/specs/extension-reconciliation-omni-magika-ssot-spec.md §2.3
+          const mergedFileGroup = resolveMergedFileGroupInTx(
+            db,
+            file.fileFingerprint,
+            fu.fileGroup ?? null
+          )
           const fileRow = db
             .prepare(
               `INSERT INTO files (
@@ -544,8 +551,11 @@ export class WriteSetBatchDispatcher {
                ON CONFLICT(file_fingerprint) DO UPDATE SET
                  description = COALESCE(excluded.description, files.description),
                  size = COALESCE(excluded.size, files.size),
-                 extension = excluded.extension,
-                 file_group = COALESCE(excluded.file_group, files.file_group),
+                 extension = CASE
+                   WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.extension
+                   ELSE excluded.extension
+                 END,
+                 file_group = COALESCE(NULLIF(excluded.file_group, ''), files.file_group),
                  author = COALESCE(excluded.author, files.author),
                  language = COALESCE(excluded.language, files.language),
                  meta = COALESCE(excluded.meta, files.meta),
@@ -575,7 +585,7 @@ export class WriteSetBatchDispatcher {
               fu.description ?? null,
               fu.size ?? file.guard.size,
               fu.extension,
-              fu.fileGroup ?? null,
+              mergedFileGroup,
               fu.author ?? null,
               fu.language ?? null,
               fu.meta ?? '{}',

@@ -18,7 +18,6 @@ export default {
   '2960': 'Aucun modèle disponible pour cette source',
   '2967': 'Mémoire vidéo recommandée',
   '2977': "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
-  '2978': 'Firefly AI Folder',
   '2980': 'Prise en charge :',
   '2983': 'Activer',
   '2984': 'Télécharger',
@@ -1613,7 +1612,6 @@ export default {
     'Après avoir supprimé ce répertoire, les fichiers appartenant initialement à ce répertoire seront replacés vers le dossier « Non classé ».',
   '8687': 'Créer un nouveau répertoire racine',
   '8688': 'Appuyez sur Entrée pour confirmer la création',
-  '8689': 'Confirmer',
   '8691': 'Répertoire récapitulatif des fichiers à classer',
   '8692': 'Étiquette haute fréquence',
   '8693': 'Être classé',
@@ -2398,7 +2396,6 @@ export default {
   '11231': 'Sélectionner tout sur la page actuelle (Ctrl+A)',
   '11232': 'Tout sélectionné ({count})',
   '11233': '{count} élément(s) sélectionné(s)',
-  '11234': "Veuillez d'abord cocher ou entourer les fichiers à analyser",
   '11235': 'Analyser en lot les {count} fichiers sélectionnés',
   '11237':
     'Le transcodage optimisé pour une performance élevée de {count} vidéos est en cours ; une fois la première vidéo terminée, le système passera automatiquement à la suivante...',
@@ -4100,26 +4097,6 @@ export default {
   '22207':
     "Aucun document correspondant n'a été récupéré, veuillez essayer de modifier les mots-clés",
   '22208': 'Préparation de la liste de recherche...',
-  '22209':
-    'Il existe de nombreux fichiers à trier ({count} au total, dépassant les {limit} recommandés pour un seul lot). Vous pouvez trier uniquement les premiers {limit} ou accéder au filtrage manuel :',
-  '22210': 'Triez uniquement le premier {limit} (commencez maintenant)',
-  '22211': 'Aller au filtrage manuel',
-  '22212': 'Les fichiers à organiser sont de grande taille',
-  '22214':
-    "Pour garantir la qualité du clustering approfondi de l'IA et de la réponse de deuxième niveau, il est recommandé de limiter un seul tri à {limit} fichiers. Veuillez choisir le plan de mise en œuvre adapté à cet arrangement :",
-  '22215': 'Recommandé · Commencez maintenant',
-  '22216': 'Organiser uniquement les {limit} premiers fichiers',
-  '22217': 'Ne bloque pas le processus',
-  '22218':
-    'Les premiers fichiers {limit} sont chargés en premier pour le clustering IA et la dérivation de classification. Les fichiers {rest} restants sont laissés tels quels en toute sécurité et peuvent être triés par lots ultérieurement.',
-  '22219':
-    'Entrez immédiatement dans le processus de tri, pas besoin de sélectionner manuellement un par un',
-  '22220': 'Accédez à la page "Analysé" pour filtrer manuellement',
-  '22221':
-    'Sélectionnez la collection de fichiers cible que vous souhaitez organiser en combinant librement des étiquettes de dimension, des catégories de fichiers (telles que uniquement des images/documents) ou des sous-répertoires spécifiés.',
-  '22222':
-    'Convient aux scénarios nécessitant un archivage raffiné pour des catégories spécifiques',
-  '22224': 'Pas encore organisé, restez sur la page actuelle',
   '22227':
     'Les {count} premiers fichiers ont été chargés, laissant les fichiers restants tels quels pour un tri ultérieur.',
   '22246': "Format d'image non pris en charge",
@@ -4130,14 +4107,6 @@ export default {
   '22254': 'Changer le nom du fichier intelligent à partir du modèle',
   '22255': "Changer l'étiquette",
   '22256': 'Cette page enregistre automatiquement un brouillon',
-  '22257':
-    "Les {limit} premiers fichiers ont été interceptés (à l'origine {count} au total, dépassant les {limit} recommandés dans un seul lot). Les fichiers restants restent dans le répertoire d'origine :",
-  '22258':
-    'Actuellement en mode de tri complet ({count} articles au total, dépassant les {limit} articles recommandés pour un seul lot). Un seul calcul à grande échelle augmentera considérablement la consommation de temps et de mémoire de l’IA :',
-  '22259':
-    "Un seul calcul à très grande échelle augmentera considérablement l'utilisation de la mémoire et le temps de réponse de l'IA (complexité O(N²)), et la granularité du clustering de répertoires pourrait devenir plus large.",
-  '22260':
-    'Je comprends les risques, mais je souhaite quand même organiser tous les {count} fichiers',
   '22261':
     'Lorsque le répertoire prédéfini est inapproprié, AI crée automatiquement un nouveau répertoire de catégorie pour stocker les fichiers.',
   '22262': "Autoriser l'IA à ajouter de nouveaux répertoires",
@@ -8977,8 +8946,6 @@ export default {
     "Configurez les fichiers qui ne sont pas affichés dans le répertoire réel afin qu'ils n'entrent pas dans l'analyse AI afin d'améliorer l'efficacité de l'analyse et de prendre en charge la vérification et le nettoyage des duplications par lots pour protéger ces fichiers exclus.",
   '28536':
     "Le cerveau de recherche principal de l'ensemble du logiciel (choisissez l'un des deux). Changer de moteur rétablira automatiquement l'index de recherche de tous les fichiers.",
-  '28537':
-    'Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue.',
   '28538':
     "Lisez le document avec une belle voix réelle et prenez en charge la lecture et l'écoute hors ligne de livres et de documents avec des écouteurs.",
   '28539':
@@ -10306,8 +10273,6 @@ export default {
   '31540':
     'Identifiez automatiquement les photos privées et le contenu sensible et étiquetez-les en toute sécurité pour éviter tout embarras lors de la diffusion ou du partage.',
   '31541': 'Il est recommandé de vérifier',
-  '31543':
-    'Comprenez le dialogue dans les vidéos et les enregistrements et extrayez les sous-titres. Vous pouvez retrouver directement la vidéo correspondante par les lignes.',
   '31557': 'Déconnecté',
   '31558': 'Le fichier est endommagé et doit être réparé',
   '31559': 'Réparer',
@@ -11419,8 +11384,6 @@ export default {
     "Le contexte graphique WebGL ne peut actuellement pas être initialisé, généralement en raison d'une mémoire vidéo système insuffisante, d'un redémarrage anormal du processus GPU ou d'un pilote graphique n'activant pas l'accélération matérielle. Veuillez libérer les ressources et réessayer.",
   '35233': "L'aperçu n'a pas pu être chargé",
   '35234': "Impossible de charger l'aperçu, veuillez vérifier le format du fichier ou réessayer.",
-  '35235':
-    '[Convertir automatiquement les enregistrements et les vidéos en texte] Comprenez le contenu vocal des vidéos et des enregistrements et extrayez les sous-titres originaux. Vous pouvez rechercher directement « qui a dit une certaine phrase ». Léger et efficace, il peut fonctionner sans problème sur un ordinateur ordinaire.',
   '35236': 'Traduction universelle hors ligne',
   '35237':
     "[Sous-titres bilingues pour les vidéos et traduction multilingue des documents] Le modèle de traduction local hors ligne intégré prend en charge le visionnage de sous-titres bilingues tout en lisant des vidéos en langues étrangères et la traduction multilingue des documents. Il est recommandé d'avoir 16 Go de mémoire et une carte graphique principale ou indépendante pour obtenir une expérience bilingue en temps réel ; un ordinateur ordinaire peut également effectuer une traduction hors ligne en arrière-plan.",
@@ -11590,7 +11553,6 @@ export default {
   '35398': 'Développez deux lignes de sous-titres',
   '35399': 'Fermer les sous-titres',
   '35400': 'Traduction',
-  '35401': 'Langue de prononciation',
   '35402': 'Automatique',
   '35408': 'Espagnol',
   '35411': 'Taille de la police des sous-titres',
@@ -11619,14 +11581,74 @@ export default {
   '35488':
     "[Calibrage complet de l'expérience multilingue] Ajout d'instructions complètes pour 10 langues dans le Microsoft App Store, optimisation de l'en-tête de la file d'attente d'analyse et de plusieurs invites d'interface, et correction des détails de l'affichage de la traduction et de l'affichage du nom de la langue.",
   '35498': "L'ancien répertoire des plugins a été nettoyé, libérant {size} d'espace",
+  '35552': 'La version actuelle utilise uniquement les moteurs de recherche locaux',
+  '35553':
+    'Le nombre de fichiers à trier dépasse cette fois la limite supérieure de la capacité de regroupement automatique unique. Il est recommandé de les trier dans des répertoires ou des lots.',
+  '35554': 'Ce tri a été arrêté.',
+  '35555':
+    "Le CPU continuera à être occupé pendant l'analyse des fichiers. Si la recherche est bloquée, vous pouvez suspendre la file d'attente d'analyse et abandonner la puissance de calcul pour l'opération en cours.",
+  '35558': 'Sélectionnez un dossier local à récupérer',
+  '35559':
+    "Analyse sémantique de l'IA locale, pas besoin de télécharger sur le cloud, vous pouvez commencer la récupération après avoir sélectionné un dossier",
+  '35560': 'Sélectionner un dossier',
+  '35561':
+    "Les données ne sont conservées que localement sur l'appareil et sont disponibles hors ligne",
+  '35562': "Besoin d'une lecture à haute voix ou d'une traduction multilingue ?",
+  '35564': 'Besoin de faire du rangement ?',
+  '35565': 'Reconnaître les sous-titres en temps réel...',
+  '35566': 'Besoin d’affiner la classification des contenus sensibles ?',
+  '35567': 'Besoin d’étiquettes de chronologie complète ?',
+  '35568': 'Besoin de sous-titres bilingues ?',
+  '35569':
+    'Firefly Qianxun · Outil de recherche de fichiers intelligent gratuit, purement local et hors ligne, les données ne quittent pas la machine et peuvent fonctionner sans problème même sur des ordinateurs portables fins et légers bas de gamme.',
+  '35570':
+    "Conseils : Faites bon usage des règles d'accès et d'inclusion des fichiers pour filtrer avec précision les fichiers qui n'ont pas besoin d'être analysés par chemin ou suffixe.",
+  '35571':
+    "Conseils : La zone de recherche prend en charge la recherche par contenu d'écran, texte de document ou description sémantique. Même si vous ne vous souvenez plus du nom du fichier, vous pouvez le rechercher et le localiser en quelques secondes.",
+  '35572':
+    "Conseils : prend en charge l'aperçu direct de plus de 300 formats de fichiers et la recherche d'images vidéo permet de localiser directement la période correspondante",
+  '35573':
+    "Conseils : Filtrez à travers la combinaison d'arborescence de dimensions d'étiquettes sur la gauche pour faire converger rapidement les fichiers cibles dans des données massives.",
+  '35574':
+    "Conseils : Lors de l'importation d'un répertoire volumineux pour la première fois, l'arrière-plan crée automatiquement une base de données. Pendant l'analyse, vous pouvez rechercher des fichiers dans la base de données à tout moment. Lorsqu'il est inactif, il se télécharge automatiquement pour économiser de l'énergie.",
+  '35575':
+    "Engagement de confidentialité : toutes les indexations et identifications sont effectuées localement, aucun contenu de fichier n'est téléchargé et il peut être utilisé normalement même si le réseau est déconnecté.",
+  '35577': "Conseils d'utilisation",
+  '35578': 'Site officiel',
+  '35579': 'Groupe WeChat',
+  '35580': 'à propos',
+  '35581': 'Sélectionnez le dossier local',
+  '35582': 'Recherche locale hors ligne, sélectionnez le répertoire pour démarrer immédiatement',
+  '35583': 'Le Firefly AI Folder prend en charge les sous-titres bilingues',
+  '35584': 'À propos de Firefly Qianxun',
+  '35585':
+    "Afficher la version de Firefly Qianxun, l'état du moteur, l'engagement de confidentialité et les informations de mise à jour",
   '35586': 'Quitter et annuler la migration',
   '35587': "Maintenir en cours d'exécution",
   '35588': 'Migration du répertoire de plugins en cours',
   '35589':
     "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
+  '35591':
+    'Outil de recherche de fichiers intelligent, gratuit et local, compatible avec tout le matériel (y compris les ordinateurs portables fins et légers bas de gamme)',
   '35593': 'Ouvrir la fenêtre principale',
   '35594': 'Aucun répertoire de travail ajouté',
   '35596': 'Quitter',
+  '35597': "À propos de l'auteur",
+  '35598':
+    "Firefly Qianxun est développé par un développeur indépendant (seaeye) et continue d'évoluer. Nous apprécions la communication et les commentaires à tout moment.",
+  '35599': '© 2026 Firefly Qianxun. Tous droits réservés.',
+  '35600': "L'artefact phare du même auteur · Firefly AI Folder",
+  '35601': 'Open source et gratuit',
+  '35602': 'Apprendre encore plus',
+  '35603':
+    "En outre, l'auteur a également passé deux ans à travailler à temps plein pour peaufiner de manière indépendante l'outil d'organisation de fichiers haut de gamme « Firefly AI Folder ». En plus d'inclure entièrement toutes les fonctions de Hotaru Core Chihiro, il fournit également :",
+  '35604': 'Vidéo de 3 heures avec recherche complète et sous-titres bilingues',
+  '35605':
+    "Prend en charge la récupération complète jusqu'à 3 heures de contenu vidéo avec sous-titres bilingues",
+  '35606':
+    'Noms de fichiers et descriptions de fichiers intelligents plus naturels et plus complets',
+  '35607':
+    'Générez automatiquement une dénomination intelligente complète et des résumés de contenu détaillés, fluides et faciles à comprendre.',
   '35608': "Le chemin du fichier est vide ou n'est pas une chaîne",
   '35609': "FFmpeg n'est pas prêt",
   '35610': "Tâche d'extraction d'images annulée",
@@ -11636,8 +11658,30 @@ export default {
   '35614': "Échec de l'extraction d'images : {reason}",
   '35615': "Le résultat de l'extraction d'images est vide",
   '35616': "Le résultat de l'extraction d'images n'est pas un fichier WebP valide",
+  '35617':
+    'Répertoire virtuel multidimensionnel puissant et classification automatique locale par IA',
+  '35618':
+    'Classez automatiquement selon plusieurs dimensions et organisez intelligemment en un seul clic, dites adieu à la création manuelle de dossiers',
+  '35619':
+    "Exportation sans perte sans utilisation de disque et peut être ouverte directement par n'importe quel logiciel",
+  '35620':
+    "Prend en charge l'exportation du répertoire organisé et son ouverture directement avec n'importe quel logiciel. Il n'occupe aucun espace disque et n'a pas besoin de déplacer votre répertoire et vos fichiers d'origine.",
+  '35621': "Prise en charge de l'exportation vers un répertoire réel",
+  '35622':
+    'Implémentation en un clic pour organiser la solution dans un répertoire réel, vous offrant ainsi un bureau et un répertoire de téléchargement propres',
+  '35623': '：',
+  '35624':
+    "Style d'interface, règles d'exclusion globales, identification minimale de l'unité et économie d'énergie de stockage",
   '35625':
     'Initialisation du stockage local en cours. Patientez un instant puis cliquez sur Réessayer.',
+  '35626': 'Cliquez pour accéder au site officiel de Firefly pour connaître la version complète',
+  '35627': 'Besoin de plus de répertoires de travail ?',
+  '35629': "Besoin de rechercher l'intégralité du film ?",
+  '35630': 'Allez filtrer certains fichiers',
+  '35631':
+    'Il y a actuellement {count} fichiers au total. Le système les triera automatiquement par lots. Vous pouvez les arrêter à tout moment pendant le processus.',
+  '35632':
+    'Certains fichiers ne peuvent pas être automatiquement classés et peuvent être ajustés manuellement.',
   '35633':
     "Le format de nommage n'est pas valide. Veuillez vérifier les caractères non autorisés, les parenthèses non fermées ou les séparateurs en début ou en fin.",
   '35639':
@@ -11713,9 +11757,13 @@ export default {
   '35706': 'Échec de la copie. Veuillez réessayer plus tard.',
   '35713': 'Assistant externe',
   '35714': 'Direct via le moteur actuel',
+  '35716': "Fichiers analysés qui ne nécessitent actuellement pas d'étalonnage",
+  '35717':
+    "Vérifier si l'extension du fichier analysé dans l'espace de travail actuel est cohérente avec le contenu réel",
   '35719': 'Erreur réseau. Veuillez réessayer plus tard.',
   '35720':
     "L'autorisation de connexion est incomplète ou aucun droit d'accès n'est disponible, veuillez réessayer",
+  '35721': 'Étalonnage des extensions',
   '35722': "La commission à régler n'atteint pas le seuil minimum de retrait",
   '35723':
     "L'autorisation actuelle de l'agent n'est pas activée ou a été suspendue. Veuillez contacter l'administrateur pour le traitement.",
@@ -11883,6 +11931,7 @@ export default {
     "Les informations d'abonnement sont incomplètes, veuillez contacter le service client pour vérification",
   '35827':
     "Aucune information de connexion valide n'a été obtenue, veuillez actualiser et réessayer.",
+  '35828': 'Apprenez la version complète',
   '35830': 'Vous et cet ami vous êtes déjà invités et ne pourrez plus être échangés.',
   '35831':
     "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez choisir un ancien appareil pour le remplacer.",
@@ -12004,8 +12053,24 @@ export default {
     "Les composants du moteur de recherche sont manquants et les capacités d'analyse des fichiers sont limitées",
   '35942': 'Ouvrir le répertoire des composants',
   '35943': 'Compris',
+  '35944':
+    'Pour plus de gestion d’annuaire et plusieurs espaces de travail, veuillez découvrir la version complète.',
+  '35945':
+    "Veuillez découvrir la version complète de l'organisation intelligente par lots et du répertoire virtuel",
+  '35946':
+    'Pour des étiquettes de classification de contenu sensible plus détaillées, veuillez consulter la version complète.',
+  '35947': 'Veuillez découvrir la version complète de la traduction bilingue des sous-titres',
+  '35948': 'Découvrez la version complète de Firefly AI Folder',
+  '35949': 'Comparez toutes les fonctionnalités de la version complète',
+  '35950': 'Firefly AI Folder',
+  '35951': 'Noyau de feu Chihiro',
   '35971': 'Allégé',
   '35976': 'Aperçu anonymisé du répertoire et instructions de personnalisation copiés',
+  '35978': 'Modèle de décision local (CPU ONNX)',
+  '35979':
+    "[Examen des balises de faible confiance et classification intelligente] Fonctionnement local pur du processeur, aucune utilisation de mémoire vidéo supplémentaire ; revient automatiquement à la ligne de base de la règle déterministe lorsqu'il n'est pas installé ou fermé.",
+  '35980': 'Fonctionnement pur du processeur · Prend en charge AVX2 / VNNI / Apple Silicon',
+  '35982': 'Licence GPLv3',
   '35984': 'Résultats générés et aperçu',
   '35985': 'Génération des règles du répertoire par le moteur actuel…',
   '35986': 'En attente de génération des règles du répertoire',
@@ -12015,6 +12080,7 @@ export default {
   '35990': 'Étiquettes',
   '35991':
     "Anonymiser en retirant les noms de fichiers (réduit la compréhension du répertoire de travail par l'IA)",
+  '35992': 'Obtenir le code source correspondant',
   '35999': 'La lecture du répertoire est lente et les statistiques ne sont pas encore terminées.',
   '36000':
     'Il y a de nombreux fichiers dans le répertoire actuel ou le disque est occupé. Les statistiques ne sont pas encore terminées. Vous pouvez sélectionner directement le workflow ou réessayer plus tard.',
@@ -12024,6 +12090,28 @@ export default {
     "Des plugins ou des modèles sont déjà installés dans le répertoire actuel, il ne peut donc pas être modifié directement pendant l'assistant de configuration ; continuez d'abord avec le répertoire actuel, puis migrez vers un nouveau dossier dans les Paramètres après avoir accédé à l'interface principale.",
   '36007':
     "Il est détecté qu'il existe des plug-ins ou des modèles déjà installés dans le répertoire courant. Le répertoire ne peut pas être modifié directement pendant l'assistant. Si vous devez modifier, veuillez accéder à l'interface principale et migrer dans les paramètres.",
+  '36011': "Sélectionnez tout et démarrez l'analyse par lots",
+  '36012':
+    "Aucun fichier n'est actuellement sélectionné. Voulez-vous sélectionner tous les {count} éléments de la liste actuelle et démarrer l'analyse par lots ?",
+  '36013': 'Confirmer',
+  '36014': "Il n'y a aucun fichier analysable dans la liste actuelle",
+  '36015':
+    'Cliquez sur Analyse par lots (si décoché, vous pouvez confirmer pour sélectionner toute la liste actuelle)',
+  '36016': 'Langue originale',
+  '36023':
+    '[Convertir automatiquement les enregistrements et les vidéos en texte] Comprenez le contenu parlé des vidéos et des enregistrements et extrayez les sous-titres originaux. Vous pouvez rechercher directement « qui a dit une certaine phrase » (les sous-titres originaux et les sous-titres bilingues sont requis). Léger et efficace, il peut fonctionner sans problème sur un ordinateur ordinaire.',
+  '36024':
+    "Firefly Chihiro v{version} a été téléchargé. Vous pouvez redémarrer la mise à jour immédiatement ou l'appliquer automatiquement au prochain démarrage.",
+  '36025':
+    'Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue (les sous-titres originaux et les sous-titres bilingues sont requis).',
+  '36026': 'Chihiro Hotaru – Journal de mise à jour',
+  '36027': "Ouvrez le package d'installation pour terminer la mise à jour",
+  '36028':
+    'Comprenez le contenu parlé dans les enregistrements vidéo et audio et générez automatiquement des lignes de texte phrase par phrase (des sous-titres en langue originale et des sous-titres bilingues sont requis)',
+  '36029':
+    'Convertissez automatiquement la parole et la parole vidéo en texte pour une recherche et une organisation directes et faciles (des sous-titres en langue originale et des sous-titres bilingues sont requis)',
+  '36030':
+    'Comprenez le dialogue dans les vidéos et les enregistrements et extrayez les sous-titres. Vous pouvez retrouver directement la vidéo correspondante par lignes (les sous-titres originaux et les sous-titres bilingues sont obligatoires)',
   '36036':
     "Interrupteur et prompt globaux par défaut pour la reconnaissance d'unité minimale (modifiable individuellement par répertoire de travail)",
   '36037': "Échec de l'enregistrement de l'interrupteur de reconnaissance d'unité minimale",
@@ -13937,8 +14025,6 @@ export default {
   '38502': 'Reconnaissance de caractères photo',
   '38503': "Marque d'objet d'image",
   '38504': 'Assistant de décryptage de fichiers cryptés',
-  '38509':
-    'Convertissez automatiquement la parole dans la voix et la vidéo en texte, ce qui est pratique pour la recherche et le tri directs',
   '38510':
     "Identifiez automatiquement les graphiques et les textes qui ne conviennent pas à la divulgation et vous aidez à marquer ou à filtrer à l'avance",
   '38511':
@@ -14023,7 +14109,6 @@ export default {
   '38595': '[Fournisseur ou projet]_[Type de document]',
   '38596': '[Nom du document]_[Propriétaire]',
   '38599': "Plus de consommation d'énergie informatique * mémoire de l'ordinateur 8 Go ou plus",
-  '38600': "Ouvrez le package d'installation pour terminer la mise à jour",
   '38601':
     'Il existe un plug-in optionnel qui n\'est pas installé. Plus tard, allez dans le "Centre de plug - in" et cliquez sur "Télécharger et installer" pour compenser.',
   '38602':
@@ -14579,8 +14664,6 @@ export default {
   '39485':
     "Comprenez le texte des images, des captures d'écran et des documents, et extrayez-le en contenu pouvant être copié et modifié",
   '39486': 'Extraction de la parole en texte et de la ligne',
-  '39487':
-    "Comprenez le contenu du discours dans l'enregistrement vidéo et audio et générez automatiquement des lignes de texte phrase par phrase",
   '39488': 'Vraie voix lisant à haute voix',
   '39489':
     "Lisez des documents et des résumés à haute voix d'une voix naturelle et douce, laissez l'assistant IA parler",

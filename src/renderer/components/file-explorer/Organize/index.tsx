@@ -855,83 +855,7 @@ export const Organize: React.FC = () => {
           </div>
         </div>
 
-        {/* 容量超限横幅：仅在批量整理工作台各阶段中按需显示，不在主页或卫星工具中显示 */}
-        {isMainOrganizeStage &&
-          rawToOrganizeCount > organizeCapacityLimit &&
-          !isCapacityBannerHidden && (
-            <HintBanner
-              icon={<MaterialIcon icon="dataset" className="text-base text-amber-500" />}
-              className="shrink-0 py-2.5 border-b border-amber-500/20 text-amber-600 dark:text-amber-400"
-              onClose={() => setIsCapacityBannerHidden(true)}
-              actions={
-                <div className="flex items-center gap-3">
-                  {/* 当处于切片状态（前 N 个）时：展示次要弱化操作“我了解风险，仍要整理全部文件”，供用户按需展开全量 */}
-                  {organizeFileLimitOverride !== null ? (
-                    <Button
-                      variant="link"
-                      size="sm"
-                      onClick={handleBypassLimitAndOrganizeAll}
-                      className="text-xs text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 p-0 h-auto underline-offset-4 hover:underline shrink-0"
-                      title={t(
-                        '单次超大规模计算将显著增加内存占用与 AI 响应耗时（O(N²) 复杂度），且目录聚类颗粒度可能变宽'
-                      )}
-                    >
-                      {t('我了解风险，仍要整理全部 {count} 个文件', {
-                        count: rawToOrganizeCount.toLocaleString()
-                      })}
-                    </Button>
-                  ) : (
-                    /* 当处于全量整理时：展示主要推荐操作“仅整理前 N 个 (即刻开始)”，供用户一键降级为安全模式 */
-                    <Button
-                      size="sm"
-                      onClick={handleLimitToFirst3000Files}
-                      className="h-6 text-[11px] px-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-xs shrink-0"
-                    >
-                      <MaterialIcon icon="bolt" className="mr-1 text-xs" />
-                      {t('仅整理前 {limit} 个 (即刻开始)', {
-                        limit: organizeCapacityLimit.toLocaleString()
-                      })}
-                    </Button>
-                  )}
-
-                  {/* 辅助操作：前往手动筛选 */}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleGoToAnalyzedPage}
-                    className="h-6 text-[11px] px-2 border-amber-500/30 hover:bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0"
-                  >
-                    <MaterialIcon icon="checklist" className="mr-1 text-xs" />
-                    {t('前往手动筛选')}
-                  </Button>
-                </div>
-              }
-            >
-              {organizeFileLimitOverride !== null
-                ? t(
-                    '已截取前 {limit} 个文件整理（原共 {count} 个，超出单批建议 {limit} 个）。其余文件保留在原目录：',
-                    {
-                      limit: organizeFileLimitOverride.toLocaleString(),
-                      count: rawToOrganizeCount.toLocaleString()
-                    }
-                  )
-                : bypassCapacityLimit
-                  ? t(
-                      '当前为全量整理模式（共 {count} 个，超出单批建议 {limit} 个）。单次大规模计算将显著增加 AI 耗时与内存：',
-                      {
-                        count: rawToOrganizeCount.toLocaleString(),
-                        limit: organizeCapacityLimit.toLocaleString()
-                      }
-                    )
-                  : t(
-                      '待整理文件较多（共 {count} 个，超出单批建议 {limit} 个）。您可以仅整理前 {limit} 个或前往手动筛选：',
-                      {
-                        count: rawToOrganizeCount.toLocaleString(),
-                        limit: organizeCapacityLimit.toLocaleString()
-                      }
-                    )}
-            </HintBanner>
-          )}
+        {/* 旧版 3,000 容量超限阻断横幅已撤除，改由 ModeSelectView 在 >10,000 时展示温和可关闭提示条 */}
 
         <div className="flex-1 flex overflow-hidden relative">
           {/* 左侧常驻批量功能导航侧边栏 */}
@@ -1041,6 +965,9 @@ export const Organize: React.FC = () => {
                             onSelectIncrementalVd={handleSelectIncrementalVd}
                             onSelectDraftVDir={handleSelectDraftVDir}
                             onDeleteDraftVDir={handleDeleteDraftVDir}
+                            totalFileCount={rawToOrganizeCount}
+                            hintThreshold={organizeCapacityLimit}
+                            onGoToFilterFiles={handleGoToAnalyzedPage}
                           />
                         )}
 
@@ -1288,133 +1215,6 @@ export const Organize: React.FC = () => {
         metadata={{ vdirId: currentVDir?.id }}
         onSuccess={handleRegenerateSaveAfterFirecoreConfirm}
       />
-      <Dialog
-        open={location.pathname === '/organize' && showCapacityLimitDialog}
-        onOpenChange={setShowCapacityLimitDialog}
-      >
-        <DialogContent className="sm:max-w-[540px] p-0 overflow-hidden border border-border shadow-2xl rounded-2xl">
-          {/* 顶栏：暖色调柔和警示与规模量化 */}
-          <div className="px-6 pt-5 pb-4 border-b border-border bg-amber-500/5">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
-                <MaterialIcon icon="dataset" className="text-2xl" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <DialogTitle className="text-base font-semibold text-foreground flex items-center gap-2 flex-wrap">
-                  {t('待整理文件规模较大')}
-                  <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                    {t('共 {count} 个文件', { count: capacityExceededCount })}
-                  </span>
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                  {t(
-                    '为保障 AI 深度聚类质量与秒级响应，建议单次整理控制在 {limit} 个文件以内。请选择适合本次整理的执行方案：',
-                    {
-                      limit: organizeCapacityLimit.toLocaleString()
-                    }
-                  )}
-                </DialogDescription>
-              </div>
-            </div>
-          </div>
-
-          {/* 主体：两大核心策略卡片 */}
-          <div className="p-6 space-y-3">
-            {/* 卡片 1：无阻断推荐 - 仅整理前 3,000 个文件 */}
-            <div
-              onClick={handleLimitToFirst3000Files}
-              className="group relative border-2 border-primary/50 bg-primary/5 hover:bg-primary/10 hover:border-primary rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
-            >
-              <div className="absolute -top-2.5 right-4 bg-primary text-primary-foreground text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-0.5">
-                <MaterialIcon icon="bolt" className="text-xs" />
-                {t('推荐 · 即刻开始')}
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                  <MaterialIcon icon="filter_3" className="text-lg" />
-                </div>
-                <div className="flex-1 min-w-0 pr-14">
-                  <div className="text-sm font-semibold text-foreground flex flex-wrap items-center gap-1.5">
-                    {t('仅整理前 {limit} 个文件', {
-                      limit: organizeCapacityLimit.toLocaleString()
-                    })}
-                    <span className="text-[11px] font-medium text-primary">
-                      ({t('不阻塞流程')})
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed i18n-wrap-text">
-                    {t(
-                      '优先载入前 {limit} 个文件进行 AI 聚类与分类推导。其余 {rest} 个文件安全保留原样，后续可继续分批整理。',
-                      {
-                        limit: organizeCapacityLimit.toLocaleString(),
-                        rest: Math.max(
-                          0,
-                          capacityExceededCount - organizeCapacityLimit
-                        ).toLocaleString()
-                      }
-                    )}
-                  </p>
-                  <div className="mt-2 flex items-center gap-1.5 text-xs text-primary font-medium">
-                    <MaterialIcon icon="check_circle" className="text-sm" />
-                    <span>{t('即刻进入整理流程，无需手动逐个挑选')}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 卡片 2：精细筛选 - 前往已分析页面自定义勾选 */}
-            <div
-              onClick={handleGoToAnalyzedPage}
-              className="group border border-border hover:border-primary/40 hover:bg-accent/40 rounded-xl p-4 cursor-pointer transition-all duration-200"
-            >
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-accent text-muted-foreground group-hover:text-foreground flex items-center justify-center shrink-0 mt-0.5 transition-colors">
-                  <MaterialIcon icon="checklist" className="text-lg" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-foreground i18n-wrap-text">
-                    {t('前往「已分析」页面手动筛选')}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed i18n-wrap-text">
-                    {t(
-                      '按维度标签、文件大类（如仅图片/文档）或指定子目录自由组合勾选想要整理的目标文件集合。'
-                    )}
-                  </p>
-                  <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <MaterialIcon icon="tune" className="text-sm" />
-                    <span>{t('适合需要针对特定类别进行精细化归档的场景')}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 底栏：次要操作与全量整理链接 */}
-          <DialogFooter className="px-6 py-3.5 border-t border-border bg-muted/20 flex flex-wrap flex-col sm:flex-row items-center justify-between gap-2">
-            <Button
-              variant="link"
-              size="sm"
-              onClick={handleBypassLimitAndOrganizeAll}
-              className="text-xs text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 p-0 h-auto underline-offset-4 hover:underline i18n-wrap-text text-left"
-              title={t(
-                '单次超大规模计算将显著增加内存占用与 AI 响应耗时（O(N²) 复杂度），且目录聚类颗粒度可能变宽'
-              )}
-            >
-              {t('我了解风险，仍要整理全部 {count} 个文件', {
-                count: capacityExceededCount.toLocaleString()
-              })}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowCapacityLimitDialog(false)}
-              className="text-xs text-muted-foreground hover:text-foreground i18n-expand-fit"
-            >
-              {t('暂不整理，留在当前页')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   )
 }

@@ -21,6 +21,9 @@ import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
 import {
+  ALIGHT_GITHUB_REPO_URL,
+  ALIGHT_SITE_ORIGIN,
+  buildOfficialUpdatesUrl,
   getOfficialSiteDomain,
   getSupportEmail,
   getTelegramChannelUrl,
@@ -33,6 +36,7 @@ import { useAppRegion } from '../../lib/app-region'
 import { useConfigStore } from '../../stores/config-store'
 import { t } from '@app/languages'
 import { compareVersions } from '@firefly/shared'
+import { EditionFeatureGate, EditionUpgradeLink, useEditionCapability } from '../edition'
 import {
   canUseStandaloneUpdater,
   isStoreManagedState,
@@ -45,6 +49,7 @@ import {
 } from '../../../shared/types/update-state'
 import { UpdateChangelogDialog } from '../update/UpdateChangelogDialog'
 const appLogo = new URL('../../assets/logo_128.png', import.meta.url).href
+const alightLogo = new URL('../../assets/logo_alight.png', import.meta.url).href
 
 interface AboutDialogProps {
   open: boolean
@@ -236,14 +241,18 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
 
   const openSourceNotices = getOpenSourceNotices()
 
+  const isAlightBrand = !useEditionCapability('organize')
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-xl max-h-[85vh] p-0 gap-0 overflow-hidden flex flex-col rounded-2xl border border-border/80 shadow-2xl">
           <DialogHeader className="sr-only">
-            <DialogTitle>{t('关于萤核智能文件夹')}</DialogTitle>
+            <DialogTitle>{isAlightBrand ? t('关于萤核千寻') : t('关于萤核智能文件夹')}</DialogTitle>
             <DialogDescription>
-              {t('查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息')}
+              {isAlightBrand
+                ? t('查看萤核千寻版本、引擎状态、隐私承诺与更新信息')
+                : t('查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息')}
             </DialogDescription>
           </DialogHeader>
 
@@ -252,17 +261,19 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-2xl bg-card border border-border/70 shadow-md p-2 flex items-center justify-center mb-3">
                 <img
-                  src={appLogo}
-                  alt={t('萤核智能文件夹')}
+                  src={isAlightBrand ? alightLogo : appLogo}
+                  alt={isAlightBrand ? t('萤核千寻') : t('萤核智能文件夹')}
                   className="w-full h-full object-contain rounded-xl"
                 />
               </div>
 
               <h2 className="text-xl font-bold tracking-tight text-foreground">
-                {t('萤核智能文件夹')}
+                {isAlightBrand ? t('萤核千寻') : t('萤核智能文件夹')}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md leading-relaxed">
-                {t('本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条')}
+                {isAlightBrand
+                  ? t('免费、本地离线的桌面智能搜文件工具，兼容所有硬件（含低配轻薄本）')
+                  : t('本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条')}
               </p>
 
               {/* 版本与引擎信息胶囊 */}
@@ -309,24 +320,42 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     {t('前往 Microsoft Store 检查更新')}
                   </Button>
                 )}
-                {canViewChangelog && (
+                {isAlightBrand ? (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                    onClick={() => setShowChangelogModal(true)}
+                    onClick={() => {
+                      void openExternalLink(buildOfficialUpdatesUrl(__APP_VERSION__))
+                    }}
                   >
                     <MaterialIcon icon="update" className="mr-1.5 text-sm" />
                     {t('查看更新日志')}
+                    <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
                   </Button>
+                ) : (
+                  canViewChangelog && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
+                      onClick={() => setShowChangelogModal(true)}
+                    >
+                      <MaterialIcon icon="update" className="mr-1.5 text-sm" />
+                      {t('查看更新日志')}
+                    </Button>
+                  )
                 )}
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                  onClick={() => openExternalLink(getOfficialSiteDomain())}
+                  onClick={() =>
+                    openExternalLink(isAlightBrand ? ALIGHT_SITE_ORIGIN : getOfficialSiteDomain())
+                  }
                 >
                   <MaterialIcon icon="language" className="mr-1.5 text-sm" />
                   {t('访问官网')}
@@ -337,7 +366,9 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   variant="outline"
                   size="sm"
                   className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                  onClick={() => openExternalLink(GITHUB_REPO_URL)}
+                  onClick={() =>
+                    openExternalLink(isAlightBrand ? ALIGHT_GITHUB_REPO_URL : GITHUB_REPO_URL)
+                  }
                 >
                   <MaterialIcon icon="code" className="mr-1.5 text-sm" />
                   GitHub
@@ -419,34 +450,52 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                       </Button>
                     )}
                     {(updateState?.status === 'downloaded' ||
-                      updateState?.status === 'installing') && (
-                      <Button
-                        type="button"
-                        variant="default"
-                        size="sm"
-                        className="h-7 text-xs px-2.5"
-                        disabled={updateState.status === 'installing'}
-                        onClick={() => {
-                          if (updateState.status === 'downloaded') {
-                            void window.electronAPI?.update?.quitAndInstall().catch(err => {
-                              console.warn('[AboutDialog] 触发重启安装失败:', err)
-                              setUpdateFeedback({
-                                type: 'error',
-                                text: t('重启安装失败，请稍后重试')
-                              })
-                            })
-                          }
-                        }}
-                      >
-                        <MaterialIcon
-                          icon={updateState.status === 'installing' ? 'sync' : 'restart_alt'}
-                          className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
-                        />
-                        {updateState.status === 'installing'
-                          ? t('正在准备安装...')
-                          : t('立即重启更新')}
-                      </Button>
-                    )}
+                      updateState?.status === 'installing') &&
+                      (() => {
+                        let isOverwriteGuidePlatform = false
+                        try {
+                          const p = window.electronAPI?.utils?.getPlatform?.()
+                          isOverwriteGuidePlatform = p === 'darwin' || p === 'linux'
+                        } catch {
+                          isOverwriteGuidePlatform = false
+                        }
+                        return (
+                          <Button
+                            type="button"
+                            variant="default"
+                            size="sm"
+                            className="h-7 text-xs px-2.5"
+                            disabled={updateState.status === 'installing'}
+                            onClick={() => {
+                              if (updateState.status === 'downloaded') {
+                                void window.electronAPI?.update?.quitAndInstall().catch(err => {
+                                  console.warn('[AboutDialog] 触发重启安装失败:', err)
+                                  setUpdateFeedback({
+                                    type: 'error',
+                                    text: t('重启安装失败，请稍后重试')
+                                  })
+                                })
+                              }
+                            }}
+                          >
+                            <MaterialIcon
+                              icon={
+                                updateState.status === 'installing'
+                                  ? 'sync'
+                                  : isOverwriteGuidePlatform
+                                    ? 'open_in_new'
+                                    : 'restart_alt'
+                              }
+                              className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
+                            />
+                            {updateState.status === 'installing'
+                              ? t('正在准备安装...')
+                              : isOverwriteGuidePlatform
+                                ? t('打开安装包完成更新')
+                                : t('立即重启更新')}
+                          </Button>
+                        )
+                      })()}
                   </div>
                 )}
             </div>
@@ -455,19 +504,107 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
           {/* 主体内容滚动区 */}
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-3.5">
             {/* 关于作品与开源许可 */}
-            <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
-              <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
-                {t(
-                  '萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。'
-                )}
-              </p>
-              <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                <span>{t('桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布')}</span>
-                <span className="font-mono opacity-80">
-                  {t('© 2026 萤核智能文件夹. All rights reserved.')}
-                </span>
+            {isAlightBrand ? (
+              <>
+                <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                      {t('关于作者')}
+                    </h3>
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {t('萤核千寻由独立开发者（seaeye）开发，仍在持续进化中，欢迎随时交流与反馈。')}
+                  </p>
+                  <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted-foreground">
+                    <span className="font-mono opacity-80">
+                      {t('© 2026 萤核千寻. All rights reserved.')}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 同作者旗舰产品推荐：萤核智能文件夹 */}
+                <div className="rounded-xl border border-primary/25 bg-primary/[0.04] dark:bg-primary/[0.07] p-4 shadow-2xs space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span className="w-6 h-6 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                        {t('同作者旗舰神器 · 萤核智能文件夹')}
+                      </h3>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                        {t('开源免费')}
+                      </span>
+                    </div>
+                    <EditionUpgradeLink
+                      slot="about_dialog_full_edition"
+                      variant="muted-inline"
+                      className="inline-flex items-center justify-center rounded-md border border-input h-7 text-xs px-2.5 bg-card/80 hover:bg-card text-foreground no-underline hover:no-underline shrink-0"
+                    >
+                      {t('了解详情')}
+                      <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
+                    </EditionUpgradeLink>
+                  </div>
+                  <p className="text-xs leading-relaxed text-foreground/90">
+                    {t(
+                      '此外，作者还历时两年全职独立打磨了高端文件整理神器「萤核智能文件夹」。除完整包含萤核千寻的所有功能外，还进一步提供：'
+                    )}
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-muted-foreground">
+                    {[
+                      {
+                        title: t('3 小时超长视频完整搜索与双语字幕'),
+                        desc: t('支持长达 3 小时的视频内容完整检索，并配备双语字幕')
+                      },
+                      {
+                        title: t('更自然的完整智能文件名与文件描述'),
+                        desc: t('自动生成通顺易懂的完整智能命名与详细内容摘要')
+                      },
+                      {
+                        title: t('强大多维虚拟目录与本地 AI 自动整理分类'),
+                        desc: t('按多维度自动归类并一键智能整理，告别手动建文件夹')
+                      },
+                      {
+                        title: t('零磁盘占用无损导出，任意软件直接打开'),
+                        desc: t(
+                          '支持导出整理后的目录并用任意软件直接打开，不占任何磁盘空间，也无需挪动你的原目录与文件'
+                        )
+                      },
+                      {
+                        title: t('支持导出为真实目录'),
+                        desc: t('一键落地整理方案为真实目录，还你一个清爽的桌面和下载目录')
+                      }
+                    ].map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                        <span>
+                          <strong className="font-medium text-foreground/90">{item.title}</strong>
+                          {t('：')}
+                          {item.desc}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
+                <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
+                  {t(
+                    '萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。'
+                  )}
+                </p>
+                <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                  <span>{t('桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布')}</span>
+                  <span className="font-mono opacity-80">
+                    {t('© 2026 萤核智能文件夹. All rights reserved.')}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* 官方社区与支持 */}
             <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
@@ -526,31 +663,33 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
               </p>
             </div>
 
-            {/* 隐私与安全承诺 */}
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                </span>
-                <h3 className="text-xs sm:text-sm font-semibold text-foreground">
-                  {t('隐私与安全承诺')}
-                </h3>
+            {/* 隐私与安全承诺（萤核千寻不展示） */}
+            <EditionFeatureGate capability="organize">
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  </span>
+                  <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('隐私与安全承诺')}
+                  </h3>
+                </div>
+                <ul className="space-y-1.5 text-xs text-muted-foreground">
+                  {[
+                    t('本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录'),
+                    t('原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件'),
+                    t('最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验'),
+                    t('数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查'),
+                    t('支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景')
+                  ].map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="space-y-1.5 text-xs text-muted-foreground">
-                {[
-                  t('本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录'),
-                  t('原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件'),
-                  t('最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验'),
-                  t('数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查'),
-                  t('支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景')
-                ].map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </EditionFeatureGate>
 
             {/* 开源第三方致谢 */}
             <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
@@ -586,6 +725,54 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     {n.name}
                   </a>
                 ))}
+              </div>
+              <div className="pt-2 border-t border-border/40 space-y-1 text-[11px] text-muted-foreground leading-relaxed">
+                <p>
+                  <strong className="font-medium text-foreground/85">FFmpeg / FFprobe</strong>{' '}
+                  <span className="font-mono opacity-80">(N-126303-g9f35e220ff-20260827)</span>
+                  {' — '}
+                  <a
+                    href="https://www.gnu.org/licenses/gpl-3.0.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => {
+                      e.preventDefault()
+                      openExternalLink('https://www.gnu.org/licenses/gpl-3.0.html')
+                    }}
+                    className="underline underline-offset-2 hover:text-primary transition-colors"
+                  >
+                    {t('GPLv3 许可证')}
+                  </a>
+                  {' · '}
+                  <a
+                    href="https://github.com/FFmpeg/FFmpeg/tree/9f35e220ff"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => {
+                      e.preventDefault()
+                      openExternalLink('https://github.com/FFmpeg/FFmpeg/tree/9f35e220ff')
+                    }}
+                    className="underline underline-offset-2 hover:text-primary transition-colors"
+                  >
+                    {t('对应源码获取')}
+                  </a>
+                  {' · '}
+                  <a
+                    href="https://github.com/BtbN/FFmpeg-Builds"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => {
+                      e.preventDefault()
+                      openExternalLink('https://github.com/BtbN/FFmpeg-Builds')
+                    }}
+                    className="underline underline-offset-2 hover:text-primary transition-colors"
+                  >
+                    BtbN/FFmpeg-Builds
+                  </a>
+                </p>
+                <p className="text-muted-foreground/70 font-mono text-[10px]">
+                  licenses/FFmpeg-GPLv3.txt · FFmpeg-COPYING.txt · FFmpeg-SOURCE-OFFER.txt
+                </p>
               </div>
               <p className="text-[11px] text-muted-foreground/70 pt-0.5">
                 {t('完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。')}

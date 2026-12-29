@@ -1,5 +1,6 @@
 import * as os from 'node:os'
 import { logger, LogCategory } from '@firefly/shared'
+import { getEditionPolicy } from '../../../../shared/edition'
 import { computeHibernationMemoryThreshold } from '../memory-probe'
 import { projectMemoryGauges } from '../memory-gauges'
 import {
@@ -73,7 +74,7 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
         LogCategory.SYSTEM,
         `[HibernationDiag] 群组仍有活跃任务，取消空闲排空: clusterId=${clusterId}`
       )
-      if (clusterId === 'analysis_suite' && this.isAvEnhanceActive()) {
+      if (clusterId === 'analysis_suite' && (this.isAvEnhanceActive() || this.isSubtitleActive())) {
         this.scheduleIdleHibernation(clusterId)
       }
       return
@@ -263,6 +264,9 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
    * 覆写外部常驻通知：模块从非 resident 跃迁至 resident 且群组无活跃租约时，显式重武装空闲休眠定时器（重置旧倒计时防提前误休眠）
    */
   override notifyModuleResident(targetId: string, residentBytes?: number): void {
+    if (!getEditionPolicy().hasCapability('generative_llm') && targetId === 'firefly-ai-engine') {
+      return
+    }
     const wasResident = this.runtimeStore.get(targetId)?.state === 'resident'
     super.notifyModuleResident(targetId, residentBytes)
     const rt = this.runtimeStore.get(targetId)
@@ -449,8 +453,18 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
       }
 
       // 对 firefly-ai-engine 的决议：若引擎在线、分析队列在跑或 WeMM 影音增强活跃，必须常驻
+      // 萤核千寻（search_free）不启停生成式引擎，跳过该模块常驻对账
       const avEnhanceActive = this.isAvEnhanceActive()
-      if (engineOnline || queueBusy || queueRunning || queueHasPending || avEnhanceActive) {
+      const subtitleActive = this.isSubtitleActive()
+      if (
+        getEditionPolicy().hasCapability('generative_llm') &&
+        (engineOnline ||
+          queueBusy ||
+          queueRunning ||
+          queueHasPending ||
+          avEnhanceActive ||
+          subtitleActive)
+      ) {
         const rt = this.runtimeStore.get('firefly-ai-engine')
         if (rt && rt.state !== 'resident') {
           this.runtimeStore.update('firefly-ai-engine', d => {
@@ -649,6 +663,9 @@ export class ModuleHibernationCoordinator extends CoordinatorSwapAndGateMixin {
     this.reconcileLiveStates()
     const metrics: ModuleRuntimeMetric[] = []
     for (const [targetId, meta] of Object.entries(HIBERNATABLE_TARGET_CATALOG)) {
+      if (!getEditionPolicy().hasCapability('generative_llm') && targetId === 'firefly-ai-engine') {
+        continue
+      }
       const state = this.runtimeStore.get(targetId)
       const activeTasks = this.leaseRegistryInstance?.countActiveByTarget(targetId) ?? 0
       if (state) {

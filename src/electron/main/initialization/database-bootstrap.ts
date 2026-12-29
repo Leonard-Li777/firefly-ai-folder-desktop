@@ -37,6 +37,10 @@ import { recoverPendingFsJournals } from '../../runtime-services/filesystem/fs-j
 import { changeLanguage } from '@app/languages'
 import { mark } from '@pro/perf/startup-timeline'
 import { settleGateOk, settleGateFailed } from '../startup-gates'
+import { getEditionPolicy, type EditionPolicy } from '../../../shared/edition'
+import { bootstrapAlightBundledModel } from '../ai/alight-bundled-model-bootstrap'
+import { resolveAlightSourceDbPath } from '../migration/alight-inheritance'
+import * as fs from 'fs'
 
 /**
  * 初始化数据库及依赖于数据库的服务
@@ -114,6 +118,48 @@ export async function initDatabaseCore(
 
     unifiedModelManager.ensureLoaded(true)
 
+    // 萤核千寻（search_free）冷启动：若内置 engine_gemma_unified 模型包存在，执行哈希校验并锚定 Epoch 1
+    if (getEditionPolicy().isSearchFree) {
+      try {
+        const bundledDir = path.join(
+          process.resourcesPath || app.getAppPath(),
+          'bundled-models',
+          'engine_gemma_unified'
+        )
+        const targetModelsDir = path.join(app.getPath('userData'), 'models')
+        if (fs.existsSync(path.join(bundledDir, 'manifest.json'))) {
+          const bootRes = bootstrapAlightBundledModel({ bundledDir, targetModelsDir })
+          if (!bootRes.ok) {
+            logger.warn(
+              LogCategory.MAIN,
+              `[AlightBootstrap] 内置模型校验未通过: ${bootRes.error || 'unknown'}`
+            )
+          } else {
+            logger.info(
+              LogCategory.MAIN,
+              `[AlightBootstrap] 已锚定内置模型 ${bootRes.moduleId}@${bootRes.version} (dim=${bootRes.dim}, epoch=${bootRes.epoch})`
+            )
+          }
+        }
+      } catch (bootErr) {
+        logger.warn(LogCategory.MAIN, '[AlightBootstrap] 内置模型冷启检查异常:', bootErr)
+      }
+    } else if (region) {
+      // 完整版冷启动：探测同机是否存在萤核千寻源库以供纯净空库热继承链路感知
+      try {
+        const appDataDir = app.getPath('appData')
+        const alightSourceDb = resolveAlightSourceDbPath(appDataDir, region)
+        if (fs.existsSync(alightSourceDb)) {
+          logger.info(
+            LogCategory.MAIN,
+            `[AlightInheritance] 检测到本机萤核千寻源库，可供纯净空库热继承: ${alightSourceDb}`
+          )
+        }
+      } catch (inheritProbeErr) {
+        logger.warn(LogCategory.MAIN, '[AlightInheritance] 源库探测异常:', inheritProbeErr)
+      }
+    }
+
     if (databaseService.db) {
       try {
         databaseService.db
@@ -161,8 +207,10 @@ export async function initDatabaseCore(
  */
 export async function startDatabaseRuntimeWatchers(options?: {
   startWatchers?: boolean
+  editionPolicy?: EditionPolicy
 }): Promise<void> {
   if (!databaseService.db) return
+  const policy = options?.editionPolicy ?? getEditionPolicy()
 
   if (options?.startWatchers === true) {
     // 切语种等运行期重建入口在文件监听服务已就绪时恢复自动监听
@@ -184,32 +232,42 @@ export async function startDatabaseRuntimeWatchers(options?: {
     )
   }
 
-  try {
-    const { initializeAvEnhanceRuntime } =
-      await import('../../runtime-services/ai/av-enhance-runtime-bootstrap')
-    initializeAvEnhanceRuntime(databaseService.db)
-  } catch (err) {
-    logger.warn(LogCategory.MAIN, '[Initialization] 初始化 AvEnhanceRuntime 异常:', err)
+  if (policy.hasCapability('av_enhance')) {
+    try {
+      const { initializeAvEnhanceRuntime } =
+        await import('../../runtime-services/ai/av-enhance-runtime-bootstrap')
+      initializeAvEnhanceRuntime(databaseService.db)
+    } catch (err) {
+      logger.warn(LogCategory.MAIN, '[Initialization] 初始化 AvEnhanceRuntime 异常:', err)
+    }
   }
 
   try {
-    const [
-      { initSubtitleRuntimeService },
-      { createElectronSubtitleBroadcaster },
-      { omniService },
-      { engineBridgeService }
-    ] = await Promise.all([
-      import('../../runtime-services/ai/subtitle-runtime-service'),
-      import('../../ipc/subtitles'),
-      import('../../runtime-services/system/omni-service'),
-      import('../../runtime-services/engine-bridge')
-    ])
+    const bilingualSupported = policy.hasCapability('subtitle_bilingual')
+    const [{ initSubtitleRuntimeService }, { createElectronSubtitleBroadcaster }, { omniService }] =
+      await Promise.all([
+        import('../../runtime-services/ai/subtitle-runtime-service'),
+        import('../../ipc/subtitles'),
+        import('../../runtime-services/system/omni-service')
+      ])
+    const engineBridgeModule = bilingualSupported
+      ? await import('../../runtime-services/engine-bridge')
+      : null
+    const resolveEngineBaseUrl = engineBridgeModule
+      ? () => engineBridgeModule.engineBridgeService.getBaseUrl()
+      : undefined
+    const ensureEngineRunning = engineBridgeModule
+      ? () =>
+          engineBridgeModule.engineBridgeService.ensureRunning({ force: true, mode: 'language' })
+      : undefined
     let releaseSubtitleYieldLease: (() => void) | null = null
-    initSubtitleRuntimeService({
+    const subtitleService = initSubtitleRuntimeService({
       db: databaseService.db,
       broadcaster: createElectronSubtitleBroadcaster(),
       resolveOmniBaseUrl: () => omniService.getBaseUrl(),
-      resolveEngineBaseUrl: () => engineBridgeService.getBaseUrl(),
+      resolveEngineBaseUrl,
+      ensureEngineRunning,
+      bilingualSupported,
       onForegroundStateChanged: async active => {
         if (active) {
           if (!releaseSubtitleYieldLease) {
@@ -233,6 +291,16 @@ export async function startDatabaseRuntimeWatchers(options?: {
         }
       }
     })
+    try {
+      const { moduleHibernationCoordinator } = await import('../../runtime-services/hibernation')
+      moduleHibernationCoordinator.setSubtitleActiveChecker(() => subtitleService.isP0Active())
+    } catch (hibErr) {
+      logger.warn(
+        LogCategory.MAIN,
+        '[Initialization] 绑定实时字幕休眠守卫失败（忽略继续）:',
+        hibErr
+      )
+    }
   } catch (err) {
     logger.warn(LogCategory.MAIN, '[Initialization] 初始化 SubtitleRuntimeService 异常:', err)
   }
@@ -260,22 +328,24 @@ export async function startDatabaseRuntimeWatchers(options?: {
     logger.warn(LogCategory.MAIN, '[Initialization] 调度工作区准入对账异常:', err)
   }
 
-  // 云端依赖（cloudSyncWorker + ConfigDbManager.syncFromCloud）严格等待 cloudReady 门闸后再触发
-  void import('../startup-gates')
-    .then(async ({ gate }) => {
-      const cloudSettlement = await gate('cloudReady')
-      if (cloudSettlement.ok) {
-        cloudSyncWorker.start()
-        ConfigDbManager.getInstance()
-          .syncFromCloud()
-          .catch(err => {
-            logger.error(LogCategory.CONFIG, '数据库初始化后同步云端配置失败:', err)
-          })
-      }
-    })
-    .catch(err => {
-      logger.warn(LogCategory.MAIN, '[Initialization] 订阅 cloudReady 门闸异常:', err)
-    })
+  // 云端依赖（cloudSyncWorker + ConfigDbManager.syncFromCloud）严格受 account_cloud_sync 能力与 cloudReady 门闸双控
+  if (policy.hasCapability('cloud_account')) {
+    void import('../startup-gates')
+      .then(async ({ gate }) => {
+        const cloudSettlement = await gate('cloudReady')
+        if (cloudSettlement.ok) {
+          cloudSyncWorker.start()
+          ConfigDbManager.getInstance()
+            .syncFromCloud()
+            .catch(err => {
+              logger.error(LogCategory.CONFIG, '数据库初始化后同步云端配置失败:', err)
+            })
+        }
+      })
+      .catch(err => {
+        logger.warn(LogCategory.MAIN, '[Initialization] 订阅 cloudReady 门闸异常:', err)
+      })
+  }
 }
 
 export async function initDatabaseAndDependentServices(
@@ -327,36 +397,38 @@ export function registerServiceHealthChecks(): void {
     }
   })
 
-  systemHealthService.registerServiceHealthCheck('ai', async () => {
-    try {
-      if (!globalLlamaIndexService) {
+  if (getEditionPolicy().hasCapability('generative_llm')) {
+    systemHealthService.registerServiceHealthCheck('ai', async () => {
+      try {
+        if (!globalLlamaIndexService) {
+          return {
+            name: 'ai',
+            status: 'warning',
+            responseTime: 0,
+            lastCheck: new Date(),
+            details: { initialized: false, message: 'AI服务未创建' }
+          }
+        }
+
+        const isInitialized = globalLlamaIndexService.isInitialized()
         return {
           name: 'ai',
-          status: 'warning',
+          status: isInitialized ? 'healthy' : 'warning',
+          responseTime: 5,
+          lastCheck: new Date(),
+          details: { initialized: isInitialized }
+        }
+      } catch (error) {
+        return {
+          name: 'ai',
+          status: 'critical',
           responseTime: 0,
           lastCheck: new Date(),
-          details: { initialized: false, message: 'AI服务未创建' }
+          error: error instanceof Error ? error.message : String(error)
         }
       }
-
-      const isInitialized = globalLlamaIndexService.isInitialized()
-      return {
-        name: 'ai',
-        status: isInitialized ? 'healthy' : 'warning',
-        responseTime: 5,
-        lastCheck: new Date(),
-        details: { initialized: isInitialized }
-      }
-    } catch (error) {
-      return {
-        name: 'ai',
-        status: 'critical',
-        responseTime: 0,
-        lastCheck: new Date(),
-        error: error instanceof Error ? error.message : String(error)
-      }
-    }
-  })
+    })
+  }
 
   systemHealthService.registerServiceHealthCheck('config', async () => {
     try {

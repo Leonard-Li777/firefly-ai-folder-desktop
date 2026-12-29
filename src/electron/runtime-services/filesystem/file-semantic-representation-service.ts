@@ -25,8 +25,107 @@ import { omniClient, resolveQueryEncoderFilter } from '../../services/omni-clien
 import { omniService } from '../system/omni-service'
 import { canonicalTextService } from '../analysis-queue-service/canonical-text-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
-import { decompressText } from '../../utils/text-compressor'
+import {
+  decompressText,
+  decompressTextAsyncBounded,
+  type BoundedDecompressOptions
+} from '../../utils/text-compressor'
 import { buildFilePrompt, type FileMetaItem } from '@firefly/core-engine'
+
+/**
+ * 当 files.canonical_text_hash 为 NULL 时的强语义哨兵值。
+ * 贯穿写回防线：下游 6 元组 CAS 写回必须将其视为不可自动写回（阻断误覆盖）。
+ */
+export const CANONICAL_TEXT_NULL_HASH_SENTINEL = '__NULL__'
+
+/**
+ * files.canonical_text 字段长度采样基线（来自 @firefly/shared buildSemanticText）：
+ * TOTAL_TEXT_MAX = 512 码点（正文段 BODY_SEGMENT_MAX = 256 码点），
+ * 阶段 1 使用 SUBSTR(f.canonical_text, 1, 512) 仅取紧凑前缀，防止历史脏行撑爆内存。
+ */
+export const PHASE1_CANONICAL_TEXT_PREFIX_LIMIT = 512
+
+export interface ParsedFileGroupInfo {
+  fileGroup?: string
+  magikaLabel?: string
+}
+
+/**
+ * 安全解析 files.file_group 字段值（完整保留 Magika JSON 中的 group 与 label 双字段）
+ */
+export function parseFileGroupWithLabel(raw: string | null | undefined): ParsedFileGroupInfo {
+  if (typeof raw !== 'string') return {}
+  const trimmed = raw.trim()
+  if (!trimmed) return {}
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed) as { group?: unknown; label?: unknown }
+      const fileGroup =
+        typeof parsed?.group === 'string' && parsed.group.trim() ? parsed.group.trim() : undefined
+      const magikaLabel =
+        typeof parsed?.label === 'string' && parsed.label.trim() ? parsed.label.trim() : undefined
+      return { fileGroup, magikaLabel }
+    } catch (err: any) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[FileSemanticRepresentationService] 解析 file_group JSON 失败，回退 undefined: ${err?.message ?? err}`
+      )
+      return {}
+    }
+  }
+  return { fileGroup: trimmed }
+}
+
+/**
+ * 安全解析 files.file_group 字段值（兼容 Magika JSON 对象与纯字符串两种存储形态）
+ */
+export function parseFileGroupValue(raw: string | null | undefined): string | undefined {
+  return parseFileGroupWithLabel(raw).fileGroup
+}
+
+/** 阶段 1 轻量扫描单文件记录（严禁 JOIN file_contents） */
+export interface Phase1DecisionFileRecord {
+  fileId: number
+  fileFingerprint?: string
+  rawName: string
+  smartName?: string
+  path?: string
+  directoryId?: number
+  parentArchive?: string
+  sizeBytes?: number
+  mtimeMs?: number
+  createdAt?: string
+  extension?: string
+  fileGroup?: string
+  magikaLabel?: string
+  fileCategory: string
+  description?: string
+  canonicalTextPrefix?: string
+  /** 若源列为 NULL，固定为 CANONICAL_TEXT_NULL_HASH_SENTINEL ('__NULL__') */
+  canonicalTextHash: string
+  canonicalTextHashIsNull: boolean
+  tags: string[]
+  ancestorTagNames: string[]
+  tagCodes: string[]
+  codePaths: string[][]
+  logicalUnit?: {
+    unitId: number
+    unitName: string
+    unitType: string
+    parentUnitId?: number
+    ancestorUnitIds: number[]
+  }
+}
+
+/** 阶段 2 灰区微批异步解压结果 */
+export interface Phase2GrayZoneContent {
+  fileId: number
+  fileFingerprint: string
+  contentSnippet?: string
+  multimodalSnippet?: string
+  ocrSnippet?: string
+  abortedReason?: string
+}
 
 /**
  * 文件的标准语义证据对象（供聚类、整理、检索等下游消费）
@@ -71,6 +170,8 @@ export interface ResolveEvidenceOptions {
   vectorChunkSize?: number
   /** 进度通知回调（用于推送提取特征向量批次进度） */
   onProgress?: (currentStep: number, totalSteps: number, message: string) => void
+  /** 可选取消信号，透传至分批数据库读取与 JIT 向量拉取 */
+  signal?: AbortSignal
 }
 
 /**
@@ -273,6 +374,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
 
     // 1. 批量读取物理文件与主库基础元数据（使用 json_each 单参数绑定）
     for (let i = 0; i < uniqueFileIds.length; i += dbChunkSize) {
+      if (options?.signal?.aborted) {
+        return []
+      }
       const chunk = uniqueFileIds.slice(i, i + dbChunkSize)
       try {
         const sql = `
@@ -846,7 +950,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             tagCodes: [],
             codePaths: [],
             description: row.description || undefined,
-            fileGroup: row.file_group || undefined,
+            fileGroup: parseFileGroupValue(row.file_group),
             extension: row.extension || undefined
           }
           if (row.file_fingerprint) {
@@ -1045,6 +1149,454 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     }
 
     return result
+  }
+
+  /**
+   * 阶段 1 决策卡片轻量批量加载器（Universal Decision T1）：
+   * - 严禁 JOIN file_contents 大 BLOB；
+   * - `files.canonical_text` 仅截取前 512 码点（已抽样确认 buildSemanticText 上限为 512 码点）；
+   * - `files.canonical_text_hash` 为 NULL 时注入 `__NULL__` 哨兵并标记 `canonicalTextHashIsNull: true` 阻断 6 元组 CAS 误写回；
+   * - `file_tag_relations` 过滤 `tag_group NOT IN ('fact', '')`，保留 `'visual'` 标签；
+   * - 真实批量加载 `file_unit_relations` + `file_units`，对 `parent_unit_id` 做 `/^[1-9]\d*$/` 正则、父节点存在性与环路检测。
+   */
+  // @pitfall: 白化必须共享异质背景池并守小样本退化阈值；阶段 1 禁全量 JOIN file_contents 大 BLOB
+  batchLoadDecisionCardPhase1(
+    fileIds: number[],
+    locale?: string
+  ): Map<number, Phase1DecisionFileRecord> {
+    const records = new Map<number, Phase1DecisionFileRecord>()
+    if (!fileIds || fileIds.length === 0) return records
+
+    const db = this.getDb()
+    const config = this.getConfig()
+    const targetLocale = locale || config.getValue<string>('DEFAULT_LANGUAGE') || undefined
+    const uniqueIds = Array.from(new Set(fileIds))
+
+    const wfCols = new Set(
+      (db.prepare('PRAGMA table_info(workspace_files)').all() as Array<{ name: string }>).map(
+        c => c.name
+      )
+    )
+    const filesCols = new Set(
+      (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
+    )
+    const hasTable = (name: string): boolean =>
+      Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name))
+
+    const col = (set: Set<string>, prefix: string, name: string, expr?: string) =>
+      set.has(name) ? (expr ?? `${prefix}.${name}`) : `NULL AS ${name}`
+
+    const fpToFileIds = new Map<string, number[]>()
+    const CHUNK_SIZE = 1000
+
+    for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+      const chunk = uniqueIds.slice(i, i + CHUNK_SIZE)
+      try {
+        const sql = `
+          SELECT
+            wf.id AS file_id,
+            wf.name AS raw_name,
+            wf.file_fingerprint AS file_fingerprint,
+            ${col(wfCols, 'wf', 'path')},
+            ${col(wfCols, 'wf', 'directory_id')},
+            ${col(wfCols, 'wf', 'parent_archive')},
+            ${col(wfCols, 'wf', 'mtime_ms')},
+            ${col(wfCols, 'wf', 'size')},
+            ${col(filesCols, 'f', 'extension')},
+            ${col(filesCols, 'f', 'file_group')},
+            ${col(filesCols, 'f', 'smart_name')},
+            ${col(filesCols, 'f', 'description')},
+            ${col(filesCols, 'f', 'created_at')},
+            ${col(filesCols, 'f', 'file_size')},
+            ${col(filesCols, 'f', 'canonical_text_hash')},
+            ${filesCols.has('canonical_text') ? `SUBSTR(f.canonical_text, 1, ${PHASE1_CANONICAL_TEXT_PREFIX_LIMIT}) AS canonical_text_prefix` : 'NULL AS canonical_text_prefix'}
+          FROM workspace_files wf
+          LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+          WHERE wf.id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
+        `
+        const rows = db.prepare(sql).all(JSON.stringify(chunk)) as Array<Record<string, any>>
+        for (const row of rows) {
+          const parsedGroup = parseFileGroupWithLabel(row.file_group)
+          const rawName = (row.raw_name as string | null) || `file_${row.file_id}`
+          const ext = (row.extension as string | null) || path.extname(rawName) || undefined
+          const rawHash = row.canonical_text_hash as string | null | undefined
+          const hashIsNull =
+            rawHash === null || rawHash === undefined || String(rawHash).trim() === ''
+          const fileCategory = String(getFileCategory(ext ?? '') ?? 'other')
+
+          records.set(row.file_id, {
+            fileId: row.file_id,
+            fileFingerprint: row.file_fingerprint || undefined,
+            rawName,
+            smartName: row.smart_name || undefined,
+            path: row.path || undefined,
+            directoryId: typeof row.directory_id === 'number' ? row.directory_id : undefined,
+            parentArchive: row.parent_archive || undefined,
+            sizeBytes:
+              typeof row.file_size === 'number'
+                ? row.file_size
+                : typeof row.size === 'number'
+                  ? row.size
+                  : undefined,
+            mtimeMs: typeof row.mtime_ms === 'number' ? row.mtime_ms : undefined,
+            createdAt: row.created_at || undefined,
+            extension: ext,
+            fileGroup: parsedGroup.fileGroup,
+            magikaLabel: parsedGroup.magikaLabel,
+            fileCategory,
+            description: row.description || undefined,
+            canonicalTextPrefix: row.canonical_text_prefix || undefined,
+            canonicalTextHash: hashIsNull ? CANONICAL_TEXT_NULL_HASH_SENTINEL : String(rawHash),
+            canonicalTextHashIsNull: hashIsNull,
+            tags: [],
+            ancestorTagNames: [],
+            tagCodes: [],
+            codePaths: []
+          })
+
+          if (row.file_fingerprint) {
+            const list = fpToFileIds.get(row.file_fingerprint) ?? []
+            list.push(row.file_id)
+            fpToFileIds.set(row.file_fingerprint, list)
+          }
+        }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[FileSemanticRepresentationService] 阶段 1 基础元数据加载失败: ${err?.message ?? err}`
+        )
+      }
+    }
+
+    // 1. 批量加载标签（过滤 tag_group NOT IN ('fact', '')，保留 'visual'）
+    if (hasTable('file_tag_relations') && fpToFileIds.size > 0) {
+      const hasTagPaths = hasTable('tag_paths')
+      const ftrCols = new Set(
+        (db.prepare('PRAGMA table_info(file_tag_relations)').all() as Array<{ name: string }>).map(
+          c => c.name
+        )
+      )
+      const hasPathIdCol = ftrCols.has('path_id')
+      const hasDirectCodePathCol = ftrCols.has('code_path')
+      const tagGroupFilter = ftrCols.has('tag_group')
+        ? "AND COALESCE(ftr.tag_group, '') NOT IN ('fact', '')"
+        : ''
+      const allFps = Array.from(fpToFileIds.keys())
+      const allCodesToResolve = new Set<string>()
+      const pendingTagRows: Array<{
+        file_fingerprint: string
+        tag_code: string | null
+        code_path: string | null
+      }> = []
+
+      for (let i = 0; i < allFps.length; i += CHUNK_SIZE) {
+        const fpChunk = allFps.slice(i, i + CHUNK_SIZE)
+        try {
+          const sql =
+            hasTagPaths && hasPathIdCol
+              ? `
+                SELECT ftr.file_fingerprint, ftr.tag_code, tp.code_path
+                FROM file_tag_relations ftr
+                LEFT JOIN tag_paths tp ON tp.path_id = ftr.path_id
+                WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
+                  ${tagGroupFilter}
+                ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
+              `
+              : `
+                SELECT ftr.file_fingerprint, ftr.tag_code,
+                  ${hasDirectCodePathCol ? 'ftr.code_path' : 'NULL AS code_path'}
+                FROM file_tag_relations ftr
+                WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
+                  ${tagGroupFilter}
+                ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
+              `
+          const rows = db.prepare(sql).all(JSON.stringify(fpChunk)) as Array<{
+            file_fingerprint: string
+            tag_code: string | null
+            code_path: string | null
+          }>
+          for (const row of rows) {
+            pendingTagRows.push(row)
+            if (row.tag_code) allCodesToResolve.add(row.tag_code)
+            if (row.code_path) {
+              for (const seg of row.code_path.split('/').filter(Boolean)) {
+                if (!TOP_LEVEL_ROOT_CODES.has(seg)) allCodesToResolve.add(seg)
+              }
+            }
+          }
+        } catch (err: any) {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[FileSemanticRepresentationService] 阶段 1 标签加载失败: ${err?.message ?? err}`
+          )
+        }
+      }
+
+      const displayMap: Record<string, string> =
+        allCodesToResolve.size > 0
+          ? resolveTagDisplayNamesSSOT(db, Array.from(allCodesToResolve), targetLocale)
+          : {}
+      const resolveReadable = (code: string): string => {
+        const mapped = displayMap[code] ?? ''
+        if (mapped && mapped !== code && !isRawTagCode(mapped) && !isHashLikeCodeSegment(mapped)) {
+          return mapped.trim()
+        }
+        return ''
+      }
+
+      for (const row of pendingTagRows) {
+        const targetFileIds = fpToFileIds.get(row.file_fingerprint)
+        if (!targetFileIds) continue
+        const chain = row.code_path ? row.code_path.split('/').filter(Boolean) : []
+        const leafCode = chain.length > 0 ? chain[chain.length - 1] : row.tag_code || ''
+        const leafName = leafCode ? resolveReadable(leafCode) : ''
+        const ancestorNames: string[] = []
+        for (let idx = 0; idx < chain.length - 1; idx++) {
+          const ancCode = chain[idx]
+          if (TOP_LEVEL_ROOT_CODES.has(ancCode)) continue
+          const ancName = resolveReadable(ancCode)
+          if (ancName && !ancestorNames.includes(ancName)) ancestorNames.push(ancName)
+        }
+        for (const fId of targetFileIds) {
+          const rec = records.get(fId)
+          if (!rec) continue
+          if (row.tag_code && !rec.tagCodes.includes(row.tag_code)) rec.tagCodes.push(row.tag_code)
+          if (chain.length > 0) rec.codePaths.push(chain)
+          if (leafName && !rec.tags.includes(leafName)) rec.tags.push(leafName)
+          for (const anc of ancestorNames) {
+            if (!rec.ancestorTagNames.includes(anc)) rec.ancestorTagNames.push(anc)
+          }
+        }
+      }
+    }
+
+    // 2. 真实批量加载 file_unit_relations + file_units，严格校验 parent_unit_id（正则 + 存在性 + 环路熔断）
+    if (hasTable('file_unit_relations') && hasTable('file_units')) {
+      const POSITIVE_INT_RE = /^[1-9]\d*$/
+      const unitById = new Map<
+        number,
+        { id: number; name: string; type: string; rawParentId: string | null }
+      >()
+      const fileToUnitId = new Map<number, number>()
+
+      for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+        const chunk = uniqueIds.slice(i, i + CHUNK_SIZE)
+        try {
+          const rows = db
+            .prepare(
+              `
+              SELECT r.file_id, u.id AS unit_id, u.name AS unit_name, u.type AS unit_type, u.parent_unit_id
+              FROM file_unit_relations r
+              INNER JOIN file_units u ON u.id = r.unit_id
+              WHERE r.file_id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
+              ORDER BY r.file_id ASC, u.id ASC
+            `
+            )
+            .all(JSON.stringify(chunk)) as Array<{
+            file_id: number
+            unit_id: number
+            unit_name: string
+            unit_type: string
+            parent_unit_id: string | null
+          }>
+          for (const row of rows) {
+            if (!fileToUnitId.has(row.file_id)) {
+              fileToUnitId.set(row.file_id, row.unit_id)
+            }
+            unitById.set(row.unit_id, {
+              id: row.unit_id,
+              name: row.unit_name,
+              type: row.unit_type,
+              rawParentId: row.parent_unit_id
+            })
+          }
+        } catch (err: any) {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[FileSemanticRepresentationService] 阶段 1 逻辑单元加载失败: ${err?.message ?? err}`
+          )
+        }
+      }
+
+      // 若存在祖先链，按需迭代补查父单元（最多 8 层防恶意深链）
+      for (let depth = 0; depth < 8; depth++) {
+        const missingParentIds: number[] = []
+        for (const u of unitById.values()) {
+          if (u.rawParentId !== null && u.rawParentId !== undefined) {
+            const trimmed = String(u.rawParentId).trim()
+            if (POSITIVE_INT_RE.test(trimmed)) {
+              const pid = Number(trimmed)
+              if (!unitById.has(pid)) missingParentIds.push(pid)
+            }
+          }
+        }
+        if (missingParentIds.length === 0) break
+        const deduped = Array.from(new Set(missingParentIds))
+        try {
+          const parentRows = db
+            .prepare(
+              `SELECT id AS unit_id, name AS unit_name, type AS unit_type, parent_unit_id
+               FROM file_units
+               WHERE id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))`
+            )
+            .all(JSON.stringify(deduped)) as Array<{
+            unit_id: number
+            unit_name: string
+            unit_type: string
+            parent_unit_id: string | null
+          }>
+          if (parentRows.length === 0) break
+          for (const pr of parentRows) {
+            unitById.set(pr.unit_id, {
+              id: pr.unit_id,
+              name: pr.unit_name,
+              type: pr.unit_type,
+              rawParentId: pr.parent_unit_id
+            })
+          }
+        } catch {
+          break
+        }
+      }
+
+      for (const [fileId, unitId] of fileToUnitId.entries()) {
+        const rec = records.get(fileId)
+        const unit = unitById.get(unitId)
+        if (!rec || !unit) continue
+
+        let validParentUnitId: number | undefined
+        const ancestorUnitIds: number[] = []
+        const visited = new Set<number>([unit.id])
+        let curRawParent = unit.rawParentId
+
+        while (
+          curRawParent !== null &&
+          curRawParent !== undefined &&
+          String(curRawParent).trim() !== ''
+        ) {
+          const trimmed = String(curRawParent).trim()
+          if (!POSITIVE_INT_RE.test(trimmed)) {
+            logger.warn(
+              LogCategory.FILE_ORGANIZATION,
+              `[FileSemanticRepresentationService] file_units.parent_unit_id 非正整数脏值已降级: unitId=${unit.id}, raw="${trimmed}"`
+            )
+            break
+          }
+          const pid = Number(trimmed)
+          if (visited.has(pid)) {
+            logger.warn(
+              LogCategory.FILE_ORGANIZATION,
+              `[FileSemanticRepresentationService] file_units.parent_unit_id 检测到循环引用已熔断: unitId=${unit.id}, cycleAt=${pid}`
+            )
+            break
+          }
+          const parentNode = unitById.get(pid)
+          if (!parentNode) {
+            logger.warn(
+              LogCategory.FILE_ORGANIZATION,
+              `[FileSemanticRepresentationService] file_units.parent_unit_id 悬空引用已降级: unitId=${unit.id}, missingParentId=${pid}`
+            )
+            break
+          }
+          if (validParentUnitId === undefined) validParentUnitId = pid
+          ancestorUnitIds.push(pid)
+          visited.add(pid)
+          curRawParent = parentNode.rawParentId
+          if (ancestorUnitIds.length >= 8) break
+        }
+
+        rec.logicalUnit = {
+          unitId: unit.id,
+          unitName: unit.name,
+          unitType: unit.type,
+          parentUnitId: validParentUnitId,
+          ancestorUnitIds
+        }
+      }
+    }
+
+    return records
+  }
+
+  /**
+   * 阶段 2 灰区按需微批加载器（Universal Decision T1）：
+   * 仅对灰区文件子集按需查询 `file_contents`，走防炸弹异步解压器 `decompressTextAsyncBounded`，
+   * 严禁同步 `inflateSync` 阻塞主线程。
+   */
+  async batchLoadPhase2GrayZoneContents(
+    fileIds: number[],
+    options?: BoundedDecompressOptions & { maxSnippetChars?: number }
+  ): Promise<Map<number, Phase2GrayZoneContent>> {
+    const out = new Map<number, Phase2GrayZoneContent>()
+    if (!fileIds || fileIds.length === 0) return out
+
+    const db = this.getDb()
+    const hasFileContents = Boolean(
+      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_contents'").get()
+    )
+    if (!hasFileContents) return out
+
+    const maxChars = options?.maxSnippetChars ?? 360
+    const uniqueIds = Array.from(new Set(fileIds))
+    const CHUNK_SIZE = 100
+
+    for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+      const chunk = uniqueIds.slice(i, i + CHUNK_SIZE)
+      let rows: Array<{
+        file_id: number
+        file_fingerprint: string
+        content: Buffer | string | null
+        multimodal_content: Buffer | string | null
+        ocr: Buffer | string | null
+      }> = []
+      try {
+        rows = db
+          .prepare(
+            `
+            SELECT wf.id AS file_id, wf.file_fingerprint, fc.content, fc.multimodal_content, fc.ocr
+            FROM workspace_files wf
+            INNER JOIN file_contents fc ON fc.file_fingerprint = wf.file_fingerprint
+            WHERE wf.id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
+          `
+          )
+          .all(JSON.stringify(chunk)) as typeof rows
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[FileSemanticRepresentationService] 阶段 2 file_contents 读取失败: ${err?.message ?? err}`
+        )
+        continue
+      }
+
+      for (const row of rows) {
+        const [cRes, mRes, oRes] = await Promise.all([
+          decompressTextAsyncBounded(row.content, options),
+          decompressTextAsyncBounded(row.multimodal_content, options),
+          decompressTextAsyncBounded(row.ocr, options)
+        ])
+        const abortedReason = cRes.abortedReason ?? mRes.abortedReason ?? oRes.abortedReason
+        if (abortedReason) {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[FileSemanticRepresentationService] 阶段 2 防炸弹熔断: fileId=${row.file_id}, reason=${abortedReason}`
+          )
+        }
+        const trimSnippet = (s: string): string | undefined => {
+          const cleaned = s.replace(/\s+/g, ' ').trim()
+          return cleaned ? cleaned.slice(0, maxChars) : undefined
+        }
+        out.set(row.file_id, {
+          fileId: row.file_id,
+          fileFingerprint: row.file_fingerprint,
+          contentSnippet: cRes.ok ? trimSnippet(cRes.text) : undefined,
+          multimodalSnippet: mRes.ok ? trimSnippet(mRes.text) : undefined,
+          ocrSnippet: oRes.ok ? trimSnippet(oRes.text) : undefined,
+          abortedReason
+        })
+      }
+    }
+
+    return out
   }
 }
 

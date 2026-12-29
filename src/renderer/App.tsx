@@ -27,6 +27,7 @@ import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welco
 // 等模型下载与本地切换残留 UI 已随「模型激活归萤核AI引擎独占」整体清退
 import { LicenseGateway } from './components/license/LicenseGateway'
 import { i18nScope, t } from '@app/languages'
+import { getEditionPolicy } from '../shared/edition/index'
 import { applyLangFamilyAttribute } from './lib/lang-family'
 import { useAppRegion, refreshAppRegionState } from './lib/app-region'
 import {
@@ -207,6 +208,14 @@ const KeepAlivePane: React.FC<{ visible: boolean; children: React.ReactNode }> =
 type StartupPhase = 'determining' | 'setup' | 'config' | 'licensing' | 'initializing' | 'ready'
 
 const App: React.FC = () => {
+  const editionPolicy = getEditionPolicy()
+  const hasVirtualDirectory = editionPolicy.hasCapability('virtual_directory')
+  const hasOrganize = editionPolicy.hasCapability('organize')
+  const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+  const hasCloudAccount = editionPolicy.hasCapability('cloud_account')
+  const hasLicense = editionPolicy.hasCapability('license')
+  const hasGenerativeLlm = editionPolicy.hasCapability('generative_llm')
+
   // Initialize invitation system
   useInvitation()
 
@@ -222,6 +231,19 @@ const App: React.FC = () => {
   useEffect(() => {
     useExternalInspectStore.getState().setCurrentRoutePath(currentPath)
   }, [currentPath])
+
+  useEffect(() => {
+    document.title = hasOrganize ? t('萤核智能文件夹') : t('萤核千寻')
+  }, [hasOrganize])
+
+  useEffect(() => {
+    if (
+      (!hasOrganize && currentPath === '/organize') ||
+      (!hasVirtualDirectory && currentPath.startsWith('/virtual-directory'))
+    ) {
+      navigate('/analyzed-directory', { replace: true })
+    }
+  }, [hasOrganize, hasVirtualDirectory, currentPath, navigate])
 
   // Keep-Alive 状态：记录组件是否已经挂载过
   const [hasMountedReal, setHasMountedReal] = useState(false)
@@ -1325,10 +1347,14 @@ const App: React.FC = () => {
 
         // 核心逻辑：欢迎向导强校验门禁（语言确认 + 基础 AI 引擎插件装配 + 正式完成标记）
         // 严禁在语言已确认时自动抹平 IS_FIRST_RUN，未完成第二步插件装配绝不允许进入主界面
+        // 语言未确认前主进程会延后 initializeFullServices（modular-resource:list 尚未注册），
+        // 且跳过插件门禁 / 无插件中心版本（如 Alight）无需查询，避免冷启动产生无意义的 IPC 报错
         let installedModules: WelcomeGateModuleLike[] | null = null
+        const needPluginGateQuery =
+          Boolean(config.languageConfirmed) && !skipPluginGate && hasPluginCenter
         const modularBridge =
           (window.electronAPI as any)?.modularResource || (window as any).modularResource
-        if (typeof modularBridge?.list === 'function') {
+        if (needPluginGateQuery && typeof modularBridge?.list === 'function') {
           try {
             const listRes = await modularBridge.list({ scope: 'installed' })
             if (Array.isArray(listRes)) {
@@ -1344,7 +1370,7 @@ const App: React.FC = () => {
           installedModules,
           ignoreFirstRunFlag: Boolean(options?.ignoreForceFlag),
           forceConfigStage: shouldForceConfig,
-          skipPluginGate
+          skipPluginGate: skipPluginGate || !hasPluginCenter
         })
 
         if (!gateDecision.completed) {
@@ -1802,6 +1828,11 @@ const App: React.FC = () => {
 
   const prevInitPhaseRef = useRef<StartupPhase | null>(null)
   useEffect(() => {
+    // 门禁判定未完成前禁止抢跑 initializeApplication，避免本地残留 localStorage.languageConfirmed='true'
+    // 时在主进程延后 initializeFullServices 期间提前触发 AI 服务初始化报错
+    if (!hasDeterminedPhase) {
+      return
+    }
     const enteredInitializing =
       startupPhase === 'initializing' && prevInitPhaseRef.current !== 'initializing'
     prevInitPhaseRef.current = startupPhase
@@ -1815,7 +1846,7 @@ const App: React.FC = () => {
       clearTimeout(initAppRetryTimerRef.current)
       initAppRetryTimerRef.current = null
     }
-  }, [initializeApplication, startupPhase])
+  }, [hasDeterminedPhase, initializeApplication, startupPhase])
 
   // TM-W2 / J-02：废除原 15s 常驻轮询。模型 / 服务状态由 ai-model-status-changed
   // push 权威驱动（model-store / ai-service-store 模块级监听）；此处仅保留
@@ -1850,8 +1881,10 @@ const App: React.FC = () => {
     const handleVisibilityChange = () => {
       if (document.visibilityState !== 'visible') return
       void checkAIStatus()
-      // 极端断连窗口重同步：裸探活不计入熔断（EQ-6）
-      void useEngineStore.getState().load({ recordFailure: false })
+      // 极端断连窗口重同步：裸探活不计入熔断（EQ-6）；萤核千寻不连接生成式引擎
+      if (hasGenerativeLlm) {
+        void useEngineStore.getState().load({ recordFailure: false })
+      }
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
@@ -2012,7 +2045,7 @@ const App: React.FC = () => {
         <div className="h-screen w-screen relative">
           <WelcomeWizard
             initialStep={welcomeInitialStep}
-            skipPluginGate={devSkipPluginGate}
+            skipPluginGate={devSkipPluginGate || !hasPluginCenter}
             onComplete={() => {
               localStorage.setItem('languageConfirmed', 'true')
               // 重置探针状态，确保离开欢迎向导后总是基于当前网络执行一次新鲜 region:probe 分流
@@ -2042,7 +2075,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className="app h-screen flex flex-col overflow-hidden">
-        <CrossRegionNoticeBanner />
+        {hasCloudAccount && <CrossRegionNoticeBanner />}
         {showHydrationMask && (
           <div
             data-testid="startup-gate-hydration-mask"
@@ -2143,7 +2176,7 @@ const App: React.FC = () => {
             </div>
           </div>
         )}
-        {!hydrationFailed && derivedGateProps.showLicenseGateway && (
+        {hasLicense && !hydrationFailed && derivedGateProps.showLicenseGateway && (
           <LicenseGateway
             status={(licenseInfo?.status as any) || 'UNAUTHORIZED'}
             error={licenseInfo?.error}
@@ -2246,7 +2279,7 @@ const App: React.FC = () => {
           )}
 
           {/* 虚拟目录视图 - KeepAlive */}
-          {hasMountedVirtual && (
+          {hasVirtualDirectory && hasMountedVirtual && (
             <KeepAlivePane visible={currentPath.startsWith('/virtual-directory')}>
               <MemoVirtualDirectory />
             </KeepAlivePane>
@@ -2256,11 +2289,13 @@ const App: React.FC = () => {
           <GlobalSearchOverlay workspaceDirectory={currentWorkspaceDirectory} />
 
           {/* 插件中心全局覆盖层 - PluginCenterOverlay (R-05 LazyMount，全局订阅已上提至 App 顶层) */}
-          <LazyMount
-            useOpen={usePluginCenterOpen}
-            load={loadPluginCenterOverlay}
-            fallback={PLUGIN_CENTER_LOADING_FALLBACK}
-          />
+          {hasPluginCenter && (
+            <LazyMount
+              useOpen={usePluginCenterOpen}
+              load={loadPluginCenterOverlay}
+              fallback={PLUGIN_CENTER_LOADING_FALLBACK}
+            />
+          )}
 
           {/* 基础路由占位，确保路由系统正常工作 */}
           <Routes>
@@ -2317,7 +2352,7 @@ const App: React.FC = () => {
         <UpdateNotification />
         <DatabaseQuarantineDialog />
         <DeviceBindModal
-          open={!hydrationFailed && derivedGateProps.showDeviceBindModal}
+          open={hasCloudAccount && !hydrationFailed && derivedGateProps.showDeviceBindModal}
           onOpenChange={handleDeviceBindOpenChange}
           allowClose={derivedGateProps.allowClose}
           showOfflineSwitch={derivedGateProps.showOfflineSwitch}

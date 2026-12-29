@@ -8,6 +8,7 @@ import {
 import { Cpu, Info } from 'lucide-react'
 import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { HintBanner, HintBannerLink } from '../ui/hint-banner'
 import { useAnalysisQueueStore, type QueueTabId } from '../../stores/analysis-queue-store'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -126,6 +127,12 @@ export function AnalysisQueueContent({
   const isSplitOpen = useAnalysisQueueStore(s => s.isSplitOpen)
   const setIsSplitOpen = useAnalysisQueueStore(s => s.setIsSplitOpen)
   const showModal = useAnalysisQueueStore(s => s.showModal)
+  const reconciliationCountByWorkspace = useAnalysisQueueStore(
+    s => s.reconciliationCountByWorkspace
+  )
+  const triggerExtensionReconciliationCheck = useAnalysisQueueStore(
+    s => s.triggerExtensionReconciliationCheck
+  )
   const setShowModal = useAnalysisQueueStore(s => s.setShowModal)
   const isSplitMinimized = useAnalysisQueueStore(s => s.isSplitMinimized)
   const setIsSplitMinimized = useAnalysisQueueStore(s => s.setIsSplitMinimized)
@@ -208,6 +215,7 @@ export function AnalysisQueueContent({
   const rowSelectHandler = activeInspectPageId ? handleSelectQueueFile : undefined
 
   const analysisMode = useSettingsStore(s => {
+    if (!getEditionPolicy().hasCapability('generative_llm')) return 'simple'
     const isAdvancedAi = (s.config?.aiServiceMode ?? 'local') !== 'disabled'
     if (!isAdvancedAi) return 'simple'
     return (s.getConfigValue<string>('ANALYSIS_MODE') as string) ?? 'full'
@@ -462,6 +470,13 @@ export function AnalysisQueueContent({
   }, [])
 
   const showYieldBanner = isVideoBackfillYielding && !isYieldBannerDismissed
+  const reconciliationCount =
+    effectiveWsId != null ? (reconciliationCountByWorkspace[effectiveWsId] ?? 0) : 0
+  const handleCheckReconciliation = useCallback(() => {
+    if (effectiveWsId != null) {
+      void triggerExtensionReconciliationCheck(effectiveWsId, { notifyIfEmpty: true })
+    }
+  }, [effectiveWsId, triggerExtensionReconciliationCheck])
   const pathname = useSafePathname()
   const showCloseOnboardingBadge =
     pathname === '/analyzed-directory' &&
@@ -494,6 +509,8 @@ export function AnalysisQueueContent({
         onClose={handleClose}
         onHeaderMouseDown={onHeaderMouseDown}
         showCloseOnboardingBadge={showCloseOnboardingBadge}
+        reconciliationCount={reconciliationCount}
+        onCheckReconciliation={effectiveWsId != null ? handleCheckReconciliation : undefined}
       />
 
       {!isSplitMinimized && (
@@ -502,23 +519,33 @@ export function AnalysisQueueContent({
           {running && !isCpuHintDismissed && !isCpuHintHidden && (
             <HintBanner
               icon={<Cpu className="w-3.5 h-3.5" />}
-              title={t(
-                '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
-              )}
+              title={
+                !getEditionPolicy().hasCapability('generative_llm')
+                  ? t(
+                      '文件分析运行期间会持续占用 CPU，若搜索出现卡顿，可暂停分析队列把算力让给当前操作'
+                    )
+                  : t(
+                      '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
+                    )
+              }
               className="shrink-0 border-b border-amber-500/20"
               actions={
                 <HintBannerLink onClick={handleDismissCpuHint}>{t('知道了')}</HintBannerLink>
               }
               onClose={() => setIsCpuHintHidden(true)}
             >
-              {t(
-                '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
-              )}
+              {!getEditionPolicy().hasCapability('generative_llm')
+                ? t(
+                    '文件分析运行期间会持续占用 CPU，若搜索出现卡顿，可暂停分析队列把算力让给当前操作'
+                  )
+                : t(
+                    '文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作'
+                  )}
             </HintBanner>
           )}
 
-          {/* 第二层：单行让路提示条（复用 HintBanner，可关闭） */}
-          {showYieldBanner && (
+          {/* 第二层：单行让路提示条（复用 HintBanner，可关闭；萤核千寻无长视频补全，隐藏） */}
+          {getEditionPolicy().hasCapability('pending_backfill') && showYieldBanner && (
             <HintBanner
               testId="queue-yield-banner"
               role="status"

@@ -12,6 +12,7 @@
 
 import { logger, LogCategory } from '@firefly/shared'
 import { preResolveControlledCandidates } from '@pro'
+import { runDecisionTaxonomyReconciliation } from '../../taxonomy/decision-taxonomy-integration'
 
 type TagCandidateLike =
   | string
@@ -224,5 +225,14 @@ export async function preResolveAndReconcileTags<
     reconcileParams.language,
     { signal: reconcileParams.abortSignal }
   )
+  await runDecisionTaxonomyReconciliation({
+    preflightContext: reconcileParams.preflightContext,
+    dimResult: reconcileParams.dimResult,
+    authors: mergedAuthors.length > 0 ? mergedAuthors : undefined,
+    fileGroup: reconcileParams.fileGroup,
+    keywords: extraCandidates?.keywords,
+    language: reconcileParams.language,
+    abortSignal: reconcileParams.abortSignal
+  })
   return reconcileFn(reconcileParams)
 }

@@ -1,4 +1,5 @@
 import { logger, LogCategory } from '@firefly/shared'
+import { getEditionPolicy } from '../../../../shared/edition'
 import { getRegisteredAvEnhanceRuntime } from '../../ai/av-enhance-runtime-registry'
 import { LeaseRegistry } from '../lease-registry'
 import { MemoryProbe, memoryProbe } from '../memory-probe'
@@ -113,6 +114,7 @@ export abstract class ModuleHibernationCoordinatorBase {
   protected analysisQueueServiceInstance?: any
   protected ttsActiveChecker?: () => boolean
   protected avEnhanceActiveChecker?: () => boolean
+  protected subtitleActiveChecker?: () => boolean
   protected readonly lazyLoadAttempted = {
     engineBridge: false,
     analysisQueue: false,
@@ -191,6 +193,24 @@ export abstract class ModuleHibernationCoordinatorBase {
     this.avEnhanceActiveChecker = checker
   }
 
+  /** 注入或绑定实时字幕 P0 活跃状态查询函数（用于防空闲/锁屏误杀 AI 引擎与 ASR 模型） */
+  setSubtitleActiveChecker(checker: () => boolean): void {
+    this.subtitleActiveChecker = checker
+  }
+
+  /**
+   * 检查当前是否存在活跃的实时字幕 P0 会话或泵送任务。
+   * 仅作只读探查，绝不触发懒初始化或抛错。
+   */
+  protected isSubtitleActive(): boolean {
+    if (!this.subtitleActiveChecker) return false
+    try {
+      return Boolean(this.subtitleActiveChecker())
+    } catch {
+      return false
+    }
+  }
+
   /**
    * 检查当前是否存在活跃的 WeMM 影音深度增强波次或在途插件安装/卸载任务。
    * 仅作只读探查，绝不触发懒初始化或抛错。
@@ -215,6 +235,9 @@ export abstract class ModuleHibernationCoordinatorBase {
 
   /** 获取底层引擎桥接服务（未显式注入时走 ESM 动态 import 异步兜底，避免 Vite 打包态 CJS require 失效） */
   getEngineBridgeService(): IEngineBridgeService | undefined {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      return undefined
+    }
     if (!this.engineBridgeServiceInstance && !this.lazyLoadAttempted.engineBridge) {
       this.lazyLoadAttempted.engineBridge = true
       void import('../../engine-bridge')
@@ -285,6 +308,9 @@ export abstract class ModuleHibernationCoordinatorBase {
   }
 
   notifyModuleResident(targetId: string, residentBytes?: number): void {
+    if (!getEditionPolicy().hasCapability('generative_llm') && targetId === 'firefly-ai-engine') {
+      return
+    }
     logger.debug(
       LogCategory.SYSTEM,
       `[HibernationDiag] notifyModuleResident 收到调用: targetId=${targetId}, residentBytes=${residentBytes ?? 'unknown'}`

@@ -23,6 +23,7 @@ import {
 import { engineHotUpdateService } from './engine-hot-update-service'
 import { attachMultiSocketDownloadAccelerator } from './auto-update-multi-socket-executor'
 import { getDistributionUpdatePolicy, type DistributionUpdatePolicy } from './distribution-channel'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import type {
   DistributionChannel,
   UpdateProgress,
@@ -157,8 +158,38 @@ export class AutoUpdateService {
     return `INVALID_TEST_FEED_URL: 测试态 FIREFLY_UPDATE_FEED_URL 非法或非 http://127.0.0.1 回环地址 (${raw})`
   }
 
+  private isAlightEdition(): boolean {
+    return getEditionPolicy().isSearchFree
+  }
+
+  private resolveGithubRepo(): string {
+    return this.isAlightEdition() ? 'firefly-alight' : this.GITHUB_REPO
+  }
+
+  private resolveUpdateChannel(): 'cn' | 'intl' | 'alight' {
+    if (this.isAlightEdition()) {
+      return (getEditionPolicy().identity.updateChannel || 'alight') as 'alight'
+    }
+    return resolveAppRegion()
+  }
+
+  private resolvePointerFilename(): string {
+    const isStaging = process.env.FIREFLY_UPDATE_CHANNEL === 'staging'
+    if (this.isAlightEdition()) {
+      return isStaging ? 'alight-staging.json' : 'alight-latest.json'
+    }
+    return isStaging ? 'staging.json' : 'latest.json'
+  }
+
   private resolveR2BaseUrl(): string {
-    return this.resolveLocalFeedOverride() ?? this.R2_BASE_URL
+    const localOverride = this.resolveLocalFeedOverride()
+    if (localOverride) {
+      return localOverride
+    }
+    if (this.isAlightEdition()) {
+      return getEditionPolicy().identity.downloadOrigin.replace(/\/+$/, '')
+    }
+    return this.R2_BASE_URL
   }
 
   private pollTimer: NodeJS.Timeout | null = null
@@ -204,7 +235,7 @@ export class AutoUpdateService {
     }
 
     const region = resolveAppRegion()
-    this.state.currentTrack = region === 'intl' ? 'github' : 'r2'
+    this.state.currentTrack = this.isAlightEdition() ? 'r2' : region === 'intl' ? 'github' : 'r2'
   }
 
   private readPreferenceSafely(store: AutoUpdatePreferenceStore): boolean {
@@ -500,7 +531,9 @@ export class AutoUpdateService {
       !loopbackActive && !this.updatePolicy.managedByStore && this.autoUpdateEnabled
     updater.disableWebInstaller = true
     ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
-    updater.allowPrerelease = false // 路线 B 硬门禁：严禁正式/测试客户端跨通道消费 -dev 预发布包
+    // 路线 B 硬门禁：正式客户端严禁跨通道消费预发布包；仅 Alight staging 验收态显式放行 prerelease
+    updater.allowPrerelease =
+      this.isAlightEdition() && process.env.FIREFLY_UPDATE_CHANNEL === 'staging'
     updater.logger = {
       info: (msg: any) => logger.debug(LogCategory.SYSTEM, `[AutoUpdater] ${msg}`),
       warn: (msg: any) => logger.warn(LogCategory.SYSTEM, `[AutoUpdater] ${msg}`),
@@ -613,10 +646,10 @@ export class AutoUpdateService {
   }
 
   /**
-   * 当前更新频道（AC2.1 · 工单 02）：cn | intl
+   * 当前更新频道（AC2.1 · 工单 02）：cn | intl | alight
    */
-  public getChannel(): 'cn' | 'intl' {
-    return resolveAppRegion()
+  public getChannel(): 'cn' | 'intl' | 'alight' {
+    return this.resolveUpdateChannel()
   }
 
   /**
@@ -649,7 +682,8 @@ export class AutoUpdateService {
   public configureFeedUrl(track: UpdateTrack, feedBasePath?: string): void {
     this.hasExplicitFeedConfig = true
     this.state.currentTrack = track
-    const channel = resolveAppRegion()
+    const channel = this.resolveUpdateChannel()
+    const githubRepo = this.resolveGithubRepo()
 
     try {
       const updater = this.getLoadedAutoUpdater()
@@ -661,6 +695,8 @@ export class AutoUpdateService {
           })
         return
       }
+      updater.allowPrerelease =
+        this.isAlightEdition() && process.env.FIREFLY_UPDATE_CHANNEL === 'staging'
       if (track === 'r2') {
         const baseUrl = this.resolveR2BaseUrl()
         const targetUrl =
@@ -684,12 +720,12 @@ export class AutoUpdateService {
         updater.setFeedURL({
           provider: 'github',
           owner: this.GITHUB_OWNER,
-          repo: this.GITHUB_REPO,
+          repo: githubRepo,
           channel
         })
         logger.debug(
           LogCategory.SYSTEM,
-          `[AutoUpdater] 已切换更新源至 GitHub Releases: ${this.GITHUB_OWNER}/${this.GITHUB_REPO} (channel=${channel})`
+          `[AutoUpdater] 已切换更新源至 GitHub Releases: ${this.GITHUB_OWNER}/${githubRepo} (channel=${channel})`
         )
       }
     } catch (err: any) {
@@ -707,13 +743,13 @@ export class AutoUpdateService {
     await this.getAutoUpdater().catch(err => {
       logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 探针预热 electron-updater 失败:', err)
     })
-    const pointerFile =
-      process.env.FIREFLY_UPDATE_CHANNEL === 'staging' ? 'staging.json' : 'latest.json'
+    const pointerFile = this.resolvePointerFilename()
+    const githubRepo = this.resolveGithubRepo()
     // 附加时间戳防缓存参数，规避 CDN/边缘节点忽略 Cache-Control 返回陈旧指针（如 staging.json 滞留旧版本）
     const probeUrl =
       track === 'r2'
         ? `${this.resolveR2BaseUrl()}/${pointerFile}?t=${Date.now()}`
-        : `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases`
+        : `https://github.com/${this.GITHUB_OWNER}/${githubRepo}/releases`
 
     return new Promise<'alive' | 'missing' | 'down'>(resolve => {
       let isResolved = false
@@ -1006,11 +1042,12 @@ export class AutoUpdateService {
       // 手动触发视为显式重试意愿：复位降级旗标并切回当前区域默认首选源，
       // 避免一次网络抖动/回源超时将客户端永久钉在全量+备用源（修复 P0-5）。
       if (manual) {
-        const preferredTrack: UpdateTrack = this.resolveLocalFeedOverride()
-          ? 'r2'
-          : resolveAppRegion() === 'intl'
-            ? 'github'
-            : 'r2'
+        const preferredTrack: UpdateTrack =
+          this.resolveLocalFeedOverride() || this.isAlightEdition()
+            ? 'r2'
+            : resolveAppRegion() === 'intl'
+              ? 'github'
+              : 'r2'
         this.hasTriedFailover = false
         this.isFullDownloadFallback = false
         ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
@@ -1496,9 +1533,9 @@ export class AutoUpdateService {
    * INTL GitHub 通道拉取 latest.json 指针（有界超时，非 200 返回 null 走保守整包更新）
    */
   private async fetchGithubLatestPointer(): Promise<Partial<LatestJsonExtension> | null> {
-    const pointerFile =
-      process.env.FIREFLY_UPDATE_CHANNEL === 'staging' ? 'staging.json' : 'latest.json'
-    const url = `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases/latest/download/${pointerFile}?t=${Date.now()}`
+    const pointerFile = this.resolvePointerFilename()
+    const githubRepo = this.resolveGithubRepo()
+    const url = `https://github.com/${this.GITHUB_OWNER}/${githubRepo}/releases/latest/download/${pointerFile}?t=${Date.now()}`
     try {
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), this.PROBE_TIMEOUT_MS)

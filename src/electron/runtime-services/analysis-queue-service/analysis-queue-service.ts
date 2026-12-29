@@ -19,9 +19,10 @@ import { LogCategory, logger, isCpuBackend } from '@firefly/shared'
 import { loggingService } from '../system/logging-service'
 import { systemHealthService } from '../system'
 import { loadIgnoreRules } from '../analysis/analysis-ignore-service'
-import { LlamaIndexAIService } from '@firefly/electron-llamaIndex-service'
+import { globalLlamaIndexService } from '../../main/state'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { isAiStageEnabled } from '@app/electron/config/analysis-mode'
+import { getEditionPolicy } from '../../../shared/edition'
 import { DirectoryContextService } from '../filesystem/directory-context-service'
 import { QueueManager, pickNextPending, type EnqueueResult } from './queue-manager'
 export type { EnqueueResult }
@@ -447,8 +448,9 @@ export class AnalysisQueueService {
       this.writeDispatcher.notifyFrontend(
         'warning',
         t('AI 标签不可用'),
-        true,
-        'visual-tagger-unavailable'
+        false,
+        'visual-tagger-unavailable',
+        6000
       )
       this.writeDispatcher.emitUpdate()
     })
@@ -503,6 +505,7 @@ export class AnalysisQueueService {
     getVideoSegmentBackfillWorker: () => this.videoSegmentBackfillWorker,
     getWriteDispatcher: () => this.writeDispatcher,
     wakeVisualBreakerWaiter: () => this.wakeVisualBreakerWaiter(),
+    start: workspaceId => this.start(workspaceId),
     getSnapshot: workspaceId => this.getSnapshot(workspaceId),
     getQueueStatus: workspaceId => this.getQueueStatus(workspaceId)
   }
@@ -582,8 +585,10 @@ export class AnalysisQueueService {
       const db = databaseService.db
       if (db && adapters) {
         try {
-          this.aiService = LlamaIndexAIService.getInstance()!
-          this.directoryContextService = new DirectoryContextService(this.aiService)
+          this.aiService = globalLlamaIndexService!
+          if (this.aiService) {
+            this.directoryContextService = new DirectoryContextService(this.aiService)
+          }
         } catch (error) {
           logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 上下文服务初始化失败:', error)
         }
@@ -749,7 +754,7 @@ export class AnalysisQueueService {
     if (!db) return
 
     if (!this.aiService) {
-      this.aiService = LlamaIndexAIService.getInstance()!
+      this.aiService = globalLlamaIndexService!
     }
 
     try {
@@ -1018,7 +1023,28 @@ export class AnalysisQueueService {
             : pendingItems
 
         if (dispatchablePendingItems.length === 0) {
-          // 所有 pending 均为被视觉熔断或 409 退避冷却暂停的视觉文件：挂起休眠直到恢复/冷却到期/取消/新非视觉入队
+          if (breakerTripped) {
+            // 视觉模型缺失/不可用导致熔断且剩余 pending 均为视觉文件时，不要无限挂起在 running=true（会导致 UI 假死在「分析中 · 等待: N」）；
+            // 退出当前工作区的运行态，待视觉模型安装/恢复触发 onRecoveryWake 时再自动拉起队列。
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[分析队列] 工作空间 ${activeWorkspaceId} 剩余 ${pendingItems.length} 个待处理任务均为视觉文件，但视觉模型不可用已熔断，暂停等待模型恢复`
+            )
+            this.runningWorkspaceStack.pop()
+            if (this.runningWorkspaceStack.length > 0) {
+              this.writeDispatcher.emitUpdate()
+              continue
+            }
+            this.running = false
+            this.current = undefined
+            this.isProcessingLoopActive = false
+            this.lifecyclePhase = 'idle'
+            this.warmupHintCode = undefined
+            this.writeDispatcher.emitUpdate()
+            break
+          }
+
+          // 409 退避冷却（有明确到期时间）：挂起休眠直到恢复/冷却到期/取消/新非视觉入队
           await new Promise<void>(resolve => {
             let cooldownTimer: ReturnType<typeof setTimeout> | null = null
             const cleanupAndResolve = () => {
@@ -1037,7 +1063,7 @@ export class AnalysisQueueService {
               return
             }
             localController.signal.addEventListener('abort', onAbort, { once: true })
-            if (!breakerTripped && in409Cooldown && next409RetryAt !== null) {
+            if (in409Cooldown && next409RetryAt !== null) {
               const waitMs = Math.max(500, next409RetryAt - Date.now())
               cooldownTimer = setTimeout(() => {
                 this.wakeVisualBreakerWaiter()
@@ -1320,7 +1346,12 @@ export class AnalysisQueueService {
   private syncHibernationState(active: boolean): void {
     try {
       if (active) {
-        moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+        if (
+          getEditionPolicy().hasCapability('smart_hibernation_runtime') &&
+          getEditionPolicy().hasCapability('generative_llm')
+        ) {
+          moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
+        }
         moduleHibernationCoordinator.cancelIdleHibernation('analysis_suite')
       } else {
         moduleHibernationCoordinator.scheduleIdleHibernation('analysis_suite')

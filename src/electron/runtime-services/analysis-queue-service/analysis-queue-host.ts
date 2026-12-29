@@ -116,6 +116,7 @@ export interface AnalysisQueueSnapshotHost {
   getVideoSegmentBackfillWorker: () => VideoSegmentBackfillWorker
   getWriteDispatcher: () => AnalysisWriteDispatcher
   wakeVisualBreakerWaiter: () => void
+  start?: (workspaceId?: number) => Promise<void>
   getSnapshot: (workspaceId?: number) => AnalysisQueueSnapshot
   getQueueStatus: (workspaceId?: number) => AnalysisQueueStatusSummary
 }

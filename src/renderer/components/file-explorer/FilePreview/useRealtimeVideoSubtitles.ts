@@ -17,6 +17,7 @@ import type {
   SubtitleModelReadiness
 } from '@firefly/types'
 import { i18nScope } from '@app/languages'
+import { getEditionPolicy } from '../../../../shared/edition/index'
 import { useConfigStore } from '../../../stores/config-store'
 import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 import { resolveUiTargetLang } from '../../common/QuickTranslatePopover'
@@ -55,7 +56,7 @@ export interface UseRealtimeVideoSubtitlesResult {
   promptDismissed: boolean
   /** 通知后端播放进度已跳转 */
   notifySeek: (positionSec: number) => void
-  /** 当前视频发音语种（'auto' | 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'es' | 'de' | 'ru'） */
+  /** 当前视频发音语种（与本地 SenseVoice-Small 模型支持语种对齐：'auto' | 'zh' | 'en' | 'ja' | 'ko'） */
   srcLang: string
   /** 手动切换发音语种并重启实时识别会话 */
   setSrcLang: (lang: string) => void
@@ -143,15 +144,19 @@ export function useRealtimeVideoSubtitles({
     [configuredLanguage, activeLanguage]
   )
 
+  const editionPolicy = getEditionPolicy()
+  const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+  const hasBilingualSubtitle = editionPolicy.hasCapability('subtitle_bilingual')
   const isPluginActiveFromStore = useMemo(
     () =>
+      !hasPluginCenter ||
       (modules || []).some(
         m => m.id === TRANSLATION_PLUGIN_MODULE_ID && m.install_state === 'active'
       ),
-    [modules]
+    [hasPluginCenter, modules]
   )
 
-  // 用户显式切换过开关后以用户意图为准；否则当插件已激活时默认自动开启
+  // 用户显式切换过开关后以用户意图为准；否则当插件已激活（或萤核千寻原声字幕模式）时默认自动开启
   const [userPreference, setUserPreference] = useState<boolean | null>(null)
   const [autoPluginActive, setAutoPluginActive] = useState<boolean>(isPluginActiveFromStore)
   const [subtitleCues, setSubtitleCues] = useState<BilingualSubtitleCueView[]>([])
@@ -178,6 +183,7 @@ export function useRealtimeVideoSubtitles({
   const lastDispatchedSeekRef = useRef<{ sec: number; atMs: number } | null>(null)
   const pendingSeekSecRef = useRef<number | null>(null)
   const srcLangFilePathRef = useRef<string>(filePath)
+  const pendingForceRefreshAsrRef = useRef<boolean>(false)
 
   // 文件切换当帧同步归零发音语种，避免会话 effect 先用旧文件的 srcLang 触发一次多余 startSession
   const effectiveSrcLang = srcLangFilePathRef.current === filePath ? srcLang : 'auto'
@@ -186,8 +192,10 @@ export function useRealtimeVideoSubtitles({
     (lang: string) => {
       const next = (lang || 'auto').trim() || 'auto'
       srcLangFilePathRef.current = filePath
+      pendingForceRefreshAsrRef.current = true
       setSrcLangState(next)
       setSubtitleCues([])
+      sourceKeyRef.current = null
     },
     [filePath]
   )
@@ -198,9 +206,9 @@ export function useRealtimeVideoSubtitles({
     }
   }, [isPluginActiveFromStore])
 
-  // 冷启动若插件列表尚未水合，探测一次模块状态，避免视频首次打开时漏掉自动开启
+  // 冷启动若插件列表尚未水合，探测一次模块状态，避免视频首次打开时漏掉自动开启（search_free 无插件中心且已默认开启，跳过探测）
   useEffect(() => {
-    if (!isVideo || !bridgeAvailable || autoPluginActive) return
+    if (!hasPluginCenter || !isVideo || !bridgeAvailable || autoPluginActive) return
     let cancelled = false
     const check = async () => {
       try {
@@ -218,7 +226,7 @@ export function useRealtimeVideoSubtitles({
     return () => {
       cancelled = true
     }
-  }, [isVideo, bridgeAvailable, autoPluginActive])
+  }, [hasPluginCenter, isVideo, bridgeAvailable, autoPluginActive])
 
   const subtitleEnabled = userPreference !== null ? userPreference : autoPluginActive
 
@@ -233,6 +241,7 @@ export function useRealtimeVideoSubtitles({
   // 切换视频文件时重置字幕与提示状态
   useEffect(() => {
     srcLangFilePathRef.current = filePath
+    pendingForceRefreshAsrRef.current = false
     setSubtitleCues([])
     setSrcLangState('auto')
     setSeekPending(false)
@@ -292,6 +301,9 @@ export function useRealtimeVideoSubtitles({
     setSessionStarting(true)
     setPromptDismissed(false)
 
+    const forceRefreshAsr = pendingForceRefreshAsrRef.current
+    pendingForceRefreshAsrRef.current = false
+
     const start = async () => {
       try {
         const res = await subtitleBridge.startSession({
@@ -300,7 +312,8 @@ export function useRealtimeVideoSubtitles({
           filePath,
           tgtLang: targetLang,
           ...(effectiveSrcLang !== 'auto' ? { srcLang: effectiveSrcLang } : {}),
-          bilingualMode: true,
+          ...(forceRefreshAsr ? { forceRefreshAsr: true } : {}),
+          bilingualMode: hasBilingualSubtitle,
           playheadMs
         })
 
@@ -316,13 +329,17 @@ export function useRealtimeVideoSubtitles({
           return
         }
 
-        sourceKeyRef.current = res.sourceKey || null
+        const prevSourceKey = sourceKeyRef.current
+        const nextSourceKey = res.sourceKey || null
+        sourceKeyRef.current = nextSourceKey
         setModelReadiness(res.modelReadiness)
         setModelDownloadProgress(res.modelDownloadProgress)
         setModeCReason(res.modeCReason ?? null)
         setNeedsUserPromptForQueue(Boolean(res.needsUserPromptForQueue))
 
-        if (Array.isArray(res.cachedCues) && res.cachedCues.length > 0) {
+        if (prevSourceKey !== nextSourceKey) {
+          setSubtitleCues(Array.isArray(res.cachedCues) ? res.cachedCues : [])
+        } else if (Array.isArray(res.cachedCues) && res.cachedCues.length > 0) {
           setSubtitleCues(prev => mergeSubtitleCues(prev, res.cachedCues))
         }
 

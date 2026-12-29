@@ -3,6 +3,7 @@ import { FileItem as FileItemComponent } from './FileItem'
 import { useFileExplorerStore } from '../../stores/app-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { FileItem as FileType, DirectoryItem } from '@firefly/types'
+import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
 import { cn } from '../../lib/utils'
 import { t } from '@app/languages'
 
@@ -41,7 +42,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
   const isDirectory = 'isDirectory' in item && item.isDirectory
   const { isPathEqual } = window.electronAPI!.utils
   const config = useSettingsStore(s => s.config)
-  const swapFileNameDisplay = config.swapFileNameDisplay ?? false
+  const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(config)
   const isSelected =
     !isDirectory && selectedFiles.some(f => f.path && item.path && isPathEqual(f.path, item.path))
 

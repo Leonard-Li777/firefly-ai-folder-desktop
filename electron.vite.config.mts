@@ -865,11 +865,67 @@ export default defineConfig(({ command, mode }) => {
               cleanInSourceArtifacts(proPackagesDir)
             }
           }
+        },
+        {
+          // search_free 构建期隔离：electron-llamaIndex-service 桶文件同时导出共享 infra 与生成式单例，
+          // full-generative-adapter 已被编译期 DCE 剔除，此处通过 resolveId/load 将 LlamaIndexAIService
+          // 重定向至空虚拟模块，彻底阻断 Rollup 将 LlamaIndexAIService / llama-service-lifecycle 拉入主进程闭包（Spec §3.1 / Ticket 03）
+          name: 'strip-search-free-generative-barrel',
+          enforce: 'pre' as const,
+          resolveId(source: string, importer?: string) {
+            if (process.env.FIREFLY_EDITION !== 'search_free') return null
+            const normalizedSource = source.replace(/\\/g, '/').toLowerCase()
+            const normalizedImporter = (importer || '').replace(/\\/g, '/').toLowerCase()
+            if (
+              normalizedSource === './llamaindexaiservice' ||
+              normalizedSource.endsWith('/llamaindexaiservice') ||
+              normalizedSource.endsWith('/llamaindexaiservice.ts') ||
+              (normalizedImporter.includes('electron-llamaindex-service') &&
+                normalizedSource.includes('llama-service-lifecycle'))
+            ) {
+              return '\0search-free-empty-generative'
+            }
+            return null
+          },
+          load(id: string) {
+            if (id === '\0search-free-empty-generative') {
+              return 'export const LlamaIndexAIService = undefined;\n'
+            }
+            return null
+          }
+        },
+        {
+          name: 'emit-main-bundle-module-ids',
+          generateBundle(_options: unknown, bundle: Record<string, any>) {
+            const chunks: Record<string, string[]> = {}
+            for (const [fileName, output] of Object.entries(bundle)) {
+              if (output && output.type === 'chunk' && output.modules) {
+                chunks[fileName] = Object.keys(output.modules)
+                  .map(id => {
+                    const clean = id.split('?')[0].replace(/^\0/, '')
+                    const rel = path.isAbsolute(clean) ? path.relative(__dirname, clean) : clean
+                    return rel.replace(/\\/g, '/')
+                  })
+                  .sort()
+              }
+            }
+            const manifest = {
+              schemaVersion: 1,
+              edition: process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full',
+              chunks
+            }
+            const targetPath = path.resolve(__dirname, outDirName, 'main', 'bundle-module-ids.json')
+            fs.mkdirSync(path.dirname(targetPath), { recursive: true })
+            fs.writeFileSync(targetPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+          }
         }
       ],
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
+        __FIREFLY_EDITION__: JSON.stringify(
+          process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+        ),
         __BUILD_CHANNEL__: JSON.stringify(
           isProd ? 'production' : mode === 'canary' || mode === 'staging' ? 'staging' : 'dev'
         ),
@@ -1103,6 +1159,9 @@ export default defineConfig(({ command, mode }) => {
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
+        __FIREFLY_EDITION__: JSON.stringify(
+          process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+        ),
         __APP_VERSION__: JSON.stringify(pkg.version),
         __BUILD_LABEL__: JSON.stringify(__BUILD_LABEL__),
         // E2E DCE 门控（Spec §4.5）：与 main 保持一致，确保 preload 中的 __e2e_probe_bridge 在 build:prod 时被 DCE 剥离
@@ -1381,6 +1440,17 @@ export default defineConfig(({ command, mode }) => {
       define: {
         __IS_DEV__: JSON.stringify(!isProd),
         __IS_PROD__: JSON.stringify(isProd),
+        // 开发态 (command === 'serve') 下 Vite /@vite/env (env.mjs) 会执行 window[key] = value，
+        // 而 preload.ts 已通过 contextBridge.exposeInMainWorld('__FIREFLY_EDITION__', ...) 挂载只读属性，
+        // 两者冲突会抛出 Uncaught TypeError: Cannot assign to read only property '__FIREFLY_EDITION__'。
+        // 仅在 build 态保留编译期 define（用于 Rollup DCE），开发态由 preload 只读透传。
+        ...(command === 'build'
+          ? {
+              __FIREFLY_EDITION__: JSON.stringify(
+                process.env.FIREFLY_EDITION === 'search_free' ? 'search_free' : 'full'
+              )
+            }
+          : {}),
         __BUILD_CHANNEL__: JSON.stringify(
           isProd ? 'production' : mode === 'canary' || mode === 'staging' ? 'staging' : 'dev'
         ),

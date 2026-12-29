@@ -4,6 +4,8 @@ import { registerFileIPCHandlers } from './file'
 import { registerAIServiceIPCHandlers } from './ai-service'
 import { registerAnalysisQueueIPCHandlers } from './analysis-queue'
 import { registerVirtualDirectoryIPCHandlers } from './virtual-directory'
+import { registerDirectoryProfileReadIpc } from './virtual-directory-context-and-batch-ipc'
+import { registerAnalyzedDirectoryIpc } from './virtual-directory-organize-ipc'
 import { registerHardwareIPCHandlers } from './hardware'
 import { registerWindowIPCHandlers } from './window'
 import { registerQueueWindowIPCHandlers } from './queue-window-ipc'
@@ -21,6 +23,8 @@ import { registerTranslationIPCHandlers } from './translation'
 import { getSubtitleRuntimeService } from '../../runtime-services/ai/subtitle-runtime-service'
 import { workspaceRuntimeContextService } from '../../runtime-services/system/workspace-runtime-context-service'
 import { logger, LogCategory } from '@firefly/shared'
+import { getEditionPolicy } from '../../../shared/edition'
+import { createEditionBlockedError, installEditionIpcGuard } from '../ipc/edition-guard'
 
 /**
  * 延迟注册 IPC 模块静态通道清单（Ticket 01 / Spec §2.1 & §3.2）
@@ -181,8 +185,24 @@ export function setupDeferredIPCHandlers(options?: SetupDeferredIpcOptions): Pro
     }
   }
 
+  const policy = getEditionPolicy()
+  const registerEditionBlockedStubs = (moduleName: DeferredIpcModuleName) => {
+    for (const channel of DEFERRED_IPC_CHANNEL_MANIFEST[moduleName]) {
+      try {
+        ipc.removeHandler(channel)
+      } catch {
+        // ignore
+      }
+      ipc.handle(channel, async () => createEditionBlockedError(channel))
+    }
+  }
+
   const tasks: Array<Promise<void>> = [
     registerOne('tts', async () => {
+      if (!policy.hasCapability('voice_tts')) {
+        registerEditionBlockedStubs('tts')
+        return
+      }
       const mod = await (options?.loaders?.tts ? options.loaders.tts() : import('./tts'))
       mod.registerTTSIPCHandlers()
       if (typeof mod.isTTSActive === 'function') {
@@ -190,12 +210,20 @@ export function setupDeferredIPCHandlers(options?: SetupDeferredIpcOptions): Pro
       }
     }),
     registerOne('av-enhance-ipc', async () => {
+      if (!policy.hasCapability('av_enhance')) {
+        registerEditionBlockedStubs('av-enhance-ipc')
+        return
+      }
       const mod = await (options?.loaders?.['av-enhance-ipc']
         ? options.loaders['av-enhance-ipc']()
         : import('./av-enhance-ipc'))
       mod.registerAvEnhanceIPCHandlers(options?.ipc)
     }),
     registerOne('external-api', async () => {
+      if (!policy.hasCapability('external_api')) {
+        registerEditionBlockedStubs('external-api')
+        return
+      }
       const mod = await (options?.loaders?.['external-api']
         ? options.loaders['external-api']()
         : import('./external-api'))
@@ -218,26 +246,45 @@ export function resetDeferredIpcStateForTest(): void {
 }
 
 export async function setupIPCHandlers(): Promise<void> {
-  // 1. 首屏必需 IPC 组：同步立即注册
+  // 在注册任何通道前，优先安装主进程 IPC 版本白名单守卫（覆盖 ipcMain.handle 与 ipcMain.on）
+  installEditionIpcGuard(ipcMain)
+
+  const policy = getEditionPolicy()
+  // 1. 首屏必需 IPC 组：同步立即注册（按 EditionPolicy 裁剪完整版专属模块）
   registerConfigIPCHandlers()
   registerFileIPCHandlers()
   registerAIServiceIPCHandlers()
   registerAnalysisQueueIPCHandlers()
-  registerVirtualDirectoryIPCHandlers()
+  if (policy.hasCapability('organize') || policy.hasCapability('virtual_directory')) {
+    registerVirtualDirectoryIPCHandlers()
+  } else {
+    // 萤核千寻（search_free）跳过虚拟目录/批量整理 IPC，保留物理目录画像/规则配置与已分析目录查询 IPC
+    registerDirectoryProfileReadIpc()
+    registerAnalyzedDirectoryIpc()
+  }
   registerHardwareIPCHandlers()
   registerWindowIPCHandlers()
   registerQueueWindowIPCHandlers()
   registerMiscIPCHandlers()
   registerEngineBridgeIPCHandlers()
   registerUpdateIPCHandlers()
-  registerDeviceBindIPCHandlers()
+  if (policy.hasCapability('cloud_account')) {
+    registerDeviceBindIPCHandlers()
+  }
   registerRegionIPCHandlers()
   registerPreviewIPCHandlers()
   registerVoiceIPCHandlers()
-  registerModularResourceIpcHandlers()
-  registerHibernationIPCHandlers()
+  if (policy.hasCapability('plugin_center')) {
+    registerModularResourceIpcHandlers()
+  }
+  if (policy.hasCapability('smart_hibernation_runtime')) {
+    registerHibernationIPCHandlers()
+  }
+  // 基础 ASR 单语字幕链路在 search_free 与完整版均保留
   registerSubtitleIPCHandlers({ getService: () => getSubtitleRuntimeService() })
-  registerTranslationIPCHandlers()
+  if (policy.hasCapability('subtitle_bilingual')) {
+    registerTranslationIPCHandlers()
+  }
   // 延迟建库期间渲染层同样会请求 workspace-runtime-context:get-snapshot，必须随主 IPC 一并提前注册
   workspaceRuntimeContextService.initialize()
 

@@ -20,6 +20,9 @@ import type {
 import {
   buildObservedMarkerTokens,
   computeMetadataDelta,
+  CONFIG_METADATA,
+  DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD,
+  DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS,
   DEFAULT_UNIFIED_CONFIG,
   matchesWorkflowMarkers,
   recommendWorkflowByProfile,
@@ -1434,6 +1437,454 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
       expect(
         shouldIngressFile('D:/Overwolf/Outplayed/Valorant/victory.png', false, gamePolicy)
       ).toBe(true)
+    })
+  })
+
+  describe('Marker 覆盖率/分布护栏与 DirectoryProfiler 自适应下钻回归', () => {
+    it('父目录命中网盘 Marker 但当前专题子目录以 .txt 小说为主时，不得被 cloud-drive-downloads 抢占 T1', () => {
+      const recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 212,
+          countsByExt: { '.txt': 210, '.jpg': 1, '.downloading': 1 },
+          directoryPath: 'D:\\BaiduNetdiskDownload\\科幻小说',
+          observedEntryNames: ['TXT--中国科幻银河奖获奖作品139部', '王晋康作品集', '三体.txt'],
+          semanticScoresByWorkflowId: { 'builtin.workflow.novel': 0.746 },
+          unlockedWorkflowIds: ['builtin.workflow.novel']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(recs.length).toBeGreaterThan(0)
+      expect(recs[0].workflowId).toBe('builtin.workflow.novel')
+      const cloudRec = recs.find(r => r.workflowId === 'builtin.workflow.cloud-drive-downloads')
+      if (cloudRec) {
+        expect(cloudRec.reasonCode).not.toBe('directory_marker_match')
+        expect(cloudRec.tier).not.toBe('T1')
+      }
+    })
+
+    it('父目录命中网盘 Marker 且单格式 .epub 占比 99% 时，因 distFit 不足同样不得被 cloud-drive-downloads 抢占 T1', () => {
+      const recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 101,
+          countsByExt: { '.epub': 100, '.jpg': 1 },
+          directoryPath: 'D:\\BaiduNetdiskDownload\\科幻电子书',
+          observedEntryNames: ['银河帝国.epub', '基地.epub'],
+          semanticScoresByWorkflowId: { 'builtin.workflow.novel': 0.78 },
+          unlockedWorkflowIds: ['builtin.workflow.novel']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(recs.length).toBeGreaterThan(0)
+      expect(recs[0].workflowId).toBe('builtin.workflow.novel')
+      const cloudRec = recs.find(r => r.workflowId === 'builtin.workflow.cloud-drive-downloads')
+      if (cloudRec) {
+        expect(cloudRec.reasonCode).not.toBe('directory_marker_match')
+        expect(cloudRec.tier).not.toBe('T1')
+      }
+    })
+
+    it('直接命中网盘根目录且包含典型混合下载文件时，仍稳定命中 cloud-drive-downloads T1', () => {
+      const recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.zip': 6, '.mp4': 5, '.pdf': 5, '.jpg': 4 },
+          directoryPath: 'D:\\BaiduNetdiskDownload',
+          observedEntryNames: ['course.zip', 'demo.mp4', 'manual.pdf']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(recs[0].workflowId).toBe('builtin.workflow.cloud-drive-downloads')
+      expect(recs[0].tier).toBe('T1')
+      expect(recs[0].reasonCode).toBe('directory_marker_match')
+    })
+
+    it('DirectoryProfiler 默认 2 层样本不足时自动逐层下钻补采；显式传入 maxDepth 时保持严格截断', async () => {
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-profiler-adaptive-'))
+      try {
+        // 深度 0 (tmpRoot) -> 1 (series) -> 2 (year_1999) -> 3 (volume_01) 才放 25 个 .txt 文件
+        const deepDir = path.join(tmpRoot, 'series', 'year_1999', 'volume_01')
+        await fs.mkdir(deepDir, { recursive: true })
+        await Promise.all(
+          Array.from({ length: 25 }, (_, i) =>
+            fs.writeFile(path.join(deepDir, `chapter_${String(i + 1).padStart(2, '0')}.txt`), 'hi')
+          )
+        )
+
+        const profiler = new DirectoryProfiler()
+        const adaptiveResult = await profiler.profileDirectory(tmpRoot)
+        expect(adaptiveResult.stats.totalSampled).toBeGreaterThanOrEqual(20)
+        expect(adaptiveResult.stats.countsByExt?.['txt']).toBe(25)
+
+        const strictResult = await profiler.profileDirectory(tmpRoot, { maxDepth: 2 })
+        expect(strictResult.stats.totalSampled).toBe(0)
+        expect(strictResult.stats.countsByExt?.['txt']).toBeUndefined()
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
+      }
+    })
+
+    it('自适应下钻阈值已纳入全局配置中心且默认值为 3000，同时支持显式传入 adaptiveMinSamples 覆盖', async () => {
+      expect(DEFAULT_DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD).toBe(3000)
+      expect(DEFAULT_UNIFIED_CONFIG.fileProcessing.DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD).toBe(3000)
+      expect(CONFIG_METADATA.DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD).toMatchObject({
+        category: 'fileProcessing',
+        path: 'fileProcessing.DIRECTORY_PROFILER_ADAPTIVE_THRESHOLD',
+        dataType: 'number'
+      })
+
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-profiler-threshold-'))
+      try {
+        // 第 2 层有 10 个文件，第 3 层有 15 个文件
+        const level2Dir = path.join(tmpRoot, 'l1', 'l2')
+        const level3Dir = path.join(level2Dir, 'l3')
+        await fs.mkdir(level3Dir, { recursive: true })
+        await Promise.all([
+          ...Array.from({ length: 10 }, (_, i) =>
+            fs.writeFile(path.join(level2Dir, `l2_${i}.txt`), 'a')
+          ),
+          ...Array.from({ length: 15 }, (_, i) =>
+            fs.writeFile(path.join(level3Dir, `l3_${i}.txt`), 'b')
+          )
+        ])
+
+        const profiler = new DirectoryProfiler()
+        // 阈值设为 5：前 2 层已有 10 >= 5，不再下钻第 3 层
+        const stopAt2 = await profiler.profileDirectory(tmpRoot, { adaptiveMinSamples: 5 })
+        expect(stopAt2.stats.countsByExt?.['txt']).toBe(10)
+
+        // 阈值设为 20：前 2 层仅 10 < 20，自动下钻第 3 层拿到全部 25 个文件
+        const drillTo3 = await profiler.profileDirectory(tmpRoot, { adaptiveMinSamples: 20 })
+        expect(drillTo3.stats.countsByExt?.['txt']).toBe(25)
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
+      }
+    })
+
+    it('超时预算已纳入全局配置中心（默认 1500ms），DirectoryProfiler 优先走 Omni 双轨快轨并在异常/未就绪时无缝回退 Node BFS', async () => {
+      expect(DEFAULT_DIRECTORY_PROFILER_TIMEOUT_MS).toBe(1500)
+      expect(DEFAULT_UNIFIED_CONFIG.fileProcessing.DIRECTORY_PROFILER_TIMEOUT_MS).toBe(1500)
+      expect(CONFIG_METADATA.DIRECTORY_PROFILER_TIMEOUT_MS).toMatchObject({
+        category: 'fileProcessing',
+        path: 'fileProcessing.DIRECTORY_PROFILER_TIMEOUT_MS',
+        dataType: 'number'
+      })
+
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-profiler-omni-'))
+      try {
+        await fs.writeFile(path.join(tmpRoot, 'fallback_novel.txt'), 'hello')
+
+        let capturedReq: any = null
+        const fastTrackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async req => {
+            capturedReq = req
+            return {
+              totalSampled: 250,
+              countsByExt: { txt: 249, jpg: 1 },
+              observedEntryNames: ['三体.txt', '科幻合集'],
+              topLevelSubDirNames: ['银河奖合集'],
+              sampledFileNames: ['三体.txt', '流浪地球.txt'],
+              mediaCandidates: [],
+              effectiveDepth: 3,
+              durationMs: 6,
+              hitTimeBudget: false,
+              source: 'everything'
+            }
+          }
+        })
+        const fastRes = await fastTrackProfiler.profileDirectory(tmpRoot)
+        expect(capturedReq?.adaptiveMinSamples).toBe(3000)
+        expect(capturedReq?.timeBudgetMs).toBe(1500)
+        expect(fastRes.stats.scanSource).toBe('everything')
+        expect(fastRes.stats.totalSampled).toBe(250)
+        expect(fastRes.stats.countsByExt?.['txt']).toBe(249)
+
+        // Omni 未就绪（返回 null）时零报错回退本地 Node BFS
+        const fallbackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async () => null
+        })
+        const fallbackRes = await fallbackProfiler.profileDirectory(tmpRoot)
+        expect(fallbackRes.stats.scanSource).toBe('node_bfs')
+        expect(fallbackRes.stats.countsByExt?.['txt']).toBe(1)
+
+        // Omni 返回显式错误（如 timeout）时同样回退本地 Node BFS
+        const errorFallbackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async () => ({
+            totalSampled: 0,
+            countsByExt: {},
+            observedEntryNames: [],
+            topLevelSubDirNames: [],
+            sampledFileNames: [],
+            mediaCandidates: [],
+            effectiveDepth: 2,
+            durationMs: 1500,
+            hitTimeBudget: true,
+            source: 'fast_walk',
+            error: 'timeout'
+          })
+        })
+        const errorFallbackRes = await errorFallbackProfiler.profileDirectory(tmpRoot)
+        expect(errorFallbackRes.stats.scanSource).toBe('node_bfs')
+        expect(errorFallbackRes.stats.countsByExt?.['txt']).toBe(1)
+
+        // Omni 超时且 0 样本（hitTimeBudget: true, totalSampled: 0）时回退本地 Node BFS
+        const budgetFallbackProfiler = new DirectoryProfiler({
+          omniProfileProvider: async () => ({
+            totalSampled: 0,
+            countsByExt: {},
+            observedEntryNames: [],
+            topLevelSubDirNames: [],
+            sampledFileNames: [],
+            mediaCandidates: [],
+            effectiveDepth: 2,
+            durationMs: 1500,
+            hitTimeBudget: true,
+            source: 'fast_walk'
+          })
+        })
+        const budgetFallbackRes = await budgetFallbackProfiler.profileDirectory(tmpRoot)
+        expect(budgetFallbackRes.stats.scanSource).toBe('node_bfs')
+        expect(budgetFallbackRes.stats.countsByExt?.['txt']).toBe(1)
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
+      }
+    })
+  })
+
+  describe('全场景跨模态失配专项回归矩阵 (Cross-Scenario Audit)', () => {
+    it('[P0-1] Stage B 语义伪解锁不得绕过硬专业独占门禁（图片壁纸与办公文档目录）', () => {
+      // 场景 05：纯图片壁纸目录 + Stage B 伪解锁 travelblogger-shoot-studio / ai-generated-content
+      const wallpaperRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 100,
+          countsByExt: { '.jpg': 55, '.png': 30, '.webp': 15 },
+          semanticScoresByWorkflowId: {
+            'builtin.workflow.travelblogger-shoot-studio': 0.92,
+            'builtin.workflow.ai-generated-content': 0.9
+          },
+          unlockedWorkflowIds: [
+            'builtin.workflow.travelblogger-shoot-studio',
+            'builtin.workflow.ai-generated-content'
+          ]
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      for (const blockedId of [
+        'builtin.workflow.travelblogger-shoot-studio',
+        'builtin.workflow.ai-generated-content'
+      ]) {
+        const hit = wallpaperRecs.find(r => r.workflowId === blockedId)
+        if (hit) {
+          expect(hit.score).toBeLessThanOrEqual(70)
+        }
+        expect(wallpaperRecs[0].workflowId).not.toBe(blockedId)
+      }
+
+      // 场景 06：普通办公目录 + Stage B 伪解锁 hr-people-operations / clinical-medical-records
+      const officeRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 100,
+          countsByExt: { '.pdf': 40, '.docx': 35, '.xlsx': 15, '.jpg': 10 },
+          semanticScoresByWorkflowId: {
+            'builtin.workflow.hr-people-operations': 0.9,
+            'builtin.workflow.clinical-medical-records': 0.88
+          },
+          unlockedWorkflowIds: [
+            'builtin.workflow.hr-people-operations',
+            'builtin.workflow.clinical-medical-records'
+          ]
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      for (const blockedId of [
+        'builtin.workflow.hr-people-operations',
+        'builtin.workflow.clinical-medical-records'
+      ]) {
+        const hit = officeRecs.find(r => r.workflowId === blockedId)
+        if (hit) {
+          expect(hit.score).toBeLessThanOrEqual(70)
+        }
+        expect(officeRecs[0].workflowId).not.toBe(blockedId)
+      }
+    })
+
+    it('[P0-2] 无 Stage B 时非创意硬专业独占模板不得借主模态逃逸突破 70 分', () => {
+      // 场景 08：50% pdf + 50% jpg/png
+      const pdfImgRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.pdf': 50, '.jpg': 30, '.png': 20 } },
+        OFFICIAL_WORKFLOWS
+      )
+      for (const id of [
+        'builtin.workflow.senior-medical-care-pipeline',
+        'builtin.workflow.career-jobhunt-portfolio'
+      ]) {
+        const hit = pdfImgRecs.find(r => r.workflowId === id)
+        if (hit) expect(hit.score).toBeLessThanOrEqual(70)
+      }
+
+      // 场景 14：70% jpg/png + 15% xlsx + 15% pdf
+      const renoRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.jpg': 45, '.png': 25, '.xlsx': 15, '.pdf': 15 } },
+        OFFICIAL_WORKFLOWS
+      )
+      const renoHit = renoRecs.find(r => r.workflowId === 'builtin.workflow.renovation-project')
+      if (renoHit) expect(renoHit.score).toBeLessThanOrEqual(70)
+
+      // 场景 02：50% mp4 + 50% jpg/png
+      const vidImgRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.mp4': 50, '.jpg': 30, '.png': 20 } },
+        OFFICIAL_WORKFLOWS
+      )
+      const liveHit = vidImgRecs.find(
+        r => r.workflowId === 'builtin.workflow.livestream-creator-ops'
+      )
+      if (liveHit) expect(liveHit.score).toBeLessThanOrEqual(70)
+    })
+
+    it('[P0-3] 12 套 matchMarkers 应用专项模板未命中标记时封顶 64 分，纯 .mp4 短视频由 newmedia-content 登顶', () => {
+      // 场景 11：100% .mp4 + L0 短视频信号
+      const shortMp4Recs = recommendWorkflowByProfile(
+        {
+          totalFiles: 60,
+          countsByExt: { '.mp4': 60 },
+          mediaSizeProfile: makeSizeProfile({
+            videoSampleCount: 15,
+            videoMedianBytes: 25 * MB,
+            smallVideoRatio: 0.9,
+            largeVideoRatio: 0
+          })
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(shortMp4Recs[0].workflowId).toBe('builtin.workflow.newmedia-content')
+      expect(shortMp4Recs[0].score).toBeGreaterThan(70)
+      for (const markerId of [
+        'builtin.workflow.game-highlights-clips',
+        'builtin.workflow.action-cam-drone-footage'
+      ]) {
+        const hit = shortMp4Recs.find(r => r.workflowId === markerId)
+        if (hit) expect(hit.score).toBeLessThanOrEqual(64)
+      }
+
+      // 场景 09：100% .mp4（无 L0/L1 信号，无游戏/运动相机标记）
+      const rawMp4Recs = recommendWorkflowByProfile(
+        { totalFiles: 60, countsByExt: { '.mp4': 60 } },
+        OFFICIAL_WORKFLOWS
+      )
+      for (const markerId of [
+        'builtin.workflow.game-highlights-clips',
+        'builtin.workflow.action-cam-drone-footage'
+      ]) {
+        expect(rawMp4Recs[0].workflowId).not.toBe(markerId)
+        const hit = rawMp4Recs.find(r => r.workflowId === markerId)
+        if (hit) expect(hit.score).toBeLessThanOrEqual(64)
+      }
+
+      // 场景 17：80% .md + 20% .png（无 Obsidian 标记）
+      const mdRecs = recommendWorkflowByProfile(
+        { totalFiles: 50, countsByExt: { '.md': 40, '.png': 10 } },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(mdRecs[0].workflowId).not.toBe('builtin.workflow.obsidian-logseq-vault')
+      const obsHit = mdRecs.find(r => r.workflowId === 'builtin.workflow.obsidian-logseq-vault')
+      if (obsHit) expect(obsHit.score).toBeLessThanOrEqual(64)
+
+      // 场景 07：100% .pdf（无 Zotero 标记）
+      const pdfRecs = recommendWorkflowByProfile(
+        { totalFiles: 50, countsByExt: { '.pdf': 50 } },
+        OFFICIAL_WORKFLOWS
+      )
+      const zoteroHit = pdfRecs.find(
+        r => r.workflowId === 'builtin.workflow.zotero-endnote-library'
+      )
+      if (zoteroHit) expect(zoteroHit.score).toBeLessThanOrEqual(64)
+
+      // 场景 04：纯图片（无 ComfyUI 标记）
+      const imgRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.jpg': 50, '.png': 35, '.webp': 15 } },
+        OFFICIAL_WORKFLOWS
+      )
+      const comfyHit = imgRecs.find(r => r.workflowId === 'builtin.workflow.comfyui-sd-aigc')
+      if (comfyHit) expect(comfyHit.score).toBeLessThanOrEqual(64)
+    })
+
+    it('[P1-4 & P1-6] 视频+海报图+.nfo 混合目录杜绝 T1 低覆盖倒挂与推荐理由跨模态错配', () => {
+      // 场景 03：50% 大 .mp4 + 40% .jpg + 10% .nfo
+      const cinemaRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 100,
+          countsByExt: { '.mp4': 50, '.jpg': 40, '.nfo': 10 },
+          mediaSizeProfile: makeSizeProfile({
+            videoSampleCount: 15,
+            videoMedianBytes: 1800 * MB,
+            largeVideoRatio: 0.9,
+            smallVideoRatio: 0
+          })
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(cinemaRecs[0].workflowId).toBe('builtin.workflow.movie-cinema')
+      expect(cinemaRecs[0].reasonCode).not.toBe('plain_images')
+
+      // 原触发案例画像：30% 大视频 + 38% 图片 + 29% .nfo/.torrent + Stage B 伪解锁 ai-generated-content
+      const triggerRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 237,
+          countsByExt: { '.mp4': 71, '.jpg': 90, '.nfo': 35, '.torrent': 34, '.zip': 4, '.lnk': 3 },
+          mediaSizeProfile: makeSizeProfile({
+            videoSampleCount: 15,
+            videoMedianBytes: 1500 * MB,
+            largeVideoRatio: 0.85,
+            smallVideoRatio: 0
+          }),
+          semanticScoresByWorkflowId: {
+            'builtin.workflow.ai-generated-content': 0.9
+          },
+          unlockedWorkflowIds: ['builtin.workflow.ai-generated-content']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(triggerRecs[0].workflowId).toBe('builtin.workflow.movie-cinema')
+      expect(triggerRecs[0].reasonCode).not.toBe('plain_images')
+      expect(
+        triggerRecs.some(
+          r => r.workflowId === 'builtin.workflow.ai-generated-content' && r.score > 70
+        )
+      ).toBe(false)
+
+      // 场景 08：screenshots-screenrecord-vault 零办公文档命中不得显示 office_daily
+      const pdfImgRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.pdf': 50, '.jpg': 30, '.png': 20 } },
+        OFFICIAL_WORKFLOWS
+      )
+      const shotHit = pdfImgRecs.find(
+        r => r.workflowId === 'builtin.workflow.screenshots-screenrecord-vault'
+      )
+      if (shotHit) expect(shotHit.reasonCode).not.toBe('office_daily')
+
+      // 场景 18：95% .txt + 5% .jpg 不得显示 plain_images
+      const txtRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.txt': 95, '.jpg': 5 } },
+        OFFICIAL_WORKFLOWS
+      )
+      for (const rec of txtRecs) {
+        expect(rec.reasonCode).not.toBe('plain_images')
+      }
+
+      // 场景 15：35% .mp4 + 35% .jpg + 30% .mp3 中 newmedia-content 不得显示 general_audio
+      const triRecs = recommendWorkflowByProfile(
+        { totalFiles: 100, countsByExt: { '.mp4': 35, '.jpg': 35, '.mp3': 30 } },
+        OFFICIAL_WORKFLOWS
+      )
+      const nmHit = triRecs.find(r => r.workflowId === 'builtin.workflow.newmedia-content')
+      if (nmHit) expect(nmHit.reasonCode).not.toBe('general_audio')
+    })
+
+    it('[P2-7] 纯 .mp3 音乐目录在无 L0/L1 信号时优先推荐 music-audio 而非 podcast-production', () => {
+      const mp3Recs = recommendWorkflowByProfile(
+        { totalFiles: 50, countsByExt: { '.mp3': 50 } },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(mp3Recs[0].workflowId).toBe('builtin.workflow.music-audio')
     })
   })
 })

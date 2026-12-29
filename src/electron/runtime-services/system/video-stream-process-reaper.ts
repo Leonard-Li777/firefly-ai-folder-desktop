@@ -159,8 +159,22 @@ async function runTerminateInstance(
               resolve('KILL_REQUESTED')
               return
             }
+            if (inst.exited || isPidAbsent(pid)) {
+              resolve('ALREADY_GONE')
+              return
+            }
             if ((err as NodeJS.ErrnoException & { killed?: boolean }).killed) {
-              resolve('KILL_ERROR')
+              // taskkill 在高负载下超时但进程仍存活时，降级直接 TerminateProcess
+              try {
+                proc.kill('SIGKILL')
+                resolve('KILL_REQUESTED')
+              } catch (killErr) {
+                resolve(
+                  (killErr as NodeJS.ErrnoException).code === 'ESRCH'
+                    ? 'ALREADY_GONE'
+                    : 'KILL_ERROR'
+                )
+              }
               return
             }
             const code = (err as unknown as { code?: number | string }).code
@@ -192,13 +206,7 @@ async function runTerminateInstance(
   const closedConfirmed = await waitForTrueClose(stage3CloseMs)
 
   // 阶段 4：辅助存活性核验（仅 ESRCH 视为不在进程表；EPERM 或未抛错均为 false）
-  let pidAbsentCheck = false
-  try {
-    process.kill(pid, 0)
-    pidAbsentCheck = false
-  } catch (err) {
-    pidAbsentCheck = (err as NodeJS.ErrnoException).code === 'ESRCH'
-  }
+  const pidAbsentCheck = isPidAbsent(pid)
 
   const evidence: TerminationEvidence = {
     requestId: inst.requestId,
@@ -210,16 +218,23 @@ async function runTerminateInstance(
     pidAbsentCheck
   }
 
-  const allVerified =
-    evidence.exited &&
-    evidence.closed &&
-    evidence.forceKillStatus !== 'KILL_ERROR' &&
-    evidence.pidAbsentCheck
+  // 最终确权以 exit + close + ESRCH(pidAbsentCheck) 为准；若三者均已确认，进程已彻底回收，
+  // 不因 Windows 高负载下 taskkill 超时/GBK 编码告警误报为“回收未确权”
+  const allVerified = evidence.exited && evidence.closed && evidence.pidAbsentCheck
 
   if (!allVerified) {
     logger.error(LogCategory.MAIN, `[视频流] 直接子进程回收未确权: ${JSON.stringify(evidence)}`)
   }
   return allVerified
+}
+
+function isPidAbsent(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return false
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'ESRCH'
+  }
 }
 
 function destroyResponseAndPipes(inst: ManagedStreamInstance): void {

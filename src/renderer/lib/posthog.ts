@@ -136,6 +136,18 @@ export const initPostHog = async () => {
     try {
       // @ts-expect-error posthog-js/dist/posthog-recorder 无独立 TypeScript 声明文件
       await import('posthog-js/dist/posthog-recorder')
+      // 仅在实际启用 PostHog 录屏时注入 Material Icons 外链回放兜底字体（供浏览器端 Session Replay 渲染图标），
+      // 避免静态写在 material-icons.css 中导致本地用户/开发态触发 CSP font-src 'self' data: 报错。
+      if (
+        typeof document !== 'undefined' &&
+        !document.getElementById('posthog-material-icons-replay-fallback')
+      ) {
+        const styleEl = document.createElement('style')
+        styleEl.id = 'posthog-material-icons-replay-fallback'
+        styleEl.textContent =
+          "@font-face{font-family:'Material Icons';font-style:normal;font-weight:400;font-display:block;src:url('https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2');}"
+        document.head.appendChild(styleEl)
+      }
     } catch (recorderErr) {
       logger.warn(
         LogCategory.RENDERER,

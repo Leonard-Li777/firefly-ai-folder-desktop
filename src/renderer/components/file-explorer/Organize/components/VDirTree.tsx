@@ -6,7 +6,10 @@ import { FileTypeIcon, extractFileExtension } from '../../../common/FileTypeIcon
 import { Folder, Edit2, FolderPlus, Plus, Trash2, Check, X } from 'lucide-react'
 import { t } from '@app/languages'
 import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
-import { resolveWorkspaceSwapFileNameDisplay } from '@firefly/shared'
+import {
+  resolveWorkspaceSwapFileNameDisplay,
+  ORGANIZE_TREE_AUTO_COLLAPSE_FILES_THRESHOLD
+} from '@firefly/shared'
 import { Button } from '../../../ui/button'
 import { isUnclassifiedNodeName, isNodeRenameable as checkNodeRenameable } from '../utils/helpers'
 import { getDirectoryStructureFingerprint } from '../utils/rescue-helpers'
@@ -144,11 +147,50 @@ export function VDirTree({
     return keys
   }, [])
 
+  // 统计树内总文件数，用于大树首次加载/切方案自动折叠叶子目录
+  const countTreeFiles = React.useCallback((list: any[]): number => {
+    let total = 0
+    const stack = [...(list || [])]
+    while (stack.length > 0) {
+      const n = stack.pop()
+      if (!n || n.isFile || n.isAddingPlaceholder) continue
+      if (Array.isArray(n.files)) total += n.files.length
+      if (Array.isArray(n.subdirectories)) {
+        for (const sub of n.subdirectories) stack.push(sub)
+      }
+    }
+    return total
+  }, [])
+
+  // 仅收集非叶子目录（含子目录的目录）Key，供大树 'collapse-leaves' 模式使用
+  const getNonLeafDirKeys = React.useCallback((list: any[], parentKey = ''): Set<string> => {
+    const keys = new Set<string>()
+    const walk = (nodes: any[], pKey = '') => {
+      for (const n of nodes || []) {
+        if (!n || n.isFile || n.isAddingPlaceholder) continue
+        const curKey = n.id
+          ? String(n.id)
+          : pKey
+            ? `${pKey}/${n.name}`
+            : n.parentKey
+              ? `${n.parentKey}/${n.name}`
+              : n.name
+        if (n.subdirectories && n.subdirectories.length > 0) {
+          keys.add(curKey)
+          walk(n.subdirectories, curKey)
+        }
+      }
+    }
+    walk(list, parentKey)
+    return keys
+  }, [])
+
   const isInitializedRef = useRef(false)
   const prevTreeStructureKeyRef = useRef<string>('')
 
   // 仅在首次加载或底层树结构整体切换（如重新整理、切换方案）时初始化展开；
-  // 树内文件增删/微调时，严格保留既有展开状态，防止展开的目录自动收起。
+  // 树内文件增删/微调/滑块重塑时，严格保留既有展开状态，防止展开的目录自动收起。
+  // @pitfall: 大树默认折叠叶子仅在首次初始化或结构切换生效，严禁覆盖用户拖拽展开态 | 禁改后果：微调拖拽后目录自动收起 | 详见 docs/specs/organize-unbounded-batch-pipeline-and-virtualization-spec.md
   useEffect(() => {
     if (!nodes || nodes.length === 0) return
 
@@ -156,12 +198,24 @@ export function VDirTree({
     const isNewStructure = currentFingerprint !== prevTreeStructureKeyRef.current
     prevTreeStructureKeyRef.current = currentFingerprint
 
+    const totalFiles = countTreeFiles(nodes)
+    const effectiveMode: TreeExpandMode =
+      expandMode === 'expand-all' && totalFiles > ORGANIZE_TREE_AUTO_COLLAPSE_FILES_THRESHOLD
+        ? 'collapse-leaves'
+        : expandMode
+
     const allKeys = getAllDirKeys(nodes)
+    const initialTargetKeys =
+      effectiveMode === 'collapse-leaves'
+        ? getNonLeafDirKeys(nodes)
+        : effectiveMode === 'expand-all'
+          ? allKeys
+          : new Set<string>()
 
     if (!isInitializedRef.current) {
       isInitializedRef.current = true
-      if (expandMode === 'expand-all') {
-        setInternalExpandedKeys(allKeys)
+      if (effectiveMode === 'expand-all' || effectiveMode === 'collapse-leaves') {
+        setInternalExpandedKeys(initialTargetKeys)
       }
     } else if (isNewStructure) {
       // 树结构发生新增目录或切换方案时
@@ -173,11 +227,14 @@ export function VDirTree({
             break
           }
         }
-        if (!hasOverlap && expandMode === 'expand-all') {
-          return allKeys
+        if (
+          !hasOverlap &&
+          (effectiveMode === 'expand-all' || effectiveMode === 'collapse-leaves')
+        ) {
+          return initialTargetKeys
         }
         const next = new Set(prev)
-        if (expandMode === 'expand-all') {
+        if (effectiveMode === 'expand-all') {
           for (const k of allKeys) {
             next.add(k)
           }
@@ -185,7 +242,7 @@ export function VDirTree({
         return next
       })
     }
-  }, [nodes, expandMode, getAllDirKeys])
+  }, [nodes, expandMode, getAllDirKeys, getNonLeafDirKeys, countTreeFiles])
 
   // 触发行内新增子目录时自动展开父节点及祖先链
   const handleStartAdd = (node: any, parentKey: string) => {
@@ -698,6 +755,8 @@ export function VDirTree({
               // Ignore invalid JSON
             }
           }}
+          virtualized={true}
+          rowHeight={32}
           className="h-full"
         />
       </div>

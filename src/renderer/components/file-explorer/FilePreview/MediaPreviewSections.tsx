@@ -21,6 +21,10 @@ import {
   wrapSubtitleLineNetflix
 } from '../../subtitles/subtitle-display-utils'
 import { computeMediaMultimodalSideBySide, MEDIA_LAYOUT_BY_MODE } from './layout-utils'
+import { BilingualSubtitleHint } from '../../subtitle/BilingualSubtitleHint'
+import { openExternalLink } from '../../../lib/external-link'
+import { getEditionPolicy } from '../../../../shared/edition/index'
+import { resolveFullEditionWebsiteUrl } from '../../../../shared/full-edition-url'
 
 export interface UnsupportedPreviewProps {
   fileExt: string
@@ -181,7 +185,7 @@ export const ImagePreviewSection: React.FC<ImagePreviewSectionProps> = ({
 }
 
 export interface AudioPreviewSectionProps {
-  audioRef: React.RefObject<HTMLAudioElement | null>
+  audioRef: React.Ref<HTMLAudioElement>
   fileUrl: string
   isPrivate: boolean
   isMediaMuted: boolean
@@ -699,14 +703,25 @@ export type SubtitleFontSize = 'sm' | 'md' | 'lg'
 
 const SUBTITLE_FONT_SIZE_CLASSES: Record<
   SubtitleFontSize,
-  { containerHeight: string; primary: string; secondary: string }
+  { containerHeight: string; primary: string; secondary: string; summary: string }
 > = {
-  sm: { containerHeight: 'h-12', primary: 'text-xs leading-4', secondary: 'text-[11px] leading-4' },
-  md: { containerHeight: 'h-[52px]', primary: 'text-sm leading-5', secondary: 'text-xs leading-4' },
+  sm: {
+    containerHeight: 'h-12',
+    primary: 'text-xs leading-4',
+    secondary: 'text-[11px] leading-4',
+    summary: 'text-[11px] leading-4'
+  },
+  md: {
+    containerHeight: 'h-[52px]',
+    primary: 'text-sm leading-5',
+    secondary: 'text-xs leading-4',
+    summary: 'text-xs leading-4'
+  },
   lg: {
     containerHeight: 'h-[60px]',
     primary: 'text-base leading-6',
-    secondary: 'text-sm leading-5'
+    secondary: 'text-sm leading-5',
+    summary: 'text-sm leading-5'
   }
 }
 
@@ -824,10 +839,18 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
         resolved.cue.tgtText.trim() && resolved.cue.srcText.trim() !== resolved.cue.tgtText.trim()
           ? resolved.cue.srcText.trim()
           : undefined
+      const willShowBilingual = showBilingual && Boolean(secondaryRaw)
+      // 仅在「单语 + 两行展开模式」下启用 Netflix 两行手动换行；
+      // 单行模式或双语模式（每行均为 line-clamp-1）不插入 `\n`，避免 whitespace-pre-line 在第 9~10 字处提前截断
+      const primaryDisplay =
+        expandedLines === 2 && !willShowBilingual
+          ? wrapSubtitleLineNetflix(primaryRaw).join('\n')
+          : primaryRaw.replace(/\s+/g, ' ').trim()
+      const secondaryDisplay = secondaryRaw ? secondaryRaw.replace(/\s+/g, ' ').trim() : undefined
       display = {
         mode: 'subtitle',
-        text: wrapSubtitleLineNetflix(primaryRaw).join('\n'),
-        ...(secondaryRaw ? { originalText: wrapSubtitleLineNetflix(secondaryRaw).join('\n') } : {}),
+        text: primaryDisplay,
+        ...(secondaryDisplay ? { originalText: secondaryDisplay } : {}),
         timestampSec: resolved.cue.displayStartMs / 1000,
         cueIndex: 0
       }
@@ -861,6 +884,8 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   const toggleTitle =
     expandedLines === 0 ? t('显示字幕') : expandedLines === 1 ? t('展开两行字幕') : t('关闭字幕')
 
+  const isSummaryMode = display?.mode === 'summary'
+
   return (
     <div
       data-testid="video-follow-subtitle-bar"
@@ -868,7 +893,10 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
       data-display-mode={display?.mode ?? 'empty'}
       data-font-size={fontSize}
       className={cn(
-        'group relative w-full max-w-2xl shrink-0 px-3 py-1.5 bg-muted/45 rounded-md border border-border/50 flex items-center overflow-hidden',
+        'group relative w-full max-w-2xl shrink-0 px-3 py-1.5 rounded-md border flex items-center overflow-hidden transition-colors',
+        isSummaryMode
+          ? 'bg-amber-500/[0.06] dark:bg-amber-400/[0.07] border-dashed border-amber-500/30 dark:border-amber-400/25'
+          : 'bg-muted/45 border-border/50',
         fontClasses.containerHeight,
         isPrivate && 'ph-mask'
       )}
@@ -911,13 +939,14 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           </button>
         )}
         {expandedLines > 0 && onSourceLangChange && (
-          <label className={cn(controlBtnBase, controlBtnInactive, 'pr-1')} title={t('发音语言')}>
+          <label className={cn(controlBtnBase, controlBtnInactive, 'pr-1')} title={t('原声语言')}>
             <MaterialIcon icon="record_voice_over" className="text-[14px] pointer-events-none" />
+            <span className="whitespace-nowrap">{t('原声语言')}</span>
             <select
               data-testid="video-follow-subtitle-source-lang"
               value={sourceLang}
               onChange={e => onSourceLangChange(e.target.value)}
-              aria-label={t('发音语言')}
+              aria-label={t('原声语言')}
               className="bg-transparent text-[11px] text-current focus:outline-none cursor-pointer"
             >
               <option value="auto">{t('自动')}</option>
@@ -925,10 +954,6 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
               <option value="en">{t('英语')}</option>
               <option value="ja">{t('日语')}</option>
               <option value="ko">{t('韩语')}</option>
-              <option value="fr">{t('法语')}</option>
-              <option value="es">{t('西语')}</option>
-              <option value="de">{t('德语')}</option>
-              <option value="ru">{t('俄语')}</option>
             </select>
           </label>
         )}
@@ -951,6 +976,16 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
             </select>
           </label>
         )}
+        {expandedLines > 0 && (
+          <BilingualSubtitleHint
+            videoLanguage={sourceLang && sourceLang !== 'auto' ? sourceLang : undefined}
+            uiLanguage={typeof navigator !== 'undefined' ? navigator.language : undefined}
+            onOpenExternal={url => {
+              void openExternalLink(url)
+            }}
+            className="text-[11px] text-primary hover:underline px-1 whitespace-nowrap"
+          />
+        )}
       </div>
 
       {expandedLines > 0 ? (
@@ -959,8 +994,9 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
           title={subtitleTooltip}
           className={cn(
             'w-full h-full min-w-0 flex flex-col justify-center whitespace-pre-line overflow-hidden',
-            fontClasses.primary,
-            display?.mode === 'subtitle' ? 'text-foreground font-medium' : 'text-foreground/85',
+            isSummaryMode
+              ? cn(fontClasses.summary, 'font-normal italic text-muted-foreground')
+              : cn(fontClasses.primary, 'text-foreground font-medium'),
             isPrivate && 'ph-mask'
           )}
         >
@@ -981,14 +1017,56 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
                   {display.originalText}
                 </div>
               </div>
+            ) : isSummaryMode ? (
+              <div
+                className={cn(
+                  'flex gap-1.5 min-w-0',
+                  expandedLines === 2 ? 'items-start' : 'items-center'
+                )}
+              >
+                <span
+                  data-testid="video-follow-subtitle-summary-badge"
+                  className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded text-[10px] leading-none font-medium not-italic bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25 select-none"
+                >
+                  <MaterialIcon icon="movie" className="text-[11px]" />
+                  <span>{t('画面')}</span>
+                </span>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1',
+                    expandedLines === 2 ? 'line-clamp-2' : 'line-clamp-1'
+                  )}
+                >
+                  {display.text}
+                </span>
+              </div>
             ) : (
               <div className={expandedLines === 2 ? 'line-clamp-2' : 'line-clamp-1'}>
                 <span>{display.text}</span>
               </div>
             )
+          ) : statusText ? (
+            <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
+              {statusText}
+            </div>
+          ) : !getEditionPolicy().hasCapability('subtitle_bilingual') ? (
+            <div className="w-full line-clamp-1 text-left text-xs font-normal select-none">
+              <button
+                type="button"
+                data-testid="search-free-bilingual-subtitle-cta"
+                onClick={() => {
+                  void openExternalLink(
+                    resolveFullEditionWebsiteUrl({ utmMedium: 'bilingual_subtitle_hint' })
+                  )
+                }}
+                className="inline-flex items-center gap-0.5 text-muted-foreground/55 hover:text-primary hover:underline underline-offset-2 transition-colors cursor-pointer"
+              >
+                <span>{t('需要双语字幕？')}</span>
+              </button>
+            </div>
           ) : (
             <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
-              {statusText || t('当前时段无字幕')}
+              {t('当前时段无字幕')}
             </div>
           )}
         </div>

@@ -22,6 +22,11 @@
 
 import '@testing-library/jest-dom'
 import { vi } from 'vitest'
+import { registerEditionPolicyProvider } from '@firefly/shared'
+import { getEditionPolicy } from './shared/edition'
+
+// 统一在 Desktop 测试运行时注册版本策略 DI Provider，避免业务包在单测中触发未注册抛错
+registerEditionPolicyProvider(() => getEditionPolicy())
 
 // 强制 monorepo 根 node_modules 中的测试库（如 @testing-library/react）与 apps/desktop 共享同一份 react / react-dom 实例，
 // 防止 node-linker=hoisted 下同时存在根与子包双份物理副本导致 Invalid hook call。

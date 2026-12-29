@@ -39,12 +39,21 @@ export function computeHibernationMemoryThreshold(
   return Math.max(MIN_MEMORY_THRESHOLD_BYTES, Math.min(MAX_MEMORY_THRESHOLD_BYTES, rawThreshold))
 }
 
+/** Windows Commit Charge 快照（不可用时显式标注 unsupported，绝不伪造为 0） */
+export interface CommitChargeSnapshot {
+  readonly freeMb: number | null
+  readonly totalMb: number | null
+  readonly freshness: 'live' | 'stale' | 'unknown' | 'unsupported'
+  readonly source: string
+}
+
 /** 跨平台底层内存查询驱动接口 */
 export interface IMemoryProbeDriver {
   getPlatform(): string
   getTotalMemoryBytes(): number
   getFreeMemoryBytes(): number
   readLinuxMemAvailableBytes?(): number | null
+  readWindowsCommitCharge?(): CommitChargeSnapshot | null
 }
 
 /** 默认生产环境内存驱动 */
@@ -147,6 +156,21 @@ export class MemoryProbe {
       manualFloorMb
     )
     return available >= threshold * MEMORY_HYSTERESIS_RATIO
+  }
+
+  /**
+   * 获取 Windows Commit Charge 可用余量快照：
+   * - 若底层驱动或外部 Rust 探针未提供，显式返回 freshness: 'unsupported'（绝不回退 0）。
+   */
+  getCommitChargeSnapshot(): CommitChargeSnapshot {
+    if (this.driver.getPlatform() !== 'win32') {
+      return { freeMb: null, totalMb: null, freshness: 'unsupported', source: 'non_windows' }
+    }
+    const nativeSnap = this.driver.readWindowsCommitCharge?.()
+    if (nativeSnap) {
+      return nativeSnap
+    }
+    return { freeMb: null, totalMb: null, freshness: 'unsupported', source: 'no_native_probe' }
   }
 }
 

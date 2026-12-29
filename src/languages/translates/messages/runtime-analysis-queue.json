@@ -140,8 +140,8 @@
     "fr-FR": "Le service d'IA est temporairement occupé, veuillez réessayer plus tard",
     "ko-KR": "인공 지능 서비스는 일시적으로 사용 중입니다,나중에 다시 시도하십시오",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(14400-14419)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(21468-21487)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(15150-15169)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(23494-23513)"
     ],
     "$id": 32689,
     "$reviewed": {
@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(18232-18244)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(18275-18287)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6112-6124)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(9352-9364)"
     ],
@@ -195,7 +195,7 @@
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-snapshots.ts(15161-15190)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-snapshots.ts(15313-15342)"
     ],
     "$id": 11304,
     "$reviewed": {
@@ -300,8 +300,8 @@
     "fr-FR": "Quota épuisé : {count} fichiers de répertoires privés ont été analysés, le quota actuel est de {quota} fichiers. Vous pouvez inviter des amis pour débloquer plus de quota.",
     "ko-KR": "할당량 소진: 프라이빗 디렉토리 파일 {count} 개를 분석했으며, 현재 할당량은 {quota} 개 파일입니다. 친구 초대로 더 많은 한도를 해제할 수 있습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3948-4028)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(10904-10980)"
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(4033-4113)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(11129-11205)"
     ],
     "$id": 11053,
     "$reviewed": {
@@ -327,7 +327,7 @@
     "fr-FR": "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11061-11079)",
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(11146-11164)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2829-2847)"
     ],
     "$id": 2977,
@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(28525-28545)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(29401-29421)"
     ],
     "$id": 8129,
     "$reviewed": {
@@ -381,7 +381,7 @@
     "ko-KR": "데이터베이스가 초기화되지 않았습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(958-969)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3481-3492)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3564-3575)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(4567-4578)"
     ],
     "$id": 8130,
@@ -842,7 +842,7 @@
     "fr-FR": "Veuillez mettre à jour l'application pour continuer à reconnaître automatiquement les balises visuelles des vidéos",
     "ko-KR": "동영상 영상 태그 자동 인식을 계속하려면 소프트웨어 버전을 업데이트해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14218-14245)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(17091-17118)"
     ],
     "$id": 32698,
     "$reviewed": {
@@ -868,7 +868,7 @@
     "fr-FR": "Le service local de reconnaissance visuelle est temporairement occupé et réessaiera automatiquement plus tard",
     "ko-KR": "로컬 이미지 인식 서비스가 일시적으로 혼잡합니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(15449-15471)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(18322-18344)"
     ],
     "$id": 32699,
     "$reviewed": {
@@ -894,7 +894,7 @@
     "fr-FR": "La reconnaissance visuelle de ce clip vidéo a rencontré une erreur temporaire et sera relancée automatiquement plus tard",
     "ko-KR": "현재 동영상 클립의 영상 인식에 일시적인 오류가 발생했습니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(15487-15515)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(18360-18388)"
     ],
     "$id": 32700,
     "$reviewed": {

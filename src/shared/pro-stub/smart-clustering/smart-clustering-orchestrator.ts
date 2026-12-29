@@ -41,7 +41,10 @@ export function resolveFallbackCategoryLabel(category?: OmniClusterModality): st
   }
 }
 
-export function detectIncludeAttributeKeywords(_userPrompt?: string): boolean {
+export function detectIncludeAttributeKeywords(
+  _userPrompt?: string,
+  _preParsedIntent?: unknown
+): boolean {
   return false
 }
 
@@ -49,7 +52,15 @@ export type SmartClusteringFailureReason =
   | 'jit_partial_timeout'
   | 'client_timeout'
   | 'insufficient_files'
+  | 'session_capacity_exceeded'
+  | 'cancelled'
   | 'engine_error'
+
+export interface SmartClusteringProgressEvent {
+  phase: 'prewarm' | 'clustering'
+  completed: number
+  total: number
+}
 
 export interface SmartClusteringJitProgress {
   completed: number
@@ -95,6 +106,9 @@ export interface SmartClusteringOptions {
     mustLink: Array<[string, string]>
     cannotLink: Array<[string, string]>
   }
+  signal?: AbortSignal
+  onProgress?: (progress: SmartClusteringProgressEvent) => void
+  onSessionCreated?: (sessionId: string) => void
 }
 
 export interface SmartClusteringOrchestratorDeps {

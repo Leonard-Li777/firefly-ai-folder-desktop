@@ -177,16 +177,20 @@ describe('WelcomeStep2PluginSetup (欢迎向导第二步：只选择、不安装
         tts_m5_onnx: true
       }
     }
-    const props = setup({ selection: lowMemorySelection, hardware: { ...DEFAULT_HARDWARE, totalMemGB: 4 } })
+    const props = setup({
+      selection: lowMemorySelection,
+      hardware: { ...DEFAULT_HARDWARE, totalMemGB: 4 }
+    })
 
-    expect(within(screen.getByTestId('welcome-engine-classic-card')).getByText('推荐')).toBeDefined()
+    expect(
+      within(screen.getByTestId('welcome-engine-classic-card')).getByText('推荐')
+    ).toBeDefined()
     expect(screen.getByText('701.8 MiB')).toBeDefined()
 
     fireEvent.click(screen.getByTestId('welcome-engine-gemma-card'))
-    expect(props.onChange).toHaveBeenCalledWith(
-      { selectedEngine: 'engine_gemma_unified' },
-      ['selectedEngine']
-    )
+    expect(props.onChange).toHaveBeenCalledWith({ selectedEngine: 'engine_gemma_unified' }, [
+      'selectedEngine'
+    ])
   })
 
   it('取消所有选配后仅剩必装引擎：301.2 MiB，全部勾选 Classic 组合 854.7 MiB', () => {
@@ -277,4 +281,3 @@ describe('WelcomeStep2PluginSetup (欢迎向导第二步：只选择、不安装
     expect(html).toContain('text-muted-foreground')
   })
 })
-

@@ -72,6 +72,9 @@ export function resolveDynamicPluginSettingsTabs(
   return result.sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id))
 }
 
+import { isGlobalSettingAllowedInEdition } from '@shared/edition-capabilities'
+import { getEditionPolicy } from '@shared/edition'
+
 const SYSTEM_CATEGORY_COMPONENTS: Array<{
   category: SettingsCategory
   Component: React.ComponentType<{ isActive?: boolean }>
@@ -98,7 +101,7 @@ const SYSTEM_CATEGORY_COMPONENTS: Array<{
     category: SettingsCategory.STORAGE_ENERGY,
     Component: SETTINGS_COMPONENT_MAP.storage_energy
   }
-]
+].filter(item => isGlobalSettingAllowedInEdition(String(item.category)))
 
 const ICON_MAP: Record<string, string> = {
   palette: '🎨',
@@ -164,6 +167,9 @@ export const SystemSettingsDialog: React.FC = () => {
 
     return all
       .filter(category => {
+        if (!isGlobalSettingAllowedInEdition(String(category.id))) {
+          return false
+        }
         // 基础界面、生成式引擎、全系统忽略规则与对外接口为内置常驻项
         if (
           category.id === SettingsCategory.INTERFACE ||
@@ -223,7 +229,9 @@ export const SystemSettingsDialog: React.FC = () => {
               <span>{t('系统全局设置')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-              {t('通用环境、界面风格、高级 AI 引擎与全局忽略规则')}
+              {!getEditionPolicy().hasCapability('basic_ai_engine_settings')
+                ? t('界面风格、全局排除规则、最小单元识别与存储节能')
+                : t('通用环境、界面风格、高级 AI 引擎与全局忽略规则')}
             </DialogDescription>
           </div>
         </DialogHeader>

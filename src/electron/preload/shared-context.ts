@@ -39,3 +39,22 @@ const rawPeerRegion = peerRegionArg
     : 'cn'
 export const peerRegion: 'cn' | 'intl' = rawPeerRegion === 'cn' ? 'cn' : 'intl'
 export const startupTimelineEnabled: boolean = process.argv.includes('--ff-startup-timeline=1')
+
+export const resolveFireflyEditionFromArgv = (): 'full' | 'search_free' => {
+  const argvMatch = process.argv.find(arg => arg.startsWith('--firefly-edition='))
+  const fromArgv = argvMatch
+    ? argvMatch.slice('--firefly-edition='.length).trim().toLowerCase()
+    : null
+  if (fromArgv === 'search_free' || fromArgv === 'full') {
+    return fromArgv
+  }
+  const fromEnv =
+    typeof process.env !== 'undefined' && process.env.FIREFLY_EDITION
+      ? process.env.FIREFLY_EDITION.trim().toLowerCase()
+      : null
+  if (fromEnv === 'search_free' || fromEnv === 'full') {
+    return fromEnv
+  }
+  return 'full'
+}
+export const fireflyEdition: 'full' | 'search_free' = resolveFireflyEditionFromArgv()

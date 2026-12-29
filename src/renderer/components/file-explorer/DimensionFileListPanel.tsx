@@ -14,6 +14,9 @@ import { LogCategory, logger } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useConfigStore } from '../../stores/config-store'
 import { makeTagKey } from './dimension-tree-utils'
+import { getEditionPolicy } from '@shared/edition/index'
+import { resolveFullEditionWebsiteUrl } from '@shared/full-edition-url'
+import { openExternalLink } from '../../lib/external-link'
 
 interface DimensionFileListPanelProps {
   // Data source config
@@ -133,6 +136,9 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
   isDetailsUnavailable = false,
   onLoadingStateChange
 }) => {
+  const editionPolicy = getEditionPolicy()
+  const hasOrganize = editionPolicy.hasCapability('organize')
+  const batchOrganizeUpgradeSlot = editionPolicy.resolveUpgradeSlot('file_list_batch_organize')
   const [filteredFiles, setFilteredFiles] = useState<FileType[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -688,21 +694,24 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                     />
                     <span className="text-xs font-medium select-none">{t('全选')}</span>
                   </label>
-                  <Button
-                    variant="default"
-                    size="sm"
-                    className="ml-2 cursor-pointer text-xs h-8 gap-1 font-bold shadow-xs i18n-expand-fit"
-                    onClick={onOrganizeSelected}
-                  >
-                    <MaterialIcon icon="auto_fix_normal" className="text-sm" />
-                    <span>
-                      {selectedFiles.length > 0
-                        ? t('批量整理 ({count})', { count: selectedFiles.length })
-                        : t('批量整理')}
-                    </span>
-                  </Button>
+                  {hasOrganize && (
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="ml-2 cursor-pointer text-xs h-8 gap-1 font-bold shadow-xs i18n-expand-fit"
+                      onClick={onOrganizeSelected}
+                    >
+                      <MaterialIcon icon="auto_fix_normal" className="text-sm" />
+                      <span>
+                        {selectedFiles.length > 0
+                          ? t('批量整理 ({count})', { count: selectedFiles.length })
+                          : t('批量整理')}
+                      </span>
+                    </Button>
+                  )}
                 </>
               ) : (
+                hasOrganize &&
                 showOrganizeButton &&
                 onStartOrganize && (
                   <Button
@@ -758,6 +767,22 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
 
             {isLoadingMore && (
               <span className="inline-block animate-spin rounded-full h-3 w-3 border-t-2 border-primary"></span>
+            )}
+
+            {batchOrganizeUpgradeSlot && pageId === PAGE_IDS.ANALYZED_DIRECTORY && (
+              <button
+                type="button"
+                data-testid="search-free-organize-cta"
+                onClick={() =>
+                  void openExternalLink(
+                    resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' })
+                  )
+                }
+                className="ml-auto text-[11px] text-muted-foreground/75 hover:text-primary hover:underline transition-colors cursor-pointer shrink-0"
+                title={t('点击前往萤核官网了解完整版')}
+              >
+                {t('需要整理？')}
+              </button>
             )}
           </div>
         )}

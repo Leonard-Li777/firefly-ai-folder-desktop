@@ -59,7 +59,8 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
         CREATE TABLE virtual_directory_files (
           virtual_directory_id INTEGER NOT NULL,
           relative_path TEXT NOT NULL,
-          file_fingerprint TEXT
+          file_fingerprint TEXT,
+          meta TEXT NOT NULL DEFAULT '{}'
         );
       `)
     })
@@ -80,20 +81,35 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
         'INSERT INTO files (file_fingerprint, extension, file_group, smart_name) VALUES (?, ?, ?, ?)'
       ).run('fp_new', '.pdf', 'document', '新项目文档')
 
-      // 历史目录 项目A 中已有 2 个文件 + 1 个 .keep + 1 个未归类哨兵
+      // 历史目录 项目A 中已有 2 个 user_* 真值文件 + 1 个 legacy_unknown('{}') + 1 个 decision_auto + 1 个 .keep + 1 个未归类哨兵
       const insVdf = db.prepare(
-        'INSERT INTO virtual_directory_files (virtual_directory_id, relative_path, file_fingerprint) VALUES (?, ?, ?)'
+        'INSERT INTO virtual_directory_files (virtual_directory_id, relative_path, file_fingerprint, meta) VALUES (?, ?, ?, ?)'
       )
-      insVdf.run(99, '项目A/历史1.pdf', 'fp_old_1')
-      insVdf.run(99, '项目A/历史2.pdf', 'fp_old_2')
-      insVdf.run(99, '项目A/.keep', 'fp_keep')
-      insVdf.run(99, `${SENTINEL_NAMES.UNCLASSIFIED}/孤立.pdf`, 'fp_unclassified')
+      insVdf.run(99, '项目A/历史1.pdf', 'fp_old_1', JSON.stringify({ assignedBy: 'user_drag' }))
+      insVdf.run(99, '项目A/历史2.pdf', 'fp_old_2', JSON.stringify({ assignedBy: 'user_confirm' }))
+      insVdf.run(99, '项目A/存量未知.pdf', 'fp_legacy_unknown', '{}')
+      insVdf.run(
+        99,
+        '项目A/自动预测.pdf',
+        'fp_auto_pred',
+        JSON.stringify({ assignedBy: 'decision_auto' })
+      )
+      insVdf.run(99, '项目A/.keep', 'fp_keep', '{}')
+      insVdf.run(99, `${SENTINEL_NAMES.UNCLASSIFIED}/孤立.pdf`, 'fp_unclassified', '{}')
+
+      const vExcluded = new Array(dim).fill(0)
+      vExcluded[2] = 1 // 与 vNewFile 正交，确保非 user_* 样本若误入也会破坏质心
 
       const getVectors = vi.fn(async (fps: string[]) => ({
         vectors: fps.map(fp => ({
           fileFingerprint: fp,
           encoderId: 1,
-          vector: fp === 'fp_new' ? vNewFile : vExisting
+          vector:
+            fp === 'fp_new'
+              ? vNewFile
+              : fp === 'fp_old_1' || fp === 'fp_old_2'
+                ? vExisting
+                : vExcluded
         }))
       }))
       const batchEmbedText = vi.fn(async (texts: string[]) => ({
@@ -130,6 +146,12 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
       expect(res.diagnostics?.centroidFusedPaths).toBe(1)
       // 纯文本 vText 与 vNewFile 点积为 0；融合质心后点积应显著 > 0
       expect(res.results[1].topScore).toBeGreaterThan(0.35)
+      // 严证 getVectors 仅拉取 user_* 真值样本（fp_old_1/fp_old_2），严禁拉取 legacy_unknown/decision_auto
+      const allRequestedFps = getVectors.mock.calls.flatMap(call => call[0] as string[])
+      expect(allRequestedFps).toContain('fp_old_1')
+      expect(allRequestedFps).toContain('fp_old_2')
+      expect(allRequestedFps).not.toContain('fp_legacy_unknown')
+      expect(allRequestedFps).not.toContain('fp_auto_pred')
     })
 
     it('AC-8: 切换 classic_light <-> gemma_unified 不命中旧档位缓存且仍完整携带 FileMetaItem', async () => {

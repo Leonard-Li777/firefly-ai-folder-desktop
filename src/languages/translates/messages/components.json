@@ -1,304 +1,94 @@
 {
-  "...": {
-    "en-US": "...",
-    "es-ES": "...",
-    "ar-EG": "...",
-    "pt-PT": "...",
-    "ru-RU": "...",
-    "ja-JP": "...",
-    "de-DE": "...",
-    "fr-FR": "...",
-    "ko-KR": "...",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(95-102)"],
-    "$id": 38619
+  "更多目录管理与多工作区请体验完整版": {
+    "en-US": "For more directory management and multiple workspaces, please experience the full version.",
+    "es-ES": "Para obtener más administración de directorios y múltiples espacios de trabajo, experimente la versión completa.",
+    "ar-EG": "لمزيد من إدارة الدليل ومساحات العمل المتعددة، يرجى تجربة الإصدار الكامل.",
+    "pt-PT": "Para obter mais gerenciamento de diretórios e vários espaços de trabalho, experimente a versão completa.",
+    "ru-RU": "Чтобы получить дополнительные возможности управления каталогами и несколько рабочих пространств, воспользуйтесь полной версией.",
+    "ja-JP": "さらに詳しいディレクトリ管理や複数のワークスペースについては、フルバージョンを体験してください。",
+    "de-DE": "Für mehr Verzeichnisverwaltung und mehrere Arbeitsbereiche testen Sie bitte die Vollversion.",
+    "fr-FR": "Pour plus de gestion d’annuaire et plusieurs espaces de travail, veuillez découvrir la version complète.",
+    "ko-KR": "더 많은 디렉터리 관리와 여러 작업 공간을 원하시면 정식 버전을 경험해 보세요.",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1069-1090)"],
+    "$id": 35944
   },
-  "普通办公电脑即可流畅运行，无需独立显卡": {
-    "en-US": "An ordinary office computer can run smoothly without a separate graphics card",
-    "es-ES": "Una computadora de oficina común puede funcionar sin problemas sin una tarjeta gráfica separada",
-    "ar-EG": "يمكن لجهاز الكمبيوتر المكتبي العادي أن يعمل بسلاسة دون الحاجة إلى بطاقة رسومات منفصلة",
-    "pt-PT": "Um computador de escritório comum pode funcionar perfeitamente sem uma placa gráfica separada",
-    "ru-RU": "Обычный офисный компьютер может бесперебойно работать без отдельной видеокарты.",
-    "ja-JP": "通常のオフィス コンピュータは、別途グラフィック カードを用意しなくてもスムーズに動作します。",
-    "de-DE": "Ein gewöhnlicher Bürocomputer kann auch ohne separate Grafikkarte flüssig laufen",
-    "fr-FR": "Un ordinateur de bureau ordinaire peut fonctionner sans problème sans carte graphique séparée",
-    "ko-KR": "일반 사무용 컴퓨터는 별도의 그래픽 카드 없이도 원활하게 작동 가능",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(926-949)"],
-    "$id": 38620,
-    "$reviewed": {
-      "ar-EG": "61290701",
-      "de-DE": "6e24dac7",
-      "en-US": "97c1747a",
-      "es-ES": "ca737412",
-      "fr-FR": "8d3a9284",
-      "ja-JP": "57b89b8c",
-      "ko-KR": "b4856482",
-      "pt-PT": "81a44a83",
-      "ru-RU": "9407b5c1"
-    }
+  "批量智能整理与虚拟目录请体验完整版": {
+    "en-US": "Please experience the full version of batch intelligent organization and virtual directory",
+    "es-ES": "Experimente la versión completa de la organización inteligente por lotes y el directorio virtual",
+    "ar-EG": "يرجى تجربة النسخة الكاملة من التنظيم الذكي الدفعي والدليل الظاهري",
+    "pt-PT": "Experimente a versão completa da organização inteligente em lote e do diretório virtual",
+    "ru-RU": "Пожалуйста, ознакомьтесь с полной версией пакетной интеллектуальной организации и виртуального каталога.",
+    "ja-JP": "完全版のバッチインテリジェント組織と仮想ディレクトリを体験してください",
+    "de-DE": "Erleben Sie die Vollversion von Batch Intelligent Organization und Virtual Directory",
+    "fr-FR": "Veuillez découvrir la version complète de l'organisation intelligente par lots et du répertoire virtuel",
+    "ko-KR": "일괄 지능형 구성 및 가상 디렉터리 정식 버전을 경험해 보세요.",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1142-1163)"],
+    "$id": 35945
   },
-  "让专业设计稿、相机原片、工程图纸与三维素材像普通图片一样直接看图和搜到": {
-    "en-US": "Let professional design drafts, original camera photos, engineering drawings and 3D materials be viewed and searched directly like ordinary pictures.",
-    "es-ES": "Permita que los borradores de diseños profesionales, las fotografías originales de las cámaras, los dibujos de ingeniería y los materiales 3D se vean y busquen directamente como imágenes normales.",
-    "ar-EG": "اسمح بعرض مسودات التصميم الاحترافية وصور الكاميرا الأصلية والرسومات الهندسية والمواد ثلاثية الأبعاد والبحث فيها مباشرةً مثل الصور العادية.",
-    "pt-PT": "Permita que projetos de design profissional, fotos originais de câmaras, desenhos de engenharia e recursos 3D sejam visualizados e pesquisados diretamente como imagens comuns.",
-    "ru-RU": "Позвольте профессиональным проектам, оригинальным фотографиям с камеры, инженерным чертежам и 3D-материалам просматриваться и выполнять поиск так же, как обычные изображения.",
-    "ja-JP": "プロのデザインドラフト、オリジナルのカメラ写真、エンジニアリング図面、3D マテリアルを、通常の写真と同じように直接表示および検索できます。",
-    "de-DE": "Lassen Sie professionelle Designentwürfe, Originalkamerafotos, technische Zeichnungen und 3D-Materialien direkt wie gewöhnliche Bilder anzeigen und durchsuchen.",
-    "fr-FR": "Laissez les brouillons de conception professionnels, les photos originales de l'appareil photo, les dessins techniques et les matériaux 3D être visualisés et recherchés directement comme des images ordinaires.",
-    "ko-KR": "전문적인 디자인 초안, 원본 카메라 사진, 엔지니어링 도면 및 3D 자료를 일반 사진처럼 직접 보고 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(971-1010)"],
-    "$id": 38621,
-    "$reviewed": {
-      "ar-EG": "992fe0b7",
-      "de-DE": "cc223bf1",
-      "en-US": "7a5947c7",
-      "es-ES": "46aa418c",
-      "fr-FR": "919d0ede",
-      "ja-JP": "88823445",
-      "ko-KR": "bf5f6d64",
-      "pt-PT": "4f225ff8",
-      "ru-RU": "8ea61df4"
-    }
+  "更多精细敏感内容分级标签请体验完整版": {
+    "en-US": "For more detailed sensitive content classification labels, please experience the full version.",
+    "es-ES": "Para obtener etiquetas de clasificación de contenido confidencial más detalladas, experimente la versión completa.",
+    "ar-EG": "للحصول على تسميات تصنيف المحتوى الحساس الأكثر تفصيلاً، يرجى تجربة النسخة الكاملة.",
+    "pt-PT": "Para rótulos de classificação de conteúdo sensível mais detalhados, experimente a versão completa.",
+    "ru-RU": "Чтобы получить более подробную информацию о метках классификации конфиденциального контента, ознакомьтесь с полной версией.",
+    "ja-JP": "センシティブコンテンツの分類ラベルの詳細については、フルバージョンを体験してください。",
+    "de-DE": "Ausführlichere Klassifizierungsbezeichnungen für sensible Inhalte finden Sie in der Vollversion.",
+    "fr-FR": "Pour des étiquettes de classification de contenu sensible plus détaillées, veuillez consulter la version complète.",
+    "ko-KR": "더 자세한 민감한 콘텐츠 분류 라벨을 보려면 정식 버전을 경험해 보세요.",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1216-1238)"],
+    "$id": 35946
   },
-  "首次扫描稍慢几秒，之后打开即看无需等待": {
-    "en-US": "The first scan is a few seconds slower, and then you can open it to view without waiting.",
-    "es-ES": "El primer escaneo es unos segundos más lento y luego puedes abrirlo para verlo sin esperar.",
-    "ar-EG": "يكون الفحص الأول أبطأ ببضع ثوانٍ، وبعد ذلك يمكنك فتحه للعرض دون انتظار.",
-    "pt-PT": "A primeira análise demora mais alguns segundos, mas depois pode abrir e visualizar instantaneamente sem esperar.",
-    "ru-RU": "Первое сканирование происходит на несколько секунд медленнее, и тогда его можно открыть для просмотра, не дожидаясь.",
-    "ja-JP": "最初のスキャンは数秒遅くなりますが、その後は待たずに開いて表示できます。",
-    "de-DE": "Der erste Scan ist ein paar Sekunden langsamer, dann können Sie ihn ohne Wartezeit zur Ansicht öffnen.",
-    "fr-FR": "La première analyse est quelques secondes plus lente, puis vous pouvez l'ouvrir pour la visualiser sans attendre.",
-    "ko-KR": "첫 번째 스캔은 몇 초 더 걸리지만, 이후에는 기다리지 않고 바로 열어 볼 수 있습니다.",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1029-1052)"],
-    "$id": 38622,
-    "$reviewed": {
-      "ar-EG": "a266baad",
-      "de-DE": "5771cee2",
-      "en-US": "3bb7df31",
-      "es-ES": "44e96b2f",
-      "fr-FR": "8b1979a4",
-      "ja-JP": "1d79cfde",
-      "ko-KR": "d767860f",
-      "pt-PT": "387e8813",
-      "ru-RU": "c7186795"
-    }
+  "双语字幕翻译请体验完整版": {
+    "en-US": "Please experience the full version of bilingual subtitle translation",
+    "es-ES": "Experimente la versión completa de la traducción de subtítulos bilingües",
+    "ar-EG": "يرجى تجربة النسخة الكاملة من ترجمة الترجمة ثنائية اللغة",
+    "pt-PT": "Experimente a versão completa da tradução bilíngue de legendas",
+    "ru-RU": "Пожалуйста, ознакомьтесь с полной версией двуязычного перевода субтитров.",
+    "ja-JP": "対訳字幕翻訳のフルバージョンをぜひ体験してください",
+    "de-DE": "Bitte erleben Sie die Vollversion der zweisprachigen Untertitelübersetzung",
+    "fr-FR": "Veuillez découvrir la version complète de la traduction bilingue des sous-titres",
+    "ko-KR": "이중언어 자막 번역 풀버전을 경험해 보세요",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1290-1306)"],
+    "$id": 35947
   },
-  "安装包小于 100 MB，仅在查看对应文件时按需占用少量内存": {
-    "en-US": "The installation package is less than 100 MB and only takes up a small amount of memory as needed when viewing the corresponding files.",
-    "es-ES": "El paquete de instalación ocupa menos de 100 MB y solo ocupa una pequeña cantidad de memoria según sea necesario al visualizar los archivos correspondientes.",
-    "ar-EG": "حجم حزمة التثبيت أقل من 100 ميجابايت ولا تشغل سوى مساحة صغيرة من الذاكرة حسب الحاجة عند عرض الملفات المقابلة.",
-    "pt-PT": "O pacote de instalação tem menos de 100 MB e ocupa apenas uma pequena quantidade de memória conforme necessário ao visualizar os ficheiros correspondentes.",
-    "ru-RU": "Установочный пакет занимает менее 100 МБ и занимает лишь небольшой объем памяти, необходимый при просмотре соответствующих файлов.",
-    "ja-JP": "インストール パッケージは 100 MB 未満で、対応するファイルを表示するときに必要な少量のメモリのみを消費します。",
-    "de-DE": "Das Installationspaket ist weniger als 100 MB groß und belegt bei der Anzeige der entsprechenden Dateien nur wenig Speicher.",
-    "fr-FR": "Le package d'installation fait moins de 100 Mo et n'occupe qu'une petite quantité de mémoire nécessaire lors de la visualisation des fichiers correspondants.",
-    "ko-KR": "설치 패키지는 100MB 미만이며 해당 파일을 볼 때 필요한 만큼의 적은 양의 메모리만 차지합니다.",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1077-1111)"],
-    "$id": 38623,
-    "$reviewed": {
-      "ar-EG": "37bdf67d",
-      "de-DE": "085a8b7b",
-      "en-US": "5a32662d",
-      "es-ES": "16be4a5b",
-      "fr-FR": "87b2ba0b",
-      "ja-JP": "9182f5d0",
-      "ko-KR": "ad01edc9",
-      "pt-PT": "0288a367",
-      "ru-RU": "6929448f"
-    }
+  "了解萤核智能文件夹完整版": {
+    "en-US": "Learn about the full version of Firefly AI Folder",
+    "es-ES": "Conozca la versión completa de Firefly AI Folder",
+    "ar-EG": "تعرف على النسخة الكاملة من Firefly AI Folder",
+    "pt-PT": "Saiba mais sobre a versão completa do Firefly AI Folder",
+    "ru-RU": "Узнайте о полной версии Firefly AI Folder",
+    "ja-JP": "Firefly AI Folder の完全版について詳しく見る",
+    "de-DE": "Erfahren Sie mehr über die Vollversion von Firefly AI Folder",
+    "fr-FR": "Découvrez la version complète de Firefly AI Folder",
+    "ko-KR": "Firefly AI Folder 정식 버전에 대해 알아보세요",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1359-1375)"],
+    "$id": 35948
   },
-  "兼容当前系统环境，按需运行": {
-    "en-US": "Compatible with the current system environment and run on demand",
-    "es-ES": "Compatible con el entorno del sistema actual y ejecución bajo demanda",
-    "ar-EG": "متوافق مع بيئة النظام الحالية ويعمل حسب الطلب",
-    "pt-PT": "Compatível com o ambiente atual do sistema e executado sob demanda",
-    "ru-RU": "Совместимость с текущей системной средой и запуск по требованию.",
-    "ja-JP": "現在のシステム環境と互換性があり、オンデマンドで実行可能",
-    "de-DE": "Kompatibel mit der aktuellen Systemumgebung und bei Bedarf lauffähig",
-    "fr-FR": "Compatible avec l'environnement système actuel et exécuté à la demande",
-    "ko-KR": "현재 시스템 환경과 호환되며 주문형으로 실행됩니다.",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1152-1169)"],
-    "$id": 38624,
-    "$reviewed": {
-      "ar-EG": "ad3e5443",
-      "de-DE": "e5c239c1",
-      "en-US": "dedd4072",
-      "es-ES": "24272c62",
-      "fr-FR": "73394eae",
-      "ja-JP": "14a9cd62",
-      "ko-KR": "13f6cdb0",
-      "pt-PT": "484270e9",
-      "ru-RU": "9bd68158"
-    }
+  "对比完整版全部能力": {
+    "en-US": "Compare all capabilities of the full version",
+    "es-ES": "Compare todas las capacidades de la versión completa",
+    "ar-EG": "قارن جميع إمكانيات النسخة الكاملة",
+    "pt-PT": "Compare todos os recursos da versão completa",
+    "ru-RU": "Сравните все возможности полной версии",
+    "ja-JP": "フルバージョンのすべての機能を比較する",
+    "de-DE": "Vergleichen Sie alle Funktionen der Vollversion",
+    "fr-FR": "Comparez toutes les fonctionnalités de la version complète",
+    "ko-KR": "정식 버전의 모든 기능 비교",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1432-1445)"],
+    "$id": 35949
   },
-  "由外部扩展提供额外文件查看与整理能力": {
-    "en-US": "Additional file viewing and organization capabilities provided by external extensions",
-    "es-ES": "Capacidades adicionales de organización y visualización de archivos proporcionadas por extensiones externas",
-    "ar-EG": "إمكانيات إضافية لعرض الملفات وتنظيمها توفرها الامتدادات الخارجية",
-    "pt-PT": "Funcionalidades adicionais de visualização e organização de ficheiros fornecidas por extensões externas",
-    "ru-RU": "Дополнительные возможности просмотра и организации файлов, предоставляемые внешними расширениями.",
-    "ja-JP": "外部拡張機能によって提供される追加のファイル表示および整理機能",
-    "de-DE": "Zusätzliche Dateianzeige- und Organisationsfunktionen durch externe Erweiterungen",
-    "fr-FR": "Capacités supplémentaires d'affichage et d'organisation des fichiers fournies par des extensions externes",
-    "ko-KR": "외부 확장 프로그램을 통해 제공되는 추가 파일 보기 및 구성 기능",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1189-1211)"],
-    "$id": 38625,
-    "$reviewed": {
-      "ar-EG": "e2965b0f",
-      "de-DE": "9f5b2f8a",
-      "en-US": "4bcd01c1",
-      "es-ES": "4c9cd1cf",
-      "fr-FR": "7f0f6071",
-      "ja-JP": "7060aeeb",
-      "ko-KR": "330f5f16",
-      "pt-PT": "3272af42",
-      "ru-RU": "a27ea192"
-    }
-  },
-  "打开对应文件时按需加载": {
-    "en-US": "Load on demand when opening the corresponding file",
-    "es-ES": "Carga bajo demanda al abrir el archivo correspondiente",
-    "ar-EG": "التحميل عند الطلب عند فتح الملف المقابل",
-    "pt-PT": "Carregar a pedido ao abrir o ficheiro correspondente",
-    "ru-RU": "Загрузка по требованию при открытии соответствующего файла",
-    "ja-JP": "対応するファイルを開くときにオンデマンドでロードします",
-    "de-DE": "Laden bei Bedarf beim Öffnen der entsprechenden Datei",
-    "fr-FR": "Chargement à la demande lors de l'ouverture du fichier correspondant",
-    "ko-KR": "해당 파일을 열 때 요청 시 로드",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1228-1243)"],
-    "$id": 38626,
-    "$reviewed": {
-      "ar-EG": "9e823bff",
-      "de-DE": "7d7c7f62",
-      "en-US": "a4b06a92",
-      "es-ES": "d0f66263",
-      "fr-FR": "11f011d2",
-      "ja-JP": "4c25d5f5",
-      "ko-KR": "1c20aae2",
-      "pt-PT": "44a8c542",
-      "ru-RU": "f26da845"
-    }
-  },
-  "在隔离环境中运行，停用后自动释放资源": {
-    "en-US": "Run in an isolated environment and automatically release resources after deactivation",
-    "es-ES": "Ejecute en un entorno aislado y libere recursos automáticamente después de la desactivación.",
-    "ar-EG": "التشغيل في بيئة معزولة وتحرير الموارد تلقائيًا بعد إلغاء التنشيط",
-    "pt-PT": "Executa num ambiente isolado e liberta recursos automaticamente após a desativação",
-    "ru-RU": "Запускайте в изолированной среде и автоматически освобождайте ресурсы после деактивации.",
-    "ja-JP": "隔離された環境で実行し、非アクティブ化後にリソースを自動的に解放します。",
-    "de-DE": "Führen Sie es in einer isolierten Umgebung aus und geben Sie nach der Deaktivierung automatisch Ressourcen frei",
-    "fr-FR": "Exécutez dans un environnement isolé et libérez automatiquement les ressources après la désactivation",
-    "ko-KR": "격리된 환경에서 실행하고 비활성화 후 자동으로 리소스 해제",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1266-1288)"],
-    "$id": 38627,
-    "$reviewed": {
-      "ar-EG": "986b2782",
-      "de-DE": "ad35954f",
-      "en-US": "6946d9b4",
-      "es-ES": "dcda2c00",
-      "fr-FR": "ff3d54be",
-      "ja-JP": "70212913",
-      "ko-KR": "3f616d9c",
-      "pt-PT": "c940191a",
-      "ru-RU": "447dec65"
-    }
-  },
-  "硬件适配：": {
-    "en-US": "Hardware adaptation:",
-    "es-ES": "Adaptación de hardware:",
-    "ar-EG": "التكيف مع الأجهزة:",
-    "pt-PT": "Adaptação de hardware:",
-    "ru-RU": "Аппаратная адаптация:",
-    "ja-JP": "ハードウェアの適応:",
-    "de-DE": "Hardware-Anpassung:",
-    "fr-FR": "Adaptation matérielle :",
-    "ko-KR": "하드웨어 적응:",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2013-2022)"],
-    "$id": 38628,
-    "$reviewed": {
-      "ar-EG": "0c20a81d",
-      "de-DE": "2e5092d3",
-      "en-US": "a883e64b",
-      "es-ES": "9544f002",
-      "fr-FR": "05424576",
-      "ja-JP": "0a1fcac1",
-      "ko-KR": "5bbbed84",
-      "pt-PT": "f768d089",
-      "ru-RU": "266ec03e"
-    }
-  },
-  "核心收益：": {
-    "en-US": "Core benefits:",
-    "es-ES": "Beneficios principales:",
-    "ar-EG": "الفوائد الأساسية:",
-    "pt-PT": "Benefícios principais:",
-    "ru-RU": "Основные преимущества:",
-    "ja-JP": "主な利点:",
-    "de-DE": "Hauptvorteile:",
-    "fr-FR": "Avantages principaux :",
-    "ko-KR": "핵심 이점:",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2136-2145)"],
-    "$id": 38629,
-    "$reviewed": {
-      "ar-EG": "7850aba7",
-      "de-DE": "1e7f856d",
-      "en-US": "206eca5e",
-      "es-ES": "b4ed5b59",
-      "fr-FR": "2cf86a72",
-      "ja-JP": "41f11024",
-      "ko-KR": "762b53e5",
-      "pt-PT": "85e07c22",
-      "ru-RU": "03940370"
-    }
-  },
-  "耗时预期：": {
-    "en-US": "Estimated time:",
-    "es-ES": "Tiempo estimado:",
-    "ar-EG": "الوقت المقدر:",
-    "pt-PT": "Tempo estimado:",
-    "ru-RU": "Расчетное время:",
-    "ja-JP": "推定所要時間:",
-    "de-DE": "Geschätzte Zeit:",
-    "fr-FR": "Temps estimé :",
-    "ko-KR": "예상 시간:",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2259-2268)"],
-    "$id": 38630,
-    "$reviewed": {
-      "ar-EG": "efa1467a",
-      "de-DE": "7a4facd8",
-      "en-US": "b57fa004",
-      "es-ES": "4d258fc8",
-      "fr-FR": "226fb22c",
-      "ja-JP": "e4a363a3",
-      "ko-KR": "05fe7f10",
-      "pt-PT": "053cbf6b",
-      "ru-RU": "f95bf6aa"
-    }
-  },
-  "资源影响：": {
-    "en-US": "Resource impact:",
-    "es-ES": "Impacto en los recursos:",
-    "ar-EG": "تأثير الموارد:",
-    "pt-PT": "Impacto nos recursos:",
-    "ru-RU": "Влияние ресурса:",
-    "ja-JP": "リソースへの影響:",
-    "de-DE": "Auswirkungen auf die Ressourcen:",
-    "fr-FR": "Impact sur les ressources :",
-    "ko-KR": "자원 영향:",
-    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2379-2388)"],
-    "$id": 38631,
-    "$reviewed": {
-      "ar-EG": "19038291",
-      "de-DE": "469936ad",
-      "en-US": "95707c5c",
-      "es-ES": "1ffd0e03",
-      "fr-FR": "b75fe53c",
-      "ja-JP": "0c32519c",
-      "ko-KR": "824c8f0a",
-      "pt-PT": "af576bdb",
-      "ru-RU": "e6aea7a1"
-    }
+  "了解完整版": {
+    "en-US": "Learn the full version",
+    "es-ES": "Conozca la versión completa",
+    "ar-EG": "تعلم النسخة الكاملة",
+    "pt-PT": "Aprenda a versão completa",
+    "ru-RU": "Узнать полную версию",
+    "ja-JP": "フルバージョンを学ぶ",
+    "de-DE": "Erfahren Sie die Vollversion",
+    "fr-FR": "Apprenez la version complète",
+    "ko-KR": "정식 버전 알아보기",
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(2892-2901)"],
+    "$id": 35828
   },
   "Firefly 官方": {
     "en-US": "Firefly Official",
@@ -561,8 +351,8 @@
     "ko-KR": "선택적 라디오 선택 · 상호 배타적 효과",
     "$files": [
       "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3386-3401)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3674-3689)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4846-4861)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3707-3722)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4879-4894)"
     ],
     "$id": 28315,
     "$reviewed": {
@@ -577,29 +367,18 @@
       "ru-RU": "cb4924e2"
     }
   },
-  "听懂音视频里的说话内容并转成文字字幕，可直接按对白搜索文件。": {
-    "en-US": "Understand the spoken content in audio and video and convert it into text subtitles. You can search files directly by dialogue.",
-    "es-ES": "Comprenda el contenido hablado en audio y video y conviértalo en subtítulos de texto. Puede buscar archivos directamente mediante diálogo.",
-    "ar-EG": "فهم المحتوى المنطوق في الصوت والفيديو وتحويله إلى ترجمات نصية. يمكنك البحث عن الملفات مباشرة عن طريق الحوار.",
-    "pt-PT": "Entenda o conteúdo falado em áudio e vídeo e converta-o em legendas de texto. Você pode pesquisar arquivos diretamente por diálogo.",
-    "ru-RU": "Понимайте голосовой контент в аудио и видео и преобразуйте его в текстовые субтитры. Вы можете искать файлы напрямую с помощью диалога.",
-    "ja-JP": "音声とビデオで話された内容を理解し、それをテキスト字幕に変換します。ダイアログから直接ファイルを検索できます。",
-    "de-DE": "Verstehen Sie den gesprochenen Inhalt in Audio und Video und wandeln Sie ihn in Textuntertitel um. Sie können Dateien direkt per Dialog durchsuchen.",
-    "fr-FR": "Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue.",
-    "ko-KR": "오디오 및 비디오의 음성 내용을 이해하고 이를 텍스트 자막으로 변환합니다. 대화를 통해 직접 파일을 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3425-3459)"],
-    "$id": 28537,
-    "$reviewed": {
-      "ar-EG": "f2ed32a9",
-      "de-DE": "b6cf160b",
-      "en-US": "f0c1e450",
-      "es-ES": "c4cbaee4",
-      "fr-FR": "aee89451",
-      "ja-JP": "21dd6d28",
-      "ko-KR": "ac197557",
-      "pt-PT": "4ed63b87",
-      "ru-RU": "58f701c4"
-    }
+  "听懂音视频里的说话内容并转成文字字幕，可直接按对白搜索文件（原语字幕和双语字幕必须）。": {
+    "en-US": "Understand the spoken content in audio and video and convert it into text subtitles. You can search files directly by dialogue (original subtitles and bilingual subtitles are required).",
+    "es-ES": "Comprenda el contenido hablado en audio y video y conviértalo en subtítulos de texto. Puede buscar archivos directamente por diálogo (se requieren subtítulos originales y subtítulos bilingües).",
+    "ar-EG": "فهم المحتوى المنطوق في الصوت والفيديو وتحويله إلى ترجمات نصية. يمكنك البحث عن الملفات مباشرة عن طريق الحوار (مطلوب ترجمات أصلية وترجمات ثنائية اللغة).",
+    "pt-PT": "Entenda o conteúdo falado em áudio e vídeo e converta-o em legendas de texto. Você pode pesquisar arquivos diretamente por diálogo (são necessárias legendas originais e legendas bilíngues).",
+    "ru-RU": "Понимайте разговорный контент в аудио и видео и преобразуйте его в текстовые субтитры. Вы можете искать файлы напрямую через диалог (требуются оригинальные субтитры и двуязычные субтитры).",
+    "ja-JP": "音声とビデオで話された内容を理解し、それをテキスト字幕に変換します。ダイアログから直接ファイルを検索できます（オリジナル字幕とバイリンガル字幕が必要です）。",
+    "de-DE": "Verstehen Sie den gesprochenen Inhalt in Audio und Video und wandeln Sie ihn in Textuntertitel um. Sie können Dateien direkt per Dialog durchsuchen (Original-Untertitel und zweisprachige Untertitel sind erforderlich).",
+    "fr-FR": "Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue (les sous-titres originaux et les sous-titres bilingues sont requis).",
+    "ko-KR": "오디오 및 비디오의 음성 내용을 이해하고 이를 텍스트 자막으로 변환합니다. 대화로 직접 파일을 검색할 수 있습니다(원본 자막과 이중 언어 자막이 필요합니다).",
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3425-3483)"],
+    "$id": 36025
   },
   "离线语音合成与朗读": {
     "en-US": "Offline speech synthesis and reading aloud",
@@ -611,7 +390,7 @@
     "de-DE": "Offline-Sprachsynthese und Vorlesen",
     "fr-FR": "Synthèse vocale hors ligne et lecture à haute voix",
     "ko-KR": "오프라인 음성 합성 및 소리내어 읽기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3581-3594)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3614-3627)"],
     "$id": 31828,
     "$reviewed": {
       "ar-EG": "a6999231",
@@ -635,7 +414,7 @@
     "de-DE": "Lesen Sie das Dokument mit einer netten Stimme einer echten Person vor und unterstützen Sie das Offline-Lesen und Anhören von Büchern und Materialien mit Kopfhörern.",
     "fr-FR": "Lisez le document avec une belle voix réelle et prenez en charge la lecture et l'écoute hors ligne de livres et de documents avec des écouteurs.",
     "ko-KR": "실제 사람의 목소리로 문서를 읽어주고, 헤드폰으로 책과 자료를 오프라인으로 읽고 들을 수 있도록 지원합니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3713-3746)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3746-3779)"],
     "$id": 28538,
     "$reviewed": {
       "ar-EG": "0dddbc36",
@@ -659,7 +438,7 @@
     "de-DE": "Identifizierung von Inhaltsbewusstsein und Compliance-Klassifizierung",
     "fr-FR": "Identification du contenu et de la classification de conformité",
     "ko-KR": "콘텐츠 인식 및 규정 준수 분류 식별",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3864-3879)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3897-3912)"],
     "$id": 28319,
     "$reviewed": {
       "ar-EG": "e1a67475",
@@ -683,7 +462,7 @@
     "de-DE": "Optionaler Bewusstseins-Slot",
     "fr-FR": "Sensibilisation facultative · Emplacement natif",
     "ko-KR": "선택적 인식 · 기본 슬롯",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3960-3975)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3993-4008)"],
     "$id": 28320,
     "$reviewed": {
       "ar-EG": "ddb159e3",
@@ -707,7 +486,7 @@
     "de-DE": "Identifizieren und markieren Sie Boudoir-Fotos und sensible Inhalte automatisch, um Peinlichkeiten beim Casting oder beim Ansehen in der Öffentlichkeit zu vermeiden.",
     "fr-FR": "Identifiez et marquez automatiquement les photos privées et le contenu sensible pour éviter tout embarras lors de la diffusion ou du visionnage en public.",
     "ko-KR": "프라이빗 사진과 민감한 콘텐츠를 자동으로 식별하고 표시하여 공개적으로 전송하거나 볼 때 당황하지 않도록 하세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3999-4033)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4032-4066)"],
     "$id": 28539,
     "$reviewed": {
       "ar-EG": "b6c6f0ee",
@@ -731,7 +510,7 @@
     "de-DE": "Verbesserung der Audio- und Videotiefe",
     "fr-FR": "Amélioration de la profondeur audio et vidéo",
     "ko-KR": "오디오 및 비디오 깊이 향상",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4183-4193)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4216-4226)"],
     "$id": 39881,
     "$reviewed": {
       "ar-EG": "de9a7c1e",
@@ -755,7 +534,7 @@
     "de-DE": "Optionale Erweiterungen · Fokusmodus",
     "fr-FR": "Extensions optionnelles · Mode Focus",
     "ko-KR": "선택 확장 기능 · 집중 모드",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4273-4288)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4306-4321)"],
     "$id": 39882,
     "$reviewed": {
       "ar-EG": "0ab8d015",
@@ -779,7 +558,7 @@
     "de-DE": "Verstehen Sie wichtige Bild-, Ton- und Handlungspunkte von Videos im Detail, starten Sie die Funktion bei Bedarf unabhängig und verwalten Sie sie mit einem Klick im Arbeitsbereich „Tiefenverbesserung für Audio & Video“.",
     "fr-FR": "Analysez en profondeur les points clés des images, du son et du scénario de vos vidéos, lancez l'outil indépendamment à la demande et gérez-le en un clic dans l'espace de travail « Amélioration approfondie audio et vidéo ».",
     "ko-KR": "영상의 화면, 소리 및 스토리 핵심을 깊이 이해하고 필요할 때 독립적으로 실행하며, 작업 공간의 「오디오 및 비디오 심층 향상」에서 원클릭으로 관리할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4312-4369)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4345-4402)"],
     "$id": 39883,
     "$reviewed": {
       "ar-EG": "970f3ede",
@@ -803,7 +582,7 @@
     "de-DE": "Parsen und Grooven spezieller Formate",
     "fr-FR": "Analyse et rainurage de formats spéciaux",
     "ko-KR": "특수 형식 구문 분석 및 그루빙",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4478-4490)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4511-4523)"],
     "$id": 28322,
     "$reviewed": {
       "ar-EG": "c304719a",
@@ -827,7 +606,7 @@
     "de-DE": "Parallelität bei Mehrfachauswahl · Kostenlose Erweiterung",
     "fr-FR": "Concurrence à sélection multiple · Expansion gratuite",
     "ko-KR": "다중 선택 동시성 · 무료 확장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4564-4579)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4597-4612)"],
     "$id": 28323,
     "$reviewed": {
       "ar-EG": "c7358634",
@@ -851,7 +630,7 @@
     "de-DE": "Sie können den Inhalt spezieller Dateien wie komprimierter Dateien durchsehen, ohne diese zu dekomprimieren, und direkt nach internen Informationen suchen.",
     "fr-FR": "Vous pouvez voir le contenu de fichiers spéciaux tels que des fichiers compressés sans les décompresser et rechercher directement des informations internes.",
     "ko-KR": "압축파일 등 특수파일의 내용을 압축을 풀지 않고도 훑어볼 수 있고, 내부정보를 직접 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4603-4635)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4636-4668)"],
     "$id": 28540,
     "$reviewed": {
       "ar-EG": "761d60ec",
@@ -875,7 +654,7 @@
     "de-DE": "Porträt- und Szenenerkennung",
     "fr-FR": "Reconnaissance de portraits et de scènes",
     "ko-KR": "인물 및 장면 인식",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4753-4766)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4786-4799)"],
     "$id": 31642,
     "$reviewed": {
       "ar-EG": "e6f4d8fc",
@@ -899,7 +678,7 @@
     "de-DE": "Identifizieren Sie auf intelligente Weise die Merkmale von Personen auf Fotos und erleichtern Sie so die Suche in Alben basierend auf den Erinnerungen der Personen.",
     "fr-FR": "Identifiez intelligemment les caractéristiques des personnes sur les photos, ce qui facilite la recherche d'albums en fonction des souvenirs des personnes.",
     "ko-KR": "사진 속 인물의 특징을 지능적으로 식별하여 인물의 추억을 바탕으로 앨범을 쉽게 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4885-4916)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4918-4949)"],
     "$id": 31643,
     "$reviewed": {
       "ar-EG": "24c12498",
@@ -923,7 +702,7 @@
     "de-DE": "Erweiterte Engine zur visuellen Generierung",
     "fr-FR": "Moteur de génération visuelle avancé",
     "ko-KR": "고급 비주얼 생성 엔진",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5040-5052)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5073-5085)"],
     "$id": 31644,
     "$reviewed": {
       "ar-EG": "5364c58c",
@@ -947,7 +726,7 @@
     "de-DE": "Optionale Einzelauswahl. Empfohlen für eigenständige Grafiken",
     "fr-FR": "Choix unique en option·Recommandé pour les graphiques autonomes",
     "ko-KR": "선택적 단일 선택·독립형 그래픽에 권장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5132-5147)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5165-5180)"],
     "$id": 31645,
     "$reviewed": {
       "ar-EG": "13daee65",
@@ -971,7 +750,7 @@
     "de-DE": "Eine leistungsstarke Erweiterungs-Engine zum lokalen Zeichnen und Reparieren von Bildern auf Ihrem Computer (erfordert unabhängige Grafikkarte).",
     "fr-FR": "Un moteur d'extension performant pour dessiner et réparer des images localement sur votre ordinateur (nécessite une carte graphique indépendante).",
     "ko-KR": "컴퓨터에서 로컬로 이미지를 그리고 복구하기 위한 고성능 확장 엔진(독립 그래픽 카드 필요)",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5171-5203)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5204-5236)"],
     "$id": 31646,
     "$reviewed": {
       "ar-EG": "a301a2f1",
@@ -995,7 +774,7 @@
     "de-DE": "Intelligente Tools und erweiterte Fähigkeiten",
     "fr-FR": "Outils intelligents et compétences étendues",
     "ko-KR": "스마트 도구 및 확장된 기술",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5298-5311)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5331-5344)"],
     "$id": 28325,
     "$reviewed": {
       "ar-EG": "9e390b30",
@@ -1019,7 +798,7 @@
     "de-DE": "Parallelität bei Mehrfachauswahl · Unabhängiger Betrieb",
     "fr-FR": "Concurrence à sélection multiple · opération indépendante",
     "ko-KR": "다중 선택 동시성 · 독립 운영",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5411-5426)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5444-5459)"],
     "$id": 28326,
     "$reviewed": {
       "ar-EG": "5993a095",
@@ -1043,7 +822,7 @@
     "de-DE": "Umfangreiche intelligente Erweiterungs-Widgets, von denen Sie eine Vielzahl frei öffnen können, um die tägliche Organisation und Analyse zu erleichtern.",
     "fr-FR": "De riches widgets d'extension intelligents, vous pouvez en ouvrir librement une variété pour faciliter l'organisation et l'analyse quotidiennes.",
     "ko-KR": "풍부한 스마트 확장 위젯을 통해 다양한 위젯을 자유롭게 열어 일상적인 구성 및 분석을 지원할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5450-5483)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(5483-5516)"],
     "$id": 28541,
     "$reviewed": {
       "ar-EG": "0a004e2b",
@@ -1067,7 +846,7 @@
     "de-DE": "Alle Plugins",
     "fr-FR": "Tous les plugins",
     "ko-KR": "모든 플러그인",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11506-11514)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11539-11547)"],
     "$id": 22991,
     "$reviewed": {
       "ar-EG": "7e8f15c6",
@@ -1092,7 +871,7 @@
     "fr-FR": "Moteur d'IA",
     "ko-KR": "AI 엔진",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11551-11560)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11584-11593)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5139-5148)"
     ],
     "$id": 22973,
@@ -1119,7 +898,7 @@
     "fr-FR": "Analyse perceptuelle",
     "ko-KR": "지각 분석",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11598-11606)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11631-11639)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5194-5202)"
     ],
     "$id": 22974,
@@ -1146,7 +925,7 @@
     "fr-FR": "Multimédia",
     "ko-KR": "멀티미디어",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11639-11646)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11672-11679)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5243-5250)"
     ],
     "$id": 22975,
@@ -1172,7 +951,7 @@
     "de-DE": "Bild- und Video-KI-Verfeinerung",
     "fr-FR": "Affinement de l'IA photo et vidéo",
     "ko-KR": "사진 및 비디오 AI 개선",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11687-11699)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11720-11732)"],
     "$id": 38325,
     "$reviewed": {
       "ar-EG": "5220edc8",
@@ -1197,7 +976,7 @@
     "fr-FR": "Analyse des formats",
     "ko-KR": "형식 분석",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11733-11741)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11766-11774)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5292-5300)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5347-5355)"
     ],
@@ -1224,7 +1003,7 @@
     "de-DE": "Auf {name} umgestellt, wurde das ursprüngliche Plug-in derselben Kategorie automatisch deaktiviert",
     "fr-FR": "Basculé sur {name}, le plug-in d'origine de la même catégorie a été automatiquement désactivé",
     "ko-KR": "{name}로 전환되어 원래 동일한 카테고리 플러그인이 자동으로 비활성화되었습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(14907-14934)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15054-15081)"],
     "$id": 31647,
     "$reviewed": {
       "ar-EG": "58c83c28",
@@ -1248,7 +1027,7 @@
     "de-DE": "{name} ermöglicht",
     "fr-FR": "{name} activé",
     "ko-KR": "{name} 활성화됨",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(14977-14991)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15124-15138)"],
     "$id": 31648,
     "$reviewed": {
       "ar-EG": "7878606a",
@@ -1272,7 +1051,7 @@
     "de-DE": "Deaktiviert {name}",
     "fr-FR": "Désactivé {name}",
     "ko-KR": "장애가 있는 {name}",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15084-15098)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15231-15245)"],
     "$id": 31649,
     "$reviewed": {
       "ar-EG": "45e1528f",
@@ -1296,7 +1075,7 @@
     "de-DE": "Die Basis-KI-Engine ist die Kernkomponente des Systems und muss aktiv bleiben. Bitte wechseln Sie direkt zu einer anderen Engine.",
     "fr-FR": "Le moteur d’IA de base est la base du système et doit rester activé. Veuillez passer directement à un autre moteur.",
     "ko-KR": "기본 AI 엔진은 시스템의 핵심 기반이며 활성화된 상태를 유지해야 합니다. 다른 엔진으로 직접 전환해 보세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15666-15703)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15813-15850)"],
     "$id": 28328,
     "$reviewed": {
       "ar-EG": "c5c6a974",
@@ -1321,8 +1100,8 @@
     "fr-FR": "Une nouvelle version du composant a été importée et prendra effet après le redémarrage",
     "ko-KR": "구성 요소의 새 버전을 가져왔으며 다시 시작하면 적용됩니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17302-17319)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27979-27996)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17449-17466)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28126-28143)"
     ],
     "$id": 37575,
     "$reviewed": {
@@ -1347,7 +1126,7 @@
     "de-DE": "Mit der alten Version ({names}) kompatible Funktionskomponenten wurden importiert und können normal verwendet werden; Die neuesten Ressourcen können aktualisiert werden, nachdem eine Verbindung zum Internet hergestellt wurde",
     "fr-FR": "Les composants fonctionnels compatibles avec l'ancienne version ({names}) ont été importés et peuvent être utilisés normalement ; les dernières ressources peuvent être mises à jour après avoir été connectées à Internet",
     "ko-KR": "이전 버전({names})과 호환되는 기능 구성 요소를 가져왔으며 정상적으로 사용할 수 있습니다. 최신 리소스는 인터넷에 연결한 후 업데이트할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17601-17642)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17748-17789)"],
     "$id": 37577,
     "$reviewed": {
       "ar-EG": "51539117",
@@ -1372,8 +1151,8 @@
     "fr-FR": "Les composants fonctionnels compatibles avec les anciennes versions ont été importés et peuvent être utilisés normalement ; les dernières ressources peuvent être mises à jour après avoir été connectées à Internet",
     "ko-KR": "이전 버전과 호환되는 기능 구성 요소를 가져와 정상적으로 사용할 수 있습니다. 최신 리소스는 인터넷에 연결한 후 업데이트할 수 있습니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17720-17752)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28327-28359)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17867-17899)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28474-28506)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(15011-15043)"
     ],
     "$id": 37576,
@@ -1400,8 +1179,8 @@
     "fr-FR": "Package de plug-in hors ligne importé avec succès",
     "ko-KR": "오프라인 플러그인 패키지를 성공적으로 가져왔습니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17807-17820)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28511-28524)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17954-17967)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28658-28671)"
     ],
     "$id": 31414,
     "$reviewed": {
@@ -1426,7 +1205,7 @@
     "de-DE": "Die Komponente „Tiefenverbesserung für Audio & Video“ ist installiert und einsatzbereit",
     "fr-FR": "Le composant d'amélioration approfondie audio et vidéo est installé et prêt",
     "ko-KR": "오디오 및 비디오 심층 향상 구성 요소가 설치되어 준비되었습니다",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(18451-18468)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(18598-18615)"],
     "$id": 39885,
     "$reviewed": {
       "ar-EG": "5a980d13",
@@ -1450,7 +1229,7 @@
     "de-DE": "Die Hauptdateien wurden bereinigt. Verbleibende belegte Dateien werden nach dem Neustart der App automatisch freigegeben.",
     "fr-FR": "Les fichiers principaux ont été nettoyés ; les fichiers encore utilisés seront automatiquement libérés après le redémarrage de l'application.",
     "ko-KR": "주요 파일이 정리되었습니다. 사용 중인 나머지 파일은 앱을 다시 시작한 후 자동으로 해제됩니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19166-19195)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19313-19342)"],
     "$id": 39886,
     "$reviewed": {
       "ar-EG": "bbea840d",
@@ -1475,8 +1254,8 @@
     "fr-FR": "Plug-in désinstallé avec succès",
     "ko-KR": "플러그인이 성공적으로 제거되었습니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19239-19249)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19353-19363)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19386-19396)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19500-19510)"
     ],
     "$id": 31650,
     "$reviewed": {
@@ -1501,7 +1280,7 @@
     "de-DE": "Das Format des Konfigurationsinhalts ist falsch. Bitte prüfen Sie, ob die Klammern, Anführungszeichen und Kommas paarweise übereinstimmen.",
     "fr-FR": "Le format du contenu de configuration est incorrect. Veuillez vérifier si les accolades, les guillemets et les virgules correspondent par paires.",
     "ko-KR": "구성 콘텐츠의 형식이 잘못되었습니다. 중괄호, 따옴표, 쉼표가 쌍으로 일치하는지 확인하세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21287-21318)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21434-21465)"],
     "$id": 31651,
     "$reviewed": {
       "ar-EG": "d82cc350",
@@ -1525,7 +1304,7 @@
     "de-DE": "Das Plug-in-Speicherverzeichnis wurde erfolgreich migriert und die Software muss neu gestartet werden, um die neuen Verzeichnisressourcen zu laden. Alle Schreibvorgänge im aktuellen Plug-in-Center wurden vorübergehend sicherheitsgesperrt.",
     "fr-FR": "Le répertoire de stockage du plug-in a été migré avec succès et le logiciel doit être redémarré pour charger les nouvelles ressources du répertoire. Toutes les opérations d'écriture dans le centre de plug-ins actuel ont été temporairement verrouillées.",
     "ko-KR": "플러그인 스토리지 디렉터리가 성공적으로 마이그레이션되었으며 새 디렉터리 리소스를 로드하려면 소프트웨어를 다시 시작해야 합니다. 현재 플러그인 센터의 모든 쓰기 작업이 일시적으로 안전 잠금되었습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22549-22615)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22696-22762)"],
     "$id": 31405,
     "$reviewed": {
       "ar-EG": "e4020676",
@@ -1549,7 +1328,7 @@
     "de-DE": "Starten Sie jetzt neu",
     "fr-FR": "Redémarrer maintenant",
     "ko-KR": "지금 다시 시작",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22889-22897)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23036-23044)"],
     "$id": 31406,
     "$reviewed": {
       "ar-EG": "a1668f6b",
@@ -1573,7 +1352,7 @@
     "de-DE": "Zurück zur Plugin-Liste",
     "fr-FR": "Revenir à la liste des plugins",
     "ko-KR": "플러그인 목록으로 돌아가기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23460-23470)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23607-23617)"],
     "$id": 22993,
     "$reviewed": {
       "ar-EG": "f5fc113f",
@@ -1597,7 +1376,7 @@
     "de-DE": "Zurückkehren",
     "fr-FR": "Retour",
     "ko-KR": "뒤로",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23558-23564)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23705-23711)"],
     "$id": 22994,
     "$reviewed": {
       "ar-EG": "89b36c09",
@@ -1621,7 +1400,7 @@
     "de-DE": "Plug-in-Center",
     "fr-FR": "Centre de plug-ins",
     "ko-KR": "플러그인 센터",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23815-23823)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23962-23970)"],
     "$id": 22995,
     "$reviewed": {
       "ar-EG": "e2be0706",
@@ -1645,7 +1424,7 @@
     "de-DE": "Konfigurieren Sie Plug-in-Laufzeitparameter und proprietäre Modellkanäle",
     "fr-FR": "Configurer les paramètres d'exécution du plug-in et les canaux de modèle propriétaires",
     "ko-KR": "플러그인 런타임 매개변수 및 독점 모델 채널 구성",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24364-24384)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24511-24531)"],
     "$id": 22996,
     "$reviewed": {
       "ar-EG": "8ebb3311",
@@ -1669,7 +1448,7 @@
     "de-DE": "Verwalten Sie die lokale KI-Engine, Offline-Multimedia-Tools und Format-Parsing-Erweiterungsfunktionen",
     "fr-FR": "Gérez le moteur d'IA local, les outils multimédias hors ligne et les capacités d'extension d'analyse de format.",
     "ko-KR": "로컬 AI 엔진, 오프라인 멀티미디어 도구 및 형식 구문 분석 확장 기능을 관리합니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24404-24435)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24551-24582)"],
     "$id": 22997,
     "$reviewed": {
       "ar-EG": "c1d2d79c",
@@ -1694,8 +1473,8 @@
     "fr-FR": "Mode développeur",
     "ko-KR": "개발자 모드",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24962-24971)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25184-25193)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25109-25118)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25331-25340)"
     ],
     "$id": 28329,
     "$reviewed": {
@@ -1720,7 +1499,7 @@
     "de-DE": "Lokales Entwicklungs-Plug-in erfolgreich importiert",
     "fr-FR": "Plug-in de développement local importé avec succès",
     "ko-KR": "로컬 개발 플러그인을 성공적으로 가져왔습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25665-25679)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25812-25826)"],
     "$id": 28330,
     "$reviewed": {
       "ar-EG": "1958d24f",
@@ -1744,7 +1523,7 @@
     "de-DE": "Wählen Sie das lokale Entwicklungsverzeichnis aus und importieren Sie es",
     "fr-FR": "Sélectionnez le répertoire de développement local et importez",
     "ko-KR": "로컬 개발 디렉터리를 선택하고 가져옵니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26069-26084)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26216-26231)"],
     "$id": 28331,
     "$reviewed": {
       "ar-EG": "f7040d27",
@@ -1768,7 +1547,7 @@
     "de-DE": "Lokales Plugin importieren",
     "fr-FR": "Importer un plugin local",
     "ko-KR": "로컬 플러그인 가져오기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26152-26162)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26299-26309)"],
     "$id": 28332,
     "$reviewed": {
       "ar-EG": "e4ba0627",
@@ -1792,7 +1571,7 @@
     "de-DE": "Das Offline-Plugin-Gesamtpaket wurde erfolgreich exportiert",
     "fr-FR": "Le package total du plug-in hors ligne a été exporté avec succès",
     "ko-KR": "오프라인 플러그인 전체 패키지를 성공적으로 내보냈습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26700-26714)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26847-26861)"],
     "$id": 31410,
     "$reviewed": {
       "ar-EG": "70af7157",
@@ -1816,7 +1595,7 @@
     "de-DE": "Exportieren Sie ein Offline-Bundle (.ffbundle), das alle installierten Plugins und freigegebenen Assets enthält",
     "fr-FR": "Exportez un bundle hors ligne (.ffbundle) contenant tous les plugins installés et les ressources partagées",
     "ko-KR": "설치된 모든 플러그인과 공유 자산이 포함된 오프라인 번들(.ffbundle) 내보내기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27108-27145)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27255-27292)"],
     "$id": 31652,
     "$reviewed": {
       "ar-EG": "fc7ec271",
@@ -1840,7 +1619,7 @@
     "de-DE": "Allgemeines Paket exportieren...",
     "fr-FR": "Exportation du package général...",
     "ko-KR": "일반 패키지를 내보내는 중...",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27312-27325)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27459-27472)"],
     "$id": 31412,
     "$reviewed": {
       "ar-EG": "5cab36ea",
@@ -1864,7 +1643,7 @@
     "de-DE": "Offline-Gesamtpaket exportieren",
     "fr-FR": "Exporter le package total hors ligne",
     "ko-KR": "오프라인 전체 패키지 내보내기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27472-27482)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27619-27629)"],
     "$id": 31413,
     "$reviewed": {
       "ar-EG": "19da0dfc",
@@ -1888,7 +1667,7 @@
     "de-DE": "Offline-Plugin-Paket importieren (.ffp / .zip)",
     "fr-FR": "Importer un package de plug-in hors ligne (.ffp / .zip)",
     "ko-KR": "오프라인 플러그인 패키지 가져오기(.ffp / .zip)",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28905-28930)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29052-29077)"],
     "$id": 28333,
     "$reviewed": {
       "ar-EG": "64f4fc75",
@@ -1912,7 +1691,7 @@
     "de-DE": "Importieren...",
     "fr-FR": "Importation...",
     "ko-KR": "가져오는 중...",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29087-29098)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29234-29245)"],
     "$id": 31415,
     "$reviewed": {
       "ar-EG": "46915f63",
@@ -1936,7 +1715,7 @@
     "de-DE": "Offline-Paket importieren",
     "fr-FR": "Importer un package hors ligne",
     "ko-KR": "오프라인 패키지 가져오기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29237-29246)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29384-29393)"],
     "$id": 28334,
     "$reviewed": {
       "ar-EG": "6a47299e",
@@ -1960,7 +1739,7 @@
     "de-DE": "Plugin Center schließen (Esc)",
     "fr-FR": "Fermer le centre de plugins (Esc)",
     "ko-KR": "플러그인 센터 닫기(Esc)",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29590-29606)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29737-29753)"],
     "$id": 28335,
     "$reviewed": {
       "ar-EG": "875c84cf",
@@ -1984,7 +1763,7 @@
     "de-DE": "Schließen Sie das Plugin-Center",
     "fr-FR": "Fermer le centre de plugins",
     "ko-KR": "플러그인 센터 닫기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29633-29643)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29780-29790)"],
     "$id": 28336,
     "$reviewed": {
       "ar-EG": "c07138f8",
@@ -2008,7 +1787,7 @@
     "de-DE": "Generative Motorkonfiguration",
     "fr-FR": "Configuration du moteur génératif",
     "ko-KR": "생성 엔진 구성",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(30615-30626)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(30762-30773)"],
     "$id": 28337,
     "$reviewed": {
       "ar-EG": "3e2c675c",
@@ -2032,7 +1811,7 @@
     "de-DE": "Extrem schnelle Sprachsynthesekonfiguration",
     "fr-FR": "Configuration de synthèse vocale extrêmement rapide",
     "ko-KR": "매우 빠른 음성 합성 구성",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(31426-31438)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(31573-31585)"],
     "$id": 31829,
     "$reviewed": {
       "ar-EG": "67383abe",
@@ -2056,7 +1835,7 @@
     "de-DE": "Offline-Sprachsynthese und Sprecherverwaltung",
     "fr-FR": "Synthèse vocale hors ligne et gestion des locuteurs",
     "ko-KR": "오프라인 음성 합성 및 스피커 관리",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(32365-32381)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(32512-32528)"],
     "$id": 22999,
     "$reviewed": {
       "ar-EG": "215a608d",
@@ -2080,7 +1859,7 @@
     "de-DE": "Plug-in für personalisierte Konfigurationselemente",
     "fr-FR": "Éléments de configuration personnalisés du plug-in",
     "ko-KR": "플러그인 개인화 구성 항목",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(33142-33154)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(33289-33301)"],
     "$id": 31653,
     "$reviewed": {
       "ar-EG": "20328396",
@@ -2104,7 +1883,7 @@
     "de-DE": "Sie können die Ausführungseinstellungen des Plug-ins über die folgenden Einstellungen anpassen. Nach dem Speichern wird es sofort wirksam und bleibt bestehen.",
     "fr-FR": "Vous pouvez personnaliser les préférences d'exécution du plug-in via les paramètres ci-dessous. Une fois enregistré, il prendra effet immédiatement et sera conservé.",
     "ko-KR": "아래 설정을 통해 플러그인의 실행 기본 설정을 사용자 정의할 수 있습니다. 저장하면 즉시 적용되고 지속됩니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(33290-33329)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(33437-33476)"],
     "$id": 31654,
     "$reviewed": {
       "ar-EG": "b1720212",
@@ -2128,7 +1907,7 @@
     "de-DE": "Bitte geben Sie den Inhalt der Plug-in-Parameterkonfiguration ein (z. B. {\"key\": \"value\"}).",
     "fr-FR": "Veuillez saisir le contenu de configuration des paramètres du plug-in (tel que {\"key\": \"value\"})",
     "ko-KR": "플러그인 매개변수 구성 내용(예: {\"key\": \"value\"})을 입력하세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34004-34039)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34151-34186)"],
     "$id": 31655,
     "$reviewed": {
       "ar-EG": "f3d86da8",
@@ -2153,8 +1932,8 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34664-34670)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(45152-45158)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34811-34817)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(45299-45305)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(32749-32755)",
       "src/renderer/components/subtitles/SubtitleExtractionQueueTab.tsx(13438-13444)",
       "src/renderer/components/subtitles/SubtitleExtractionQueueTab.tsx(7976-7982)"
@@ -2182,7 +1961,7 @@
     "de-DE": "Konfiguration speichern",
     "fr-FR": "Enregistrer la configuration",
     "ko-KR": "구성 저장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34812-34820)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34959-34967)"],
     "$id": 23003,
     "$reviewed": {
       "ar-EG": "557b60ea",
@@ -2206,7 +1985,7 @@
     "de-DE": "Alle Märkte",
     "fr-FR": "Tous les marchés",
     "ko-KR": "모든 시장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(36095-36103)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(36242-36250)"],
     "$id": 28338,
     "$reviewed": {
       "ar-EG": "62d117f6",
@@ -2230,7 +2009,7 @@
     "de-DE": "Installiert",
     "fr-FR": "Installé",
     "ko-KR": "설치됨",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(36692-36699)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(36839-36846)"],
     "$id": 28339,
     "$reviewed": {
       "ar-EG": "e84dd19b",
@@ -2254,7 +2033,7 @@
     "de-DE": "Nach Name oder Beschreibung des Plugins suchen...",
     "fr-FR": "Rechercher le nom ou la description du plugin...",
     "ko-KR": "플러그인 이름 또는 설명 검색...",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(37979-37995)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(38126-38142)"],
     "$id": 23004,
     "$reviewed": {
       "ar-EG": "60ec53bc",
@@ -2278,7 +2057,7 @@
     "de-DE": "Die neue Version ist fertig, die alte Modellbereinigung ist vom System belegt",
     "fr-FR": "La nouvelle version est prête, le nettoyage de l'ancien modèle est occupé par le système",
     "ko-KR": "새 버전이 준비되었으며 이전 모델 정리가 시스템에서 사용됩니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(38840-38861)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(38987-39008)"],
     "$id": 28340,
     "$reviewed": {
       "ar-EG": "12036bc7",
@@ -2302,7 +2081,7 @@
     "de-DE": "🔄 Starten Sie die App jetzt neu, um die Festplatte freizugeben",
     "fr-FR": "🔄 Redémarrez l'application maintenant pour libérer le disque",
     "ko-KR": "🔄 지금 앱을 다시 시작하여 디스크 공간을 확보하세요",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39346-39364)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39493-39511)"],
     "$id": 28341,
     "$reviewed": {
       "ar-EG": "8b886e78",
@@ -2326,7 +2105,7 @@
     "de-DE": "Kein passendes Plugin-Modul gefunden",
     "fr-FR": "Aucun module de plugin correspondant trouvé",
     "ko-KR": "일치하는 플러그인 모듈을 찾을 수 없습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39723-39737)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39870-39884)"],
     "$id": 23005,
     "$reviewed": {
       "ar-EG": "1a479906",
@@ -2350,7 +2129,7 @@
     "de-DE": "Versuchen Sie bitte, die Kategorien zu wechseln oder eine kürzere Stichwortsuche zu verwenden",
     "fr-FR": "Veuillez essayer de changer de catégorie ou d'utiliser une recherche par mot clé plus courte.",
     "ko-KR": "카테고리를 전환하거나 더 짧은 키워드 검색을 사용해 보세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39823-39846)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39970-39993)"],
     "$id": 23006,
     "$reviewed": {
       "ar-EG": "664e2e09",
@@ -2374,7 +2153,7 @@
     "de-DE": "Slot",
     "fr-FR": "Fente",
     "ko-KR": "슬롯",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42762-42770)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42909-42917)"],
     "$id": 31656,
     "$reviewed": {
       "ar-EG": "1557ce0b",
@@ -2398,7 +2177,7 @@
     "de-DE": "{total} integrierte und Erweiterungsmodule geladen",
     "fr-FR": "{total} modules intégrés et d'extension chargés",
     "ko-KR": "{total} 내장 및 확장 모듈이 로드됨",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43979-44003)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44126-44150)"],
     "$id": 23007,
     "$reviewed": {
       "ar-EG": "a4e45376",
@@ -2422,7 +2201,7 @@
     "de-DE": "Rein lokale Offline-Inferenz · Daten-Backhaul ohne Datenschutz",
     "fr-FR": "Inférence hors ligne purement locale · Liaison de données sans confidentialité",
     "ko-KR": "순수 로컬 오프라인 추론 · 개인정보 데이터 백홀 없음",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44079-44100)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44226-44247)"],
     "$id": 23008,
     "$reviewed": {
       "ar-EG": "75596d61",
@@ -2446,7 +2225,7 @@
     "de-DE": "Wechseln Sie die grundlegende semantische Suchmaschine",
     "fr-FR": "Changer de moteur de recherche sémantique de base",
     "ko-KR": "기본 의미 검색 엔진 전환",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44611-44625)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44758-44772)"],
     "$id": 31573,
     "$reviewed": {
       "ar-EG": "d9c4feee",
@@ -2470,7 +2249,7 @@
     "de-DE": "Der Wechsel der Engine erfordert die Neuerstellung von Dateiindizes, was viel Zeit in Anspruch nimmt. Möchten Sie wechseln?",
     "fr-FR": "Changer de moteur nécessite de reconstruire les index de fichiers, ce qui prend beaucoup de temps. Voulez-vous changer ?",
     "ko-KR": "스위칭 엔진을 사용하려면 파일 인덱스를 다시 작성해야 하는데, 이는 많은 시간이 걸립니다. 전환하시겠습니까?",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44843-44872)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(44990-45019)"],
     "$id": 31574,
     "$reviewed": {
       "ar-EG": "4803602a",
@@ -2494,7 +2273,7 @@
     "de-DE": "Wechsel bestätigen",
     "fr-FR": "Confirmer le changement",
     "ko-KR": "스위치 확인",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(45451-45459)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(45598-45606)"],
     "$id": 31575,
     "$reviewed": {
       "ar-EG": "207146a4",
@@ -3815,6 +3594,307 @@
       "ru-RU": "e0971a72"
     }
   },
+  "...": {
+    "en-US": "...",
+    "es-ES": "...",
+    "ar-EG": "...",
+    "pt-PT": "...",
+    "ru-RU": "...",
+    "ja-JP": "...",
+    "de-DE": "...",
+    "fr-FR": "...",
+    "ko-KR": "...",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(95-102)"],
+    "$id": 38619
+  },
+  "普通办公电脑即可流畅运行，无需独立显卡": {
+    "en-US": "An ordinary office computer can run smoothly without a separate graphics card",
+    "es-ES": "Una computadora de oficina común puede funcionar sin problemas sin una tarjeta gráfica separada",
+    "ar-EG": "يمكن لجهاز الكمبيوتر المكتبي العادي أن يعمل بسلاسة دون الحاجة إلى بطاقة رسومات منفصلة",
+    "pt-PT": "Um computador de escritório comum pode funcionar perfeitamente sem uma placa gráfica separada",
+    "ru-RU": "Обычный офисный компьютер может бесперебойно работать без отдельной видеокарты.",
+    "ja-JP": "通常のオフィス コンピュータは、別途グラフィック カードを用意しなくてもスムーズに動作します。",
+    "de-DE": "Ein gewöhnlicher Bürocomputer kann auch ohne separate Grafikkarte flüssig laufen",
+    "fr-FR": "Un ordinateur de bureau ordinaire peut fonctionner sans problème sans carte graphique séparée",
+    "ko-KR": "일반 사무용 컴퓨터는 별도의 그래픽 카드 없이도 원활하게 작동 가능",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(926-949)"],
+    "$id": 38620,
+    "$reviewed": {
+      "ar-EG": "61290701",
+      "de-DE": "6e24dac7",
+      "en-US": "97c1747a",
+      "es-ES": "ca737412",
+      "fr-FR": "8d3a9284",
+      "ja-JP": "57b89b8c",
+      "ko-KR": "b4856482",
+      "pt-PT": "81a44a83",
+      "ru-RU": "9407b5c1"
+    }
+  },
+  "让专业设计稿、相机原片、工程图纸与三维素材像普通图片一样直接看图和搜到": {
+    "en-US": "Let professional design drafts, original camera photos, engineering drawings and 3D materials be viewed and searched directly like ordinary pictures.",
+    "es-ES": "Permita que los borradores de diseños profesionales, las fotografías originales de las cámaras, los dibujos de ingeniería y los materiales 3D se vean y busquen directamente como imágenes normales.",
+    "ar-EG": "اسمح بعرض مسودات التصميم الاحترافية وصور الكاميرا الأصلية والرسومات الهندسية والمواد ثلاثية الأبعاد والبحث فيها مباشرةً مثل الصور العادية.",
+    "pt-PT": "Permita que projetos de design profissional, fotos originais de câmaras, desenhos de engenharia e recursos 3D sejam visualizados e pesquisados diretamente como imagens comuns.",
+    "ru-RU": "Позвольте профессиональным проектам, оригинальным фотографиям с камеры, инженерным чертежам и 3D-материалам просматриваться и выполнять поиск так же, как обычные изображения.",
+    "ja-JP": "プロのデザインドラフト、オリジナルのカメラ写真、エンジニアリング図面、3D マテリアルを、通常の写真と同じように直接表示および検索できます。",
+    "de-DE": "Lassen Sie professionelle Designentwürfe, Originalkamerafotos, technische Zeichnungen und 3D-Materialien direkt wie gewöhnliche Bilder anzeigen und durchsuchen.",
+    "fr-FR": "Laissez les brouillons de conception professionnels, les photos originales de l'appareil photo, les dessins techniques et les matériaux 3D être visualisés et recherchés directement comme des images ordinaires.",
+    "ko-KR": "전문적인 디자인 초안, 원본 카메라 사진, 엔지니어링 도면 및 3D 자료를 일반 사진처럼 직접 보고 검색할 수 있습니다.",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(971-1010)"],
+    "$id": 38621,
+    "$reviewed": {
+      "ar-EG": "992fe0b7",
+      "de-DE": "cc223bf1",
+      "en-US": "7a5947c7",
+      "es-ES": "46aa418c",
+      "fr-FR": "919d0ede",
+      "ja-JP": "88823445",
+      "ko-KR": "bf5f6d64",
+      "pt-PT": "4f225ff8",
+      "ru-RU": "8ea61df4"
+    }
+  },
+  "首次扫描稍慢几秒，之后打开即看无需等待": {
+    "en-US": "The first scan is a few seconds slower, and then you can open it to view without waiting.",
+    "es-ES": "El primer escaneo es unos segundos más lento y luego puedes abrirlo para verlo sin esperar.",
+    "ar-EG": "يكون الفحص الأول أبطأ ببضع ثوانٍ، وبعد ذلك يمكنك فتحه للعرض دون انتظار.",
+    "pt-PT": "A primeira análise demora mais alguns segundos, mas depois pode abrir e visualizar instantaneamente sem esperar.",
+    "ru-RU": "Первое сканирование происходит на несколько секунд медленнее, и тогда его можно открыть для просмотра, не дожидаясь.",
+    "ja-JP": "最初のスキャンは数秒遅くなりますが、その後は待たずに開いて表示できます。",
+    "de-DE": "Der erste Scan ist ein paar Sekunden langsamer, dann können Sie ihn ohne Wartezeit zur Ansicht öffnen.",
+    "fr-FR": "La première analyse est quelques secondes plus lente, puis vous pouvez l'ouvrir pour la visualiser sans attendre.",
+    "ko-KR": "첫 번째 스캔은 몇 초 더 걸리지만, 이후에는 기다리지 않고 바로 열어 볼 수 있습니다.",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1029-1052)"],
+    "$id": 38622,
+    "$reviewed": {
+      "ar-EG": "a266baad",
+      "de-DE": "5771cee2",
+      "en-US": "3bb7df31",
+      "es-ES": "44e96b2f",
+      "fr-FR": "8b1979a4",
+      "ja-JP": "1d79cfde",
+      "ko-KR": "d767860f",
+      "pt-PT": "387e8813",
+      "ru-RU": "c7186795"
+    }
+  },
+  "安装包小于 100 MB，仅在查看对应文件时按需占用少量内存": {
+    "en-US": "The installation package is less than 100 MB and only takes up a small amount of memory as needed when viewing the corresponding files.",
+    "es-ES": "El paquete de instalación ocupa menos de 100 MB y solo ocupa una pequeña cantidad de memoria según sea necesario al visualizar los archivos correspondientes.",
+    "ar-EG": "حجم حزمة التثبيت أقل من 100 ميجابايت ولا تشغل سوى مساحة صغيرة من الذاكرة حسب الحاجة عند عرض الملفات المقابلة.",
+    "pt-PT": "O pacote de instalação tem menos de 100 MB e ocupa apenas uma pequena quantidade de memória conforme necessário ao visualizar os ficheiros correspondentes.",
+    "ru-RU": "Установочный пакет занимает менее 100 МБ и занимает лишь небольшой объем памяти, необходимый при просмотре соответствующих файлов.",
+    "ja-JP": "インストール パッケージは 100 MB 未満で、対応するファイルを表示するときに必要な少量のメモリのみを消費します。",
+    "de-DE": "Das Installationspaket ist weniger als 100 MB groß und belegt bei der Anzeige der entsprechenden Dateien nur wenig Speicher.",
+    "fr-FR": "Le package d'installation fait moins de 100 Mo et n'occupe qu'une petite quantité de mémoire nécessaire lors de la visualisation des fichiers correspondants.",
+    "ko-KR": "설치 패키지는 100MB 미만이며 해당 파일을 볼 때 필요한 만큼의 적은 양의 메모리만 차지합니다.",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1077-1111)"],
+    "$id": 38623,
+    "$reviewed": {
+      "ar-EG": "37bdf67d",
+      "de-DE": "085a8b7b",
+      "en-US": "5a32662d",
+      "es-ES": "16be4a5b",
+      "fr-FR": "87b2ba0b",
+      "ja-JP": "9182f5d0",
+      "ko-KR": "ad01edc9",
+      "pt-PT": "0288a367",
+      "ru-RU": "6929448f"
+    }
+  },
+  "兼容当前系统环境，按需运行": {
+    "en-US": "Compatible with the current system environment and run on demand",
+    "es-ES": "Compatible con el entorno del sistema actual y ejecución bajo demanda",
+    "ar-EG": "متوافق مع بيئة النظام الحالية ويعمل حسب الطلب",
+    "pt-PT": "Compatível com o ambiente atual do sistema e executado sob demanda",
+    "ru-RU": "Совместимость с текущей системной средой и запуск по требованию.",
+    "ja-JP": "現在のシステム環境と互換性があり、オンデマンドで実行可能",
+    "de-DE": "Kompatibel mit der aktuellen Systemumgebung und bei Bedarf lauffähig",
+    "fr-FR": "Compatible avec l'environnement système actuel et exécuté à la demande",
+    "ko-KR": "현재 시스템 환경과 호환되며 주문형으로 실행됩니다.",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1152-1169)"],
+    "$id": 38624,
+    "$reviewed": {
+      "ar-EG": "ad3e5443",
+      "de-DE": "e5c239c1",
+      "en-US": "dedd4072",
+      "es-ES": "24272c62",
+      "fr-FR": "73394eae",
+      "ja-JP": "14a9cd62",
+      "ko-KR": "13f6cdb0",
+      "pt-PT": "484270e9",
+      "ru-RU": "9bd68158"
+    }
+  },
+  "由外部扩展提供额外文件查看与整理能力": {
+    "en-US": "Additional file viewing and organization capabilities provided by external extensions",
+    "es-ES": "Capacidades adicionales de organización y visualización de archivos proporcionadas por extensiones externas",
+    "ar-EG": "إمكانيات إضافية لعرض الملفات وتنظيمها توفرها الامتدادات الخارجية",
+    "pt-PT": "Funcionalidades adicionais de visualização e organização de ficheiros fornecidas por extensões externas",
+    "ru-RU": "Дополнительные возможности просмотра и организации файлов, предоставляемые внешними расширениями.",
+    "ja-JP": "外部拡張機能によって提供される追加のファイル表示および整理機能",
+    "de-DE": "Zusätzliche Dateianzeige- und Organisationsfunktionen durch externe Erweiterungen",
+    "fr-FR": "Capacités supplémentaires d'affichage et d'organisation des fichiers fournies par des extensions externes",
+    "ko-KR": "외부 확장 프로그램을 통해 제공되는 추가 파일 보기 및 구성 기능",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1189-1211)"],
+    "$id": 38625,
+    "$reviewed": {
+      "ar-EG": "e2965b0f",
+      "de-DE": "9f5b2f8a",
+      "en-US": "4bcd01c1",
+      "es-ES": "4c9cd1cf",
+      "fr-FR": "7f0f6071",
+      "ja-JP": "7060aeeb",
+      "ko-KR": "330f5f16",
+      "pt-PT": "3272af42",
+      "ru-RU": "a27ea192"
+    }
+  },
+  "打开对应文件时按需加载": {
+    "en-US": "Load on demand when opening the corresponding file",
+    "es-ES": "Carga bajo demanda al abrir el archivo correspondiente",
+    "ar-EG": "التحميل عند الطلب عند فتح الملف المقابل",
+    "pt-PT": "Carregar a pedido ao abrir o ficheiro correspondente",
+    "ru-RU": "Загрузка по требованию при открытии соответствующего файла",
+    "ja-JP": "対応するファイルを開くときにオンデマンドでロードします",
+    "de-DE": "Laden bei Bedarf beim Öffnen der entsprechenden Datei",
+    "fr-FR": "Chargement à la demande lors de l'ouverture du fichier correspondant",
+    "ko-KR": "해당 파일을 열 때 요청 시 로드",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1228-1243)"],
+    "$id": 38626,
+    "$reviewed": {
+      "ar-EG": "9e823bff",
+      "de-DE": "7d7c7f62",
+      "en-US": "a4b06a92",
+      "es-ES": "d0f66263",
+      "fr-FR": "11f011d2",
+      "ja-JP": "4c25d5f5",
+      "ko-KR": "1c20aae2",
+      "pt-PT": "44a8c542",
+      "ru-RU": "f26da845"
+    }
+  },
+  "在隔离环境中运行，停用后自动释放资源": {
+    "en-US": "Run in an isolated environment and automatically release resources after deactivation",
+    "es-ES": "Ejecute en un entorno aislado y libere recursos automáticamente después de la desactivación.",
+    "ar-EG": "التشغيل في بيئة معزولة وتحرير الموارد تلقائيًا بعد إلغاء التنشيط",
+    "pt-PT": "Executa num ambiente isolado e liberta recursos automaticamente após a desativação",
+    "ru-RU": "Запускайте в изолированной среде и автоматически освобождайте ресурсы после деактивации.",
+    "ja-JP": "隔離された環境で実行し、非アクティブ化後にリソースを自動的に解放します。",
+    "de-DE": "Führen Sie es in einer isolierten Umgebung aus und geben Sie nach der Deaktivierung automatisch Ressourcen frei",
+    "fr-FR": "Exécutez dans un environnement isolé et libérez automatiquement les ressources après la désactivation",
+    "ko-KR": "격리된 환경에서 실행하고 비활성화 후 자동으로 리소스 해제",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(1266-1288)"],
+    "$id": 38627,
+    "$reviewed": {
+      "ar-EG": "986b2782",
+      "de-DE": "ad35954f",
+      "en-US": "6946d9b4",
+      "es-ES": "dcda2c00",
+      "fr-FR": "ff3d54be",
+      "ja-JP": "70212913",
+      "ko-KR": "3f616d9c",
+      "pt-PT": "c940191a",
+      "ru-RU": "447dec65"
+    }
+  },
+  "硬件适配：": {
+    "en-US": "Hardware adaptation:",
+    "es-ES": "Adaptación de hardware:",
+    "ar-EG": "التكيف مع الأجهزة:",
+    "pt-PT": "Adaptação de hardware:",
+    "ru-RU": "Аппаратная адаптация:",
+    "ja-JP": "ハードウェアの適応:",
+    "de-DE": "Hardware-Anpassung:",
+    "fr-FR": "Adaptation matérielle :",
+    "ko-KR": "하드웨어 적응:",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2013-2022)"],
+    "$id": 38628,
+    "$reviewed": {
+      "ar-EG": "0c20a81d",
+      "de-DE": "2e5092d3",
+      "en-US": "a883e64b",
+      "es-ES": "9544f002",
+      "fr-FR": "05424576",
+      "ja-JP": "0a1fcac1",
+      "ko-KR": "5bbbed84",
+      "pt-PT": "f768d089",
+      "ru-RU": "266ec03e"
+    }
+  },
+  "核心收益：": {
+    "en-US": "Core benefits:",
+    "es-ES": "Beneficios principales:",
+    "ar-EG": "الفوائد الأساسية:",
+    "pt-PT": "Benefícios principais:",
+    "ru-RU": "Основные преимущества:",
+    "ja-JP": "主な利点:",
+    "de-DE": "Hauptvorteile:",
+    "fr-FR": "Avantages principaux :",
+    "ko-KR": "핵심 이점:",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2136-2145)"],
+    "$id": 38629,
+    "$reviewed": {
+      "ar-EG": "7850aba7",
+      "de-DE": "1e7f856d",
+      "en-US": "206eca5e",
+      "es-ES": "b4ed5b59",
+      "fr-FR": "2cf86a72",
+      "ja-JP": "41f11024",
+      "ko-KR": "762b53e5",
+      "pt-PT": "85e07c22",
+      "ru-RU": "03940370"
+    }
+  },
+  "耗时预期：": {
+    "en-US": "Estimated time:",
+    "es-ES": "Tiempo estimado:",
+    "ar-EG": "الوقت المقدر:",
+    "pt-PT": "Tempo estimado:",
+    "ru-RU": "Расчетное время:",
+    "ja-JP": "推定所要時間:",
+    "de-DE": "Geschätzte Zeit:",
+    "fr-FR": "Temps estimé :",
+    "ko-KR": "예상 시간:",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2259-2268)"],
+    "$id": 38630,
+    "$reviewed": {
+      "ar-EG": "efa1467a",
+      "de-DE": "7a4facd8",
+      "en-US": "b57fa004",
+      "es-ES": "4d258fc8",
+      "fr-FR": "226fb22c",
+      "ja-JP": "e4a363a3",
+      "ko-KR": "05fe7f10",
+      "pt-PT": "053cbf6b",
+      "ru-RU": "f95bf6aa"
+    }
+  },
+  "资源影响：": {
+    "en-US": "Resource impact:",
+    "es-ES": "Impacto en los recursos:",
+    "ar-EG": "تأثير الموارد:",
+    "pt-PT": "Impacto nos recursos:",
+    "ru-RU": "Влияние ресурса:",
+    "ja-JP": "リソースへの影響:",
+    "de-DE": "Auswirkungen auf die Ressourcen:",
+    "fr-FR": "Impact sur les ressources :",
+    "ko-KR": "자원 영향:",
+    "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(2379-2388)"],
+    "$id": 38631,
+    "$reviewed": {
+      "ar-EG": "19038291",
+      "de-DE": "469936ad",
+      "en-US": "95707c5c",
+      "es-ES": "1ffd0e03",
+      "fr-FR": "b75fe53c",
+      "ja-JP": "0c32519c",
+      "ko-KR": "824c8f0a",
+      "pt-PT": "af576bdb",
+      "ru-RU": "e6aea7a1"
+    }
+  },
   "等待": {
     "en-US": "Wait",
     "es-ES": "Esperar",
@@ -4738,10 +4818,10 @@
     "$files": [
       "src/renderer/components/subtitles/SubtitleModeCPrompt.tsx(3880-3886)",
       "src/renderer/components/subtitles/SubtitleModeCPrompt.tsx(3908-3914)",
-      "src/renderer/components/update/UpdateChangelogDialog.tsx(5633-5639)",
-      "src/renderer/components/update/UpdateChangelogDialog.tsx(6407-6413)",
-      "src/renderer/components/update/UpdateChangelogDialog.tsx(7430-7436)",
-      "src/renderer/components/update/UpdateChangelogDialog.tsx(7571-7577)"
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(5786-5792)",
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(6560-6566)",
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(7728-7734)",
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(7869-7875)"
     ],
     "$id": 40134,
     "$reviewed": {
@@ -4924,6 +5004,19 @@
       "ru-RU": "733e0ea1"
     }
   },
+  "萤核智能文件夹支持双语字幕": {
+    "en-US": "Firefly smart folder supports bilingual subtitles",
+    "es-ES": "La Firefly AI Folder admite subtítulos bilingües",
+    "ar-EG": "يدعم Firefly AI Folder الترجمات ثنائية اللغة",
+    "pt-PT": "A Firefly AI Folder suporta legendas bilíngues",
+    "ru-RU": "Firefly AI Folder поддерживает двуязычные субтитры",
+    "ja-JP": "Firefly AI Folderは二か国語字幕をサポートします",
+    "de-DE": "Firefly AI Folder unterstützt zweisprachige Untertitel",
+    "fr-FR": "Le Firefly AI Folder prend en charge les sous-titres bilingues",
+    "ko-KR": "Firefly AI Folder는 이중 언어 자막을 지원합니다",
+    "$files": ["src/renderer/components/subtitle/BilingualSubtitleHint.tsx(1397-1414)"],
+    "$id": 35583
+  },
   "开启自动更新失败，请稍后重试": {
     "en-US": "Failed to enable automatic updates, please try again later.",
     "es-ES": "No se pudieron habilitar las actualizaciones automáticas. Vuelva a intentarlo más tarde.",
@@ -4934,7 +5027,7 @@
     "de-DE": "Automatische Updates konnten nicht aktiviert werden. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Échec de l'activation des mises à jour automatiques, veuillez réessayer plus tard.",
     "ko-KR": "자동 업데이트를 사용 설정할 수 없습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(2676-2694)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(2748-2766)"],
     "$id": 40128,
     "$reviewed": {
       "ar-EG": "eea47eef",
@@ -4948,6 +5041,19 @@
       "ru-RU": "43eeaa01"
     }
   },
+  "萤核千寻 - 更新日志": {
+    "en-US": "Chihiro Hotaru - Update Log",
+    "es-ES": "Chihiro Hotaru - Registro de actualización",
+    "ar-EG": "شيهيرو هوتارو - تحديث السجل",
+    "pt-PT": "Chihiro Hotaru - Registro de atualização",
+    "ru-RU": "Тихиро Хотару - Журнал обновлений",
+    "ja-JP": "ほたるちひろ - 更新履歴",
+    "de-DE": "Chihiro Hotaru – Protokoll aktualisieren",
+    "fr-FR": "Chihiro Hotaru – Journal de mise à jour",
+    "ko-KR": "치히로 호타루 - 업데이트 로그",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4152-4167)"],
+    "$id": 36026
+  },
   "萤核智能文件夹 - 更新日志": {
     "en-US": "Firefly AI Folder - Release Notes",
     "es-ES": "Firefly AI Folder - Registro de cambios",
@@ -4958,7 +5064,7 @@
     "de-DE": "Firefly AI Folder - Änderungsprotokoll",
     "fr-FR": "Firefly AI Folder - Notes de mise à jour",
     "ko-KR": "형광석 스마트 폴더 - 업데이트 로그",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4032-4050)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4185-4203)"],
     "$id": 40129,
     "$reviewed": {
       "ar-EG": "fdfff8e6",
@@ -4982,7 +5088,7 @@
     "de-DE": "Neueste Version: v{version}",
     "fr-FR": "Dernière version : v{version}",
     "ko-KR": "최신 버전: v{version}",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4121-4141)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4274-4294)"],
     "$id": 40130,
     "$reviewed": {
       "ar-EG": "d621e98d",
@@ -5006,7 +5112,7 @@
     "de-DE": "Der App Store hat eine neue Version veröffentlicht. Bitte gehen Sie zum Store, um die Aktualisierungsanweisungen zu lesen und ein Upgrade durchzuführen",
     "fr-FR": "L'App Store a publié une nouvelle version, veuillez vous rendre sur l'App Store pour vérifier les instructions de mise à jour et effectuer la mise à niveau.",
     "ko-KR": "앱 스토어에서 새 버전이 출시되었습니다. 스토어에 가서 업데이트 지침을 확인하고 업그레이드하세요.",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4789-4818)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4942-4971)"],
     "$id": 40131,
     "$reviewed": {
       "ar-EG": "fe81a1f5",
@@ -5030,7 +5136,7 @@
     "de-DE": "Enthält mehrere Leistungsoptimierungen und Fehlerbehebungen",
     "fr-FR": "Contient plusieurs optimisations de performances et corrections de bugs",
     "ko-KR": "여러 성능 최적화 및 버그 수정이 포함되어 있습니다.",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4840-4857)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4993-5010)"],
     "$id": 40132,
     "$reviewed": {
       "ar-EG": "e391406c",
@@ -5054,7 +5160,7 @@
     "de-DE": "Bitte beziehen Sie dieses Versionsupdate über das System Software Center oder Flatpak",
     "fr-FR": "Veuillez obtenir cette mise à jour de version via System Software Center ou Flatpak",
     "ko-KR": "시스템 소프트웨어 센터 또는 Flatpak을 통해 이 버전 업데이트를 받으십시오.",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(5048-5078)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(5201-5231)"],
     "$id": 40133,
     "$reviewed": {
       "ar-EG": "d4c3aa8c",
@@ -5078,7 +5184,7 @@
     "de-DE": "Gehen Sie zum Aktualisieren zum Microsoft Store",
     "fr-FR": "Accédez au Microsoft Store pour mettre à jour",
     "ko-KR": "업데이트하려면 Microsoft Store로 이동하세요.",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(5927-5952)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6080-6105)"],
     "$id": 40135,
     "$reviewed": {
       "ar-EG": "2668f4e9",
@@ -5102,7 +5208,7 @@
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6129-6136)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6282-6289)"],
     "$id": 40136,
     "$reviewed": {
       "ar-EG": "659d0fe5",
@@ -5126,7 +5232,7 @@
     "de-DE": "Download-Seite kann nicht geöffnet werden",
     "fr-FR": "Impossible d'ouvrir la page de téléchargement",
     "ko-KR": "다운로드 페이지를 열 수 없습니다",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6649-6661)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6947-6959)"],
     "$id": 40137,
     "$reviewed": {
       "ar-EG": "f5b326f9",
@@ -5150,7 +5256,7 @@
     "de-DE": "Neue Version von der offiziellen Website herunterladen",
     "fr-FR": "Télécharger la nouvelle version sur le site officiel",
     "ko-KR": "공식 홈페이지에서 새 버전 다운로드",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6852-6863)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(7150-7161)"],
     "$id": 40138,
     "$reviewed": {
       "ar-EG": "aa183dbc",
@@ -5174,7 +5280,7 @@
     "de-DE": "Automatische Updates starten",
     "fr-FR": "Démarrer les mises à jour automatiques",
     "ko-KR": "자동 업데이트 시작",
-    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(7202-7212)"],
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(7500-7510)"],
     "$id": 40139,
     "$reviewed": {
       "ar-EG": "0137eba6",
@@ -5198,7 +5304,7 @@
     "de-DE": "Wichtige Versionshinweise",
     "fr-FR": "Avis de mise à jour majeure",
     "ko-KR": "중요 버전 업데이트 알림",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3357-3369)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3442-3454)"],
     "$id": 21098,
     "$reviewed": {
       "ar-EG": "6a8c9403",
@@ -5222,7 +5328,7 @@
     "de-DE": "Es wurde eine wesentliche architektonische oder protokollbezogene Weiterentwicklung der App festgestellt. Die aktuelle Version kann die Basisservices nicht mehr bereitstellen; ein Upgrade auf v{version} ist erforderlich, um die Nutzung wieder aufzunehmen.",
     "fr-FR": "Une évolution importante de l'architecture ou du protocole a été détectée ; la version actuelle ne peut plus fournir les services de base. Il est impératif de mettre à niveau vers v{version} pour rétablir le fonctionnement.",
     "ko-KR": "앱에 중대한 아키텍처 또는 프로토콜 변경이 감지되어 현재 버전에서는 기본 서비스를 더 이상 제공할 수 없습니다. v{version}으로 업그레이드해야 사용을 재개할 수 있습니다.",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3494-3572)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3579-3657)"],
     "$id": 21099,
     "$reviewed": {
       "ar-EG": "72e62dc7",
@@ -5246,7 +5352,7 @@
     "de-DE": "Neueste Version",
     "fr-FR": "Dernière version",
     "ko-KR": "최신 버전",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3636-3644)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3721-3729)"],
     "$id": 38326,
     "$reviewed": {
       "ar-EG": "cbeeb1b3",
@@ -5270,7 +5376,7 @@
     "de-DE": "Differenzielle Zuzugsübertragung wird geladen...",
     "fr-FR": "Téléchargement incrémental par différences en cours...",
     "ko-KR": "차등 증분 다운로드 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4172-4187)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4257-4272)"],
     "$id": 21100,
     "$reviewed": {
       "ar-EG": "172ebf61",
@@ -5294,7 +5400,7 @@
     "de-DE": "Geschwindigkeit: {speed}/s",
     "fr-FR": "Vitesse : {speed}/s",
     "ko-KR": "속도: {speed}/s",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4784-4801)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4869-4886)"],
     "$id": 21101,
     "$reviewed": {
       "ar-EG": "4c25c475",
@@ -5317,7 +5423,7 @@
     "de-DE": "Netzwerkausfall beim Herunterladen des Update-Pakets",
     "fr-FR": "Obstacle réseau rencontré lors du téléchargement du paquet de mise à jour",
     "ko-KR": "업데이트 패키지 다운로드 중 네트워크 장애 발생",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5263-5278)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5348-5363)"],
     "$id": 21102,
     "$reviewed": {
       "ar-EG": "3c9cd8d8",
@@ -5341,7 +5447,7 @@
     "de-DE": "Netzwerkzeitüberschreitung oder nicht erreichbar",
     "fr-FR": "Délai d'attente d'expiration de la connexion ou réseau inatteignable",
     "ko-KR": "네트워크 연결 시간 초과 또는 접근 불가",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5344-5358)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5429-5443)"],
     "$id": 21103,
     "$reviewed": {
       "ar-EG": "82309d1e",
@@ -5366,8 +5472,8 @@
     "fr-FR": "Package d'installation introuvable, veuillez le télécharger à nouveau",
     "ko-KR": "설치 패키지를 찾을 수 없습니다. 다시 다운로드하십시오.",
     "$files": [
-      "src/renderer/components/update/UpdateNotification.tsx(7104-7120)",
-      "src/renderer/components/update/UpdateNotification.tsx(7563-7579)"
+      "src/renderer/components/update/UpdateNotification.tsx(7189-7205)",
+      "src/renderer/components/update/UpdateNotification.tsx(7648-7664)"
     ],
     "$id": 40140,
     "$reviewed": {
@@ -5392,7 +5498,7 @@
     "de-DE": "Öffnen Sie das Installationspaket, um das Update abzuschließen",
     "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
     "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7733-7746)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7818-7831)"],
     "$id": 38600,
     "$reviewed": {
       "ar-EG": "230d0dd8",
@@ -5416,7 +5522,7 @@
     "de-DE": "Aufbereiten des Überlagerungshinweises...",
     "fr-FR": "Préparation de l'installation par écrasement en cours...",
     "ko-KR": "자동 덮어쓰기 설치 준비 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8229-8244)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8314-8329)"],
     "$id": 21104,
     "$reviewed": {
       "ar-EG": "b07f18db",
@@ -5440,7 +5546,7 @@
     "de-DE": "Sofort neu starten und aktivieren",
     "fr-FR": "Redémarrer immédiatement pour appliquer les changements",
     "ko-KR": "즉시 재시작하여 적용",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8248-8259)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8333-8344)"],
     "$id": 21105,
     "$reviewed": {
       "ar-EG": "c84d4911",
@@ -5464,7 +5570,7 @@
     "de-DE": "Neuer Suchvorgang läuft...",
     "fr-FR": "Nouvelle détection en cours...",
     "ko-KR": "재탐색 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8859-8872)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8944-8957)"],
     "$id": 21106,
     "$reviewed": {
       "ar-EG": "2ff50898",
@@ -5488,7 +5594,7 @@
     "de-DE": "Verbindung erneut herstellen",
     "fr-FR": "Tenter de reconnecter",
     "ko-KR": "연결 재시도",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8876-8884)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8961-8969)"],
     "$id": 21107,
     "$reviewed": {
       "ar-EG": "0465e950",
@@ -5512,7 +5618,7 @@
     "de-DE": "Update-Paket wird mit hoher Geschwindigkeit heruntergeladen...",
     "fr-FR": "Téléchargement accéléré du paquet de mise à jour en cours...",
     "ko-KR": "고속으로 업데이트 패키지 다운로드 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9110-9126)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9195-9211)"],
     "$id": 21108,
     "$reviewed": {
       "ar-EG": "81e013d4",
@@ -5536,7 +5642,7 @@
     "de-DE": "Website manuell herunterladen",
     "fr-FR": "Téléchargement manuel depuis le site officiel",
     "ko-KR": "공식 웹사이트에서 수동으로 다운로드",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9463-9473)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9670-9680)"],
     "$id": 21109,
     "$reviewed": {
       "ar-EG": "1dcc6fa8",
@@ -5560,7 +5666,7 @@
     "de-DE": "App beenden",
     "fr-FR": "Quitter l'application",
     "ko-KR": "앱에서 종료",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(10123-10131)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(10330-10338)"],
     "$id": 21110,
     "$reviewed": {
       "ar-EG": "25069110",

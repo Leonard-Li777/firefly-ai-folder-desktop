@@ -62,6 +62,8 @@ export interface BuildRankedCandidatesOptions {
   stage3SegmentMap?: Map<string, Stage3SegmentMatchHit>
   /** Phase 1 真实文件名直达召回（workspace_files.name 精确/前缀/子串命中） */
   realNameRankMap?: Map<string, number>
+  /** 是否允许激活汉字拼音文件名打分（仅中文语言启用） */
+  enablePinyin?: boolean
   existingNameMap?: Map<string, NameMapEntry>
   /** 本轮检索解析后的多通道联动门限（省略时回退默认标定常量） */
   thresholds?: ResolvedSearchThresholds
@@ -154,7 +156,9 @@ export function buildRankedCandidates(
         bestPhysicalName = physName
       }
     }
-    const nameBoost = computeNameBoost(bestPhysicalName, smartName, keyword, analyzedForNameBoost)
+    const nameBoost = computeNameBoost(bestPhysicalName, smartName, keyword, analyzedForNameBoost, {
+      enablePinyin: opts.enablePinyin
+    })
     // 防倒挂公理 B-H2：拼音回填词（如「科幻小说」经 fzf 拼音首字母匹配「khxs」）会给
     // smart_name 路径产生 ~0.95 的 nameBoost，正好 ≥ 0.85 从而绕过下方 isExpandedNonLiteral
     // 闸口（闸口看的是 nameBoost < 0.85），导致拼音候选拿无阻尼高分反超物理原词。
@@ -165,18 +169,17 @@ export function buildRankedCandidates(
       bestPhysicalName,
       undefined,
       keyword,
-      analyzedForNameBoost
+      analyzedForNameBoost,
+      { enablePinyin: opts.enablePinyin }
     )
 
-    // 防倒挂公理：若由拼音路召回（拼音索引实际命中），但文件物理名称并未匹配原词（nameBoost < 0.85），
+    // 防倒挂公理：若由拼音路实际有效召回（通过音节边界校验），但文件物理名称并未匹配原词（physicsNameBoost < 0.85），
     // 1. 对其向量与 FTS 贡献同步施加安全阻尼 alpha_expand = 0.50；
     // 2. 施加数学天花板 maxScoreCap = (HYBRID_SEARCH_WEIGHTS.name * 0.82) / (HYBRID_SEARCH_RRF_K + 1)，
     //    确保原词物理文件名命中（如 khxs.txt，nameBoost >= 0.85）在任何通道叠加下总分绝对第一。
-    // 闸条件以「拼音索引实际命中」为准（R1 盲审 B-H1）：planner 无词库、无法凭输入形态区分拼音串与
-    // 英文词，若按 plan.isPinyin 判定，则 budget/docker 等零命中的纯英文查询也会被阻尼+封顶，
-    // 违反 §5.4「英文查询既有语义检索完全不受影响」——零命中时不存在拼音路候选，阻尼前提不成立。
-    const isExpandedNonLiteral =
-      pinyinRankMap !== undefined && pinyinRankMap.size > 0 && physicsNameBoost < 0.85
+    // 闸条件以「通过音节边界校验的拼音命中」为准：未过校验或未执行校验时一律不触发阻尼与封顶，
+    // 与 HybridSearchArbiter.pinyinHit 保持严格一致，保障英文查询语义检索完全不受影响。
+    const isExpandedNonLiteral = (pinyinVerifyMap?.size ?? 0) > 0 && physicsNameBoost < 0.85
     const vectorDamping = isExpandedNonLiteral ? 0.5 : 1.0
     const ftsDamping = isExpandedNonLiteral ? 0.5 : 1.0
     const maxScoreCap = isExpandedNonLiteral
@@ -218,21 +221,70 @@ export function buildRankedCandidates(
       }
     }
     if (lexicalChunks.length > 0) {
-      const seenKeys = new Set<string>()
-      const combined: MatchedChunkItem[] = []
-      for (const lc of lexicalChunks) {
-        const key = `${lc.source ?? 'lex'}:${Math.round(lc.startSec)}:${lc.chunkIndex}`
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key)
-          combined.push(lc)
+      // 跨来源切片去重：
+      // 1. 全来源共享时间轴：按 Math.round(startSec) 去重，保留高优先级来源（stage3 > chunk_tag > vec）；
+      // 2. 同属 file_video_chunks 编号空间（chunk_tag / gemma / 未标 source 的 vec）额外按合法非负 chunkIndex 去重，
+      //    同时避免与 stage3（seg_index）或 wemm_av（20s chunkIdx）的异构编号空间发生误撞。
+      const isVideoChunkIndexSpace = (source?: MatchedChunkItem['source']): boolean => {
+        if (source === undefined) return true
+        switch (source) {
+          case 'gemma':
+          case 'chunk_tag':
+            return true
+          case 'wemm_av':
+          case 'stage3_summary':
+          case 'stage3_speech':
+            return false
+          default: {
+            const _exhaustive: never = source
+            return _exhaustive
+          }
         }
       }
-      for (const vc of vec?.matchedChunks ?? []) {
-        const key = `${vc.source ?? 'vec'}:${Math.round(vc.startSec)}:${vc.chunkIndex}`
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key)
-          combined.push(vc)
+      const seenStartSecs = new Set<number>()
+      const seenVideoChunkIndices = new Set<number>()
+      const seenFallbackKeys = new Set<string>()
+      const combined: MatchedChunkItem[] = []
+      const pushUnique = (item: MatchedChunkItem): void => {
+        const startSecKey = Number.isFinite(item.startSec) ? Math.round(item.startSec) : undefined
+        const inVideoChunkSpace = isVideoChunkIndexSpace(item.source)
+        const chunkIndexKey =
+          inVideoChunkSpace && Number.isFinite(item.chunkIndex) && item.chunkIndex >= 0
+            ? item.chunkIndex
+            : undefined
+        const fallbackKey =
+          startSecKey === undefined && chunkIndexKey === undefined
+            ? `${item.source ?? 'unknown'}:${item.chunkIndex}`
+            : undefined
+
+        const dupByStart = startSecKey !== undefined && seenStartSecs.has(startSecKey)
+        const dupByChunkIdx =
+          chunkIndexKey !== undefined && seenVideoChunkIndices.has(chunkIndexKey)
+        const dupByFallback = fallbackKey !== undefined && seenFallbackKeys.has(fallbackKey)
+        if (dupByStart || dupByChunkIdx || dupByFallback) {
+          // 传递登记：若 chunk_tag 因同时间轴被 stage3 吸收，仍登记其 chunkIndex，
+          // 防止后续同 chunkIndex 但 startSec 存在小数四舍五入偏差的 gemma 切片漏网
+          if (chunkIndexKey !== undefined) {
+            seenVideoChunkIndices.add(chunkIndexKey)
+          }
+          return
         }
+        if (startSecKey !== undefined) {
+          seenStartSecs.add(startSecKey)
+        }
+        if (chunkIndexKey !== undefined) {
+          seenVideoChunkIndices.add(chunkIndexKey)
+        }
+        if (fallbackKey !== undefined) {
+          seenFallbackKeys.add(fallbackKey)
+        }
+        combined.push(item)
+      }
+      for (const lc of lexicalChunks) {
+        pushUnique(lc)
+      }
+      for (const vc of vec?.matchedChunks ?? []) {
+        pushUnique(vc)
       }
       mergedMatchedChunks = combined
         .slice(0, 12)

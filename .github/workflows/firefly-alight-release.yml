@@ -20,13 +20,13 @@ on:
           - 'candidate'
           - 'official'
       package_kind:
-        description: '安装包形态（app-only=增量轻包 / offline=含内置模型离线完整包）'
+        description: '安装包形态（offline=含内置三插件离线完整包 / app-only=增量轻包）'
         required: false
         type: choice
-        default: 'app-only'
+        default: 'offline'
         options:
-          - 'app-only'
           - 'offline'
+          - 'app-only'
       platform_windows:
         description: '构建 Windows x64 安装包'
         required: false
@@ -55,6 +55,9 @@ permissions:
 concurrency:
   group: firefly-alight-release-${{ github.ref_name }}
   cancel-in-progress: false
+
+env:
+  NODE_OPTIONS: '--max-old-space-size=6144'
 
 jobs:
   # ==============================================================================
@@ -125,7 +128,7 @@ jobs:
         shell: bash
         env:
           IN_CHANNEL: ${{ inputs.release_channel || github.event.client_payload.release_channel || 'candidate' }}
-          IN_PKG_KIND: ${{ inputs.package_kind || github.event.client_payload.package_kind || 'app-only' }}
+          IN_PKG_KIND: ${{ inputs.package_kind || github.event.client_payload.package_kind || 'offline' }}
           IN_WIN: ${{ inputs.platform_windows }}
           IN_MAC: ${{ inputs.platform_macos }}
           IN_LINUX: ${{ inputs.platform_linux }}
@@ -147,7 +150,8 @@ jobs:
       - name: 校验 edition-manifest SSOT 零漂移 & publish-alight 渠道隔离预演
         shell: bash
         run: |
-          node scripts/codegen-edition-manifest.mjs --check
+          npm --prefix /tmp/ts-tool install --no-save --no-audit --no-fund typescript@5.9.3
+          NODE_PATH=/tmp/ts-tool/node_modules node scripts/codegen-edition-manifest.mjs --check
           node pro/scripts/publish-alight.js --target=r2 --dry-run --version="${{ steps.meta.outputs.pkg_version }}"
           node pro/scripts/publish-alight.js --target=github --dry-run --version="${{ steps.meta.outputs.pkg_version }}"
 
@@ -182,20 +186,56 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Install Dependencies
         shell: bash
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Approve Builds & Ensure Electron Binary
+        shell: bash
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          VCINSTALLDIR: ''
+        run: |
+          pnpm approve-builds --all || true
+          pnpm run rebuild:electron-binary
+          pnpm run rebuild:all
+
+      - name: Checkout firefly-resources & proprietary assets
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "semantic.pack" --dir build/extraResources/semantic --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "tags_text_embeddings.bin" --dir build/extraResources/models --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "text-nsfw-config.json" --pattern "text-nsfw-rules.json" --dir build/extraResources/configs --clobber
 
       - name: Build & Package Alight (Windows x64)
         shell: bash
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
+          BUILD_ARCH: x64
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
-          pnpm run build:alight
+          pnpm run install-sharp-cross-platform
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            node pro/scripts/prepare-alight-bundled-plugins.js
+          fi
+          node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
             const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
@@ -205,12 +245,6 @@ jobs:
             }
             console.log('✅ Main bundle generative closure verified: 0 leaks');
           "
-          pnpm run package:alight
-          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
-            pnpm run make:alight:offline
-          else
-            pnpm run make:alight
-          fi
 
       - name: Bundle Integrity Audit (search_free)
         shell: bash
@@ -227,6 +261,8 @@ jobs:
           retention-days: 7
           path: |
             out/make/**/*.exe
+            out/make/**/*.blockmap
+            out/make/**/alight*.yml
             !out/make/**/*uninstall*
 
   # ==============================================================================
@@ -243,9 +279,9 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-14
+            runner: macos-15
           - arch: x64
-            runner: macos-13
+            runner: macos-15-intel
     steps:
       - name: Checkout Desktop Code
         uses: actions/checkout@v4
@@ -268,21 +304,91 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Install Dependencies
         shell: bash
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Approve Builds & Ensure Electron Binary
+        shell: bash
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          BUILD_ARCH: ${{ matrix.arch }}
+        run: |
+          pnpm approve-builds --all || true
+          pnpm run rebuild:electron-binary
+          pnpm run rebuild:sharp
+
+      - name: Rebuild build-time macos-alias for Node.js
+        shell: bash
+        run: |
+          python3 - << 'PYEOF'
+          import ast, pathlib
+          p = pathlib.Path('node_modules/macos-alias/binding.gyp')
+          if p.exists():
+              d = ast.literal_eval(p.read_text())
+              for t in d.get('targets', []):
+                  xs = t.setdefault('xcode_settings', {})
+                  xs['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++20'
+                  flags = [f for f in xs.get('OTHER_CPLUSPLUSFLAGS', []) if not f.startswith('-std=')]
+                  flags.append('-std=c++20')
+                  xs['OTHER_CPLUSPLUSFLAGS'] = flags
+                  cflags = [f for f in t.get('cflags_cc', []) if not f.startswith('-std=')]
+                  cflags.append('-std=c++20')
+                  t['cflags_cc'] = cflags
+              p.write_text(repr(d))
+              print('✅ Patched macos-alias/binding.gyp for C++20 (Node 24)')
+          PYEOF
+          for pkg in macos-alias fs-xattr; do
+            PKG_DIR=""
+            if [ -d "node_modules/$pkg" ]; then
+              PKG_DIR="node_modules/$pkg"
+            else
+              PKG_DIR=$(node -e "try{console.log(require('path').dirname(require.resolve('$pkg/package.json')))}catch{}" 2>/dev/null || true)
+            fi
+            if [ -n "$PKG_DIR" ] && [ -f "$PKG_DIR/binding.gyp" ]; then
+              (cd "$PKG_DIR" && npx --yes node-gyp rebuild)
+            fi
+          done
+          node -e "require('appdmg'); console.log('✅ appdmg & macos-alias verified under Node.js', process.version)"
+
+      - name: Checkout firefly-resources & proprietary assets
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "semantic.pack" --dir build/extraResources/semantic --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "tags_text_embeddings.bin" --dir build/extraResources/models --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "text-nsfw-config.json" --pattern "text-nsfw-rules.json" --dir build/extraResources/configs --clobber
 
       - name: Build & Package Alight (macOS ${{ matrix.arch }})
         shell: bash
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
+          BUILD_ARCH: ${{ matrix.arch }}
           TARGET_ARCH: ${{ matrix.arch }}
+          CXXFLAGS: '-std=c++20'
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
-          pnpm run build:alight
+          pnpm run install-sharp-cross-platform
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            node pro/scripts/prepare-alight-bundled-plugins.js
+          fi
+          node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
             const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
@@ -292,12 +398,6 @@ jobs:
             }
             console.log('✅ Main bundle generative closure verified: 0 leaks');
           "
-          pnpm run package:alight
-          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
-            pnpm run make:alight:offline
-          else
-            pnpm run make:alight
-          fi
 
       - name: Bundle Integrity Audit (search_free)
         shell: bash
@@ -315,6 +415,8 @@ jobs:
           path: |
             out/make/**/*.dmg
             out/make/**/*.zip
+            out/make/**/*.blockmap
+            out/make/**/alight*.yml
 
   # ==============================================================================
   # Stage B-3: Linux (x64 + arm64) 构建 (FIREFLY_EDITION=search_free)
@@ -330,7 +432,7 @@ jobs:
       matrix:
         include:
           - arch: x64
-            runner: ubuntu-latest
+            runner: ubuntu-22.04
           - arch: arm64
             runner: ubuntu-22.04-arm
     steps:
@@ -361,21 +463,56 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Install Dependencies
         shell: bash
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Approve Builds & Ensure Electron Binary
+        shell: bash
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          BUILD_ARCH: ${{ matrix.arch }}
+        run: |
+          pnpm approve-builds --all || true
+          pnpm run rebuild:electron-binary
+
+      - name: Checkout firefly-resources & proprietary assets
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "semantic.pack" --dir build/extraResources/semantic --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "tags_text_embeddings.bin" --dir build/extraResources/models --clobber
+          gh release download proprietary --repo "Leonard-Li777/firefly-resources-private" --pattern "text-nsfw-config.json" --pattern "text-nsfw-rules.json" --dir build/extraResources/configs --clobber
 
       - name: Build & Package Alight (Linux ${{ matrix.arch }})
         shell: bash
         env:
           FIREFLY_EDITION: search_free
           NODE_ENV: production
+          BUILD_ARCH: ${{ matrix.arch }}
           TARGET_ARCH: ${{ matrix.arch }}
           ALIGHT_PACKAGE_KIND: ${{ needs.plan.outputs.package_kind }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
         run: |
-          pnpm run build:alight
+          pnpm run install-sharp-cross-platform
+          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
+            node pro/scripts/prepare-alight-bundled-plugins.js
+          fi
+          node pro/scripts/run.js make-installers.js
           node -e "
             const { checkMainBundleGenerativeClosure } = require('./pro/scripts/verify-bundle-integrity.js');
             const res = checkMainBundleGenerativeClosure('out_build/main/bundle-module-ids.json', 'search_free');
@@ -385,12 +522,6 @@ jobs:
             }
             console.log('✅ Main bundle generative closure verified: 0 leaks');
           "
-          pnpm run package:alight
-          if [ "$ALIGHT_PACKAGE_KIND" = "offline" ]; then
-            pnpm run make:alight:offline
-          else
-            pnpm run make:alight
-          fi
 
       - name: Bundle Integrity Audit (search_free)
         shell: bash
@@ -409,21 +540,268 @@ jobs:
             out/make/**/*.deb
             out/make/**/*.rpm
             out/make/**/*.AppImage
+            out/make/**/*.blockmap
+            out/make/**/alight*.yml
+
+  # ==============================================================================
+  # Stage B.5: 全平台安装包端到端验收 (E2E Gate: PRIVATE 样本全选批量分析 -> 产出首个已分析文件)
+  # ==============================================================================
+  e2e-windows:
+    name: E2E 验收 Alight · Windows (x64)
+    needs: [plan, build-windows]
+    if: needs.plan.outputs.build_windows == 'true' && needs.build-windows.result == 'success'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install Playwright E2E Runner
+        shell: pwsh
+        run: npm --prefix pro/tests/e2e/release-pkg install --no-audit --no-fund
+
+      - name: Download Windows Alight Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: alight-artifacts-windows-x64
+          path: dist-e2e-win
+
+      - name: Silent Install Alight & Locate Executable
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path "dist-e2e-win" -Recurse -Filter "*.exe" | Where-Object { $_.Name -notlike "*uninstall*" } | Select-Object -First 1
+          if (-not $installer) { throw "未找到 Windows Alight 安装包 (.exe)" }
+          $installDir = "C:\TestAppAlight"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+          Write-Host "Silent installing $($installer.FullName) to $installDir..."
+          Start-Process -FilePath $installer.FullName -ArgumentList "/S", "/D=$installDir" -Wait
+          Start-Sleep -Seconds 6
+          $exe = Get-ChildItem -Path $installDir -Recurse -Filter "*.exe" | Where-Object { $_.Name -match "firefly|alight" -and $_.Name -notmatch "uninstall|elevate|update" } | Select-Object -First 1
+          if (-not $exe) {
+            Get-ChildItem -Path $installDir -Recurse | Select-Object FullName
+            throw "安装目录未找到 Alight 可执行文件: $installDir"
+          }
+          Write-Host "Located Alight executable: $($exe.FullName)"
+          "TEST_APP_EXECUTABLE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run Alight E2E Suite (PRIVATE Workspace -> Select All -> Batch Analyze)
+        shell: pwsh
+        run: npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.alight.config.ts
+
+      - name: Upload Windows Alight E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-e2e-report-windows-x64
+          retention-days: 14
+          path: |
+            pro/tests/e2e/release-pkg/reports/alight-html
+            pro/tests/e2e/release-pkg/reports/alight-logs
+
+  e2e-macos:
+    name: E2E 验收 Alight · macOS (${{ matrix.arch }})
+    needs: [plan, build-macos]
+    if: needs.plan.outputs.build_macos == 'true' && needs.build-macos.result == 'success'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install Playwright E2E Runner
+        shell: bash
+        run: npm --prefix pro/tests/e2e/release-pkg install --no-audit --no-fund
+
+      - name: Download macOS Alight Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: alight-artifacts-macos-${{ matrix.arch }}
+          path: dist-e2e-mac
+
+      - name: Mount DMG, Install App & Locate Executable
+        shell: bash
+        run: |
+          DMG_FILE=$(find dist-e2e-mac -type f -name "*.dmg" | head -n 1)
+          if [ -z "$DMG_FILE" ]; then
+            echo "::error::未找到 macOS Alight DMG 安装包"
+            exit 1
+          fi
+          hdiutil attach "$DMG_FILE" -mountpoint /tmp/alight-mount -nobrowse -quiet
+          APP_PATH=$(find /tmp/alight-mount -maxdepth 2 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::DMG 内未找到 .app"
+            exit 1
+          fi
+          APP_BASENAME=$(basename "$APP_PATH")
+          rm -rf "/Applications/$APP_BASENAME"
+          cp -R "$APP_PATH" /Applications/
+          hdiutil detach /tmp/alight-mount -quiet || true
+          INSTALLED_APP="/Applications/$APP_BASENAME"
+          EXEC_NAME=$(defaults read "$INSTALLED_APP/Contents/Info.plist" CFBundleExecutable 2>/dev/null || echo "firefly-alight")
+          EXECUTABLE="$INSTALLED_APP/Contents/MacOS/$EXEC_NAME"
+          chmod +x "$EXECUTABLE" || true
+          echo "Located Alight executable: $EXECUTABLE"
+          echo "TEST_APP_EXECUTABLE=$EXECUTABLE" >> "$GITHUB_ENV"
+
+      - name: Run Alight E2E Suite (PRIVATE Workspace -> Select All -> Batch Analyze)
+        shell: bash
+        run: npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.alight.config.ts
+
+      - name: Upload macOS Alight E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-e2e-report-macos-${{ matrix.arch }}
+          retention-days: 14
+          path: |
+            pro/tests/e2e/release-pkg/reports/alight-html
+            pro/tests/e2e/release-pkg/reports/alight-logs
+
+  e2e-linux:
+    name: E2E 验收 Alight · Linux (${{ matrix.arch }})
+    needs: [plan, build-linux]
+    if: needs.plan.outputs.build_linux == 'true' && needs.build-linux.result == 'success'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    steps:
+      - name: Checkout Desktop Code (Pinned)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: Checkout Private Pro Module (Pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ needs.plan.outputs.pro_sha }}
+
+      - name: Install Linux GUI/Xvfb Runtime Dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 libgtk-3-0 libnss3 libgbm1 libsecret-1-0 libnotify4 libxss1 libasound2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install Playwright E2E Runner
+        shell: bash
+        run: npm --prefix pro/tests/e2e/release-pkg install --no-audit --no-fund
+
+      - name: Download Linux Alight Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: alight-artifacts-linux-${{ matrix.arch }}
+          path: dist-e2e-linux
+
+      - name: Install DEB Package & Locate Executable
+        shell: bash
+        run: |
+          DEB_FILE=$(find dist-e2e-linux -type f -name "*.deb" | head -n 1)
+          if [ -z "$DEB_FILE" ]; then
+            echo "::error::未找到 Linux Alight DEB 安装包"
+            exit 1
+          fi
+          sudo dpkg -i "$DEB_FILE" || sudo apt-get install -f -y
+          APP_BIN=""
+          for candidate in /usr/bin/firefly-alight /opt/firefly-alight/firefly-alight /usr/lib/firefly-alight/firefly-alight; do
+            if [ -x "$candidate" ]; then
+              APP_BIN="$candidate"
+              break
+            fi
+          done
+          if [ -z "$APP_BIN" ]; then
+            APP_BIN=$(find /usr/bin /opt /usr/lib -maxdepth 3 -iname "*firefly-alight*" -type f -executable 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -z "$APP_BIN" ]; then
+            echo "::error::安装 DEB 后未找到 firefly-alight 可执行文件"
+            exit 1
+          fi
+          echo "Located Alight executable: $APP_BIN"
+          echo "TEST_APP_EXECUTABLE=$APP_BIN" >> "$GITHUB_ENV"
+
+      - name: Run Alight E2E Suite (PRIVATE Workspace -> Select All -> Batch Analyze)
+        shell: bash
+        run: |
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" \
+            npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.alight.config.ts
+
+      - name: Upload Linux Alight E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alight-e2e-report-linux-${{ matrix.arch }}
+          retention-days: 14
+          path: |
+            pro/tests/e2e/release-pkg/reports/alight-html
+            pro/tests/e2e/release-pkg/reports/alight-logs
 
   # ==============================================================================
   # Stage C: 汇总全平台安装包 -> 生成 alight-latest.json -> 双通道隔离发布 (R2 + GitHub)
   # ==============================================================================
   finalize-publish:
     name: 汇总清单与双通道发布 (Stage C)
-    needs: [plan, build-windows, build-macos, build-linux]
+    needs: [plan, build-windows, build-macos, build-linux, e2e-windows, e2e-macos, e2e-linux]
     if: |
       always() &&
       needs.plan.result == 'success' &&
       (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') &&
       (needs.build-macos.result == 'success' || needs.build-macos.result == 'skipped') &&
       (needs.build-linux.result == 'success' || needs.build-linux.result == 'skipped') &&
+      (needs.e2e-windows.result == 'success' || needs.e2e-windows.result == 'skipped') &&
+      (needs.e2e-macos.result == 'success' || needs.e2e-macos.result == 'skipped') &&
+      (needs.e2e-linux.result == 'success' || needs.e2e-linux.result == 'skipped') &&
       !(needs.build-windows.result == 'failure' || needs.build-macos.result == 'failure' || needs.build-linux.result == 'failure') &&
-      !(needs.build-windows.result == 'cancelled' || needs.build-macos.result == 'cancelled' || needs.build-linux.result == 'cancelled')
+      !(needs.build-windows.result == 'cancelled' || needs.build-macos.result == 'cancelled' || needs.build-linux.result == 'cancelled') &&
+      !(needs.e2e-windows.result == 'failure' || needs.e2e-macos.result == 'failure' || needs.e2e-linux.result == 'failure') &&
+      !(needs.e2e-windows.result == 'cancelled' || needs.e2e-macos.result == 'cancelled' || needs.e2e-linux.result == 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -464,14 +842,14 @@ jobs:
             --assert-isolation
           cat dist-alight/alight-latest.json
 
-      - name: Publish Alight Artifacts to Cloudflare R2 (dl.fireflyalight.com)
+      - name: Publish Alight Artifacts to Cloudflare R2 (download.iocn.cn/firefly-alight)
         shell: bash
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           ALIGHT_R2_BUCKET: ${{ secrets.ALIGHT_R2_BUCKET || secrets.R2_BUCKET_NAME }}
-          ALIGHT_R2_PREFIX: ${{ vars.ALIGHT_R2_PREFIX || '' }}
+          ALIGHT_R2_PREFIX: ${{ vars.ALIGHT_R2_PREFIX || 'firefly-alight' }}
           PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
           RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
         run: |

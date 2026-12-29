@@ -7,6 +7,7 @@ import { ipcMain, app, shell, BrowserWindow, nativeImage } from 'electron'
 import { createLimiter, existsAsync, mkdirp, safeUnlink, statOrNull } from '../../infra/fs'
 import { safeClipboard } from '../../utils/safe-clipboard'
 import { resolveAppRegion } from '../worktree-env'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import { iconExtractorClient } from '../icon-extractor-client'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { databaseService } from '../../runtime-services/database/database-service'
@@ -292,8 +293,12 @@ export async function handleOpenDownloadPage(
     }
     return
   }
-  // 下载页跟随当前客户端区域域名（区域表唯一事实源：@firefly/shared 的 SITE_DOMAINS）
-  await shell.openExternal(`${getSiteDomain(resolveAppRegion())}/download`).catch(e => {
+  // 萤核千寻（search_free）直连 fireflyalight.com；完整版跟随区域域名 /download
+  const editionPolicy = getEditionPolicy()
+  const downloadUrl = editionPolicy.isSearchFree
+    ? editionPolicy.identity.websiteOrigin
+    : `${getSiteDomain(resolveAppRegion())}/download`
+  await shell.openExternal(downloadUrl).catch(e => {
     logger.warn(LogCategory.MAIN, '[IPC] 打开下载页面失败:', e)
   })
 }

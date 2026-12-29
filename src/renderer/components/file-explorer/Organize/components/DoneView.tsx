@@ -1,4 +1,5 @@
 import React from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { RescueSuggestedDirectory, SettingsCategory, VirtualDirectoryNode } from '@firefly/types'
 import { OrganizeMode, OrganizeOptions } from '../types'
 import { SplitPane } from '../../../common/SplitPane'
@@ -12,6 +13,7 @@ import { Slider } from '../../../ui/slider'
 import { PersistentTooltip } from '../../../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 import { VDirTree } from './VDirTree'
+import { useDragAutoScroll } from '../hooks/useDragAutoScroll'
 import { OrganizeInlinePreviewPane, isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
 import {
@@ -26,7 +28,11 @@ import {
 import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
 import { useOrganizeStore } from '../../../../stores/organize-store'
 import { useSettingsStore } from '../../../../stores/settings-store'
-import { normalizePathKey, reshapeDirectoryTree } from '../utils/reshape-directory-tree'
+import {
+  computeReshapeDirectoryCounts,
+  normalizePathKey,
+  reshapeDirectoryTree
+} from '../utils/reshape-directory-tree'
 import { extractCleanUnclassifiedFiles } from '../utils/rescue-helpers'
 import {
   SENTINEL_NAMES,
@@ -36,6 +42,50 @@ import {
 } from '@firefly/shared'
 
 const UNCLASSIFIED_NAME = SENTINEL_NAMES.UNCLASSIFIED
+/** 大规模工作区滑块拖动两阶段重塑阈值（> 3,000 文件拖动期仅算计数，松手提交才全量重塑与写盘） */
+const LARGE_RESHAPE_FILE_THRESHOLD = 3000
+
+function buildVirtualDirectoryDeltaFromTree(
+  nodes: VirtualDirectoryNode[],
+  filesMap: Record<number | string, any>
+): {
+  files: Array<{ fileId: number; relativePath: string }>
+  replaceFileIds: number[]
+} {
+  const files: Array<{ fileId: number; relativePath: string }> = []
+
+  const walk = (list: VirtualDirectoryNode[], parentPath = '') => {
+    for (const node of list || []) {
+      if (!node || isUnclassifiedNodeName(node.name)) continue
+      const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name
+      const normPath = normalizePathKey(currentPath)
+      const nodeFiles = Array.isArray(node.files) ? node.files : []
+      const subs = Array.isArray(node.subdirectories) ? node.subdirectories : []
+      if (nodeFiles.length > 0 && normPath) {
+        for (const f of nodeFiles) {
+          const rawId = Number(f?.fileId ?? f?.id)
+          if (Number.isFinite(rawId) && rawId > 0) {
+            files.push({ fileId: rawId, relativePath: normPath })
+          }
+        }
+      }
+      if (subs.length > 0) {
+        walk(subs, currentPath)
+      }
+    }
+  }
+  walk(nodes)
+
+  const replaceFileIds: number[] = []
+  for (const key of Object.keys(filesMap || {})) {
+    const num = Number(key)
+    if (Number.isFinite(num) && num > 0) {
+      replaceFileIds.push(num)
+    }
+  }
+
+  return { files, replaceFileIds }
+}
 
 export function DoneView({
   tree,
@@ -265,6 +315,38 @@ export function DoneView({
     [tree, activeLanguage]
   )
 
+  const unclassifiedScrollRef = React.useRef<HTMLDivElement | null>(null)
+  const { handleDragOver: handleUnclassifiedDragOver, stopAutoScroll: stopUnclassifiedAutoScroll } =
+    useDragAutoScroll(unclassifiedScrollRef)
+
+  const unclassifiedVirtualizer = useVirtualizer({
+    count: unclassifiedFiles.length,
+    getScrollElement: () => unclassifiedScrollRef.current,
+    estimateSize: () => 34,
+    overscan: 12,
+    initialRect: { width: 400, height: 600 },
+    observeElementRect: (instance, cb) => {
+      const el = instance.scrollElement
+      if (!el) return
+      const update = () => {
+        const rect = el.getBoundingClientRect()
+        cb({
+          width: rect.width > 0 ? rect.width : 400,
+          height: rect.height > 0 ? rect.height : 600
+        })
+      }
+      update()
+      if (typeof ResizeObserver === 'undefined') return
+      const ro = new ResizeObserver(update)
+      ro.observe(el)
+      return () => ro.disconnect()
+    },
+    getItemKey: idx => {
+      const f = unclassifiedFiles[idx]
+      return `unclassified-${f?.fileId ?? f?.id ?? idx}`
+    }
+  })
+
   const unmatchedCount = unclassifiedFiles.length
 
   const showUnclassified = unclassifiedFiles.length > 0
@@ -284,15 +366,77 @@ export function DoneView({
   const setUnmatchedCount = useOrganizeStore(s => s.setUnmatchedCount)
   const setUserPinnedFileMap = useOrganizeStore(s => s.setUserPinnedFileMap)
 
-  // 组件卸载时无条件 flush 挂起的滑块落盘（若已触发 handleSave/skipEmptyDirs 则已被 cancel，自然 no-op）
+  // 组件卸载时无条件 flush 挂起的滑块落盘（含前端旧兜底与主进程差量队列）
+  const currentVDirIdRef = React.useRef<number | undefined>(currentVDir?.id)
+  currentVDirIdRef.current = currentVDir?.id
   React.useEffect(() => {
     return () => {
       useOrganizeStore.getState().flushPendingReshapeSync()
+      const vdirId = currentVDirIdRef.current
+      if (vdirId && window.electronAPI?.virtualDirectory?.flushVirtualDirectory) {
+        void window.electronAPI.virtualDirectory.flushVirtualDirectory(vdirId).catch(err => {
+          logger.warn(LogCategory.FILE_ORGANIZATION, '卸载刷盘挂起差量失败:', err)
+        })
+      }
     }
   }, [])
 
-  // 纯前端内存重塑处理函数（内存更新同步即时，SQLite 落盘走 Store 共享 300ms 尾沿防抖）
-  const handleReshape = React.useCallback(
+  const isLargeWorkspaceReshape = React.useMemo(
+    () => Object.keys(filesMap || {}).length > LARGE_RESHAPE_FILE_THRESHOLD,
+    [filesMap]
+  )
+
+  const dispatchReshapePersist = React.useCallback(
+    (reshapedTree: VirtualDirectoryNode[]) => {
+      if (!currentVDir?.id || reshapedTree.length === 0) return
+      const targetVDirId = currentVDir.id
+      const skipEmpty = Boolean(options?.skipEmptyDirs)
+      const treeToSync = skipEmpty ? filterEmptyDirectoryNodes(reshapedTree) : reshapedTree
+
+      // 优先走主进程差量 300ms 尾沿合并队列（零全树序列化）；若老环境未注入则回退旧防抖写盘
+      if (window.electronAPI?.virtualDirectory?.commitVirtualDirectoryDelta) {
+        const delta = buildVirtualDirectoryDeltaFromTree(treeToSync, filesMap)
+        window.electronAPI.virtualDirectory
+          .commitVirtualDirectoryDelta({
+            virtualDirectoryId: targetVDirId,
+            files: delta.files,
+            replaceFileIds: delta.replaceFileIds
+          })
+          .then(() => {
+            window.dispatchEvent(
+              new CustomEvent('vdir:updated', { detail: { vdirId: targetVDirId } })
+            )
+            window.dispatchEvent(
+              new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })
+            )
+          })
+          .catch(err => {
+            logger.warn(LogCategory.FILE_ORGANIZATION, '滑块重塑差量提交失败:', err)
+          })
+        return
+      }
+
+      useOrganizeStore.getState().scheduleReshapeSync(() => {
+        window.electronAPI?.virtualDirectory
+          .syncIncrementalDirectoryTree(targetVDirId, treeToSync)
+          .then(() => {
+            window.dispatchEvent(
+              new CustomEvent('vdir:updated', { detail: { vdirId: targetVDirId } })
+            )
+            window.dispatchEvent(
+              new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })
+            )
+          })
+          .catch(err => {
+            logger.warn(LogCategory.FILE_ORGANIZATION, '滑块重塑同步树失败:', err)
+          })
+      }, 300)
+    },
+    [currentVDir?.id, filesMap, options?.skipEmptyDirs]
+  )
+
+  // 完整重塑并派发主进程差量落库（<=3,000 文件即时调用；>3,000 文件在滑块松手 onValueCommit 调用）
+  const handleReshapeCommit = React.useCallback(
     (newY: number, newN: number) => {
       if (!rawMatches || Object.keys(rawMatches).length === 0) return
 
@@ -309,26 +453,7 @@ export function DoneView({
 
       setFinalTree(res.tree)
       setUnmatchedCount(res.unclassifiedCount)
-
-      if (currentVDir?.id && res.tree.length > 0) {
-        const targetVDirId = currentVDir.id
-        const treeToSync = options?.skipEmptyDirs ? filterEmptyDirectoryNodes(res.tree) : res.tree
-        useOrganizeStore.getState().scheduleReshapeSync(() => {
-          window.electronAPI?.virtualDirectory
-            .syncIncrementalDirectoryTree(targetVDirId, treeToSync)
-            .then(() => {
-              window.dispatchEvent(
-                new CustomEvent('vdir:updated', { detail: { vdirId: targetVDirId } })
-              )
-              window.dispatchEvent(
-                new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })
-              )
-            })
-            .catch(err => {
-              logger.warn(LogCategory.FILE_ORGANIZATION, '滑块重塑同步树失败:', err)
-            })
-        }, 300)
-      }
+      dispatchReshapePersist(res.tree)
     },
     [
       draftTree,
@@ -340,8 +465,43 @@ export function DoneView({
       preservedExistingFilesByPath,
       setFinalTree,
       setUnmatchedCount,
-      currentVDir?.id,
-      options?.skipEmptyDirs
+      dispatchReshapePersist
+    ]
+  )
+
+  // 滑块拖动实时响应：>3,000 文件仅调用轻量纯计数函数 computeReshapeDirectoryCounts（零树拷贝、零 IPC）；<=3,000 直接完整重塑
+  const handleReshape = React.useCallback(
+    (newY: number, newN: number) => {
+      if (!rawMatches || Object.keys(rawMatches).length === 0) return
+
+      if (isLargeWorkspaceReshape) {
+        const counts = computeReshapeDirectoryCounts({
+          baseTreeOutline: draftTree && draftTree.length > 0 ? draftTree : tree,
+          rawMatches,
+          filesMap,
+          y: newY,
+          n: newN,
+          userPinnedFileMap,
+          rescuePinnedFileMap,
+          preservedExistingFilesByPath
+        })
+        setUnmatchedCount(counts.unclassifiedCount)
+        return
+      }
+
+      handleReshapeCommit(newY, newN)
+    },
+    [
+      isLargeWorkspaceReshape,
+      draftTree,
+      tree,
+      rawMatches,
+      filesMap,
+      userPinnedFileMap,
+      rescuePinnedFileMap,
+      preservedExistingFilesByPath,
+      setUnmatchedCount,
+      handleReshapeCommit
     ]
   )
 
@@ -456,6 +616,11 @@ export function DoneView({
                   setThresholdScore(val)
                   handleReshape(val, maxCandidatesPerFile || 1)
                 }}
+                onValueCommit={val => {
+                  if (isLargeWorkspaceReshape) {
+                    handleReshapeCommit(val, maxCandidatesPerFile || 1)
+                  }
+                }}
                 trackFill={{ type: 'progress', color: 'var(--primary)' }}
                 accent="primary"
               />
@@ -487,6 +652,11 @@ export function DoneView({
               onChange={val => {
                 setMaxCandidatesPerFile(val)
                 handleReshape(thresholdScore ?? 0.4, val)
+              }}
+              onValueCommit={val => {
+                if (isLargeWorkspaceReshape) {
+                  handleReshapeCommit(thresholdScore ?? 0.4, val)
+                }
               }}
               trackFill={{ type: 'progress', color: '#f59e0b' }}
               accent="amber"
@@ -904,48 +1074,73 @@ export function DoneView({
                         </div>
                       )}
 
-                    <div className="flex-1 overflow-y-auto space-y-1">
-                      {unclassifiedFiles.map((file, idx) => {
-                        const isSelected = isSameOrganizeFile(file, activePreviewFile)
-                        return (
-                          <div
-                            key={`unclassified-${file.fileId || file.id || idx}`}
-                            draggable
-                            onClick={() => handleSelectPreviewFile(file)}
-                            onDragStart={e => {
-                              e.stopPropagation()
-                              const data = { type: 'file', file }
-                              e.dataTransfer.setData('application/json', JSON.stringify(data))
-                              e.dataTransfer.effectAllowed = 'move'
-                            }}
-                            className={cn(
-                              'flex items-center py-1.5 px-2 text-sm text-muted-foreground hover:bg-accent/50 rounded group cursor-grab active:cursor-grabbing select-none transition-colors',
-                              isSelected && 'bg-accent text-accent-foreground font-medium'
-                            )}
-                          >
-                            <FileTypeIcon
-                              path={file.originalPath}
-                              extension={extractFileExtension(file.originalPath || file.name)}
-                              className="w-4 h-4 object-contain mr-2 shrink-0"
-                              fallbackClassName="text-sm text-muted-foreground/60"
-                            />
-                            <span
-                              className="truncate flex-1"
-                              title={
-                                (swapFileNameDisplay
-                                  ? file.name || file.smartName || ''
-                                  : file.smartName || file.name) +
-                                ' · ' +
-                                t('点击预览，或拖动到左侧目录完成归类')
-                              }
+                    <div
+                      ref={unclassifiedScrollRef}
+                      onDragOver={handleUnclassifiedDragOver}
+                      onDrop={stopUnclassifiedAutoScroll}
+                      className="flex-1 overflow-y-auto relative custom-scrollbar"
+                    >
+                      <div
+                        style={{
+                          height: `${unclassifiedVirtualizer.getTotalSize()}px`,
+                          width: '100%',
+                          position: 'relative'
+                        }}
+                      >
+                        {unclassifiedVirtualizer.getVirtualItems().map(vItem => {
+                          const file = unclassifiedFiles[vItem.index]
+                          if (!file) return null
+                          const isSelected = isSameOrganizeFile(file, activePreviewFile)
+                          return (
+                            <div
+                              key={vItem.key}
+                              data-index={vItem.index}
+                              draggable
+                              onClick={() => handleSelectPreviewFile(file)}
+                              onDragStart={e => {
+                                e.stopPropagation()
+                                const data = { type: 'file', file }
+                                e.dataTransfer.setData('application/json', JSON.stringify(data))
+                                e.dataTransfer.effectAllowed = 'move'
+                              }}
+                              onDragEnd={stopUnclassifiedAutoScroll}
+                              style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '32px',
+                                transform: `translateY(${vItem.start}px)`
+                              }}
+                              className={cn(
+                                'flex items-center px-2 text-sm text-muted-foreground hover:bg-accent/50 rounded group cursor-grab active:cursor-grabbing select-none transition-colors overflow-hidden',
+                                isSelected && 'bg-accent text-accent-foreground font-medium'
+                              )}
                             >
-                              {swapFileNameDisplay
-                                ? file.name || file.smartName || ''
-                                : file.smartName || file.name}
-                            </span>
-                          </div>
-                        )
-                      })}
+                              <FileTypeIcon
+                                path={file.originalPath}
+                                extension={extractFileExtension(file.originalPath || file.name)}
+                                className="w-4 h-4 object-contain mr-2 shrink-0"
+                                fallbackClassName="text-sm text-muted-foreground/60"
+                              />
+                              <span
+                                className="truncate flex-1 whitespace-nowrap"
+                                title={
+                                  (swapFileNameDisplay
+                                    ? file.name || file.smartName || ''
+                                    : file.smartName || file.name) +
+                                  ' · ' +
+                                  t('点击预览，或拖动到左侧目录完成归类')
+                                }
+                              >
+                                {swapFileNameDisplay
+                                  ? file.name || file.smartName || ''
+                                  : file.smartName || file.name}
+                              </span>
+                            </div>
+                          )
+                        })}
+                      </div>
                     </div>
 
                     {/* 底部拖拽操作提示：告知用户可直接拖动待归类文件到左侧目录或同级文件旁边 */}

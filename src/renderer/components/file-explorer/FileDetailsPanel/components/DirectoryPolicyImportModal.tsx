@@ -545,16 +545,21 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                         type="button"
                         onClick={() => openExternalLink(p.url)}
                         title={p.url}
-                        className="group flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-primary/5 text-foreground/90 transition-all min-w-0"
+                        className="group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-primary/5 text-foreground/90 transition-all min-w-0 overflow-hidden text-left"
                       >
-                        <span className="inline-flex items-center gap-1.5 font-medium min-w-0">
+                        <span className="inline-flex items-center gap-1.5 font-medium min-w-0 flex-1">
                           <MaterialIcon icon={p.icon} className="text-xs text-primary shrink-0" />
-                          <span className="truncate">{p.name}</span>
-                          {p.noLogin && (
-                            <span className="text-[9px] font-medium px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                              {t('免登录')}
-                            </span>
-                          )}
+                          <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 min-w-0 flex-1">
+                            <span className="shrink-0 max-w-full truncate">{p.name}</span>
+                            {p.noLogin && (
+                              <span
+                                title={t('免登录')}
+                                className="text-[9px] leading-tight font-medium px-1 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 max-w-full truncate"
+                              >
+                                {t('免登录')}
+                              </span>
+                            )}
+                          </span>
                         </span>
                         <MaterialIcon
                           icon="open_in_new"

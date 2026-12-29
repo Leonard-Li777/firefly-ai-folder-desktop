@@ -742,7 +742,7 @@ export function getInitialPlugins(): PluginModuleItem[] {
         }
       },
       description: t(
-        '【录音与视频自动转文字】听懂视频和录音里的说话内容并提取原文字幕，可以直接搜索“某句话是谁说的”。轻量高效，普通电脑即可流畅运行。'
+        '【录音与视频自动转文字】听懂视频和录音里的说话内容并提取原文字幕，可以直接搜索“某句话是谁说的”（原语字幕和双语字幕必须）。轻量高效，普通电脑即可流畅运行。'
       ),
       hardware_requirement: {
         level: 'minimal',
@@ -1112,6 +1112,29 @@ export function getInitialPlugins(): PluginModuleItem[] {
         text: t('较高配置 · 需要独立显卡')
       },
       icon: 'FileImage'
+    },
+    {
+      id: 'decision_model_cpu_onnx',
+      name: t('本地决策模型（CPU ONNX）'),
+      version: '1.0.0',
+      category: 'ai-engine',
+      capability_slot: 'tool',
+      slot_policy: 'multi_active',
+      backend_type: 'omni_onnx',
+      author_code: 'official',
+      author_name: null,
+      availability: 'approved',
+      delist_reason: null,
+      ...buildSeedCatalogFields('decision_model_cpu_onnx'),
+      install_state: 'not_installed',
+      description: t(
+        '【低置信度标签复核与智能归类】纯 CPU 本地运行，零额外显存占用；未安装或关闭时自动回退至确定性规则基线。'
+      ),
+      hardware_requirement: {
+        level: 'minimal',
+        text: t('纯 CPU 运行 · 支持 AVX2 / VNNI / Apple Silicon')
+      },
+      icon: 'Scale'
     }
   ]
 }

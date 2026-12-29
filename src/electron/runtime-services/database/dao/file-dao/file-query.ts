@@ -9,8 +9,10 @@ import {
   getCanonicalConceptName,
   isTagAdmissible,
   normalizeFileExtension,
+  filterSensitiveTagsByPolicy,
   type TagProvenanceGroup
 } from '@firefly/shared'
+import { getEditionPolicy } from '../../../../../shared/edition'
 import { t } from '@app/languages'
 import * as path from 'path'
 import * as fs from 'fs'
@@ -826,8 +828,16 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
         ? resolveTagDisplayNamesSSOT(this.db, Array.from(allTagCodes))
         : ({} as Record<string, string>)
 
+    const sensitiveTagPolicy = getEditionPolicy().getSensitiveTagPolicy()
+
     return rows.map(row => {
-      const tags = row.file_fingerprint ? (tagsByFp.get(row.file_fingerprint) ?? []) : []
+      const rawTags = row.file_fingerprint ? (tagsByFp.get(row.file_fingerprint) ?? []) : []
+      // 读侧敏感标签策略投影：search_free (l1_only) 过滤存量老库 L2+ 敏感子标签
+      const tags = filterSensitiveTagsByPolicy(rawTags, sensitiveTagPolicy, t => ({
+        tagCode: t.id,
+        tagName: t.ft_name,
+        viaParentCode: t.via_parent_code
+      }))
       const dimensionTags = tags.map(t => ({
         tag: t.id ? (displayMap[t.id] ?? t.ft_name ?? '') : t.ft_name || '',
         dimension: dimensionForCode(t.id, t.via_parent_code || '')

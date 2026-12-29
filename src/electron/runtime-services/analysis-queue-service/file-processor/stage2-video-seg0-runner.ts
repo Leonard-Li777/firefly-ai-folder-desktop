@@ -237,7 +237,7 @@ export async function runStage2VideoAndPerceive(params: {
           } else {
             logger.warn(
               LogCategory.ANALYSIS_QUEUE,
-              `[分析队列] 未激活 ASR 插件，跳过音视频字幕提取 (可前往插件中心安装 ASR 语音模型): ${filePath}`
+              `[分析队列] 未激活语音识别模块，跳过音视频字幕提取: ${filePath}`
             )
           }
         } catch (asrSlotErr) {

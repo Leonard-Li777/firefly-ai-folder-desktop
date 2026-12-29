@@ -32,6 +32,8 @@ export interface SliderProps extends Omit<
   accent?: SliderAccent
   /** 数值变化回调（直接回传 number，屏蔽事件对象换算） */
   onChange: (value: number) => void
+  /** 松手或键盘确认提交回调（用于高成本操作防抖/终态重塑） */
+  onValueCommit?: (value: number) => void
 }
 
 // 基础轨道与手势：disabled 态由调用方 disabled 属性驱动
@@ -64,6 +66,10 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
       max = 100,
       value,
       onChange,
+      onValueCommit,
+      onPointerUp,
+      onTouchEnd,
+      onKeyUp,
       ...props
     },
     ref
@@ -91,6 +97,29 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
         max={max}
         value={value}
         onChange={e => onChange(Number(e.target.value))}
+        onPointerUp={e => {
+          onPointerUp?.(e)
+          onValueCommit?.(Number((e.currentTarget as HTMLInputElement).value))
+        }}
+        onTouchEnd={e => {
+          onTouchEnd?.(e)
+          onValueCommit?.(Number((e.currentTarget as HTMLInputElement).value))
+        }}
+        onKeyUp={e => {
+          onKeyUp?.(e)
+          if (
+            e.key === 'ArrowLeft' ||
+            e.key === 'ArrowRight' ||
+            e.key === 'ArrowUp' ||
+            e.key === 'ArrowDown' ||
+            e.key === 'Home' ||
+            e.key === 'End' ||
+            e.key === 'PageUp' ||
+            e.key === 'PageDown'
+          ) {
+            onValueCommit?.(Number((e.currentTarget as HTMLInputElement).value))
+          }
+        }}
         style={{ ...trackStyle, ...styleProp }}
         className={cn(SLIDER_BASE_CLASS, SLIDER_THUMB_CLASS, ACCENT_THUMB_CLASS[accent], className)}
         {...props}

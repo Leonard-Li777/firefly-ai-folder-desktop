@@ -21,6 +21,7 @@ import {
   normalizeWeMMQuotaPolicy,
   ResourceLocator
 } from '@firefly/shared'
+import { resourceArbiter, type ResourceLease } from '../resource-arbiter'
 import {
   DEFAULT_WEMM_QUOTA_POLICY,
   UserTier,
@@ -48,6 +49,11 @@ import {
   type WeMMWaveOrchestratorOptions
 } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import { persistStage3ControlledEgress } from './av-enhance-stage3-persistence'
+import { getDecisionRuntimeSingleton } from './decision-runtime-singleton'
+import {
+  tagVideoTextSegmentsWithDecision,
+  type VideoDecisionCandidateTag
+} from '../video/video-decision-text-tagger'
 import { decompressText } from '../../utils/text-compressor'
 import {
   broadcastAvEnhanceConfigChanged,
@@ -850,10 +856,13 @@ function createDefaultVramArbiter(
     }
   }
 
+  let activeArbiterLease: ResourceLease | null = null
+
   return {
     acquireLease: (workspaceId, jobId, ttlSec) =>
       enqueueOp(async () => {
         mutatingLease = true
+        let acquiredArbiterLeaseThisCall = false
         try {
           const now = Date.now()
           if (activeLease && activeLease.expiresAt <= now) {
@@ -865,6 +874,22 @@ function createDefaultVramArbiter(
               holdingWorkspaceId: activeLease.workspaceId,
               reason: 'lease_held'
             }
+          }
+          if (!activeArbiterLease) {
+            const admission = await resourceArbiter.admit({
+              callerId: `wemm_gpu:${jobId}`,
+              priority: 'P1',
+              targets: ['ai_engine_wemm'],
+              targetModes: { ai_engine_wemm: 'gpu_heavy' },
+              targetDemands: { ai_engine_wemm: { ramMb: 512, vramMb: 2560 } },
+              executionProvider: 'cuda',
+              cancelable: true
+            })
+            if (!admission.admitted) {
+              return { granted: false, reason: admission.reason }
+            }
+            activeArbiterLease = admission.lease
+            acquiredArbiterLeaseThisCall = true
           }
           const reqId = `${jobId}-acquire`
           try {
@@ -934,6 +959,12 @@ function createDefaultVramArbiter(
             }
           }
         } finally {
+          // 防泄漏：本次新获取的 arbiter 租约若因 !res.ok / !parsed / catch 未建立 activeLease，必须立即归还
+          if (acquiredArbiterLeaseThisCall && !activeLease && activeArbiterLease) {
+            const toRelease = activeArbiterLease
+            activeArbiterLease = null
+            void toRelease.release().catch(() => {})
+          }
           mutatingLease = false
         }
       }),
@@ -1059,6 +1090,11 @@ function createDefaultVramArbiter(
           } finally {
             if (activeLease && activeLease.jobId === jobId) {
               activeLease = null
+            }
+            if (activeArbiterLease) {
+              const toRelease = activeArbiterLease
+              activeArbiterLease = null
+              await toRelease.release().catch(() => {})
             }
           }
           void import('../hibernation/module-hibernation-coordinator')
@@ -1720,6 +1756,50 @@ export function createAvEnhanceIpcRuntime(
           segIndex: payload.segIndex,
           egress: payload.egress
         })
+        try {
+          const decisionRuntime = getDecisionRuntimeSingleton()
+          if (decisionRuntime.isReady()) {
+            const seenTagCodes = new Set<string>()
+            const candidateTags: VideoDecisionCandidateTag[] = []
+            for (const tag of payload.egress.tags ?? []) {
+              const rawTagCode = (tag as { tagCode?: string }).tagCode
+              if (typeof rawTagCode !== 'string' || !rawTagCode.trim()) continue
+              const normalized = rawTagCode.trim().toLowerCase()
+              if (seenTagCodes.has(normalized)) continue
+              seenTagCodes.add(normalized)
+              const desc =
+                (tag as { tagValue?: string; tagName?: string }).tagValue ||
+                (tag as { tagName?: string }).tagName ||
+                normalized
+              candidateTags.push({
+                tagCode: normalized,
+                description: desc,
+                viaParentCode: (tag as { viaParentCode?: string | null }).viaParentCode ?? null
+              })
+            }
+            if (candidateTags.length > 0) {
+              const startedAt = Date.now()
+              const tagRes = await tagVideoTextSegmentsWithDecision({
+                db,
+                fileFingerprint: payload.fileFingerprint,
+                workspaceId: payload.workspaceId,
+                port: decisionRuntime.cachingPort,
+                candidateTags
+              })
+              logger.info(
+                LogCategory.AI_SERVICE,
+                `[DecisionVideoTagger] fp=${payload.fileFingerprint} segmentSource=${tagRes.segmentSource} segmentsProcessed=${tagRes.segmentsProcessed} tagsWritten=${tagRes.tagsWritten} latencyMs=${Date.now() - startedAt}`
+              )
+            }
+          }
+        } catch (decisionErr) {
+          logger.warn(
+            LogCategory.AI_SERVICE,
+            `[DecisionVideoTagger] 视频切片决策打标降级跳过 (fp=${payload.fileFingerprint}): ${
+              decisionErr instanceof Error ? decisionErr.message : String(decisionErr)
+            }`
+          )
+        }
         broadcastAvEnhanceStage3Updated({
           workspaceId: payload.workspaceId,
           fileFingerprint: payload.fileFingerprint,

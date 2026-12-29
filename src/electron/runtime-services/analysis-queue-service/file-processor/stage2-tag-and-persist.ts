@@ -8,6 +8,7 @@ import {
 } from '@firefly/shared'
 import { getCpuTargetStage, resolveAchievedStage } from '../../../config/analysis-mode'
 import { databaseService } from '../../database/database-service'
+import { resolveMergedFileGroupInTx } from '../../database/dao/file-dao/file-crud'
 import { resolveUniqueSmartNameWithDb } from '../../database/dao/file-dao/smart-name-unique'
 import { compressTextAsync, compressJsonAsync } from '../../../utils/text-compressor'
 import {
@@ -100,17 +101,23 @@ export async function runStage2TagAndPersist(
   // - document/full 模式下 magikaCategory 来自 MarkitdownServer 的 serverResult.magika（或本地兜底）
   // 否则并行 CPU 阶段提前返回时，从 Server 获取的 magika 数据将无法落库，
   // 导致文件属性面板元数据 Tab 的 Magika 字段缺失
-  // 写入 files.smart_name 前按工作区做同步重名去重（消除 await TOCTOU 间隙，并保护 user 手工重命名）
-  const uniqueSmartName =
-    fileInfo.name && currentWorkspaceId != null
-      ? resolveUniqueSmartNameWithDb(db, fileInfo.name, fileFingerprint, currentWorkspaceId)
-      : fileInfo.name
-  db.prepare(
-    `
+  // 写入 files.smart_name 与 files.file_group 统一收口于单一 BEGIN IMMEDIATE 事务，消除并发 TOCTOU 并保护 user 决策
+  // @pitfall: 覆写 file_group 必须经 resolveMergedFileGroupInTx 合并保留 user_ignored_extensions，且保留 user 更名后的 extension | 详见 docs/specs/extension-reconciliation-omni-magika-ssot-spec.md §2.3
+  const incomingFileGroupJson = JSON.stringify(
+    magikaCategory || { mime_type: getMimeType(enhancedFileType) }
+  )
+  db.transaction(() => {
+    const uniqueSmartName =
+      fileInfo.name && currentWorkspaceId != null
+        ? resolveUniqueSmartNameWithDb(db, fileInfo.name, fileFingerprint, currentWorkspaceId)
+        : fileInfo.name
+    const mergedFileGroup = resolveMergedFileGroupInTx(db, fileFingerprint, incomingFileGroupJson)
+    db.prepare(
+      `
         INSERT INTO files (file_fingerprint, smart_name, smart_name_source, size, extension, file_group, author, description, created_at, modified_at, accessed_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(file_fingerprint) DO UPDATE SET
-          file_group = excluded.file_group,
+          file_group = COALESCE(NULLIF(excluded.file_group, ''), files.file_group),
           smart_name = CASE
             WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.smart_name
             ELSE COALESCE(excluded.smart_name, files.smart_name)
@@ -123,19 +130,20 @@ export async function runStage2TagAndPersist(
           author = COALESCE(excluded.author, files.author),
           description = COALESCE(excluded.description, files.description)
         `
-  ).run(
-    fileFingerprint,
-    uniqueSmartName,
-    cpuNameIsMachine ? 'machine' : null,
-    stats.size,
-    normalizeFileExtension(enhancedFileType),
-    JSON.stringify(magikaCategory || { mime_type: getMimeType(enhancedFileType) }),
-    resolvedAuthor,
-    omniDescription || null,
-    new Date(stats.birthtime).toISOString(),
-    new Date(stats.mtime).toISOString(),
-    new Date(stats.atime).toISOString()
-  )
+    ).run(
+      fileFingerprint,
+      uniqueSmartName,
+      cpuNameIsMachine ? 'machine' : null,
+      stats.size,
+      normalizeFileExtension(enhancedFileType),
+      mergedFileGroup,
+      resolvedAuthor,
+      omniDescription || null,
+      new Date(stats.birthtime).toISOString(),
+      new Date(stats.mtime).toISOString(),
+      new Date(stats.atime).toISOString()
+    )
+  }).immediate()
 
   // 实时保存 CPU 提取完成阶段状态：写入内容、元数据、歌词及阶段状态。
   // 取「当前模式目标阶段」与「已有阶段」的较大值，避免模式切换导致阶段回退

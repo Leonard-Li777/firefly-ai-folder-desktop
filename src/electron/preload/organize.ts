@@ -101,6 +101,18 @@ export const organizeApi = {
       ipcRenderer.invoke('virtual-directory/rename', id, newName),
     replaceFiles: (virtualDirectoryId: number, files: any[]) =>
       ipcRenderer.invoke('virtual-directory/replace-files', virtualDirectoryId, files),
+    commitVirtualDirectoryDelta: (payload: {
+      virtualDirectoryId: number
+      files: Array<{
+        fileId: number
+        relativePath: string
+        meta?: string | null
+        hasExplicitMeta?: boolean
+      }>
+      replaceFileIds?: number[]
+    }) => ipcRenderer.invoke('virtual-directory/commit-delta', payload),
+    flushVirtualDirectory: (virtualDirectoryId?: number) =>
+      ipcRenderer.invoke('virtual-directory/flush', virtualDirectoryId),
     listFiles: (virtualDirectoryId: number) =>
       ipcRenderer.invoke('virtual-directory/list-files', virtualDirectoryId),
     getTreeSnapshotAsTree: (virtualDirectoryId: number) =>
@@ -408,6 +420,41 @@ export const organizeApi = {
       ipcRenderer.invoke('organize-real-directory/match-perspectives-and-structures', request),
     calculateFilePathsCosine: (request: any) =>
       ipcRenderer.invoke('organize-real-directory/calculate-file-paths-cosine', request),
+    pauseCosine: (taskId: string) =>
+      ipcRenderer.invoke('organize-real-directory/pause-cosine', taskId),
+    resumeCosine: (taskId: string) =>
+      ipcRenderer.invoke('organize-real-directory/resume-cosine', taskId),
+    cancelCosine: (taskId: string) =>
+      ipcRenderer.invoke('organize-real-directory/cancel-cosine', taskId),
+    cancelSmartCluster: (taskId: string) =>
+      ipcRenderer.invoke('organize-real-directory/cancel-smart-cluster', taskId),
+    onCosineProgress: (
+      callback: (progress: {
+        taskId: string
+        batchSeq: number
+        phase: 'prepare' | 'matching'
+        processedFiles: number
+        totalFiles: number
+      }) => void
+    ) => {
+      const handler = (_event: any, progress: any) => callback(progress)
+      ipcRenderer.on('organize-real-directory/cosine-progress', handler)
+      return () => ipcRenderer.removeListener('organize-real-directory/cosine-progress', handler)
+    },
+    onSmartClusterProgress: (
+      callback: (progress: {
+        taskId: string
+        batchSeq: number
+        phase: 'prewarm' | 'clustering'
+        completed: number
+        total: number
+      }) => void
+    ) => {
+      const handler = (_event: any, progress: any) => callback(progress)
+      ipcRenderer.on('organize-real-directory/smart-cluster-progress', handler)
+      return () =>
+        ipcRenderer.removeListener('organize-real-directory/smart-cluster-progress', handler)
+    },
     smartClusterHac: (params: {
       workspaceId?: number
       workspaceDirectoryPath?: string
@@ -431,7 +478,11 @@ export const organizeApi = {
       directories: any[]
       intentConfig?: Record<string, unknown> | null
       durationMs: number
-      failureReason?: 'jit_partial_timeout' | 'client_timeout' | 'insufficient_files' | 'engine_error'
+      failureReason?:
+        | 'jit_partial_timeout'
+        | 'client_timeout'
+        | 'insufficient_files'
+        | 'engine_error'
       resumable?: boolean
       jitProgress?: { completed: number; total: number; remaining: number }
     }> => ipcRenderer.invoke('organize-real-directory/smart-cluster-hac', params),

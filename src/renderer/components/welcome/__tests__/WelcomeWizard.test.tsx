@@ -47,7 +47,10 @@ vi.mock('@stores/settings-store', () => {
   const useSettingsStore: any = (selector?: any) =>
     selector ? selector(settingsState) : settingsState
   useSettingsStore.getState = () => settingsState
-  return { useSettingsStore }
+  return {
+    useSettingsStore,
+    useConfigValue: vi.fn(() => 'zh-CN')
+  }
 })
 
 vi.mock('../common/Header', () => ({
@@ -301,7 +304,6 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
     expect(screen.queryByText('智能起名与总结')).toBeNull()
     expect(screen.queryByText('轻巧办公版（无需独立显卡，低内存占用）')).toBeNull()
     unmount()
-
     ;(window as any).electronAPI.detectSystemResources.mockResolvedValue({
       totalMemGB: 32,
       totalMemMB: 32768,

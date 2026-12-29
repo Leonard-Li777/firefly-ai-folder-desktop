@@ -10,6 +10,7 @@ import { logger, LogCategory } from '@firefly/shared'
 import { MagikaFileCategory } from '@firefly/types'
 import { shouldTriggerRestartOnFetchError, STATUS_VERIFY_BACKOFF_MS } from './mount-verify-classify'
 import { engineHotUpdateService } from '../engine-hot-update-service'
+import { registerOmniEndpointProvider } from '../../resource-arbiter'
 import type { SlotRecord, HotSwapResult } from '@firefly/shared'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
@@ -31,6 +32,11 @@ import type {
   ClusteringMode,
   OmniClusterDocument,
   OmniClusterResponse,
+  OmniClusterSessionCreateRequest,
+  OmniClusterSessionCreateResponse,
+  OmniClusterSessionAppendRequest,
+  OmniClusterSessionAppendResponse,
+  OmniClusterSessionRunRequest,
   OmniHowNetDescribeResult,
   OmniTextAnalysisResult,
   InspectControlledTagItem,
@@ -48,6 +54,10 @@ import {
   omniAiGetEmbeddingProfile,
   omniAiDescribeHowNet,
   omniAiClusterDocuments,
+  omniAiCreateClusterSession,
+  omniAiAppendClusterSession,
+  omniAiRunClusterSession,
+  omniAiDeleteClusterSession,
   omniAiSearchHybrid,
   omniAiIndexDocuments,
   omniAiInspectAds,
@@ -740,16 +750,27 @@ export class OmniService extends OmniServiceBase {
    * 两阶段停机协议：同步段先捕获身份并断开 SSE / watcher -> SIGTERM 优雅落盘（<=1.5s）-> taskkill /T /F + SIGKILL -> 按 pid/instanceId 撤销发现文件
    */
   public async stop(options?: { internal?: boolean }): Promise<void> {
-    // 停机入口立即推进世代号并重置三态，阻断异步停机窗口期内 in-flight /health 或 clusterDocuments 响应回写陈旧 loaded
+    const resetDecisionRuntimeReady = (): void => {
+      try {
+        const { getDecisionRuntimeSingleton } =
+          require('../../ai/decision-runtime-singleton') as typeof import('../../ai/decision-runtime-singleton')
+        getDecisionRuntimeSingleton().setReady(false)
+      } catch (decErr) {
+        logger.warn(LogCategory.SYSTEM, '[OmniService] 停机重置决策模型就绪态失败:', decErr)
+      }
+    }
+    // 停机入口立即推进世代号并重置三态与决策模型就绪态，阻断异步停机窗口期内 in-flight /health 或 clusterDocuments 响应回写陈旧 loaded
     this.gemmaTextState = 'cold_uninitialized'
     this.hasConfirmedGemmaState = false
     this.gemmaStateEpoch += 1
+    resetDecisionRuntimeReady()
     try {
       await omniLauncherStop(this, options)
     } finally {
       this.gemmaTextState = 'cold_uninitialized'
       this.hasConfirmedGemmaState = false
       this.gemmaStateEpoch += 1
+      resetDecisionRuntimeReady()
     }
   }
 
@@ -1177,6 +1198,46 @@ export class OmniService extends OmniServiceBase {
   }
 
   /**
+   * 创建内存聚类预热会话: POST /api/search/cluster/session/create
+   */
+  public async createClusterSession(
+    options: OmniClusterSessionCreateRequest = {},
+    timeoutMs: number = 15000,
+    signal?: AbortSignal
+  ): Promise<OmniClusterSessionCreateResponse | null> {
+    return omniAiCreateClusterSession(this, options, timeoutMs, signal)
+  }
+
+  /**
+   * 追加并分批量化预热会话向量: POST /api/search/cluster/session/append
+   */
+  public async appendClusterSession(
+    options: OmniClusterSessionAppendRequest,
+    timeoutMs: number = 60000,
+    signal?: AbortSignal
+  ): Promise<OmniClusterSessionAppendResponse | null> {
+    return omniAiAppendClusterSession(this, options, timeoutMs, signal)
+  }
+
+  /**
+   * 执行预热会话 HAC 建树: POST /api/search/cluster/session/run
+   */
+  public async runClusterSession(
+    options: OmniClusterSessionRunRequest,
+    timeoutMs: number = 120000,
+    signal?: AbortSignal
+  ): Promise<OmniClusterResponse | null> {
+    return omniAiRunClusterSession(this, options, timeoutMs, signal)
+  }
+
+  /**
+   * 幂等销毁预热会话: DELETE /api/search/cluster/session/:id
+   */
+  public async deleteClusterSession(sessionId: string, timeoutMs: number = 5000): Promise<boolean> {
+    return omniAiDeleteClusterSession(this, sessionId, timeoutMs)
+  }
+
+  /**
    * OpenHowNet 语义描述查询与自然语言描述句合成 (支柱 3)
    * POST /api/hownet/describe
    */
@@ -1335,3 +1396,6 @@ export const omniService: OmniService = new Proxy({} as OmniService, {
     return Reflect.deleteProperty(OmniService.getInstance(), prop)
   }
 })
+
+// 向 ResourceArbiter 延迟注册 Omni 端点与 Token 读取器，避免反向静态依赖拉入 electron.app
+registerOmniEndpointProvider(omniService)

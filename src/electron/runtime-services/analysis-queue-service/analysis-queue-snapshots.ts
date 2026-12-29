@@ -32,18 +32,25 @@ export function applyVisualTaggerGenerationRecovery(
     includeNeedsAppUpdate: opts?.includeNeedsAppUpdate
   })
   const queueManager = host.getQueueManager()
+  const resumeQueueIfNeeded = () => {
+    host.getVideoSegmentBackfillWorker().resumeFromVisualBreaker()
+    host.wakeVisualBreakerWaiter()
+    if (!host.isRunning() && queueManager) {
+      const hasPending = queueManager.getSnapshot().items.some(i => i.status === 'pending')
+      if (hasPending) {
+        void host.start?.()
+      }
+    }
+    host.getWriteDispatcher().emitUpdate()
+  }
   if (requeued.requeuedQueueCount > 0 && queueManager) {
     // 确保 DB 重投状态先刷入内存队列快照后再恢复后台补全与唤醒主循环，防读取陈旧 pendingItems
     void Promise.resolve(queueManager.loadFromDB()).finally(() => {
-      host.getVideoSegmentBackfillWorker().resumeFromVisualBreaker()
-      host.wakeVisualBreakerWaiter()
-      host.getWriteDispatcher().emitUpdate()
+      resumeQueueIfNeeded()
     })
     return requeued
   }
-  host.getVideoSegmentBackfillWorker().resumeFromVisualBreaker()
-  host.wakeVisualBreakerWaiter()
-  host.getWriteDispatcher().emitUpdate()
+  resumeQueueIfNeeded()
   return requeued
 }
 

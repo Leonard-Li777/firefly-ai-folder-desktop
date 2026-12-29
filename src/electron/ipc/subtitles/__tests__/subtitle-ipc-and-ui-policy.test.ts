@@ -507,4 +507,156 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
     await svc.stopSession({ sessionId: sessionB.sessionId })
     expect(svc.isSubtitleForegroundActive()).toBe(false)
   })
+
+  it('萤核千寻 (bilingualSupported=false) 下完全跳过翻译模型检查与 MT 推理，直接推送原声 ASR 单语字幕', async () => {
+    const patches: any[] = []
+    const checkHealthSpy = vi.fn(async () => ({
+      modelReadiness: 'model_missing' as const,
+      modeCReason: null
+    }))
+    const translateSpy = vi.fn(async () => {
+      throw new Error('search_free 不得调用翻译引擎')
+    })
+    const svc = new SubtitleRuntimeService({
+      db,
+      bilingualSupported: false,
+      asrEngine: {
+        async transcribeWindow() {
+          return {
+            detectedLang: 'zh',
+            cues: [{ startMs: 1_000, endMs: 4_000, text: '同步空间使用教程演示' }]
+          }
+        }
+      },
+      mtEngine: {
+        checkHealth: checkHealthSpy,
+        translateCues: translateSpy
+      },
+      broadcaster: {
+        sendCuePatch: (_winId, evt) => patches.push(evt),
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      },
+      resolveVideoDurationMs: async () => 30_000
+    })
+
+    const res = await svc.startSession(12, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_search_free_asr',
+      filePath: 'F:\\lilun\\Desktop\\同步空间使用教程 [26_2, 3_5] 动画.纪录片.人文.mp4',
+      tgtLang: 'zh-CN',
+      bilingualMode: true,
+      playheadMs: 0
+    })
+
+    expect(res.executionMode).toBe('MODE_A')
+    expect(res.modelReadiness).toBe('ready')
+    expect(res.sessionId).toBeTruthy()
+
+    // 等待 P0 窗口泵送完成首窗 ASR 推送
+    const deadline = Date.now() + 2_000
+    while (patches.length === 0 && Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 20))
+    }
+
+    expect(checkHealthSpy).not.toHaveBeenCalled()
+    expect(translateSpy).not.toHaveBeenCalled()
+    expect(patches.length).toBeGreaterThan(0)
+    expect(patches[0].cues[0].srcText).toBe('同步空间使用教程演示')
+    expect(patches[0].cues[0].tgtText).toBe('同步空间使用教程演示')
+    expect(patches[0].cues[0].trStatus).toBe('TRANSLATED')
+
+    await svc.stopSession({ sessionId: res.sessionId })
+  })
+
+  it('翻译插件已在 DB 激活但引擎未就绪（modelsDir 为非权威兜底）时，返回 MODE_C(modeCReason=null, modelReadiness=ready) 而不误报 model_missing', async () => {
+    const { getTranslationModelSetupService } =
+      await import('../../../runtime-services/ai/translation-model-setup-service')
+    const { modularResourceService } =
+      await import('../../../runtime-services/system/modular-resource-service')
+    const setupSpy = vi
+      .spyOn(getTranslationModelSetupService(), 'resolveModelsDirDetailed')
+      .mockResolvedValue({
+        modelsDir: 'C:\\non-existent-userdata-models',
+        source: 'userdata_fallback',
+        authoritative: false
+      })
+    const moduleSpy = vi
+      .spyOn(modularResourceService, 'getModule')
+      .mockReturnValue({ id: 'video_ai_bilingual_subtitle', install_state: 'active' } as any)
+
+    try {
+      const svc = new SubtitleRuntimeService({
+        db,
+        bilingualSupported: true,
+        asrEngine: {
+          async transcribeWindow() {
+            return { detectedLang: 'en', cues: [] }
+          }
+        },
+        broadcaster: {
+          sendCuePatch: () => {},
+          broadcastJobProgress: () => {},
+          broadcastJobRemoved: () => {}
+        },
+        resolveVideoDurationMs: async () => 30_000
+      })
+
+      const res = await svc.startSession(15, {
+        workspaceId: 1,
+        fileFingerprint: 'fp_engine_unavailable_active_plugin',
+        filePath: 'D:\\videos\\demo.mp4',
+        tgtLang: 'zh-CN',
+        bilingualMode: true,
+        playheadMs: 0
+      })
+
+      expect(res.executionMode).toBe('MODE_C')
+      expect(res.modeCReason).toBeNull()
+      expect(res.modelReadiness).toBe('ready')
+      expect(res.needsUserPromptForQueue).toBe(false)
+    } finally {
+      setupSpy.mockRestore()
+      moduleSpy.mockRestore()
+    }
+  })
+
+  it('P0 窗口泵遇到 422 UNSUPPORTED_LANGUAGE 时立即终止，不再循环重试', async () => {
+    let asrCalls = 0
+    const svc = new SubtitleRuntimeService({
+      db,
+      bilingualSupported: false,
+      asrEngine: {
+        async transcribeWindow() {
+          asrCalls++
+          throw new Error(
+            'Omni ASR HTTP 422: {"error":"Language \'es\' is not supported","code":"UNSUPPORTED_LANGUAGE"}'
+          )
+        }
+      },
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      resolveVideoDurationMs: async () => 60_000,
+      broadcaster: {
+        sendCuePatch: () => {},
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      }
+    })
+
+    const res = await svc.startSession(88, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_unsupported_lang_stop',
+      filePath: 'D:\\unsupported-lang.mp4',
+      srcLang: 'es',
+      tgtLang: 'zh-CN',
+      bilingualMode: false,
+      playheadMs: 0
+    })
+    expect(res.sessionId).toBeTruthy()
+
+    await new Promise(r => setTimeout(r, 120))
+    expect(asrCalls).toBe(1)
+
+    await svc.stopSession({ sessionId: res.sessionId })
+  })
 })

@@ -161,7 +161,8 @@ import { DEFAULT_CATALOG_SEEDS } from '../system/catalog-seeds'
 import { emitRuntimeContextChange } from '../system/workspace-runtime-context-bus'
 import {
   TRANSLATION_PLUGIN_MODULE_ID,
-  getTranslationModelSetupService
+  getTranslationModelSetupService,
+  resolveModelsDirFromStoredInstallPath
 } from '../ai/translation-model-setup-service'
 import {
   ModularResourceService,
@@ -180,6 +181,7 @@ import {
   isDownloadCancelledError,
   mrFlightAcquireResourceDownloadLease
 } from './modular-resource-download-flight'
+import { DECISION_MODULE_ID, unloadDecisionModelSafely } from './decision-plugin-lifecycle'
 
 interface PendingResourceDownloadItem {
   spec: CatalogResourceSpec
@@ -358,10 +360,7 @@ export async function mrInstallerInstallModule(
                 if (!cur) {
                   throw new Error(`未找到模块定义: ${moduleId}`)
                 }
-                liveDao.modules.upsertModuleSync({
-                  id: moduleId,
-                  install_path: installed.modelDir
-                })
+                liveDao.modules.updateInstallPathSync(moduleId, installed.modelDir)
                 liveDao.modules.updateInstallStateSync(moduleId, 'active')
                 host.liveProgress.delete(moduleId)
                 const updated = liveDao.modules.findByIdSync(moduleId) ?? cur
@@ -1393,6 +1392,10 @@ export async function mrInstallerUninstallModule(
 
     const wasActive = record.install_state === 'active'
     const resourcesToDelete: ResourceDownloadRecord[] = []
+    const translationUninstallModelsDir =
+      moduleId === TRANSLATION_PLUGIN_MODULE_ID
+        ? (resolveModelsDirFromStoredInstallPath(record.install_path) ?? undefined)
+        : undefined
 
     // 阶段一：事务内解绑并计算引用计数（含就绪备选同事务原子提升），绝不在事务内做磁盘 I/O
     const tx = db.transaction(() => {
@@ -1409,6 +1412,9 @@ export async function mrInstallerUninstallModule(
         }
       }
       dao.modules.updateInstallStateSync(moduleId, 'not_installed')
+      if (moduleId === TRANSLATION_PLUGIN_MODULE_ID) {
+        dao.modules.updateInstallPathSync(moduleId, null)
+      }
 
       // 若需由健康就绪备选接替，在同一事务内完成状态晋升与 Epoch 翻转
       if (backupToActivate) {
@@ -1448,6 +1454,20 @@ export async function mrInstallerUninstallModule(
     host.liveProgress.delete(moduleId)
 
     // 阶段二：停机释放 Windows mmap 文件句柄后再物理清理
+    if (moduleId === DECISION_MODULE_ID) {
+      const unloadRes = await unloadDecisionModelSafely({
+        cancelInFlightTasks: () => host.cancelDecisionInFlightTasks?.(),
+        requestOmniUnload: signal =>
+          host.requestDecisionUnload ? host.requestDecisionUnload(signal) : Promise.resolve(false),
+        clearLruCache: () => host.clearDecisionLruCache?.()
+      })
+      if (unloadRes.unloadedViaApi) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[ModularResource] 决策模型已通过 /api/v1/decision/unload 释放句柄`
+        )
+      }
+    }
     if (wasActive || host.processManager.isRunning(moduleId)) {
       await host.processManager.stopProcess(moduleId)
     }
@@ -1459,7 +1479,7 @@ export async function mrInstallerUninstallModule(
     // 通用离线翻译插件：清理 {modelsDir}/_translation/hy-mt3-1.8b 模型目录
     if (moduleId === TRANSLATION_PLUGIN_MODULE_ID) {
       await getTranslationModelSetupService()
-        .uninstall()
+        .uninstall(translationUninstallModelsDir)
         .catch(err => {
           logger.warn(
             LogCategory.SYSTEM,

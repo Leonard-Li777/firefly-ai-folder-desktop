@@ -3,9 +3,15 @@ import * as path from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { app } from 'electron'
 import type { LanguageCode } from '@firefly/types'
+import { getEditionPolicy } from '../../shared/edition'
 
 export type AppRegion = 'cn' | 'intl'
-export type RegionSource = 'app_env_file' | 'user_preference' | 'env_override' | 'unconfirmed'
+export type RegionSource =
+  | 'app_env_file'
+  | 'user_preference'
+  | 'env_override'
+  | 'unconfirmed'
+  | 'search_free_default'
 export type RegionConfirmedBy = 'login' | 'offline_license'
 export type DeferredStartupPhase = 'idle' | 'running' | 'ready' | 'degraded'
 export type PeerDataStatus = 'present' | 'absent' | 'unknown'
@@ -130,9 +136,11 @@ export function detectWorktreeName(): string {
     return sanitizeName(process.env.WORKTREE_NAME.trim())
   }
 
-  // 1. 优先从命令行启动参数（如外部唤起的 firefly:// 协议链接）中提取目标 worktree
+  // 1. 优先从命令行启动参数（如外部唤起的 firefly:// 或 firefly-alight:// 协议链接）中提取目标 worktree
   try {
-    const deepLinkArg = process.argv.find(arg => arg.startsWith('firefly://'))
+    const deepLinkArg = process.argv.find(
+      arg => arg.startsWith('firefly://') || arg.startsWith('firefly-alight://')
+    )
     if (deepLinkArg) {
       const parsed = new URL(deepLinkArg)
       const qWorktree = parsed.searchParams.get('worktree')
@@ -750,6 +758,17 @@ export function refreshRegionResolution(userDataDir?: string): void {
     }
   }
 
+  // 萤核千寻（search_free）离线免登录免切区：按时区自动确认，不阻塞冷启动
+  if (!getEditionPolicy().hasCapability('cloud_account')) {
+    regionConfirmed = true
+    confirmedRegion = regionSuggested
+    regionSource = 'search_free_default'
+    regionConfirmedBy = null
+    regionAccountLinked = false
+    appEnvProbeConflictLatched = false
+    return
+  }
+
   const persisted = readPersistedRegionPreference(userDataDir)
 
   // 经合法冲突纠偏写入的 region.json (overrideAppEnv === true) 优先于只读安装目录 app_env.json
@@ -1365,21 +1384,25 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
   const isMainWorktree = !worktreeName || worktreeName === 'main' || worktreeName === 'master'
 
   // 打包模式默认使用统一目录名 firefly-ai-folder_v4（Spec §2.3 / ADR-0083），共享插件/模型/日志；
+  // 萤核千寻（search_free）隔离至 firefly-alight_v1（Spec v2.7.3）；
   // 显式 WORKTREE_NAME 时追加分支后缀隔离测试数据；
   // 非打包开发/测试模式保留 _[env]_[worktree] 隔离后缀，且主分支（main/master）严禁追加 _main/_master 后缀。
   const explicitWorktree = process.env.WORKTREE_NAME && process.env.WORKTREE_NAME.trim()
   const useBareName = isPackaged
   const hasIsolatedWorktree = !isMainWorktree
+  const baseAppPrefix = getEditionPolicy().isSearchFree
+    ? 'firefly-alight_v1'
+    : `firefly-ai-folder_${majorVersion}`
   const appName =
     useBareName && (!explicitWorktree || isMainWorktree)
-      ? `firefly-ai-folder_${majorVersion}`
+      ? baseAppPrefix
       : useBareName
         ? hasIsolatedWorktree
-          ? `firefly-ai-folder_${majorVersion}_${worktreeName}`
-          : `firefly-ai-folder_${majorVersion}`
+          ? `${baseAppPrefix}_${worktreeName}`
+          : baseAppPrefix
         : hasIsolatedWorktree
-          ? `firefly-ai-folder_${majorVersion}_${appEnv}_${worktreeName}`
-          : `firefly-ai-folder_${majorVersion}_${appEnv}`
+          ? `${baseAppPrefix}_${appEnv}_${worktreeName}`
+          : `${baseAppPrefix}_${appEnv}`
 
   app.setName(appName)
 

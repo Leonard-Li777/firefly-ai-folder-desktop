@@ -9,6 +9,7 @@ import {
   DatabaseQuarantinedError,
   DB_QUARANTINED_CODE
 } from '../../runtime-services/database/database-service/shared'
+import { guardIpcHandler } from '../ipc/edition-guard'
 
 export interface IpcMainLike {
   handle(
@@ -52,39 +53,43 @@ export function registerSafeIpcHandler<TArgs extends any[], TResult>(
   handler: (event: IpcMainInvokeEvent, ...args: TArgs) => Promise<TResult> | TResult,
   targetIpcMain: IpcMainLike = ipcMain
 ): void {
-  targetIpcMain.handle(channel, async (event: IpcMainInvokeEvent, ...args: any[]) => {
-    try {
-      return await handler(event, ...(args as TArgs))
-    } catch (err: any) {
-      const code =
-        err instanceof DatabaseNotReadyError
-          ? ERR_DATABASE_NOT_READY
-          : err instanceof DatabaseQuarantinedError
-            ? DB_QUARANTINED_CODE
-            : typeof err?.code === 'string' && getStructuredErrorCodes().has(err.code)
-              ? err.code
-              : typeof err?.message === 'string' && err.message.includes(ERR_REGION_UNRESOLVED)
-                ? ERR_REGION_UNRESOLVED
-                : null
+  const guardedHandler = guardIpcHandler(
+    channel,
+    async (event: IpcMainInvokeEvent, ...args: any[]) => {
+      try {
+        return await handler(event, ...(args as TArgs))
+      } catch (err: any) {
+        const code =
+          err instanceof DatabaseNotReadyError
+            ? ERR_DATABASE_NOT_READY
+            : err instanceof DatabaseQuarantinedError
+              ? DB_QUARANTINED_CODE
+              : typeof err?.code === 'string' && getStructuredErrorCodes().has(err.code)
+                ? err.code
+                : typeof err?.message === 'string' && err.message.includes(ERR_REGION_UNRESOLVED)
+                  ? ERR_REGION_UNRESOLVED
+                  : null
 
-      if (code) {
-        logger.warn(
-          LogCategory.MAIN,
-          `[SafeIpcHandler] 通道 ${channel} 返回结构化门控错误 (${code}): ${err?.message || err}`
-        )
-        if (err instanceof DatabaseQuarantinedError) {
-          return err.toIpcError()
+        if (code) {
+          logger.warn(
+            LogCategory.MAIN,
+            `[SafeIpcHandler] 通道 ${channel} 返回结构化门控错误 (${code}): ${err?.message || err}`
+          )
+          if (err instanceof DatabaseQuarantinedError) {
+            return err.toIpcError()
+          }
+          const envelope: SafeIpcErrorEnvelope = {
+            ok: false,
+            code,
+            message: typeof err?.message === 'string' ? err.message : undefined,
+            ...(typeof err?.repairHint === 'string' ? { repairHint: err.repairHint } : {})
+          }
+          return envelope
         }
-        const envelope: SafeIpcErrorEnvelope = {
-          ok: false,
-          code,
-          message: typeof err?.message === 'string' ? err.message : undefined,
-          ...(typeof err?.repairHint === 'string' ? { repairHint: err.repairHint } : {})
-        }
-        return envelope
+
+        throw err
       }
-
-      throw err
     }
-  })
+  )
+  targetIpcMain.handle(channel, guardedHandler)
 }

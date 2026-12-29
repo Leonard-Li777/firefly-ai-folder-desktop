@@ -116,7 +116,9 @@ function getSlotDefinition(
         policy: 'exclusive_optional',
         icon: '🎙️',
         badgeText: t('选配单选 · 互斥生效'),
-        description: t('听懂音视频里的说话内容并转成文字字幕，可直接按对白搜索文件。'),
+        description: t(
+          '听懂音视频里的说话内容并转成文字字幕，可直接按对白搜索文件（原语字幕和双语字幕必须）。'
+        ),
         order: 20
       }
     case 'voice_tts':
@@ -350,6 +352,10 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   // 过滤后的插件列表（兼顾源码原名、多语言展示名与插件 ID）
   const filteredModules = useMemo(() => {
     return modules.filter(m => {
+      // 核心内置能力不作为可选/可卸载插件暴露在用户插件市场中
+      if (m.id === 'decision_model_cpu_onnx') {
+        return false
+      }
       // 范围筛选：若为已安装视图，排除未安装模块
       if (scope === 'installed' && m.install_state === 'not_installed') {
         return false

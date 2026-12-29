@@ -16,6 +16,8 @@ import * as os from 'node:os'
 import * as zlib from 'node:zlib'
 import { isMainThread, parentPort, workerData, type MessagePort } from 'node:worker_threads'
 import { classifyWorkerErrorKind, type AnalysisErrorKind } from './worker-error-classifier'
+// @pitfall: Worker 线程严禁经由 stage-shared.ts 间接导入（会触发顶层 BrowserWindow 求值崩溃），必须直连零副作用模块 omni-category.ts | 详见 docs/specs/extension-reconciliation-omni-magika-ssot-spec.md §2.3
+import { resolveOmniMagikaCategory, sanitizeMagikaCategory } from '../file-processor/omni-category'
 import {
   preparePerceptionRawTransfer,
   prepareWriteSetTransfer,
@@ -459,6 +461,14 @@ export class Stage2OrchestratorRuntime {
         const exifBlob = compressFieldSync(exifJson)
         if (signal.aborted) return
 
+        const resolvedMagikaCategory = sanitizeMagikaCategory(
+          resolveOmniMagikaCategory(perceiveResp),
+          item.physicalPath
+        )
+        const resolvedFileGroup = resolvedMagikaCategory
+          ? JSON.stringify(resolvedMagikaCategory)
+          : (item.fileGroup ?? null)
+
         const rawArtifact: PerceptionRawArtifact = {
           queueId: item.queueId,
           workspaceId: item.workspaceId,
@@ -466,10 +476,7 @@ export class Stage2OrchestratorRuntime {
           physicalPath: item.physicalPath,
           fileName: item.fileName,
           extension: item.extension,
-          fileGroup:
-            typeof perceiveResp?.file_group === 'string'
-              ? perceiveResp.file_group
-              : (item.fileGroup ?? null),
+          fileGroup: resolvedFileGroup,
           guard: item.guard,
           fileFingerprint: fingerprint,
           analysisMode: item.analysisMode,

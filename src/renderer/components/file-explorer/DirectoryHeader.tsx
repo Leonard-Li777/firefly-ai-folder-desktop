@@ -6,7 +6,7 @@ import { PersistentTooltip } from '../common/PersistentTooltip'
 import { observeElementResize } from '../common/SplitPane/resize-state'
 import { UserAvatarMenu } from '../tier/UserAvatarMenu'
 import { WorkspaceDirectory, parseWorkspaceConfig, SettingsCategory } from '@firefly/types'
-import { logoIcon } from '../ui/icon'
+import { logoIcon, alightLogoIcon } from '../ui/icon'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { useConfigStore } from '../../stores/config-store'
@@ -20,6 +20,8 @@ import { ONBOARDING_BADGES } from '../../constants/onboarding-badges'
 import { Button } from '../ui/button'
 
 import { PaymentFlowDialog } from '../tier/PaymentFlowDialog'
+import { WechatQRDialog } from '../tier/WechatQRDialog'
+import { AboutDialog } from '../settings/about-dialog'
 import { ResourceContentionBanner } from './ResourceContentionBanner'
 import { BodyIndexRebuildingHint } from '../common/BodyIndexRebuildingHint'
 import { WorkspacePendingConfigBanner } from './WorkspacePendingConfigBanner'
@@ -37,6 +39,8 @@ import NewsTicker from './header/NewsTicker'
 import { subscribeSharedTicker } from './header/header-clock'
 import { getDevBuildLabel } from '../common/footer-display-helpers'
 import { markFirstAnalyzedAutoJumpDone } from '../../hooks/useFirstAnalyzedAutoJump'
+import { getEditionPolicy } from '../../../shared/edition'
+import { openExternalLink } from '../../lib/external-link'
 
 interface DirectoryHeaderProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
@@ -268,7 +272,48 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       undefined
     )
 
-    const STEPS: Step[] = [
+    const editionPolicy = getEditionPolicy()
+    const hasOrganize = editionPolicy.hasCapability('organize')
+    const hasVoiceTts = editionPolicy.hasCapability('voice_tts')
+    const hasCloudAccount = editionPolicy.hasCapability('cloud_account')
+    const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+    const hasMultiWorkspace = editionPolicy.hasCapability('multi_workspace')
+    const hasWorkflowEngine = editionPolicy.hasCapability('workflow_engine')
+    const isAlightBrand = !hasOrganize
+    const [wechatQrOpen, setWechatQrOpen] = useState(false)
+    const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
+    // 萤核千寻：顶部轮播固定使用本地预置品牌 Slogan 与实用小贴士，不从网络拉取消息
+    const searchFreeTickerItems = useMemo<LatestNewsItem[]>(() => {
+      if (hasCloudAccount) return []
+      return [
+        {
+          text: t(
+            '萤核千寻 · 免费、纯本地离线的智能搜文件工具，数据不出本机，低配轻薄本也能流畅运行'
+          )
+        },
+        {
+          text: t('小贴士：善用文件准入与包含规则，可按路径或后缀精准滤掉不需要扫描的文件')
+        },
+        {
+          text: t('小贴士：搜索框支持按画面内容、文档正文或语义描述查找，记不清文件名也能秒搜定位')
+        },
+        {
+          text: t('小贴士：支持 300+ 文件格式直接预览，搜索视频画面可直接定位到对应时间帧')
+        },
+        {
+          text: t('小贴士：通过左侧标签维度树组合筛选，可快速在海量资料中收敛目标文件')
+        },
+        {
+          text: t(
+            '小贴士：首次导入大目录时后台自动建库，分析期间随时可搜已入库文件，闲置自动降载省电'
+          )
+        },
+        {
+          text: t('隐私承诺：所有索引与识别均在本地完成，不上传任何文件内容，断网环境同样正常使用')
+        }
+      ]
+    }, [hasCloudAccount, activeLanguage, i18nReadyVersion])
+    const ALL_STEPS: Step[] = [
       { key: 'real', label: t('真实目录'), path: '/real-directory', icon: 'folder' },
       {
         key: 'analyzed',
@@ -303,6 +348,9 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           : {})
       }
     ]
+    const STEPS: Step[] = hasOrganize
+      ? ALL_STEPS
+      : ALL_STEPS.filter(step => step.key === 'real' || step.key === 'analyzed')
 
     const currentStepPath = useMemo(() => {
       if (currentPath === '/' || currentPath === '/real-directory') return '/real-directory'
@@ -551,14 +599,14 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           {/* Left Side: Logo and Title */}
           <div className="flex items-center space-x-2 flex-shrink-0">
             <img
-              src={logoIcon}
+              src={isAlightBrand ? alightLogoIcon : logoIcon}
               width={24}
               height={24}
               className="object-contain flex-shrink-0"
               alt="logo"
             />
             <span className="text-base font-semibold text-foreground dark:text-foreground hidden sm:inline-block whitespace-nowrap">
-              {t('萤核智能文件夹')}
+              {isAlightBrand ? t('萤核千寻') : t('萤核智能文件夹')}
             </span>
           </div>
 
@@ -567,61 +615,66 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             {/* News Carousel: J-03 下沉 NewsTicker 叶节点，5000ms tick 不再带动整个 Header 重渲染 */}
             {!isEnterprise && (
               <NewsTicker
-                latestNews={latestNews}
+                latestNews={!hasCloudAccount ? searchFreeTickerItems : latestNews}
                 open={isNewsDropdownOpen}
                 onOpenChange={setIsNewsDropdownOpen}
+                dropdownTitle={!hasCloudAccount ? t('使用小贴士') : undefined}
               />
             )}
 
             {/* Controls Group */}
             <div className="flex items-center space-x-3 flex-shrink-0">
               {/* 全局 TTS 播放控制条：排在 Controls Group 首位 */}
-              <GlobalTTSPlaybackBar />
+              {hasVoiceTts && <GlobalTTSPlaybackBar />}
 
               {/* User Avatar Menu: 移至插件中心与设置按钮之前 */}
-              <div
-                data-no-drag
-                className="no-drag flex-shrink-0"
-                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-              >
-                <UserAvatarMenu onOpenChange={setIsUserMenuOpen} />
-              </div>
+              {hasCloudAccount && (
+                <div
+                  data-no-drag
+                  className="no-drag flex-shrink-0"
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                >
+                  <UserAvatarMenu onOpenChange={setIsUserMenuOpen} />
+                </div>
+              )}
 
               {/* 插件中心全局入口按钮：弱化按钮形态（图标+文字，无胶囊），位于用户头像之后 */}
-              <button
-                type="button"
-                data-no-drag
-                data-testid="plugin-center-toggle-btn"
-                data-plugin-center-toggle="true"
-                onMouseEnter={prefetchPluginCenterOverlay}
-                onFocus={prefetchPluginCenterOverlay}
-                onClick={() => {
-                  if (!isPluginCenterOpen) {
-                    clearGlobalSearch()
-                    setLocalSearchInput('')
-                  }
-                  togglePluginCenter()
-                }}
-                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                className={cn(
-                  'no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95',
-                  isPluginCenterOpen
-                    ? 'bg-primary/10 text-primary font-semibold hover:bg-primary/15'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
-                )}
-                title={isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}
-              >
-                <MaterialIcon
-                  icon={isPluginCenterOpen ? 'close' : 'extension'}
+              {hasPluginCenter && (
+                <button
+                  type="button"
+                  data-no-drag
+                  data-testid="plugin-center-toggle-btn"
+                  data-plugin-center-toggle="true"
+                  onMouseEnter={prefetchPluginCenterOverlay}
+                  onFocus={prefetchPluginCenterOverlay}
+                  onClick={() => {
+                    if (!isPluginCenterOpen) {
+                      clearGlobalSearch()
+                      setLocalSearchInput('')
+                    }
+                    togglePluginCenter()
+                  }}
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                   className={cn(
-                    'text-sm leading-none transition-colors',
+                    'no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95',
                     isPluginCenterOpen
-                      ? 'text-primary'
-                      : 'text-muted-foreground group-hover:text-foreground'
+                      ? 'bg-primary/10 text-primary font-semibold hover:bg-primary/15'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
                   )}
-                />
-                <span>{isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}</span>
-              </button>
+                  title={isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}
+                >
+                  <MaterialIcon
+                    icon={isPluginCenterOpen ? 'close' : 'extension'}
+                    className={cn(
+                      'text-sm leading-none transition-colors',
+                      isPluginCenterOpen
+                        ? 'text-primary'
+                        : 'text-muted-foreground group-hover:text-foreground'
+                    )}
+                  />
+                  <span>{isPluginCenterOpen ? t('关闭插件中心') : t('插件中心')}</span>
+                </button>
+              )}
 
               {/* 设置入口按钮：弱化按钮形态（图标+文字，无胶囊），紧随插件中心之后 */}
               <button
@@ -641,6 +694,59 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 />
                 <span>{t('设置')}</span>
               </button>
+
+              {/* 萤核千寻：设置按钮旁展示官网、微信群与关于入口 */}
+              {!hasCloudAccount && (
+                <>
+                  <button
+                    type="button"
+                    data-no-drag
+                    data-testid="header-website-btn"
+                    onClick={() => {
+                      void openExternalLink(editionPolicy.identity.websiteOrigin)
+                    }}
+                    style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                    className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
+                    title={t('官网')}
+                  >
+                    <MaterialIcon
+                      icon="language"
+                      className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
+                    />
+                    <span>{t('官网')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-drag
+                    data-testid="header-wechat-group-btn"
+                    onClick={() => setWechatQrOpen(true)}
+                    style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                    className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
+                    title={t('微信群')}
+                  >
+                    <MaterialIcon
+                      icon="forum"
+                      className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
+                    />
+                    <span>{t('微信群')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-drag
+                    data-testid="header-about-btn"
+                    onClick={() => setAboutDialogOpen(true)}
+                    style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                    className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
+                    title={t('关于')}
+                  >
+                    <MaterialIcon
+                      icon="info"
+                      className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
+                    />
+                    <span>{t('关于')}</span>
+                  </button>
+                </>
+              )}
 
               {/* Window Controls */}
               <div
@@ -726,7 +832,22 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                         'hover:border-border/40 dark:hover:border-white/10'
                       ]
                 )}
+                onMouseEnter={!hasMultiWorkspace ? prefetchWorkspaceSettingsDialog : undefined}
+                onFocus={!hasMultiWorkspace ? prefetchWorkspaceSettingsDialog : undefined}
                 onClick={() => {
+                  if (!hasMultiWorkspace) {
+                    if (usePluginCenterStore.getState().isOverlayOpen) {
+                      usePluginCenterStore.getState().closeOverlay()
+                    }
+                    if (currentWorkspaceDirectory) {
+                      useSettingsStore.getState().openSettings(SettingsCategory.WORKSPACE_CONFIG, {
+                        workspaceId: currentWorkspaceDirectory.id
+                      })
+                    } else {
+                      onAddWorkspaceDirectory('PRIVATE')
+                    }
+                    return
+                  }
                   if (!showDirectoryDropdown && globalSearchKeyword) {
                     clearGlobalSearch()
                     setLocalSearchInput('')
@@ -736,473 +857,523 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                   }
                   onToggleDirectoryDropdown()
                 }}
-                title={t('当前工作目录: {name}，点击切换', {
-                  name: currentWorkspaceDirectory?.name || t('未选择')
-                })}
+                title={
+                  !hasMultiWorkspace
+                    ? currentWorkspaceDirectory
+                      ? t('工作目录设置')
+                      : t('选择本地文件夹')
+                    : t('当前工作目录: {name}，点击切换', {
+                        name: currentWorkspaceDirectory?.name || t('未选择')
+                      })
+                }
               >
-                <MaterialIcon
-                  icon={
-                    currentWorkspaceDirectory?.type === 'SPEEDY'
-                      ? 'rocket_launch'
-                      : currentWorkspaceDirectory?.type === 'PRIVATE'
-                        ? 'lock'
-                        : isRealDirectory
-                          ? 'folder_open'
-                          : 'folder_special'
-                  }
-                  className={cn(
-                    'text-[15px] transition-colors duration-200 leading-none',
-                    showDirectoryDropdown ? 'text-primary' : 'text-primary'
-                  )}
-                />
+                {hasMultiWorkspace && (
+                  <MaterialIcon
+                    icon={
+                      currentWorkspaceDirectory?.type === 'SPEEDY'
+                        ? 'rocket_launch'
+                        : currentWorkspaceDirectory?.type === 'PRIVATE'
+                          ? 'lock'
+                          : isRealDirectory
+                            ? 'folder_open'
+                            : 'folder_special'
+                    }
+                    className={cn(
+                      'text-[15px] transition-colors duration-200 leading-none',
+                      showDirectoryDropdown ? 'text-primary' : 'text-primary'
+                    )}
+                  />
+                )}
                 <span className="transition-colors duration-200 max-w-[120px] truncate">
                   {currentWorkspaceDirectory?.name || t('未选择')}
                 </span>
-                <MaterialIcon
-                  icon={showDirectoryDropdown ? 'arrow_drop_up' : 'arrow_drop_down'}
-                  className="text-[16px] leading-none transition-transform duration-200 text-current opacity-60"
-                />
+                {hasMultiWorkspace && (
+                  <MaterialIcon
+                    icon={showDirectoryDropdown ? 'arrow_drop_up' : 'arrow_drop_down'}
+                    className="text-[16px] leading-none transition-transform duration-200 text-current opacity-60"
+                  />
+                )}
               </button>
 
-              {/* Directory Dropdown */}
-              <div
-                className={cn(
-                  'absolute top-full left-0 mt-2 w-[620px] max-w-[calc(100vw-32px)] bg-popover border border-[var(--surface-border)] rounded-xl surface-elev-3 z-[100] overflow-hidden origin-top transition-all duration-200 ease-out',
-                  showDirectoryDropdown
-                    ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-                    : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
-                )}
-              >
-                <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border/60 dark:divide-border/40">
-                  {/* 左侧：切换工作区专区 */}
-                  <div className="w-full sm:w-[250px] flex-shrink-0 flex flex-col bg-[var(--surface-sidebar)]">
-                    {/* 左栏标头 */}
-                    <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-                      <div className="flex items-center gap-1.5">
-                        <MaterialIcon icon="sync_alt" className="text-xs text-primary" />
-                        <span className="text-[11px] font-bold text-foreground uppercase tracking-wider">
-                          {t('切换工作区')}
+              {/* Directory Dropdown：萤核千寻单目录模式不展示下拉菜单 */}
+              {hasMultiWorkspace && (
+                <div
+                  className={cn(
+                    'absolute top-full left-0 mt-2 w-[620px] max-w-[calc(100vw-32px)] bg-popover border border-[var(--surface-border)] rounded-xl surface-elev-3 z-[100] overflow-hidden origin-top transition-all duration-200 ease-out',
+                    showDirectoryDropdown
+                      ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                      : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
+                  )}
+                >
+                  <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border/60 dark:divide-border/40">
+                    {/* 左侧：切换工作区专区 */}
+                    <div className="w-full sm:w-[250px] flex-shrink-0 flex flex-col bg-[var(--surface-sidebar)]">
+                      {/* 左栏标头 */}
+                      <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
+                        <div className="flex items-center gap-1.5">
+                          <MaterialIcon icon="sync_alt" className="text-xs text-primary" />
+                          <span className="text-[11px] font-bold text-foreground uppercase tracking-wider">
+                            {t('切换工作区')}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-mono">
+                          {workspaceDirectories.length}
                         </span>
                       </div>
-                      <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-mono">
-                        {workspaceDirectories.length}
-                      </span>
-                    </div>
 
-                    {/* 目录列表：有目录时在双栏布局下以 sm:absolute 填满左栏剩余高度（消除底部统计栏下方留白且防反向撑高），空目录保持正常文档流防多语折行裁剪 */}
-                    <div
-                      data-testid="workspace-dropdown-list-wrapper"
-                      className={cn(
-                        'relative flex-1 min-h-0',
-                        workspaceDirectories.length > 0 && 'sm:min-h-[220px]'
-                      )}
-                    >
+                      {/* 目录列表：有目录时在双栏布局下以 sm:absolute 填满左栏剩余高度（消除底部统计栏下方留白且防反向撑高），空目录保持正常文档流防多语折行裁剪 */}
                       <div
-                        data-testid="workspace-dropdown-list"
+                        data-testid="workspace-dropdown-list-wrapper"
                         className={cn(
-                          'max-h-72 overflow-y-auto px-1.5 pb-2 space-y-0.5',
-                          workspaceDirectories.length > 0 && 'sm:max-h-none sm:absolute sm:inset-0'
+                          'relative flex-1 min-h-0',
+                          workspaceDirectories.length > 0 && 'sm:min-h-[220px]'
                         )}
                       >
-                        {workspaceDirectories.length === 0 ? (
-                          <div className="p-4 text-center text-xs text-muted-foreground">
-                            {t('暂无工作目录')}
-                          </div>
-                        ) : (
-                          (() => {
-                            let speedyCount = 0
-                            let privateCount = 0
-                            return workspaceDirectories.map(directory => {
-                              const isSpeedy = directory.type === 'SPEEDY'
-                              const isPrivate = directory.type === 'PRIVATE'
-                              let isExpired = false
-                              if (computed_limits) {
-                                if (isSpeedy) {
-                                  if (speedyCount >= (computed_limits.speedy_dir_slot_limit ?? 3))
-                                    isExpired = true
-                                  speedyCount++
-                                }
-                                if (isPrivate) {
-                                  if (privateCount >= (computed_limits.private_dir_slot_limit ?? 3))
-                                    isExpired = true
-                                  privateCount++
-                                }
-                              }
-
-                              const isSelectedDir =
-                                currentWorkspaceDirectory?.path && directory.path
-                                  ? (
-                                      window.electronAPI?.utils?.isPathEqual ||
-                                      ((a: string, b: string) => a === b)
-                                    )(currentWorkspaceDirectory.path, directory.path)
-                                  : currentWorkspaceDirectory?.path === directory.path
-
-                              return (
-                                <div
-                                  key={directory.path}
-                                  className={cn(
-                                    'w-full flex items-center space-x-2.5 px-2.5 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer',
-                                    isExpired
-                                      ? 'opacity-40 hover:opacity-60 hover:bg-accent/50'
-                                      : 'hover:bg-accent hover:text-accent-foreground',
-                                    isSelectedDir
-                                      ? 'bg-primary/10 text-primary font-medium'
-                                      : 'text-foreground'
-                                  )}
-                                  onClick={() => onSelectWorkspaceDirectory(directory)}
-                                  role="button"
-                                  tabIndex={0}
-                                  onKeyDown={e => {
-                                    if (e.key === 'Enter') onSelectWorkspaceDirectory(directory)
-                                  }}
-                                  title={
-                                    isExpired
-                                      ? t('已超出目录插槽限制，点击可激活')
-                                      : t('切换到工作目录: {path}', { path: directory.path })
+                        <div
+                          data-testid="workspace-dropdown-list"
+                          className={cn(
+                            'max-h-72 overflow-y-auto px-1.5 pb-2 space-y-0.5',
+                            workspaceDirectories.length > 0 &&
+                              'sm:max-h-none sm:absolute sm:inset-0'
+                          )}
+                        >
+                          {workspaceDirectories.length === 0 ? (
+                            <div className="p-4 text-center text-xs text-muted-foreground">
+                              {t('暂无工作目录')}
+                            </div>
+                          ) : (
+                            (() => {
+                              let speedyCount = 0
+                              let privateCount = 0
+                              return workspaceDirectories.map(directory => {
+                                const isSpeedy = directory.type === 'SPEEDY'
+                                const isPrivate = directory.type === 'PRIVATE'
+                                let isExpired = false
+                                if (computed_limits) {
+                                  if (isSpeedy) {
+                                    if (speedyCount >= (computed_limits.speedy_dir_slot_limit ?? 3))
+                                      isExpired = true
+                                    speedyCount++
                                   }
+                                  if (isPrivate) {
+                                    if (
+                                      privateCount >= (computed_limits.private_dir_slot_limit ?? 3)
+                                    )
+                                      isExpired = true
+                                    privateCount++
+                                  }
+                                }
+
+                                const isSelectedDir =
+                                  currentWorkspaceDirectory?.path && directory.path
+                                    ? (
+                                        window.electronAPI?.utils?.isPathEqual ||
+                                        ((a: string, b: string) => a === b)
+                                      )(currentWorkspaceDirectory.path, directory.path)
+                                    : currentWorkspaceDirectory?.path === directory.path
+
+                                return (
+                                  <div
+                                    key={directory.path}
+                                    className={cn(
+                                      'w-full flex items-center space-x-2.5 px-2.5 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer',
+                                      isExpired
+                                        ? 'opacity-40 hover:opacity-60 hover:bg-accent/50'
+                                        : 'hover:bg-accent hover:text-accent-foreground',
+                                      isSelectedDir
+                                        ? 'bg-primary/10 text-primary font-medium'
+                                        : 'text-foreground'
+                                    )}
+                                    onClick={() => onSelectWorkspaceDirectory(directory)}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') onSelectWorkspaceDirectory(directory)
+                                    }}
+                                    title={
+                                      isExpired
+                                        ? t('已超出目录插槽限制，点击可激活')
+                                        : t('切换到工作目录: {path}', { path: directory.path })
+                                    }
+                                  >
+                                    <MaterialIcon
+                                      icon={
+                                        isExpired
+                                          ? 'lock'
+                                          : directory.type === 'SPEEDY'
+                                            ? 'rocket_launch'
+                                            : directory.type === 'PRIVATE'
+                                              ? 'lock'
+                                              : 'folder'
+                                      }
+                                      className={cn(
+                                        'text-sm shrink-0',
+                                        isSelectedDir && !isExpired
+                                          ? 'text-primary'
+                                          : 'text-muted-foreground'
+                                      )}
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                      <div className="truncate flex items-center">
+                                        <span className="truncate">{directory.name}</span>
+                                        {directory.type === 'SPEEDY' && (
+                                          <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
+                                            {t('（极速）')}
+                                          </span>
+                                        )}
+                                        {directory.type === 'PRIVATE' && (
+                                          <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
+                                            {t('（私有）')}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="text-[10px] text-muted-foreground truncate font-mono">
+                                        {directory.path}
+                                      </div>
+                                    </div>
+                                    {isExpired && (
+                                      <MaterialIcon
+                                        icon="lock"
+                                        className="text-muted-foreground text-xs shrink-0"
+                                      />
+                                    )}
+                                    {isSelectedDir && !isExpired && (
+                                      <MaterialIcon
+                                        icon="check"
+                                        className="text-primary text-sm shrink-0"
+                                      />
+                                    )}
+                                  </div>
+                                )
+                              })
+                            })()
+                          )}
+                        </div>
+                      </div>
+
+                      {/* 左栏底部统计与开发模式分支标识 */}
+                      <div className="px-3 py-2 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between gap-2 shrink-0">
+                        <span className="shrink-0 whitespace-nowrap">
+                          {t('共 {count} 个工作目录', { count: workspaceDirectories.length })}
+                        </span>
+                        {typeof __IS_DEV__ !== 'undefined' &&
+                          __IS_DEV__ &&
+                          (() => {
+                            const devBuildLabel = getDevBuildLabel(t)
+                            if (!devBuildLabel) return null
+                            return (
+                              /* 开发模式标识：区域 - 环境 - Worktree/分支名，便于区分多 Worktree 并发实例 */
+                              <span
+                                data-testid="workspace-dropdown-dev-build-label"
+                                className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium min-w-0 truncate"
+                                title={`${t('开发模式标识：区域 - 环境 - 分支')} (${devBuildLabel})`}
+                              >
+                                {devBuildLabel}
+                              </span>
+                            )
+                          })()}
+                      </div>
+                    </div>
+
+                    {/* 右侧：醒目的当前工作区策略配置与保持原样的新建按钮 */}
+                    <div className="w-full sm:w-[370px] flex-1 flex flex-col p-3.5 space-y-3.5 bg-popover">
+                      {/* 醒目的「当前工作区设置」卡片：列表内一个目录都没有时整块隐藏（仅留「添加新工作目录」），有目录但未选中则展示占位卡片 */}
+                      {workspaceDirectories.length > 0 && (
+                        <div className="rounded-xl border border-primary/25 dark:border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-3 shadow-sm hover:border-primary/45 transition-all">
+                          {/* 卡片顶栏：当前工作区标题 */}
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className="flex h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                                {t('当前工作区设置')}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* 当前工作区名称与路径（未选中时只留占位文案，底部不再留多余间距） */}
+                          <div
+                            className={cn(
+                              'flex items-start gap-2.5',
+                              activeWorkspaceDir ? 'mb-2.5' : 'mb-0'
+                            )}
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                              <MaterialIcon
+                                icon={
+                                  activeWorkspaceDir?.type === 'SPEEDY'
+                                    ? 'rocket_launch'
+                                    : activeWorkspaceDir?.type === 'PRIVATE'
+                                      ? 'lock'
+                                      : 'folder'
+                                }
+                                className="text-base"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-xs text-foreground truncate">
+                                  {activeWorkspaceDir?.name || t('未选择工作目录')}
+                                </span>
+                                {activeWorkspaceDir?.type === 'SPEEDY' && (
+                                  <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold shrink-0 bg-primary/20 text-primary">
+                                    {t('极速')}
+                                  </span>
+                                )}
+                                {activeWorkspaceDir?.type === 'PRIVATE' && (
+                                  <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold shrink-0 bg-violet-500/20 text-violet-400 dark:text-violet-300">
+                                    {t('私有')}
+                                  </span>
+                                )}
+                              </div>
+                              <div
+                                className="text-[10px] text-muted-foreground truncate font-mono mt-0.5"
+                                title={activeWorkspaceDir?.path || ''}
+                              >
+                                {activeWorkspaceDir?.path || t('点击左侧列表选择工作目录')}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 配置状态卡：默认参数 | 工作流参数 | 用户自定义配置 三层闭环；萤核千寻（search_free）无工作流体系，整块隐藏 */}
+                          {activeWorkspaceDir && hasWorkflowEngine && (
+                            <div className="rounded-xl bg-background/80 dark:bg-black/30 border border-border/60 dark:border-border/40 p-3 space-y-2">
+                              <div className="flex items-start gap-2">
+                                <div
+                                  className={cn(
+                                    'mt-0.5 flex items-center justify-center w-6 h-6 rounded-md shrink-0',
+                                    configStatus.bound
+                                      ? 'bg-primary/15 text-primary'
+                                      : 'bg-muted-foreground/10 text-muted-foreground'
+                                  )}
                                 >
                                   <MaterialIcon
-                                    icon={
-                                      isExpired
-                                        ? 'lock'
-                                        : directory.type === 'SPEEDY'
-                                          ? 'rocket_launch'
-                                          : directory.type === 'PRIVATE'
-                                            ? 'lock'
-                                            : 'folder'
-                                    }
-                                    className={cn(
-                                      'text-sm shrink-0',
-                                      isSelectedDir && !isExpired
-                                        ? 'text-primary'
-                                        : 'text-muted-foreground'
-                                    )}
+                                    icon={configStatus.bound ? 'link' : 'tune'}
+                                    className="text-sm"
                                   />
-                                  <div className="flex-1 min-w-0">
-                                    <div className="truncate flex items-center">
-                                      <span className="truncate">{directory.name}</span>
-                                      {directory.type === 'SPEEDY' && (
-                                        <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
-                                          {t('（极速）')}
-                                        </span>
-                                      )}
-                                      {directory.type === 'PRIVATE' && (
-                                        <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
-                                          {t('（私有）')}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="text-[10px] text-muted-foreground truncate font-mono">
-                                      {directory.path}
-                                    </div>
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="text-xs font-semibold text-foreground leading-snug break-words">
+                                    {configStatus.headline}
                                   </div>
-                                  {isExpired && (
-                                    <MaterialIcon
-                                      icon="lock"
-                                      className="text-muted-foreground text-xs shrink-0"
-                                    />
-                                  )}
-                                  {isSelectedDir && !isExpired && (
-                                    <MaterialIcon
-                                      icon="check"
-                                      className="text-primary text-sm shrink-0"
-                                    />
-                                  )}
+                                  <div className="text-[11px] text-muted-foreground leading-relaxed">
+                                    {configStatus.desc}
+                                  </div>
                                 </div>
-                              )
-                            })
-                          })()
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 左栏底部统计与开发模式分支标识 */}
-                    <div className="px-3 py-2 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between gap-2 shrink-0">
-                      <span className="shrink-0 whitespace-nowrap">
-                        {t('共 {count} 个工作目录', { count: workspaceDirectories.length })}
-                      </span>
-                      {typeof __IS_DEV__ !== 'undefined' &&
-                        __IS_DEV__ &&
-                        (() => {
-                          const devBuildLabel = getDevBuildLabel(t)
-                          if (!devBuildLabel) return null
-                          return (
-                            /* 开发模式标识：区域 - 环境 - Worktree/分支名，便于区分多 Worktree 并发实例 */
-                            <span
-                              data-testid="workspace-dropdown-dev-build-label"
-                              className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium min-w-0 truncate"
-                              title={`${t('开发模式标识：区域 - 环境 - 分支')} (${devBuildLabel})`}
-                            >
-                              {devBuildLabel}
-                            </span>
-                          )
-                        })()}
-                    </div>
-                  </div>
-
-                  {/* 右侧：醒目的当前工作区策略配置与保持原样的新建按钮 */}
-                  <div className="w-full sm:w-[370px] flex-1 flex flex-col p-3.5 space-y-3.5 bg-popover">
-                    {/* 醒目的「当前工作区设置」卡片：列表内一个目录都没有时整块隐藏（仅留「添加新工作目录」），有目录但未选中则展示占位卡片 */}
-                    {workspaceDirectories.length > 0 && (
-                      <div className="rounded-xl border border-primary/25 dark:border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-3 shadow-sm hover:border-primary/45 transition-all">
-                        {/* 卡片顶栏：当前工作区标题 */}
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-1.5">
-                            <span className="flex h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                              {t('当前工作区设置')}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* 当前工作区名称与路径（未选中时只留占位文案，底部不再留多余间距） */}
-                        <div
-                          className={cn(
-                            'flex items-start gap-2.5',
-                            activeWorkspaceDir ? 'mb-2.5' : 'mb-0'
-                          )}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                            <MaterialIcon
-                              icon={
-                                activeWorkspaceDir?.type === 'SPEEDY'
-                                  ? 'rocket_launch'
-                                  : activeWorkspaceDir?.type === 'PRIVATE'
-                                    ? 'lock'
-                                    : 'folder'
-                              }
-                              className="text-base"
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-xs text-foreground truncate">
-                                {activeWorkspaceDir?.name || t('未选择工作目录')}
-                              </span>
-                              {activeWorkspaceDir?.type === 'SPEEDY' && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold shrink-0 bg-primary/20 text-primary">
-                                  {t('极速')}
-                                </span>
-                              )}
-                              {activeWorkspaceDir?.type === 'PRIVATE' && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold shrink-0 bg-violet-500/20 text-violet-400 dark:text-violet-300">
-                                  {t('私有')}
-                                </span>
+                              </div>
+                              {configStatus.customCount > 0 && (
+                                <div className="flex items-center gap-1.5 rounded-lg bg-primary/8 dark:bg-primary/10 border border-primary/15 px-2 py-1.5">
+                                  <MaterialIcon
+                                    icon="tune"
+                                    className="text-xs text-primary shrink-0"
+                                  />
+                                  <span className="text-[11px] font-medium text-primary">
+                                    {t('另有 {count} 项自定义配置', {
+                                      count: configStatus.customCount
+                                    })}
+                                  </span>
+                                </div>
                               )}
                             </div>
+                          )}
+
+                          {/* 卡片底部操作按钮：完整版为双按钮（工作流向导 + 工作目录设置），萤核千寻仅展示全宽「工作目录设置」按钮 */}
+                          {activeWorkspaceDir && (
                             <div
-                              className="text-[10px] text-muted-foreground truncate font-mono mt-0.5"
-                              title={activeWorkspaceDir?.path || ''}
-                            >
-                              {activeWorkspaceDir?.path || t('点击左侧列表选择工作目录')}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 配置状态卡：默认参数 | 工作流参数 | 用户自定义配置 三层闭环，全大白话无术语；未选中工作目录时整块不渲染，避免与上方「未选择工作目录」占位重复 */}
-                        {activeWorkspaceDir && (
-                          <div className="rounded-xl bg-background/80 dark:bg-black/30 border border-border/60 dark:border-border/40 p-3 space-y-2">
-                            <div className="flex items-start gap-2">
-                              <div
-                                className={cn(
-                                  'mt-0.5 flex items-center justify-center w-6 h-6 rounded-md shrink-0',
-                                  configStatus.bound
-                                    ? 'bg-primary/15 text-primary'
-                                    : 'bg-muted-foreground/10 text-muted-foreground'
-                                )}
-                              >
-                                <MaterialIcon
-                                  icon={configStatus.bound ? 'link' : 'tune'}
-                                  className="text-sm"
-                                />
-                              </div>
-                              <div className="min-w-0 flex-1 space-y-1">
-                                <div className="text-xs font-semibold text-foreground leading-snug break-words">
-                                  {configStatus.headline}
-                                </div>
-                                <div className="text-[11px] text-muted-foreground leading-relaxed">
-                                  {configStatus.desc}
-                                </div>
-                              </div>
-                            </div>
-                            {configStatus.customCount > 0 && (
-                              <div className="flex items-center gap-1.5 rounded-lg bg-primary/8 dark:bg-primary/10 border border-primary/15 px-2 py-1.5">
-                                <MaterialIcon
-                                  icon="tune"
-                                  className="text-xs text-primary shrink-0"
-                                />
-                                <span className="text-[11px] font-medium text-primary">
-                                  {t('另有 {count} 项自定义配置', {
-                                    count: configStatus.customCount
-                                  })}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* 卡片底部双操作按钮：工作流向导 + 工作目录设置（仅在已选中工作目录时展示；未绑定时引导为主按钮，已绑定「重新绑定」为轻次要按钮） */}
-                        {activeWorkspaceDir && (
-                          <div className="grid grid-cols-2 gap-2 mt-2.5">
-                            <Button
-                              size="sm"
-                              variant={configStatus.bound ? 'outline' : 'default'}
                               className={cn(
-                                'h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 cursor-pointer',
-                                configStatus.bound
-                                  ? 'border-primary/25 bg-primary/8 text-primary hover:bg-primary/15 hover:text-primary hover:border-primary/40 shadow-none dark:border-primary/25 dark:bg-primary/10'
-                                  : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
+                                'grid gap-2 mt-2.5',
+                                !hasWorkflowEngine ? 'grid-cols-1' : 'grid-cols-2'
                               )}
-                              onMouseEnter={prefetchWorkspaceSettingsDialog}
-                              onFocus={prefetchWorkspaceSettingsDialog}
-                              onClick={() => {
-                                onToggleDirectoryDropdown(false)
-                                useSettingsStore
-                                  .getState()
-                                  .openSettings(SettingsCategory.WORKSPACE_CONFIG, {
-                                    workspaceId: activeWorkspaceDir?.id,
-                                    targetTab: 'wizard'
-                                  })
-                              }}
-                              title={
-                                configStatus.bound
-                                  ? t('重新挑选工作流并替换当前方案')
-                                  : t('打开向导为这个文件夹挑选合适的整理方案')
-                              }
                             >
-                              <MaterialIcon icon="auto_awesome" className="text-sm shrink-0" />
-                              <span className="truncate">
-                                {configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}
-                              </span>
-                            </Button>
-                            <Button
-                              size="sm"
-                              className="h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
-                              onMouseEnter={prefetchWorkspaceSettingsDialog}
-                              onFocus={prefetchWorkspaceSettingsDialog}
-                              onClick={() => {
-                                onToggleDirectoryDropdown(false)
-                                useSettingsStore
-                                  .getState()
-                                  .openSettings(SettingsCategory.WORKSPACE_CONFIG, {
-                                    workspaceId: activeWorkspaceDir?.id
-                                  })
-                              }}
-                              title={t('修改当前文件夹的分析选项、过滤规则与目录维护')}
-                            >
-                              <MaterialIcon icon="tune" className="text-sm shrink-0" />
-                              <span className="truncate">{t('工作目录设置')}</span>
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* 添加新工作目录双卡片：顶部视觉分隔 + 虚线边框 + 显式「+ 添加」动作表达，避免与上方当前工作区设置混淆 */}
-                    <div className="pt-2 border-t border-border/50 space-y-2">
-                      {/* 区块小标题 */}
-                      <div className="px-0.5 flex items-center gap-1.5">
-                        <div className="flex items-center justify-center w-4 h-4 rounded-md bg-primary/15 dark:bg-primary/20">
-                          <MaterialIcon
-                            icon="create_new_folder"
-                            className="text-[11px] text-primary"
-                          />
-                        </div>
-                        <span className="text-[11px] font-bold text-foreground/80 tracking-wide">
-                          {t('添加新工作目录')}
-                        </span>
-                      </div>
-
-                      {/* 添加工作目录双卡片 Grid */}
-                      <div className="grid grid-cols-2 gap-2">
-                        {/* 添加极速目录卡片 */}
-                        <button
-                          type="button"
-                          className={cn(
-                            'group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed transition-all duration-300 overflow-hidden',
-                            isEnterprise
-                              ? 'border-muted-foreground/20 text-muted-foreground/40 cursor-not-allowed opacity-40 bg-muted/20'
-                              : 'border-primary/40 dark:border-primary/35 text-primary cursor-pointer hover:border-primary/75 dark:hover:border-primary/60 hover:shadow-md hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-0.5 active:translate-y-0 bg-gradient-to-br from-primary/8 to-primary/3 dark:from-primary/10 dark:to-primary/5 hover:from-primary/14 hover:to-primary/6 dark:hover:from-primary/15 dark:hover:to-primary/8'
-                          )}
-                          onClick={() => {
-                            if (isEnterprise) return
-                            onAddWorkspaceDirectory('SPEEDY')
-                          }}
-                          title={
-                            isEnterprise ? t('企业版暂不支持极速目录') : t('创建极速目录（推荐）')
-                          }
-                          disabled={isEnterprise}
-                        >
-                          {/* 光晕背景 */}
-                          {!isEnterprise && (
-                            <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                          )}
-                          {/* 推荐角标 - 直接定位在button角落，依靠button的overflow-hidden裁切 */}
-                          {!isEnterprise && (
-                            <div className="absolute top-1 -right-3 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-[8px] font-black px-5 py-0.5 rotate-45 shadow-sm uppercase tracking-tighter pointer-events-none">
-                              ⭐
+                              {hasWorkflowEngine && (
+                                <Button
+                                  size="sm"
+                                  variant={configStatus.bound ? 'outline' : 'default'}
+                                  className={cn(
+                                    'h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 cursor-pointer',
+                                    configStatus.bound
+                                      ? 'border-primary/25 bg-primary/8 text-primary hover:bg-primary/15 hover:text-primary hover:border-primary/40 shadow-none dark:border-primary/25 dark:bg-primary/10'
+                                      : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
+                                  )}
+                                  onMouseEnter={prefetchWorkspaceSettingsDialog}
+                                  onFocus={prefetchWorkspaceSettingsDialog}
+                                  onClick={() => {
+                                    onToggleDirectoryDropdown(false)
+                                    useSettingsStore
+                                      .getState()
+                                      .openSettings(SettingsCategory.WORKSPACE_CONFIG, {
+                                        workspaceId: activeWorkspaceDir?.id,
+                                        targetTab: 'wizard'
+                                      })
+                                  }}
+                                  title={
+                                    configStatus.bound
+                                      ? t('重新挑选工作流并替换当前方案')
+                                      : t('打开向导为这个文件夹挑选合适的整理方案')
+                                  }
+                                >
+                                  <MaterialIcon icon="auto_awesome" className="text-sm shrink-0" />
+                                  <span className="truncate">
+                                    {configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}
+                                  </span>
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                className="h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
+                                onMouseEnter={prefetchWorkspaceSettingsDialog}
+                                onFocus={prefetchWorkspaceSettingsDialog}
+                                onClick={() => {
+                                  onToggleDirectoryDropdown(false)
+                                  useSettingsStore
+                                    .getState()
+                                    .openSettings(SettingsCategory.WORKSPACE_CONFIG, {
+                                      workspaceId: activeWorkspaceDir?.id
+                                    })
+                                }}
+                                title={t('修改当前文件夹的分析选项、过滤规则与目录维护')}
+                              >
+                                <MaterialIcon icon="tune" className="text-sm shrink-0" />
+                                <span className="truncate">{t('工作目录设置')}</span>
+                              </Button>
                             </div>
                           )}
-                          {/* 图标 + 右下角「+」新建徽标 */}
-                          <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/15 group-hover:bg-primary/20 dark:group-hover:bg-primary/25 transition-all duration-300 mb-2 group-hover:scale-105">
-                            <MaterialIcon
-                              icon="rocket_launch"
-                              className="text-lg text-primary group-hover:-rotate-12 transition-transform duration-500"
-                            />
-                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs ring-2 ring-background">
-                              <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                        </div>
+                      )}
+
+                      {/* 添加新工作目录双卡片：萤核千寻已有工作目录时整块隐藏（单目录配额），仅无目录时展示 */}
+                      {(hasMultiWorkspace || workspaceDirectories.length === 0) && (
+                        <div className="pt-2 border-t border-border/50 space-y-2">
+                          {/* 区块小标题 */}
+                          <div className="px-0.5 flex items-center gap-1.5">
+                            <div className="flex items-center justify-center w-4 h-4 rounded-md bg-primary/15 dark:bg-primary/20">
+                              <MaterialIcon
+                                icon="create_new_folder"
+                                className="text-[11px] text-primary"
+                              />
+                            </div>
+                            <span className="text-[11px] font-bold text-foreground/80 tracking-wide">
+                              {t('添加新工作目录')}
                             </span>
                           </div>
-                          <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-primary dark:text-primary">
-                            <MaterialIcon icon="add" className="text-[13px]" />
-                            <span>{t('添加')}</span>
-                            <span>{t('极速目录')}</span>
-                          </span>
-                          <p
-                            className="text-[10px] opacity-75 dark:opacity-70 text-center mt-1 leading-tight relative z-10 text-primary/85 dark:text-primary/80 w-full truncate"
-                            title={t('共享分析数据，极速分析')}
-                          >
-                            {t('共享分析数据，极速分析')}
-                          </p>
-                        </button>
-                        {/* 添加私有目录卡片 */}
-                        <button
-                          type="button"
-                          className="group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed border-border/80 dark:border-border/60 cursor-pointer overflow-hidden transition-all duration-300 bg-gradient-to-br from-muted/40 to-muted/20 dark:from-muted/20 dark:to-muted/10 hover:border-violet-400/60 dark:hover:border-violet-500/50 hover:shadow-md hover:shadow-violet-500/8 dark:hover:shadow-violet-500/5 hover:-translate-y-0.5 active:translate-y-0 hover:from-violet-50/60 hover:to-violet-50/20 dark:hover:from-violet-900/15 dark:hover:to-violet-900/8"
-                          onClick={() => {
-                            onAddWorkspaceDirectory('PRIVATE')
-                          }}
-                          title={t('创建私有目录')}
-                        >
-                          {/* 光晕背景 */}
-                          <div className="absolute inset-0 bg-radial from-violet-500/8 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                          {/* 图标 + 右下角「+」新建徽标 */}
-                          <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-muted/60 dark:bg-muted/30 group-hover:bg-violet-100/70 dark:group-hover:bg-violet-900/25 transition-all duration-300 mb-2 group-hover:scale-105">
-                            <MaterialIcon
-                              icon="lock"
-                              className="text-lg text-muted-foreground group-hover:text-violet-500 dark:group-hover:text-violet-400 transition-colors duration-300"
-                            />
-                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-foreground/80 group-hover:bg-violet-600 text-background flex items-center justify-center shadow-xs ring-2 ring-background transition-colors">
-                              <MaterialIcon icon="add" className="text-[11px] font-bold" />
-                            </span>
-                          </div>
-                          <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-foreground/85 group-hover:text-foreground transition-colors duration-300">
-                            <MaterialIcon icon="add" className="text-[13px]" />
-                            <span>{t('添加')}</span>
-                            <span>{t('私有目录')}</span>
-                          </span>
-                          <p
-                            className="text-[10px] opacity-70 text-center mt-1 leading-tight relative z-10 text-muted-foreground group-hover:opacity-85 transition-opacity duration-300 w-full truncate"
-                            title={t('分析数据不上云，数据私密')}
-                          >
-                            {t('分析数据不上云，数据私密')}
-                          </p>
-                        </button>
-                      </div>
+
+                          {/* 添加工作目录入口：萤核千寻展示美化后的单张大卡片按钮，完整版保留双卡片 */}
+                          {!hasMultiWorkspace ? (
+                            <button
+                              type="button"
+                              data-testid="header-select-local-dir-btn"
+                              className="group relative w-full flex flex-col items-center justify-center gap-2 px-4 py-5 rounded-2xl border border-dashed border-primary/45 dark:border-primary/40 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent dark:from-primary/15 dark:via-primary/8 dark:to-transparent hover:border-primary/80 hover:from-primary/15 hover:via-primary/10 hover:shadow-md hover:shadow-primary/15 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer overflow-hidden text-center"
+                              onClick={() => {
+                                onAddWorkspaceDirectory('PRIVATE')
+                              }}
+                              title={t('选择本地文件夹')}
+                            >
+                              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20 shadow-xs transition-transform duration-200 group-hover:scale-110">
+                                <MaterialIcon icon="create_new_folder" className="text-2xl" />
+                              </div>
+                              <div className="space-y-0.5">
+                                <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                                  {t('选择本地文件夹')}
+                                </div>
+                                <div className="text-[11px] text-muted-foreground">
+                                  {t('本地离线检索，选择目录即刻开始')}
+                                </div>
+                              </div>
+                            </button>
+                          ) : (
+                            <div className="grid grid-cols-2 gap-2">
+                              {/* 添加极速目录卡片 */}
+                              <button
+                                type="button"
+                                className={cn(
+                                  'group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed transition-all duration-300 overflow-hidden',
+                                  isEnterprise
+                                    ? 'border-muted-foreground/20 text-muted-foreground/40 cursor-not-allowed opacity-40 bg-muted/20'
+                                    : 'border-primary/40 dark:border-primary/35 text-primary cursor-pointer hover:border-primary/75 dark:hover:border-primary/60 hover:shadow-md hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-0.5 active:translate-y-0 bg-gradient-to-br from-primary/8 to-primary/3 dark:from-primary/10 dark:to-primary/5 hover:from-primary/14 hover:to-primary/6 dark:hover:from-primary/15 dark:hover:to-primary/8'
+                                )}
+                                onClick={() => {
+                                  if (isEnterprise) return
+                                  onAddWorkspaceDirectory('SPEEDY')
+                                }}
+                                title={
+                                  isEnterprise
+                                    ? t('企业版暂不支持极速目录')
+                                    : t('创建极速目录（推荐）')
+                                }
+                                disabled={isEnterprise}
+                              >
+                                {/* 光晕背景 */}
+                                {!isEnterprise && (
+                                  <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                )}
+                                {/* 推荐角标 - 直接定位在button角落，依靠button的overflow-hidden裁切 */}
+                                {!isEnterprise && (
+                                  <div className="absolute top-1 -right-3 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-[8px] font-black px-5 py-0.5 rotate-45 shadow-sm uppercase tracking-tighter pointer-events-none">
+                                    ⭐
+                                  </div>
+                                )}
+                                {/* 图标 + 右下角「+」新建徽标 */}
+                                <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/15 group-hover:bg-primary/20 dark:group-hover:bg-primary/25 transition-all duration-300 mb-2 group-hover:scale-105">
+                                  <MaterialIcon
+                                    icon="rocket_launch"
+                                    className="text-lg text-primary group-hover:-rotate-12 transition-transform duration-500"
+                                  />
+                                  <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs ring-2 ring-background">
+                                    <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                                  </span>
+                                </div>
+                                <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-primary dark:text-primary">
+                                  <MaterialIcon icon="add" className="text-[13px]" />
+                                  <span>{t('添加')}</span>
+                                  <span>{t('极速目录')}</span>
+                                </span>
+                                <p
+                                  className="text-[10px] opacity-75 dark:opacity-70 text-center mt-1 leading-tight relative z-10 text-primary/85 dark:text-primary/80 w-full truncate"
+                                  title={t('共享分析数据，极速分析')}
+                                >
+                                  {t('共享分析数据，极速分析')}
+                                </p>
+                              </button>
+                              {/* 添加私有目录卡片 */}
+                              <button
+                                type="button"
+                                className="group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed border-border/80 dark:border-border/60 cursor-pointer overflow-hidden transition-all duration-300 bg-gradient-to-br from-muted/40 to-muted/20 dark:from-muted/20 dark:to-muted/10 hover:border-violet-400/60 dark:hover:border-violet-500/50 hover:shadow-md hover:shadow-violet-500/8 dark:hover:shadow-violet-500/5 hover:-translate-y-0.5 active:translate-y-0 hover:from-violet-50/60 hover:to-violet-50/20 dark:hover:from-violet-900/15 dark:hover:to-violet-900/8"
+                                onClick={() => {
+                                  onAddWorkspaceDirectory('PRIVATE')
+                                }}
+                                title={t('创建私有目录')}
+                              >
+                                {/* 光晕背景 */}
+                                <div className="absolute inset-0 bg-radial from-violet-500/8 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                {/* 图标 + 右下角「+」新建徽标 */}
+                                <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-muted/60 dark:bg-muted/30 group-hover:bg-violet-100/70 dark:group-hover:bg-violet-900/25 transition-all duration-300 mb-2 group-hover:scale-105">
+                                  <MaterialIcon
+                                    icon="lock"
+                                    className="text-lg text-muted-foreground group-hover:text-violet-500 dark:group-hover:text-violet-400 transition-colors duration-300"
+                                  />
+                                  <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-foreground/80 group-hover:bg-violet-600 text-background flex items-center justify-center shadow-xs ring-2 ring-background transition-colors">
+                                    <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                                  </span>
+                                </div>
+                                <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-foreground/85 group-hover:text-foreground transition-colors duration-300">
+                                  <MaterialIcon icon="add" className="text-[13px]" />
+                                  <span>{t('添加')}</span>
+                                  <span>{t('私有目录')}</span>
+                                </span>
+                                <p
+                                  className="text-[10px] opacity-70 text-center mt-1 leading-tight relative z-10 text-muted-foreground group-hover:opacity-85 transition-opacity duration-300 w-full truncate"
+                                  title={t('分析数据不上云，数据私密')}
+                                >
+                                  {t('分析数据不上云，数据私密')}
+                                </p>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* 工作目录设置快捷齿轮图标：紧邻工作目录下拉选择器右侧 */}
@@ -1538,6 +1709,10 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           >
             <div className="h-full w-full bg-gradient-to-r from-transparent via-primary to-transparent animate-indeterminate-bar" />
           </div>
+        )}
+        {!hasCloudAccount && <WechatQRDialog open={wechatQrOpen} onOpenChange={setWechatQrOpen} />}
+        {!hasCloudAccount && aboutDialogOpen && (
+          <AboutDialog open={aboutDialogOpen} onOpenChange={setAboutDialogOpen} />
         )}
       </header>
     )

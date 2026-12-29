@@ -87,6 +87,11 @@ import type {
   OmniClusterGroup,
   OmniClusterTreeResult,
   OmniClusterResponse,
+  OmniClusterSessionCreateRequest,
+  OmniClusterSessionCreateResponse,
+  OmniClusterSessionAppendRequest,
+  OmniClusterSessionAppendResponse,
+  OmniClusterSessionRunRequest,
   OmniHowNetSlot,
   OmniHowNetDescribeResult,
   OmniExtractedEntity,
@@ -492,6 +497,195 @@ export async function omniAiClusterDocuments(
       }
     }
     return null
+  }
+}
+
+/**
+ * 创建内存聚类预热会话: POST /api/search/cluster/session/create
+ */
+export async function omniAiCreateClusterSession(
+  host: any,
+  options: OmniClusterSessionCreateRequest = {},
+  timeoutMs: number = 15000,
+  signal?: AbortSignal
+): Promise<OmniClusterSessionCreateResponse | null> {
+  if (signal?.aborted) return null
+  await host.ensureRunning()
+  if (signal?.aborted) return null
+  try {
+    const fetchSignal = signal
+      ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal])
+      : AbortSignal.timeout(timeoutMs)
+    const res = await host.omniFetch(`${host.baseUrl}/api/search/cluster/session/create`, {
+      kind: 'long',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+      signal: fetchSignal
+    })
+    const body = (await res.json().catch(() => null)) as OmniClusterSessionCreateResponse | null
+    if (!res.ok) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[OmniService] createClusterSession HTTP ${res.status}: ${body?.error || ''}`
+      )
+      return (
+        body ?? {
+          success: false,
+          sessionId: '',
+          epoch: 0,
+          embeddingProfile: '',
+          embeddingDim: 0,
+          error: `HTTP ${res.status}`
+        }
+      )
+    }
+    return body
+  } catch (err: any) {
+    if (signal?.aborted) return null
+    logger.warn(
+      LogCategory.SYSTEM,
+      '[OmniService] createClusterSession 调用失败:',
+      err?.message || err
+    )
+    return null
+  }
+}
+
+/**
+ * 追加并分批量化预热会话向量: POST /api/search/cluster/session/append
+ */
+export async function omniAiAppendClusterSession(
+  host: any,
+  options: OmniClusterSessionAppendRequest,
+  timeoutMs: number = 60000,
+  signal?: AbortSignal
+): Promise<OmniClusterSessionAppendResponse | null> {
+  if (signal?.aborted) return null
+  await host.ensureRunning()
+  if (signal?.aborted) return null
+  try {
+    const fetchSignal = signal
+      ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal])
+      : AbortSignal.timeout(timeoutMs)
+    const res = await host.omniFetch(`${host.baseUrl}/api/search/cluster/session/append`, {
+      kind: 'long',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+      signal: fetchSignal
+    })
+    const body = (await res.json().catch(() => null)) as OmniClusterSessionAppendResponse | null
+    if (!res.ok) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[OmniService] appendClusterSession HTTP ${res.status}: ${body?.errorCode || body?.error || ''}`
+      )
+      return (
+        body ?? {
+          success: false,
+          sessionId: options.sessionId,
+          appendedCount: 0,
+          totalCount: 0,
+          approxBytes: 0,
+          unprocessedFileIds: options.items.map(i => i.fileId),
+          error: `HTTP ${res.status}`
+        }
+      )
+    }
+    return body
+  } catch (err: any) {
+    if (signal?.aborted) return null
+    logger.warn(
+      LogCategory.SYSTEM,
+      '[OmniService] appendClusterSession 调用失败:',
+      err?.message || err
+    )
+    return null
+  }
+}
+
+/**
+ * 执行预热会话 HAC 建树: POST /api/search/cluster/session/run
+ */
+export async function omniAiRunClusterSession(
+  host: any,
+  options: OmniClusterSessionRunRequest,
+  timeoutMs: number = 120000,
+  signal?: AbortSignal
+): Promise<OmniClusterResponse | null> {
+  if (signal?.aborted) return null
+  await host.ensureRunning()
+  if (signal?.aborted) return null
+  try {
+    const fetchSignal = signal
+      ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal])
+      : AbortSignal.timeout(timeoutMs)
+    const res = await host.omniFetch(`${host.baseUrl}/api/search/cluster/session/run`, {
+      kind: 'long',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+      signal: fetchSignal
+    })
+    const body = (await res.json().catch(() => null)) as OmniClusterResponse | null
+    if (!res.ok) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[OmniService] runClusterSession HTTP ${res.status}: ${body?.error || ''}`
+      )
+      return (
+        body ?? {
+          success: false,
+          error: `HTTP ${res.status}`
+        }
+      )
+    }
+    return body
+  } catch (err: any) {
+    if (signal?.aborted) return null
+    logger.warn(
+      LogCategory.SYSTEM,
+      '[OmniService] runClusterSession 调用失败:',
+      err?.message || err
+    )
+    if (err?.name === 'TimeoutError') {
+      return {
+        success: false,
+        reason: 'client_timeout',
+        error: 'CLUSTER_CLIENT_TIMEOUT'
+      }
+    }
+    return null
+  }
+}
+
+/**
+ * 幂等销毁预热会话: DELETE /api/search/cluster/session/:id
+ */
+export async function omniAiDeleteClusterSession(
+  host: any,
+  sessionId: string,
+  timeoutMs: number = 5000
+): Promise<boolean> {
+  if (!sessionId || !host.isReady()) return false
+  try {
+    const res = await host.omniFetch(
+      `${host.baseUrl}/api/search/cluster/session/${encodeURIComponent(sessionId)}`,
+      {
+        kind: 'short',
+        method: 'DELETE',
+        signal: AbortSignal.timeout(timeoutMs)
+      }
+    )
+    return res.ok
+  } catch (err: any) {
+    logger.debug(
+      LogCategory.SYSTEM,
+      `[OmniService] deleteClusterSession 忽略异常 (${sessionId}):`,
+      err?.message || err
+    )
+    return false
   }
 }
 

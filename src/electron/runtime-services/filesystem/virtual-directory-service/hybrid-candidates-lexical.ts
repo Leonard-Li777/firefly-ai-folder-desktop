@@ -171,7 +171,8 @@ export function queryExactPhraseCandidates(
   identifiers: string[],
   whereClauses: string[],
   queryParams: any[],
-  poolSize: number
+  poolSize: number,
+  enablePinyin = true
 ): string[] {
   if (identifiers.length === 0) return []
   try {
@@ -186,19 +187,25 @@ export function queryExactPhraseCandidates(
     const seen = new Set<string>()
 
     const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+    const pinyinUnionSql = enablePinyin
+      ? `
+              UNION ALL
+              SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
+              FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?`
+      : ''
 
     for (const id of identifiers) {
       if (ftsReady) {
         const phraseQuery = sanitizeFtsQuery(formatExactPhraseQuery(id))
+        const phraseParams = enablePinyin
+          ? [phraseQuery, phraseQuery, phraseQuery]
+          : [phraseQuery, phraseQuery]
         const rows = db
           .prepare(
             `
             WITH fts_hits(rid, score) AS (
               SELECT rowid, 1.0 / (1 + ABS(bm25(files_meta_fts, ${FILES_META_FTS_BM25_WEIGHTS.join(', ')})))
-              FROM files_meta_fts WHERE files_meta_fts MATCH ?
-              UNION ALL
-              SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
-              FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?
+              FROM files_meta_fts WHERE files_meta_fts MATCH ?${pinyinUnionSql}
               UNION ALL
               SELECT rowid, ${FTS_LAYER_WEIGHTS.body} / (1 + ABS(bm25(files_body_fts, ${FILES_BODY_FTS_BM25_WEIGHTS.join(', ')})))
               FROM files_body_fts WHERE files_body_fts MATCH ?
@@ -213,7 +220,7 @@ export function queryExactPhraseCandidates(
             LIMIT ?
           `
           )
-          .all(phraseQuery, phraseQuery, phraseQuery, ...queryParams, poolSize) as Array<{
+          .all(...phraseParams, ...queryParams, poolSize) as Array<{
           file_fingerprint: string
         }>
         for (const r of rows) {
@@ -503,9 +510,11 @@ export function queryVideoChunkTagCandidates(
           )
         ) matched
         JOIN workspace_files wf ON wf.file_fingerprint = matched.file_fingerprint
+        -- @pitfall: 视觉切片清理与 LEFT JOIN 必须限定 source = 'visual'（外层子查询别名为 matched，严禁引用未定义别名 fct），decision_text 自然回退 matched.start_sec
         LEFT JOIN file_video_chunks fvc
           ON fvc.file_fingerprint = matched.file_fingerprint
          AND fvc.chunk_index = matched.chunk_index
+         AND matched.source = 'visual'
         WHERE 1=1
         ${extraWhere}
         ORDER BY matched.confidence DESC, matched.start_sec ASC
@@ -533,13 +542,13 @@ export function queryVideoChunkTagCandidates(
 
     if (rows.length === 0) return result
 
-    // 按视频指纹聚合命中切片（同一 chunk_index 保留最高置信度）
+    // 按视频指纹聚合命中切片（键为 `${source}:${chunk_index}` 防止 visual 与 decision_text 跨源覆盖）
     const byFile = new Map<
       string,
       {
         maxConfidence: number
         chunks: Map<
-          number,
+          string,
           {
             chunkIndex: number
             startSec: number
@@ -571,9 +580,11 @@ export function queryVideoChunkTagCandidates(
       if (similarity > entry.maxConfidence) {
         entry.maxConfidence = similarity
       }
-      const prevChunk = entry.chunks.get(r.chunk_index)
+      // @pitfall: 聚合 Map 键必须包含 source 与 chunk_index，防止跨源互相覆盖
+      const chunkKey = `${r.source}:${r.chunk_index}`
+      const prevChunk = entry.chunks.get(chunkKey)
       if (!prevChunk || similarity > prevChunk.similarity) {
-        entry.chunks.set(r.chunk_index, {
+        entry.chunks.set(chunkKey, {
           chunkIndex: r.chunk_index,
           startSec,
           endSec,
@@ -714,7 +725,8 @@ export function queryFtsCandidates(
   whereClauses: string[],
   queryParams: any[],
   poolSize: number,
-  shortHanWorkspaceId?: number
+  shortHanWorkspaceId?: number,
+  enablePinyin = true
 ): string[] | null {
   try {
     const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
@@ -737,17 +749,23 @@ export function queryFtsCandidates(
             ? formatExactPhraseQuery(trimmed)
             : sanitizeFtsQuery(trimmed)
         if (safeQuery) {
-          // Issue 03 Step 3：三路分层归一（热元数据 1.0 / 拼音 0.85 / 长正文 0.6），
+          // Issue 03 Step 3：分层归一（热元数据 1.0 / 拼音 0.85 [仅中文语言] / 长正文 0.6），
           // 每路先 1/(1+|bm25|) 归一再乘层权，按 files.id 去重取最高分；禁止跨表裸比 bm25。
+          const pinyinUnionSql = enablePinyin
+            ? `
+                UNION ALL
+                SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
+                FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?`
+            : ''
+          const matchParams = enablePinyin
+            ? [safeQuery, safeQuery, safeQuery]
+            : [safeQuery, safeQuery]
           rows = host.db
             .prepare(
               `
               WITH fts_hits(rid, score) AS (
                 SELECT rowid, 1.0 / (1 + ABS(bm25(files_meta_fts, ${FILES_META_FTS_BM25_WEIGHTS.join(', ')})))
-                FROM files_meta_fts WHERE files_meta_fts MATCH ?
-                UNION ALL
-                SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
-                FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?
+                FROM files_meta_fts WHERE files_meta_fts MATCH ?${pinyinUnionSql}
                 UNION ALL
                 SELECT rowid, ${FTS_LAYER_WEIGHTS.body} / (1 + ABS(bm25(files_body_fts, ${FILES_BODY_FTS_BM25_WEIGHTS.join(', ')})))
                 FROM files_body_fts WHERE files_body_fts MATCH ?
@@ -762,7 +780,7 @@ export function queryFtsCandidates(
               LIMIT ?
             `
             )
-            .all(safeQuery, safeQuery, safeQuery, ...queryParams, poolSize) as Array<{
+            .all(...matchParams, ...queryParams, poolSize) as Array<{
             file_fingerprint: string
           }>
         }

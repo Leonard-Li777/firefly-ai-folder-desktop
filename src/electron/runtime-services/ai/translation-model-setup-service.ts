@@ -175,7 +175,40 @@ export function resolveInstalledTranslationModelPaths(
   }
 }
 
-async function defaultResolveModelsDir(): Promise<string> {
+export interface TranslationModelsDirResolution {
+  modelsDir: string
+  source: 'engine_profile' | 'stored_install_path' | 'userdata_fallback'
+  /** 是否拿到权威模型目录（引擎实时返回或已落库并经磁盘校验通过的 install_path） */
+  authoritative: boolean
+}
+
+export function resolveModelsDirFromStoredInstallPath(
+  installPath: string | null | undefined,
+  files: readonly TranslationModelFileSpec[] = TRANSLATION_HYMT3_FILES
+): string | null {
+  if (!installPath || !path.isAbsolute(installPath)) {
+    return null
+  }
+  const normalizedInstallPath = path.resolve(installPath)
+  const parent1 = path.dirname(normalizedInstallPath)
+  const candidateModelsDir = path.dirname(parent1)
+  if (!candidateModelsDir || !path.isAbsolute(candidateModelsDir)) {
+    return null
+  }
+  // 拒绝到达文件系统根/驱动器根（path.dirname(root) === root）
+  if (path.dirname(candidateModelsDir) === candidateModelsDir) {
+    return null
+  }
+  // 反向校验目录层级与 _translation/hy-mt3-1.8b 结构一致，防止路径穿越或层级错位
+  if (path.resolve(resolveTranslationModelDir(candidateModelsDir)) !== normalizedInstallPath) {
+    return null
+  }
+  return isTranslationModelInstalledSync(candidateModelsDir, files) ? candidateModelsDir : null
+}
+
+async function defaultResolveModelsDirDetailed(
+  files: readonly TranslationModelFileSpec[] = TRANSLATION_HYMT3_FILES
+): Promise<TranslationModelsDirResolution> {
   try {
     const { engineBridgeService } = await import('../engine-bridge')
     const profileRes = await engineBridgeService.fetchWemmProfile()
@@ -184,28 +217,81 @@ async function defaultResolveModelsDir(): Promise<string> {
       profileRes.data?.modelsDir &&
       path.isAbsolute(profileRes.data.modelsDir)
     ) {
-      return profileRes.data.modelsDir
+      return {
+        modelsDir: profileRes.data.modelsDir,
+        source: 'engine_profile',
+        authoritative: true
+      }
     }
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[TranslationModelSetup] 查询引擎 modelsDir 未就绪 (ok=${Boolean(profileRes?.ok)}, status=${profileRes?.status ?? 0})，尝试回退已落库 install_path`
+    )
   } catch (err) {
     logger.warn(
       LogCategory.SYSTEM,
-      `[TranslationModelSetup] 查询引擎 modelsDir 失败，回退默认目录: ${
+      `[TranslationModelSetup] 查询引擎 modelsDir 失败，尝试回退已落库 install_path: ${
         err instanceof Error ? err.message : String(err)
       }`
     )
   }
 
   try {
+    const { modularResourceService } = await import('../system/modular-resource-service')
+    const mod = modularResourceService?.getModule?.(TRANSLATION_PLUGIN_MODULE_ID)
+    const storedModelsDir = resolveModelsDirFromStoredInstallPath(mod?.install_path, files)
+    if (storedModelsDir) {
+      logger.info(
+        LogCategory.SYSTEM,
+        `[TranslationModelSetup] 引擎未就绪，已复用已落库 install_path 对应的模型目录: ${storedModelsDir}`
+      )
+      return {
+        modelsDir: storedModelsDir,
+        source: 'stored_install_path',
+        authoritative: true
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[TranslationModelSetup] 读取已落库翻译插件 install_path 失败，继续回退默认目录: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
+
+  let fallbackErr: unknown
+  try {
     const electron = await import('electron')
     const userData = electron.app?.getPath?.('userData')
     if (userData) {
-      return path.join(userData, 'models')
+      const fallbackDir = path.join(userData, 'models')
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[TranslationModelSetup] 引擎未就绪且无有效已落库 install_path，回退非权威默认目录: ${fallbackDir}`
+      )
+      return {
+        modelsDir: fallbackDir,
+        source: 'userdata_fallback',
+        authoritative: false
+      }
     }
-  } catch {
-    // 非 Electron 测试环境兜底
+  } catch (err) {
+    fallbackErr = err
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[TranslationModelSetup] 读取 Electron userData 兜底目录失败: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
   }
 
-  throw new Error('ERR_MODELS_DIR_UNAVAILABLE')
+  throw new Error('ERR_MODELS_DIR_UNAVAILABLE', fallbackErr ? { cause: fallbackErr } : undefined)
+}
+
+async function defaultResolveModelsDir(): Promise<string> {
+  const resolved = await defaultResolveModelsDirDetailed()
+  return resolved.modelsDir
 }
 
 function defaultResolveAppRegion(): 'cn' | 'global' {
@@ -223,6 +309,7 @@ function defaultResolveAppRegion(): 'cn' | 'global' {
 }
 
 export class TranslationModelSetupService {
+  private readonly hasCustomModelsDirResolver: boolean
   private readonly resolveModelsDir: () => Promise<string>
   private readonly resolveAppRegion: () => 'cn' | 'global'
   private readonly downloadChunked: (
@@ -235,6 +322,7 @@ export class TranslationModelSetupService {
   private readonly files: readonly TranslationModelFileSpec[]
 
   constructor(deps?: TranslationModelSetupDeps) {
+    this.hasCustomModelsDirResolver = Boolean(deps?.resolveModelsDir)
     this.resolveModelsDir = deps?.resolveModelsDir ?? defaultResolveModelsDir
     this.resolveAppRegion = deps?.resolveAppRegion ?? defaultResolveAppRegion
     this.downloadChunked =
@@ -249,8 +337,20 @@ export class TranslationModelSetupService {
     this.files = deps?.files ?? TRANSLATION_HYMT3_FILES
   }
 
+  public async resolveModelsDirDetailed(): Promise<TranslationModelsDirResolution> {
+    if (this.hasCustomModelsDirResolver) {
+      return {
+        modelsDir: await this.resolveModelsDir(),
+        source: 'engine_profile',
+        authoritative: true
+      }
+    }
+    return defaultResolveModelsDirDetailed(this.files)
+  }
+
   public async getModelsDir(): Promise<string> {
-    return this.resolveModelsDir()
+    const resolved = await this.resolveModelsDirDetailed()
+    return resolved.modelsDir
   }
 
   public async install(options?: {

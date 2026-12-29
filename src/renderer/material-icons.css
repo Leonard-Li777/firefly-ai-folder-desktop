@@ -1,15 +1,13 @@
 /* Material Icons */
-/* 优先命中本地离线 woff2（Electron 桌面端走 ff-app://，零外网依赖且满足严格 CSP）；
- * 第二源仅作 PostHog Session Replay 浏览器回放兜底（浏览器无法访问 ff-app:// 私有协议）。 */
+/* 本地离线 woff2（Electron 桌面端走 ff-app://，零外网依赖且满足严格 CSP font-src 'self' data:）；
+ * PostHog Session Replay 浏览器回放兜底字体改由 src/renderer/lib/posthog.ts 在实际启用录屏时按需注入，
+ * 避免本地开发态、Alight 或未启用录屏的普通用户触发 CSP 拦截报错。 */
 @font-face {
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src:
-    url('./assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2'),
-    url('https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2')
-      format('woff2');
+  src: url('./assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2');
 }
 
 .material-icons {

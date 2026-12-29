@@ -7,6 +7,7 @@ import {
 } from '@firefly/types/organize-types'
 import { FileInfoForAI, SavedVirtualDirectory } from '@firefly/types'
 import {
+  EXPORT_PHYSICAL_BATCH_SIZE,
   LogCategory,
   logger,
   loadPromptParagraph,
@@ -20,10 +21,35 @@ import Database from 'better-sqlite3'
 import { promises as fsp } from 'node:fs'
 import path from 'node:path'
 
-import { ConflictResolver } from './ConflictResolver'
+import {
+  ConflictResolver,
+  isSamePhysicalFileBigInt,
+  normalizeConflictPathKey
+} from './ConflictResolver'
 import { DatabaseHelper, LightweightFileItem } from './DatabaseHelper'
 export type { LightweightFileItem }
 import { FileOperationManager } from './FileOperationManager'
+
+export interface PhysicalExportOptions {
+  signal?: AbortSignal
+  onProgress?: (progress: {
+    completedFiles: number
+    totalFiles: number
+    movedFiles: number
+    failedFiles: number
+  }) => void
+}
+
+export type PhysicalExportStatistics = OrganizeStatistics & {
+  status?: 'completed' | 'cancelled'
+  exportedFiles?: number
+  remainingFiles?: number
+}
+
+const yieldToEventLoop = (): Promise<void> =>
+  new Promise(resolve => {
+    setImmediate(resolve)
+  })
 
 export class OrganizeRealDirectoryService {
   private fileOperationManager: FileOperationManager
@@ -79,9 +105,7 @@ export class OrganizeRealDirectoryService {
         return resolveWorkspaceSwapFileNameDisplay(exact.workspace_config)
       }
       const targetKey = this.workspaceLockKey(workspaceDirectoryPath)
-      const rows = this.db
-        .prepare('SELECT path, workspace_config FROM workspaces')
-        .all() as Array<{
+      const rows = this.db.prepare('SELECT path, workspace_config FROM workspaces').all() as Array<{
         path: string
         workspace_config?: string | null
       }>
@@ -99,17 +123,21 @@ export class OrganizeRealDirectoryService {
 
   async exportVirtualDirectoryById(
     virtualDirectoryId: number,
-    workspaceDirectoryPath: string
-  ): Promise<OrganizeStatistics> {
+    workspaceDirectoryPath: string,
+    options?: PhysicalExportOptions
+  ): Promise<PhysicalExportStatistics> {
     return this.runSerializedForWorkspace(workspaceDirectoryPath, async () => {
       const startTime = Date.now()
-      const statistics: OrganizeStatistics = {
+      const statistics: PhysicalExportStatistics = {
         totalFiles: 0,
         movedFiles: 0,
         failedFiles: 0,
         createdDirectories: 0,
         elapsedTime: 0,
-        errors: []
+        errors: [],
+        status: 'completed',
+        exportedFiles: 0,
+        remainingFiles: 0
       }
 
       const files = this.db
@@ -137,7 +165,6 @@ export class OrganizeRealDirectoryService {
 
       statistics.totalFiles = files.length
 
-      console.log(`[A流程-导出真实目录] 开始导出真实目录, 文件总数=${files.length}`)
       logger.info(
         LogCategory.FILE_ORGANIZATION,
         `[A流程-导出真实目录] 开始导出真实目录, 文件总数=${files.length}`
@@ -146,16 +173,20 @@ export class OrganizeRealDirectoryService {
       // 物理整理落盘多归属保护：同一文件若在多个虚拟目录分支下出现，仅对 Top-1 目标路径物理移动
       const seenFileIds = new Set<number>()
       const uniqueFiles: any[] = []
+      let duplicateSkipped = 0
       for (const f of files) {
         if (seenFileIds.has(f.fileId)) {
-          logger.info(
-            LogCategory.FILE_ORGANIZATION,
-            `[exportVirtualDirectoryById] 物理整理多归属保护：文件已存在首选移动目标，跳过重复移动: fileId=${f.fileId}, relativePath=${f.relativePath}`
-          )
+          duplicateSkipped++
           continue
         }
         seenFileIds.add(f.fileId)
         uniqueFiles.push(f)
+      }
+      if (duplicateSkipped > 0) {
+        logger.info(
+          LogCategory.FILE_ORGANIZATION,
+          `[exportVirtualDirectoryById] 物理整理多归属保护：共跳过 ${duplicateSkipped} 条重复归属路径`
+        )
       }
 
       const swapFileName = this.resolveWorkspaceSwap(workspaceDirectoryPath)
@@ -176,19 +207,6 @@ export class OrganizeRealDirectoryService {
           ? path.join(workspaceDirectoryPath, relativePath)
           : path.join(workspaceDirectoryPath, targetFileName)
 
-        const diagInfo = {
-          fileId: file.fileId,
-          swapFileName,
-          dbFileName: file.fileName,
-          dbSmartName: file.smartName,
-          originalBasename,
-          targetFileName,
-          oldPath: file.originalPath,
-          newPath
-        }
-        console.log(`[A流程-导出真实目录] 处理文件:`, diagInfo)
-        logger.info(LogCategory.FILE_ORGANIZATION, `[A流程-导出真实目录] 处理文件:`, diagInfo)
-
         return {
           fileId: file.fileId,
           oldPath: file.originalPath,
@@ -204,26 +222,95 @@ export class OrganizeRealDirectoryService {
       }
 
       const conflicts = await this.conflictResolver.detectConflicts(fileOperations)
-      for (const conflict of conflicts) {
-        const op = fileOperations.find(o => o.newPath === conflict.targetPath)
-        if (op) op.newPath = await this.conflictResolver.generateNewPath(op.newPath, 'number')
-      }
-
-      for (const op of fileOperations) {
-        try {
-          const res = await this.fileOperationManager.organizeFileWithHardlinks(op)
-          if (res.success) {
-            statistics.movedFiles++
-          } else {
-            statistics.failedFiles++
-            statistics.errors.push({ filePath: op.oldPath, error: res.error || '未知错误' })
+      if (conflicts.length > 0) {
+        // O(N) 平台归一化 Map 查找替代 O(N^2) fileOperations.find
+        const opsByTargetKey = new Map<string, FileOperation[]>()
+        const reservedKeys = new Set<string>()
+        for (const op of fileOperations) {
+          const key = normalizeConflictPathKey(op.newPath)
+          reservedKeys.add(key)
+          let list = opsByTargetKey.get(key)
+          if (!list) {
+            list = []
+            opsByTargetKey.set(key, list)
           }
-        } catch (e: any) {
-          statistics.failedFiles++
-          statistics.errors.push({ filePath: op.oldPath, error: e.message })
+          list.push(op)
+        }
+        for (const conflict of conflicts) {
+          const key = normalizeConflictPathKey(conflict.targetPath)
+          const list = opsByTargetKey.get(key)
+          if (!list || list.length === 0) continue
+          const matchedIdx = list.findIndex(o => o.oldPath === conflict.newFile.path)
+          const op = matchedIdx >= 0 ? list.splice(matchedIdx, 1)[0] : list.pop()!
+          op.newPath = await this.conflictResolver.generateNewPath(
+            op.newPath,
+            'number',
+            reservedKeys
+          )
         }
       }
 
+      let processedCount = 0
+      const batchSize = Math.max(1, EXPORT_PHYSICAL_BATCH_SIZE)
+
+      for (let i = 0; i < fileOperations.length; i += batchSize) {
+        if (options?.signal?.aborted) {
+          statistics.status = 'cancelled'
+          statistics.exportedFiles = statistics.movedFiles
+          statistics.remainingFiles = fileOperations.length - processedCount
+          statistics.elapsedTime = Date.now() - startTime
+          return statistics
+        }
+
+        const batch = fileOperations.slice(i, i + batchSize)
+        for (const op of batch) {
+          if (options?.signal?.aborted) {
+            statistics.status = 'cancelled'
+            statistics.exportedFiles = statistics.movedFiles
+            statistics.remainingFiles = fileOperations.length - processedCount
+            statistics.elapsedTime = Date.now() - startTime
+            return statistics
+          }
+
+          try {
+            const res = await this.fileOperationManager.organizeFileWithHardlinks(op)
+            if (res.success) {
+              statistics.movedFiles++
+            } else if (
+              res.error?.includes('EEXIST') &&
+              (await isSamePhysicalFileBigInt(op.oldPath, op.newPath))
+            ) {
+              // 重跑 EEXIST 且 bigint dev+ino 一致（ino !== 0n）时幂等跳过
+              statistics.movedFiles++
+            } else {
+              statistics.failedFiles++
+              statistics.errors.push({ filePath: op.oldPath, error: res.error || '未知错误' })
+            }
+          } catch (e: any) {
+            if (e?.code === 'EEXIST' && (await isSamePhysicalFileBigInt(op.oldPath, op.newPath))) {
+              statistics.movedFiles++
+            } else {
+              statistics.failedFiles++
+              statistics.errors.push({ filePath: op.oldPath, error: e.message })
+            }
+          }
+          processedCount++
+        }
+
+        options?.onProgress?.({
+          completedFiles: processedCount,
+          totalFiles: fileOperations.length,
+          movedFiles: statistics.movedFiles,
+          failedFiles: statistics.failedFiles
+        })
+
+        if (i + batchSize < fileOperations.length) {
+          await yieldToEventLoop()
+        }
+      }
+
+      statistics.exportedFiles = statistics.movedFiles
+      statistics.remainingFiles = 0
       statistics.elapsedTime = Date.now() - startTime
       return statistics
     })
@@ -231,17 +318,21 @@ export class OrganizeRealDirectoryService {
 
   async organizeByVirtualDirectory(
     workspaceDirectoryPath: string,
-    savedDirectories: SavedVirtualDirectory[]
-  ): Promise<OrganizeStatistics> {
+    savedDirectories: SavedVirtualDirectory[],
+    options?: PhysicalExportOptions
+  ): Promise<PhysicalExportStatistics> {
     return this.runSerializedForWorkspace(workspaceDirectoryPath, async () => {
       const startTime = Date.now()
-      const overallStatistics: OrganizeStatistics = {
+      const overallStatistics: PhysicalExportStatistics = {
         totalFiles: 0,
         movedFiles: 0,
         failedFiles: 0,
         createdDirectories: 0,
         elapsedTime: 0,
-        errors: []
+        errors: [],
+        status: 'completed',
+        exportedFiles: 0,
+        remainingFiles: 0
       }
 
       const batchedFilesMap = await this.databaseHelper.getBatchedVirtualDirectoryFiles(
@@ -249,15 +340,18 @@ export class OrganizeRealDirectoryService {
         savedDirectories
       )
 
+      const totalPlannedFiles = savedDirectories.reduce(
+        (acc, d) => acc + (batchedFilesMap.get(d.id)?.length || 0),
+        0
+      )
+      let processedCount = 0
+      const batchSize = Math.max(1, EXPORT_PHYSICAL_BATCH_SIZE)
+
       for (const virtualDir of savedDirectories) {
         const singleDirStats = { total: 0, success: 0, failed: 0 }
         const files = batchedFilesMap.get(virtualDir.id) || []
 
         if (files.length === 0) {
-          logger.info(LogCategory.FILE_ORGANIZATION, '虚拟目录无文件，跳过导出', {
-            virtualDirectoryId: virtualDir.id,
-            name: virtualDir.name
-          })
           continue
         }
 
@@ -281,31 +375,101 @@ export class OrganizeRealDirectoryService {
         })
 
         const conflicts = await this.conflictResolver.detectConflicts(fileOperations)
-        for (const conflict of conflicts) {
-          const op = fileOperations.find(o => o.newPath === conflict.targetPath)
-          if (op) op.newPath = await this.conflictResolver.generateNewPath(op.newPath, 'number')
+        if (conflicts.length > 0) {
+          const opsByTargetKey = new Map<string, FileOperation[]>()
+          const reservedKeys = new Set<string>()
+          for (const op of fileOperations) {
+            const key = normalizeConflictPathKey(op.newPath)
+            reservedKeys.add(key)
+            let list = opsByTargetKey.get(key)
+            if (!list) {
+              list = []
+              opsByTargetKey.set(key, list)
+            }
+            list.push(op)
+          }
+          for (const conflict of conflicts) {
+            const key = normalizeConflictPathKey(conflict.targetPath)
+            const list = opsByTargetKey.get(key)
+            if (!list || list.length === 0) continue
+            const matchedIdx = list.findIndex(o => o.oldPath === conflict.newFile.path)
+            const op = matchedIdx >= 0 ? list.splice(matchedIdx, 1)[0] : list.pop()!
+            op.newPath = await this.conflictResolver.generateNewPath(
+              op.newPath,
+              'number',
+              reservedKeys
+            )
+          }
         }
 
-        for (const op of fileOperations) {
-          try {
-            const res = await this.fileOperationManager.organizeFileWithHardlinks(op)
-            if (res.success) singleDirStats.success++
-            else {
-              singleDirStats.failed++
-              overallStatistics.errors.push({
-                filePath: op.oldPath,
-                error: res.error || '未知错误'
-              })
+        for (let i = 0; i < fileOperations.length; i += batchSize) {
+          if (options?.signal?.aborted) {
+            overallStatistics.movedFiles += singleDirStats.success
+            overallStatistics.failedFiles += singleDirStats.failed
+            overallStatistics.status = 'cancelled'
+            overallStatistics.exportedFiles = overallStatistics.movedFiles
+            overallStatistics.remainingFiles = Math.max(0, totalPlannedFiles - processedCount)
+            overallStatistics.elapsedTime = Date.now() - startTime
+            return overallStatistics
+          }
+
+          const batch = fileOperations.slice(i, i + batchSize)
+          for (const op of batch) {
+            if (options?.signal?.aborted) {
+              overallStatistics.movedFiles += singleDirStats.success
+              overallStatistics.failedFiles += singleDirStats.failed
+              overallStatistics.status = 'cancelled'
+              overallStatistics.exportedFiles = overallStatistics.movedFiles
+              overallStatistics.remainingFiles = Math.max(0, totalPlannedFiles - processedCount)
+              overallStatistics.elapsedTime = Date.now() - startTime
+              return overallStatistics
             }
-          } catch (e: any) {
-            singleDirStats.failed++
-            overallStatistics.errors.push({ filePath: op.oldPath, error: e.message })
+            try {
+              const res = await this.fileOperationManager.organizeFileWithHardlinks(op)
+              if (res.success) singleDirStats.success++
+              else if (
+                res.error?.includes('EEXIST') &&
+                (await isSamePhysicalFileBigInt(op.oldPath, op.newPath))
+              ) {
+                singleDirStats.success++
+              } else {
+                singleDirStats.failed++
+                overallStatistics.errors.push({
+                  filePath: op.oldPath,
+                  error: res.error || '未知错误'
+                })
+              }
+            } catch (e: any) {
+              if (
+                e?.code === 'EEXIST' &&
+                (await isSamePhysicalFileBigInt(op.oldPath, op.newPath))
+              ) {
+                singleDirStats.success++
+              } else {
+                singleDirStats.failed++
+                overallStatistics.errors.push({ filePath: op.oldPath, error: e.message })
+              }
+            }
+            processedCount++
+          }
+
+          options?.onProgress?.({
+            completedFiles: processedCount,
+            totalFiles: totalPlannedFiles,
+            movedFiles: overallStatistics.movedFiles + singleDirStats.success,
+            failedFiles: overallStatistics.failedFiles + singleDirStats.failed
+          })
+
+          if (i + batchSize < fileOperations.length) {
+            await yieldToEventLoop()
           }
         }
 
         overallStatistics.movedFiles += singleDirStats.success
         overallStatistics.failedFiles += singleDirStats.failed
       }
+      overallStatistics.exportedFiles = overallStatistics.movedFiles
+      overallStatistics.remainingFiles = 0
       overallStatistics.elapsedTime = Date.now() - startTime
       return overallStatistics
     })

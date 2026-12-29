@@ -49,6 +49,7 @@ import {
   type DirectoryPlanOutput
 } from './task-specs'
 import { OmniService } from '../system/omni-service'
+import { resourceArbiter } from '../resource-arbiter'
 import { modularResourceService } from '../system/modular-resource-service'
 import { EngineBridgeService, engineBridgeService } from '../engine-bridge/engine-bridge-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
@@ -1098,7 +1099,32 @@ export class LlmGatewayService implements ILlmGatewayService {
     const token = OmniService.getInstance().getOmniToken()
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
+      headers['X-Omni-Token'] = token
     }
+
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
+
+    const admission = await resourceArbiter.admit({
+      callerId: 'llm_gateway_pocket_cpu',
+      priority: 'P1',
+      targets: ['omni_ort'],
+      targetModes: { omni_ort: 'cpu_ram' },
+      targetDemands: { omni_ort: { ramMb: 380, vramMb: 0 } },
+      executionProvider: 'cpu',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
+    })
+    if (!admission.admitted) {
+      signal?.removeEventListener('abort', onExternalAbort)
+      throw new LlmGatewayError(
+        'BUSY',
+        `Pocket CPU 资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
+      )
+    }
+    const lease = admission.lease
 
     let res: Response
     try {
@@ -1106,11 +1132,11 @@ export class LlmGatewayService implements ILlmGatewayService {
         method: 'POST',
         headers,
         body: JSON.stringify(reqBody),
-        signal
+        signal: combinedController.signal
       })
     } catch (err: any) {
-      if (signal?.aborted) {
-        if (signal.reason instanceof LlmGatewayError) {
+      if (signal?.aborted || combinedController.signal.aborted) {
+        if (signal?.reason instanceof LlmGatewayError) {
           throw signal.reason
         }
         throw new LlmGatewayError('CANCELLED', '请求已被取消')
@@ -1118,6 +1144,9 @@ export class LlmGatewayService implements ILlmGatewayService {
       this.cpuRuntimeState = 'failed'
       this.notifySnapshotChanged('cpu_connection_lost')
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      await lease?.release()
     }
 
     if (!res.ok) {
@@ -1304,7 +1333,32 @@ export class LlmGatewayService implements ILlmGatewayService {
     const token = OmniService.getInstance().getOmniToken()
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
+      headers['X-Omni-Token'] = token
     }
+
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
+
+    const admission = await resourceArbiter.admit({
+      callerId: 'llm_gateway_pocket_cpu',
+      priority: 'P1',
+      targets: ['omni_ort'],
+      targetModes: { omni_ort: 'cpu_ram' },
+      targetDemands: { omni_ort: { ramMb: 380, vramMb: 0 } },
+      executionProvider: 'cpu',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
+    })
+    if (!admission.admitted) {
+      signal?.removeEventListener('abort', onExternalAbort)
+      throw new LlmGatewayError(
+        'BUSY',
+        `Pocket CPU 资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
+      )
+    }
+    const lease = admission.lease
 
     let res: Response
     try {
@@ -1312,11 +1366,11 @@ export class LlmGatewayService implements ILlmGatewayService {
         method: 'POST',
         headers,
         body: JSON.stringify(reqBody),
-        signal
+        signal: combinedController.signal
       })
     } catch (err: any) {
-      if (signal?.aborted) {
-        if (signal.reason instanceof LlmGatewayError) {
+      if (signal?.aborted || combinedController.signal.aborted) {
+        if (signal?.reason instanceof LlmGatewayError) {
           throw signal.reason
         }
         throw new LlmGatewayError('CANCELLED', '请求已被取消')
@@ -1324,6 +1378,9 @@ export class LlmGatewayService implements ILlmGatewayService {
       this.cpuRuntimeState = 'failed'
       this.notifySnapshotChanged('cpu_connection_lost')
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      await lease?.release()
     }
 
     if (!res.ok) {
@@ -1421,41 +1478,70 @@ export class LlmGatewayService implements ILlmGatewayService {
     body: Record<string, unknown>,
     signal?: AbortSignal
   ): Promise<any> {
-    let localUrl = await this.ensureLocalEngineReady(signal, false)
+    const combinedController = new AbortController()
+    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
+    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
+    signal?.addEventListener('abort', onExternalAbort, { once: true })
 
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let res: Response
-      try {
-        res = await fetch(`${localUrl}/v1/chat/completions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          signal
-        })
-      } catch (err: any) {
-        if (signal?.aborted) {
-          if (signal.reason instanceof LlmGatewayError) {
-            throw signal.reason
+    const admission = await resourceArbiter.admit({
+      callerId: 'llm_gateway_local_engine',
+      priority: 'P1',
+      targets: ['ai_engine_llm'],
+      targetModes: { ai_engine_llm: 'gpu_heavy' },
+      targetDemands: { ai_engine_llm: { ramMb: 512, vramMb: 2048 } },
+      executionProvider: 'cuda',
+      cancelable: true,
+      onPreempt: reason => combinedController.abort(reason)
+    })
+    if (!admission.admitted) {
+      signal?.removeEventListener('abort', onExternalAbort)
+      throw new LlmGatewayError(
+        'BUSY',
+        `本地高级引擎资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
+      )
+    }
+    const lease = admission.lease
+
+    try {
+      let localUrl = await this.ensureLocalEngineReady(combinedController.signal, false)
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let res: Response
+        try {
+          res = await fetch(`${localUrl}/v1/chat/completions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: combinedController.signal
+          })
+        } catch (err: any) {
+          if (signal?.aborted || combinedController.signal.aborted) {
+            if (signal?.reason instanceof LlmGatewayError) {
+              throw signal.reason
+            }
+            throw new LlmGatewayError('CANCELLED', '请求已被取消')
           }
-          throw new LlmGatewayError('CANCELLED', '请求已被取消')
+          throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
         }
-        throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
-      }
 
-      if (res.status === 503 && attempt === 0) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          '[LlmGateway] 本地高级引擎返回 503（可能刚休眠或重启），触发一次主动拉起后重试'
-        )
-        localUrl = await this.ensureLocalEngineReady(signal, true)
-        continue
-      }
+        if (res.status === 503 && attempt === 0) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            '[LlmGateway] 本地高级引擎返回 503（可能刚休眠或重启），触发一次主动拉起后重试'
+          )
+          localUrl = await this.ensureLocalEngineReady(combinedController.signal, true)
+          continue
+        }
 
-      if (!res.ok) {
-        throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
-      }
+        if (!res.ok) {
+          throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
+        }
 
-      return await res.json()
+        return await res.json()
+      }
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort)
+      await lease?.release()
     }
 
     throw new LlmGatewayError('ENGINE_CRASHED', '本地高级引擎推理失败 (status=503)')

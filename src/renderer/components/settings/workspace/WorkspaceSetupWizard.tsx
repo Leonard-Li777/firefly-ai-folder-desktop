@@ -495,20 +495,27 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     mediaHeaderProfile
   ])
 
-  // 推荐分数值映射表
+  // 推荐分数值与确定性排名映射表
   const scoreMap = useMemo(() => {
     const map = new Map<
       string,
-      { score: number; matchReason: string; isTop: boolean; reasonCode?: RecommendReasonCode }
+      {
+        score: number
+        rank: number
+        matchReason: string
+        isTop: boolean
+        reasonCode?: RecommendReasonCode
+      }
     >()
-    for (const rec of workflowRecommendations) {
+    workflowRecommendations.forEach((rec, index) => {
       map.set(rec.workflowId, {
         score: rec.score,
+        rank: index,
         matchReason: getWorkflowReasonDisplay(rec.reasonCode, rec.matchReason),
         isTop: rec.isTopRecommendation,
         reasonCode: rec.reasonCode
       })
-    }
+    })
     return map
   }, [workflowRecommendations])
 
@@ -814,9 +821,13 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     )
     if (scoreMap.size === 0) return filtered
     return [...filtered].sort((a, b) => {
-      const sa = scoreMap.get(a.id)?.score ?? -1
-      const sb = scoreMap.get(b.id)?.score ?? -1
-      return sb - sa
+      const ma = scoreMap.get(a.id)
+      const mb = scoreMap.get(b.id)
+      // 优先遵循推荐引擎返回的确定性排名顺序，保证同分平局时列表首位与顶部首选横幅完全一致
+      if (ma && mb) return ma.rank - mb.rank
+      if (ma) return -1
+      if (mb) return 1
+      return 0
     })
   }, [activeCategory, workflows, scoreMap])
 

@@ -10,7 +10,7 @@
  * 5. 纯同步执行，可安全嵌入 SQLite 自定义函数与触发器
  */
 
-import { deflate, deflateSync, inflate, inflateSync } from 'node:zlib'
+import { createInflate, deflate, deflateSync, inflate, inflateSync } from 'node:zlib'
 import { promisify } from 'node:util'
 
 const deflateAsyncDefault = promisify(deflate)
@@ -402,4 +402,149 @@ export function decompressTextAsync(
         .then(inflated => inflated.toString('utf-8'))
         .catch(() => data.toString('utf-8'))
   }
+}
+
+export interface BoundedDecompressOptions {
+  /** 压缩态输入字节上限（默认 256 KB） */
+  maxCompressedBytes?: number
+  /** 解压后输出字节硬上限（默认 512 KB，防 Zlib 炸弹 OOM） */
+  maxOutputBytes?: number
+  /** 最大膨胀倍率熔断阈值（默认 64，仅对输出 > 16 KB 生效，防高压缩比全零炸弹） */
+  maxCompressionRatio?: number
+  /** 单文件解压超时毫秒数（默认 150ms） */
+  timeoutMs?: number
+}
+
+export interface BoundedDecompressResult {
+  ok: boolean
+  text: string
+  abortedReason?:
+    | 'input_too_large'
+    | 'output_limit_exceeded'
+    | 'ratio_limit_exceeded'
+    | 'timeout'
+    | 'corrupt'
+}
+
+const DEFAULT_MAX_COMPRESSED_BYTES = 256 * 1024
+const DEFAULT_MAX_OUTPUT_BYTES = 512 * 1024
+const DEFAULT_MAX_COMPRESSION_RATIO = 64
+const DEFAULT_RATIO_MIN_OUTPUT_BYTES = 16 * 1024
+const DEFAULT_BOUNDED_INFLATE_TIMEOUT_MS = 150
+
+function inflateBufferBounded(
+  payload: Buffer,
+  maxOutputBytes: number,
+  maxCompressionRatio: number,
+  timeoutMs: number
+): Promise<BoundedDecompressResult> {
+  return runWithZlibLimit(
+    () =>
+      new Promise<BoundedDecompressResult>(resolve => {
+        let settled = false
+        const chunks: Buffer[] = []
+        let totalOut = 0
+        const compressedLen = Math.max(1, payload.length)
+
+        const inflater = createInflate({ maxOutputLength: maxOutputBytes + 1 })
+        const timer = setTimeout(() => {
+          if (settled) return
+          settled = true
+          inflater.destroy()
+          resolve({ ok: false, text: '', abortedReason: 'timeout' })
+        }, timeoutMs)
+
+        const finish = (res: BoundedDecompressResult) => {
+          if (settled) return
+          settled = true
+          clearTimeout(timer)
+          resolve(res)
+        }
+
+        inflater.on('data', (chunk: Buffer) => {
+          if (settled) return
+          totalOut += chunk.length
+          if (totalOut > maxOutputBytes) {
+            inflater.destroy()
+            finish({ ok: false, text: '', abortedReason: 'output_limit_exceeded' })
+            return
+          }
+          if (
+            totalOut > DEFAULT_RATIO_MIN_OUTPUT_BYTES &&
+            totalOut / compressedLen > maxCompressionRatio
+          ) {
+            inflater.destroy()
+            finish({ ok: false, text: '', abortedReason: 'ratio_limit_exceeded' })
+            return
+          }
+          chunks.push(chunk)
+        })
+
+        inflater.on('end', () => {
+          finish({ ok: true, text: Buffer.concat(chunks, totalOut).toString('utf-8') })
+        })
+
+        inflater.on('error', (err: NodeJS.ErrnoException) => {
+          const code = err?.code
+          if (code === 'ERR_BUFFER_TOO_LARGE' || totalOut > maxOutputBytes) {
+            finish({ ok: false, text: '', abortedReason: 'output_limit_exceeded' })
+          } else {
+            finish({ ok: false, text: '', abortedReason: 'corrupt' })
+          }
+        })
+
+        inflater.end(payload)
+      })
+  )
+}
+
+/**
+ * 阶段 2 灰区按需解压专用：带防炸弹硬边界（输入体积 / 输出上限 512KB / 膨胀倍率 / 单文件超时）的异步解压器。
+ * 严禁调用 inflateSync 阻塞主线程；复用模块级 ZLIB_ASYNC_MAX_CONCURRENCY 并发信号量。
+ */
+export async function decompressTextAsyncBounded(
+  data: Buffer | string | null | undefined,
+  options?: BoundedDecompressOptions
+): Promise<BoundedDecompressResult> {
+  if (data === null || data === undefined) {
+    return { ok: true, text: '' }
+  }
+  const maxCompressedBytes = options?.maxCompressedBytes ?? DEFAULT_MAX_COMPRESSED_BYTES
+  const maxOutputBytes = options?.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES
+  const maxCompressionRatio = options?.maxCompressionRatio ?? DEFAULT_MAX_COMPRESSION_RATIO
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_BOUNDED_INFLATE_TIMEOUT_MS
+
+  if (typeof data === 'string') {
+    if (Buffer.byteLength(data, 'utf-8') > maxOutputBytes) {
+      return { ok: false, text: '', abortedReason: 'output_limit_exceeded' }
+    }
+    return { ok: true, text: data }
+  }
+  if (!Buffer.isBuffer(data)) {
+    const str = String(data)
+    if (Buffer.byteLength(str, 'utf-8') > maxOutputBytes) {
+      return { ok: false, text: '', abortedReason: 'output_limit_exceeded' }
+    }
+    return { ok: true, text: str }
+  }
+  if (data.length === 0) {
+    return { ok: true, text: '' }
+  }
+
+  const format = data[0]
+  const payload = data.subarray(1)
+
+  if (format === CompressionFormat.RAW_UTF8) {
+    if (payload.length > maxOutputBytes) {
+      return { ok: false, text: '', abortedReason: 'output_limit_exceeded' }
+    }
+    return { ok: true, text: payload.toString('utf-8') }
+  }
+
+  const compressedBuf = format === CompressionFormat.ZLIB_DEFLATE ? payload : data
+  if (compressedBuf.length > maxCompressedBytes) {
+    return { ok: false, text: '', abortedReason: 'input_too_large' }
+  }
+
+  return inflateBufferBounded(compressedBuf, maxOutputBytes, maxCompressionRatio, timeoutMs)
 }

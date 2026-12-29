@@ -25,6 +25,9 @@ import {
 } from '../../constants/tts-voices'
 import { getLocalizedVoiceDisplayName } from '../../constants/tts-voice-i18n'
 import { QuickTranslateButton } from './QuickTranslatePopover'
+import { getEditionPolicy } from '../../../shared/edition/index'
+import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
+import { openExternalLink } from '../../lib/external-link'
 
 export interface TTSActionGroupProps {
   /** 待朗读文本内容 */
@@ -200,6 +203,27 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
     }
     return (config as any)?.ttsSpeed ?? speed ?? 1.0
   }, [isThisActive, speed, (config as any)?.ttsSpeed])
+
+  // 萤核千寻（search_free）无本地 TTS 与翻译插件，改为轻量引导跳转萤核官网
+  if (!getEditionPolicy().hasCapability('text_preview_tts')) {
+    return (
+      <button
+        type="button"
+        data-testid="search-free-tts-translate-cta"
+        onClick={e => {
+          e.stopPropagation()
+          void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+        }}
+        className={cn(
+          'inline-flex items-center gap-0.5 text-muted-foreground/55 hover:text-primary hover:underline underline-offset-2 transition-colors cursor-pointer select-none whitespace-nowrap',
+          compact ? 'text-[11px] px-1 py-0.5' : 'text-xs px-1.5 py-0.5',
+          className
+        )}
+      >
+        <span>{t('需要朗读或多语言翻译？')}</span>
+      </button>
+    )
+  }
 
   // 两级门禁：
   // 1) 用户在设置中主动关闭语音功能（ttsEnabled=false）→ 完全隐藏，不显示任何占位

@@ -146,7 +146,22 @@ export function wrapSubtitleLineNetflix(text: string): string[] {
   }
 
   if (cjk) {
-    const splitAt = Math.min(maxPerLine, Math.ceil(clean.length / 2))
+    const mid = Math.min(maxPerLine, Math.ceil(clean.length / 2))
+    let splitAt = mid
+    // 优先在中点附近（±4 字内）寻找标点后断点，避免把完整词拆成两行
+    const punctBreakRe = /[，、；：。！？,;:\s]/
+    let bestDist = Infinity
+    const minIdx = Math.max(4, mid - 4)
+    const maxIdx = Math.min(maxPerLine, clean.length - 1, mid + 4)
+    for (let i = minIdx; i <= maxIdx; i++) {
+      if (punctBreakRe.test(clean[i - 1])) {
+        const dist = Math.abs(i - mid)
+        if (dist < bestDist) {
+          bestDist = dist
+          splitAt = i
+        }
+      }
+    }
     const line1 = clean.slice(0, splitAt).trim()
     const rest = clean.slice(splitAt).trim()
     const line2 = rest.length > maxPerLine ? `${rest.slice(0, maxPerLine - 1)}…` : rest

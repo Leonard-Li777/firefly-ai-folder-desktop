@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
 import * as fs from 'node:fs'
 import { promises as fsp } from 'node:fs'
+import { app as electronApp } from 'electron'
 import { Conf } from 'electron-conf'
 import { setDisplayLocaleReader } from '../runtime-services/database/database-service/display-locale-seam'
 import { SILENT_INTERNAL_CONFIG_KEYS } from './silent-config-keys'
@@ -124,6 +125,7 @@ export class ConfigOrchestrator extends EventEmitter {
 
   private rendererStore: Conf<AppConfig>
   private unifiedStore: Conf<Record<string, unknown>>
+  private boundUserDataPath: string | undefined
   private rendererCache: AppConfig
   private cachedConfig: UnifiedAppConfig
   private cachedFlatValues: Map<ConfigKey, unknown> = new Map()
@@ -156,11 +158,22 @@ export class ConfigOrchestrator extends EventEmitter {
   private aiConfigManager: AIServiceConfigManager
   private valueChangeHandlers = new Map<ConfigKey, Set<ConfigChangeHandler<any>>>()
 
+  private static readCurrentElectronUserDataPath(): string | undefined {
+    try {
+      if (electronApp && typeof electronApp.getPath === 'function') {
+        return electronApp.getPath('userData')
+      }
+      const { app } = require('electron')
+      return app && typeof app.getPath === 'function' ? app.getPath('userData') : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   private constructor() {
     super()
-    const { app } = require('electron')
-    const userDataPath =
-      app && typeof app.getPath === 'function' ? app.getPath('userData') : undefined
+    const userDataPath = ConfigOrchestrator.readCurrentElectronUserDataPath()
+    this.boundUserDataPath = userDataPath
     this.rendererStore = new Conf<AppConfig>({
       name: 'firefly-ai-folder-config',
       defaults: defaultRendererConfig,
@@ -192,9 +205,37 @@ export class ConfigOrchestrator extends EventEmitter {
     setDisplayLocaleReader(() => this.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN')
   }
 
+  /**
+   * 当打包/开发态共享 chunk 早于 worktree-bootstrap 的 `app.setPath('userData')` 求值导致单例首建在
+   * 默认 `Electron` 目录时，检测到 `userData` 变更后立即就地重绑 store 并刷新路径默认缓存，保留既有事件监听。
+   */
+  private rebindToUserDataPath(nextUserDataPath: string): void {
+    this.boundUserDataPath = nextUserDataPath
+    this.rendererStore = new Conf<AppConfig>({
+      name: 'firefly-ai-folder-config',
+      defaults: defaultRendererConfig,
+      cwd: nextUserDataPath
+    })
+    this.unifiedStore = new Conf<Record<string, unknown>>({
+      name: 'firefly-unified-config',
+      defaults: {},
+      cwd: nextUserDataPath
+    })
+    this.rendererCache = this.rendererStore.store
+    this.cachedConfig = this.rebuildCache()
+  }
+
   static getInstance(): ConfigOrchestrator {
     if (!ConfigOrchestrator.instance) {
       ConfigOrchestrator.instance = new ConfigOrchestrator()
+    } else {
+      const currentUserDataPath = ConfigOrchestrator.readCurrentElectronUserDataPath()
+      if (
+        currentUserDataPath &&
+        ConfigOrchestrator.instance.boundUserDataPath !== currentUserDataPath
+      ) {
+        ConfigOrchestrator.instance.rebindToUserDataPath(currentUserDataPath)
+      }
     }
     return ConfigOrchestrator.instance
   }

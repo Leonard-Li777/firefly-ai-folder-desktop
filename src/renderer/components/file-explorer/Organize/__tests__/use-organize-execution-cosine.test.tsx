@@ -404,4 +404,121 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     expect(mockCreateFromStrategy).not.toHaveBeenCalled()
     expect(mockSyncIncrementalTree).not.toHaveBeenCalled()
   })
+
+  it('Ticket 04: compact=true 协议解码 pathTable + compactMatches，支持 taskId+batchSeq 进度过滤与暂停/恢复/取消控制', async () => {
+    let progressCb: ((evt: any) => void) | null = null
+    let resolveCosine!: (v: any) => void
+    const pauseCosine = vi.fn().mockResolvedValue({ success: true })
+    const resumeCosine = vi.fn().mockResolvedValue({ success: true })
+    const cancelCosine = vi.fn().mockResolvedValue({ success: true })
+
+    ;(window as any).electronAPI.organizeRealDirectory.onCosineProgress = vi.fn(cb => {
+      progressCb = cb
+      return () => {
+        progressCb = null
+      }
+    })
+    ;(window as any).electronAPI.organizeRealDirectory.pauseCosine = pauseCosine
+    ;(window as any).electronAPI.organizeRealDirectory.resumeCosine = resumeCosine
+    ;(window as any).electronAPI.organizeRealDirectory.cancelCosine = cancelCosine
+
+    mockCalculateCosine.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveCosine = resolve
+        })
+    )
+
+    const draftTree: any[] = [
+      {
+        name: '财务',
+        parent: null,
+        files: [],
+        subdirectories: [
+          {
+            name: '发票',
+            parent: '财务',
+            files: [],
+            subdirectories: [],
+            fileCount: 0,
+            totalSize: 0
+          }
+        ],
+        fileCount: 0,
+        totalSize: 0
+      }
+    ]
+
+    useOrganizeStore.setState({
+      draft: { name: '财务档案', strategy: '按职能', source: 'identity-blueprint' } as any,
+      draftTree
+    })
+
+    const isSavedRef = { current: false }
+    const { result } = renderHook(
+      () =>
+        useOrganizeExecution({
+          allWorkspaceFiles: [{ id: 301, name: 'inv.pdf', size: 100 }],
+          dimensionGroups: [],
+          regenerateFiles: null,
+          toOrganizeFiles: [{ id: 301, name: 'inv.pdf', size: 100 }],
+          organizeMode: 'identity-blueprint',
+          options: { allowCreateNew: false, skipEmptyDirs: false, flattenToRoot: false },
+          isGeneratingTree: false,
+          organizeCapacityLimit: 10000,
+          displayTree: draftTree,
+          currentVDir: { id: 55, name: '财务档案' } as any,
+          isSavedRef,
+          loadFilesToOrganize: vi.fn().mockResolvedValue(undefined),
+          loadVirtualDirectories: vi.fn().mockResolvedValue(undefined),
+          resetOrganizeState: vi.fn(),
+          isRegenerate: false,
+          isRegenerateFree: true,
+          setShowRegenerateFirecoreConfirm: vi.fn(),
+          setCurrentVDir: vi.fn()
+        }),
+      { wrapper: routerWrapper }
+    )
+
+    let runPromise!: Promise<void>
+    await act(async () => {
+      runPromise = result.current.executeStartOrganize()
+      await Promise.resolve()
+    })
+
+    const reqArg = mockCalculateCosine.mock.calls[0][0]
+    expect(reqArg.compact).toBe(true)
+    expect(typeof reqArg.taskId).toBe('string')
+
+    // 验证 taskId + batchSeq 单调递增过滤（忽略不同 taskId 和倒退 batchSeq）
+    await act(async () => {
+      progressCb?.({ taskId: 'other-task', batchSeq: 1, completedFiles: 99, totalFiles: 100 })
+      progressCb?.({ taskId: reqArg.taskId, batchSeq: 2, completedFiles: 60, totalFiles: 100 })
+      progressCb?.({ taskId: reqArg.taskId, batchSeq: 1, completedFiles: 20, totalFiles: 100 })
+    })
+    expect(useOrganizeStore.getState().progressInfo.current).toBe(60)
+
+    // 验证暂停 / 恢复 / 取消转发至 cosine taskId
+    await act(async () => {
+      await result.current.handlePause()
+      await result.current.handleResume()
+      await result.current.handleEnd()
+    })
+    expect(pauseCosine).toHaveBeenCalledWith(reqArg.taskId)
+    expect(resumeCosine).toHaveBeenCalledWith(reqArg.taskId)
+    expect(cancelCosine).toHaveBeenCalledWith(reqArg.taskId)
+
+    // 返回 compact=true（不含 matches）
+    await act(async () => {
+      resolveCosine({
+        compact: true,
+        pathTable: ['财务/发票'],
+        compactMatches: { 301: [[0, 0.88, 1]] }
+      })
+      await runPromise
+    })
+
+    const rawMatches = useOrganizeStore.getState().rawMatches
+    expect(rawMatches[301]).toEqual([{ path: '财务/发票', score: 0.88, isLeaf: true }])
+  })
 })

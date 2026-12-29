@@ -340,7 +340,7 @@ export function WelcomeStep2PluginSetup({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {/* NSFW */}
           <div
             data-testid="welcome-perception-nsfw-card"
@@ -392,7 +392,7 @@ export function WelcomeStep2PluginSetup({
                 <Checkbox checked={selectedOptionals.asr_sensevoice_onnx} />
               </div>
               <div className="text-[11px] text-muted-foreground mt-2 leading-relaxed">
-                {t('听懂视频和录音里的对白并提取字幕，可以直接按台词找到对应视频')}
+                {t('听懂视频和录音里的对白并提取字幕，可以直接按台词找到对应视频（原语字幕和双语字幕必须）')}
               </div>
             </div>
             <div className="mt-3 flex justify-between items-center text-[11px]">

@@ -24,10 +24,12 @@ import {
   type EnsureReadyResult
 } from '../engine-readiness-barrier'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { getEditionPolicy } from '../../../../shared/edition'
 import {
   engineHotUpdateService,
   verifyBaselineCompanions
 } from '../../system/engine-hot-update-service'
+import { resourceArbiter } from '../../resource-arbiter'
 import {
   TIER2_ENGINE_PORT,
   ENGINE_STATUS_PATH,
@@ -188,6 +190,13 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     force?: boolean
     mode?: 'language' | 'embedding'
   }): Promise<boolean> {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 萤核千寻（search_free）禁用生成式 AI 引擎，跳过 ensureRunning'
+      )
+      return false
+    }
     if (options?.force) {
       // 显式启动视为用户意图，复位熔断器重新放行
       this.circuitBreaker.reset()
@@ -302,6 +311,13 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    * 启动并守护 firefly-ai-engine 子进程（支持并发 Promise 合并）
    */
   public async start(): Promise<boolean> {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 萤核千寻（search_free）禁用生成式 AI 引擎，跳过 start'
+      )
+      return false
+    }
     if (this.startPromise) {
       return this.startPromise
     }
@@ -465,14 +481,28 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         '--tray',
         ...(activeLanguage ? [`--lang=${activeLanguage}`] : [])
       ]
-      const child = spawn(exePath, spawnArgs, {
-        detached: true,
-        stdio: ['pipe', 'pipe', 'ignore'],
-        windowsHide: true,
-        env
-      })
-      this.process = child
+      let child!: ReturnType<typeof spawn>
       const childEpoch = ++this.spawnEpoch
+      const treeResult = this.processTreeManager.createProcessTreeWithFailChain({
+        targetId: 'firefly-ai-engine',
+        generation: childEpoch,
+        spawnSuspendedProcess: () => {
+          child = spawn(exePath, spawnArgs, {
+            detached: true,
+            stdio: ['pipe', 'pipe', 'ignore'],
+            windowsHide: true,
+            env
+          })
+          return { pid: child.pid ?? 0 }
+        }
+      })
+      if ('error' in treeResult) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineBridge] ProcessTreeManager 进程树登记失败 (gen=${childEpoch})`
+        )
+      }
+      this.process = child
       this.lastSelfKillAt = 0
       this.lastSpawnedExePath = exePath
       this.attachStdoutReadyListener(child)
@@ -908,6 +938,13 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     code?: 'busy_processing' | 'takeover_timeout' | 'start_failed' | 'unmanaged_skipped'
     error?: string
   }> {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      return {
+        ok: false,
+        code: 'unmanaged_skipped',
+        error: '萤核千寻不拉起生成式 AI 引擎'
+      }
+    }
     if (this.ensureManagedTokenHostPromise) {
       return this.ensureManagedTokenHostPromise
     }
@@ -1275,6 +1312,14 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     force?: boolean
     skipImplicitProbe?: boolean
   }): Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }> {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      return {
+        ok: false,
+        code: 'engine_disabled',
+        canDegrade: true,
+        error: '萤核千寻不拉起生成式 AI 引擎'
+      }
+    }
     const key = `${options?.mode ?? 'auto'}|${options?.modelId ?? ''}`
     const isExplicit =
       options?.explicit === true || options?.force === true || options?.forceRestart === true
@@ -1284,7 +1329,26 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       return existing
     }
 
-    const task = this.startServiceChain.then(() => this.doStartService(options))
+    const task = this.startServiceChain.then(async () => {
+      // 拉起本地 GPU 模型冷启动期向 ResourceArbiter 申请 P1 租约，通知后台 P3 队列让路防 GPU 撞车
+      const admission = await resourceArbiter
+        .admit({
+          callerId: `engine_bridge_cold_start:${options?.mode ?? 'language'}`,
+          priority: 'P1',
+          targets: ['ai_engine_llm'],
+          targetModes: { ai_engine_llm: 'gpu_heavy' },
+          targetDemands: { ai_engine_llm: { ramMb: 512, vramMb: 2048 } },
+          executionProvider: 'cuda',
+          cancelable: false
+        })
+        .catch(() => null)
+      const coldStartLease = admission && admission.admitted ? admission.lease : null
+      try {
+        return await this.doStartService(options)
+      } finally {
+        await coldStartLease?.release().catch(() => {})
+      }
+    })
     // 链上吞掉 Reject：否则一次启动失败会毒化整条串行链，后续请求永久拒绝
     this.startServiceChain = task.then(
       () => undefined,
@@ -1503,6 +1567,13 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    * - 仅共享体自身失败终态（含孤儿共享体终态）触发一次 `onEnsureFailed` 与共享体级 warn。
    */
   public async ensureReady(options: EnsureReadyOptions): Promise<EnsureReadyResult> {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      return {
+        ok: false,
+        code: 'engine_disabled',
+        error: '萤核千寻不拉起生成式 AI 引擎'
+      }
+    }
     const {
       mode,
       timeoutMs: callerTimeoutMs = SHARED_STARTUP_HARD_TIMEOUT_MS,

@@ -132,6 +132,7 @@ import {
   type AutoUpgradeResourceOutcome
 } from '../modular-resource/compat-reconcile-coordinator'
 import { ModularResourceServiceBase } from './modular-resource-service-base'
+import { getDecisionLifecycleHostHooks } from '../ai/decision-runtime-singleton'
 
 export type { PluginCapabilitySlot, SlotPolicy, BackendType, EmbeddingEpochRecord }
 
@@ -690,6 +691,22 @@ export class ModularResourceService
    * 阶段二（停机释放句柄 + 原子隔离删除）：先停用关联进程与 Omni 引擎解除 ORT mmap 句柄，再单步重命名为 .deleting-* 并异步回收；
    * 阶段三（重启对齐拓扑）：刷新挂载清单与音色缓存，或拉起接替备选底座。
    */
+  public cancelDecisionInFlightTasks(): number {
+    return getDecisionLifecycleHostHooks().cancelDecisionInFlightTasks()
+  }
+
+  public requestDecisionUnload(signal?: AbortSignal): Promise<boolean> {
+    return getDecisionLifecycleHostHooks().requestDecisionUnload(signal)
+  }
+
+  public clearDecisionLruCache(): void {
+    getDecisionLifecycleHostHooks().clearDecisionLruCache()
+  }
+
+  public revalidateDecisionCalibration(nextResourceId?: string): Promise<void> {
+    return getDecisionLifecycleHostHooks().revalidateDecisionCalibration(nextResourceId)
+  }
+
   async uninstallModule(moduleId: string): Promise<BuiltinModuleView> {
     return mrInstallerUninstallModule(this, moduleId)
   }

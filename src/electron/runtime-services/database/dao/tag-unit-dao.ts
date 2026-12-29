@@ -1,5 +1,6 @@
 import type { Database } from 'better-sqlite3'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, filterSensitiveTagsByPolicy } from '@firefly/shared'
+import { getEditionPolicy } from '../../../../shared/edition'
 import type { Unit, UnitCreationData } from '@firefly/types'
 import { resolveTagDisplayNamesSSOT } from '../database-service/tag-display-ssot'
 import * as path from 'path'
@@ -207,11 +208,18 @@ export class TagUnitDao {
         .all(fileFingerprint) as Array<
         { name: string | null; code: string; parent_codes: string | null } & Record<string, unknown>
       >
+      const sensitiveTagPolicy = getEditionPolicy().getSensitiveTagPolicy()
+      const filteredRows = filterSensitiveTagsByPolicy(rows, sensitiveTagPolicy, row => ({
+        tagCode: String(row.code || ''),
+        tagName: row.name,
+        viaParentCode: typeof row.via_parent_code === 'string' ? row.via_parent_code : null,
+        codePath: typeof row.code_path === 'string' ? row.code_path : null
+      }))
       // 云端 `file_tags_private.parent_codes` 为 JSONB（数组），本地列是 TEXT（JSON 字符串）。
       // 为兑现「与云端 RPC 同形」契约，此处统一解析为数组；解析失败退回 `[]`（与列默认值一致）。
       // 模型 B：name_path 物化列已删除，统一批量委托读侧 SSOT 解析器 resolveTagDisplayNamesSSOT
       const allCodes: string[] = []
-      for (const row of rows) {
+      for (const row of filteredRows) {
         const code = String(row.code || '')
         if (code) allCodes.push(code)
         const codePath = typeof row.code_path === 'string' ? row.code_path : ''
@@ -226,7 +234,7 @@ export class TagUnitDao {
         const translated = segs.map(seg => displayMap[seg] ?? '').filter(Boolean)
         return translated.length > 0 ? '/' + translated.join('/') : ''
       }
-      return rows.map(row => {
+      return filteredRows.map(row => {
         let parentCodes: unknown = []
         try {
           const parsed = JSON.parse(row.parent_codes ?? '[]')

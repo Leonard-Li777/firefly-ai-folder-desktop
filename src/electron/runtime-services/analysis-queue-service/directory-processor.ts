@@ -14,6 +14,7 @@ import {
 } from '@firefly/core-engine'
 import { DirectoryContextService } from '../filesystem/directory-context-service'
 import { shouldIgnoreFile } from '../analysis/analysis-ignore-service'
+import { workspaceAdmissionService } from '../workspace/workspace-admission-service'
 import { EnqueueInput, IErrorRecoveryConfig } from './types'
 import { t } from '@app/languages'
 import fs from 'node:fs'
@@ -364,12 +365,34 @@ export class DirectoryProcessor {
     const rootWorkspace = await databaseService.findRootWorkspaceDirectory(directoryPath)
     const workspaceId = rootWorkspace?.id
 
-    // ② 分块预取既有 workspace_files id：BINARY 原生路径键，逐字节精确匹配
-    const fileEntries = entries.filter(
-      entry =>
-        !entry.isDirectory() &&
-        !shouldIgnoreFile(path.join(directoryPath, entry.name), entry.name, deps.ignoreRules)
-    )
+    // 同级文件名列表（供伴生文件准入校验使用）
+    const siblingNames = entries.filter(entry => !entry.isDirectory()).map(entry => entry.name)
+    const isAdmittedByWorkspace = (fullPath: string, isDir: boolean): boolean => {
+      if (!workspaceId) return true
+      try {
+        return workspaceAdmissionService.shouldAdmitFile(
+          workspaceId,
+          fullPath,
+          isDir,
+          isDir ? undefined : siblingNames
+        )
+      } catch (e) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 展开目录准入校验失败，回退放行 (${fullPath}):`,
+          e
+        )
+        return true
+      }
+    }
+
+    // ② 分块预取既有 workspace_files id：BINARY 原生路径键，逐字节精确匹配（仅对准入文件落库，防非纳管文件污染 workspace_files 引发 IdleBackfill 空转）
+    const fileEntries = entries.filter(entry => {
+      if (entry.isDirectory()) return false
+      const fullPath = path.join(directoryPath, entry.name)
+      if (shouldIgnoreFile(fullPath, entry.name, deps.ignoreRules)) return false
+      return isAdmittedByWorkspace(fullPath, false)
+    })
     const existingIds = new Map<string, number>()
     const CHUNK = 200
     if (db && workspaceId) {
@@ -386,11 +409,16 @@ export class DirectoryProcessor {
       }
     }
 
-    // 第一步：确保所有子目录/文件记录存在于数据库中
+    // 第一步：确保所有准入的子目录/文件记录存在于数据库中
     const missingFiles: Array<{ filePath: string; stats: fs.Stats }> = []
+    let skippedByAdmissionCount = 0
     for (const entry of entries) {
       const fullPath = path.join(directoryPath, entry.name)
       if (shouldIgnoreFile(fullPath, entry.name, deps.ignoreRules)) continue
+      if (!isAdmittedByWorkspace(fullPath, entry.isDirectory())) {
+        skippedByAdmissionCount++
+        continue
+      }
 
       if (entry.isDirectory()) {
         const dir = databaseService.db
@@ -427,6 +455,13 @@ export class DirectoryProcessor {
           // 批间复检工作区代际：展开期间目录/工作区被删除则丢弃剩余批次（防幽灵行）
           getWorkspaceGeneration: () => getJ13WorkspaceGeneration(workspaceId)
         }
+      )
+    }
+
+    if (skippedByAdmissionCount > 0) {
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        `[分析队列] 展开目录 ${directoryPath} 时按工作区准入规则跳过 ${skippedByAdmissionCount} 个非纳管项目`
       )
     }
 

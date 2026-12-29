@@ -17,9 +17,52 @@ import { createCoreEngineAdapters } from '../../adapters'
 import { NamingDSLEngine } from '../../runtime-services/filesystem/naming-dsl-engine'
 
 /**
- * 注册目录上下文、目录画像规则包、批量重命名、批量打标签及批量查重相关 IPC 处理器。
+ * 注册物理目录画像、目录上下文分析与规则配置 IPC（萤核千寻 search_free 与完整版共用）。
  */
-export function registerVirtualDirectoryContextAndBatchIpc() {
+export function registerDirectoryProfileReadIpc() {
+  // 渲染进程按当前语言从 tag_aliases SSOT 批量反查受控 tag_code 展示名（供命名模板槽位本地化显示复用）
+  ipcMain.handle(
+    'resolve-tag-display-names',
+    async (_event, codes: string[], locale?: string): Promise<Record<string, string>> => {
+      if (!Array.isArray(codes) || codes.length === 0) return {}
+      const sanitized = Array.from(
+        new Set(
+          codes
+            .filter((c): c is string => typeof c === 'string')
+            .map(c => c.trim())
+            .filter(c => c.length > 0 && c.length <= 128)
+        )
+      ).slice(0, 500)
+      if (sanitized.length === 0) return {}
+      try {
+        return databaseService.resolveTagDisplayNames(sanitized, locale)
+      } catch (err) {
+        logger.warn(LogCategory.MAIN, '[IPC] resolve-tag-display-names 失败:', err)
+        return {}
+      }
+    }
+  )
+
+  // ADR-0086：纯只读目录画像聚合视图（零写副作用、零自动 LLM）
+  ipcMain.handle(
+    'get-directory-profile-view',
+    async (_event, dirPath: string, requestId: string) => {
+      const { directoryProfileAggregator } =
+        await import('../../runtime-services/filesystem/directory-profile-aggregator')
+      return await directoryProfileAggregator.getDirectoryProfileView(dirPath, requestId)
+    }
+  )
+
+  // ADR-0086：物理目录视图跨子树受控标签三元组筛选（最多展示 500 项）
+  ipcMain.handle(
+    'filter-directory-files-by-tag',
+    async (_event, query: import('@firefly/types').DirectoryTagFilterQuery) => {
+      const { directoryProfileAggregator } =
+        await import('../../runtime-services/filesystem/directory-profile-aggregator')
+      return directoryProfileAggregator.filterDirectoryFilesByTag(query)
+    }
+  )
+
   ipcMain.handle('analyze-directory-context', async (event, dirPath: string, force?: boolean) => {
     if (globalLlamaIndexService?.isSwitchingService()) {
       logger.debug(LogCategory.MAIN, '[IPC] analyze-directory-context: 模型正在切换中，拒绝请求')
@@ -187,49 +230,6 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
     return await activeContextService.getEffectiveDirectoryConfig(dirPath)
   })
 
-  // 渲染进程按当前语言从 tag_aliases SSOT 批量反查受控 tag_code 展示名（供命名模板槽位本地化显示复用）
-  ipcMain.handle(
-    'resolve-tag-display-names',
-    async (_event, codes: string[], locale?: string): Promise<Record<string, string>> => {
-      if (!Array.isArray(codes) || codes.length === 0) return {}
-      const sanitized = Array.from(
-        new Set(
-          codes
-            .filter((c): c is string => typeof c === 'string')
-            .map(c => c.trim())
-            .filter(c => c.length > 0 && c.length <= 128)
-        )
-      ).slice(0, 500)
-      if (sanitized.length === 0) return {}
-      try {
-        return databaseService.resolveTagDisplayNames(sanitized, locale)
-      } catch (err) {
-        logger.warn(LogCategory.MAIN, '[IPC] resolve-tag-display-names 失败:', err)
-        return {}
-      }
-    }
-  )
-
-  // ADR-0086：纯只读目录画像聚合视图（零写副作用、零自动 LLM）
-  ipcMain.handle(
-    'get-directory-profile-view',
-    async (_event, dirPath: string, requestId: string) => {
-      const { directoryProfileAggregator } =
-        await import('../../runtime-services/filesystem/directory-profile-aggregator')
-      return await directoryProfileAggregator.getDirectoryProfileView(dirPath, requestId)
-    }
-  )
-
-  // ADR-0086：物理目录视图跨子树受控标签三元组筛选（最多展示 500 项）
-  ipcMain.handle(
-    'filter-directory-files-by-tag',
-    async (_event, query: import('@firefly/types').DirectoryTagFilterQuery) => {
-      const { directoryProfileAggregator } =
-        await import('../../runtime-services/filesystem/directory-profile-aggregator')
-      return directoryProfileAggregator.filterDirectoryFilesByTag(query)
-    }
-  )
-
   ipcMain.handle('apply-directory-naming-template-to-files', async (event, dirPath: string) => {
     let activeContextService = directoryContextService
     if (!activeContextService && globalLlamaIndexService) {
@@ -276,6 +276,13 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
       await import('../../runtime-services/filesystem/directory-policy-generator')
     return cancelDirectoryPolicyGeneration(signalId)
   })
+}
+
+/**
+ * 注册完整版目录上下文及批量整理（重命名/打标签/查重）相关 IPC 处理器。
+ */
+export function registerVirtualDirectoryContextAndBatchIpc() {
+  registerDirectoryProfileReadIpc()
 
   // ─── 批量重命名 IPC 处理程序 ─────────────────────────────────────────────
   ipcMain.handle('batch-rename:preview', async (event, template: string, files: any[]) => {

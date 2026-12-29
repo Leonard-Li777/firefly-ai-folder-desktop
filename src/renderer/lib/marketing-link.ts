@@ -11,6 +11,10 @@ import i18nScope, { t } from '@src/languages'
 import { useConfigStore } from '../stores/config-store'
 import { getAppRegion, getAppRegionStateSnapshot, type AppRegion } from './app-region'
 import { toast } from '../components/common/Toast'
+import { getEditionPolicy } from '../../shared/edition/index'
+
+export const ALIGHT_SITE_ORIGIN = 'https://fireflyalight.com' as const
+export const ALIGHT_GITHUB_REPO_URL = 'https://github.com/Leonard-Li777/firefly-alight' as const
 
 export type MarketingAction = 'upgrade_pro' | 'buy_firecores' | 'enterprise'
 
@@ -47,7 +51,7 @@ export function isDevMarketingMode(): boolean {
 /**
  * 将生产官网 URL 拦截替换为本地开发营销站 URL (仅在开发环境下生效)
  */
-function resolveDevMarketingUrl(targetUrl: URL): URL {
+export function resolveDevMarketingUrl(targetUrl: URL): URL {
   const isDev = isDevMarketingMode()
   if (!isDev) {
     return targetUrl
@@ -61,7 +65,7 @@ function resolveDevMarketingUrl(targetUrl: URL): URL {
 
   const metaEnv = (import.meta as any)?.env
   const devPort = metaEnv?.VITE_MARKETING_PORT || '38800'
-  const devHost = metaEnv?.VITE_MARKETING_HOST || '192.168.3.123'
+  const devHost = metaEnv?.VITE_MARKETING_HOST || '192.168.3.60'
   const devUrl = new URL(`http://${devHost}:${devPort}`)
 
   // 保证路径包含当前活跃语言，例如 /zh-CN/pricing
@@ -230,15 +234,18 @@ export function buildOfficialUpdatesUrl(
   }
 ): string {
   const region = options?.region ?? getAppRegion()
-  const origin = getOfficialSiteOrigin(region)
+  const editionWebsiteOrigin = getEditionPolicy().identity.websiteOrigin
+  const usesDedicatedAlightSite = editionWebsiteOrigin === ALIGHT_SITE_ORIGIN
+  const origin = usesDedicatedAlightSite ? editionWebsiteOrigin : getOfficialSiteOrigin(region)
   const lang = resolveOfficialSiteLanguage(
     region,
     options?.activeLanguage !== undefined ? options.activeLanguage : i18nScope?.activeLanguage
   )
   const normalizedVersion = (version ?? '').trim().replace(/^[vV]+/, '')
   const hash = normalizedVersion ? `#v${encodeURIComponent(normalizedVersion)}` : ''
-  const targetUrl = new URL(`${origin}/${lang}/updates${hash}`)
-  if (options?.forceProductionDomain) {
+  const trailing = usesDedicatedAlightSite ? '/' : ''
+  const targetUrl = new URL(`${origin}/${lang}/updates${trailing}${hash}`)
+  if (usesDedicatedAlightSite || options?.forceProductionDomain) {
     return targetUrl.toString()
   }
   return resolveDevMarketingUrl(targetUrl).toString()
@@ -596,7 +603,7 @@ export interface EnterprisePricingUrlOptions {
 
 /**
  * 构造企业版专属落地页 URL（纯同步函数，零网络请求）
- * 开发模式下总是使用本地 marketing-home 开发端口访问（默认本机局域网 IP 192.168.3.123 便于手机扫码联调）；非开发/打包模式下使用公网官网域名。
+ * 开发模式下总是使用本地 marketing-home 开发端口访问（默认本机局域网 IP 192.168.3.60 便于手机扫码联调）；非开发/打包模式下使用公网官网域名。
  */
 export function buildEnterprisePricingUrl(options: EnterprisePricingUrlOptions): string {
   const validCode = validateIdentCode(options.identCode)

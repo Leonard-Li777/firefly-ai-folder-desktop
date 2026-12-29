@@ -145,4 +145,70 @@ describe('extractVirtualDirName & parseStrategyToTree 方案命名与树形结�
       expect(sub.subdirectories.length).toBe(0)
     }
   })
-});
+  it('应当正确提取英文 Virtual directory name 前缀并解析无列表符缩进目录树', () => {
+    const raw = `Virtual directory name: AssetMap
+
+Shortcuts
+  Browser and System
+Text Configs
+  Network and Project
+Images
+  Photos and Icons
+Videos
+  Tutorials
+Documents
+  Forms and Guides
+Data and Interface
+  Charts and Screenshots
+Learning Materials
+  Language and Prompts`
+
+    const result = extractVirtualDirName(raw)
+    expect(result.name).toBe('AssetMap')
+    expect(result.cleanStrategy.startsWith('Shortcuts')).toBe(true)
+
+    const tree = parseStrategyToTree(raw)
+    expect(tree).not.toBeNull()
+    expect(tree?.map(n => n.name)).toEqual([
+      'Shortcuts',
+      'Text Configs',
+      'Images',
+      'Videos',
+      'Documents',
+      'Data and Interface',
+      'Learning Materials'
+    ])
+    expect(tree?.[0].subdirectories.map(n => n.name)).toEqual(['Browser and System'])
+    expect(tree?.[6].subdirectories.map(n => n.name)).toEqual(['Language and Prompts'])
+  })
+
+  it('应当支持全部非中英文界面语言前缀、Markdown 加粗/括号/法文不间断空格格式', () => {
+    const cases: Array<[string, string]> = [
+      ['**Virtual Directory Name**: AssetMap\n- Docs', 'AssetMap'],
+      ['**[Virtual directory name: WorkHub]**\n- Docs', 'WorkHub'],
+      ['### 【虚拟目录名：Asset_Map】\n- Docs', 'Asset_Map'],
+      ['_Virtual directory name: AssetMap_\n- Docs', 'AssetMap'],
+      ["Virtual directory name: Bob's Files\n- Docs", "Bob's Files"],
+      ['### Virtual Folder Name: DesignKit\n- Assets', 'DesignKit'],
+      ['仮想ディレクトリ名: 年次計画\n- 戦略', '年次計画'],
+      ['가상 디렉터리 이름: 연간 계획\n- 전략', '연간 계획'],
+      ['Name des virtuellen Verzeichnisses: Jahresplanung\n- Projekte', 'Jahresplanung'],
+      ['Nom du répertoire virtuel\u00A0: Planification\n- Projets', 'Planification'],
+      ['Nombre del directorio virtual: Planificación\n- Proyectos', 'Planificación'],
+      ['Nome do diretório virtual: Planeamento\n- Projetos', 'Planeamento'],
+      ['Имя виртуального каталога: Планирование\n- Проекты', 'Планирование'],
+      ['اسم الدليل الظاهري: التخطيط السنوي\n- مشاريع', 'التخطيط السنوي']
+    ]
+
+    for (const [raw, expectedName] of cases) {
+      const result = extractVirtualDirName(raw)
+      expect(result.name).toBe(expectedName)
+      expect(result.cleanStrategy).toMatch(/^- /)
+    }
+  })
+
+  it('仅含虚拟目录名称首行而无目录树正文时，parseStrategyToTree 应返回 null 而不误判为文件夹', () => {
+    expect(parseStrategyToTree('Virtual directory name: AssetMap')).toBeNull()
+    expect(extractVirtualDirName('Virtual directory name: __\n- Docs').name).toBeUndefined()
+  })
+})

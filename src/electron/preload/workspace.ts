@@ -294,6 +294,7 @@ export const workspaceApi = {
       firstStartSec: number
       rawUnionDurationSec?: number
       medianSpanSec?: number
+      source?: string
       timestamps: Array<{
         chunkIndex: number
         startSec: number

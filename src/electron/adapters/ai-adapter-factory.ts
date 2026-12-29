@@ -6,7 +6,6 @@
 
 import type { ICoreEngine } from '@firefly/core-engine'
 import type { ILlamaIndexAIService } from '@firefly/types'
-import { LlamaIndexAIService } from '@firefly/electron-llamaIndex-service'
 import fixPath from 'fix-path'
 
 // 在 macOS 和 Linux 上修复 PATH 环境变量
@@ -27,6 +26,13 @@ import {
 } from './llama-index-ai-adapter'
 import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
 import { t } from '@app/languages'
+import { getEditionPolicy } from '../../shared/edition'
+import {
+  createDisabledAIServiceNullObject,
+  getRegisteredGenerativeService
+} from '../main/generative'
+
+export { createDisabledAIServiceNullObject }
 
 /**
  * AI适配器工厂接口
@@ -69,10 +75,14 @@ export class AIAdapterFactory implements IAIAdapterFactory {
 
   /**
    * 获取AI服务实例（延迟获取，确保单例已初始化）
+   * 在 `search_free` 版本下返回零异常 Null-Object，绝不抛出未捕获异常。
    */
   private getAIServiceInstance(): ILlamaIndexAIService {
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      return createDisabledAIServiceNullObject()
+    }
     if (!this.aiService) {
-      const instance = LlamaIndexAIService.getInstance()
+      const instance = getRegisteredGenerativeService()
       if (instance) {
         this.aiService = instance
       } else {
@@ -120,7 +130,10 @@ export class AIAdapterFactory implements IAIAdapterFactory {
    * 推迟到真实推理时判定，不再毒化整条适配器创建链路。
    */
   createLlamaAdapter(): LlamaIndexAIAdapter {
-    const instance = LlamaIndexAIService.getInstance()
+    if (!getEditionPolicy().hasCapability('generative_llm')) {
+      return new LlamaIndexAIAdapter(createDisabledAIServiceNullObject())
+    }
+    const instance = getRegisteredGenerativeService()
     if (!instance) {
       logger.warn(
         LogCategory.AI_SERVICE,

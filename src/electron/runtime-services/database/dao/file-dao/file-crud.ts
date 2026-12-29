@@ -9,12 +9,15 @@ import {
   getCanonicalConceptName,
   isTagAdmissible,
   normalizeFileExtension,
+  filterSensitiveTagsByPolicy,
   type TagProvenanceGroup
 } from '@firefly/shared'
+import { getEditionPolicy } from '../../../../../shared/edition'
 import { t } from '@app/languages'
 import * as path from 'path'
 import * as fs from 'fs'
 import { AccessTimeBatchUpdater } from '../../access-time-batch-updater'
+import { mergePreservedUserIgnoredExtensions } from '../../../analysis-queue-service/file-processor/omni-category'
 import { ConfigOrchestrator } from '../../../../config/config-orchestrator'
 import {
   isAnalyzedForMode,
@@ -47,6 +50,28 @@ import { resolveUniqueSmartNameWithDb } from './smart-name-unique'
 import { FtsProjectionService } from '../../fts-projection'
 
 export { StaleWriteError }
+
+// @pitfall: 覆写 file_group 必须经 resolveMergedFileGroupInTx 合并保留 user_ignored_extensions，且保留 user 更名后的 extension；本助手为纯 in-tx 函数，严禁内部自行 BEGIN，必须由最外层 db.transaction(fn).immediate() 驱动 | 详见 docs/specs/extension-reconciliation-omni-magika-ssot-spec.md §2.3
+export function resolveMergedFileGroupInTx(
+  db: Database,
+  fileFingerprint: string,
+  incomingFileGroupJson: string | null
+): string | null {
+  const existingRow = db
+    .prepare('SELECT file_group FROM files WHERE file_fingerprint = ?')
+    .get(fileFingerprint) as { file_group?: string | null } | undefined
+  return mergePreservedUserIgnoredExtensions(
+    incomingFileGroupJson,
+    existingRow?.file_group,
+    (side, err) => {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[扩展名校准] 合并 file_group 时检测到畸形 JSON (${side}, ${fileFingerprint}):`,
+        err
+      )
+    }
+  )
+}
 
 const MAX_EXIF_CAS_RETRIES = 2
 
@@ -232,6 +257,14 @@ export class FileCrudMixin extends FileDaoSharedBase {
         tags = []
       }
     }
+
+    // 读侧敏感标签策略投影：search_free (l1_only) 下过滤 L2/L3/L4+ 敏感子标签，对存量老库永久兜底
+    // @pitfall: perception_nsfw 启用、nsfw-l3 打包与 l1_only 写/读双侧过滤为正交策略，禁止合并或回退
+    tags = filterSensitiveTagsByPolicy(tags, getEditionPolicy().getSensitiveTagPolicy(), tag => ({
+      tagCode: tag.id,
+      tagName: tag.ft_name,
+      viaParentCode: tag.via_parent_code
+    }))
 
     // 受控标签展示名解析与维度归属统一走工具函数（resolveDisplayName / dimensionForCode），
     // 与 getAnalyzedFilesByWorkspace、syncFTSTags 保持同一套解析语义
@@ -726,6 +759,13 @@ export class FileCrudMixin extends FileDaoSharedBase {
           const smartNameTemplateSourceValue = finalSmartName
             ? (result.smartNameTemplateSource ?? null)
             : null
+          const isExplicitUserRename = result.smartNameSource === 'user' ? 1 : 0
+          // @pitfall: 覆写 file_group 必须经 resolveMergedFileGroupInTx 合并保留 user_ignored_extensions，且保留 user 更名后的 extension | 详见 docs/specs/extension-reconciliation-omni-magika-ssot-spec.md §2.3
+          const mergedFileGroup = resolveMergedFileGroupInTx(
+            capturedDb,
+            fileFingerprint,
+            result.fileGroup ?? null
+          )
 
           const now = new Date().toISOString()
           capturedDb
@@ -737,13 +777,30 @@ export class FileCrudMixin extends FileDaoSharedBase {
               author, language, is_hit, last_hit_at, description, sync_status, created_at, modified_at, accessed_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(file_fingerprint) DO UPDATE SET
-              smart_name = COALESCE(?, smart_name),
-              raw_smart_name = COALESCE(?, raw_smart_name),
-              smart_name_source = CASE WHEN ? = 1 THEN ? ELSE smart_name_source END,
-              smart_name_template_source = CASE WHEN ? = 1 THEN ? ELSE smart_name_template_source END,
+              smart_name = CASE
+                WHEN COALESCE(files.smart_name_source, '') = 'user' AND ? = 0 THEN files.smart_name
+                ELSE COALESCE(?, files.smart_name)
+              END,
+              raw_smart_name = CASE
+                WHEN COALESCE(files.smart_name_source, '') = 'user' AND ? = 0 THEN files.raw_smart_name
+                ELSE COALESCE(?, files.raw_smart_name)
+              END,
+              smart_name_source = CASE
+                WHEN COALESCE(files.smart_name_source, '') = 'user' AND ? = 0 THEN files.smart_name_source
+                WHEN ? = 1 THEN ?
+                ELSE files.smart_name_source
+              END,
+              smart_name_template_source = CASE
+                WHEN COALESCE(files.smart_name_source, '') = 'user' AND ? = 0 THEN files.smart_name_template_source
+                WHEN ? = 1 THEN ?
+                ELSE files.smart_name_template_source
+              END,
               size = COALESCE(?, size),
-              extension = COALESCE(?, extension),
-              file_group = COALESCE(?, file_group),
+              extension = CASE
+                WHEN COALESCE(files.smart_name_source, '') = 'user' AND ? = 0 THEN files.extension
+                ELSE COALESCE(?, files.extension)
+              END,
+              file_group = COALESCE(NULLIF(?, ''), files.file_group),
               author = COALESCE(?, author),
               language = COALESCE(?, language),
               sync_status = COALESCE(?, sync_status),
@@ -762,7 +819,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
               smartNameTemplateSourceValue,
               result.size || 0,
               normalizeFileExtension(result.extension || (currentWf ? currentWf.path : '')),
-              result.fileGroup || null,
+              mergedFileGroup,
               result.author || null,
               result.language || null,
               result.isHit ? 1 : 0,
@@ -772,15 +829,20 @@ export class FileCrudMixin extends FileDaoSharedBase {
               now,
               now,
               now,
+              isExplicitUserRename,
               finalSmartName || null,
+              isExplicitUserRename,
               result.rawSmartName || null,
+              isExplicitUserRename,
               writeNameFlag,
               smartNameSourceValue,
+              isExplicitUserRename,
               writeNameFlag,
               smartNameTemplateSourceValue,
               result.size || null,
+              isExplicitUserRename,
               result.extension !== undefined ? normalizeFileExtension(result.extension) : null,
-              result.fileGroup || null,
+              mergedFileGroup,
               result.author || null,
               result.language || null,
               result.syncStatus ?? 0,
@@ -1237,7 +1299,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
 
       const txTotalStart = performance.now()
       try {
-        runTx()
+        runTx.immediate()
       } catch (err) {
         if (err instanceof StaleWriteError) {
           throw err

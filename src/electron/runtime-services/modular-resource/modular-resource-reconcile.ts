@@ -81,6 +81,7 @@ import {
   TRANSLATION_PLUGIN_MODULE_ID,
   getTranslationModelSetupService,
   isTranslationModelInstalledSync,
+  resolveModelsDirFromStoredInstallPath,
   resolveTranslationModelDir
 } from '../ai/translation-model-setup-service'
 import {
@@ -272,6 +273,28 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
     }
   }
   host.rootUnavailable = false
+
+  // 防护：若 userData 已重定向到专属目录（如 Folder/Alight 开发或正式目录），
+  // 但 pluginsRootDir 异常回落至默认 Electron\modules，必须短路对账，严禁将历史已装模块误重置为 not_installed。
+  const resolvedBaseDir = path.resolve(baseDir)
+  const resolvedPluginsRoot = path.resolve(pluginsRootDir)
+  const isDefaultElectronModules =
+    path.basename(resolvedPluginsRoot).toLowerCase() === 'modules' &&
+    path.basename(path.dirname(resolvedPluginsRoot)).toLowerCase() === 'electron' &&
+    path.basename(resolvedBaseDir).toLowerCase() !== 'electron'
+  if (isDefaultElectronModules) {
+    host.rootUnavailable = true
+    host.fastReadySnapshot.clear()
+    logger.error(
+      LogCategory.SYSTEM,
+      `[ModularResource] 检测到 pluginsRootDir 异常落入默认 Electron\\modules (baseDir=${resolvedBaseDir}, pluginsRootDir=${resolvedPluginsRoot})，保护性跳过启动对账`
+    )
+    return {
+      cleanedTombstones: 0,
+      resetModules: [],
+      resetDownloads: []
+    }
+  }
 
   let cleanedTombstones = 0
   cleanedTombstones += await cleanOrphanTombstones(baseDir)
@@ -542,7 +565,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
         continue
       }
 
-      let modelsDir = mod.install_path ? path.dirname(path.dirname(mod.install_path)) : ''
+      let modelsDir = resolveModelsDirFromStoredInstallPath(mod.install_path) ?? ''
       let hasAuthoritativeDir = Boolean(modelsDir)
       const isTestEnvForTranslation = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
       if (!isTestEnvForTranslation && (!modelsDir || !isTranslationModelInstalledSync(modelsDir))) {
@@ -561,8 +584,14 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
               hasAuthoritativeDir = true
             }
           }
-        } catch {
-          // 引擎冷启动尚未就绪时忽略查询失败，避免误把已安装模块重置为 not_installed
+        } catch (err) {
+          hasAuthoritativeDir = false
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[ModularResource] 启动对账查询通用离线翻译模型目录失败，跳过本次重置: ${
+              err instanceof Error ? err.message : String(err)
+            }`
+          )
         }
       }
 
@@ -570,10 +599,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
       if (installedOnDisk) {
         const expectedInstallPath = resolveTranslationModelDir(modelsDir)
         if (mod.install_path !== expectedInstallPath) {
-          dao.modules.upsertModuleSync({
-            id: mod.id,
-            install_path: expectedInstallPath
-          })
+          dao.modules.updateInstallPathSync(mod.id, expectedInstallPath)
         }
         // 磁盘 4 个核心文件与字节数均完整匹配：若 DB 因历史冷启动竞态停留在 not_installed / downloading，自动自愈为 active
         if (mod.install_state === 'not_installed' || mod.install_state === 'downloading') {
@@ -588,6 +614,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
         // 杜绝冷启动阶段引擎尚未上线导致误将已安装翻译插件重置为 not_installed
         if (hasAuthoritativeDir) {
           dao.modules.updateInstallStateSync(mod.id, 'not_installed')
+          dao.modules.updateInstallPathSync(mod.id, null)
           resetModules.push(mod.id)
         }
       } else if (mod.install_state === 'downloading') {

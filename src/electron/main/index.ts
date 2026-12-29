@@ -1,4 +1,10 @@
-// 【必须保持为第一条 import】在 logging-service / config-orchestrator 等模块「模块求值阶段」
+// 【必须保持为第一条 import】先于 worktree-bootstrap / app.getPath('userData') 与所有业务模块完成
+// 打包态版本身份守卫、globalThis.__FIREFLY_EDITION__ 同步与 @firefly/shared DI 注册。
+// @pitfall: 必须作为 index.ts 首条静态 import 执行；打包态身份缺失/冲突须在访问 userData 前 fail-fast 退出，禁止静默降级
+import './edition-bootstrap'
+import { getEditionPolicy } from '../../shared/edition'
+import { resolveAlightBundledPluginsRoot } from './ai/alight-bundled-plugins-root'
+// 【紧随其后】在 logging-service / config-orchestrator 等模块「模块求值阶段」
 // 捕获 app.getPath('userData') 之前完成 userData 隔离，否则配置与日志会写入 Electron 默认
 // 共享裸目录，导致 clear:user-data 后语言确认状态残留、启动不再进入欢迎向导。
 // 详见 ./worktree-bootstrap.ts 的说明。
@@ -479,10 +485,8 @@ if (typeof (globalThis as any).DOMMatrix === 'undefined') {
 
 import { databaseService } from '../runtime-services/database/database-service'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
-import {
-  ConfigOrchestrator as AIPackageConfigOrchestrator,
-  LlamaIndexAIService
-} from '@firefly/electron-llamaIndex-service'
+import { ConfigOrchestrator as AIPackageConfigOrchestrator } from '@firefly/electron-llamaIndex-service'
+import { getGenerativeRuntimePort } from './runtime-composition'
 import { systemHealthService } from '../runtime-services/system/system-health-service'
 import { fileWatcherService } from '../runtime-services/filesystem/file-watcher-service'
 import { analysisQueueService } from '../runtime-services/analysis-queue-service'
@@ -1159,22 +1163,53 @@ app.on('ready', async () => {
 
   // SSOT P0：在 setupIPCHandlers() 与 LANGUAGE_CONFIRMED 分支判断前初始化全局唯一插件根目录解析器，
   // 确保 Welcome 向导及 get-plugin-dir-info 等早期 IPC 调用可用；运行期内锁定不变（IN-01）。
+  // 萤核千寻（search_free）优先零拷贝只读直挂随包预解压目录 `<resourcesPath>/bundled-plugins`。
   const configuredPluginsRoot =
     ConfigOrchestrator.getInstance().getValue<string>('PLUGIN_MODULES_PATH')
-  const initialPluginsRoot =
-    configuredPluginsRoot &&
-    typeof configuredPluginsRoot === 'string' &&
-    configuredPluginsRoot.trim()
-      ? path.resolve(configuredPluginsRoot.trim())
-      : path.join(app.getPath('userData'), 'modules')
-  PluginPathResolver.initialize(initialPluginsRoot)
-  try {
-    const sharedSubDir = PluginPathResolver.getSharedDirForRoot(initialPluginsRoot)
-    if (!fs.existsSync(sharedSubDir)) {
-      fs.mkdirSync(sharedSubDir, { recursive: true })
+  let initialPluginsRoot: string
+  let isReadOnlyBundledPluginsRoot = false
+  if (getEditionPolicy().isSearchFree) {
+    const bundledRoot = resolveAlightBundledPluginsRoot({
+      resourcesPath: process.resourcesPath,
+      appPath: app.getAppPath()
+    })
+    if (bundledRoot) {
+      initialPluginsRoot = bundledRoot
+      isReadOnlyBundledPluginsRoot = true
+      logger.info(
+        LogCategory.MAIN,
+        `[App] 萤核千寻已启用只读内置插件根目录 (零拷贝直挂): ${bundledRoot}`
+      )
+    } else {
+      initialPluginsRoot = path.join(app.getPath('userData'), 'modules')
     }
-  } catch (err) {
-    logger.warn(LogCategory.MAIN, `[App] 预创建插件共享目录失败: ${initialPluginsRoot}`, err)
+  } else {
+    const currentUserDataDir = app.getPath('userData')
+    const defaultPluginsRoot = path.join(currentUserDataDir, 'modules')
+    const trimmedConfigured =
+      configuredPluginsRoot && typeof configuredPluginsRoot === 'string'
+        ? configuredPluginsRoot.trim()
+        : ''
+    const resolvedConfigured = trimmedConfigured ? path.resolve(trimmedConfigured) : ''
+    // 防御性兜底：若当前 userData 已隔离到专属目录，但 configuredPluginsRoot 误落默认 Electron\modules，回退至当前 userData\modules
+    const isStaleElectronModulesRoot =
+      Boolean(resolvedConfigured) &&
+      path.basename(currentUserDataDir).toLowerCase() !== 'electron' &&
+      path.basename(resolvedConfigured).toLowerCase() === 'modules' &&
+      path.basename(path.dirname(resolvedConfigured)).toLowerCase() === 'electron'
+    initialPluginsRoot =
+      resolvedConfigured && !isStaleElectronModulesRoot ? resolvedConfigured : defaultPluginsRoot
+  }
+  PluginPathResolver.initialize(initialPluginsRoot)
+  if (!isReadOnlyBundledPluginsRoot) {
+    try {
+      const sharedSubDir = PluginPathResolver.getSharedDirForRoot(initialPluginsRoot)
+      if (!fs.existsSync(sharedSubDir)) {
+        fs.mkdirSync(sharedSubDir, { recursive: true })
+      }
+    } catch (err) {
+      logger.warn(LogCategory.MAIN, `[App] 预创建插件共享目录失败: ${initialPluginsRoot}`, err)
+    }
   }
   try {
     const {
@@ -1492,7 +1527,7 @@ registerQuitCoordinator({
   LicenseService,
   analysisQueueService,
   databaseService,
-  LlamaIndexAIService,
+  disposeGenerativeRuntime: () => getGenerativeRuntimePort().dispose(),
   postHogMain,
   devRuntimeController,
   flushLogsBeforeExit

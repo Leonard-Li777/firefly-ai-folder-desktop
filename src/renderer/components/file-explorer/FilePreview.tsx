@@ -5,7 +5,7 @@ import {
   LogCategory,
   normalizeForCache
 } from '@firefly/shared'
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { StreamVideoControls, useVideoControlsVisibility } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
@@ -14,6 +14,7 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { DESIGN_COVER_EXTENSIONS, resolvePreviewExtension } from '../../lib/preview-utils'
 import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
+import { getEditionPolicy } from '../../../shared/edition/index'
 import {
   formatVideoTimestamp,
   clampVideoTime,
@@ -191,8 +192,26 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const [isTextFile, setIsTextFile] = useState<boolean | null>(null)
   const [isTruncated, setIsTruncated] = useState(false)
   const [fileSize, setFileSize] = useState(0)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const audioRef = useRef<HTMLAudioElement>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  /** 记录用户在当前原生视频内是否手动暂停，防止后续 canplay / loadedmetadata / seek 重新触发自动播放 */
+  const nativeUserPausedRef = useRef(false)
+  /** 同步回调 ref：在 React 卸载或替换 <video> 节点瞬间同步切断媒体管线，杜绝脱离 DOM 后音轨继续播放 */
+  const handleVideoElementRef = useCallback((node: HTMLVideoElement | null) => {
+    const prev = videoRef.current
+    if (prev && prev !== node) {
+      releaseVideoElementMedia(prev)
+    }
+    videoRef.current = node
+  }, [])
+  /** 同步回调 ref：在 React 卸载或替换 <audio> 节点瞬间同步切断音频管线，避免切文件后残留音频继续出声 */
+  const handleAudioElementRef = useCallback((node: HTMLAudioElement | null) => {
+    const prev = audioRef.current
+    if (prev && prev !== node) {
+      releaseVideoElementMedia(prev)
+    }
+    audioRef.current = node
+  }, [])
   /** 记录用户是否在当前音频预览内手动静音过，避免主动点播时误取消刚设置的静音 */
   const userMutedCurrentAudioRef = useRef(false)
   const [videoDuration, setVideoDuration] = useState<number>(0)
@@ -313,16 +332,24 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const handleNativeTogglePlay = () => {
     const v = videoRef.current
     if (!v) return
+    if (v.error) {
+      nativeUserPausedRef.current = false
+      degradeNativeVideoToStream(v, 'error')
+      return
+    }
     if (v.paused || v.ended) {
+      nativeUserPausedRef.current = false
       if (v.ended) {
         v.currentTime = 0
         lastSyncedPlaybackTimeRef.current = 0
         setCurrentVideoPlaybackTime(0)
         setPlaybackTimeSec(0)
       }
-      tryPlayNative(v)
+      tryPlayNative(v, { degradeOnNotSupported: true })
     } else {
+      nativeUserPausedRef.current = true
       v.pause()
+      setIsNativePlaying(false)
     }
   }
 
@@ -480,20 +507,54 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   /** 记录上一次已执行外部定位的文件路径，避免同帧切换 filePath + currentTime 时被上一视频残留的 readyState 误消费 */
   const lastExternalFilePathRef = useRef<string>(filePath)
 
+  /** 记录上一次已完成流式状态复位的路径，避免首次挂载被动 effect 误杀先于 effect 落地的原生 onError -> prepareVideoStream */
+  const lastResetFilePathRef = useRef<string>(filePath)
+
   // 切换文件路径时重置视频时长、流式会话与抽帧降级状态
   useEffect(() => {
-    resetStreamState()
+    const fileChanged = lastResetFilePathRef.current !== filePath
+    lastResetFilePathRef.current = filePath
+    if (fileChanged) {
+      resetStreamState()
+    }
     appliedExternalSeekKeyRef.current = null
-    setIsNativePlaying(false)
     setVideoControlsLocked(false)
-    setVideoDuration(0)
     setHasVideoChunkTags(false)
     setVideoDecodeFailed(false)
     setStaticFrameBroken(false)
     setImageNaturalSize(null)
-    setVideoNaturalSize(null)
     degradeSeekSnapshotRef.current = null
     userMutedCurrentAudioRef.current = false
+    nativeUserPausedRef.current = false
+    // 防止本地视频在 React 被动 effect 刷新前已完成 loadedmetadata/play，
+    // 若直接清零会导致后续不再触发 loadedmetadata，进度条永久停在不可拖动状态
+    const liveVideo = category === FileCategory.VIDEO ? videoRef.current : null
+    const liveDuration =
+      liveVideo &&
+      liveVideo.readyState >= 1 &&
+      Number.isFinite(liveVideo.duration) &&
+      liveVideo.duration > 0
+        ? liveVideo.duration
+        : 0
+    setVideoDuration(liveDuration)
+    setIsNativePlaying(
+      Boolean(liveVideo && liveVideo.readyState >= 2 && !liveVideo.paused && !liveVideo.ended)
+    )
+    setVideoNaturalSize(
+      liveVideo && liveVideo.videoWidth > 0 && liveVideo.videoHeight > 0
+        ? { width: liveVideo.videoWidth, height: liveVideo.videoHeight }
+        : null
+    )
+    // 兜底：若原生 <video> 已报错/无源，或属于 Chromium 必然无法原生解码的容器（AVI/WMV/FLV/RMVB 等），
+    // 直接切入 Level 2 本地转码流，避免早发 onError 被吞或停在 00:00 / 00:00 假死
+    if (liveVideo && !streamSessionRef.current && !nativeErrorHandledRef.current) {
+      const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+      const isGuaranteedNonNative =
+        !isJsdom && /^(avi|wmv|flv|rmvb|rm|vob|asf|divx|f4v|mpeg|mpg|m2ts)$/i.test(resolvedExt)
+      if (liveVideo.error || liveVideo.networkState === 3 || isGuaranteedNonNative) {
+        degradeNativeVideoToStream(liveVideo, 'error')
+      }
+    }
   }, [filePath])
 
   // 保持预览媒体的音量、静音与播放倍速与全局偏好一致（切文件、切换原生/软解流、分栏/全屏无缝延续）
@@ -580,20 +641,27 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }
 
-  /** 原生视频自动播放防御性尝试（静默忽略策略阻断、快切打断与待软解降级的无源报错） */
-  const tryPlayNative = (v: HTMLVideoElement) => {
+  /** 原生视频自动播放防御性尝试（静默忽略策略阻断、快切打断与无错误态 NotSupportedError；遇到错误态或用户手动点击且不支持容器则切入软解流） */
+  const tryPlayNative = (v: HTMLVideoElement, options?: { degradeOnNotSupported?: boolean }) => {
+    if (!v.isConnected) return
+    if (v.error) {
+      degradeNativeVideoToStream(v, 'error')
+      return
+    }
     if (!v.paused || v.ended) return
     if (!v.currentSrc && !v.src) return
     try {
       const playPromise = v.play()
       if (playPromise && typeof playPromise.then === 'function') {
         void playPromise.catch(err => {
-          // 自动播放被策略阻止（NotAllowedError）、切换被打断（AbortError）或容器暂不被原生支持（NotSupportedError，后续由软解流接管）均属预期行为
-          if (
-            err?.name === 'AbortError' ||
-            err?.name === 'NotAllowedError' ||
-            err?.name === 'NotSupportedError'
-          ) {
+          if (err?.name === 'NotSupportedError') {
+            if (options?.degradeOnNotSupported || v.error) {
+              degradeNativeVideoToStream(v, 'error')
+            }
+            return
+          }
+          // 自动播放被策略阻止（NotAllowedError）、切换被打断（AbortError）均属预期行为
+          if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') {
             return
           }
           logger.warn(LogCategory.RENDERER, '[视频预览] 原生自动播放受阻:', err)
@@ -612,11 +680,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const session = streamSessionRef.current
     if (session) {
       // 流式视频跳转切片：无论此前是否暂停，明确标记恢复播放
-      resumePlayAfterSeekRef.current = true
       const dur = session.durationSec ?? Number.POSITIVE_INFINITY
       const clamped = clampVideoTime(targetTime, dur)
       setPlaybackTimeSec(clamped)
-      handleStreamSeek(clamped)
+      handleStreamSeek(clamped, { forcePlay: true })
       return
     }
     if (!videoRef.current) {
@@ -640,6 +707,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     if (Math.abs(videoRef.current.playbackRate - mediaPlaybackRate) > 0.001) {
       videoRef.current.playbackRate = mediaPlaybackRate
     }
+    nativeUserPausedRef.current = false
     tryPlayNative(videoRef.current)
   }
 
@@ -675,12 +743,21 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         ? `[视频预览] 浏览器原生仅解码出音频轨道（无视频画面），尝试流式播放: ${filePath} @ ${startSec}s`
         : `[视频预览] 浏览器无法解码视频，尝试流式播放: ${filePath} @ ${startSec}s`
     )
-    void startStreamPlayback(startSec)
+    void startStreamPlayback(startSec, { paused: nativeUserPausedRef.current })
+  }
+
+  const syncNativeVideoDuration = (v: HTMLVideoElement) => {
+    if (streamSessionRef.current) return
+    const d = v.duration
+    if (Number.isFinite(d) && d > 0) {
+      setVideoDuration(prev => (Math.abs(prev - d) > 0.05 ? d : prev))
+    }
   }
 
   const handleNativeVideoLoadedData = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const v = e.currentTarget
     if (streamSessionRef.current) return
+    syncNativeVideoDuration(v)
     if (isNativeVideoMissingVisualTrack(v)) {
       degradeNativeVideoToStream(v, 'no-video-track')
     }
@@ -695,6 +772,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       tryResumeStreamPlay(v)
       return
     }
+    syncNativeVideoDuration(v)
     if (isNativeVideoMissingVisualTrack(v)) {
       degradeNativeVideoToStream(v, 'no-video-track')
       return
@@ -716,7 +794,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     v.volume = mediaVolume
     v.muted = isMediaMuted
     v.playbackRate = mediaPlaybackRate
-    tryPlayNative(v)
+    if (!nativeUserPausedRef.current) {
+      tryPlayNative(v)
+    }
   }
 
   /** 将当前视频物理/逻辑播放时间立即刷新到时间轴标签与音画同步区（绕过常规节流，用于倍速切换与跳轴落定） */
@@ -786,6 +866,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       degradeNativeVideoToStream(v, 'no-video-track')
       return
     }
+    syncNativeVideoDuration(v)
     setCurrentVideoPlaybackTime(v.currentTime)
     const nowMs = Date.now()
     if (
@@ -817,6 +898,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       v.volume = mediaVolume
       if (Math.abs(v.playbackRate - mediaPlaybackRate) > 0.001) v.playbackRate = mediaPlaybackRate
       pendingSeekRef.current = false
+      tryResumeStreamPlay(v)
       return
     }
     // 对齐全局音视频音量、静音与播放倍速偏好
@@ -842,7 +924,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       const safeTime = clampVideoTime(currentTime, validDuration)
       v.currentTime = safeTime
     }
-    tryPlayNative(v)
+    if (!nativeUserPausedRef.current) {
+      tryPlayNative(v)
+    }
   }
 
   // 监听外部跳转时间戳变化（如从搜索列表切换命中切片）
@@ -925,11 +1009,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }, [category, filePath, effectiveWorkspaceId])
 
-  // 切换视频或切换原生/软解 <video> 实例前，精准切断即将离场的旧 <video> 媒体管线（不误伤新挂载节点）
+  // 切换音视频或切换原生/软解 <video> 实例前，精准切断即将离场的旧媒体管线（不误伤新挂载节点）
   useEffect(() => {
     const outgoingVideo = videoRef.current
+    const outgoingAudio = audioRef.current
     return () => {
       releaseVideoElementMedia(outgoingVideo)
+      releaseVideoElementMedia(outgoingAudio)
     }
   }, [filePath, category, streamSession?.streamId])
 
@@ -1370,12 +1456,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   {streamSession ? (
                     <video
                       key={`stream-video-${streamSession.streamId}`}
-                      ref={videoRef}
+                      ref={handleVideoElementRef}
                       src={streamSession.streamUrl}
                       crossOrigin="anonymous"
                       poster={seekPlaceholder?.poster}
+                      preload="auto"
                       controls={false}
-                      autoPlay
                       muted={isMediaMuted}
                       style={(() => {
                         const style: React.CSSProperties = isStreamFullscreen
@@ -1446,10 +1532,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   ) : (
                     <video
                       key={`native-video-${filePath}`}
-                      ref={videoRef}
+                      ref={handleVideoElementRef}
                       src={fileUrl}
+                      preload="auto"
                       controls={false}
-                      autoPlay
                       muted={isMediaMuted}
                       style={
                         isStreamFullscreen
@@ -1512,7 +1598,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                         ? streamSession.durationSec
                         : videoDuration > 0
                           ? videoDuration
-                          : null
+                          : videoRef.current &&
+                              Number.isFinite(videoRef.current.duration) &&
+                              videoRef.current.duration > 0
+                            ? videoRef.current.duration
+                            : null
                     }
                     playing={isVideoPlaying}
                     muted={isMediaMuted}
@@ -1560,7 +1650,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }
                 statusText={
                   realtimeSubtitles.subtitleEnabled && realtimeSubtitles.subtitleLoading
-                    ? t('正在实时识别与翻译字幕...')
+                    ? !getEditionPolicy().hasCapability('subtitle_translation')
+                      ? t('正在实时识别字幕...')
+                      : t('正在实时识别与翻译字幕...')
                     : null
                 }
                 sourceLang={realtimeSubtitles.srcLang}
@@ -1569,8 +1661,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 }
               />
 
-              {/* 模型未就绪或算力受限切队列提示条 */}
-              {realtimeSubtitles.subtitleEnabled &&
+              {/* 模型未就绪或算力受限切队列提示条（萤核千寻仅支持原声字幕，不展示翻译组件缺失引导） */}
+              {getEditionPolicy().hasCapability('subtitle_translation') &&
+                realtimeSubtitles.subtitleEnabled &&
                 !realtimeSubtitles.promptDismissed &&
                 (realtimeSubtitles.modelReadiness !== 'ready' ||
                   realtimeSubtitles.needsUserPromptForQueue) && (
@@ -1717,7 +1810,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     case FileCategory.AUDIO:
       return (
         <AudioPreviewSection
-          audioRef={audioRef}
+          audioRef={handleAudioElementRef}
           fileUrl={fileUrl}
           isPrivate={isPrivate}
           isMediaMuted={isMediaMuted}

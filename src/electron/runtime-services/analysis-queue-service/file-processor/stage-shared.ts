@@ -319,21 +319,7 @@ export function throwIfAborted(signal?: AbortSignal): void {
   }
 }
 
-export function sanitizeMagikaCategory(
-  magikaCategory: MagikaCategory | null,
-  filePath: string
-): MagikaCategory | null {
-  if (!magikaCategory || typeof magikaCategory === 'string') return magikaCategory
-
-  const score = magikaCategory.score ?? 0
-  if (score >= 0.8) return magikaCategory
-
-  const diskExt = path.extname(filePath).toLowerCase().replace(/^\./, '')
-  if (!diskExt) {
-    return { ...magikaCategory, extensions: [] }
-  }
-  return { ...magikaCategory, extensions: [diskExt] }
-}
+export { sanitizeMagikaCategory } from './omni-category'
 
 export function getEnhancedFileInfo(
   originalName: string,

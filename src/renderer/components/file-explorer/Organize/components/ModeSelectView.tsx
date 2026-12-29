@@ -1,9 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { OrganizeMode } from '../types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { toast } from '../../../common/Toast'
+import { HintBanner } from '../../../ui/hint-banner'
+import { Button } from '../../../ui/button'
+import { DEFAULT_ORGANIZE_CAPACITY_LIMIT } from '@firefly/shared'
 
 export function ModeSelectView({
   onSelectMode,
@@ -12,7 +15,10 @@ export function ModeSelectView({
   boundWorkflow = null,
   onSelectIncrementalVd,
   onSelectDraftVDir,
-  onDeleteDraftVDir
+  onDeleteDraftVDir,
+  totalFileCount = 0,
+  hintThreshold = DEFAULT_ORGANIZE_CAPACITY_LIMIT,
+  onGoToFilterFiles
 }: {
   organizeMode?: OrganizeMode
   onSelectMode: (mode: OrganizeMode) => void
@@ -35,9 +41,14 @@ export function ModeSelectView({
   onSelectIncrementalVd?: (vdId: number) => void
   onSelectDraftVDir?: (vdId: number) => void
   onDeleteDraftVDir?: (vdId: number) => void
+  totalFileCount?: number
+  hintThreshold?: number
+  onGoToFilterFiles?: () => void
 }) {
   const aiServiceMode = useSettingsStore(s => s.config?.aiServiceMode) ?? 'local'
   const isAdvancedAiEnabled = aiServiceMode !== 'disabled'
+  const [isLargeHintDismissed, setIsLargeHintDismissed] = useState(false)
+  const showLargeScaleHint = totalFileCount > hintThreshold && !isLargeHintDismissed
 
   const handleCardKeyDown = (action: () => void) => (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -49,6 +60,34 @@ export function ModeSelectView({
   return (
     <div className="flex-1 overflow-y-auto w-full h-full">
       <div className="w-full max-w-5xl mx-auto px-6 py-6 md:py-8 space-y-6">
+        {/* 超大规模温和非阻断提示条（> 10,000 时展示，可随时关闭，不阻断任何操作） */}
+        {showLargeScaleHint && (
+          <div data-testid="large-scale-organize-hint-banner">
+            <HintBanner
+              icon={<MaterialIcon icon="info" className="text-base text-primary" />}
+              className="rounded-xl border border-primary/20 bg-primary/5 py-2.5 text-foreground/90"
+              onClose={() => setIsLargeHintDismissed(true)}
+              actions={
+                onGoToFilterFiles ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={onGoToFilterFiles}
+                    className="h-6 text-[11px] px-2.5 border-primary/30 hover:bg-primary/10 text-primary shrink-0"
+                  >
+                    <MaterialIcon icon="checklist" className="mr-1 text-xs" />
+                    {t('前往筛选部分文件')}
+                  </Button>
+                ) : undefined
+              }
+            >
+              {t('当前共 {count} 个文件，系统将自动分批整理，过程中可随时停止', {
+                count: totalFileCount.toLocaleString()
+              })}
+            </HintBanner>
+          </div>
+        )}
+
         {/* 标题区域 */}
         <div className="text-center space-y-1.5">
           <h2 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 bg-clip-text text-transparent">
@@ -352,7 +391,9 @@ export function ModeSelectView({
                         {t('由文件推导目录树')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t('由本地或云端大模型分析文件内容，一次生成 3 套完整文件夹方案，对比后直接选用。')}
+                        {t(
+                          '由本地或云端大模型分析文件内容，一次生成 3 套完整文件夹方案，对比后直接选用。'
+                        )}
                       </p>
                       {isAdvancedAiEnabled && (
                         <p
@@ -397,7 +438,9 @@ export function ModeSelectView({
                         {t('自定义目录树')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t('直接手写或粘贴你想要的文件夹大纲，右侧实时预览，快速把文件归入对应目录。')}
+                        {t(
+                          '直接手写或粘贴你想要的文件夹大纲，右侧实时预览，快速把文件归入对应目录。'
+                        )}
                       </p>
                     </div>
                   </div>

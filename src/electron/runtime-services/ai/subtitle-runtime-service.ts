@@ -11,8 +11,10 @@
 
 import * as fs from 'fs'
 import { logger, LogCategory } from '@firefly/shared'
+import { getEditionPolicy } from '../../../shared/edition'
 import {
   TRANSLATION_HYMT3_RELATIVE_MODEL_ID,
+  TRANSLATION_PLUGIN_MODULE_ID,
   getTranslationModelSetupService,
   resolveInstalledTranslationModelPaths
 } from './translation-model-setup-service'
@@ -40,14 +42,18 @@ import type {
   SubtitleStartSessionRequest,
   SubtitleStartSessionResponse,
   SubtitleStopSessionRequest,
-  VideoSubtitleJobRecord
+  VideoSubtitleJobRecord,
+  VideoSubtitleTrackRecord
 } from '@firefly/types'
+import { resourceArbiter, type ResourceLease } from '../resource-arbiter'
 import {
   AiEngineMtBrokerClient,
   OmniAsrHttpClient,
   P0RealtimeSessionManager,
+  SUBTITLE_PIPELINE_VER,
   SubtitleCapabilityCalibrator,
   SubtitleDao,
+  SubtitleEngineError,
   SubtitleExtractionQueue,
   computeSourceKey,
   probeTier0Tracks,
@@ -83,6 +89,10 @@ export interface SubtitleRuntimeServiceDeps {
   onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void | Promise<void>
   resolveOmniBaseUrl?: () => string | null | undefined
   resolveEngineBaseUrl?: () => string | null | undefined
+  /** 双语字幕启动前按需确保 Tier 2 AI 引擎宿主在线（冷启动或休眠后唤醒，避免未就绪直接 fetch failed 落入 MODE_C） */
+  ensureEngineRunning?: () => Promise<boolean>
+  /** 是否允许双语翻译（萤核千寻 search_free 下固定 false，仅保留原声 ASR 字幕且不连接生成式引擎） */
+  bilingualSupported?: boolean
   isUserPausedBackground?: () => boolean
   isPowerBlocked?: () => boolean
   now?: () => number
@@ -136,6 +146,7 @@ export class SubtitleRuntimeService {
   private readonly defaultAsrModelId: string
   private readonly defaultMtModelId: string
   private readonly defaultProfileKey: string
+  private readonly bilingualSupported: boolean
 
   private autoBgExtractEnabled = false
   private onlyWhenIdle = true
@@ -144,10 +155,20 @@ export class SubtitleRuntimeService {
 
   /** sessionId -> windowId 映射，供 webContents 销毁时精准自动 GC */
   private sessionWindowMap = new Map<string, number>()
+  /** Slice 2 红线：在 SubtitleRuntimeService 侧保留极薄的 activeP0Lease / isP0Active() 重入守卫，严禁在 ResourceArbiter.admit() 内静默复用 leaseId */
+  private activeP0Lease: ResourceLease | null = null
   private p0BrokerSlotHeld = false
   private p0BrokerSlotIsSuspendOnly = false
   private p0CoexistMode = false
   private p0GpuFullPrefetchEnabled = false
+
+  public isP0Active(): boolean {
+    return (
+      this.activeP0Lease !== null ||
+      this.p0BrokerSlotHeld ||
+      (this.p0PumpAbortController !== null && !this.p0PumpAbortController.signal.aborted)
+    )
+  }
   private p0ActiveWorkspaceId: number | null = null
   private p0ActiveChatTemplatePath: string | undefined = undefined
   private p0ActiveBilingualMode = false
@@ -167,6 +188,8 @@ export class SubtitleRuntimeService {
     this.defaultAsrModelId = deps.defaultAsrModelId ?? 'sensevoice-small'
     this.defaultMtModelId = deps.defaultMtModelId ?? TRANSLATION_HYMT3_RELATIVE_MODEL_ID
     this.defaultProfileKey = deps.defaultProfileKey ?? 'default_hardware_profile'
+    this.bilingualSupported =
+      deps.bilingualSupported ?? getEditionPolicy().hasCapability('subtitle_bilingual')
 
     const savedProfile = this.dao.getLatestCapabilityProfile()
     if (savedProfile) {
@@ -188,14 +211,22 @@ export class SubtitleRuntimeService {
         baseUrl: getOmniBaseUrl(),
         fetchImpl: createDynamicOriginFetch(getOmniBaseUrl, globalThis.fetch)
       })
-    const defaultMtClient = deps.mtEngine
-      ? null
-      : new AiEngineMtBrokerClient({
-          baseUrl: getEngineBaseUrl(),
-          fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
-        })
+    const defaultMtClient =
+      deps.mtEngine || !this.bilingualSupported
+        ? null
+        : new AiEngineMtBrokerClient({
+            baseUrl: getEngineBaseUrl(),
+            fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
+          })
     this.managedMtBrokerClient = defaultMtClient
-    this.mtEngine = deps.mtEngine ?? defaultMtClient!
+    this.mtEngine = deps.mtEngine ??
+      defaultMtClient ?? {
+        async translateCues(req) {
+          return {
+            translations: req.cues.map(c => ({ cueId: c.cueId, tgtText: c.srcText }))
+          }
+        }
+      }
 
     this.queue = new SubtitleExtractionQueue({
       dao: this.dao,
@@ -265,6 +296,80 @@ export class SubtitleRuntimeService {
     return this.p0Manager.isSubtitleForegroundActive()
   }
 
+  /**
+   * 检查指定轨道是否存在人工精校记录（`user_edited = 1`，含原文精校与译文精校）。
+   * 用于管线升级至 `SUBTITLE_PIPELINE_VER` 时保护历史 `v1` 人工精校成果不被隐藏或覆盖（Spec v1.3 §2.5）。
+   */
+  private hasUserEditedRecords(sourceKey: string): boolean {
+    const cueEdited = this.deps.db
+      .prepare(
+        `SELECT 1 AS hit FROM video_subtitle_cues WHERE source_key = ? AND user_edited = 1 LIMIT 1`
+      )
+      .get(sourceKey)
+    if (cueEdited) return true
+    const trEdited = this.deps.db
+      .prepare(
+        `SELECT 1 AS hit FROM video_subtitle_translations WHERE source_key = ? AND user_edited = 1 LIMIT 1`
+      )
+      .get(sourceKey)
+    return Boolean(trEdited)
+  }
+
+  /**
+   * 按确定性优先级选取主轨道（Spec v1.3 §2.5）：
+   * 1. 优先命中包含 `user_edited = 1` 人工精校记录的轨道（同为人工精校时优先当前 `SUBTITLE_PIPELINE_VER`）；
+   * 2. 其次命中 `pipelineVer === SUBTITLE_PIPELINE_VER` 的轨道；
+   * 3. 否则返回 `null`（视作未命中当前版本缓存）。
+   */
+  private selectPrimaryTrack(
+    fileFingerprint: string,
+    selectedTrack?: string
+  ): VideoSubtitleTrackRecord | null {
+    const existingTracks = this.dao.listTracksByFingerprint(fileFingerprint)
+    const candidates = selectedTrack
+      ? existingTracks.filter(t => t.audioOrSubtitleTrack === selectedTrack)
+      : existingTracks
+    if (candidates.length === 0) return null
+
+    const userEditedTracks = candidates.filter(t => this.hasUserEditedRecords(t.sourceKey))
+    if (userEditedTracks.length > 0) {
+      return (
+        userEditedTracks.find(t => t.pipelineVer === SUBTITLE_PIPELINE_VER) ?? userEditedTracks[0]
+      )
+    }
+
+    return candidates.find(t => t.pipelineVer === SUBTITLE_PIPELINE_VER) ?? null
+  }
+
+  /**
+   * 在 `startSession` 未传 `forceRefreshAsr` 时，查找应沿用的历史 `user_edited = 1` 人工精校轨道，
+   * 确保 `probeTracks` 与 `startSession` 100% 一致、零双写分裂脑。
+   */
+  private findPreservedUserEditedTrack(
+    fileFingerprint: string,
+    selectedTrack: string | undefined,
+    explicitSrcLang: string | null
+  ): VideoSubtitleTrackRecord | null {
+    const existingTracks = this.dao.listTracksByFingerprint(fileFingerprint)
+    const candidates = selectedTrack
+      ? existingTracks.filter(t => t.audioOrSubtitleTrack === selectedTrack)
+      : existingTracks
+    const userEditedTracks = candidates.filter(t => {
+      if (!this.hasUserEditedRecords(t.sourceKey)) return false
+      if (explicitSrcLang && t.sourceLang) {
+        const trackLang = normalizeSpokenLanguageCode(t.sourceLang)
+        if (trackLang && trackLang !== explicitSrcLang) {
+          return false
+        }
+      }
+      return true
+    })
+    if (userEditedTracks.length === 0) return null
+    return (
+      userEditedTracks.find(t => t.pipelineVer === SUBTITLE_PIPELINE_VER) ?? userEditedTracks[0]
+    )
+  }
+
   public async probeTracks(req: SubtitleProbeTracksRequest): Promise<SubtitleProbeTracksResponse> {
     const tgtLang = req.tgtLang ?? this.defaultTargetLang
     const probe = this.deps.tier0Runner
@@ -280,8 +385,7 @@ export class SubtitleRuntimeService {
           hasEffectiveAudio: true
         }
 
-    const existingTracks = this.dao.listTracksByFingerprint(req.fileFingerprint)
-    const primaryTrack = existingTracks[0] ?? null
+    const primaryTrack = this.selectPrimaryTrack(req.fileFingerprint)
     const sourceKey =
       primaryTrack?.sourceKey ??
       computeSourceKey({
@@ -289,7 +393,7 @@ export class SubtitleRuntimeService {
         mediaRevision: 'v1',
         audioOrSubtitleTrack: 'audio:0',
         extractorOrAsrVer: this.defaultAsrModelId,
-        pipelineVer: 'v1'
+        pipelineVer: SUBTITLE_PIPELINE_VER
       })
 
     const cachedLanguages = primaryTrack ? this.dao.listCachedLanguages(sourceKey) : []
@@ -303,7 +407,7 @@ export class SubtitleRuntimeService {
 
     let modelReadiness: SubtitleModelReadiness = 'ready'
     let modelDownloadProgress: number | undefined
-    if (this.mtEngine.checkHealth) {
+    if (this.bilingualSupported && this.mtEngine.checkHealth) {
       const health = await this.mtEngine.checkHealth(this.defaultMtModelId)
       modelReadiness = health.modelReadiness
       modelDownloadProgress = health.downloadProgress
@@ -351,6 +455,17 @@ export class SubtitleRuntimeService {
     if (this.inFlightStartCount > 0 || this.p0Manager.isSubtitleForegroundActive()) return
     this.p0CoexistMode = false
     this.p0GpuFullPrefetchEnabled = false
+    if (this.activeP0Lease) {
+      const leaseToRelease = this.activeP0Lease
+      this.activeP0Lease = null
+      await leaseToRelease.release().catch((err: unknown) => {
+        logger.warn(
+          LogCategory.MAIN,
+          '[SubtitleRuntime] 释放 P0 复合 ResourceArbiter 租约失败:',
+          err
+        )
+      })
+    }
     if (!this.p0BrokerSlotHeld) return
     this.p0BrokerSlotHeld = false
     this.p0BrokerSlotIsSuspendOnly = false
@@ -388,7 +503,11 @@ export class SubtitleRuntimeService {
       this.p0AnchorPlaybackMs,
       this.p0SessionDurationMs,
       controller.signal
-    )
+    ).finally(() => {
+      if (this.p0PumpAbortController === controller) {
+        this.p0PumpAbortController = null
+      }
+    })
   }
 
   private async acquireP0BrokerSlot(
@@ -406,7 +525,43 @@ export class SubtitleRuntimeService {
     // 若已持有方案 A 独占租约（LLM/WeMM 已被驱逐），跳过共存探针直接走 allowNestedOverride，避免空闲显存虚高导致误切共存并泄漏独占租约
     const alreadyHoldingExclusiveLease = this.p0BrokerSlotHeld
     this.p0BrokerAcquireInFlight = (async () => {
+      let acquiredP0LeaseThisCall = false
+      const rollbackAcquiredP0Lease = async (): Promise<void> => {
+        if (!acquiredP0LeaseThisCall || !this.activeP0Lease) return
+        const toRelease = this.activeP0Lease
+        this.activeP0Lease = null
+        acquiredP0LeaseThisCall = false
+        await toRelease.release().catch(() => {})
+      }
       try {
+        // Slice 2: 复合 P0 租约（omni_ort ASR + ai_engine_mt MT），已持有时通过重入守卫复用/透传 parentLeaseId
+        if (!this.activeP0Lease) {
+          const admission = await resourceArbiter.admit({
+            callerId: 'subtitle_p0_realtime',
+            priority: 'P0',
+            targets: wantSuspendOnly ? ['omni_ort'] : ['omni_ort', 'ai_engine_mt'],
+            targetModes: wantSuspendOnly
+              ? { omni_ort: 'mixed_dml' }
+              : { omni_ort: 'mixed_dml', ai_engine_mt: 'gpu_heavy' },
+            targetDemands: wantSuspendOnly
+              ? { omni_ort: { ramMb: 512, vramMb: 512 } }
+              : {
+                  omni_ort: { ramMb: 512, vramMb: 512 },
+                  ai_engine_mt: { ramMb: 512, vramMb: 1536 }
+                },
+            executionProvider: 'dml',
+            cancelable: false
+          })
+          if (admission.admitted) {
+            this.activeP0Lease = admission.lease
+            acquiredP0LeaseThisCall = true
+          } else {
+            logger.warn(
+              LogCategory.MAIN,
+              `[SubtitleRuntime] P0 复合租约准入受限 (${admission.reason})，继续由底层共存探针与 CPU 降级通道兜底`
+            )
+          }
+        }
         const coexistence = alreadyHoldingExclusiveLease
           ? {
               canCoexist: false,
@@ -417,7 +572,10 @@ export class SubtitleRuntimeService {
               minHeadroomMb: 3072,
               translationWorkerRunning: false
             }
-          : await mtBrokerClient.checkCoexistence(this.defaultMtModelId)
+          : await mtBrokerClient.checkCoexistence(this.defaultMtModelId).catch(async err => {
+              await rollbackAcquiredP0Lease()
+              throw err
+            })
         if (coexistence.canCoexist) {
           logger.info(
             LogCategory.MAIN,
@@ -460,6 +618,7 @@ export class SubtitleRuntimeService {
             return true
           } catch (err) {
             this.p0CoexistMode = false
+            await rollbackAcquiredP0Lease()
             logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 共存模式拉起翻译侧车失败:', err)
             return false
           }
@@ -495,6 +654,7 @@ export class SubtitleRuntimeService {
           return true
         } catch (err) {
           // Broker 不可用或忙碌时交由 p0Manager.startSession 走既定降级路径
+          await rollbackAcquiredP0Lease()
           logger.warn(LogCategory.MAIN, '[SubtitleRuntime] acquireSlot 失败:', err)
           return false
         }
@@ -535,12 +695,16 @@ export class SubtitleRuntimeService {
         signal.addEventListener('abort', onAbort, { once: true })
       })
 
-    // 从当前播放点前 2 秒开始首窗，确保拖动进度条后立即识别当前句而非等待整段 15 秒前文
-    let cursorMs = Math.max(0, startPositionMs - 2_000)
+    // 从当前播放点前 2 秒开始首窗，确保拖动进度条后立即识别当前句而非等待整段 15 秒前文；
+    // 独显全量预取模式下到达片尾后自动绕回 [0, initialCursorMs) 补齐视频开头（如中途切换原声语言清缓存后）。
+    const initialCursorMs = Math.max(0, startPositionMs - 2_000)
+    let cursorMs = initialCursorMs
+    let segmentEndMs = durationMs
+    let wrappedToHead = false
     let consecutiveErrors = 0
     let consecutiveEmpty = 0
 
-    while (!signal.aborted && cursorMs < durationMs) {
+    while (!signal.aborted && cursorMs < segmentEndMs) {
       const active = this.p0Manager.getActiveSessionInfo()
       if (!active || active.sessionId !== sessionId || active.sessionEpoch !== sessionEpoch) {
         break
@@ -558,7 +722,7 @@ export class SubtitleRuntimeService {
         continue
       }
 
-      const coreEndMs = Math.min(durationMs, cursorMs + WINDOW_MS)
+      const coreEndMs = Math.min(segmentEndMs, cursorMs + WINDOW_MS)
       try {
         const res = await this.p0Manager.processWindow({
           coreStartMs: cursorMs,
@@ -576,11 +740,35 @@ export class SubtitleRuntimeService {
           consecutiveEmpty = 0
         }
         cursorMs = coreEndMs
+        if (
+          cursorMs >= segmentEndMs &&
+          !wrappedToHead &&
+          this.p0GpuFullPrefetchEnabled &&
+          initialCursorMs > 0
+        ) {
+          wrappedToHead = true
+          cursorMs = 0
+          segmentEndMs = initialCursorMs
+          consecutiveEmpty = 0
+          continue
+        }
         if (consecutiveEmpty >= MAX_CONSECUTIVE_EMPTY) {
           break
         }
       } catch (err) {
         if (signal.aborted) {
+          break
+        }
+        const errMsg = err instanceof Error ? err.message : String(err)
+        const isUnsupportedLanguage =
+          (err instanceof SubtitleEngineError && err.code === 'UNSUPPORTED_LANGUAGE') ||
+          /UNSUPPORTED_LANGUAGE|Omni\s+ASR\s+HTTP\s+422/i.test(errMsg)
+        if (isUnsupportedLanguage) {
+          logger.warn(
+            LogCategory.MAIN,
+            `[SubtitleRuntime] P0 实时字幕语种不受当前本地 ASR 模型支持，终止窗口泵送 (session=${sessionId}, cursorMs=${cursorMs}):`,
+            errMsg
+          )
           break
         }
         consecutiveErrors++
@@ -589,9 +777,10 @@ export class SubtitleRuntimeService {
           `[SubtitleRuntime] P0 窗口泵送失败 (session=${sessionId}, cursorMs=${cursorMs}, consecutiveErrors=${consecutiveErrors}):`,
           err
         )
-        const errMsg = err instanceof Error ? err.message : String(err)
         const isBrokerDisrupted =
-          /503\s+resource\s+pressure|not\s+ready\s+within|MT\s+HTTP\s+502|bad_gateway/i.test(errMsg)
+          /503\s+resource\s+pressure|not\s+ready\s+within|MT\s+HTTP\s+502|bad_gateway|fetch\s+failed|ECONNREFUSED|socket\s+hang\s+up/i.test(
+            errMsg
+          )
         if (
           consecutiveErrors === 1 &&
           isBrokerDisrupted &&
@@ -600,13 +789,22 @@ export class SubtitleRuntimeService {
         ) {
           logger.warn(
             LogCategory.MAIN,
-            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 502/503，正在自动重新协商槽位（共存/方案 A）并恢复...'
+            '[SubtitleRuntime] 检测到翻译侧车/引擎中断或 502/503，正在自动唤醒引擎并重新协商槽位（共存/方案 A）...'
           )
           const hadHeldSlot = this.p0BrokerSlotHeld
           this.p0CoexistMode = false
           this.p0BrokerSlotHeld = false
           this.p0BrokerSlotIsSuspendOnly = false
           this.stopP0BrokerHeartbeat()
+          if (this.deps.ensureEngineRunning) {
+            await this.deps.ensureEngineRunning().catch(wakeErr => {
+              logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 自愈唤醒 AI 引擎宿主失败:', wakeErr)
+              return false
+            })
+            if (signal.aborted) {
+              break
+            }
+          }
           if (hadHeldSlot) {
             await this.managedMtBrokerClient.releaseSlot('subtitle_p0_realtime').catch(relErr => {
               logger.warn(
@@ -628,6 +826,7 @@ export class SubtitleRuntimeService {
             return false
           })
           if (recovered && !signal.aborted) {
+            consecutiveErrors = 0
             const prefetchProbe = await this.managedMtBrokerClient
               .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
               .catch(() => ({
@@ -669,13 +868,20 @@ export class SubtitleRuntimeService {
     this.inFlightStartCount++
     let shouldReleaseOnExit = false
 
-    const sourceKey = computeSourceKey({
-      fileFingerprint: req.fileFingerprint,
-      mediaRevision: 'v1',
-      audioOrSubtitleTrack: req.selectedTrack ?? 'audio:0',
-      extractorOrAsrVer: this.defaultAsrModelId,
-      pipelineVer: 'v1'
-    })
+    const explicitSrcLang = normalizeSpokenLanguageCode(req.srcLang)
+    const preservedUserEditedTrack = req.forceRefreshAsr
+      ? null
+      : this.findPreservedUserEditedTrack(req.fileFingerprint, req.selectedTrack, explicitSrcLang)
+    const sourceKey =
+      preservedUserEditedTrack?.sourceKey ??
+      computeSourceKey({
+        fileFingerprint: req.fileFingerprint,
+        mediaRevision: 'v1',
+        audioOrSubtitleTrack: req.selectedTrack ?? 'audio:0',
+        extractorOrAsrVer: this.defaultAsrModelId,
+        pipelineVer: SUBTITLE_PIPELINE_VER,
+        ...(explicitSrcLang ? { srcLang: explicitSrcLang } : {})
+      })
 
     const makeCancelledModeCResponse = (): SubtitleStartSessionResponse => ({
       sessionId: '',
@@ -690,6 +896,16 @@ export class SubtitleRuntimeService {
     })
 
     try {
+      if (req.forceRefreshAsr) {
+        const purged = this.dao.purgeAsrTracksByFingerprint(req.fileFingerprint)
+        if (purged.deletedTrackCount > 0 || purged.deletedCueCount > 0) {
+          logger.info(
+            LogCategory.MAIN,
+            `[SubtitleRuntime] 切换原声语言强制刷新 ASR 缓存: file=${req.fileFingerprint}, srcLang=${req.srcLang ?? 'auto'}, tracks=${purged.deletedTrackCount}, cues=${purged.deletedCueCount}, translations=${purged.deletedTranslationCount}, jobs=${purged.deletedJobCount}`
+          )
+        }
+      }
+
       const existingTrack = this.dao.getTrack(sourceKey)
       const durationMs = this.deps.resolveVideoDurationMs
         ? await this.deps.resolveVideoDurationMs(req.filePath)
@@ -706,19 +922,84 @@ export class SubtitleRuntimeService {
         return makeCancelledModeCResponse()
       }
 
+      const effectiveBilingualMode = this.bilingualSupported ? Boolean(req.bilingualMode) : false
+
       if (this.managedMtBrokerClient) {
+        if (effectiveBilingualMode && this.deps.ensureEngineRunning) {
+          const engineReady = await this.deps.ensureEngineRunning().catch(err => {
+            logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 按需唤醒 AI 引擎宿主失败:', err)
+            return false
+          })
+          if (!engineReady) {
+            logger.warn(
+              LogCategory.MAIN,
+              '[SubtitleRuntime] AI 引擎宿主未就绪，继续由模型目录兜底与降级通道处理'
+            )
+          }
+          if (myStartSeq !== this.startSessionSeq) {
+            return makeCancelledModeCResponse()
+          }
+          if (
+            this.windowDestroyedSeq !== destroyedSeqBefore &&
+            !this.p0Manager.isSubtitleForegroundActive()
+          ) {
+            shouldReleaseOnExit = true
+            return makeCancelledModeCResponse()
+          }
+        }
+
         let installedPaths: Awaited<ReturnType<typeof resolveInstalledTranslationModelPaths>> = null
-        if (req.bilingualMode) {
+        let modelsDirAuthoritative = true
+        if (effectiveBilingualMode) {
           try {
-            const modelsDir = await getTranslationModelSetupService().getModelsDir()
-            installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
+            const setupService = getTranslationModelSetupService()
+            if (typeof setupService.resolveModelsDirDetailed === 'function') {
+              const resolved = await setupService.resolveModelsDirDetailed()
+              modelsDirAuthoritative = resolved.authoritative
+              installedPaths = resolveInstalledTranslationModelPaths(resolved.modelsDir)
+            } else {
+              const modelsDir = await setupService.getModelsDir()
+              installedPaths = resolveInstalledTranslationModelPaths(modelsDir)
+            }
           } catch (err) {
             logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 解析翻译模型路径失败:', err)
             installedPaths = null
+            modelsDirAuthoritative = false
           }
 
           if (!installedPaths) {
+            let pluginActiveInDb = false
+            if (!modelsDirAuthoritative) {
+              try {
+                const { modularResourceService } =
+                  await import('../system/modular-resource-service')
+                pluginActiveInDb =
+                  modularResourceService?.getModule?.(TRANSLATION_PLUGIN_MODULE_ID)
+                    ?.install_state === 'active'
+              } catch {
+                pluginActiveInDb = false
+              }
+            }
+
             const cachedCues = this.dao.getJoinedCuesForPlayback(sourceKey, req.tgtLang)
+            if (pluginActiveInDb && !modelsDirAuthoritative) {
+              logger.warn(
+                LogCategory.MAIN,
+                '[SubtitleRuntime] 翻译插件已激活但引擎未就绪（modelsDir 为非权威兜底），暂以 MODE_C(modeCReason=null) 保持缓存字幕而不误报 model_missing 或 resource_pressure'
+              )
+              return {
+                sessionId: '',
+                sessionEpoch: this.p0Manager.getCurrentEpoch(),
+                sourceKey,
+                executionMode: 'MODE_C',
+                modeCReason: null,
+                modelReadiness: 'ready',
+                cacheState: cachedCues.length > 0 ? 'partial' : 'none',
+                cachedCues,
+                needsUserPromptForQueue: false
+              }
+            }
+
             return {
               sessionId: '',
               sessionEpoch: this.p0Manager.getCurrentEpoch(),
@@ -741,10 +1022,10 @@ export class SubtitleRuntimeService {
           return makeCancelledModeCResponse()
         }
 
-        const wantSuspendOnly = !req.bilingualMode
+        const wantSuspendOnly = !effectiveBilingualMode
         this.p0ActiveWorkspaceId = req.workspaceId
         this.p0ActiveChatTemplatePath = installedPaths?.chatTemplatePath
-        this.p0ActiveBilingualMode = Boolean(req.bilingualMode)
+        this.p0ActiveBilingualMode = effectiveBilingualMode
         let needAcquireSlot = !this.p0BrokerSlotHeld
         if (this.p0BrokerSlotHeld && this.p0BrokerSlotIsSuspendOnly !== wantSuspendOnly) {
           // 单语让路与双语翻译之间切换：走 allowNestedOverride 复用同一基线，切换成功前保留旧 p0BrokerSlotHeld 防失败泄漏
@@ -834,6 +1115,8 @@ export class SubtitleRuntimeService {
         startPositionMs: req.playheadMs ?? 0,
         asrModelId: this.defaultAsrModelId,
         mtModelId: this.defaultMtModelId,
+        pipelineVer: existingTrack?.pipelineVer ?? SUBTITLE_PIPELINE_VER,
+        bilingualMode: effectiveBilingualMode,
         autoBgExtractEnabled: this.autoBgExtractEnabled
       })
 
@@ -850,7 +1133,7 @@ export class SubtitleRuntimeService {
         if (!this.p0CoexistMode) {
           await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
         }
-        if (req.bilingualMode && this.managedMtBrokerClient) {
+        if (effectiveBilingualMode && this.managedMtBrokerClient) {
           const prefetchCheck = await this.managedMtBrokerClient
             .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
             .catch(() => ({
@@ -1030,13 +1313,16 @@ export class SubtitleRuntimeService {
 
     const jobs: VideoSubtitleJobRecord[] = []
     for (const fp of req.fileFingerprints) {
-      const sourceKey = computeSourceKey({
-        fileFingerprint: fp,
-        mediaRevision: 'v1',
-        audioOrSubtitleTrack: 'audio:0',
-        extractorOrAsrVer: this.defaultAsrModelId,
-        pipelineVer: 'v1'
-      })
+      const preservedUserEditedTrack = this.findPreservedUserEditedTrack(fp, undefined, null)
+      const sourceKey =
+        preservedUserEditedTrack?.sourceKey ??
+        computeSourceKey({
+          fileFingerprint: fp,
+          mediaRevision: 'v1',
+          audioOrSubtitleTrack: 'audio:0',
+          extractorOrAsrVer: this.defaultAsrModelId,
+          pipelineVer: SUBTITLE_PIPELINE_VER
+        })
       const res = this.queue.enqueue({
         createdByWorkspaceId: req.workspaceId,
         fileFingerprint: fp,
@@ -1104,7 +1390,7 @@ export class SubtitleRuntimeService {
     const profile = this.dao.getLatestCapabilityProfile()
     let modelReadiness: SubtitleModelReadiness = 'ready'
     let modelDownloadProgress: number | undefined
-    if (this.mtEngine.checkHealth) {
+    if (this.bilingualSupported && this.mtEngine.checkHealth) {
       const health = await this.mtEngine.checkHealth(this.defaultMtModelId)
       modelReadiness = health.modelReadiness
       modelDownloadProgress = health.downloadProgress

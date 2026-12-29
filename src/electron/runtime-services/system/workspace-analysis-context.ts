@@ -13,6 +13,7 @@ import {
   workspaceRuntimeContextService
 } from './workspace-runtime-context-service'
 import type { AnalysisMode } from '../../config/analysis-mode'
+import { getEditionPolicy } from '../../../shared/edition'
 
 /**
  * 主进程工作区运行时有效配置契约：
@@ -46,6 +47,33 @@ function buildUnboundFallbackInput() {
       ...DEFAULT_UNBOUND_AI_CONFIG,
       ...(typeof reuse === 'boolean' ? { reuseBasicAnalysisData: reuse } : {})
     }
+  }
+}
+
+/**
+ * 萤核千寻（search_free）无工作流绑定与目录级插件开关入口：
+ * 在不覆写显式 `false` 的前提下，默认启用内置敏感内容识别插件（perception_nsfw），
+ * 使其在插件激活后可正常输出一级敏感类标签。
+ */
+function withSearchFreeDefaultPlugins<T extends { pluginOverrides?: Record<string, boolean> }>(
+  configInput: T
+): T {
+  if (!getEditionPolicy().isSearchFree) return configInput
+  const overrides = configInput.pluginOverrides ?? {}
+  const nextOverrides = { ...overrides }
+  let changed = false
+  if (typeof nextOverrides.perception_nsfw !== 'boolean') {
+    nextOverrides.perception_nsfw = true
+    changed = true
+  }
+  if (typeof nextOverrides.decision_model_cpu_onnx !== 'boolean') {
+    nextOverrides.decision_model_cpu_onnx = true
+    changed = true
+  }
+  if (!changed) return configInput
+  return {
+    ...configInput,
+    pluginOverrides: nextOverrides
   }
 }
 
@@ -111,10 +139,12 @@ export async function resolveWorkspaceEffectiveConfig(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    hasInstalledAiEngine === false ? { ...baseRuntime, isGenerativeAiEnabled: false } : baseRuntime
+    !getEditionPolicy().hasCapability('generative_llm') || hasInstalledAiEngine === false
+      ? { ...baseRuntime, isGenerativeAiEnabled: false }
+      : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
-    readyConfig ?? buildUnboundFallbackInput(),
+    withSearchFreeDefaultPlugins(readyConfig ?? buildUnboundFallbackInput()),
     runtimeContext
   )
   return {
@@ -140,7 +170,8 @@ export function computeCapabilityFingerprintFromResolved(
 ): string {
   const ep = effectiveConfig.effectiveParams
   const resolvedProfile =
-    globalEmbeddingProfile ?? workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
+    globalEmbeddingProfile ??
+    workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
   return [
     ep.analysisMode,
     ep.ocrModelSize,
@@ -164,7 +195,8 @@ export function computeVisualCapabilityFingerprint(
 ): string {
   const ep = effectiveConfig.effectiveParams
   const resolvedProfile =
-    globalEmbeddingProfile ?? workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
+    globalEmbeddingProfile ??
+    workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
   return `v1:${ep.analysisMode}|${effectiveConfig.capabilities.videoVisualAnalysisEnabled}|${resolvedProfile}`
 }
 
@@ -221,10 +253,12 @@ export async function lockWorkspaceAnalysisContext(
   // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
   // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    hasInstalledAiEngine === false ? { ...baseRuntime, isGenerativeAiEnabled: false } : baseRuntime
+    !getEditionPolicy().hasCapability('generative_llm') || hasInstalledAiEngine === false
+      ? { ...baseRuntime, isGenerativeAiEnabled: false }
+      : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
-    readyConfig ?? buildUnboundFallbackInput(),
+    withSearchFreeDefaultPlugins(readyConfig ?? buildUnboundFallbackInput()),
     runtimeContext
   )
   const effectiveConfig: EffectiveWorkspaceAIConfigResult = {
