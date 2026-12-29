@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import '../../../../../../pro/tests/mocks/electron-mock'
 import type { DimensionTag } from '@firefly/types'
 import { logger } from '@firefly/shared'
 
@@ -391,7 +392,9 @@ describe('runPostClusterPrototypeCompetitionWithDecision', () => {
     mockBatchEvaluate.mockImplementation(
       async (_state: unknown, questions: Array<{ id: string }>) => {
         callCount += 1
-        if (callCount === 1) {
+        // With batchSize=4 and UniversalDecisionRouter per-item dispatch when batchEvaluateItems is absent,
+        // the first 4 calls belong to micro-batch 1 and the 5th call begins micro-batch 2 (which times out).
+        if (callCount <= 4) {
           return {
             tier: 'tier2_cpu_onnx',
             degradeChain: [],
@@ -432,10 +435,10 @@ describe('runPostClusterPrototypeCompetitionWithDecision', () => {
         resolveMemberFileSetAndCount,
         loadCachedTagEmbeddings: () => embMap
       },
-      { batchTimeoutMs: 40, totalBudgetMs: 500 }
+      { batchSize: 4, batchTimeoutMs: 40, totalBudgetMs: 500 }
     )
 
-    expect(mockBatchEvaluate).toHaveBeenCalledTimes(2)
+    expect(mockBatchEvaluate).toHaveBeenCalledTimes(5)
     expect(attachMemberUnderCluster).toHaveBeenCalledTimes(4)
     for (let i = 0; i < 4; i += 1) {
       expect(attachMemberUnderCluster).toHaveBeenCalledWith(

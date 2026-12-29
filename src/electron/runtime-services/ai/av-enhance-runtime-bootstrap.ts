@@ -50,6 +50,10 @@ import {
 } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import { persistStage3ControlledEgress } from './av-enhance-stage3-persistence'
 import { getDecisionRuntimeSingleton } from './decision-runtime-singleton'
+import { UniversalDecisionRouter, type UniversalDecisionTask } from './universal-decision-router'
+import type { DecisionQuestion, DecisionRuntimePort } from './decision-runtime-port'
+import type { CanonicalFileCard } from './canonical-file-card'
+import { renderAvPreGateInstruction } from '@firefly/i18n-content/decision-card-templates'
 import {
   tagVideoTextSegmentsWithDecision,
   type VideoDecisionCandidateTag
@@ -2017,4 +2021,175 @@ export function resetAvEnhanceRuntimeForTest(): void {
   initializedDb = null
   setAvEnhanceIpcRuntime(null)
   activePolicyProvider = createDefaultWeMMPolicyProvider()
+}
+
+// ============================================================================
+// T9: <500ms Pre-VLM / Pre-ASR 前置门禁（仅 priority === 0 触发 + 乐观锁回写）
+// ============================================================================
+
+export const AV_PRE_GATE_TIMEOUT_MS = 500 as const
+export const AV_PRE_GATE_MIN_SKIP_CONFIDENCE = 0.85 as const
+
+export interface EvaluateAvPreGateInput {
+  dao: VideoAvEnhancementDao
+  workspaceId: string | number
+  fileFingerprint: string
+  fileName: string
+  /** 任务优先级：仅 `priority === 0` 允许触发前置门禁，`priority > 0`（用户点击/高优）必须零阻断放行 */
+  priority: number
+  expectedVersion: number
+  /** `active_job_id IS ?` 绑定值（缺省或 null 均严格转为 SQL null，绝不传 undefined） */
+  expectedActiveJobId?: string | null
+  mode: 'vlm' | 'asr'
+  summarySnippet?: string
+  port?: DecisionRuntimePort
+  isReady?: () => boolean
+  timeoutMs?: number
+  minSkipConfidence?: number
+  signal?: AbortSignal
+}
+
+export type EvaluateAvPreGateOutcome =
+  | { action: 'skipped'; version: number; confidence: number }
+  | { action: 'stale_aborted'; stale: true; code: 'ERR_STALE_VERSION' }
+  | {
+      action: 'conservative_pass'
+      reason:
+        | 'user_priority_bypass'
+        | 'not_ready'
+        | 'aborted'
+        | 'tier3_fallback'
+        | 'not_auto_high_conf'
+        | 'timeout_or_error'
+    }
+
+/**
+ * T9: <500ms Pre-VLM / Pre-ASR 前置门禁：
+ * - 仅在 `priority === 0` 时经 `UniversalDecisionRouter` 执行轻量 `Noul` 判定；
+ * - 仅当返回 `route === 'auto'` 且 `noulProbability >= minSkipConfidence` 时调用
+ *   `dao.skipSegmentZeroWithOptimisticLock`（仅改 `seg_index = 0`，绝不触碰 `seg_index = 1`）；
+ * - 任何降级 / 超时 / `review` / 截断一律返回 `conservative_pass`（保守放行，零漏检）。
+ */
+export async function evaluateAvPreGateWithDecision(
+  input: EvaluateAvPreGateInput
+): Promise<EvaluateAvPreGateOutcome> {
+  if (input.priority > 0) {
+    return { action: 'conservative_pass', reason: 'user_priority_bypass' }
+  }
+  if (input.signal?.aborted) {
+    return { action: 'conservative_pass', reason: 'aborted' }
+  }
+
+  let port: DecisionRuntimePort | undefined = input.port
+  let ready = input.isReady ? input.isReady() : port !== undefined
+  if (!port) {
+    try {
+      const singleton = getDecisionRuntimeSingleton()
+      ready = input.isReady ? input.isReady() : singleton.isReady()
+      port = singleton.cachingPort
+    } catch {
+      return { action: 'conservative_pass', reason: 'not_ready' }
+    }
+  }
+  if (!ready || !port) {
+    return { action: 'conservative_pass', reason: 'not_ready' }
+  }
+
+  const effectiveTimeoutMs = Math.max(
+    1,
+    Math.min(AV_PRE_GATE_TIMEOUT_MS, input.timeoutMs ?? AV_PRE_GATE_TIMEOUT_MS)
+  )
+  const minSkipConfidence = input.minSkipConfidence ?? AV_PRE_GATE_MIN_SKIP_CONFIDENCE
+  const controller = new AbortController()
+  const onCallerAbort = () => controller.abort(input.signal?.reason ?? 'aborted')
+  input.signal?.addEventListener('abort', onCallerAbort, { once: true })
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort('av_pre_gate_timeout')
+        reject(new Error(`av_pre_gate_timeout_${effectiveTimeoutMs}ms`))
+      }, effectiveTimeoutMs)
+      timer.unref?.()
+    })
+
+    const numericFileId = 1
+    const qId = `av_pregate_${input.mode}_${input.fileFingerprint}`
+    const dotIdx = input.fileName.lastIndexOf('.')
+    const ext =
+      dotIdx > 0 && dotIdx < input.fileName.length - 1
+        ? input.fileName.slice(dotIdx + 1).toLowerCase()
+        : 'mp4'
+
+    const fileCard: CanonicalFileCard = {
+      fileId: numericFileId,
+      fileFingerprint: input.fileFingerprint,
+      rawName: input.fileName,
+      ext,
+      fileGroup: 'video',
+      fileCategory: 'video',
+      parentDir: '/',
+      tags: [],
+      ancestorTagNames: [],
+      tagCodes: [],
+      codePaths: [],
+      canonicalTextHash: '__NULL__',
+      canonicalTextHashIsNull: true,
+      summarySnippet: input.summarySnippet,
+      isV15CardReady: false
+    }
+    const question: DecisionQuestion = {
+      id: qId,
+      type: 'noul',
+      instructions: renderAvPreGateInstruction(input.fileName, input.mode),
+      targetText: input.mode === 'asr' ? 'silent_or_no_speech_video' : 'metadata_only_video'
+    }
+    const task: UniversalDecisionTask = {
+      taskId: qId,
+      fileId: numericFileId,
+      scenario: 'taxonomy_classification',
+      fileCard,
+      questions: [question]
+    }
+
+    const router = new UniversalDecisionRouter({ port })
+    const routedItems = await Promise.race([
+      router.evaluateBatch('taxonomy_classification', [task], { signal: controller.signal }),
+      timeoutPromise
+    ])
+
+    if (controller.signal.aborted) {
+      return { action: 'conservative_pass', reason: 'timeout_or_error' }
+    }
+    const itemResult = routedItems[0]
+    if (!itemResult || itemResult.tier === 'tier3_deterministic_fallback') {
+      return { action: 'conservative_pass', reason: 'tier3_fallback' }
+    }
+
+    const guarded = itemResult.guardedAnswers[qId]
+    const prob = guarded && Number.isFinite(guarded.baseProbability) ? guarded.baseProbability : 0
+
+    if (!guarded || guarded.route !== 'auto' || prob < minSkipConfidence) {
+      return { action: 'conservative_pass', reason: 'not_auto_high_conf' }
+    }
+
+    const skipRes = input.dao.skipSegmentZeroWithOptimisticLock(
+      input.workspaceId,
+      input.fileFingerprint,
+      input.expectedVersion,
+      input.expectedActiveJobId ?? null
+    )
+    if (!skipRes.ok) {
+      return { action: 'stale_aborted', stale: true, code: skipRes.code }
+    }
+    return { action: 'skipped', version: skipRes.version, confidence: prob }
+  } catch {
+    return { action: 'conservative_pass', reason: 'timeout_or_error' }
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer)
+    }
+    input.signal?.removeEventListener('abort', onCallerAbort)
+  }
 }

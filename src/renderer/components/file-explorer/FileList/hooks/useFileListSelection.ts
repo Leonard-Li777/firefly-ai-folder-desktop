@@ -11,7 +11,10 @@ import {
   computeSearchListRowHeight,
   type RowLayout
 } from '@pro/perf/file-list-layout-math'
-import { VirtualMasonryLayout, queryMasonryItemsInRect } from '@pro/perf/virtual-masonry-engine'
+import {
+  type VirtualMasonryLayout,
+  queryMasonryItemsInRect
+} from '@pro/perf/virtual-masonry-engine'
 import { tryTriggerSplitPreview, useFileListKeyboardNav } from './useFileListKeyboardNav'
 
 /** 框选边缘自动滚动热区高度（px） */

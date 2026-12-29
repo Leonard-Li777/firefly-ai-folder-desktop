@@ -3,8 +3,8 @@ import { DirectoryItem } from '@firefly/types'
 import { t } from '@app/languages'
 import {
   DEFAULT_MASONRY_OVERSCAN,
-  MasonryHeightMeasurement,
-  VirtualMasonryLayout,
+  type MasonryHeightMeasurement,
+  type VirtualMasonryLayout,
   buildVirtualMasonryLayout,
   calibrateMasonryExactHeights,
   getMasonryItemKey,
@@ -100,13 +100,7 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     // 按影响卡片真实高度的全部显示维度作用域隔离实测缓存（纯 useMemo 派生，避免 render 阶段改写共享 ref）
     const measuredHeightsMap = useMemo(
       () => new Map<string, number>(),
-      [
-        effectiveColumnWidth,
-        gridShowFullFileName,
-        refreshKey,
-        swapFileNameDisplay,
-        showsmartName
-      ]
+      [effectiveColumnWidth, gridShowFullFileName, refreshKey, swapFileNameDisplay, showsmartName]
     )
 
     const baseLayout = useMemo<VirtualMasonryLayout>(

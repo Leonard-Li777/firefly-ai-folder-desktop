@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import '../../../../../pro/tests/mocks/electron-mock'
 import { runDecisionTaxonomyReconciliation } from '../decision-taxonomy-integration'
 import {
   DECISION_ESCAPE_OPTION_KEY,

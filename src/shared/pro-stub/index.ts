@@ -191,6 +191,17 @@ export async function alignTagSemantics(
     omwSynsets: []
   }
 }
+/**
+ * 开源社区版受控候选异步回源降级：安全空操作，不触发 Pro 私有语义包回源
+ */
+export async function preResolveControlledCandidates(
+  _lemmas: readonly string[],
+  _locale?: string,
+  _options?: { signal?: AbortSignal }
+): Promise<Map<string, string>> {
+  return new Map()
+}
+
 export {
   isTagAdmissible,
   normalizeLangCode,
