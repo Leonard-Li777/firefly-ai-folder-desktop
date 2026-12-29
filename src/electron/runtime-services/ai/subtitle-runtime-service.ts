@@ -636,6 +636,7 @@ export class SubtitleRuntimeService {
           if (wantSuspendOnly) {
             // 单语 ASR 且显存充足：通用语言模型保持常驻，无需抢占槽位
             this.p0CoexistMode = true
+            this.activeP0Lease?.markReady()
             return true
           }
           try {
@@ -660,6 +661,7 @@ export class SubtitleRuntimeService {
             if (grantMode === 'coexist') {
               this.p0CoexistMode = true
               this.translationSidecarReclaim.setSidecarActive(true)
+              this.activeP0Lease?.markReady()
               return true
             }
             // 侧车拉起失败自动回退独占模式：立即让分析队列让路并持有独占租约
@@ -668,6 +670,7 @@ export class SubtitleRuntimeService {
             this.p0BrokerSlotHeld = true
             this.p0BrokerSlotIsSuspendOnly = false
             this.startP0BrokerHeartbeat()
+            this.activeP0Lease?.markReady()
             return true
           } catch (err) {
             this.p0CoexistMode = false
@@ -704,6 +707,7 @@ export class SubtitleRuntimeService {
           this.p0BrokerSlotHeld = true
           this.p0BrokerSlotIsSuspendOnly = wantSuspendOnly
           this.startP0BrokerHeartbeat()
+          this.activeP0Lease?.markReady()
           return true
         } catch (err) {
           // Broker 不可用或忙碌时交由 p0Manager.startSession 走既定降级路径

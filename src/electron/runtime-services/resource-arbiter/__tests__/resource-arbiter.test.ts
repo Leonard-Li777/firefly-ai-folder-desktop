@@ -689,4 +689,129 @@ describe('Deep Module 1: ResourceArbiter 关键故障注入 8 件套', () => {
       registerPluginPreemptHandler(null)
     }
   })
+
+  it('Test 12: OmniVaultHttpAdapter 兼容 Rust HostSystemMemorySnapshot 线缆字段 (ram_total_mb / ram_available_mb / commit_total_mb / unified_memory)', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'x-omni-instance-id': 'inst-rust-wire' }),
+      json: async () => ({
+        process_rss_bytes: 1_500_000_000,
+        host_system: {
+          ram_total_mb: 32610,
+          ram_available_mb: 6416,
+          commit_total_mb: 69473,
+          commit_free_mb: 18074,
+          unified_memory: false,
+          per_adapter_vram: [
+            {
+              luid: 'luid_0x00000000_0x00012345',
+              name: 'NVIDIA GeForce RTX 3060',
+              uma_status: 'confirmed_discrete',
+              dedicated_total_mb: 12113,
+              dedicated_used_mb: 4200,
+              shared_total_mb: 16305,
+              source: 'dxgi_pdh'
+            }
+          ]
+        }
+      })
+    }) as unknown as typeof fetch
+
+    const adapter = new OmniVaultHttpAdapter({
+      getBaseUrl: () => 'http://127.0.0.1:38200',
+      fetchFn: mockFetch
+    })
+    const host = await adapter.probeHostSystemTelemetry()
+    expect(host).not.toBeNull()
+    expect(host?.totalRamMb).toBe(32610)
+    expect(host?.availableRamMb).toBe(6416)
+    expect(host?.commitLimitMb).toBe(69473)
+    expect(host?.commitFreeMb).toBe(18074)
+    expect(host?.commitUsedMb).toBe(69473 - 18074)
+    expect(host?.globalUnifiedMemory).toBe(false)
+    expect(host?.perAdapterVram).toHaveLength(1)
+    expect(host?.perAdapterVram[0]?.adapterIndex).toBe(0)
+    expect(host?.perAdapterVram[0]?.isDiscrete).toBe(true)
+    expect(host?.perAdapterVram[0]?.sharedSystemMb).toBe(16305)
+  })
+
+  it('Test 13: P1 请求因 insufficient_ram 受阻且无低优租约时自动回收空闲驻留目标，仍不足则在审计日志附带诊断指标', async () => {
+    const { arbiter, telemetry, runtime, auditLogs } = createHarness()
+    telemetry.setSnapshot({
+      ram: { freeMb: 8000, totalMb: 32610, freshness: 'live' },
+      vram: { freeMb: 8000, totalMb: 12113, freshness: 'live' },
+      unifiedMemory: false
+    })
+
+    // 1. 先让 omni_ort 进入空闲驻留（ready 且无活跃租约）
+    const initLease = await arbiter.admit({
+      callerId: 'omni_warmup',
+      priority: 'P2',
+      targets: ['omni_ort']
+    })
+    expect(initLease.admitted).toBe(true)
+    if (initLease.admitted) {
+      initLease.lease.markReady('omni_ort', 1500)
+      await initLease.lease.release()
+    }
+
+    // 2. 此时 RAM 紧张（1200MB < 512 + 1024），模拟回收 omni_ort 后释放 1500MB RAM
+    telemetry.setSnapshot({
+      ram: { freeMb: 1200, totalMb: 32610, freshness: 'live' },
+      vram: { freeMb: 8000, totalMb: 12113, freshness: 'live' },
+      unifiedMemory: false
+    })
+    const origEvict = runtime.evictTarget.bind(runtime)
+    runtime.evictTarget = async params => {
+      const res = await origEvict(params)
+      if (params.target === 'omni_ort' && res.status === 'evicted') {
+        telemetry.setSnapshot({
+          ram: { freeMb: 2700, totalMb: 32610, freshness: 'live' },
+          vram: { freeMb: 8000, totalMb: 12113, freshness: 'live' },
+          unifiedMemory: false
+        })
+      }
+      return res
+    }
+
+    const wemmAdmit = await arbiter.admit({
+      callerId: 'wemm_gpu:test-job',
+      priority: 'P1',
+      targets: ['ai_engine_wemm'],
+      targetModes: { ai_engine_wemm: 'gpu_heavy' },
+      targetDemands: { ai_engine_wemm: { ramMb: 512, vramMb: 2560 } },
+      executionProvider: 'cuda'
+    })
+    expect(wemmAdmit.admitted).toBe(true)
+    if (wemmAdmit.admitted) {
+      expect(wemmAdmit.evictedTargets).toContain('omni_ort')
+      await wemmAdmit.lease.release()
+    }
+
+    // 3. 若回收后仍不足，admit_rejected 审计日志必须包含 freeRamMb / pendingRamMb / ramFloorMb
+    telemetry.setSnapshot({
+      ram: { freeMb: 900, totalMb: 32610, freshness: 'live' },
+      vram: { freeMb: 8000, totalMb: 12113, freshness: 'live' },
+      unifiedMemory: false
+    })
+    const rejected = await arbiter.admit({
+      callerId: 'wemm_gpu:test-job-reject',
+      priority: 'P1',
+      targets: ['ai_engine_wemm'],
+      targetDemands: { ai_engine_wemm: { ramMb: 512, vramMb: 2560 } },
+      executionProvider: 'cuda'
+    })
+    expect(rejected.admitted).toBe(false)
+    if (!rejected.admitted) {
+      expect(rejected.reason).toBe('insufficient_ram')
+    }
+    const rejectLog = auditLogs.find(
+      entry => entry.event === 'admit_rejected' && entry.callerId === 'wemm_gpu:test-job-reject'
+    )
+    expect(rejectLog).toBeDefined()
+    expect(rejectLog?.freeRamMb).toBe(900)
+    expect(rejectLog?.pendingRamMb).toBe(0)
+    expect(rejectLog?.ramFloorMb).toBe(1024)
+  })
 })

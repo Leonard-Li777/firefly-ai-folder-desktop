@@ -66,22 +66,30 @@ export interface OmniVaultSlotSnapshotWire {
 }
 
 export interface OmniHostSystemWire {
-  platform: string
-  total_ram_mb: number
-  available_ram_mb: number
+  platform?: string
+  // 兼容 Rust HostSystemMemorySnapshot (ram_total_mb / ram_available_mb / commit_total_mb / unified_memory)
+  // 与历史 TS 契约别名 (total_ram_mb / available_ram_mb / commit_limit_mb / global_unified_memory)
+  ram_total_mb?: number
+  ram_available_mb?: number
+  total_ram_mb?: number
+  available_ram_mb?: number
+  commit_total_mb?: number | null
   commit_limit_mb?: number | null
   commit_used_mb?: number | null
   commit_free_mb?: number | null
   per_adapter_vram?: Array<{
-    adapter_index: number
+    adapter_index?: number
     name: string
     luid: string
     dedicated_total_mb: number
     dedicated_used_mb?: number | null
-    shared_system_mb: number
+    dedicated_free_mb?: number | null
+    shared_total_mb?: number
+    shared_system_mb?: number
     uma_status: UmaStatus
-    is_discrete: boolean
+    is_discrete?: boolean
   }>
+  unified_memory?: boolean
   global_unified_memory?: boolean
 }
 
@@ -202,7 +210,12 @@ export class LiveHostAndEngineTelemetryAdapter implements TelemetryPort {
         if (host) {
           hostSystem = host
           unifiedMemory = host.globalUnifiedMemory
-          if (host.totalRamMb > 0) {
+          if (
+            typeof host.totalRamMb === 'number' &&
+            host.totalRamMb > 0 &&
+            typeof host.availableRamMb === 'number' &&
+            host.availableRamMb >= 0
+          ) {
             totalMb = host.totalRamMb
             // macOS 下优先使用原生 vm_statistics64 可用内存，os.freemem() 仅作提示不触发误杀
             freeMb = host.availableRamMb
@@ -444,26 +457,44 @@ export class OmniVaultHttpAdapter implements RuntimeTargetPort {
     const wire = snap?.host_system
     if (!wire) return null
     const perAdapterVram: PerAdapterVramTelemetry[] = Array.isArray(wire.per_adapter_vram)
-      ? wire.per_adapter_vram.map(a => ({
-          adapterIndex: a.adapter_index,
+      ? wire.per_adapter_vram.map((a, idx) => ({
+          adapterIndex: typeof a.adapter_index === 'number' ? a.adapter_index : idx,
           name: a.name,
           luid: a.luid,
           dedicatedTotalMb: a.dedicated_total_mb,
-          dedicatedUsedMb: a.dedicated_used_mb ?? null,
-          sharedSystemMb: a.shared_system_mb,
+          dedicatedUsedMb:
+            typeof a.dedicated_used_mb === 'number'
+              ? a.dedicated_used_mb
+              : typeof a.dedicated_free_mb === 'number'
+                ? Math.max(0, a.dedicated_total_mb - a.dedicated_free_mb)
+                : null,
+          sharedSystemMb: a.shared_system_mb ?? a.shared_total_mb ?? 0,
           umaStatus: a.uma_status,
-          isDiscrete: a.is_discrete
+          isDiscrete:
+            typeof a.is_discrete === 'boolean'
+              ? a.is_discrete
+              : a.uma_status === 'confirmed_discrete'
         }))
       : []
+    const totalRamMb = wire.total_ram_mb ?? wire.ram_total_mb ?? 0
+    const availableRamMb = wire.available_ram_mb ?? wire.ram_available_mb ?? 0
+    const commitLimitMb = wire.commit_limit_mb ?? wire.commit_total_mb ?? null
+    const commitFreeMb = wire.commit_free_mb ?? null
+    const commitUsedMb =
+      wire.commit_used_mb ??
+      (typeof commitLimitMb === 'number' && typeof commitFreeMb === 'number'
+        ? Math.max(0, commitLimitMb - commitFreeMb)
+        : null)
+    const globalUnifiedMemory = Boolean(wire.global_unified_memory ?? wire.unified_memory ?? false)
     return {
-      platform: wire.platform,
-      totalRamMb: wire.total_ram_mb,
-      availableRamMb: wire.available_ram_mb,
-      commitLimitMb: wire.commit_limit_mb ?? null,
-      commitUsedMb: wire.commit_used_mb ?? null,
-      commitFreeMb: wire.commit_free_mb ?? null,
+      platform: wire.platform ?? process.platform,
+      totalRamMb,
+      availableRamMb,
+      commitLimitMb,
+      commitUsedMb,
+      commitFreeMb,
       perAdapterVram,
-      globalUnifiedMemory: Boolean(wire.global_unified_memory)
+      globalUnifiedMemory
     }
   }
 

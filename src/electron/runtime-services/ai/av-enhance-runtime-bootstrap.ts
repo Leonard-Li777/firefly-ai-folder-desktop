@@ -934,6 +934,7 @@ function createDefaultVramArbiter(
               leaseSeq: parsed.leaseSeq,
               expiresAt: Date.now() + Math.max(10, ttlSec) * 1000
             }
+            activeArbiterLease?.markReady('ai_engine_wemm')
             return {
               granted: true,
               leaseId: parsed.leaseId,

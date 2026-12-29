@@ -293,6 +293,52 @@ export class ResourceArbiter {
       }
     }
 
+    // 3.5 若高优请求（P0/P1）仍因 RAM/VRAM/Commit 不足被拒且无可抢占低优租约，尝试回收空闲驻留目标（无活跃租约的 ready 目标）
+    if (
+      !this.shadowMode &&
+      (request.priority === 'P0' || request.priority === 'P1') &&
+      (rejection === 'insufficient_ram' ||
+        rejection === 'insufficient_vram' ||
+        rejection === 'insufficient_commit_charge') &&
+      this.nowFn() < deadlineAt
+    ) {
+      const idleTargets = this.ledger
+        .listResidencyViews()
+        .filter(
+          r =>
+            r.state === 'ready' &&
+            r.target !== 'inproc_ram_burst' &&
+            !request.targets.includes(r.target) &&
+            this.ledger.getActiveLeasesForTarget(r.target).length === 0
+        )
+      let reclaimedAnyIdle = false
+      for (const idle of idleTargets) {
+        if (this.nowFn() >= deadlineAt) break
+        const hib = await this.scheduler.tryHibernate({
+          target: idle.target,
+          expectedEpoch: idle.targetEpoch,
+          deadlineAt,
+          reason: 'memory_pressure_idle_reclaim'
+        })
+        if (hib.ok) {
+          reclaimedAnyIdle = true
+          evictedTargets.push(idle.target)
+        }
+      }
+      if (reclaimedAnyIdle) {
+        const postIdleTelemetry = await this.telemetryPort.sample().catch(() => this.lastTelemetry)
+        if (postIdleTelemetry) {
+          this.lastTelemetry = postIdleTelemetry
+          this.ledger.reconcileTelemetrySample(postIdleTelemetry)
+          this.scheduler.evaluatePressure(postIdleTelemetry)
+        }
+        rejection =
+          this.nowFn() >= deadlineAt
+            ? 'deadline_exceeded'
+            : this.checkAdmissionGatesSync(request, slotKeys, this.nowFn())
+      }
+    }
+
     if (rejection) {
       if (this.shadowMode) {
         const lease = this.materializeLease(request, slotKeys, deadlineAt, true, this.nowFn())
@@ -305,13 +351,20 @@ export class ResourceArbiter {
         })
         return { admitted: true, lease, shadowWouldReject: rejection, evictedTargets }
       }
+      const pendingAtReject = this.ledger.getPendingReservations()
       this.auditLogger?.log({
         event: 'admit_rejected',
         decisionTraceId: `trace-${request.callerId}-${this.nowFn()}`,
         callerId: request.callerId,
         priority: request.priority,
         reason: rejection,
-        targets: request.targets
+        targets: request.targets,
+        freeRamMb: this.lastTelemetry?.ram.freeMb ?? null,
+        pendingRamMb: pendingAtReject.ramMb,
+        ramFloorMb: this.ramFloorMb,
+        freeVramMb: this.lastTelemetry?.vram.freeMb ?? null,
+        pendingVramMb: pendingAtReject.vramMb,
+        activeLeaseCount: this.ledger.listLeaseViews(this.nowFn()).length
       })
       const retryAfterMs =
         rejection === 'inproc_burst_cooldown'
