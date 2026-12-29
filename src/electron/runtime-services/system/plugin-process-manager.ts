@@ -18,6 +18,7 @@ import {
   type PluginCapabilitySlot
 } from '../database/dao/modular-resource-dao'
 import { pluginHostManager, type PluginHostManager } from '../plugin/plugin-host-manager'
+import { registerPluginPreemptHandler } from '../resource-arbiter/adapters/live-adapters'
 import { logger, LogCategory } from '@firefly/shared'
 
 export interface RunningPluginState {
@@ -423,3 +424,8 @@ export function getPluginProcessManager(): PluginProcessManager {
 export function setPluginProcessManagerForTest(manager: PluginProcessManager | null): void {
   activeProcessManager = manager
 }
+
+// 单向向 resource-arbiter 注入插件抢占回调，避免 live-adapters 反向依赖本模块引发 TDZ
+registerPluginPreemptHandler((pluginId, reason) =>
+  getPluginProcessManager().preemptTerminate(pluginId, reason)
+)

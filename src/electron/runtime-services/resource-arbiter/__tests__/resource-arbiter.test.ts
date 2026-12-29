@@ -3,6 +3,8 @@
  * 覆盖 Spec v1.8 §4.1 & Ticket 02 全部验收场景
  */
 
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
   computeExclusiveSlotKeys,
@@ -12,8 +14,10 @@ import {
   FakeTelemetryAdapter,
   INPROC_BURST_PROBE_COOLDOWN_MS,
   isZeroPoisonArbiterError,
+  LiveProcessTreeAdapter,
   normalizeVaultSlotId,
   OmniVaultHttpAdapter,
+  registerPluginPreemptHandler,
   ResourceArbiter,
   resolveTargetResourceDemand,
   VAULT_SLOT_ALIAS_TO_RUNTIME_ID
@@ -662,5 +666,27 @@ describe('Deep Module 1: ResourceArbiter 关键故障注入 8 件套', () => {
     })
     expect(enforcedRes.admitted).toBe(true)
     if (enforcedRes.admitted) await enforcedRes.lease.release()
+  })
+
+  it('11. LiveProcessTreeAdapter 通过依赖反转调度插件抢占且 live-adapters 零反向静态依赖 plugin-process-manager', async () => {
+    const liveAdaptersSrc = fs.readFileSync(
+      path.resolve(__dirname, '../adapters/live-adapters.ts'),
+      'utf8'
+    )
+    expect(liveAdaptersSrc).not.toMatch(/from\s+['"][^'"]*plugin-process-manager['"]/)
+
+    const calls: Array<{ pluginId: string; reason: string }> = []
+    registerPluginPreemptHandler(async (pluginId, reason) => {
+      calls.push({ pluginId, reason })
+      return 'killed'
+    })
+    try {
+      const adapter = new LiveProcessTreeAdapter()
+      const res = await adapter.terminateTargetTree('plugin:demo-plugin', Date.now() + 1000)
+      expect(res).toBe('killed')
+      expect(calls).toEqual([{ pluginId: 'demo-plugin', reason: 'arbiter_preempted' }])
+    } finally {
+      registerPluginPreemptHandler(null)
+    }
   })
 })

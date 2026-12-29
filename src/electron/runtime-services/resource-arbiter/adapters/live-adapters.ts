@@ -10,7 +10,6 @@ import { LogCategory, logger } from '@firefly/shared'
 import { extractPluginIdFromTarget, isPluginTargetId } from '@pro'
 import { memoryProbe, MemoryProbe } from '../../hibernation/memory-probe'
 import { processTreeManager, ProcessTreeManager } from '../../engine-bridge/process-tree-manager'
-import { getPluginProcessManager } from '../../system/plugin-process-manager'
 import {
   HostSystemTelemetry,
   PerAdapterVramTelemetry,
@@ -710,6 +709,21 @@ export class OmniVaultHttpAdapter implements RuntimeTargetPort {
   }
 }
 
+export type PluginPreemptHandler = (
+  pluginId: string,
+  reason: string
+) => Promise<'killed' | 'no_handle' | 'unknown'>
+
+let registeredPluginPreemptHandler: PluginPreemptHandler | null = null
+
+/**
+ * 依赖反转注册插件抢占处理器（由 plugin-process-manager 模块单向注入），
+ * 严禁 live-adapters 反向静态 import plugin-process-manager 形成 Rollup 打包环与 TDZ 崩溃。
+ */
+export function registerPluginPreemptHandler(handler: PluginPreemptHandler | null): void {
+  registeredPluginPreemptHandler = handler
+}
+
 export interface LiveProcessTreeAdapterOptions {
   /** 优先走 OmniSessionVault 槽级驱逐，避免误杀共享进程兄弟目标 */
   evictOmniVaultSlot?: (
@@ -757,7 +771,10 @@ export class LiveProcessTreeAdapter implements ProcessTreePort {
       if (this.options.preemptPlugin) {
         return this.options.preemptPlugin(pluginId, 'arbiter_preempted')
       }
-      return getPluginProcessManager().preemptTerminate(pluginId, 'arbiter_preempted')
+      if (registeredPluginPreemptHandler) {
+        return registeredPluginPreemptHandler(pluginId, 'arbiter_preempted')
+      }
+      return 'no_handle'
     }
 
     // 2. omni_ort：优先走 Vault 槽级驱逐（仅 unsupported 且无活跃兄弟时才允许回退整进程终止）
