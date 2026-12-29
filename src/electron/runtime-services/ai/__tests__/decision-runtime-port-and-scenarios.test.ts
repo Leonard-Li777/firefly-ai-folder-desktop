@@ -869,4 +869,95 @@ describe('DecisionRuntimeSingleton & Lifecycle Host Hooks', () => {
       'Custom Invoice Type / 发票类型'
     )
   })
+
+  it('Ticket 16 (T0b): decouples ENGINE_SLOT_BUSY_OR_TIMEOUT from decision_tier3_ratio_1h and tracks fast_lane_busy_skip / busy_skip_ratio alert', async () => {
+    const tracker = new DecisionTier3RatioTracker()
+    const capturedBodies: Array<Record<string, unknown>> = []
+
+    const port = new HttpDecisionRuntimePort({
+      baseUrl: 'http://127.0.0.1:38200',
+      ratioTracker: tracker,
+      fetchFn: async (_url, init) => {
+        const parsed = JSON.parse(init.body) as Record<string, unknown>
+        capturedBodies.push(parsed)
+        if (parsed.priority === 'interactive') {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              tier: 'tier3_deterministic_fallback',
+              degradeChain: [
+                {
+                  from: 'tier2_cpu_onnx',
+                  to: 'tier3_deterministic_fallback',
+                  reason: 'ENGINE_SLOT_BUSY_OR_TIMEOUT',
+                  subReason: 'ENGINE_SLOT_BUSY_OR_TIMEOUT'
+                }
+              ],
+              answers: {}
+            })
+          }
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            tier: 'tier2_cpu_onnx',
+            degradeChain: [],
+            answers: {
+              q1: {
+                questionId: 'q1',
+                type: 'noul',
+                noulProbability: 0.9,
+                probabilities: { true: 0.9, false: 0.1 },
+                confidence: 0.9,
+                route: 'auto',
+                source: 'model'
+              }
+            }
+          })
+        }
+      }
+    })
+
+    const q: DecisionQuestion[] = [{ id: 'q1', type: 'noul', instructions: 'rel?' }]
+    // 4 次后台正常 tier2
+    for (let i = 0; i < 4; i += 1) {
+      const okRes = await port.batchEvaluate('doc', q, { priority: 'background' })
+      expect(okRes.tier).toBe('tier2_cpu_onnx')
+    }
+    // 2 次交互快车道忙瞬退（2 / 6 = 33.3% > 20% 触发告警，但异常故障率仍为 0）
+    for (let i = 0; i < 2; i += 1) {
+      const busyRes = await port.batchEvaluate('query', q, {
+        priority: 'interactive',
+        timeoutMs: 250
+      })
+      expect(busyRes.tier).toBe('tier3_deterministic_fallback')
+      expect(busyRes.degradeChain[0].reason).toBe('ENGINE_SLOT_BUSY_OR_TIMEOUT')
+    }
+
+    expect(capturedBodies[0].priority).toBe('background')
+    expect(capturedBodies[4].priority).toBe('interactive')
+    expect(tracker.getCounts()).toEqual({ total: 4, tier3: 0, ratio: 0 })
+    expect(tracker.getFastLaneBusySkipCount()).toBe(2)
+    expect(tracker.getBusySkipRatio()).toBeCloseTo(2 / 6, 6)
+    expect(tracker.getBusySkipMetrics()).toEqual({
+      fastLaneBusySkip: 2,
+      busySkipRatio: 2 / 6,
+      alert: true
+    })
+
+    // batchEvaluateItems 透传 stateText 与 priority，并兼容 Omni Rust 扁平响应
+    const batchOut = await port.batchEvaluateItems(
+      [{ itemId: 'item-1', state: 'search anchor', questions: q }],
+      { priority: 'background' }
+    )
+    const lastBody = capturedBodies[capturedBodies.length - 1]
+    expect(lastBody.priority).toBe('background')
+    expect((lastBody.batchItems as Array<Record<string, unknown>>)[0].stateText).toBe(
+      'search anchor'
+    )
+    expect(batchOut['item-1'].tier).toBe('tier2_cpu_onnx')
+    expect(batchOut['item-1'].answers.q1.noulProbability).toBe(0.9)
+  })
 })
