@@ -64,6 +64,14 @@ import {
   type SubtitleDatabaseLike
 } from '@firefly/core-engine'
 
+import {
+  TranslationSidecarReclaimController,
+  type TranslationSidecarReclaimSnapshot,
+  type TranslationSidecarStopResult
+} from '@pro/perf/translation-sidecar-reclaim'
+
+export type { TranslationSidecarReclaimSnapshot, TranslationSidecarStopResult }
+
 export interface SubtitlePushBroadcaster {
   sendCuePatch: (windowId: number, event: SubtitleCuePatchEvent) => void
   broadcastJobProgress: (event: SubtitleJobProgressEvent) => void
@@ -74,6 +82,10 @@ export interface SubtitleRuntimeServiceDeps {
   db: SubtitleDatabaseLike
   asrEngine?: ISubtitleAsrEngine
   mtEngine?: ISubtitleMtEngine
+  mtBrokerClient?: Pick<
+    AiEngineMtBrokerClient,
+    'checkCoexistence' | 'acquireSlot' | 'heartbeatSlot' | 'releaseSlot'
+  >
   vramArbiter?: IVramArbiterLike
   tier0Runner?: IFfprobeRunner
   broadcaster?: SubtitlePushBroadcaster
@@ -93,6 +105,12 @@ export interface SubtitleRuntimeServiceDeps {
   ensureEngineRunning?: () => Promise<boolean>
   /** 是否允许双语翻译（萤核千寻 search_free 下固定 false，仅保留原声 ASR 字幕且不连接生成式引擎） */
   bilingualSupported?: boolean
+  /** 翻译侧车空闲回收延迟（毫秒，默认 60_000） */
+  translationIdleReclaimMs?: number
+  /** `prove_reclaim` 返回 `reclaimed: false` 时的有界退避重试间隔（毫秒，默认 [2000, 4000, 8000]） */
+  translationReclaimRetryBackoffMs?: number[]
+  /** 可注入的停止翻译侧车回调（默认调用 `POST /api/model-broker/stop-translation`） */
+  stopTranslationSidecar?: () => Promise<TranslationSidecarStopResult>
   isUserPausedBackground?: () => boolean
   isPowerBlocked?: () => boolean
   now?: () => number
@@ -142,7 +160,11 @@ export class SubtitleRuntimeService {
   private readonly deps: SubtitleRuntimeServiceDeps
   private readonly asrEngine: ISubtitleAsrEngine
   private readonly mtEngine: ISubtitleMtEngine
-  private readonly managedMtBrokerClient: AiEngineMtBrokerClient | null
+  private readonly managedMtBrokerClient: Pick<
+    AiEngineMtBrokerClient,
+    'checkCoexistence' | 'acquireSlot' | 'heartbeatSlot' | 'releaseSlot'
+  > | null
+  private readonly translationSidecarReclaim: TranslationSidecarReclaimController<ResourceLease>
   private readonly defaultAsrModelId: string
   private readonly defaultMtModelId: string
   private readonly defaultProfileKey: string
@@ -161,6 +183,10 @@ export class SubtitleRuntimeService {
   private p0BrokerSlotIsSuspendOnly = false
   private p0CoexistMode = false
   private p0GpuFullPrefetchEnabled = false
+
+  public getTranslationSidecarReclaimState(): TranslationSidecarReclaimSnapshot {
+    return this.translationSidecarReclaim.getState()
+  }
 
   public isP0Active(): boolean {
     return (
@@ -218,7 +244,15 @@ export class SubtitleRuntimeService {
             baseUrl: getEngineBaseUrl(),
             fetchImpl: createDynamicOriginFetch(getEngineBaseUrl, globalThis.fetch)
           })
-    this.managedMtBrokerClient = defaultMtClient
+    this.managedMtBrokerClient = deps.mtBrokerClient ?? defaultMtClient
+    this.translationSidecarReclaim = new TranslationSidecarReclaimController<ResourceLease>({
+      idleReclaimMs: deps.translationIdleReclaimMs,
+      retryBackoffMs: deps.translationReclaimRetryBackoffMs,
+      getEngineBaseUrl,
+      isSessionForegroundActive: () =>
+        this.inFlightStartCount > 0 || this.p0Manager.isSubtitleForegroundActive(),
+      stopTranslationSidecar: deps.stopTranslationSidecar
+    })
     this.mtEngine = deps.mtEngine ??
       defaultMtClient ?? {
         async translateCues(req) {
@@ -453,9 +487,15 @@ export class SubtitleRuntimeService {
       await this.p0BrokerAcquireInFlight.catch(() => {})
     }
     if (this.inFlightStartCount > 0 || this.p0Manager.isSubtitleForegroundActive()) return
+    const shouldHoldForSidecarReclaim = this.translationSidecarReclaim.isSidecarActive()
     this.p0CoexistMode = false
     this.p0GpuFullPrefetchEnabled = false
-    if (this.activeP0Lease) {
+    if (shouldHoldForSidecarReclaim) {
+      // 共存模式翻译侧车仍常驻显存：将 activeP0Lease 交由 Pro 回收控制器保持占位并启动 60s 空闲回收计时器
+      const leaseToHold = this.activeP0Lease
+      this.activeP0Lease = null
+      this.translationSidecarReclaim.scheduleIdleReclaim(leaseToHold)
+    } else if (this.activeP0Lease) {
       const leaseToRelease = this.activeP0Lease
       this.activeP0Lease = null
       await leaseToRelease.release().catch((err: unknown) => {
@@ -534,6 +574,12 @@ export class SubtitleRuntimeService {
         await toRelease.release().catch(() => {})
       }
       try {
+        // 若新会话在 60s 翻译侧车空闲回收窗口内到来，立即取消回收计时器并接管既有租约占位
+        const reclaimedLease = this.translationSidecarReclaim.cancelAndTakeHeldLease()
+        if (!this.activeP0Lease && reclaimedLease) {
+          this.activeP0Lease = reclaimedLease
+        }
+
         // Slice 2: 复合 P0 租约（omni_ort ASR + ai_engine_mt MT），已持有时通过重入守卫复用/透传 parentLeaseId
         if (!this.activeP0Lease) {
           const admission = await resourceArbiter.admit({
@@ -607,6 +653,7 @@ export class SubtitleRuntimeService {
             const grantMode = (res.grant as { mode?: string } | undefined)?.mode
             if (grantMode === 'coexist') {
               this.p0CoexistMode = true
+              this.translationSidecarReclaim.setSidecarActive(true)
               return true
             }
             // 侧车拉起失败自动回退独占模式：立即让分析队列让路并持有独占租约
