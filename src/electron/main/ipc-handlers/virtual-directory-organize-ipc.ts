@@ -1,5 +1,6 @@
 import { app, ipcMain, type WebContents } from 'electron'
 import crypto from 'crypto'
+import path from 'node:path'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { DEFAULT_ORGANIZE_CAPACITY_LIMIT, logger, LogCategory } from '@firefly/shared'
 import { userTierService } from '../../runtime-services/user-tier/user-tier-service'
@@ -29,7 +30,12 @@ import type {
   SmartClusteringFailureReason,
   SmartClusteringJitProgress
 } from '@pro/smart-clustering/smart-clustering-orchestrator'
-import type { UpsertDirectoryFileItem } from '../../runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService'
+import type {
+  UpsertDirectoryFileItem,
+  UpsertDirectoryFilesBatchMode,
+  UpsertDirectoryFilesBatchOptions
+} from '../../runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService'
+import { UserFeedbackStore } from '../../runtime-services/ai/decision-trace-and-feedback'
 
 /**
  * 统一整理任务控制表记录（覆盖自动分类流式余弦与智能聚类会话预热）
@@ -157,14 +163,43 @@ export interface VirtualDirectoryDeltaCommitPayload {
   virtualDirectoryId: number
   files: UpsertDirectoryFileItem[]
   replaceFileIds?: number[]
+  /** T13: 区分自动重跑保护（auto_rerun）与用户显式拖拽/移出（user_explicit_move） */
+  mode?: UpsertDirectoryFilesBatchMode
+  /** T13: 供纯移出持久化至 user-feedback.json 键控使用 */
+  workspaceId?: number | string
 }
 
 interface PendingVirtualDirectoryDelta {
   /** 按 fileId 保留最新版映射（同一 fileId 可能含多路径） */
   filesByFileId: Map<number, UpsertDirectoryFileItem[]>
   replaceFileIds: Set<number>
+  mode?: UpsertDirectoryFilesBatchMode
+  workspaceId?: number | string
   timer: ReturnType<typeof setTimeout> | null
   waiters: Array<{ resolve: () => void; reject: (err: unknown) => void }>
+}
+
+let mainUserFeedbackStoreSingleton: UserFeedbackStore | null | undefined
+
+/** 主进程单写者 UserFeedbackStore 惰性单例（落地于 {userData}/decision-sidecar/user-feedback.json） */
+export function getMainUserFeedbackStore(): UserFeedbackStore | undefined {
+  if (mainUserFeedbackStoreSingleton !== undefined) {
+    return mainUserFeedbackStoreSingleton ?? undefined
+  }
+  try {
+    const userDataDir = typeof app?.getPath === 'function' ? app.getPath('userData') : ''
+    if (!userDataDir) {
+      mainUserFeedbackStoreSingleton = null
+      return undefined
+    }
+    mainUserFeedbackStoreSingleton = new UserFeedbackStore(
+      path.join(userDataDir, 'decision-sidecar')
+    )
+    return mainUserFeedbackStoreSingleton
+  } catch {
+    mainUserFeedbackStoreSingleton = null
+    return undefined
+  }
 }
 
 const DELTA_DEBOUNCE_MS = 300
@@ -184,7 +219,7 @@ export async function flushVirtualDirectoryDelta(
     upsertDirectoryFilesBatch: (
       vdirId: number,
       files: UpsertDirectoryFileItem[],
-      options?: { replaceFileIds?: number[] }
+      options?: UpsertDirectoryFilesBatchOptions
     ) => Promise<unknown>
   }
 ): Promise<void> {
@@ -218,9 +253,20 @@ export async function flushVirtualDirectoryDelta(
       throw new Error(t('虚拟目录服务未初始化'))
     }
     if (filesToWrite.length === 0 && replaceIds.length === 0) return
-    await targetService.upsertDirectoryFilesBatch(virtualDirectoryId, filesToWrite, {
+    const batchOptions: UpsertDirectoryFilesBatchOptions = {
       replaceFileIds: replaceIds
-    })
+    }
+    if (pending.mode) {
+      batchOptions.mode = pending.mode
+    }
+    if (pending.workspaceId !== undefined) {
+      batchOptions.workspaceId = pending.workspaceId
+    }
+    const feedbackStore = getMainUserFeedbackStore()
+    if (feedbackStore && pending.mode === 'user_explicit_move') {
+      batchOptions.userFeedbackStore = feedbackStore
+    }
+    await targetService.upsertDirectoryFilesBatch(virtualDirectoryId, filesToWrite, batchOptions)
   }
 
   const flushPromise = runFlush()
@@ -250,7 +296,7 @@ export async function flushAllPendingVirtualDirectoryDeltas(
     upsertDirectoryFilesBatch: (
       vdirId: number,
       files: UpsertDirectoryFileItem[],
-      options?: { replaceFileIds?: number[] }
+      options?: UpsertDirectoryFilesBatchOptions
     ) => Promise<unknown>
   }
 ): Promise<void> {
@@ -296,20 +342,32 @@ export function enqueueVirtualDirectoryDelta(
     upsertDirectoryFilesBatch: (
       vdirId: number,
       files: UpsertDirectoryFileItem[],
-      options?: { replaceFileIds?: number[] }
+      options?: UpsertDirectoryFilesBatchOptions
     ) => Promise<unknown>
   }
 ): Promise<void> {
-  const { virtualDirectoryId, files = [], replaceFileIds = [] } = payload
+  const { virtualDirectoryId, files = [], replaceFileIds = [], mode, workspaceId } = payload
   let pending = pendingVdirDeltas.get(virtualDirectoryId)
   if (!pending) {
     pending = {
       filesByFileId: new Map(),
       replaceFileIds: new Set(),
+      mode,
+      workspaceId,
       timer: null,
       waiters: []
     }
     pendingVdirDeltas.set(virtualDirectoryId, pending)
+  } else {
+    // 窗口合并内若存在显式用户操作，优先保留 user_explicit_move 避免退化为 auto_rerun
+    if (mode === 'user_explicit_move') {
+      pending.mode = 'user_explicit_move'
+    } else if (mode && pending.mode !== 'user_explicit_move') {
+      pending.mode = mode
+    }
+    if (workspaceId !== undefined) {
+      pending.workspaceId = workspaceId
+    }
   }
 
   for (const id of replaceFileIds) {
@@ -368,7 +426,7 @@ export function registerBeforeQuitDeltaFlush(
     upsertDirectoryFilesBatch: (
       vdirId: number,
       files: UpsertDirectoryFileItem[],
-      options?: { replaceFileIds?: number[] }
+      options?: UpsertDirectoryFilesBatchOptions
     ) => Promise<unknown>
   }
 ): () => void {
