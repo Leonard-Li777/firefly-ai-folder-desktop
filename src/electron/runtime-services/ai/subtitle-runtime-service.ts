@@ -85,7 +85,8 @@ export interface SubtitleRuntimeServiceDeps {
   mtBrokerClient?: Pick<
     AiEngineMtBrokerClient,
     'checkCoexistence' | 'acquireSlot' | 'heartbeatSlot' | 'releaseSlot'
-  >
+  > &
+    Partial<Pick<AiEngineMtBrokerClient, 'checkHealth' | 'checkDiscreteGpuFullPrefetchEligible'>>
   vramArbiter?: IVramArbiterLike
   tier0Runner?: IFfprobeRunner
   broadcaster?: SubtitlePushBroadcaster
@@ -160,10 +161,15 @@ export class SubtitleRuntimeService {
   private readonly deps: SubtitleRuntimeServiceDeps
   private readonly asrEngine: ISubtitleAsrEngine
   private readonly mtEngine: ISubtitleMtEngine
-  private readonly managedMtBrokerClient: Pick<
-    AiEngineMtBrokerClient,
-    'checkCoexistence' | 'acquireSlot' | 'heartbeatSlot' | 'releaseSlot'
-  > | null
+  private readonly managedMtBrokerClient:
+    | (Pick<
+        AiEngineMtBrokerClient,
+        'checkCoexistence' | 'acquireSlot' | 'heartbeatSlot' | 'releaseSlot'
+      > &
+        Partial<
+          Pick<AiEngineMtBrokerClient, 'checkHealth' | 'checkDiscreteGpuFullPrefetchEligible'>
+        >)
+    | null
   private readonly translationSidecarReclaim: TranslationSidecarReclaimController<ResourceLease>
   private readonly defaultAsrModelId: string
   private readonly defaultMtModelId: string
@@ -874,14 +880,22 @@ export class SubtitleRuntimeService {
           })
           if (recovered && !signal.aborted) {
             consecutiveErrors = 0
-            const prefetchProbe = await this.managedMtBrokerClient
-              .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
-              .catch(() => ({
+            const prefetchProbe = await (
+              this.managedMtBrokerClient.checkDiscreteGpuFullPrefetchEligible?.(
+                this.defaultMtModelId
+              ) ??
+              Promise.resolve({
                 eligible: false,
                 activeBackend: null,
                 freeVramMb: 0,
                 minHeadroomMb: 3072
-              }))
+              })
+            ).catch(() => ({
+              eligible: false,
+              activeBackend: null,
+              freeVramMb: 0,
+              minHeadroomMb: 3072
+            }))
             const latestActive = this.p0Manager.getActiveSessionInfo()
             if (
               !signal.aborted &&
@@ -1080,7 +1094,9 @@ export class SubtitleRuntimeService {
         } else if (this.p0BrokerSlotHeld && !this.p0BrokerSlotIsSuspendOnly) {
           // 防御性校验：若底层引擎已被外部切回通用模型或停止导致与租约失同步，先释放再重新切回 Hy-MT3
           try {
-            const status = await this.managedMtBrokerClient.checkHealth(this.defaultMtModelId)
+            const status = this.managedMtBrokerClient.checkHealth
+              ? await this.managedMtBrokerClient.checkHealth(this.defaultMtModelId)
+              : { state: 'ready' as const }
             if (status.state !== 'ready') {
               this.p0BrokerSlotHeld = false
               this.stopP0BrokerHeartbeat()
@@ -1181,14 +1197,22 @@ export class SubtitleRuntimeService {
           await this.deps.onForegroundStateChanged?.(true, req.workspaceId)
         }
         if (effectiveBilingualMode && this.managedMtBrokerClient) {
-          const prefetchCheck = await this.managedMtBrokerClient
-            .checkDiscreteGpuFullPrefetchEligible(this.defaultMtModelId)
-            .catch(() => ({
+          const prefetchCheck = await (
+            this.managedMtBrokerClient.checkDiscreteGpuFullPrefetchEligible?.(
+              this.defaultMtModelId
+            ) ??
+            Promise.resolve({
               eligible: false,
               activeBackend: null,
               freeVramMb: 0,
               minHeadroomMb: 3072
-            }))
+            })
+          ).catch(() => ({
+            eligible: false,
+            activeBackend: null,
+            freeVramMb: 0,
+            minHeadroomMb: 3072
+          }))
           this.p0GpuFullPrefetchEnabled = prefetchCheck.eligible
           if (prefetchCheck.eligible) {
             logger.info(
