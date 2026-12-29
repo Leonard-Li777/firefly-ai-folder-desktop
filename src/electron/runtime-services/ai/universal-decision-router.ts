@@ -36,14 +36,14 @@ import {
   applyThreeSourceGraphSmoothing,
   solveSuperNodeUnits,
   type SuperNodeAndGraphSmoothingOptions
-} from './decision-super-node-and-graph-smoothing'
+} from '@pro/decision/decision-super-node-and-graph-smoothing'
 import {
   evaluateGroupCrcCoverage,
   formatDepthBucket,
   formatKBucket,
   type GroupConformalRiskConfig,
   type GroupCrcKeyParts
-} from './decision-group-crc'
+} from '@pro/decision/decision-group-crc'
 import type { DecisionTemplateLocale } from '@firefly/i18n-content/decision-card-templates'
 
 export type UniversalDecisionScenario =
