@@ -326,4 +326,38 @@ describe('T3: LRU 稳定语义指纹、不可变副本排序、optionPriorLogits
     expect(snap?.noulLogitMarginAvailable).toBe(true)
     expect(snap?.scorer_architecture).toBe('siamese_dual_tower_v1')
   })
+
+  it('DecisionRuntimeSingleton.setManifest() 同步 V2.0 manifest 快照、版本指纹并在清空时恢复 fail-closed', () => {
+    const singleton = new DecisionRuntimeSingleton({
+      baseUrl: 'http://127.0.0.1:38200'
+    })
+    expect(singleton.getManifest()).toBeUndefined()
+
+    singleton.setManifest({
+      scorerArchitecture: 'listwise_schema',
+      scorer_architecture: 'listwise_schema',
+      maxSeqLen: 384,
+      supportsSharedOptionEmbs: false,
+      reviewAdoptionGatePassed: true,
+      templateVersion: 'v2.0.0',
+      modelAssetHash: 'sha256-v20-model',
+      calibrationHash: 'sha256-v20-cal',
+      calibrationsSha256: 'sha256-v20-cals'
+    })
+
+    const snap = singleton.getManifest()
+    expect(snap?.scorerArchitecture).toBe('listwise_schema')
+    expect(snap?.maxSeqLen).toBe(384)
+    expect(snap?.reviewAdoptionGatePassed).toBe(true)
+    expect(snap?.supportsSharedOptionEmbs).toBe(false)
+
+    const versions = singleton.getVersions()
+    expect(versions.templateVersion).toBe('v2.0.0')
+    expect(versions.modelAssetHash).toBe('sha256-v20-model')
+    expect(versions.calibrationHash).toBe('sha256-v20-cal')
+    expect(versions.calibrationsSha256).toBe('sha256-v20-cals')
+
+    singleton.setManifest(undefined)
+    expect(singleton.getManifest()).toBeUndefined()
+  })
 })

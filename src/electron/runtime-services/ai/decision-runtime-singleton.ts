@@ -104,6 +104,7 @@ export class DecisionRuntimeSingleton {
   private readonly resolveOmniBaseUrl: () => string
   private readonly unloadFetchFn: DecisionUnloadFetchFn
   private readonly manifestGetter: () => DecisionRuntimeManifestSubset | undefined
+  private manifestSnapshot: DecisionRuntimeManifestSubset | undefined
   private readonly inFlightControllers = new Set<AbortController>()
   private modelReady = false
   private versions: DecisionCacheKeyVersions = {
@@ -122,7 +123,7 @@ export class DecisionRuntimeSingleton {
     const baseFetch: DecisionFetchFn =
       options.fetchFn ?? ((url, init) => globalThis.fetch(url, init))
     this.unloadFetchFn = options.unloadFetchFn ?? baseFetch
-    this.manifestGetter = options.getManifest ?? (() => undefined)
+    this.manifestGetter = options.getManifest ?? (() => this.manifestSnapshot)
 
     this.lruCache = new DecisionLruCache(options.lruMaxEntries ?? 1024)
     this.calibrationUpdater = new DecisionCalibrationHotUpdater()
@@ -137,7 +138,7 @@ export class DecisionRuntimeSingleton {
       baseUrl: this.resolveOmniBaseUrl(),
       isModelInstalled: options.isModelInstalled ?? (() => this.modelReady),
       getCalibrationState: options.getCalibrationState ?? (() => 'ready'),
-      getManifest: options.getManifest,
+      getManifest: () => this.getManifest(),
       fetchFn: dynamicEvaluateFetch
     })
 
@@ -145,7 +146,10 @@ export class DecisionRuntimeSingleton {
       inner: this.httpPort,
       cache: this.lruCache,
       getVersions: options.getVersions ?? (() => this.versions),
-      getReservedTokens: () => options.getManifest?.()?.reservedTokens ?? []
+      getReservedTokens: () => {
+        const m = this.getManifest()
+        return m?.reservedTokens ?? m?.reserved_tokens ?? []
+      }
     })
   }
 
@@ -161,10 +165,46 @@ export class DecisionRuntimeSingleton {
     return { ...this.versions }
   }
 
-  /** 暴露当前运行时 manifest 快照（供 T10 搜索重排惰性读取 noulLogitMarginAvailable 与 scorer_architecture） */
+  /** 暴露当前运行时 manifest 快照（供整理灰区仲裁、搜索重排惰性读取 reviewAdoptionGatePassed / scorer_architecture 等字段） */
   public getManifest(): DecisionRuntimeManifestSubset | undefined {
     const m = this.manifestGetter()
     return m ? { ...m } : undefined
+  }
+
+  /** 更新运行时已加载决策模型的 manifest 快照并同步版本哈希（模型切换或热更新时自动失效 LRU 缓存） */
+  public setManifest(manifest: DecisionRuntimeManifestSubset | undefined): void {
+    this.manifestSnapshot = manifest ? { ...manifest } : undefined
+    if (!manifest) return
+    const nextTemplateVersion =
+      (typeof manifest.templateVersion === 'string' && manifest.templateVersion.trim()) ||
+      (typeof manifest.template_version === 'string' && manifest.template_version.trim()) ||
+      undefined
+    const nextModelAssetHash =
+      (typeof manifest.modelAssetHash === 'string' && manifest.modelAssetHash.trim()) ||
+      (typeof manifest.model_asset_hash === 'string' && manifest.model_asset_hash.trim()) ||
+      undefined
+    const nextCalibrationHash =
+      (typeof manifest.calibrationHash === 'string' && manifest.calibrationHash.trim()) ||
+      (typeof manifest.calibration_sha256 === 'string' && manifest.calibration_sha256.trim()) ||
+      undefined
+    const nextCalibrationsSha256 =
+      (typeof manifest.calibrationsSha256 === 'string' && manifest.calibrationsSha256.trim()) ||
+      (typeof manifest.calibrations_sha256 === 'string' && manifest.calibrations_sha256.trim()) ||
+      undefined
+
+    const hashChanged =
+      (nextModelAssetHash && nextModelAssetHash !== this.versions.modelAssetHash) ||
+      (nextCalibrationsSha256 && nextCalibrationsSha256 !== this.versions.calibrationsSha256)
+    if (hashChanged) {
+      this.lruCache.clear()
+    }
+    this.versions = {
+      ...this.versions,
+      ...(nextTemplateVersion ? { templateVersion: nextTemplateVersion } : {}),
+      ...(nextModelAssetHash ? { modelAssetHash: nextModelAssetHash } : {}),
+      ...(nextCalibrationHash ? { calibrationHash: nextCalibrationHash } : {}),
+      ...(nextCalibrationsSha256 ? { calibrationsSha256: nextCalibrationsSha256 } : {})
+    }
   }
 
   public updateVersions(patch: Partial<DecisionCacheKeyVersions>): void {

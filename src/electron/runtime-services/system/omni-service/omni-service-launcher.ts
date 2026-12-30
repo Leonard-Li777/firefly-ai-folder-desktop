@@ -953,10 +953,91 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
           return
         }
         const decisionRuntime = getDecisionRuntimeSingleton()
+        let loadedManifestSummary = 'manifest=none'
+        if (ready && sharedDir) {
+          const decisionSubDirMap: Record<string, string> = {
+            'decision-model-cpu-onnx-avx2': 'decision-onnx-avx2',
+            'decision-model-cpu-onnx-vnni': 'decision-onnx-vnni',
+            'decision-model-cpu-onnx-arm64': 'decision-onnx-arm64'
+          }
+          const mountedModelRid = expectedMountResourceIds.find(rid => rid in decisionSubDirMap)
+          if (mountedModelRid) {
+            const manifestFile = path.join(
+              sharedDir,
+              decisionSubDirMap[mountedModelRid],
+              'manifest.json'
+            )
+            try {
+              if (fs.existsSync(manifestFile)) {
+                const raw = JSON.parse(await fs.promises.readFile(manifestFile, 'utf8')) as Record<
+                  string,
+                  unknown
+                >
+                const num = (v: unknown) =>
+                  typeof v === 'number' && Number.isFinite(v) ? v : undefined
+                const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined)
+                const str = (v: unknown) =>
+                  typeof v === 'string' && v.trim() ? v.trim() : undefined
+                const reserved = Array.isArray(raw.reserved_tokens)
+                  ? raw.reserved_tokens.filter((x): x is string => typeof x === 'string')
+                  : undefined
+                const normalizedManifest = {
+                  maxCtxTokens: num(raw.max_ctx_tokens),
+                  max_ctx_tokens: num(raw.max_ctx_tokens),
+                  maxSeqLen: num(raw.max_seq_len),
+                  max_seq_len: num(raw.max_seq_len),
+                  maxOptionsPerChoice: num(raw.max_options_per_choice),
+                  calibrationMode:
+                    raw.calibration_mode === 'external' || raw.calibration_mode === 'builtin'
+                      ? raw.calibration_mode
+                      : undefined,
+                  noulLogitMarginAvailable: bool(raw.noul_logit_margin_available),
+                  marginScale:
+                    raw.margin_scale === 'raw' ||
+                    raw.margin_scale === 'calibrated' ||
+                    raw.margin_scale === 'none'
+                      ? raw.margin_scale
+                      : undefined,
+                  escapeStrategy: str(raw.escape_strategy) as
+                    | 'explicit_option'
+                    | 'threshold_abstain'
+                    | undefined,
+                  reservedTokens: reserved,
+                  reserved_tokens: reserved,
+                  templateVersion: str(raw.template_version),
+                  template_version: str(raw.template_version),
+                  modelAssetHash: str(raw.model_asset_hash),
+                  model_asset_hash: str(raw.model_asset_hash),
+                  calibrationHash: str(raw.calibration_sha256),
+                  calibration_sha256: str(raw.calibration_sha256),
+                  calibrationsSha256: str(raw.calibrations_sha256),
+                  calibrations_sha256: str(raw.calibrations_sha256),
+                  reviewAdoptionGatePassed: bool(raw.review_adoption_gate_passed),
+                  review_adoption_gate_passed: bool(raw.review_adoption_gate_passed),
+                  scorerArchitecture: str(raw.scorer_architecture),
+                  scorer_architecture: str(raw.scorer_architecture),
+                  supportsSharedOptionEmbs: bool(raw.supports_shared_option_embs),
+                  supports_shared_option_embs: bool(raw.supports_shared_option_embs)
+                }
+                decisionRuntime.setManifest(normalizedManifest)
+                loadedManifestSummary = `arch=${normalizedManifest.scorerArchitecture ?? 'siamese'} seq=${normalizedManifest.maxSeqLen ?? 'default'} gate=${normalizedManifest.reviewAdoptionGatePassed === true} tpl=${normalizedManifest.templateVersion ?? 'default'}`
+              }
+            } catch (manifestErr) {
+              logger.warn(
+                LogCategory.SYSTEM,
+                `[OmniService] 读取决策模型 manifest.json 失败 (${manifestFile})，保持 fail-closed:`,
+                manifestErr
+              )
+              decisionRuntime.setManifest(undefined)
+            }
+          }
+        } else if (!ready) {
+          decisionRuntime.setManifest(undefined)
+        }
         decisionRuntime.setReady(ready)
         logger.info(
           LogCategory.SYSTEM,
-          `[OmniService] 同步决策模型运行时就绪态: ready=${ready} (mounts=${expectedMountResourceIds.filter(id => id.startsWith('decision-')).join(', ') || 'none'})`
+          `[OmniService] 同步决策模型运行时就绪态: ready=${ready} (${loadedManifestSummary}, mounts=${expectedMountResourceIds.filter(id => id.startsWith('decision-')).join(', ') || 'none'})`
         )
       } catch (decErr) {
         logger.warn(LogCategory.SYSTEM, '[OmniService] 同步决策模型就绪态失败:', decErr)

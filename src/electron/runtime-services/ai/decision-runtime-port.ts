@@ -176,9 +176,17 @@ export interface DecisionRuntimeManifestSubset {
   marginScale?: 'raw' | 'calibrated' | 'none'
   escapeStrategy?: DecisionEscapeStrategy
   reservedTokens?: string[]
+  reserved_tokens?: string[]
   templateVersion?: string
+  template_version?: string
   modelAssetHash?: string
+  model_asset_hash?: string
   calibrationHash?: string
+  calibration_sha256?: string
+  calibrationsSha256?: string
+  calibrations_sha256?: string
+  reviewAdoptionGatePassed?: boolean
+  review_adoption_gate_passed?: boolean
   scorerArchitecture?: DecisionScorerArchitecture | string
   scorer_architecture?: DecisionScorerArchitecture | string
   /** S1+ v1.5 `[N+U]` 共享句向量矩阵快路径标志（缺省 false 走 v1.0 兼容分支） */
