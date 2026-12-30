@@ -25,11 +25,82 @@ import {
 export interface FileProvenanceMeta {
   downloadHost?: string | null
   targetProgram?: string | null
+  targetKind?: string | null
   shortcutDescription?: string | null
   fileDescription?: string | null
   productName?: string | null
   docTitle?: string | null
   isLikelyScreenshot?: boolean
+}
+
+const SHORTCUT_TEMPLATE_SUFFIX_RE =
+  /(?:\s*[-–—_]\s*(?:快捷方式|shortcut)|\s+(?:快捷方式|shortcut)|快捷方式)$/i
+
+const SYSTEM_DIR_AUTHOR_NOISE = new Set([
+  'users',
+  'user',
+  'desktop',
+  'documents',
+  'downloads',
+  'public',
+  'home',
+  'appdata'
+])
+
+/**
+ * 清洗快捷方式（`.lnk`/`.url`）名称中的模板尾缀（如 `"快捷方式"` / `"- Shortcut"`），
+ * 保留真实产品名 / 目标应用名；若剥离后为空则回退原名称。
+ */
+export function denoiseShortcutName(rawName: string): string {
+  const trimmed = rawName.trim()
+  if (!trimmed) return ''
+  const extMatch = trimmed.match(/(\.(?:lnk|url))$/i)
+  const ext = extMatch ? extMatch[1] : ''
+  let base = ext ? trimmed.slice(0, -ext.length).trim() : trimmed
+  let prev = ''
+  while (base !== prev) {
+    prev = base
+    base = base.replace(SHORTCUT_TEMPLATE_SUFFIX_RE, '').trim()
+  }
+  if (!base) return trimmed
+  return ext ? `${base}${ext}` : base
+}
+
+/**
+ * 从文件路径中提取 `<user>` 用户名路径段（支持 `C:\Users\<user>\...`、`F:\<user>\...`、
+ * `/Users/<user>/...`、`/home/<user>/...`）。
+ */
+export function extractUserPathSegments(filePath?: string | null): string[] {
+  if (!filePath || !filePath.trim()) return []
+  const normalized = filePath.replace(/\\/g, '/')
+  const found = new Set<string>()
+  const patterns = [
+    /(?:^|\/)(?:users|home)\/([^/]+)(?:\/|$)/gi,
+    /^[A-Za-z]:\/([^/]+)\/(?:desktop|documents|downloads)\b/gi
+  ]
+  for (const re of patterns) {
+    let m: RegExpExecArray | null
+    while ((m = re.exec(normalized)) !== null) {
+      const seg = m[1]?.trim().toLowerCase()
+      if (seg && !SYSTEM_DIR_AUTHOR_NOISE.has(seg)) {
+        found.add(seg)
+      }
+    }
+  }
+  return Array.from(found)
+}
+
+/**
+ * 判断 `author` 是否为从 `<user>` 路径段或系统目录词自动提取的用户名污染。
+ * 仅对匹配路径 `<user>` 段或系统目录噪音词的 `author` 返回 `true`，
+ * 保留用户手填或合法 PE 元数据 `author`。
+ */
+export function isUserPathSegmentAuthor(author?: string | null, filePath?: string | null): boolean {
+  const a = (author ?? '').trim().toLowerCase()
+  if (!a) return false
+  if (SYSTEM_DIR_AUTHOR_NOISE.has(a)) return true
+  const userSegs = extractUserPathSegments(filePath)
+  return userSegs.includes(a)
 }
 
 /** 逻辑单元 / 拓扑上下文桥接对象 */
@@ -220,11 +291,15 @@ export function buildCanonicalFileCard(
   const temporalClusterId = options?.temporalClusterId
 
   const ext = toDottedExt(phase1.extension || path.extname(phase1.rawName))
+  const isShortcut = ext === '.lnk' || ext === '.url'
   const fileGroup =
     cleanAndClampField(phase1.fileGroup || phase1.fileCategory || 'other', 32) || 'other'
   const magikaLabel = phase1.magikaLabel ? cleanAndClampField(phase1.magikaLabel, 32) : undefined
-  const rawName = cleanAndClampField(phase1.rawName, 120) || `file_${phase1.fileId}`
-  const smartName = phase1.smartName ? cleanAndClampField(phase1.smartName, 120) : undefined
+  const rawNameClean = cleanAndClampField(phase1.rawName, 120) || `file_${phase1.fileId}`
+  const rawName = isShortcut ? denoiseShortcutName(rawNameClean) : rawNameClean
+  const smartNameClean = phase1.smartName ? cleanAndClampField(phase1.smartName, 120) : undefined
+  const smartName =
+    smartNameClean && isShortcut ? denoiseShortcutName(smartNameClean) : smartNameClean
   const parentDir = extractSafeParentDir(phase1.path)
 
   const summaryParts = [
@@ -244,6 +319,7 @@ export function buildCanonicalFileCard(
     ? {
         downloadHost: prov.downloadHost ? cleanAndClampField(prov.downloadHost, 64) : undefined,
         targetProgram: prov.targetProgram ? cleanAndClampField(prov.targetProgram, 64) : undefined,
+        targetKind: prov.targetKind ? cleanAndClampField(prov.targetKind, 32) : undefined,
         shortcutDescription: prov.shortcutDescription
           ? cleanAndClampField(prov.shortcutDescription, 96)
           : undefined,

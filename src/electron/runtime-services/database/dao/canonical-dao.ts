@@ -2,6 +2,39 @@ import type { Database } from 'better-sqlite3'
 import { getCanonicalConceptName, type SemanticTagInput } from '@firefly/shared'
 import { decompressText } from '../../../utils/text-compressor'
 import { extractFileGroupCategoryName } from '../../analysis-queue-service/file-processor/omni-category'
+import {
+  denoiseShortcutName,
+  isUserPathSegmentAuthor,
+  type FileProvenanceMeta
+} from '../../ai/canonical-file-card'
+
+/**
+ * 存量 `.lnk`/`.url` 四步幂等修复版本号。
+ * 故意独立于 `SEMANTIC_TEXT_VERSION`（严禁全局自增 `SEMANTIC_TEXT_VERSION` 触发全库重嵌入）。
+ */
+export const CURRENT_LNK_REPAIR_VERSION = 1
+
+export interface LnkRepairTarget {
+  fileFingerprint: string
+  filePath: string
+  rawName: string
+}
+
+export interface LnkRepairDeps {
+  /** 步骤 1：重跑 provenance 提取（复用 T03 Win32 四道安全校验链） */
+  extractProvenance(filePath: string): Promise<FileProvenanceMeta | null>
+  /** 步骤 4：重建 `canonical_text` 并触发定向重嵌入（完成后才写入 `lnk_repair_version`） */
+  rebuildAndReembed(fileFingerprint: string): Promise<void>
+}
+
+export interface LnkRepairResult {
+  fileFingerprint: string
+  repaired: boolean
+  authorCleaned: boolean
+  deletedAiTags: number
+  deletedRuleTags: number
+  smartNameDenoised: boolean
+}
 
 /**
  * 判断字符串是否为编码哈希段或无意义机器码（如 `_ext.<slug>.9d969efc` 的末段、
@@ -447,13 +480,27 @@ export class CanonicalDao {
     }
     if (!fileFingerprint) return empty
 
+    // 探测 workspace_files 是否有 path 列（兼容轻量单测的最小 schema）
+    const wfCols = new Set(
+      (this.db.prepare('PRAGMA table_info(workspace_files)').all() as Array<{ name: string }>).map(
+        c => c.name
+      )
+    )
+    const rawPathColExpr = wfCols.has('path')
+      ? `(SELECT wf.path FROM workspace_files wf
+          WHERE wf.file_fingerprint = f.file_fingerprint
+          ORDER BY wf.is_analyzed DESC, wf.last_analyzed_at DESC, wf.id DESC
+          LIMIT 1) AS raw_path`
+      : 'NULL AS raw_path'
+
     const row = this.db
       .prepare(
         `SELECT f.smart_name, f.description, f.file_group, f.author, f.language, f.created_at,
                 (SELECT wf.name FROM workspace_files wf
                  WHERE wf.file_fingerprint = f.file_fingerprint
                  ORDER BY wf.is_analyzed DESC, wf.last_analyzed_at DESC, wf.id DESC
-                 LIMIT 1) AS raw_name
+                 LIMIT 1) AS raw_name,
+                ${rawPathColExpr}
          FROM files f
          WHERE f.file_fingerprint = ?`
       )
@@ -463,6 +510,7 @@ export class CanonicalDao {
           description: string | null
           file_group: string | null
           raw_name: string | null
+          raw_path: string | null
           author: string | null
           language: string | null
           created_at: string | number | null
@@ -537,10 +585,18 @@ export class CanonicalDao {
       tags = []
     }
 
+    const isShortcut = /\.(?:lnk|url)$/i.test(row.raw_name || row.raw_path || '')
+    const cleanedAuthorRaw = row.author ? String(row.author).trim() || null : null
+    const cleanedAuthor =
+      isShortcut && isUserPathSegmentAuthor(cleanedAuthorRaw, row.raw_path)
+        ? null
+        : cleanedAuthorRaw
+
     return {
       exists: true,
-      smartName: row.smart_name,
-      rawName: row.raw_name,
+      smartName:
+        row.smart_name && isShortcut ? denoiseShortcutName(row.smart_name) : row.smart_name,
+      rawName: row.raw_name && isShortcut ? denoiseShortcutName(row.raw_name) : row.raw_name,
       description: row.description,
       fileGroup: parseFileGroup(row.file_group),
       tags,
@@ -551,9 +607,169 @@ export class CanonicalDao {
         lrc: decompressText(contentsRow?.lrc ?? null)
       },
       createdYear: parseCreatedYear(row.created_at),
-      author: row.author ? String(row.author).trim() || null : null,
+      author: cleanedAuthor,
       language: row.language ? String(row.language).trim() || null : null,
       qualityLevel: inferQualityLevel(contentsRow?.quality_score)
+    }
+  }
+
+  /**
+   * 定向扫描需要执行 W4.2 四步幂等修复的 `.lnk`/`.url` 存量记录：
+   * 仅匹配扩展名为 `.lnk` 或 `.url` 且 `files.meta.lnk_repair_version < CURRENT_LNK_REPAIR_VERSION` 的行。
+   * 严禁波及非快捷方式文件。
+   */
+  listShortcutTargetsNeedingRepair(limit: number = 200): LnkRepairTarget[] {
+    const rows = this.db
+      .prepare(
+        `SELECT f.file_fingerprint AS file_fingerprint,
+                wf.path AS file_path,
+                wf.name AS raw_name
+         FROM files f
+         JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+         WHERE (LOWER(wf.name) LIKE '%.lnk' OR LOWER(wf.name) LIKE '%.url')
+           AND COALESCE(CAST(json_extract(f.meta, '$.lnk_repair_version') AS INTEGER), 0) < ?
+         GROUP BY f.file_fingerprint
+         ORDER BY f.file_fingerprint ASC
+         LIMIT ?`
+      )
+      .all(CURRENT_LNK_REPAIR_VERSION, limit) as Array<{
+      file_fingerprint: string
+      file_path: string
+      raw_name: string
+    }>
+
+    return rows.map(r => ({
+      fileFingerprint: r.file_fingerprint,
+      filePath: r.file_path,
+      rawName: r.raw_name
+    }))
+  }
+
+  /**
+   * 执行单条存量 `.lnk`/`.url` 四步幂等修复管道：
+   * - 步骤 1：重跑 provenance 提取（拿到 `targetKind` / PE `ProductName` / `FileDescription`）；
+   * - 步骤 2：JSON 字段级 Merge `files.meta`（不提前写 `lnk_repair_version`），
+   *           清洗匹配 `<user>` 路径段的自动提取 `author`（保留手填/合法 PE `author`）与脏名称尾缀；
+   * - 步骤 3：经由 `file_fingerprint` 清理受污染的自动标签关联 `file_tag_relations.source IN ('ai', 'rule')`，
+   *           严格保留 `'user'`；
+   * - 步骤 4：重建 `canonical_text` 并触发定向重嵌，**仅在步骤 4 成功后同事务写入 `files.meta.lnk_repair_version`**
+   *           （确保步骤 2→4 间崩溃可幂等续跑）。
+   */
+  async repairSingleShortcut(
+    target: LnkRepairTarget,
+    deps: LnkRepairDeps
+  ): Promise<LnkRepairResult> {
+    const row = this.db
+      .prepare(`SELECT meta, author, smart_name FROM files WHERE file_fingerprint = ?`)
+      .get(target.fileFingerprint) as
+      | { meta: string | null; author: string | null; smart_name: string | null }
+      | undefined
+
+    if (!row) {
+      return {
+        fileFingerprint: target.fileFingerprint,
+        repaired: false,
+        authorCleaned: false,
+        deletedAiTags: 0,
+        deletedRuleTags: 0,
+        smartNameDenoised: false
+      }
+    }
+
+    // 步骤 1：重跑 provenance 提取
+    const prov = await deps.extractProvenance(target.filePath)
+
+    let metaObj: Record<string, unknown> = {}
+    if (row.meta) {
+      try {
+        const parsed = JSON.parse(row.meta)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          metaObj = parsed as Record<string, unknown>
+        }
+      } catch {
+        metaObj = {}
+      }
+    }
+
+    // 步骤 2：JSON merge provenance（不提前写 lnk_repair_version）+ 清洗 <user> author 与脏尾缀
+    if (prov) {
+      const existingProv =
+        metaObj.provenance &&
+        typeof metaObj.provenance === 'object' &&
+        !Array.isArray(metaObj.provenance)
+          ? (metaObj.provenance as Record<string, unknown>)
+          : {}
+      metaObj.provenance = {
+        ...existingProv,
+        ...(prov.downloadHost !== undefined ? { downloadHost: prov.downloadHost } : {}),
+        ...(prov.targetProgram !== undefined ? { targetProgram: prov.targetProgram } : {}),
+        ...(prov.targetKind !== undefined ? { targetKind: prov.targetKind } : {}),
+        ...(prov.shortcutDescription !== undefined
+          ? { shortcutDescription: prov.shortcutDescription }
+          : {}),
+        ...(prov.fileDescription !== undefined ? { fileDescription: prov.fileDescription } : {}),
+        ...(prov.productName !== undefined ? { productName: prov.productName } : {})
+      }
+    }
+
+    const authorCleaned = isUserPathSegmentAuthor(row.author, target.filePath)
+    const nextAuthor = authorCleaned ? null : row.author
+
+    const nextSmartName = row.smart_name ? denoiseShortcutName(row.smart_name) : row.smart_name
+    const smartNameDenoised = Boolean(row.smart_name && nextSmartName !== row.smart_name)
+
+    // 步骤 2 & 步骤 3 在同一事务内执行（严禁提前写入 lnk_repair_version）
+    let deletedAiTags = 0
+    let deletedRuleTags = 0
+    const txStep2And3 = this.db.transaction(() => {
+      this.db
+        .prepare(`UPDATE files SET meta = ?, author = ?, smart_name = ? WHERE file_fingerprint = ?`)
+        .run(JSON.stringify(metaObj), nextAuthor, nextSmartName, target.fileFingerprint)
+
+      // 严格按实测库真相：经 file_fingerprint 关联删除 source IN ('ai', 'rule')，保留 'user'
+      const delAi = this.db
+        .prepare(`DELETE FROM file_tag_relations WHERE file_fingerprint = ? AND source = 'ai'`)
+        .run(target.fileFingerprint)
+      const delRule = this.db
+        .prepare(`DELETE FROM file_tag_relations WHERE file_fingerprint = ? AND source = 'rule'`)
+        .run(target.fileFingerprint)
+      deletedAiTags = delAi.changes
+      deletedRuleTags = delRule.changes
+    })
+    txStep2And3()
+
+    // 步骤 4：重建 canonical_text 并触发定向重嵌；仅成功后才同事务写入 lnk_repair_version
+    await deps.rebuildAndReembed(target.fileFingerprint)
+
+    const txMarkDone = this.db.transaction(() => {
+      const latest = this.db
+        .prepare(`SELECT meta FROM files WHERE file_fingerprint = ?`)
+        .get(target.fileFingerprint) as { meta: string | null } | undefined
+      let latestMeta: Record<string, unknown> = {}
+      if (latest?.meta) {
+        try {
+          const parsed = JSON.parse(latest.meta)
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            latestMeta = parsed as Record<string, unknown>
+          }
+        } catch {
+          latestMeta = {}
+        }
+      }
+      latestMeta.lnk_repair_version = CURRENT_LNK_REPAIR_VERSION
+      this.db
+        .prepare(`UPDATE files SET meta = ? WHERE file_fingerprint = ?`)
+        .run(JSON.stringify(latestMeta), target.fileFingerprint)
+    })
+    txMarkDone()
+
+    return {
+      fileFingerprint: target.fileFingerprint,
+      repaired: true,
+      authorCleaned,
+      deletedAiTags,
+      deletedRuleTags,
+      smartNameDenoised
     }
   }
 }

@@ -22,6 +22,23 @@
  * 导致 AI 描述被 `COALESCE` 静默吞掉（表现为「AI 描述未覆盖 5W 描述」）。
  * 判定逻辑集中于此，两处调用不再可能漂移。
  */
+/**
+ * 空正文快捷方式（`.lnk`/`.url`）常见的 AI 幻觉描述模式。
+ * 当存在有效 provenance 描述时，阻断这些幻觉串覆盖真实描述。
+ */
+const SHORTCUT_HALLUCINATION_RE =
+  /^(?:指向未定义|未定义|信息不足|无法确定|未知目标|无有效描述|暂无描述|undefined|unknown\s*target|n\/a)$/i
+
+/**
+ * 判断 AI 生成的描述是否属于无依据幻觉串。
+ */
+export function isHallucinatedFileDescription(desc?: string | null): boolean {
+  const t = (desc ?? '').trim()
+  if (!t) return false
+  if (SHORTCUT_HALLUCINATION_RE.test(t)) return true
+  return t.includes('指向未定义')
+}
+
 export function resolveFileDescription(params: {
   /** AI 阶段产出的描述（`dimResult.description`） */
   aiDescription?: string | null
@@ -31,16 +48,28 @@ export function resolveFileDescription(params: {
    */
   aiLacksVisualGrounding?: boolean
   /**
-   * Omni 侧描述（`anydocResult.perception.content_description` 等）。
+   * Omni 侧描述（`anydocResult.perception.content_description` 或 provenance 描述）。
    * GPU 复用分支不传 —— 该分支的 Omni 描述已由 CPU 阶段落库，返回 `null` 时由 SQL 兜底。
    */
   omniDescription?: string | null
+  /**
+   * 是否存在有效 provenance 描述（如 `.lnk` 目标 PE `FileDescription` / `ProductName`）。
+   * 为 `true` 时，AI 幻觉描述（如 `"指向未定义"`）绝不可覆盖 Omni/provenance 描述。
+   */
+  hasValidProvenance?: boolean
 }): string | null {
   const ai = params.aiDescription?.trim() || ''
   const omni = params.omniDescription?.trim() || ''
 
   // 1. AI 无视觉依据（图片 + 非多模态模型）→ 保留 Omni 视觉描述；无则不动库中既有值
   if (params.aiLacksVisualGrounding === true) return omni || null
+
+  // 1.5 W4.2: 阻断空正文 `.lnk`/`.url` 的 AI 幻觉描述（如 `"指向未定义"`）覆盖有效 provenance
+  if (isHallucinatedFileDescription(ai)) {
+    if (omni) return omni
+    if (params.hasValidProvenance) return null
+    return null
+  }
 
   // 2. 其余情形：AI 描述优先（契约 §5.4），AI 未产出时回退 Omni，皆无则交由 SQL COALESCE 兜底
   return ai || omni || null
