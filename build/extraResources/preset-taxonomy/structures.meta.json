@@ -6,8 +6,8 @@
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "18dc796dd0a2db14fb747eb810c697645f2076c52cd4cdb963b09eecdd96ab18",
-  "bake_fingerprint": "10b888fce606ceba858d4ad02f36956ff66a8527edcf760a6388477f89e37cd3",
+  "canonical_sha256": "c5da1e851010c3dd223599309c69acd500cf36e281aef44c5ed63acccecc6f7b",
+  "bake_fingerprint": "f5f9a2c9368bcc8a22b7c29a114eaf919d28a817afc6f813fadbaacb2ff045bc",
   "media_type_code_by_extension": {
     "3ga": "omw.05056386.n",
     "3gp": "omw.06277280.n",
@@ -10685,11 +10685,11 @@
         "ptx": 0.03,
         "rpp": 0.02,
         "song": 0.01,
-        "wav": 0.28,
+        "wav": 0.12,
         "aif": 0.04,
         "aiff": 0.02,
         "flac": 0.05,
-        "mp3": 0.06,
+        "mp3": 0.22,
         "m4a": 0.02,
         "ogg": 0.01,
         "dsf": 0.01,
@@ -20684,8 +20684,8 @@
         ]
       },
       "extension_weights": {
-        "wav": 0.11,
-        "mp3": 0.25,
+        "wav": 0.16,
+        "mp3": 0.2,
         "m4a": 0.05,
         "aac": 0.02,
         "ogg": 0.02,
