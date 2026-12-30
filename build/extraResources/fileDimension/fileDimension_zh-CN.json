@@ -22,14 +22,8 @@
         "应用数据"
       ],
       "description": "文件的基础格式分类",
-      "applicableFileTypes": [
-        "*"
-      ],
-      "contextHints": [
-        "扩展名",
-        "MIME类型",
-        "文件签名"
-      ],
+      "applicableFileTypes": ["*"],
+      "contextHints": ["扩展名", "MIME类型", "文件签名"],
       "triggerConditions": [],
       "metadata": {
         "flag": {
@@ -57,14 +51,8 @@
         "家庭生活"
       ],
       "description": "文件的核心使用场景",
-      "applicableFileTypes": [
-        "*"
-      ],
-      "contextHints": [
-        "存储路径",
-        "命名模式",
-        "关联应用"
-      ],
+      "applicableFileTypes": ["*"],
+      "contextHints": ["存储路径", "命名模式", "关联应用"],
       "triggerConditions": [],
       "metadata": {
         "flag": {
@@ -88,13 +76,8 @@
         "邮件附件"
       ],
       "description": "文件的原始获取途径",
-      "applicableFileTypes": [
-        "*"
-      ],
-      "contextHints": [
-        "路径特征",
-        "传输日志"
-      ],
+      "applicableFileTypes": ["*"],
+      "contextHints": ["路径特征", "传输日志"],
       "triggerConditions": [],
       "metadata": {
         "flag": {
@@ -110,20 +93,8 @@
       "level": 1,
       "tags": [],
       "description": "文件的创建者或贡献者",
-      "applicableFileTypes": [
-        "text",
-        "document",
-        "ebook",
-        "image",
-        "code",
-        "video",
-        "audio"
-      ],
-      "contextHints": [
-        "元数据",
-        "数字签名",
-        "水印"
-      ],
+      "applicableFileTypes": ["text", "document", "ebook", "image", "code", "video", "audio"],
+      "contextHints": ["元数据", "数字签名", "水印"],
       "triggerConditions": [],
       "metadata": {
         "flag": {
@@ -137,26 +108,14 @@
       "id": 5,
       "name": "应用数据细分",
       "level": 2,
-      "tags": [
-        "应用数据扩展名",
-        "快捷方式",
-        "播放列表",
-        "注册表",
-        "帮助文档"
-      ],
+      "tags": ["应用数据扩展名", "快捷方式", "播放列表", "注册表", "帮助文档"],
       "description": "应用数据文件的细分分类",
-      "applicableFileTypes": [
-        "application"
-      ],
-      "contextHints": [
-        "格式特征"
-      ],
+      "applicableFileTypes": ["application"],
+      "contextHints": ["格式特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "应用数据"
-          ]
+          "triggerTags": ["应用数据"]
         }
       ],
       "metadata": {
@@ -190,19 +149,12 @@
         "无字图"
       ],
       "description": "图像内容的专业分类",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "EXIF数据",
-        "内容识别"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["EXIF数据", "内容识别"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片"
-          ]
+          "triggerTags": ["图片"]
         }
       ],
       "tagImplications": [
@@ -264,19 +216,12 @@
         "会议录像"
       ],
       "description": "视频内容的专业分类",
-      "applicableFileTypes": [
-        "video"
-      ],
-      "contextHints": [
-        "时长特征",
-        "关键帧分析"
-      ],
+      "applicableFileTypes": ["video"],
+      "contextHints": ["时长特征", "关键帧分析"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "视频"
-          ]
+          "triggerTags": ["视频"]
         }
       ],
       "tagImplications": [
@@ -307,29 +252,14 @@
       "id": 8,
       "name": "音频细分",
       "level": 2,
-      "tags": [
-        "音频扩展名",
-        "音乐",
-        "播客",
-        "有声书",
-        "语音备忘",
-        "音效",
-        "会议录音"
-      ],
+      "tags": ["音频扩展名", "音乐", "播客", "有声书", "语音备忘", "音效", "会议录音"],
       "description": "音频内容的专业分类",
-      "applicableFileTypes": [
-        "audio"
-      ],
-      "contextHints": [
-        "频谱特征",
-        "元数据"
-      ],
+      "applicableFileTypes": ["audio"],
+      "contextHints": ["频谱特征", "元数据"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "音频"
-          ]
+          "triggerTags": ["音频"]
         }
       ],
       "tagImplications": [
@@ -360,26 +290,14 @@
       "id": 9,
       "name": "压缩包细分",
       "level": 2,
-      "tags": [
-        "压缩包扩展名",
-        "加密压缩包",
-        "未加密压缩包"
-      ],
+      "tags": ["压缩包扩展名", "加密压缩包", "未加密压缩包"],
       "description": "压缩包的加密状态和格式分类",
-      "applicableFileTypes": [
-        "archive"
-      ],
-      "contextHints": [
-        "压缩算法",
-        "文件头签名",
-        "加密检测"
-      ],
+      "applicableFileTypes": ["archive"],
+      "contextHints": ["压缩算法", "文件头签名", "加密检测"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "压缩包"
-          ]
+          "triggerTags": ["压缩包"]
         }
       ],
       "metadata": {
@@ -404,19 +322,12 @@
         "游戏程序"
       ],
       "description": "可执行文件的分类",
-      "applicableFileTypes": [
-        "executable"
-      ],
-      "contextHints": [
-        "平台特征",
-        "签名证书"
-      ],
+      "applicableFileTypes": ["executable"],
+      "contextHints": ["平台特征", "签名证书"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "程序"
-          ]
+          "triggerTags": ["程序"]
         }
       ],
       "tagImplications": [
@@ -463,29 +374,14 @@
       "id": 163,
       "name": "运行平台",
       "level": 2,
-      "tags": [
-        "Windows",
-        "macOS",
-        "Linux",
-        "Android",
-        "iOS",
-        "跨平台"
-      ],
+      "tags": ["Windows", "macOS", "Linux", "Android", "iOS", "跨平台"],
       "description": "程序运行的操作系统与架构平台",
-      "applicableFileTypes": [
-        "executable"
-      ],
-      "contextHints": [
-        "PE头特征",
-        "ELF头特征",
-        "Mach-O头特征"
-      ],
+      "applicableFileTypes": ["executable"],
+      "contextHints": ["PE头特征", "ELF头特征", "Mach-O头特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "程序"
-          ]
+          "triggerTags": ["程序"]
         }
       ],
       "metadata": {
@@ -511,19 +407,12 @@
         "JVM"
       ],
       "description": "程序依赖的运行时与框架特征",
-      "applicableFileTypes": [
-        "executable"
-      ],
-      "contextHints": [
-        "依赖库探测",
-        "打包特征"
-      ],
+      "applicableFileTypes": ["executable"],
+      "contextHints": ["依赖库探测", "打包特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "程序"
-          ]
+          "triggerTags": ["程序"]
         }
       ],
       "metadata": {
@@ -548,19 +437,12 @@
         "数据加解密与安全运算"
       ],
       "description": "程序能力特征的多选标记维度",
-      "applicableFileTypes": [
-        "executable"
-      ],
-      "contextHints": [
-        "IAT符号聚类",
-        "能力探测"
-      ],
+      "applicableFileTypes": ["executable"],
+      "contextHints": ["IAT符号聚类", "能力探测"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "程序"
-          ]
+          "triggerTags": ["程序"]
         }
       ],
       "metadata": {
@@ -592,27 +474,12 @@
         "印地语"
       ],
       "description": "文件内容的自然语言分类",
-      "applicableFileTypes": [
-        "document",
-        "text",
-        "ebook",
-        "audio",
-        "video"
-      ],
-      "contextHints": [
-        "字符编码",
-        "语法特征"
-      ],
+      "applicableFileTypes": ["document", "text", "ebook", "audio", "video"],
+      "contextHints": ["字符编码", "语法特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "文本",
-            "文档",
-            "电子书",
-            "音频",
-            "视频"
-          ]
+          "triggerTags": ["文本", "文档", "电子书", "音频", "视频"]
         }
       ],
       "metadata": {
@@ -627,28 +494,14 @@
       "id": 12,
       "name": "系统文件细分",
       "level": 2,
-      "tags": [
-        "系统文件扩展名",
-        "配置文件",
-        "日志",
-        "缓存",
-        "临时文件",
-        "驱动"
-      ],
+      "tags": ["系统文件扩展名", "配置文件", "日志", "缓存", "临时文件", "驱动"],
       "description": "系统关键文件的功能分类",
-      "applicableFileTypes": [
-        "filesystem"
-      ],
-      "contextHints": [
-        "路径位置",
-        "权限特征"
-      ],
+      "applicableFileTypes": ["filesystem"],
+      "contextHints": ["路径位置", "权限特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "系统文件"
-          ]
+          "triggerTags": ["系统文件"]
         }
       ],
       "metadata": {
@@ -663,58 +516,30 @@
       "id": 13,
       "name": "出版状态",
       "level": 2,
-      "tags": [
-        "单行本",
-        "连载中",
-        "已完结",
-        "未删减",
-        "番外",
-        "精选",
-        "删减版",
-        "特典"
-      ],
+      "tags": ["单行本", "连载中", "已完结", "未删减", "番外", "精选", "删减版", "特典"],
       "description": "文件的出版与发布状态",
-      "applicableFileTypes": [
-        "ebook",
-        "video",
-        "audio"
-      ],
-      "contextHints": [
-        "版权页",
-        "ISBN号",
-        "发布平台"
-      ],
+      "applicableFileTypes": ["ebook", "video", "audio"],
+      "contextHints": ["版权页", "ISBN号", "发布平台"],
       "triggerConditions": [
         {
           "parentDimension": "电子书细分",
-          "triggerTags": [
-            "小说"
-          ]
+          "triggerTags": ["小说"]
         },
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "有声书",
-            "音乐"
-          ]
+          "triggerTags": ["有声书", "音乐"]
         },
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "电子书"
-          ]
+          "triggerTags": ["电子书"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -729,28 +554,14 @@
       "id": 14,
       "name": "数据库细分",
       "level": 2,
-      "tags": [
-        "数据库扩展名",
-        "SQLite",
-        "MySQL",
-        "MongoDB",
-        "Access",
-        "数据备份"
-      ],
+      "tags": ["数据库扩展名", "SQLite", "MySQL", "MongoDB", "Access", "数据备份"],
       "description": "数据库文件的技术格式",
-      "applicableFileTypes": [
-        "database"
-      ],
-      "contextHints": [
-        "文件签名",
-        "结构特征"
-      ],
+      "applicableFileTypes": ["database"],
+      "contextHints": ["文件签名", "结构特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "数据库"
-          ]
+          "triggerTags": ["数据库"]
         }
       ],
       "metadata": {
@@ -765,26 +576,14 @@
       "id": 15,
       "name": "磁盘映像细分",
       "level": 2,
-      "tags": [
-        "磁盘映像扩展名",
-        "系统镜像",
-        "数据镜像",
-        "光盘镜像"
-      ],
+      "tags": ["磁盘映像扩展名", "系统镜像", "数据镜像", "光盘镜像"],
       "description": "磁盘映像的用途分类",
-      "applicableFileTypes": [
-        "diskimage"
-      ],
-      "contextHints": [
-        "卷标信息",
-        "分区结构"
-      ],
+      "applicableFileTypes": ["diskimage"],
+      "contextHints": ["卷标信息", "分区结构"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "磁盘映像"
-          ]
+          "triggerTags": ["磁盘映像"]
         }
       ],
       "metadata": {
@@ -801,28 +600,16 @@
       "level": 2,
       "tags": [],
       "description": "内容关联的地理位置",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "GPS坐标",
-        "地标识别"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["GPS坐标", "地标识别"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片",
-            "视频"
-          ]
+          "triggerTags": ["图片", "视频"]
         },
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "旅行记录",
-            "创意项目"
-          ]
+          "triggerTags": ["旅行记录", "创意项目"]
         }
       ],
       "metadata": {
@@ -838,30 +625,14 @@
       "id": 17,
       "name": "安全等级",
       "level": 2,
-      "tags": [
-        "公开",
-        "内部",
-        "机密",
-        "绝密"
-      ],
+      "tags": ["公开", "内部", "机密", "绝密"],
       "description": "文件的保密级别分类",
-      "applicableFileTypes": [
-        "document",
-        "code",
-        "archive",
-        "database"
-      ],
-      "contextHints": [
-        "加密状态",
-        "权限设置"
-      ],
+      "applicableFileTypes": ["document", "code", "archive", "database"],
+      "contextHints": ["加密状态", "权限设置"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "工作文档",
-            "财务档案"
-          ]
+          "triggerTags": ["工作文档", "财务档案"]
         }
       ],
       "metadata": {
@@ -876,31 +647,14 @@
       "id": 18,
       "name": "处理状态",
       "level": 2,
-      "tags": [
-        "草稿",
-        "审核中",
-        "已完成",
-        "已归档",
-        "未归档",
-        "待修订"
-      ],
+      "tags": ["草稿", "审核中", "已完成", "已归档", "未归档", "待修订"],
       "description": "文件的工作流状态",
-      "applicableFileTypes": [
-        "document",
-        "code",
-        "design"
-      ],
-      "contextHints": [
-        "修改时间",
-        "版本标记"
-      ],
+      "applicableFileTypes": ["document", "code", "design"],
+      "contextHints": ["修改时间", "版本标记"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "工作文档",
-            "创意项目"
-          ]
+          "triggerTags": ["工作文档", "创意项目"]
         }
       ],
       "metadata": {
@@ -925,19 +679,12 @@
         "汉化版"
       ],
       "description": "软件的授权与分发性质",
-      "applicableFileTypes": [
-        "executable"
-      ],
-      "contextHints": [
-        "许可证文件",
-        "授权标识"
-      ],
+      "applicableFileTypes": ["executable"],
+      "contextHints": ["许可证文件", "授权标识"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "程序"
-          ]
+          "triggerTags": ["程序"]
         }
       ],
       "metadata": {
@@ -951,30 +698,14 @@
       "id": 20,
       "name": "旅行内容",
       "level": 2,
-      "tags": [
-        "自然景观",
-        "城市建筑",
-        "人文活动",
-        "各地美食",
-        "历史遗迹",
-        "户外活动"
-      ],
+      "tags": ["自然景观", "城市建筑", "人文活动", "各地美食", "历史遗迹", "户外活动"],
       "description": "旅行记录的内容分类",
-      "applicableFileTypes": [
-        "image",
-        "video",
-        "document"
-      ],
-      "contextHints": [
-        "场景识别",
-        "时间特征"
-      ],
+      "applicableFileTypes": ["image", "video", "document"],
+      "contextHints": ["场景识别", "时间特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "旅行记录"
-          ]
+          "triggerTags": ["旅行记录"]
         }
       ],
       "metadata": {
@@ -988,28 +719,14 @@
       "id": 21,
       "name": "财务类型",
       "level": 2,
-      "tags": [
-        "收入凭证",
-        "支出凭证",
-        "资产证明",
-        "税务文件",
-        "合同",
-        "发票"
-      ],
+      "tags": ["收入凭证", "支出凭证", "资产证明", "税务文件", "合同", "发票"],
       "description": "财务文件的业务类型",
-      "applicableFileTypes": [
-        "document"
-      ],
-      "contextHints": [
-        "票据识别",
-        "金额模式"
-      ],
+      "applicableFileTypes": ["document"],
+      "contextHints": ["票据识别", "金额模式"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "财务档案"
-          ]
+          "triggerTags": ["财务档案"]
         }
       ],
       "tagImplications": [
@@ -1075,20 +792,12 @@
         "乙女"
       ],
       "description": "游戏的类型",
-      "applicableFileTypes": [
-        "video",
-        "ebook",
-        "executable"
-      ],
-      "contextHints": [
-        "游戏"
-      ],
+      "applicableFileTypes": ["video", "ebook", "executable"],
+      "contextHints": ["游戏"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "游戏娱乐"
-          ]
+          "triggerTags": ["游戏娱乐"]
         }
       ],
       "tagImplications": [
@@ -1193,23 +902,12 @@
         "教育"
       ],
       "description": "学习资料的学科领域分类",
-      "applicableFileTypes": [
-        "document",
-        "video",
-        "ebook",
-        "code"
-      ],
-      "contextHints": [
-        "学科术语密度",
-        "教材章节结构",
-        "课程平台标识"
-      ],
+      "applicableFileTypes": ["document", "video", "ebook", "code"],
+      "contextHints": ["学科术语密度", "教材章节结构", "课程平台标识"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "学习资料"
-          ]
+          "triggerTags": ["学习资料"]
         }
       ],
       "tagImplications": [
@@ -1280,29 +978,14 @@
       "id": 24,
       "name": "电子书细分",
       "level": 2,
-      "tags": [
-        "电子书扩展名",
-        "小说",
-        "漫画",
-        "技术书籍",
-        "杂志",
-        "教材",
-        "公版书"
-      ],
+      "tags": ["电子书扩展名", "小说", "漫画", "技术书籍", "杂志", "教材", "公版书"],
       "description": "电子书的内容分类",
-      "applicableFileTypes": [
-        "ebook"
-      ],
-      "contextHints": [
-        "章节结构",
-        "DRM状态"
-      ],
+      "applicableFileTypes": ["ebook"],
+      "contextHints": ["章节结构", "DRM状态"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "电子书"
-          ]
+          "triggerTags": ["电子书"]
         }
       ],
       "tagImplications": [
@@ -1368,47 +1051,28 @@
         "伦理"
       ],
       "description": "题材的专业分类",
-      "applicableFileTypes": [
-        "video",
-        "audio",
-        "ebook",
-        "executable"
-      ],
-      "contextHints": [
-        "时长特征",
-        "关键帧分析",
-        "内容特征"
-      ],
+      "applicableFileTypes": ["video", "audio", "ebook", "executable"],
+      "contextHints": ["时长特征", "关键帧分析", "内容特征"],
       "triggerConditions": [
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "音乐"
-          ]
+          "triggerTags": ["音乐"]
         },
         {
           "parentDimension": "电子书细分",
-          "triggerTags": [
-            "小说"
-          ]
+          "triggerTags": ["小说"]
         },
         {
           "parentDimension": "程序细分",
-          "triggerTags": [
-            "游戏"
-          ]
+          "triggerTags": ["游戏"]
         },
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "游戏娱乐"
-          ]
+          "triggerTags": ["游戏娱乐"]
         }
       ],
       "metadata": {
@@ -1441,19 +1105,12 @@
         "交响"
       ],
       "description": "音乐类型",
-      "applicableFileTypes": [
-        "audio"
-      ],
-      "contextHints": [
-        "时长特征",
-        "内容特征"
-      ],
+      "applicableFileTypes": ["audio"],
+      "contextHints": ["时长特征", "内容特征"],
       "triggerConditions": [
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "音乐"
-          ]
+          "triggerTags": ["音乐"]
         }
       ],
       "metadata": {
@@ -1467,20 +1124,10 @@
       "id": 27,
       "name": "文件质量",
       "level": 1,
-      "tags": [
-        "高质量",
-        "中等质量",
-        "低质量"
-      ],
+      "tags": ["高质量", "中等质量", "低质量"],
       "description": "文件内容的质量评级",
-      "applicableFileTypes": [
-        "*"
-      ],
-      "contextHints": [
-        "内容质量",
-        "技术质量",
-        "美学质量"
-      ],
+      "applicableFileTypes": ["*"],
+      "contextHints": ["内容质量", "技术质量", "美学质量"],
       "triggerConditions": [],
       "metadata": {
         "flag": {
@@ -1822,14 +1469,8 @@
         "验收单"
       ],
       "description": "从文件内容或多模态描述中提取的核心关键词",
-      "applicableFileTypes": [
-        "*"
-      ],
-      "contextHints": [
-        "文本内容",
-        "视觉描述",
-        "语音转录"
-      ],
+      "applicableFileTypes": ["*"],
+      "contextHints": ["文本内容", "视觉描述", "语音转录"],
       "triggerConditions": [],
       "metadata": {
         "flag": {
@@ -1843,36 +1484,14 @@
       "id": 29,
       "name": "家庭生活细分",
       "level": 2,
-      "tags": [
-        "房屋居住",
-        "家居购物",
-        "家庭医疗",
-        "家庭证件",
-        "子女教育",
-        "家政日常",
-        "家常饮食"
-      ],
+      "tags": ["房屋居住", "家居购物", "家庭医疗", "家庭证件", "子女教育", "家政日常", "家常饮食"],
       "description": "家庭场景下的具体生活事项",
-      "applicableFileTypes": [
-        "text",
-        "document",
-        "ebook",
-        "image",
-        "video",
-        "audio",
-        "design"
-      ],
-      "contextHints": [
-        "存储路径",
-        "命名模式",
-        "关联应用"
-      ],
+      "applicableFileTypes": ["text", "document", "ebook", "image", "video", "audio", "design"],
+      "contextHints": ["存储路径", "命名模式", "关联应用"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "家庭生活"
-          ]
+          "triggerTags": ["家庭生活"]
         }
       ],
       "metadata": {
@@ -1886,28 +1505,14 @@
       "id": 100,
       "name": "文本细分",
       "level": 2,
-      "tags": [
-        "文本扩展名",
-        "纯文本",
-        "标记文档",
-        "日志文件",
-        "配置文件",
-        "差异文件",
-        "字幕"
-      ],
+      "tags": ["文本扩展名", "纯文本", "标记文档", "日志文件", "配置文件", "差异文件", "字幕"],
       "description": "文本文件的细分分类",
-      "applicableFileTypes": [
-        "text"
-      ],
-      "contextHints": [
-        "格式特征"
-      ],
+      "applicableFileTypes": ["text"],
+      "contextHints": ["格式特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "文本"
-          ]
+          "triggerTags": ["文本"]
         }
       ],
       "metadata": {
@@ -1922,27 +1527,14 @@
       "id": 101,
       "name": "文档细分",
       "level": 2,
-      "tags": [
-        "文档扩展名",
-        "Office",
-        "Word文档",
-        "表格",
-        "演示文稿",
-        "WPS文档"
-      ],
+      "tags": ["文档扩展名", "Office", "Word文档", "表格", "演示文稿", "WPS文档"],
       "description": "文档文件的细分分类",
-      "applicableFileTypes": [
-        "document"
-      ],
-      "contextHints": [
-        "格式特征"
-      ],
+      "applicableFileTypes": ["document"],
+      "contextHints": ["格式特征"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "文档"
-          ]
+          "triggerTags": ["文档"]
         }
       ],
       "metadata": {
@@ -1990,18 +1582,12 @@
         "url"
       ],
       "description": "应用数据文件的扩展名",
-      "applicableFileTypes": [
-        "application"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["application"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "应用数据细分",
-          "triggerTags": [
-            "应用数据扩展名"
-          ]
+          "triggerTags": ["应用数据扩展名"]
         }
       ],
       "metadata": {
@@ -2017,28 +1603,14 @@
       "id": 103,
       "name": "数据库扩展名",
       "level": 3,
-      "tags": [
-        "db",
-        "db3",
-        "mdb",
-        "accdb",
-        "fdb",
-        "dbf",
-        "sqlitedb"
-      ],
+      "tags": ["db", "db3", "mdb", "accdb", "fdb", "dbf", "sqlitedb"],
       "description": "数据库文件的扩展名",
-      "applicableFileTypes": [
-        "database"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["database"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "数据库细分",
-          "triggerTags": [
-            "数据库扩展名"
-          ]
+          "triggerTags": ["数据库扩展名"]
         }
       ],
       "metadata": {
@@ -2054,32 +1626,14 @@
       "id": 104,
       "name": "磁盘映像扩展名",
       "level": 3,
-      "tags": [
-        "vhd",
-        "vhdx",
-        "vmdk",
-        "img",
-        "nrg",
-        "mdf",
-        "mds",
-        "raw",
-        "qcow2",
-        "vdi",
-        "ova"
-      ],
+      "tags": ["vhd", "vhdx", "vmdk", "img", "nrg", "mdf", "mds", "raw", "qcow2", "vdi", "ova"],
       "description": "磁盘映像文件的扩展名",
-      "applicableFileTypes": [
-        "diskimage"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["diskimage"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "磁盘映像细分",
-          "triggerTags": [
-            "磁盘映像扩展名"
-          ]
+          "triggerTags": ["磁盘映像扩展名"]
         }
       ],
       "metadata": {
@@ -2095,28 +1649,14 @@
       "id": 105,
       "name": "源代码细分",
       "level": 2,
-      "tags": [
-        "源代码扩展名",
-        "脚本",
-        "配置文件",
-        "编程语言",
-        "前端",
-        "后端"
-      ],
+      "tags": ["源代码扩展名", "脚本", "配置文件", "编程语言", "前端", "后端"],
       "description": "源代码文件的分类",
-      "applicableFileTypes": [
-        "code"
-      ],
-      "contextHints": [
-        "语法特征",
-        "解释器路径"
-      ],
+      "applicableFileTypes": ["code"],
+      "contextHints": ["语法特征", "解释器路径"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "源代码"
-          ]
+          "triggerTags": ["源代码"]
         }
       ],
       "metadata": {
@@ -2131,26 +1671,14 @@
       "id": 106,
       "name": "字体细分",
       "level": 2,
-      "tags": [
-        "字体扩展名",
-        "英文字体",
-        "中文字体",
-        "图标字体"
-      ],
+      "tags": ["字体扩展名", "英文字体", "中文字体", "图标字体"],
       "description": "字体文件的分类",
-      "applicableFileTypes": [
-        "font"
-      ],
-      "contextHints": [
-        "字体格式",
-        "字符集"
-      ],
+      "applicableFileTypes": ["font"],
+      "contextHints": ["字体格式", "字符集"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "字体"
-          ]
+          "triggerTags": ["字体"]
         }
       ],
       "metadata": {
@@ -2165,28 +1693,14 @@
       "id": 107,
       "name": "系统文件扩展名",
       "level": 3,
-      "tags": [
-        "sys",
-        "drv",
-        "dll",
-        "service",
-        "socket",
-        "pid",
-        "lock"
-      ],
+      "tags": ["sys", "drv", "dll", "service", "socket", "pid", "lock"],
       "description": "系统文件的扩展名",
-      "applicableFileTypes": [
-        "filesystem"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["filesystem"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "系统文件细分",
-          "triggerTags": [
-            "系统文件扩展名"
-          ]
+          "triggerTags": ["系统文件扩展名"]
         }
       ],
       "metadata": {
@@ -2230,18 +1744,12 @@
         "xlsx"
       ],
       "description": "文档类文件的扩展名",
-      "applicableFileTypes": [
-        "document"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["document"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "文档细分",
-          "triggerTags": [
-            "文档扩展名"
-          ]
+          "triggerTags": ["文档扩展名"]
         }
       ],
       "metadata": {
@@ -2274,18 +1782,12 @@
         "webvtt"
       ],
       "description": "文本类文件的扩展名",
-      "applicableFileTypes": [
-        "text"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["text"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "文本细分",
-          "triggerTags": [
-            "文本扩展名"
-          ]
+          "triggerTags": ["文本扩展名"]
         }
       ],
       "metadata": {
@@ -2336,18 +1838,12 @@
         "xcf"
       ],
       "description": "图像文件的扩展名",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "图片扩展名"
-          ]
+          "triggerTags": ["图片扩展名"]
         }
       ],
       "metadata": {
@@ -2386,18 +1882,12 @@
         "dv"
       ],
       "description": "视频文件的扩展名",
-      "applicableFileTypes": [
-        "video"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["video"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "视频扩展名"
-          ]
+          "triggerTags": ["视频扩展名"]
         }
       ],
       "metadata": {
@@ -2442,18 +1932,12 @@
         "oga"
       ],
       "description": "音频文件的扩展名",
-      "applicableFileTypes": [
-        "audio"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["audio"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "音频扩展名"
-          ]
+          "triggerTags": ["音频扩展名"]
         }
       ],
       "metadata": {
@@ -2506,18 +1990,12 @@
         "zip"
       ],
       "description": "压缩包文件的扩展名",
-      "applicableFileTypes": [
-        "archive"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["archive"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "压缩包细分",
-          "triggerTags": [
-            "压缩包扩展名"
-          ]
+          "triggerTags": ["压缩包扩展名"]
         }
       ],
       "metadata": {
@@ -2640,18 +2118,12 @@
         "yml"
       ],
       "description": "源代码文件的扩展名",
-      "applicableFileTypes": [
-        "code"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["code"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "源代码细分",
-          "triggerTags": [
-            "源代码扩展名"
-          ]
+          "triggerTags": ["源代码扩展名"]
         }
       ],
       "metadata": {
@@ -2689,18 +2161,12 @@
         "wasm"
       ],
       "description": "可执行文件的扩展名",
-      "applicableFileTypes": [
-        "executable"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["executable"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "程序细分",
-          "triggerTags": [
-            "程序扩展名"
-          ]
+          "triggerTags": ["程序扩展名"]
         }
       ],
       "metadata": {
@@ -2716,32 +2182,14 @@
       "id": 116,
       "name": "电子书扩展名",
       "level": 3,
-      "tags": [
-        "epub",
-        "mobi",
-        "azw3",
-        "fb2",
-        "djvu",
-        "umd",
-        "cb7",
-        "cbt",
-        "bz2",
-        "cbr",
-        "cbz"
-      ],
+      "tags": ["epub", "mobi", "azw3", "fb2", "djvu", "umd", "cb7", "cbt", "bz2", "cbr", "cbz"],
       "description": "电子书文件的扩展名",
-      "applicableFileTypes": [
-        "ebook"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["ebook"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "电子书细分",
-          "triggerTags": [
-            "电子书扩展名"
-          ]
+          "triggerTags": ["电子书扩展名"]
         }
       ],
       "metadata": {
@@ -2757,25 +2205,14 @@
       "id": 117,
       "name": "字体扩展名",
       "level": 3,
-      "tags": [
-        "ttf",
-        "otf",
-        "woff",
-        "woff2"
-      ],
+      "tags": ["ttf", "otf", "woff", "woff2"],
       "description": "字体文件的扩展名",
-      "applicableFileTypes": [
-        "font"
-      ],
-      "contextHints": [
-        "文件扩展名"
-      ],
+      "applicableFileTypes": ["font"],
+      "contextHints": ["文件扩展名"],
       "triggerConditions": [
         {
           "parentDimension": "字体细分",
-          "triggerTags": [
-            "字体扩展名"
-          ]
+          "triggerTags": ["字体扩展名"]
         }
       ],
       "metadata": {
@@ -2805,34 +2242,20 @@
         "商业志"
       ],
       "description": "漫画内容的目标受众分类",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "archive"
-      ],
-      "contextHints": [
-        "内容特征",
-        "受众标识"
-      ],
+      "applicableFileTypes": ["ebook", "image", "archive"],
+      "contextHints": ["内容特征", "受众标识"],
       "triggerConditions": [
         {
           "parentDimension": "压缩包细分",
-          "triggerTags": [
-            "加密压缩包",
-            "未加密压缩包"
-          ]
+          "triggerTags": ["加密压缩包", "未加密压缩包"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "电子书"
-          ]
+          "triggerTags": ["电子书"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -2863,22 +2286,12 @@
         "独立平台"
       ],
       "description": "游戏运行的硬件平台",
-      "applicableFileTypes": [
-        "video",
-        "ebook",
-        "archive",
-        "executable"
-      ],
-      "contextHints": [
-        "平台标识",
-        "文件格式"
-      ],
+      "applicableFileTypes": ["video", "ebook", "archive", "executable"],
+      "contextHints": ["平台标识", "文件格式"],
       "triggerConditions": [
         {
           "parentDimension": "文件用途",
-          "triggerTags": [
-            "游戏娱乐"
-          ]
+          "triggerTags": ["游戏娱乐"]
         }
       ],
       "metadata": {
@@ -2892,59 +2305,30 @@
       "id": 120,
       "name": "作品来源",
       "level": 2,
-      "tags": [
-        "原创",
-        "同人",
-        "翻译",
-        "官翻",
-        "汉化组",
-        "机翻"
-      ],
+      "tags": ["原创", "同人", "翻译", "官翻", "汉化组", "机翻"],
       "description": "创作内容的来源与生产方式",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "audio",
-        "archive"
-      ],
-      "contextHints": [
-        "创作声明",
-        "数字水印",
-        "元数据"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive"],
+      "contextHints": ["创作声明", "数字水印", "元数据"],
       "triggerConditions": [
         {
           "parentDimension": "电子书细分",
-          "triggerTags": [
-            "小说"
-          ]
+          "triggerTags": ["小说"]
         },
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "有声书",
-            "音乐"
-          ]
+          "triggerTags": ["有声书", "音乐"]
         },
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "电子书",
-            "图片"
-          ]
+          "triggerTags": ["电子书", "图片"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -2976,48 +2360,28 @@
         "支配"
       ],
       "description": "文件内容唤起的情感氛围",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "audio"
-      ],
-      "contextHints": [
-        "情感分析",
-        "内容基调"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio"],
+      "contextHints": ["情感分析", "内容基调"],
       "triggerConditions": [
         {
           "parentDimension": "电子书细分",
-          "triggerTags": [
-            "小说"
-          ]
+          "triggerTags": ["小说"]
         },
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "有声书",
-            "音乐"
-          ]
+          "triggerTags": ["有声书", "音乐"]
         },
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "电子书",
-            "图片"
-          ]
+          "triggerTags": ["电子书", "图片"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -3031,36 +2395,18 @@
       "id": 122,
       "name": "画质等级",
       "level": 2,
-      "tags": [
-        "流畅360P",
-        "标清480P",
-        "高清720P",
-        "超清1080P",
-        "2K",
-        "4K",
-        "8K"
-      ],
+      "tags": ["流畅360P", "标清480P", "高清720P", "超清1080P", "2K", "4K", "8K"],
       "description": "图像或视频的画质清晰度等级",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "分辨率检测",
-        "编码参数"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["分辨率检测", "编码参数"],
       "triggerConditions": [
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片"
-          ]
+          "triggerTags": ["图片"]
         }
       ],
       "metadata": {
@@ -3075,30 +2421,14 @@
       "id": 123,
       "name": "色情分级",
       "level": 3,
-      "tags": [
-        "软色情",
-        "半肉",
-        "纯肉",
-        "特殊XP",
-        "重度猎奇"
-      ],
+      "tags": ["软色情", "半肉", "纯肉", "特殊XP", "重度猎奇"],
       "description": "色情内容的露骨程度与表现形式细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "内容审查",
-        "分级标识"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["内容审查", "分级标识"],
       "triggerConditions": [
         {
           "parentDimension": "敏感内容",
-          "triggerTags": [
-            "色情"
-          ]
+          "triggerTags": ["色情"]
         }
       ],
       "metadata": {
@@ -3113,38 +2443,22 @@
       "id": 124,
       "name": "打码程度",
       "level": 2,
-      "tags": [
-        "无码",
-        "薄码",
-        "有码"
-      ],
+      "tags": ["无码", "薄码", "有码"],
       "description": "文件内容的打码程度",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "内容审查",
-        "分级标识"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["内容审查", "分级标识"],
       "triggerConditions": [
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片"
-          ]
+          "triggerTags": ["图片"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -3159,39 +2473,22 @@
       "id": 125,
       "name": "水印程度",
       "level": 2,
-      "tags": [
-        "无水印",
-        "轻水印",
-        "有水印"
-      ],
+      "tags": ["无水印", "轻水印", "有水印"],
       "description": "文件内容的水印程度",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "内容审查",
-        "分级标识",
-        "版权标识"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["内容审查", "分级标识", "版权标识"],
       "triggerConditions": [
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片"
-          ]
+          "triggerTags": ["图片"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -3221,20 +2518,12 @@
         "航空航拍"
       ],
       "description": "摄影照片的内容与题材专业细分",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "EXIF数据",
-        "题材识别",
-        "场景感知"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["EXIF数据", "题材识别", "场景感知"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片"
-          ]
+          "triggerTags": ["摄影照片"]
         }
       ],
       "tagImplications": [
@@ -3278,20 +2567,12 @@
         "画面倾斜"
       ],
       "description": "摄影照片的技术与画质状态评估",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "画质检测",
-        "曝光分析",
-        "清晰度评估"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["画质检测", "曝光分析", "清晰度评估"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片"
-          ]
+          "triggerTags": ["摄影照片"]
         }
       ],
       "metadata": {
@@ -3319,21 +2600,12 @@
         "投标文件"
       ],
       "description": "商务票据与法律文书的版式专业分类",
-      "applicableFileTypes": [
-        "image",
-        "document"
-      ],
-      "contextHints": [
-        "版式识别",
-        "公章印鉴",
-        "财务表格"
-      ],
+      "applicableFileTypes": ["image", "document"],
+      "contextHints": ["版式识别", "公章印鉴", "财务表格"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "合同票据"
-          ]
+          "triggerTags": ["合同票据"]
         }
       ],
       "tagImplications": [
@@ -3406,21 +2678,12 @@
         "社保卡"
       ],
       "description": "公民身份与官方凭证资质卡证分类",
-      "applicableFileTypes": [
-        "image",
-        "document"
-      ],
-      "contextHints": [
-        "卡证边框",
-        "防伪底纹",
-        "官方证件"
-      ],
+      "applicableFileTypes": ["image", "document"],
+      "contextHints": ["卡证边框", "防伪底纹", "官方证件"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "证照"
-          ]
+          "triggerTags": ["证照"]
         }
       ],
       "metadata": {
@@ -3434,58 +2697,30 @@
       "id": 130,
       "name": "敏感内容",
       "level": 2,
-      "tags": [
-        "暴恐",
-        "涉政",
-        "违规",
-        "色情",
-        "辱骂",
-        "血腥"
-      ],
+      "tags": ["暴恐", "涉政", "违规", "色情", "辱骂", "血腥"],
       "description": "文件内容的敏感与合规安全审查分类",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "敏感内容审查",
-        "合规安全检测",
-        "违规过滤"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["敏感内容审查", "合规安全检测", "违规过滤"],
       "triggerConditions": [
         {
           "parentDimension": "电子书细分",
-          "triggerTags": [
-            "小说"
-          ]
+          "triggerTags": ["小说"]
         },
         {
           "parentDimension": "音频细分",
-          "triggerTags": [
-            "有声书",
-            "音乐"
-          ]
+          "triggerTags": ["有声书", "音乐"]
         },
         {
           "parentDimension": "视频细分",
-          "triggerTags": [
-            "影视"
-          ]
+          "triggerTags": ["影视"]
         },
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "电子书",
-            "图片"
-          ]
+          "triggerTags": ["电子书", "图片", "文档", "文本"]
         },
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "漫画"
-          ]
+          "triggerTags": ["漫画"]
         }
       ],
       "metadata": {
@@ -3511,23 +2746,12 @@
         "自残放血"
       ],
       "description": "血腥、暴力与重口猎奇题材细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "暴力审查",
-        "血腥评级",
-        "猎奇检测"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["暴力审查", "血腥评级", "猎奇检测"],
       "triggerConditions": [
         {
           "parentDimension": "敏感内容",
-          "triggerTags": [
-            "血腥"
-          ]
+          "triggerTags": ["血腥"]
         }
       ],
       "metadata": {
@@ -3552,23 +2776,12 @@
         "极端思潮"
       ],
       "description": "政治敏感、国家安全与意识形态违规分类",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "政治合规",
-        "敏感人物",
-        "意识形态审查"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["政治合规", "敏感人物", "意识形态审查"],
       "triggerConditions": [
         {
           "parentDimension": "敏感内容",
-          "triggerTags": [
-            "涉政"
-          ]
+          "triggerTags": ["涉政"]
         }
       ],
       "metadata": {
@@ -3595,23 +2808,12 @@
         "违禁物品"
       ],
       "description": "法律法规禁止流通的违法违规物品与行为分类",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "违法检测",
-        "违禁品识别",
-        "黑产过滤"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["违法检测", "违禁品识别", "黑产过滤"],
       "triggerConditions": [
         {
           "parentDimension": "敏感内容",
-          "triggerTags": [
-            "违规"
-          ]
+          "triggerTags": ["违规"]
         }
       ],
       "metadata": {
@@ -3640,23 +2842,12 @@
         "多元性取向"
       ],
       "description": "成人色情与垂直题材核心门类划分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "成人审查",
-        "题材分类",
-        "情色识别"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["成人审查", "题材分类", "情色识别"],
       "triggerConditions": [
         {
           "parentDimension": "敏感内容",
-          "triggerTags": [
-            "色情"
-          ]
+          "triggerTags": ["色情"]
         }
       ],
       "metadata": {
@@ -3687,20 +2878,12 @@
         "桌面全屏截图"
       ],
       "description": "各类屏幕捕获与截图内容的专业细分",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "屏幕捕获",
-        "界面分析",
-        "截图识别"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["屏幕捕获", "界面分析", "截图识别"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "截图"
-          ]
+          "triggerTags": ["截图"]
         }
       ],
       "tagImplications": [
@@ -3736,29 +2919,14 @@
       "id": 136,
       "name": "生成载体",
       "level": 2,
-      "tags": [
-        "实拍",
-        "手绘",
-        "CG渲染",
-        "AI生成"
-      ],
+      "tags": ["实拍", "手绘", "CG渲染", "AI生成"],
       "description": "图像与视觉内容的物理生成方式与载体",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "生成方式",
-        "渲染类型",
-        "载体识别"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["生成方式", "渲染类型", "载体识别"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片",
-            "视频"
-          ]
+          "triggerTags": ["图片", "视频"]
         }
       ],
       "metadata": {
@@ -3774,30 +2942,14 @@
       "id": 137,
       "name": "景别",
       "level": 3,
-      "tags": [
-        "特写",
-        "半身",
-        "全身",
-        "全景",
-        "微距"
-      ],
+      "tags": ["特写", "半身", "全身", "全景", "微距"],
       "description": "摄影与美术作品的画幅取景范围与景别",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "取景范围",
-        "画幅构图",
-        "人物景别"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["取景范围", "画幅构图", "人物景别"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片",
-            "漫画",
-            "绘画"
-          ]
+          "triggerTags": ["摄影照片", "漫画", "绘画"]
         }
       ],
       "metadata": {
@@ -3813,28 +2965,14 @@
       "id": 138,
       "name": "光照",
       "level": 3,
-      "tags": [
-        "日光",
-        "日落",
-        "夜景",
-        "暗光",
-        "室内光"
-      ],
+      "tags": ["日光", "日落", "夜景", "暗光", "室内光"],
       "description": "摄影照片的环境光线与拍摄时间氛围",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "光线分析",
-        "拍摄时间",
-        "氛围识别"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["光线分析", "拍摄时间", "氛围识别"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片"
-          ]
+          "triggerTags": ["摄影照片"]
         }
       ],
       "metadata": {
@@ -3850,26 +2988,14 @@
       "id": 139,
       "name": "背景",
       "level": 2,
-      "tags": [
-        "透明背景",
-        "纯色背景",
-        "实景背景"
-      ],
+      "tags": ["透明背景", "纯色背景", "实景背景"],
       "description": "图像设计资产与素材的背景通道与环境类型",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "Alpha通道",
-        "背景抠图",
-        "设计素材"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["Alpha通道", "背景抠图", "设计素材"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片"
-          ]
+          "triggerTags": ["图片"]
         }
       ],
       "metadata": {
@@ -3885,29 +3011,14 @@
       "id": 140,
       "name": "视角",
       "level": 3,
-      "tags": [
-        "平视",
-        "俯视",
-        "仰视",
-        "第一人称"
-      ],
+      "tags": ["平视", "俯视", "仰视", "第一人称"],
       "description": "拍摄与绘制镜头的透视角度与观察视角",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "拍摄视角",
-        "镜头透视",
-        "观察角度"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["拍摄视角", "镜头透视", "观察角度"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片",
-            "截图"
-          ]
+          "triggerTags": ["摄影照片", "截图"]
         }
       ],
       "metadata": {
@@ -3923,29 +3034,14 @@
       "id": 141,
       "name": "版面",
       "level": 2,
-      "tags": [
-        "纯文字",
-        "图表为主",
-        "图文混合",
-        "手写笔记"
-      ],
+      "tags": ["纯文字", "图表为主", "图文混合", "手写笔记"],
       "description": "文档与页面视觉版式排版构成",
-      "applicableFileTypes": [
-        "document",
-        "image"
-      ],
-      "contextHints": [
-        "排版结构",
-        "版面分析",
-        "图文比例"
-      ],
+      "applicableFileTypes": ["document", "image"],
+      "contextHints": ["排版结构", "版面分析", "图文比例"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "文档",
-            "图片"
-          ]
+          "triggerTags": ["文档", "图片"]
         }
       ],
       "metadata": {
@@ -3961,28 +3057,14 @@
       "id": 142,
       "name": "系统生态",
       "level": 3,
-      "tags": [
-        "Windows截图",
-        "macOS截图",
-        "iOS截图",
-        "Android截图",
-        "Linux截图"
-      ],
+      "tags": ["Windows截图", "macOS截图", "iOS截图", "Android截图", "Linux截图"],
       "description": "操作系统界面与终端设备生态来源细分",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "操作系统",
-        "界面风格",
-        "设备来源"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["操作系统", "界面风格", "设备来源"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "截图"
-          ]
+          "triggerTags": ["截图"]
         }
       ],
       "metadata": {
@@ -3998,29 +3080,14 @@
       "id": 143,
       "name": "画幅",
       "level": 2,
-      "tags": [
-        "横屏",
-        "竖屏",
-        "正方形",
-        "超宽长条"
-      ],
+      "tags": ["横屏", "竖屏", "正方形", "超宽长条"],
       "description": "画面的长宽比例与构图画幅走向",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "宽高比",
-        "分辨率分析",
-        "画幅走向"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["宽高比", "分辨率分析", "画幅走向"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片",
-            "视频"
-          ]
+          "triggerTags": ["图片", "视频"]
         }
       ],
       "metadata": {
@@ -4036,29 +3103,14 @@
       "id": 144,
       "name": "主体数量",
       "level": 3,
-      "tags": [
-        "单人",
-        "双人",
-        "多人合影",
-        "无人空镜"
-      ],
+      "tags": ["单人", "双人", "多人合影", "无人空镜"],
       "description": "画面中人物或核心主体的数量构成",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "主体计数",
-        "人像检测",
-        "场景构成"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["主体计数", "人像检测", "场景构成"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片",
-            "漫画",
-            "绘画"
-          ]
+          "triggerTags": ["摄影照片", "漫画", "绘画"]
         }
       ],
       "metadata": {
@@ -4074,28 +3126,14 @@
       "id": 145,
       "name": "主体类型",
       "level": 2,
-      "tags": [
-        "人物主体",
-        "动物宠物",
-        "植物花草",
-        "静物商品",
-        "环境建筑"
-      ],
+      "tags": ["人物主体", "动物宠物", "植物花草", "静物商品", "环境建筑"],
       "description": "画面中最核心的前景视觉焦点类型",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "目标检测",
-        "主体识别",
-        "视觉焦点"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["目标检测", "主体识别", "视觉焦点"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片"
-          ]
+          "triggerTags": ["图片"]
         }
       ],
       "metadata": {
@@ -4111,26 +3149,14 @@
       "id": 146,
       "name": "文字密度",
       "level": 2,
-      "tags": [
-        "微量文本",
-        "图文标题",
-        "密集排版"
-      ],
+      "tags": ["微量文本", "图文标题", "密集排版"],
       "description": "图像或页面中包含的文字量与版面密集度",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "OCR识别",
-        "文本覆盖率",
-        "文字排版"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["OCR识别", "文本覆盖率", "文字排版"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "有字图"
-          ]
+          "triggerTags": ["有字图"]
         }
       ],
       "metadata": {
@@ -4204,21 +3230,12 @@
         "动态粒子"
       ],
       "description": "视觉作品的美术基调与画面质感风格",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "色彩风格",
-        "质感渲染",
-        "艺术格调"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["色彩风格", "质感渲染", "艺术格调"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片",
-            "绘画"
-          ]
+          "triggerTags": ["摄影照片", "绘画"]
         }
       ],
       "metadata": {
@@ -4234,27 +3251,14 @@
       "id": 148,
       "name": "时间季节",
       "level": 3,
-      "tags": [
-        "春季花景",
-        "夏季绿荫",
-        "秋季金黄",
-        "冬季雪景"
-      ],
+      "tags": ["春季花景", "夏季绿荫", "秋季金黄", "冬季雪景"],
       "description": "自然风光与户外旅行照片的季节时序特征",
-      "applicableFileTypes": [
-        "image"
-      ],
-      "contextHints": [
-        "时序色彩",
-        "季节植物",
-        "气候特征"
-      ],
+      "applicableFileTypes": ["image"],
+      "contextHints": ["时序色彩", "季节植物", "气候特征"],
       "triggerConditions": [
         {
           "parentDimension": "图片细分",
-          "triggerTags": [
-            "摄影照片"
-          ]
+          "triggerTags": ["摄影照片"]
         }
       ],
       "metadata": {
@@ -4289,22 +3293,12 @@
         "灰色"
       ],
       "description": "画面的整体主导色温与色彩基调倾向",
-      "applicableFileTypes": [
-        "image",
-        "video"
-      ],
-      "contextHints": [
-        "色温分析",
-        "色彩直方图",
-        "色调倾向"
-      ],
+      "applicableFileTypes": ["image", "video"],
+      "contextHints": ["色温分析", "色彩直方图", "色调倾向"],
       "triggerConditions": [
         {
           "parentDimension": "文件类型",
-          "triggerTags": [
-            "图片",
-            "视频"
-          ]
+          "triggerTags": ["图片", "视频"]
         }
       ],
       "metadata": {
@@ -4339,23 +3333,12 @@
         "爷孙隔代情色"
       ],
       "description": "近亲血缘、家庭辈分与禁忌伦理题材细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "近亲题材",
-        "伦理禁忌",
-        "血缘叙事"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["近亲题材", "伦理禁忌", "血缘叙事"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "家庭乱伦"
-          ]
+          "triggerTags": ["家庭乱伦"]
         }
       ],
       "metadata": {
@@ -4380,23 +3363,12 @@
         "忘年之乐情色"
       ],
       "description": "婚姻外情感契约、伴侣互换与人妻题材细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "伴侣互换",
-        "婚外隐秘",
-        "人妻题材"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["伴侣互换", "婚外隐秘", "人妻题材"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "婚外情欲"
-          ]
+          "triggerTags": ["婚外情欲"]
         }
       ],
       "metadata": {
@@ -4423,23 +3395,12 @@
         "家庭教师情色"
       ],
       "description": "师生情欲、青春校园性爱与同窗情色题材细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "师生情欲",
-        "校园性爱",
-        "同窗情色"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["师生情欲", "校园性爱", "同窗情色"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "师生情色"
-          ]
+          "triggerTags": ["师生情色"]
         }
       ],
       "metadata": {
@@ -4467,23 +3428,12 @@
         "网络情欲"
       ],
       "description": "职场情欲、邻里情色与社交情欲圈层细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "职场情欲",
-        "邻里情色",
-        "社交情欲"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["职场情欲", "邻里情色", "社交情欲"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "职场情色"
-          ]
+          "triggerTags": ["职场情色"]
         }
       ],
       "metadata": {
@@ -4497,31 +3447,14 @@
       "id": 154,
       "name": "多人群体细分",
       "level": 4,
-      "tags": [
-        "3P",
-        "群交",
-        "多伴侣性爱聚会",
-        "群体色情互动",
-        "多人性派对"
-      ],
+      "tags": ["3P", "群交", "多伴侣性爱聚会", "群体色情互动", "多人性派对"],
       "description": "多主体协同、群体交互与多人互动题材细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "多主体色情互动",
-        "群体色情互动",
-        "性爱聚会场景"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["多主体色情互动", "群体色情互动", "性爱聚会场景"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "多人群交"
-          ]
+          "triggerTags": ["多人群交"]
         }
       ],
       "metadata": {
@@ -4547,23 +3480,12 @@
         "恋物性癖"
       ],
       "description": "支配与顺从、亚文化癖好与重度对抗性爱细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "亚文化调教",
-        "支配顺从",
-        "重度对抗"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["亚文化调教", "支配顺从", "重度对抗"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "性爱调教"
-          ]
+          "triggerTags": ["性爱调教"]
         }
       ],
       "metadata": {
@@ -4588,23 +3510,12 @@
         "走光露底"
       ],
       "description": "公共空间暴露、户外展示与隐蔽窥视偷拍细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "空间暴露",
-        "偷拍盗摄",
-        "户外展示"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["空间暴露", "偷拍盗摄", "户外展示"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "窥视暴露"
-          ]
+          "triggerTags": ["窥视暴露"]
         }
       ],
       "metadata": {
@@ -4629,23 +3540,12 @@
         "援交嫖妓"
       ],
       "description": "行业特定职业、特定制服角色与人设细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "制服人设",
-        "行业职业",
-        "角色扮演"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["制服人设", "行业职业", "角色扮演"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "制服诱惑"
-          ]
+          "triggerTags": ["制服诱惑"]
         }
       ],
       "metadata": {
@@ -4673,23 +3573,12 @@
         "情色奇遇"
       ],
       "description": "成人文学背景设定、时空背景与特定流派细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "情色文学",
-        "背景设定",
-        "文学流派"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["情色文学", "背景设定", "文学流派"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "情色文学"
-          ]
+          "triggerTags": ["情色文学"]
         }
       ],
       "metadata": {
@@ -4715,23 +3604,12 @@
         "处女情结"
       ],
       "description": "生理行为动作、器官特写、性感写真与感官特征细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "生理动作",
-        "器官特写",
-        "性感写真"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["生理动作", "器官特写", "性感写真"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "情欲生理"
-          ]
+          "triggerTags": ["情欲生理"]
         }
       ],
       "metadata": {
@@ -4745,31 +3623,14 @@
       "id": 160,
       "name": "非自愿侵犯细分",
       "level": 4,
-      "tags": [
-        "强暴强奸",
-        "迷奸下药",
-        "违背意愿",
-        "轮奸侵犯",
-        "暴力胁迫"
-      ],
+      "tags": ["强暴强奸", "迷奸下药", "违背意愿", "轮奸侵犯", "暴力胁迫"],
       "description": "非自愿强迫、侵害违规与极端违规内容分类",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "违背意愿",
-        "侵害违规",
-        "强迫侵犯"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["违背意愿", "侵害违规", "强迫侵犯"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "非自愿侵犯"
-          ]
+          "triggerTags": ["非自愿侵犯"]
         }
       ],
       "metadata": {
@@ -4783,30 +3644,14 @@
       "id": 161,
       "name": "多元性取向细分",
       "level": 4,
-      "tags": [
-        "同性情色",
-        "女同百合情色",
-        "男同耽美情色",
-        "跨性别情色"
-      ],
+      "tags": ["同性情色", "女同百合情色", "男同耽美情色", "跨性别情色"],
       "description": "多元性别认知、多元取向与特定性向题材细分",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "archive"
-      ],
-      "contextHints": [
-        "多元性取向",
-        "同性题材",
-        "性向分类"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["多元性取向", "同性题材", "性向分类"],
       "triggerConditions": [
         {
           "parentDimension": "色情细分",
-          "triggerTags": [
-            "多元性取向"
-          ]
+          "triggerTags": ["多元性取向"]
         }
       ],
       "metadata": {
@@ -4820,27 +3665,10 @@
       "id": 162,
       "name": "内容分级",
       "level": 1,
-      "tags": [
-        "全年龄",
-        "PG-13",
-        "R-15",
-        "R-18",
-        "R-18G"
-      ],
+      "tags": ["全年龄", "PG-13", "R-15", "R-18", "R-18G"],
       "description": "文件内容的年龄适宜性分级",
-      "applicableFileTypes": [
-        "ebook",
-        "image",
-        "video",
-        "audio",
-        "archive",
-        "document"
-      ],
-      "contextHints": [
-        "年龄适宜性分级",
-        "内容分级",
-        "受众年龄审查"
-      ],
+      "applicableFileTypes": ["ebook", "image", "video", "audio", "archive", "document", "text"],
+      "contextHints": ["年龄适宜性分级", "内容分级", "受众年龄审查"],
       "triggerConditions": [],
       "metadata": {
         "flag": {

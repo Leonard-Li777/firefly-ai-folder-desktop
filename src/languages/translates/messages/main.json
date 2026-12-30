@@ -947,21 +947,21 @@
     "fr-FR": "Service d'annuaire virtuel non initialisé",
     "ko-KR": "가상 디렉터리 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(15710-15724)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(18291-18305)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(18526-18540)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(18802-18816)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19115-19129)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19417-19431)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19719-19733)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19974-19988)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20223-20237)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20488-20502)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20836-20850)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(21146-21160)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(21379-21393)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(38644-38658)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8183-8197)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10842-10856)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20859-20873)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(23440-23454)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(23675-23689)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(23951-23965)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(24264-24278)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(24566-24580)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(24868-24882)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25123-25137)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25372-25386)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25637-25651)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25985-25999)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(26295-26309)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(26528-26542)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(46417-46431)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(10201-10215)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(10823-10837)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(11416-11430)",
@@ -991,7 +991,7 @@
     "de-DE": "Die Vorbereitung der ersten {completed}/{total}-Dateien ist abgeschlossen. Klicken Sie auf die Schaltfläche unten, um mit der Organisation der verbleibenden {remaining}-Dateien fortzufahren, ohne von Anfang an warten zu müssen.",
     "fr-FR": "La préparation des premiers fichiers {completed}/{total} est terminée. Cliquez sur le bouton ci-dessous pour continuer à organiser les {remaining} fichiers restants sans attendre depuis le début.",
     "ko-KR": "첫 번째 {completed}/{total} 파일 준비가 완료되었습니다. 처음부터 기다리지 않고 나머지 {remaining} 파일을 계속 구성하려면 아래 버튼을 클릭하세요.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14265-14353)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19414-19502)"],
     "$id": 35009,
     "$reviewed": {
       "ar-EG": "c01d355a",
@@ -1015,7 +1015,7 @@
     "de-DE": "Dieser Stapel enthält viele Dokumente und es wurden noch nicht alle aussortiert. Klicken Sie auf „Generierung fortsetzen“, um den Fortschritt des vorherigen Stapels fortzusetzen.",
     "fr-FR": "Il y a de nombreux documents dans ce lot et tous n'ont pas encore été triés. Cliquez sur \"Continuer la génération\" pour continuer la progression du lot précédent.",
     "ko-KR": "이 배치에는 많은 문서가 있지만 아직 모두 정리되지 않았습니다. 이전 배치의 진행을 계속하려면 \"계속 생성\"을 클릭하십시오.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14408-14445)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19557-19594)"],
     "$id": 35010,
     "$reviewed": {
       "ar-EG": "50dbaecd",
@@ -1039,7 +1039,7 @@
     "de-DE": "Ein Teil der abgeschlossenen Vorbereitungsarbeiten wurde vorübergehend beibehalten. Klicken Sie auf „Generierung fortsetzen“, um mit dem vorherigen Fortschrittsstapel fortzufahren.",
     "fr-FR": "Une partie des travaux de préparation achevés a été provisoirement conservée. Cliquez sur \"Continuer la génération\" pour continuer avec le lot de progression précédent.",
     "ko-KR": "완료된 준비 작업의 일부가 일시적으로 보관되었습니다. 이전 배치 진행을 계속하려면 \"계속 생성\"을 클릭하세요.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14487-14525)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19636-19674)"],
     "$id": 35011,
     "$reviewed": {
       "ar-EG": "8b386c1d",
@@ -1063,7 +1063,7 @@
     "de-DE": "Die Anzahl der derzeit analysierten Dateien reicht nicht aus und eine automatische Gruppierung kann derzeit nicht durchgeführt werden. Bitte warten Sie, bis die Dateianalyse abgeschlossen ist, oder fügen Sie ausgewählte Dateien hinzu und versuchen Sie es erneut.",
     "fr-FR": "Le nombre de fichiers actuellement analysés est insuffisant et le regroupement automatique ne peut pas être effectué pour le moment. Veuillez attendre que l'analyse des fichiers soit terminée ou ajouter les fichiers sélectionnés et réessayer.",
     "ko-KR": "현재 분석 중인 파일 수가 부족하여 현재 자동 그룹화를 수행할 수 없습니다. 파일 분석이 완료될 때까지 기다리거나 선택한 파일을 추가하고 다시 시도하십시오.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14571-14626)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19720-19775)"],
     "$id": 35012,
     "$reviewed": {
       "ar-EG": "37926b9d",
@@ -1087,7 +1087,7 @@
     "de-DE": "Die Anzahl der zu sortierenden Dateien überschreitet dieses Mal die Obergrenze der einzelnen automatischen Gruppierungskapazität. Es empfiehlt sich, sie in Verzeichnisse oder Stapel zu sortieren.",
     "fr-FR": "Le nombre de fichiers à trier dépasse cette fois la limite supérieure de la capacité de regroupement automatique unique. Il est recommandé de les trier dans des répertoires ou des lots.",
     "ko-KR": "이번에 정렬할 파일 수가 단일 자동 그룹화 용량의 상한을 초과했습니다. 디렉토리나 배치로 정렬하는 것이 좋습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14686-14723)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19835-19872)"],
     "$id": 35553
   },
   "已停止本次整理。": {
@@ -1100,7 +1100,7 @@
     "de-DE": "Diese Sortierung wurde gestoppt.",
     "fr-FR": "Ce tri a été arrêté.",
     "ko-KR": "이 정렬이 중지되었습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14760-14772)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19909-19921)"],
     "$id": 35554
   },
   "智能整理服务暂时忙碌，请稍后点击重新生成。": {
@@ -1113,7 +1113,7 @@
     "de-DE": "Der Smart Organization-Dienst ist vorübergehend ausgelastet. Bitte klicken Sie, um ihn später neu zu starten.",
     "fr-FR": "Le service d'organisation intelligente est temporairement occupé, veuillez cliquer pour le régénérer plus tard.",
     "ko-KR": "스마트 정리 서비스가 일시적으로 사용 중입니다. 나중에 다시 생성하려면 클릭하세요.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(14825-14850)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19974-19999)"],
     "$id": 35013,
     "$reviewed": {
       "ar-EG": "fdb58a0a",
@@ -1137,7 +1137,7 @@
     "de-DE": "Kein Arbeitsverzeichnis festgelegt",
     "fr-FR": "Aucun répertoire de travail défini",
     "ko-KR": "작업 디렉터리가 설정되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(21559-21570)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(26708-26719)"],
     "$id": 7679,
     "$reviewed": {
       "ar-EG": "41c8940c",
@@ -1162,15 +1162,15 @@
     "fr-FR": "Assembler un service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스 대조가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(22152-22168)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(23414-23430)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(24630-24646)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(24949-24965)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25249-25265)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25569-25585)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(25905-25921)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(26304-26320)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(26671-26687)"
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(27301-27317)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(28563-28579)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(29779-29795)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(30098-30114)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(30398-30414)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(30718-30734)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(31054-31070)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(31453-31469)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(31820-31836)"
     ],
     "$id": 10186,
     "$reviewed": {
@@ -1196,8 +1196,8 @@
     "fr-FR": "Pas assez de grains de feu",
     "ko-KR": "Firecores이 부족해요",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(22843-22851)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(24284-24292)"
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(27992-28000)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(29433-29441)"
     ],
     "$id": 10184,
     "$reviewed": {
@@ -1222,7 +1222,7 @@
     "de-DE": "Fehlende Arbeitsbereich-ID",
     "fr-FR": "ID d'espace de travail manquant",
     "ko-KR": "누락 된 작업 공간 아이디",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(38968-38980)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(46741-46753)"],
     "$id": 21563,
     "$reviewed": {
       "ar-EG": "435deec7",

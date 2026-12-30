@@ -365,6 +365,73 @@ export async function omniLauncherVerifyMountManifestStatusAttempt(
 const HOT_SWAP_WRITE_QUIESCE_MAX_MS = 1500
 const NEVER_TOPOLOGY_EVICT_SLOTS = new Set(['decision_student_cpu', 'vision_gemma_aux'])
 
+/**
+ * 全量受管插件资源 `resource_id -> OmniSessionVault slot_id[]` 权威映射表。
+ * - `perception_nsfw` 包含 `nsfw-mobilenetv2 -> vision_nsfw` 与 `nsfw-l3 -> text_nsfw_l3`；
+ * - 决策核心与常驻伴随头（`decision_student_cpu` / `vision_gemma_aux`）由 `NEVER_TOPOLOGY_EVICT_SLOTS`
+ *   在 `computeHotSwapAllowedSlotIds` 中强制排除，绝不纳入拓扑特权卸载白名单。
+ */
+export const RESOURCE_ID_TO_VAULT_SLOTS: Readonly<Record<string, readonly string[]>> = {
+  'bekko-a8m': ['text_bekko'],
+  'chinese-clip': ['vision_clip_zh', 'text_clip_zh'],
+  'mobile-clip': ['vision_clip_en', 'text_clip_en'],
+  'embeddinggemma-2-onnx': ['gemma_text', 'gemma_vision', 'gemma_multimodal_text'],
+  'pocket-cpu-int8-onnx': ['llm_pocket_cpu'],
+  'nsfw-mobilenetv2': ['vision_nsfw'],
+  'nsfw-l3': ['text_nsfw_l3'],
+  'sensevoice-onnx': ['audio_asr'],
+  'moss-tts': ['audio_moss_tts'],
+  'm5-tts': ['audio_m5_tts'],
+  'decision-model-cpu-onnx-avx2': ['decision_student_cpu'],
+  'decision-model-cpu-onnx-vnni': ['decision_student_cpu'],
+  'decision-model-cpu-onnx-arm64': ['decision_student_cpu'],
+  'decision-calibration-cpu-onnx': ['decision_student_cpu']
+}
+
+export interface MountManifestEntryLike {
+  dir?: string
+  envValue?: string
+  assetDigest?: string
+}
+
+/**
+ * 将 `ActiveMountsManifest.mounts` 映射为规范化 `HotSwapSlotEntry[]`，供五步原子热切槽差分使用。
+ */
+export function buildHotSwapSlotsFromMounts(
+  mounts: Record<string, MountManifestEntryLike> | null | undefined
+): HotSwapSlotEntry[] {
+  if (!mounts || typeof mounts !== 'object') return []
+  const bySlot = new Map<string, HotSwapSlotEntry>()
+  for (const [resourceId, entry] of Object.entries(mounts)) {
+    const slotIds = RESOURCE_ID_TO_VAULT_SLOTS[resourceId]
+    if (!slotIds || !entry) continue
+    const resolvedPath = String(entry.dir ?? entry.envValue ?? '')
+    for (const rawSlotId of slotIds) {
+      const slotId = normalizeVaultSlotId(rawSlotId)
+      if (!slotId || bySlot.has(slotId)) continue
+      bySlot.set(slotId, {
+        slotId,
+        resolvedPath,
+        ...(entry.assetDigest ? { assetDigest: entry.assetDigest } : {})
+      })
+    }
+  }
+  return Array.from(bySlot.values())
+}
+
+/**
+ * 直接对比新旧 `ActiveMountsManifest.mounts` 产出五步原子热切槽特权卸载白名单 `allowed_slot_ids`。
+ */
+export function computeHotSwapAllowedSlotIdsFromMounts(
+  oldMounts: Record<string, MountManifestEntryLike> | null | undefined,
+  newMounts: Record<string, MountManifestEntryLike> | null | undefined
+): string[] {
+  return computeHotSwapAllowedSlotIds(
+    buildHotSwapSlotsFromMounts(oldMounts),
+    buildHotSwapSlotsFromMounts(newMounts)
+  )
+}
+
 export interface HotSwapSlotEntry {
   slotId: string
   resolvedPath: string
@@ -732,6 +799,160 @@ export async function omniLauncherHotSwapTopology(
 }
 
 /**
+ * 基于当前运行中的 `host.currentMountManifestPath` 与 `modularResourceService` 实时挂载快照，
+ * 自动推导免重启五步原子热切槽所需的 `HotSwapTopologyOptions`（oldSnapshot + candidateSnapshot + expectedResourceIds）。
+ * 若前置条件不满足（无旧清单、根目录不可用、sharedDir 发生变更、或快照不可读取），返回 `null` 退回 `omniRestartDetailed`。
+ */
+export async function buildHotSwapOptionsFromRuntime(
+  host: any
+): Promise<HotSwapTopologyOptions | null> {
+  const manifestPath: string | null = host?.currentMountManifestPath ?? null
+  if (!manifestPath || !fs.existsSync(manifestPath)) {
+    return null
+  }
+
+  let oldRawJson: string
+  let oldManifest: {
+    version?: number
+    pid?: number
+    sharedDir?: string
+    strict?: boolean
+    mounts?: Record<string, { dir?: string; envValue?: string; [k: string]: unknown }>
+  }
+  try {
+    oldRawJson = fs.readFileSync(manifestPath, 'utf-8')
+    oldManifest = JSON.parse(oldRawJson)
+    if (!oldManifest || typeof oldManifest !== 'object' || !oldManifest.mounts) {
+      return null
+    }
+  } catch (err) {
+    logger.debug(LogCategory.SYSTEM, '[OmniService] 读取当前挂载清单失败，跳过自动热切槽推导:', err)
+    return null
+  }
+
+  let modularResourceService: any
+  try {
+    modularResourceService =
+      typeof host?.getModularResourceService === 'function'
+        ? host.getModularResourceService()
+        : (await import('../modular-resource-service')).modularResourceService
+  } catch (err) {
+    logger.debug(
+      LogCategory.SYSTEM,
+      '[OmniService] 获取 modularResourceService 失败，跳过自动热切槽推导:',
+      err
+    )
+    return null
+  }
+
+  if (!modularResourceService || modularResourceService.isRootUnavailable?.() === true) {
+    return null
+  }
+
+  const pluginsRoot = modularResourceService.getPluginsRootDir?.() || ''
+  const sharedDir = pluginsRoot ? PluginPathResolver.getSharedDirForRoot(pluginsRoot) : ''
+  if (oldManifest.sharedDir && sharedDir && !isPathEqual(oldManifest.sharedDir, sharedDir)) {
+    return null
+  }
+
+  const resourceIdToModuleInfo = new Map<string, { moduleId: string; capabilitySlot: string }>()
+  for (const mod of modularResourceService.listModules?.() || []) {
+    if (mod.install_state !== 'active') continue
+    for (const res of mod.resources || []) {
+      resourceIdToModuleInfo.set(res.resource_id, {
+        moduleId: mod.id,
+        capabilitySlot: mod.capability_slot || 'general'
+      })
+    }
+  }
+
+  const mountable = modularResourceService.getMountableResourcesSnapshot?.() || []
+  const currentLang = host?.getConfigValue?.('DEFAULT_LANGUAGE') || 'zh-CN'
+  const isZh = currentLang.toLowerCase().startsWith('zh')
+  const mountsRecord: Record<string, Record<string, unknown>> = {}
+  const expectedResourceIds: string[] = []
+
+  for (const item of mountable) {
+    const meta =
+      item.catalogMeta || BUILTIN_PLUGIN_CATALOG_META[item.resourceId as BuiltinSharedResourceId]
+    if (!meta || !item.physicalDir || !fs.existsSync(item.physicalDir)) {
+      continue
+    }
+
+    if (isZh && item.resourceId === 'mobile-clip') {
+      if (mountable.some((m: any) => m.resourceId === 'chinese-clip')) {
+        continue
+      }
+    } else if (!isZh && item.resourceId === 'chinese-clip') {
+      if (mountable.some((m: any) => m.resourceId === 'mobile-clip')) {
+        continue
+      }
+    }
+
+    let envValue =
+      meta.envVarType === 'file' && meta.envFileRelativePath
+        ? path.join(item.physicalDir, meta.envFileRelativePath)
+        : item.physicalDir
+
+    const activePaths = resolveActiveModelPaths(item.physicalDir)
+    if (activePaths?.activeFile) {
+      envValue = path.join(item.physicalDir, activePaths.activeFile)
+    }
+
+    if (meta.envVarType === 'file' && !fs.existsSync(envValue)) {
+      continue
+    }
+
+    const modInfo = resourceIdToModuleInfo.get(item.resourceId) || {
+      moduleId: '',
+      capabilitySlot: 'general'
+    }
+    const effectiveVisualVocabMeta = meta.visualVocabMeta
+    mountsRecord[item.resourceId] = {
+      resourceId: item.resourceId,
+      moduleId: modInfo.moduleId,
+      capabilitySlot: modInfo.capabilitySlot,
+      dir: item.physicalDir,
+      envVar: meta.targetEnvVar,
+      envValue,
+      requiredFileGroups: meta.requiredFileGroups.map((g: string[]) => [...g]),
+      minPrimaryFileBytes: meta.minPrimaryFileBytes,
+      ...(meta.tower ? { tower: meta.tower } : {}),
+      ...(typeof meta.dim === 'number' ? { dim: meta.dim } : {}),
+      ...(typeof meta.encoderId === 'number' ? { encoderId: meta.encoderId } : {}),
+      ...(meta.vocabMeta ? { vocabMeta: { ...meta.vocabMeta } } : {}),
+      ...(effectiveVisualVocabMeta ? { visualVocabMeta: { ...effectiveVisualVocabMeta } } : {})
+    }
+    expectedResourceIds.push(item.resourceId)
+  }
+
+  const candidatePayload = {
+    version: 1,
+    generatedAt: Date.now(),
+    pid: typeof oldManifest.pid === 'number' ? oldManifest.pid : process.pid,
+    sharedDir: sharedDir || oldManifest.sharedDir || '',
+    strict: true,
+    mounts: mountsRecord
+  }
+
+  return {
+    oldSnapshot: {
+      rawJson: oldRawJson,
+      slots: buildHotSwapSlotsFromMounts(oldManifest.mounts),
+      sharedDir: oldManifest.sharedDir || ''
+    },
+    candidateSnapshot: {
+      rawJson: JSON.stringify(candidatePayload, null, 2),
+      slots: buildHotSwapSlotsFromMounts(
+        mountsRecord as Record<string, { dir?: string; envValue?: string }>
+      ),
+      sharedDir: candidatePayload.sharedDir
+    },
+    expectedResourceIds
+  }
+}
+
+/**
  * 响应插件拓扑变更（激活、切换、卸载、后台修复完成）：
  * 优先走免重启五步原子热切槽；不满足前提或回滚后退回重启 Omni 刷新单轨清单并执行真实能力探活
  */
@@ -778,11 +999,19 @@ export async function omniLauncherHandleTopologyChanged(
     }
   } else {
     let hotSwapped = false
-    if (opts.hotSwap && host.process && host.currentMountManifestPath) {
-      const hsRes = await omniLauncherHotSwapTopology(host, opts.hotSwap)
+    const effectiveHotSwap =
+      opts.hotSwap ??
+      (host.process && host.currentMountManifestPath
+        ? await buildHotSwapOptionsFromRuntime(host)
+        : null)
+    if (effectiveHotSwap && host.process && host.currentMountManifestPath) {
+      const hsRes = await omniLauncherHotSwapTopology(host, effectiveHotSwap)
       if (hsRes.ok && hsRes.hotSwapped) {
         hotSwapped = true
         ok = true
+        if (effectiveHotSwap.expectedResourceIds) {
+          host.lastExpectedMounts = [...effectiveHotSwap.expectedResourceIds]
+        }
         logger.info(
           LogCategory.SYSTEM,
           `[OmniService] 免重启五步原子热切槽成功 (controlPlaneMs=${hsRes.controlPlaneMs}, totalMs=${hsRes.totalMs}, evicted=${hsRes.evictedSlots.join(',') || 'none'})`

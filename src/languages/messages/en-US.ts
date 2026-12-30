@@ -11766,6 +11766,10 @@ export default {
   '35949': 'Compare all capabilities of the full version',
   '35950': 'Firefly AI Folder',
   '35951': 'Firefly Chihiro',
+  '35955': 'Live subtitles are occupying the local engine, please try again later',
+  '35956':
+    'It is currently a saved draft. If you need to re-filter and categorize according to the passing score, please click "Refresh" in the upper right corner to recalculate the matching degree.',
+  '35957': '{count} new files added this time',
   '35971': 'Slim',
   '35976': 'Copied sanitized directory overview and customization instructions',
   '35978': 'Local decision model (CPU ONNX)',

@@ -19,6 +19,7 @@ import { PreviewSection } from '../FileDetailsPanel/components/PreviewSection'
 // Mock 语言包
 vi.mock('@app/languages', () => ({
   t: (str: string) => str,
+  i18nScope: { activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
   default: {}
 }))
 
@@ -687,7 +688,8 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
         endSec: 10,
         tagCode: 'omw.2001.n',
         tagName: '高分',
-        confidence: 0.9
+        confidence: 0.9,
+        source: 'visual'
       },
       {
         chunkIndex: 2,
@@ -695,7 +697,8 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
         endSec: 15,
         tagCode: 'omw.3001.n',
         tagName: '标签A',
-        confidence: 0.8
+        confidence: 0.8,
+        source: 'visual'
       }
     ])
   })

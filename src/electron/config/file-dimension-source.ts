@@ -2499,7 +2499,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
       level: 3,
       tags: [t('软色情'), t('半肉'), t('纯肉'), t('特殊XP'), t('重度猎奇')],
       description: t('色情内容的露骨程度与表现形式细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('内容审查'), t('分级标识')],
       triggerConditions: [
         {
@@ -2776,7 +2776,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
       level: 2,
       tags: [t('暴恐'), t('涉政'), t('违规'), t('色情'), t('辱骂'), t('血腥')],
       description: t('文件内容的敏感与合规安全审查分类'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('敏感内容审查'), t('合规安全检测'), t('违规过滤')],
       triggerConditions: [
         {
@@ -2793,7 +2793,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         },
         {
           parentDimension: t('文件类型'),
-          triggerTags: [t('电子书'), t('图片')]
+          triggerTags: [t('电子书'), t('图片'), t('文档'), t('文本')]
         },
         {
           parentDimension: t('图片细分'),
@@ -2823,7 +2823,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('自残放血')
       ],
       description: t('血腥、暴力与重口猎奇题材细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('暴力审查'), t('血腥评级'), t('猎奇检测')],
       triggerConditions: [
         {
@@ -2853,7 +2853,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('极端思潮')
       ],
       description: t('政治敏感、国家安全与意识形态违规分类'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('政治合规'), t('敏感人物'), t('意识形态审查')],
       triggerConditions: [
         {
@@ -2885,7 +2885,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('违禁物品')
       ],
       description: t('法律法规禁止流通的违法违规物品与行为分类'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('违法检测'), t('违禁品识别'), t('黑产过滤')],
       triggerConditions: [
         {
@@ -2919,7 +2919,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('多元性取向')
       ],
       description: t('成人色情与垂直题材核心门类划分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('成人审查'), t('题材分类'), t('情色识别')],
       triggerConditions: [
         {
@@ -3410,7 +3410,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('爷孙隔代情色')
       ],
       description: t('近亲血缘、家庭辈分与禁忌伦理题材细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('近亲题材'), t('伦理禁忌'), t('血缘叙事')],
       triggerConditions: [
         {
@@ -3440,7 +3440,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('忘年之乐情色')
       ],
       description: t('婚姻外情感契约、伴侣互换与人妻题材细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('伴侣互换'), t('婚外隐秘'), t('人妻题材')],
       triggerConditions: [
         {
@@ -3472,7 +3472,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('家庭教师情色')
       ],
       description: t('师生情欲、青春校园性爱与同窗情色题材细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('师生情欲'), t('校园性爱'), t('同窗情色')],
       triggerConditions: [
         {
@@ -3505,7 +3505,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('网络情欲')
       ],
       description: t('职场情欲、邻里情色与社交情欲圈层细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('职场情欲'), t('邻里情色'), t('社交情欲')],
       triggerConditions: [
         {
@@ -3526,7 +3526,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
       level: 4,
       tags: ['3P', t('群交'), t('多伴侣性爱聚会'), t('群体色情互动'), t('多人性派对')],
       description: t('多主体协同、群体交互与多人互动题材细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('多主体色情互动'), t('群体色情互动'), t('性爱聚会场景')],
       triggerConditions: [
         {
@@ -3557,7 +3557,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('恋物性癖')
       ],
       description: t('支配与顺从、亚文化癖好与重度对抗性爱细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('亚文化调教'), t('支配顺从'), t('重度对抗')],
       triggerConditions: [
         {
@@ -3587,7 +3587,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('走光露底')
       ],
       description: t('公共空间暴露、户外展示与隐蔽窥视偷拍细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('空间暴露'), t('偷拍盗摄'), t('户外展示')],
       triggerConditions: [
         {
@@ -3617,7 +3617,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('援交嫖妓')
       ],
       description: t('行业特定职业、特定制服角色与人设细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('制服人设'), t('行业职业'), t('角色扮演')],
       triggerConditions: [
         {
@@ -3650,7 +3650,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('情色奇遇')
       ],
       description: t('成人文学背景设定、时空背景与特定流派细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('情色文学'), t('背景设定'), t('文学流派')],
       triggerConditions: [
         {
@@ -3681,7 +3681,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
         t('处女情结')
       ],
       description: t('生理行为动作、器官特写、性感写真与感官特征细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('生理动作'), t('器官特写'), t('性感写真')],
       triggerConditions: [
         {
@@ -3702,7 +3702,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
       level: 4,
       tags: [t('强暴强奸'), t('迷奸下药'), t('违背意愿'), t('轮奸侵犯'), t('暴力胁迫')],
       description: t('非自愿强迫、侵害违规与极端违规内容分类'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('违背意愿'), t('侵害违规'), t('强迫侵犯')],
       triggerConditions: [
         {
@@ -3723,7 +3723,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
       level: 4,
       tags: [t('同性情色'), t('女同百合情色'), t('男同耽美情色'), t('跨性别情色')],
       description: t('多元性别认知、多元取向与特定性向题材细分'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'archive'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('多元性取向'), t('同性题材'), t('性向分类')],
       triggerConditions: [
         {
@@ -3744,7 +3744,7 @@ export const FILE_DIMENSION_DATA: DimensionConfigSource = {
       level: 1,
       tags: [t('全年龄'), 'PG-13', 'R-15', 'R-18', 'R-18G'],
       description: t('文件内容的年龄适宜性分级'),
-      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document'],
+      applicableFileTypes: ['ebook', 'image', 'video', 'audio', 'archive', 'document', 'text'],
       contextHints: [t('年龄适宜性分级'), t('内容分级'), t('受众年龄审查')],
       triggerConditions: [],
       metadata: {

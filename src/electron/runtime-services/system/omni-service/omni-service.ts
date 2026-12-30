@@ -81,7 +81,8 @@ import {
   omniLauncherHandleTopologyChanged,
   omniLauncherReloadVisualAssets,
   omniLauncherVerifyMountManifestStatusAttempt,
-  omniLauncherVerifyMountManifestStatus
+  omniLauncherVerifyMountManifestStatus,
+  type HotSwapTopologyOptions
 } from './omni-service-topology'
 import { omniLauncherDoStart } from './omni-service-launcher'
 import {
@@ -698,6 +699,7 @@ export class OmniService extends OmniServiceBase {
     moduleId?: string
     reason: string
     restartPolicy: 'restart' | 'ensure-running' | 'none'
+    hotSwap?: HotSwapTopologyOptions
   }): Promise<void> {
     return omniLauncherHandleTopologyChanged(this, opts)
   }

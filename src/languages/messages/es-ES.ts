@@ -12007,6 +12007,10 @@ export default {
   '35949': 'Compare todas las capacidades de la versión completa',
   '35950': 'Firefly AI Folder',
   '35951': 'Núcleo de fuego Chihiro',
+  '35955': 'Los subtítulos en vivo están ocupando el motor local. Vuelve a intentarlo más tarde.',
+  '35956':
+    'Actualmente es un borrador guardado. Si necesita volver a filtrar y clasificar según la puntuación aprobatoria, haga clic en "Actualizar" en la esquina superior derecha para volver a calcular el título coincidente.',
+  '35957': '{count} archivos nuevos agregados esta vez',
   '35971': 'Compacto',
   '35976':
     'Se copiaron el resumen anonimizado del directorio y las instrucciones de personalización',

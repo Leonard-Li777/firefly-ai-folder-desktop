@@ -11918,6 +11918,10 @@ export default {
   '35949': 'Compare todos os recursos da versão completa',
   '35950': 'Firefly AI Folder',
   '35951': 'Núcleo de fogo Chihiro',
+  '35955': 'As legendas ao vivo estão ocupando o mecanismo local. Tente novamente mais tarde.',
+  '35956':
+    'Atualmente é um rascunho salvo. Se você precisar filtrar novamente e categorizar de acordo com a pontuação de aprovação, clique em "Atualizar" no canto superior direito para recalcular o grau correspondente.',
+  '35957': '{count} novos arquivos adicionados desta vez',
   '35971': 'Compacto',
   '35976': 'Resumo anonimizado do diretório e instruções de personalização copiados',
   '35978': 'Modelo de decisão local (CPU ONNX)',

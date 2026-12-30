@@ -12047,6 +12047,10 @@ export default {
   '35949': 'Comparez toutes les fonctionnalités de la version complète',
   '35950': 'Firefly AI Folder',
   '35951': 'Noyau de feu Chihiro',
+  '35955': 'Les sous-titres en direct occupent le moteur local, veuillez réessayer plus tard',
+  '35956':
+    "Il s'agit actuellement d'un brouillon enregistré. Si vous devez filtrer à nouveau et catégoriser en fonction de la note de passage, veuillez cliquer sur « Actualiser » dans le coin supérieur droit pour recalculer le diplôme correspondant.",
+  '35957': '{count} nouveaux fichiers ajoutés cette fois',
   '35971': 'Allégé',
   '35976': 'Aperçu anonymisé du répertoire et instructions de personnalisation copiés',
   '35978': 'Modèle de décision local (CPU ONNX)',

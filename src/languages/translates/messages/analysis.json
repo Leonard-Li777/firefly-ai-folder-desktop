@@ -821,7 +821,7 @@
     "de-DE": "Derzeit gibt es andere Arbeitsbereiche, die Audio- und Videoverbesserungen durchführen. Bitte versuchen Sie es später erneut",
     "fr-FR": "Il existe actuellement d'autres espaces de travail effectuant des améliorations audio et vidéo, veuillez réessayer plus tard",
     "ko-KR": "현재 오디오 및 비디오 향상을 수행하는 다른 작업 영역이 있으므로 나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26749-26775)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26926-26952)"],
     "$id": 41130,
     "$reviewed": {
       "ar-EG": "f371bdad",
@@ -835,6 +835,19 @@
       "ru-RU": "4e31189f"
     }
   },
+  "实时字幕正在占用本地引擎，请稍后再试": {
+    "en-US": "Live subtitles are occupying the local engine, please try again later",
+    "es-ES": "Los subtítulos en vivo están ocupando el motor local. Vuelve a intentarlo más tarde.",
+    "ar-EG": "الترجمة المباشرة تشغل المحرك المحلي، يرجى المحاولة مرة أخرى لاحقًا",
+    "pt-PT": "As legendas ao vivo estão ocupando o mecanismo local. Tente novamente mais tarde.",
+    "ru-RU": "Живые субтитры занимают локальный движок, повторите попытку позже.",
+    "ja-JP": "ライブ字幕がローカル エンジンを占有しています。後でもう一度お試しください。",
+    "de-DE": "Live-Untertitel belegen die lokale Engine. Bitte versuchen Sie es später noch einmal",
+    "fr-FR": "Les sous-titres en direct occupent le moteur local, veuillez réessayer plus tard",
+    "ko-KR": "실시간 자막이 로컬 엔진을 사용하고 있습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27031-27053)"],
+    "$id": 35955
+  },
   "系统繁忙，请稍后再试": {
     "en-US": "The system is busy, please try again later",
     "es-ES": "El sistema está ocupado, inténtalo de nuevo más tarde.",
@@ -845,7 +858,7 @@
     "de-DE": "Das System ist ausgelastet. Bitte versuchen Sie es später erneut",
     "fr-FR": "Le système est occupé, veuillez réessayer plus tard",
     "ko-KR": "시스템이 사용 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26807-26821)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27087-27101)"],
     "$id": 34814,
     "$reviewed": {
       "ar-EG": "dd4d1239",
@@ -869,7 +882,7 @@
     "de-DE": "Die aktuelle Audio- und Videoverbesserung des Arbeitsbereichs ist bereits in Betrieb",
     "fr-FR": "L'amélioration audio et vidéo de l'espace de travail actuel est déjà opérationnelle",
     "ko-KR": "현재 작업 영역 오디오 및 비디오 향상 기능이 이미 작동 중입니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26959-26977)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27239-27257)"],
     "$id": 41131,
     "$reviewed": {
       "ar-EG": "85b1b687",
@@ -893,7 +906,7 @@
     "de-DE": "Startphase 2 fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La phase de démarrage 2 a échoué, veuillez réessayer plus tard",
     "ko-KR": "시작 단계 2 실패,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27123-27142)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27403-27422)"],
     "$id": 41132,
     "$reviewed": {
       "ar-EG": "9d50b5e8",
@@ -917,7 +930,7 @@
     "de-DE": "Startphase 1 fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La phase de démarrage 1 a échoué, veuillez réessayer plus tard",
     "ko-KR": "시작 단계 1 실패,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27174-27193)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27454-27473)"],
     "$id": 41133,
     "$reviewed": {
       "ar-EG": "2bc59509",

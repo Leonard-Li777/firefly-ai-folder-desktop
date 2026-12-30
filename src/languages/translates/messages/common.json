@@ -8267,7 +8267,7 @@
     "de-DE": "Arbeitsverzeichnis verwalten",
     "fr-FR": "Gérer le répertoire de travail",
     "ko-KR": "작업 디렉토리 관리",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6703-6713)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6720-6730)"],
     "$id": 10218,
     "$reviewed": {
       "ar-EG": "3ee0ce9c",
@@ -8291,7 +8291,7 @@
     "de-DE": "Sie können nicht benötigte Arbeitsverzeichnisse löschen, um Slots freizugeben.",
     "fr-FR": "Vous pouvez supprimer les répertoires de travail inutiles pour libérer des emplacements",
     "ko-KR": "필요 없는 작업 디렉토리를 삭제하여 슬롯을 확보할 수 있습니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6835-6858)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6852-6875)"],
     "$id": 10219,
     "$reviewed": {
       "ar-EG": "97bf3b44",
@@ -8315,7 +8315,7 @@
     "de-DE": "Einstellungen öffnen",
     "fr-FR": "Ouvrir les paramètres",
     "ko-KR": "설정 열기",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(7110-7118)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(7127-7135)"],
     "$id": 10220,
     "$reviewed": {
       "ar-EG": "72ba2aad",

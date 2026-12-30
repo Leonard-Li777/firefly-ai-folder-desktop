@@ -12038,6 +12038,10 @@ export default {
   '35949': 'Vergleichen Sie alle Funktionen der Vollversion',
   '35950': 'Firefly AI Folder',
   '35951': 'Feuerkern Chihiro',
+  '35955': 'Live-Untertitel belegen die lokale Engine. Bitte versuchen Sie es später noch einmal',
+  '35956':
+    'Es handelt sich derzeit um einen gespeicherten Entwurf. Wenn Sie nach der bestandenen Punktzahl neu filtern und kategorisieren müssen, klicken Sie bitte oben rechts auf „Aktualisieren“, um den Übereinstimmungsgrad neu zu berechnen.',
+  '35957': '{count} Diesmal wurden neue Dateien hinzugefügt',
   '35971': 'Schlank',
   '35976': 'Bereinigte Verzeichnisübersicht und Anpassungsanweisungen kopiert',
   '35978': 'Lokales Entscheidungsmodell (CPU ONNX)',
