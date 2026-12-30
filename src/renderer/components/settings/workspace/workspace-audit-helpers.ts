@@ -6,7 +6,7 @@
  *
  * 【i18n 铁律】所有面向用户的文案一律使用静态字面量 `t('...')`，严禁传入变量。
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { BaseAIConfig, TechnicalEngineParameters } from '@firefly/types'
 import { t } from '@app/languages'
 import { getOcrModelSizeLabel } from './TriStateFieldFeedback'
@@ -274,47 +274,97 @@ export function getShortInactiveBadge(reason?: InactiveReasonCode): string {
   }
 }
 
-const HIGHLIGHT_CLASSES = [
+const HIGHLIGHT_TRANSITION_CLASSES = ['transition-all', 'duration-500']
+const HIGHLIGHT_RING_CLASSES = [
   'ring-2',
   'ring-primary/70',
   'ring-offset-2',
-  'ring-offset-background',
-  'bg-primary/5',
-  'rounded-xl',
-  'transition-all',
-  'duration-300'
+  'ring-offset-background'
 ]
 
 /**
- * 跨 Tab 跳转后的目标配置项自动滚动与 1.8 秒脉冲高亮 Hook
+ * 跨 Tab 跳转或子路由锚点定位后的目标配置项自动滚动与高亮聚焦淡去 Hook
  * 目标控件容器需挂载 `data-audit-field="<fieldKey>"` 属性。
  */
 export function useAuditFieldHighlight(
   containerRef: React.RefObject<HTMLElement | null>,
   highlightedFieldKey?: string | null,
   highlightSeq?: number,
-  isActive = true
+  isActive = true,
+  onComplete?: () => void
 ): void {
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
+
   useEffect(() => {
     if (!isActive || !highlightedFieldKey || !containerRef.current) return
     const selector = `[data-audit-field="${highlightedFieldKey}"]`
     const el = containerRef.current.querySelector<HTMLElement>(selector)
     if (!el) return
 
-    // 下一帧滚动确保 Tab 从 hidden 恢复可见后再计算位置
-    const rafId = requestAnimationFrame(() => {
-      el.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
-      el.classList.add(...HIGHLIGHT_CLASSES)
-    })
+    const existingClasses = Array.from(el.classList)
+    const hasDestructiveBg = existingClasses.some(cls => cls.includes('bg-destructive'))
+    const hasRounded = existingClasses.some(cls => /^rounded(-|$)/.test(cls))
 
-    const timer = window.setTimeout(() => {
-      el.classList.remove(...HIGHLIGHT_CLASSES)
-    }, 1800)
+    // 临时替换冲突的 transition-* / duration-* 类，淡出结束后原样恢复，避免污染非高亮态悬停动画
+    const replacedTransitionClasses = existingClasses.filter(
+      cls =>
+        (/^transition(-|$)/.test(cls) && cls !== 'transition-all') ||
+        (/^duration-/.test(cls) && cls !== 'duration-500')
+    )
+    const addedTransitionClasses = HIGHLIGHT_TRANSITION_CLASSES.filter(
+      cls => !el.classList.contains(cls)
+    )
+    const targetVisualClasses = [
+      ...HIGHLIGHT_RING_CLASSES,
+      ...(hasDestructiveBg ? [] : ['bg-primary/5']),
+      ...(hasRounded ? [] : ['rounded-xl'])
+    ]
+    const addedVisualClasses = targetVisualClasses.filter(cls => !el.classList.contains(cls))
+
+    let fadeTimer: number | undefined
+    let cleanupTimer: number | undefined
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    // 下一帧滚动确保 Tab 从 hidden 恢复可见后再计算位置，并在高亮生效后再开始 1.8s 计时
+    const rafId = requestAnimationFrame(() => {
+      el.scrollIntoView?.({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center'
+      })
+      if (replacedTransitionClasses.length > 0) {
+        el.classList.remove(...replacedTransitionClasses)
+      }
+      el.classList.add(...addedTransitionClasses, ...addedVisualClasses)
+
+      // 先移除高亮视觉类（保留过渡类实现 500ms 平滑淡去），过渡结束后再回收过渡类并通知完成
+      fadeTimer = window.setTimeout(() => {
+        el.classList.remove(...addedVisualClasses)
+        cleanupTimer = window.setTimeout(() => {
+          el.classList.remove(...addedTransitionClasses)
+          if (replacedTransitionClasses.length > 0) {
+            el.classList.add(...replacedTransitionClasses)
+          }
+          onCompleteRef.current?.()
+        }, 500)
+      }, 1800)
+    })
 
     return () => {
       cancelAnimationFrame(rafId)
-      window.clearTimeout(timer)
-      el.classList.remove(...HIGHLIGHT_CLASSES)
+      if (fadeTimer !== undefined) {
+        window.clearTimeout(fadeTimer)
+      }
+      if (cleanupTimer !== undefined) {
+        window.clearTimeout(cleanupTimer)
+      }
+      el.classList.remove(...addedVisualClasses, ...addedTransitionClasses)
+      if (replacedTransitionClasses.length > 0) {
+        el.classList.add(...replacedTransitionClasses)
+      }
     }
   }, [containerRef, highlightedFieldKey, highlightSeq, isActive])
 }

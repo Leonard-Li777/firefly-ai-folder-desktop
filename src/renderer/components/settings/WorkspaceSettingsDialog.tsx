@@ -141,6 +141,7 @@ function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined)
   tab: WorkspaceTabId
   auditFilterMode: AuditFilterMode
   pendingBackfillSubTab?: PendingBackfillSubTab
+  initialHighlightFieldKey?: string
   isWizard: boolean
 } {
   if (!targetWorkspaceTab) {
@@ -148,6 +149,14 @@ function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined)
   }
   if (targetWorkspaceTab === 'wizard') {
     return { tab: 'maintenance', auditFilterMode: 'all', isWizard: true }
+  }
+  if (targetWorkspaceTab === 'maintenance:remove_workspace') {
+    return {
+      tab: 'maintenance',
+      auditFilterMode: 'all',
+      initialHighlightFieldKey: 'remove_workspace',
+      isWizard: false
+    }
   }
   if (targetWorkspaceTab === 'config_audit:custom') {
     return { tab: 'config_audit', auditFilterMode: 'custom', isWizard: false }
@@ -326,11 +335,15 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   const handleTabChange = (tabId: WorkspaceTabId) => {
     if (tabId === activeTab) return
-    requestLeaveAction(() => setManualTab(tabId))
+    requestLeaveAction(() => {
+      setHighlightedFieldKey(null)
+      setManualTab(tabId)
+    })
   }
 
   const handleOpenAuditWithFilter = (mode: AuditFilterMode) => {
     requestLeaveAction(() => {
+      setHighlightedFieldKey(null)
       setManualAuditFilterMode(mode)
       setManualTab('config_audit')
     })
@@ -348,6 +361,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
     const nextId = Number(val)
     if (nextId === effectiveWorkspaceId) return
     requestLeaveAction(() => {
+      setHighlightedFieldKey(null)
       setManualWorkspaceId(nextId)
       setManualWizardMode(false)
       setIsWizardDismissed(false)
@@ -357,13 +371,15 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   const handleRunWizard = () => {
     requestLeaveAction(() => {
+      setHighlightedFieldKey(null)
       setIsWizardDismissed(false)
       setManualWizardMode(true)
       setWizardStep(1)
     })
   }
 
-  // 1. 弹窗关闭时重置本次会话手动切换态与 visitedTabs，确保下次跨工作区/定向 Tab 重开零陈旧状态
+  // 1. 弹窗关闭时重置本次会话手动切换态与 visitedTabs，确保下次跨工作区/定向 Tab 重开零陈旧状态；
+  // 弹窗打开且携带子路由高亮锚点（如 maintenance:remove_workspace）时触发一次自动滚动与聚焦高亮
   useEffect(() => {
     if (!isOpen) {
       setManualWorkspaceId(null)
@@ -374,8 +390,13 @@ export const WorkspaceSettingsDialog: React.FC = () => {
       setWizardStep(1)
       setVisitedTabs(new Set())
       setHighlightedFieldKey(null)
+      return
     }
-  }, [isOpen])
+    if (routeState.initialHighlightFieldKey) {
+      setHighlightedFieldKey(routeState.initialHighlightFieldKey)
+      setHighlightSeq(prev => prev + 1)
+    }
+  }, [isOpen, routeState.initialHighlightFieldKey])
 
   // 2. 加载硬件信息（走渲染端单例缓存，避免每次打开重复 IPC）
   useEffect(() => {
@@ -1186,6 +1207,10 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           workspace={activeWorkspace}
                           onRerunWizard={handleRunWizard}
                           onConfigSaved={refreshWorkspaceData}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                          isActive={activeTab === 'maintenance'}
+                          onHighlightComplete={() => setHighlightedFieldKey(null)}
                         />
                       </Suspense>
                     </div>

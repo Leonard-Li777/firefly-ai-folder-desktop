@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react'
+import React, { useState, useMemo, useEffect, useRef, Suspense, lazy } from 'react'
 import { WorkspaceDirectory, WorkspaceConfig, parseWorkspaceConfig } from '@firefly/types'
 import { Card } from '../../ui/card'
 import { Button } from '../../ui/button'
@@ -51,10 +51,16 @@ import {
   Clock
 } from 'lucide-react'
 
+import { useAuditFieldHighlight } from './workspace-audit-helpers'
+
 export interface WorkspaceMaintenanceTabProps {
   workspace: WorkspaceDirectory
   onRerunWizard: () => void
   onConfigSaved?: () => void
+  highlightedFieldKey?: string | null
+  highlightSeq?: number
+  isActive?: boolean
+  onHighlightComplete?: () => void
 }
 
 /**
@@ -71,8 +77,20 @@ export interface WorkspaceMaintenanceTabProps {
 export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = ({
   workspace,
   onRerunWizard,
-  onConfigSaved
+  onConfigSaved,
+  highlightedFieldKey = null,
+  highlightSeq = 0,
+  isActive = true,
+  onHighlightComplete
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null)
+  useAuditFieldHighlight(
+    containerRef,
+    highlightedFieldKey,
+    highlightSeq,
+    isActive,
+    onHighlightComplete
+  )
   // 弹窗与加载状态
   const [showResetDialog, setShowResetDialog] = useState(false)
   const [isResetting, setIsResetting] = useState(false)
@@ -413,7 +431,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
   }
 
   return (
-    <div className="w-full p-6 space-y-4 overflow-y-auto max-h-full">
+    <div ref={containerRef} className="w-full p-6 space-y-4 overflow-y-auto max-h-full">
       {/* 头部说明 */}
       <div className="pb-3 border-b border-border/60">
         <h3 className="text-lg font-bold flex items-center gap-2">
@@ -715,7 +733,10 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
       </Card>
 
       {/* 6. 条目 5: 从应用中移除工作目录 */}
-      <Card className="p-4 flex items-center justify-between gap-4 border-destructive/30 bg-destructive/5 dark:bg-destructive/10 hover:border-destructive/40 transition-colors">
+      <Card
+        data-audit-field="remove_workspace"
+        className="p-4 flex items-center justify-between gap-4 border-destructive/30 bg-destructive/5 dark:bg-destructive/10 hover:border-destructive/40 transition-colors"
+      >
         <div className="flex items-start gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center shrink-0 mt-0.5">
             <Trash2 className="w-4 h-4" />

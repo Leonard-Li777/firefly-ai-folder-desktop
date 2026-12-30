@@ -161,7 +161,7 @@ export const RestrictedFeatureOverlay: React.FC<RestrictedFeatureOverlayProps> =
             onClick={() =>
               openSettings(SettingsCategory.WORKSPACE_CONFIG, {
                 workspaceId,
-                targetTab: 'maintenance'
+                targetTab: 'maintenance:remove_workspace'
               })
             }
             className="group flex flex-col p-8 rounded-2xl border-2 border-border/80 bg-card hover:border-blue-500/50 hover:shadow-md transition-all duration-200 cursor-pointer w-80 text-left relative overflow-hidden"
