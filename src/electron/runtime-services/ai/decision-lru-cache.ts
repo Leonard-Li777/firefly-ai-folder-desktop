@@ -101,16 +101,16 @@ export function buildDecisionLruCacheKey(
 }
 
 /**
- * 严格缓存门禁（T3）：
+ * 严格缓存门禁（T3 + T16）：
  * 必须同时满足：
- * - `tier === 'tier2_cpu_onnx'`
+ * - `tier === 'tier2_cpu_onnx'` 或 S3+ 达标级联 `tier === 'tier1_gpu_6gb'`
  * - 全部答案 `a.source === 'model'`（严禁 `'fallback'` / `'prototype_broadcast'` 写缓存）
  * - 全部答案无 `stateTruncated === true`
  * - 全部答案 `a.degradedReason === undefined`
  * - 全部答案 `route` 为 `'auto'` 或 `'abstain'`
  */
 export function isDecisionResultCacheable(result: DecisionBatchResult): boolean {
-  if (result.tier !== 'tier2_cpu_onnx') return false
+  if (result.tier !== 'tier2_cpu_onnx' && result.tier !== 'tier1_gpu_6gb') return false
   const answers = Object.values(result.answers)
   if (answers.length === 0) return false
   for (const a of answers) {
