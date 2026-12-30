@@ -305,4 +305,45 @@ describe('RecentDecisionTraceVault & SQLite generation-safe merge (T09 / AC-3)',
       taskId: 't2'
     })
   })
+
+  it('caps tombstones at maxTombstones and lets newer runSeq bypass old tombstone', () => {
+    const vault = new RecentDecisionTraceVault({ maxTombstones: 3 })
+    vault.pinTask('t1')
+    expect(
+      vault.put(
+        { workspaceId: 1, vdirId: 10, fileId: 1 },
+        { taskId: 't1', runSeq: 1, recommendedFolder: 'A', serializedTrace: '{"r":1}' }
+      )
+    ).toBe(true)
+
+    // Tombstone binds to inferred (taskId='t1', runSeq=1)
+    expect(vault.tombstoneFile(1, 1)).toBe(1)
+    expect(vault.get({ workspaceId: 1, vdirId: 10, fileId: 1 })).toBeUndefined()
+
+    // Same runSeq=1 is still blocked
+    expect(
+      vault.put(
+        { workspaceId: 1, vdirId: 10, fileId: 1 },
+        { taskId: 't1', runSeq: 1, recommendedFolder: 'A', serializedTrace: '{"r":1}' }
+      )
+    ).toBe(false)
+
+    // Newer runSeq=2 bypasses old tombstone and succeeds
+    expect(
+      vault.put(
+        { workspaceId: 1, vdirId: 10, fileId: 1 },
+        { taskId: 't1', runSeq: 2, recommendedFolder: 'B', serializedTrace: '{"r":2}' }
+      )
+    ).toBe(true)
+    expect(vault.get({ workspaceId: 1, vdirId: 10, fileId: 1 })?.recommendedFolder).toBe('B')
+
+    // Hard cap on tombstones (maxTombstones = 3)
+    vault.tombstoneFile(1, 10, 't1', 1)
+    vault.tombstoneFile(1, 11, 't1', 1)
+    vault.tombstoneFile(1, 12, 't1', 1)
+    vault.tombstoneFile(1, 13, 't1', 1)
+    expect(vault.getStats().tombstones).toBe(3)
+    expect(vault.isTombstoned(1, 10, 't1', 1)).toBe(false)
+    expect(vault.isTombstoned(1, 13, 't1', 1)).toBe(true)
+  })
 })

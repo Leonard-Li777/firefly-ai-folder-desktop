@@ -627,7 +627,7 @@ export class CanonicalDao {
          FROM files f
          JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
          WHERE (LOWER(wf.name) LIKE '%.lnk' OR LOWER(wf.name) LIKE '%.url')
-           AND COALESCE(CAST(json_extract(f.meta, '$.lnk_repair_version') AS INTEGER), 0) < ?
+           AND CASE WHEN json_valid(f.meta) = 1 THEN COALESCE(CAST(json_extract(f.meta, '$.lnk_repair_version') AS INTEGER), 0) ELSE 0 END < ?
          GROUP BY f.file_fingerprint
          ORDER BY f.file_fingerprint ASC
          LIMIT ?`
@@ -679,52 +679,77 @@ export class CanonicalDao {
     // 步骤 1：重跑 provenance 提取
     const prov = await deps.extractProvenance(target.filePath)
 
-    let metaObj: Record<string, unknown> = {}
-    if (row.meta) {
-      try {
-        const parsed = JSON.parse(row.meta)
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          metaObj = parsed as Record<string, unknown>
-        }
-      } catch {
-        metaObj = {}
-      }
-    }
-
-    // 步骤 2：JSON merge provenance（不提前写 lnk_repair_version）+ 清洗 <user> author 与脏尾缀
-    if (prov) {
-      const existingProv =
-        metaObj.provenance &&
-        typeof metaObj.provenance === 'object' &&
-        !Array.isArray(metaObj.provenance)
-          ? (metaObj.provenance as Record<string, unknown>)
-          : {}
-      metaObj.provenance = {
-        ...existingProv,
-        ...(prov.downloadHost !== undefined ? { downloadHost: prov.downloadHost } : {}),
-        ...(prov.targetProgram !== undefined ? { targetProgram: prov.targetProgram } : {}),
-        ...(prov.targetKind !== undefined ? { targetKind: prov.targetKind } : {}),
-        ...(prov.shortcutDescription !== undefined
-          ? { shortcutDescription: prov.shortcutDescription }
-          : {}),
-        ...(prov.fileDescription !== undefined ? { fileDescription: prov.fileDescription } : {}),
-        ...(prov.productName !== undefined ? { productName: prov.productName } : {})
-      }
-    }
-
-    const authorCleaned = isUserPathSegmentAuthor(row.author, target.filePath)
-    const nextAuthor = authorCleaned ? null : row.author
-
-    const nextSmartName = row.smart_name ? denoiseShortcutName(row.smart_name) : row.smart_name
-    const smartNameDenoised = Boolean(row.smart_name && nextSmartName !== row.smart_name)
-
-    // 步骤 2 & 步骤 3 在同一事务内执行（严禁提前写入 lnk_repair_version）
+    // 步骤 2 & 步骤 3 在同一事务内执行：事务内重读最新行做字段级 merge（严禁提前写入 lnk_repair_version）
     let deletedAiTags = 0
     let deletedRuleTags = 0
+    let authorCleaned = false
+    let smartNameDenoised = false
+    let rowExists = true
     const txStep2And3 = this.db.transaction(() => {
+      const latestRow = this.db
+        .prepare(`SELECT meta, author, smart_name FROM files WHERE file_fingerprint = ?`)
+        .get(target.fileFingerprint) as
+        | { meta: string | null; author: string | null; smart_name: string | null }
+        | undefined
+      if (!latestRow) {
+        rowExists = false
+        return
+      }
+
+      let metaObj: Record<string, unknown> = {}
+      let metaCorrupt = false
+      if (latestRow.meta) {
+        try {
+          const parsed = JSON.parse(latestRow.meta)
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            metaObj = parsed as Record<string, unknown>
+          } else {
+            metaCorrupt = true
+            console.warn(
+              `[CanonicalDao] repairSingleShortcut encountered non-object meta JSON for ${target.fileFingerprint}; preserving raw meta`
+            )
+          }
+        } catch (err) {
+          metaCorrupt = true
+          console.warn(
+            `[CanonicalDao] repairSingleShortcut encountered invalid meta JSON for ${target.fileFingerprint}; preserving raw meta:`,
+            err
+          )
+        }
+      }
+
+      if (!metaCorrupt && prov) {
+        const existingProv =
+          metaObj.provenance &&
+          typeof metaObj.provenance === 'object' &&
+          !Array.isArray(metaObj.provenance)
+            ? (metaObj.provenance as Record<string, unknown>)
+            : {}
+        metaObj.provenance = {
+          ...existingProv,
+          ...(prov.downloadHost !== undefined ? { downloadHost: prov.downloadHost } : {}),
+          ...(prov.targetProgram !== undefined ? { targetProgram: prov.targetProgram } : {}),
+          ...(prov.targetKind !== undefined ? { targetKind: prov.targetKind } : {}),
+          ...(prov.shortcutDescription !== undefined
+            ? { shortcutDescription: prov.shortcutDescription }
+            : {}),
+          ...(prov.fileDescription !== undefined ? { fileDescription: prov.fileDescription } : {}),
+          ...(prov.productName !== undefined ? { productName: prov.productName } : {})
+        }
+      }
+
+      authorCleaned = isUserPathSegmentAuthor(latestRow.author, target.filePath)
+      const nextAuthor = authorCleaned ? null : latestRow.author
+
+      const nextSmartName = latestRow.smart_name
+        ? denoiseShortcutName(latestRow.smart_name)
+        : latestRow.smart_name
+      smartNameDenoised = Boolean(latestRow.smart_name && nextSmartName !== latestRow.smart_name)
+
+      const nextMetaStr = metaCorrupt ? latestRow.meta : JSON.stringify(metaObj)
       this.db
         .prepare(`UPDATE files SET meta = ?, author = ?, smart_name = ? WHERE file_fingerprint = ?`)
-        .run(JSON.stringify(metaObj), nextAuthor, nextSmartName, target.fileFingerprint)
+        .run(nextMetaStr, nextAuthor, nextSmartName, target.fileFingerprint)
 
       // 严格按实测库真相：经 file_fingerprint 关联删除 source IN ('ai', 'rule')，保留 'user'
       const delAi = this.db
@@ -737,6 +762,17 @@ export class CanonicalDao {
       deletedRuleTags = delRule.changes
     })
     txStep2And3()
+
+    if (!rowExists) {
+      return {
+        fileFingerprint: target.fileFingerprint,
+        repaired: false,
+        authorCleaned: false,
+        deletedAiTags: 0,
+        deletedRuleTags: 0,
+        smartNameDenoised: false
+      }
+    }
 
     // 步骤 4：重建 canonical_text 并触发定向重嵌；仅成功后才同事务写入 lnk_repair_version
     await deps.rebuildAndReembed(target.fileFingerprint)

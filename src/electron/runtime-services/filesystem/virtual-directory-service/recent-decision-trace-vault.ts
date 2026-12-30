@@ -2,8 +2,15 @@ import type Database from 'better-sqlite3'
 import { logger, LogCategory } from '@firefly/shared'
 
 export const DECISION_TRACE_VAULT_MAX_ENTRIES = 20_000 as const
+export const DECISION_TRACE_VAULT_MAX_TOMBSTONES = 20_000 as const
 export const DECISION_TRACE_VAULT_RELEASE_TTL_MS = 30 * 60 * 1000 // 30 minutes
 export const DECISION_TRACE_VAULT_TOMBSTONE_TTL_MS = 30 * 60 * 1000
+
+interface TombstoneRecord {
+  expiresAtMs: number
+  taskId?: string
+  runSeq?: number
+}
 
 export interface DecisionTraceVaultKey {
   workspaceId: number | string
@@ -67,17 +74,19 @@ function buildTombstoneKey(workspaceId: number | string, fileId: number): string
  */
 export class RecentDecisionTraceVault {
   private readonly maxEntries: number
+  private readonly maxTombstones: number
   private readonly releaseTtlMs: number
   private readonly tombstoneTtlMs: number
   private readonly now: () => number
   private readonly entries = new Map<string, DecisionTraceVaultEntry>()
   private readonly activeTasks = new Set<string>()
   private readonly runSeqByScope = new Map<string, number>()
-  private readonly tombstones = new Map<string, number>()
+  private readonly tombstones = new Map<string, TombstoneRecord>()
   private droppedOnFullCount = 0
 
   constructor(options?: {
     maxEntries?: number
+    maxTombstones?: number
     releaseTtlMs?: number
     tombstoneTtlMs?: number
     now?: () => number
@@ -88,6 +97,12 @@ export class RecentDecisionTraceVault {
       options.maxEntries > 0
         ? Math.floor(options.maxEntries)
         : DECISION_TRACE_VAULT_MAX_ENTRIES
+    this.maxTombstones =
+      typeof options?.maxTombstones === 'number' &&
+      Number.isFinite(options.maxTombstones) &&
+      options.maxTombstones > 0
+        ? Math.floor(options.maxTombstones)
+        : DECISION_TRACE_VAULT_MAX_TOMBSTONES
     this.releaseTtlMs = options?.releaseTtlMs ?? DECISION_TRACE_VAULT_RELEASE_TTL_MS
     this.tombstoneTtlMs = options?.tombstoneTtlMs ?? DECISION_TRACE_VAULT_TOMBSTONE_TTL_MS
     this.now = options?.now ?? (() => Date.now())
@@ -130,30 +145,71 @@ export class RecentDecisionTraceVault {
 
   /**
    * 写入 per-key 墓碑并逐出 `(workspaceId, fileId)` 对应的所有缓存 trace。
+   * 绑定 `(taskId, runSeq)`：若未显式传入，则从被逐出的最新条目推断；
+   * 后续新仲裁趟次（`runSeq` 严格递增）不会被旧拖改墓碑静默吞掉。
    * 严禁递增任务级 `runSeq`，确保同任务兄弟文件 trace 不受影响。
    */
-  public tombstoneFile(workspaceId: number | string, fileId: number): number {
+  public tombstoneFile(
+    workspaceId: number | string,
+    fileId: number,
+    taskId?: string,
+    runSeq?: number
+  ): number {
     const tKey = buildTombstoneKey(workspaceId, fileId)
-    this.tombstones.set(tKey, this.now() + this.tombstoneTtlMs)
     const prefix = `${String(workspaceId)}::`
     const suffix = `::${fileId}`
     let evicted = 0
-    for (const key of Array.from(this.entries.keys())) {
+    let inferredTaskId = taskId
+    let inferredRunSeq = runSeq
+    for (const [key, entry] of Array.from(this.entries.entries())) {
       if (key.startsWith(prefix) && key.endsWith(suffix)) {
+        if (inferredRunSeq === undefined || entry.runSeq > inferredRunSeq) {
+          inferredRunSeq = entry.runSeq
+          inferredTaskId = taskId ?? entry.taskId
+        }
         this.entries.delete(key)
         evicted += 1
       }
     }
+    if (this.tombstones.has(tKey)) {
+      this.tombstones.delete(tKey)
+    } else if (this.tombstones.size >= this.maxTombstones) {
+      const oldestKey = this.tombstones.keys().next().value
+      if (oldestKey !== undefined) {
+        this.tombstones.delete(oldestKey)
+      }
+    }
+    this.tombstones.set(tKey, {
+      expiresAtMs: this.now() + this.tombstoneTtlMs,
+      taskId: inferredTaskId,
+      runSeq: inferredRunSeq
+    })
     return evicted
   }
 
-  public isTombstoned(workspaceId: number | string, fileId: number): boolean {
+  public isTombstoned(
+    workspaceId: number | string,
+    fileId: number,
+    taskId?: string,
+    runSeq?: number
+  ): boolean {
     const tKey = buildTombstoneKey(workspaceId, fileId)
-    const exp = this.tombstones.get(tKey)
-    if (exp === undefined) return false
-    if (this.now() >= exp) {
+    const tomb = this.tombstones.get(tKey)
+    if (tomb === undefined) return false
+    if (this.now() >= tomb.expiresAtMs) {
       this.tombstones.delete(tKey)
       return false
+    }
+    // 墓碑绑定 (taskId, runSeq)：新仲裁趟次（runSeq 严格递增）不受旧拖改墓碑影响
+    if (tomb.runSeq !== undefined && runSeq !== undefined) {
+      if (runSeq > tomb.runSeq) {
+        this.tombstones.delete(tKey)
+        return false
+      }
+      if (tomb.taskId !== undefined && taskId !== undefined && taskId !== tomb.taskId) {
+        return runSeq <= tomb.runSeq
+      }
+      return runSeq <= tomb.runSeq
     }
     return true
   }
@@ -165,8 +221,8 @@ export class RecentDecisionTraceVault {
         this.entries.delete(key)
       }
     }
-    for (const [tKey, exp] of Array.from(this.tombstones.entries())) {
-      if (current >= exp) {
+    for (const [tKey, tomb] of Array.from(this.tombstones.entries())) {
+      if (current >= tomb.expiresAtMs) {
         this.tombstones.delete(tKey)
       }
     }
@@ -192,7 +248,7 @@ export class RecentDecisionTraceVault {
     }
   ): boolean {
     this.pruneExpired()
-    if (this.isTombstoned(key.workspaceId, key.fileId)) {
+    if (this.isTombstoned(key.workspaceId, key.fileId, payload.taskId, payload.runSeq)) {
       return false
     }
     const mapKey = buildEntryKey(key.workspaceId, key.vdirId, key.fileId)
@@ -224,10 +280,14 @@ export class RecentDecisionTraceVault {
   }
 
   public get(key: DecisionTraceVaultKey): DecisionTraceVaultEntry | undefined {
-    this.pruneExpired()
     const mapKey = buildEntryKey(key.workspaceId, key.vdirId, key.fileId)
     const entry = this.entries.get(mapKey)
     if (!entry) return undefined
+    // O(1) lazy single-key expiration check (avoid full Array.from scan on every get)
+    if (!entry.pinned && entry.expiresAtMs !== null && this.now() >= entry.expiresAtMs) {
+      this.entries.delete(mapKey)
+      return undefined
+    }
     // Refresh LRU position
     this.entries.delete(mapKey)
     this.entries.set(mapKey, entry)

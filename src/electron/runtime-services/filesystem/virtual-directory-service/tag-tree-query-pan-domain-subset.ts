@@ -34,6 +34,7 @@ import {
   getGroupRootCode,
   getPanClusterGeneration,
   inFlightClusterDomainMap,
+  isTagUnembeddableInSession,
   loadCachedTagEmbeddings,
   panDimensionClusterCache,
   releaseOmniClusterSlot,
@@ -235,7 +236,64 @@ export const tagTreeQueryPanDomainSubsetMixin = {
           embeddingProfile,
           embeddingDim,
           embeddingModelFingerprint,
-          loadAllMissingTagCandidates: async () => missingTags,
+          loadAllMissingTagCandidates: async () => {
+            const byKey = new Map<string, { tagKey: string; text: string }>()
+            for (const m of missingTags) {
+              if (m.tagKey && !isTagUnembeddableInSession(embeddingModelFingerprint, m.tagKey)) {
+                byKey.set(m.tagKey, m)
+              }
+            }
+            if (this.db && typeof this.db.prepare === 'function') {
+              try {
+                const wsNum = wsKey !== undefined ? Number(wsKey) : NaN
+                const sql =
+                  wsKey !== undefined && Number.isFinite(wsNum)
+                    ? `SELECT DISTINCT ftr.tag_code AS tag_key, COALESCE(NULLIF(TRIM(ft.name), ''), ftr.tag_code) AS tag_text
+                       FROM file_tag_relations ftr
+                       JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                       LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
+                       LEFT JOIN tag_embeddings te
+                         ON te.tag_key = ftr.tag_code
+                        AND te.embedding_profile = ?
+                        AND te.embedding_dim = ?
+                       WHERE wf.workspace_id = ?
+                         AND te.tag_key IS NULL
+                         AND ftr.tag_code IS NOT NULL
+                         AND TRIM(ftr.tag_code) != ''`
+                    : `SELECT DISTINCT ftr.tag_code AS tag_key, COALESCE(NULLIF(TRIM(ft.name), ''), ftr.tag_code) AS tag_text
+                       FROM file_tag_relations ftr
+                       LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
+                       LEFT JOIN tag_embeddings te
+                         ON te.tag_key = ftr.tag_code
+                        AND te.embedding_profile = ?
+                        AND te.embedding_dim = ?
+                       WHERE te.tag_key IS NULL
+                         AND ftr.tag_code IS NOT NULL
+                         AND TRIM(ftr.tag_code) != ''`
+                const rows = (
+                  wsKey !== undefined && Number.isFinite(wsNum)
+                    ? this.db.prepare(sql).all(embeddingProfile, embeddingDim, wsNum)
+                    : this.db.prepare(sql).all(embeddingProfile, embeddingDim)
+                ) as Array<{ tag_key?: string; tag_text?: string }>
+                for (const row of rows ?? []) {
+                  const tagKey = (row.tag_key ?? '').trim()
+                  const text = (row.tag_text ?? tagKey).trim()
+                  if (
+                    !tagKey ||
+                    !text ||
+                    byKey.has(tagKey) ||
+                    isTagUnembeddableInSession(embeddingModelFingerprint, tagKey)
+                  ) {
+                    continue
+                  }
+                  byKey.set(tagKey, { tagKey, text })
+                }
+              } catch {
+                // 轻量测试库/表缺失时安全回退当前域 missingTags
+              }
+            }
+            return Array.from(byKey.values())
+          },
           runBackfill: async candidates => {
             const res = await embedAndCacheMissingTags({
               db: this.db,
@@ -439,23 +497,25 @@ export const tagTreeQueryPanDomainSubsetMixin = {
                   domain,
                   activeFpSet
                 )
-                // W5.1 / T11: 'pending' 哨兵或代次变更时严禁写入 pan_cluster_snapshots
-                if (!isPendingModelFingerprint && getPanClusterGeneration() === callGeneration) {
-                  savePanClusterSnapshots(
-                    this.db,
-                    wsKey,
-                    rootGroupCode,
-                    domain,
-                    embeddingProfile,
-                    mergedWithOverrides
-                  )
+                // W5.1 / T11: 'pending' 哨兵或代次变更时严禁写入 pan_cluster_snapshots 与内存缓存
+                if (getPanClusterGeneration() === callGeneration) {
+                  if (!isPendingModelFingerprint) {
+                    savePanClusterSnapshots(
+                      this.db,
+                      wsKey,
+                      rootGroupCode,
+                      domain,
+                      embeddingProfile,
+                      mergedWithOverrides
+                    )
+                  }
+                  setPanClusterCacheEntry(cacheKey, {
+                    clusters: mergedWithOverrides,
+                    isFromOmni: true,
+                    omniAttempted: true,
+                    timestamp: Date.now()
+                  })
                 }
-                setPanClusterCacheEntry(cacheKey, {
-                  clusters: mergedWithOverrides,
-                  isFromOmni: true,
-                  omniAttempted: true,
-                  timestamp: Date.now()
-                })
                 resolvedPlan = mergedWithOverrides
               } finally {
                 releaseOmniClusterSlot()
@@ -630,14 +690,16 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         )
       }
 
-      // 真 LRU 写入聚类缓存（满 200 条淘汰最旧条目，严禁整表 .clear()）
-      setPanClusterCacheEntry(cacheKey, {
-        clusters: planClusters,
-        timestamp: Date.now(),
-        omniAttempted,
-        isFromOmni: isOmniClustered,
-        omniAttemptFailedAt: omniAttemptFailed ? Date.now() : undefined
-      })
+      // 真 LRU 写入聚类缓存（满 200 条淘汰最旧条目，严禁整表 .clear()；旧代次严禁污染内存缓存）
+      if (getPanClusterGeneration() === callGeneration) {
+        setPanClusterCacheEntry(cacheKey, {
+          clusters: planClusters,
+          timestamp: Date.now(),
+          omniAttempted,
+          isFromOmni: isOmniClustered,
+          omniAttemptFailedAt: omniAttemptFailed ? Date.now() : undefined
+        })
+      }
 
       return planClusters
     })().finally(() => {
