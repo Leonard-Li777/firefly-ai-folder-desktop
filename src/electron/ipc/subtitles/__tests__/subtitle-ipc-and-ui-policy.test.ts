@@ -659,4 +659,170 @@ describe('Ticket 06 — Electron IPC 闭环、webContents 自动 GC、渲染桥�
 
     await svc.stopSession({ sessionId: res.sessionId })
   })
+
+  it('P0 窗口泵跑完全片后即使未调用 stopSession，也自动释放 Broker 独占租约与分析队列 GPU 让路锁，且 seek 不重复抢占', async () => {
+    const foregroundEvents: boolean[] = []
+    const acquireSlot = vi.fn(async () => ({ grant: { mode: 'exclusive' } }))
+    const releaseSlot = vi.fn(async () => {})
+    const heartbeatSlot = vi.fn(async () => {})
+    const svc = new SubtitleRuntimeService({
+      db,
+      bilingualSupported: true,
+      asrEngine: new MockAsrEngine({
+        delayMs: 5,
+        cues: [{ startMs: 1000, endMs: 4000, text: 'hello world' }]
+      }),
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      resolveVideoDurationMs: async () => 12_000,
+      onForegroundStateChanged: active => {
+        foregroundEvents.push(active)
+      },
+      mtBrokerClient: {
+        acquireSlot,
+        releaseSlot,
+        heartbeatSlot,
+        checkCoexistence: async () => ({
+          canCoexist: false,
+          remainingAfterMtMb: 1800,
+          minHeadroomMb: 3072,
+          translationWorkerRunning: false
+        }),
+        checkDiscreteGpuFullPrefetchEligible: async () => ({
+          eligible: true,
+          activeBackend: 'cuda134',
+          freeVramMb: 3990,
+          minHeadroomMb: 3072
+        })
+      },
+      broadcaster: {
+        sendCuePatch: () => {},
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      }
+    })
+
+    const res = await svc.startSession(99, {
+      workspaceId: 1,
+      fileFingerprint: 'fp_pump_complete_auto_release',
+      filePath: 'D:\\short-video.mp4',
+      srcLang: 'en',
+      tgtLang: 'zh-CN',
+      bilingualMode: false,
+      playheadMs: 0
+    })
+    expect(res.sessionId).toBeTruthy()
+    expect(acquireSlot).toHaveBeenCalledTimes(1)
+
+    await new Promise(r => setTimeout(r, 120))
+
+    expect(releaseSlot).toHaveBeenCalledWith('subtitle_p0_realtime')
+    expect(svc.isP0Active()).toBe(false)
+    expect(foregroundEvents[foregroundEvents.length - 1]).toBe(false)
+
+    // 全片已完成后在同一挂载会话内 seek，不应重新抢占 Broker 槽位
+    svc.seek({ sessionId: res.sessionId, positionMs: 3000 })
+    await new Promise(r => setTimeout(r, 50))
+    expect(acquireSlot).toHaveBeenCalledTimes(1)
+
+    await svc.stopSession({ sessionId: res.sessionId })
+  })
+
+  it('局部视频从片中起播并释放租约后，seek 回片头会按需重申请槽位，若重申请失败则双语模式立即早退不空跑翻译', async () => {
+    const translationSetupMod =
+      await import('../../../runtime-services/ai/translation-model-setup-service')
+    const setupSpy = vi
+      .spyOn(translationSetupMod.getTranslationModelSetupService(), 'resolveModelsDirDetailed')
+      .mockResolvedValue({
+        modelsDir: 'D:\\mock-models',
+        source: 'engine_profile',
+        authoritative: true
+      })
+    const installedSpy = vi
+      .spyOn(translationSetupMod, 'resolveInstalledTranslationModelPaths')
+      .mockReturnValue({
+        modelDir: 'D:\\mock-models\\_translation\\hy-mt3-1.8b',
+        modelPath: 'D:\\mock-models\\_translation\\hy-mt3-1.8b\\Hy-MT3-1.8B-Q4_K_M.gguf',
+        chatTemplatePath: 'D:\\mock-models\\_translation\\hy-mt3-1.8b\\chat_template.jinja',
+        tokenizerPath: 'D:\\mock-models\\_translation\\hy-mt3-1.8b\\tokenizer.json',
+        tokenizerConfigPath: 'D:\\mock-models\\_translation\\hy-mt3-1.8b\\tokenizer_config.json',
+        relativeModelId: '_translation/hy-mt3-1.8b/Hy-MT3-1.8B-Q4_K_M.gguf'
+      })
+
+    let acquireAttempts = 0
+    const acquireSlot = vi.fn(async () => {
+      acquireAttempts++
+      // 首次 startSession 成功，第二次 seek 重申请模拟引擎忙碌失败
+      if (acquireAttempts === 1) {
+        return { grant: { mode: 'exclusive' } }
+      }
+      throw new Error('ERR_ENGINE_BUSY')
+    })
+    const releaseSlot = vi.fn(async () => {})
+    const heartbeatSlot = vi.fn(async () => {})
+    const asrEngine = new MockAsrEngine({
+      delayMs: 5,
+      cues: [{ startMs: 1000, endMs: 4000, text: 'mid segment text' }]
+    })
+    const asrSpy = vi.spyOn(asrEngine, 'transcribeWindow')
+    const svc = new SubtitleRuntimeService({
+      db,
+      bilingualSupported: true,
+      asrEngine,
+      mtEngine: new MockMtEngine({ ttftDelayMs: 5, tailDelayMs: 5 }),
+      resolveVideoDurationMs: async () => 30_000,
+      mtBrokerClient: {
+        acquireSlot,
+        releaseSlot,
+        heartbeatSlot,
+        checkCoexistence: async () => ({
+          canCoexist: false,
+          remainingAfterMtMb: 1800,
+          minHeadroomMb: 3072,
+          translationWorkerRunning: false
+        }),
+        checkDiscreteGpuFullPrefetchEligible: async () => ({
+          eligible: false,
+          activeBackend: null,
+          freeVramMb: 1800,
+          minHeadroomMb: 3072
+        })
+      },
+      broadcaster: {
+        sendCuePatch: () => {},
+        broadcastJobProgress: () => {},
+        broadcastJobRemoved: () => {}
+      }
+    })
+
+    try {
+      // 从片中 20s 起播且非全量预取，跑完 [18s, 30s] 后释放槽位但不标记全片完成
+      const res = await svc.startSession(100, {
+        workspaceId: 1,
+        fileFingerprint: 'fp_partial_seek_reacquire',
+        filePath: 'D:\\partial-video.mp4',
+        srcLang: 'en',
+        tgtLang: 'zh-CN',
+        bilingualMode: true,
+        playheadMs: 20_000
+      })
+      expect(res.sessionId).toBeTruthy()
+      expect(acquireSlot).toHaveBeenCalledTimes(1)
+
+      await new Promise(r => setTimeout(r, 150))
+      expect(releaseSlot).toHaveBeenCalledWith('subtitle_p0_realtime')
+      const asrCallsBeforeSeek = asrSpy.mock.calls.length
+      expect(asrCallsBeforeSeek).toBeGreaterThan(0)
+
+      // seek 回片头触发重申请槽位；重申请失败后应立即早退，不再进入窗口泵送
+      svc.seek({ sessionId: res.sessionId, positionMs: 0 })
+      await new Promise(r => setTimeout(r, 120))
+      expect(acquireSlot).toHaveBeenCalledTimes(2)
+      expect(asrSpy.mock.calls.length).toBe(asrCallsBeforeSeek)
+
+      await svc.stopSession({ sessionId: res.sessionId })
+    } finally {
+      setupSpy.mockRestore()
+      installedSpy.mockRestore()
+    }
+  })
 })

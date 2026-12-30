@@ -210,6 +210,7 @@ export class SubtitleRuntimeService {
   private inFlightStartCount = 0
   private windowDestroyedSeq = 0
   private p0PumpAbortController: AbortController | null = null
+  private p0FullVideoCompletedSessionId: string | null = null
   private p0AnchorPlaybackMs = 0
   private p0AnchorWallMs = 0
   private p0SessionDurationMs = 3_600_000
@@ -488,11 +489,33 @@ export class SubtitleRuntimeService {
     }
   }
 
-  private async releaseP0BrokerSlotIfIdle(): Promise<void> {
+  private async releaseP0BrokerSlotIfIdle(
+    allowWhileSessionMounted = false,
+    expectedSession?: { sessionId: string; sessionEpoch: number }
+  ): Promise<void> {
     if (this.p0BrokerAcquireInFlight) {
       await this.p0BrokerAcquireInFlight.catch(() => {})
     }
-    if (this.inFlightStartCount > 0 || this.p0Manager.isSubtitleForegroundActive()) return
+    if (this.inFlightStartCount > 0) {
+      return
+    }
+    if (allowWhileSessionMounted) {
+      if (this.p0PumpAbortController !== null) {
+        return
+      }
+      if (expectedSession) {
+        const active = this.p0Manager.getActiveSessionInfo()
+        if (
+          !active ||
+          active.sessionId !== expectedSession.sessionId ||
+          active.sessionEpoch !== expectedSession.sessionEpoch
+        ) {
+          return
+        }
+      }
+    } else if (this.p0Manager.isSubtitleForegroundActive()) {
+      return
+    }
     const shouldHoldForSidecarReclaim = this.translationSidecarReclaim.isSidecarActive()
     this.p0CoexistMode = false
     this.p0GpuFullPrefetchEnabled = false
@@ -530,6 +553,40 @@ export class SubtitleRuntimeService {
     }
   }
 
+  /**
+   * 窗口泵送正常跑完退出后立即回收 P0 独占租约与分析队列 GPU 让路锁，
+   * 避免视频预览仍挂载但已无翻译推理时持续占锁阻塞 WeMM 与分析队列自动调度。
+   * @pitfall: 必须保留泵送完成自动释放及 await 后 sessionId/sessionEpoch/p0PumpAbortController 复核 | 禁改后果：视频预览停留挂载时 subtitle_p0_realtime 独占租约与分析队列 GPU 让路锁永久泄漏，导致 WeMM 报 ERR_ENGINE_BUSY 且主分析队列停止自动调度；删去复核会在 seek 重泵时误释新泵槽位 | 详见：docs/retro/PITFALLS.md §2
+   */
+  private async releaseP0LeasesAfterPumpComplete(
+    sessionId: string,
+    sessionEpoch: number
+  ): Promise<void> {
+    if (this.inFlightStartCount > 0 || this.p0PumpAbortController !== null) return
+    const active = this.p0Manager.getActiveSessionInfo()
+    if (!active || active.sessionId !== sessionId || active.sessionEpoch !== sessionEpoch) {
+      return
+    }
+    const hadExclusiveHold = this.p0BrokerSlotHeld || this.activeP0Lease !== null
+    await this.releaseP0BrokerSlotIfIdle(true, { sessionId, sessionEpoch })
+    const activeAfter = this.p0Manager.getActiveSessionInfo()
+    if (
+      this.inFlightStartCount === 0 &&
+      this.p0PumpAbortController === null &&
+      activeAfter &&
+      activeAfter.sessionId === sessionId &&
+      activeAfter.sessionEpoch === sessionEpoch
+    ) {
+      await this.deps.onForegroundStateChanged?.(false)
+      if (hadExclusiveHold) {
+        logger.info(
+          LogCategory.MAIN,
+          `[SubtitleRuntime] P0 窗口泵送完成，已自动释放前台独占租约与分析队列 GPU 让路锁 (session=${sessionId})`
+        )
+      }
+    }
+  }
+
   private startP0WindowPump(
     sessionId: string,
     sessionEpoch: number,
@@ -552,6 +609,11 @@ export class SubtitleRuntimeService {
     ).finally(() => {
       if (this.p0PumpAbortController === controller) {
         this.p0PumpAbortController = null
+      }
+      if (!controller.signal.aborted) {
+        void this.releaseP0LeasesAfterPumpComplete(sessionId, sessionEpoch).catch(err => {
+          logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 泵送完成后自动释放租约失败:', err)
+        })
       }
     })
   }
@@ -760,6 +822,35 @@ export class SubtitleRuntimeService {
     let wrappedToHead = false
     let consecutiveErrors = 0
     let consecutiveEmpty = 0
+    let skippedErrorWindow = false
+
+    // 若前序泵送已完成并释放了独占租约，用户拖动进度条触发重泵时按需重新申请槽位
+    if (
+      !signal.aborted &&
+      this.managedMtBrokerClient &&
+      !this.p0BrokerSlotHeld &&
+      !this.p0CoexistMode &&
+      cursorMs < segmentEndMs
+    ) {
+      const acquired = await this.acquireP0BrokerSlot(
+        !this.p0ActiveBilingualMode,
+        this.p0ActiveWorkspaceId ?? 0,
+        this.p0ActiveChatTemplatePath
+      ).catch(err => {
+        logger.warn(LogCategory.MAIN, '[SubtitleRuntime] 重泵按需申请翻译槽位失败:', err)
+        return false
+      })
+      if (signal.aborted) {
+        return
+      }
+      if (!acquired && this.p0ActiveBilingualMode) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[SubtitleRuntime] 重泵未能重新获取翻译槽位，终止本次窗口泵送 (session=${sessionId})`
+        )
+        return
+      }
+    }
 
     while (!signal.aborted && cursorMs < segmentEndMs) {
       const active = this.p0Manager.getActiveSessionInfo()
@@ -918,9 +1009,23 @@ export class SubtitleRuntimeService {
         if (consecutiveErrors >= 3) {
           cursorMs = coreEndMs
           consecutiveErrors = 0
+          skippedErrorWindow = true
         }
         await sleepAbortable(RETRY_DELAY_MS)
       }
+    }
+
+    const activeAtEnd = this.p0Manager.getActiveSessionInfo()
+    if (
+      !signal.aborted &&
+      !skippedErrorWindow &&
+      cursorMs >= segmentEndMs &&
+      (initialCursorMs === 0 || wrappedToHead) &&
+      consecutiveEmpty < MAX_CONSECUTIVE_EMPTY &&
+      activeAtEnd?.sessionId === sessionId &&
+      activeAtEnd?.sessionEpoch === sessionEpoch
+    ) {
+      this.p0FullVideoCompletedSessionId = sessionId
     }
   }
 
@@ -930,6 +1035,7 @@ export class SubtitleRuntimeService {
   ): Promise<SubtitleStartSessionResponse> {
     const myStartSeq = ++this.startSessionSeq
     const destroyedSeqBefore = this.windowDestroyedSeq
+    this.p0FullVideoCompletedSessionId = null
     this.inFlightStartCount++
     let shouldReleaseOnExit = false
 
@@ -1272,6 +1378,9 @@ export class SubtitleRuntimeService {
   public async stopSession(req: SubtitleStopSessionRequest): Promise<{ success: boolean }> {
     const windowId = this.sessionWindowMap.get(req.sessionId)
     this.sessionWindowMap.delete(req.sessionId)
+    if (this.p0FullVideoCompletedSessionId === req.sessionId) {
+      this.p0FullVideoCompletedSessionId = null
+    }
     if (this.inFlightStartCount === 0) {
       this.stopP0WindowPump()
     }
@@ -1299,6 +1408,7 @@ export class SubtitleRuntimeService {
     }
     await this.p0Manager.stopSessionByWindow(windowId)
     if (this.inFlightStartCount === 0 && !this.p0Manager.isSubtitleForegroundActive()) {
+      this.p0FullVideoCompletedSessionId = null
       this.stopP0WindowPump()
       await this.releaseP0BrokerSlotIfIdle()
       await this.deps.onForegroundStateChanged?.(false)
@@ -1308,7 +1418,11 @@ export class SubtitleRuntimeService {
   public seek(req: SubtitleSeekRequest): SubtitleSeekResponse {
     this.stopP0WindowPump()
     const nextEpoch = this.p0Manager.seek(req.sessionId, req.positionMs)
-    if (nextEpoch !== null && this.p0Manager.isSubtitleForegroundActive()) {
+    if (
+      nextEpoch !== null &&
+      this.p0Manager.isSubtitleForegroundActive() &&
+      this.p0FullVideoCompletedSessionId !== req.sessionId
+    ) {
       // 超长影片（>60 分钟）回退默认时长时，确保 seek 位置之后至少还有可泵送窗口
       this.p0SessionDurationMs = Math.max(this.p0SessionDurationMs, req.positionMs + 600_000)
       this.startP0WindowPump(req.sessionId, nextEpoch, req.positionMs, this.p0SessionDurationMs)

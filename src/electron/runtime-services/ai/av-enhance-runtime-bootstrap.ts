@@ -799,7 +799,15 @@ function extractEngineErrorReason(raw: unknown, fallback: string): string {
   const rec = raw as Record<string, unknown>
   if (rec.error && typeof rec.error === 'object') {
     const errObj = rec.error as Record<string, unknown>
-    if (typeof errObj.code === 'string' && errObj.code.length > 0) return errObj.code
+    if (typeof errObj.code === 'string' && errObj.code.length > 0) {
+      if (errObj.code === 'ERR_ENGINE_BUSY' && typeof errObj.message === 'string') {
+        const holderMatch = /\(holder=([^)\s]+)\)/.exec(errObj.message)
+        if (holderMatch?.[1]) {
+          return `${errObj.code}:${holderMatch[1]}`
+        }
+      }
+      return errObj.code
+    }
     if (typeof errObj.message === 'string' && errObj.message.length > 0) return errObj.message
   }
   if (typeof rec.error === 'string' && rec.error.length > 0) return rec.error

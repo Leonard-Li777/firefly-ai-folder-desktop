@@ -588,6 +588,32 @@ describe('av-enhance-runtime-bootstrap', () => {
     expect(leaseRes.holdingWorkspaceId).toBe('ws-holder-99')
   })
 
+  it('acquireLease 返回 ERR_ENGINE_BUSY 且 message 携带 holder 时在 reason 中透传 holder', async () => {
+    const fakeFetch = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: {
+            code: 'ERR_ENGINE_BUSY',
+            message:
+              'ERR_ENGINE_BUSY: active model broker lease (holder=subtitle_p0_realtime), refusing WeMM acquire'
+          }
+        }),
+        { status: 409, headers: { 'Content-Type': 'application/json' } }
+      )
+    })
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token',
+      fetchImpl: fakeFetch as any
+    })
+    const arbiter = (rt.orchestrator as any).vramArbiter
+    const leaseRes = await arbiter.acquireLease('1', 'wemm-job-subtitle-busy', 60)
+    expect(leaseRes.granted).toBe(false)
+    expect(leaseRes.reason).toBe('ERR_ENGINE_BUSY:subtitle_p0_realtime')
+  })
+
   it('embedQueryText 在 wakeEngineForProfile 返回 false 时直接抛出原始错误且不重试', async () => {
     const wakeEngineForProfile = vi.fn().mockResolvedValue(false)
     const rt = createAvEnhanceIpcRuntime(db, {
