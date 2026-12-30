@@ -822,6 +822,10 @@ export class VirtualDirectoryService {
 
       const tx = db.transaction(() => {
         for (const row of rows) {
+          if (vault.isTombstoned(workspaceId, row.fileId, commitTaskId, commitRunSeq)) {
+            results[row.fileId] = { status: 'skipped_mismatch_entry', reason: 'tombstoned' }
+            continue
+          }
           const entry = vault.get({
             workspaceId,
             vdirId: virtualDirectoryId,

@@ -335,8 +335,16 @@ export async function flushVirtualDirectoryDelta(
         for (const item of filesToWrite) {
           affectedFileIds.add(item.fileId)
         }
+        const tombstoneRunSeq =
+          activeGen?.runSeq ??
+          recentDecisionTraceVault.getCurrentRunSeq(tombstoneWsId, virtualDirectoryId)
         for (const fid of affectedFileIds) {
-          recentDecisionTraceVault.tombstoneFile(tombstoneWsId, fid)
+          recentDecisionTraceVault.tombstoneFile(
+            tombstoneWsId,
+            fid,
+            activeGen?.taskId,
+            tombstoneRunSeq
+          )
         }
       }
     }
@@ -1125,6 +1133,9 @@ export function registerVirtualDirectoryOrganizeIpc() {
         request.workspaceId !== undefined &&
         typeof request.vdirId === 'number' &&
         Number.isFinite(request.vdirId)
+      const prevActiveGen = hasVaultScope
+        ? activeOrganizePreviewByVdir.get(request.vdirId!)
+        : undefined
       const activeRunSeq = hasVaultScope
         ? recentDecisionTraceVault.bumpRunSeq(request.workspaceId!, request.vdirId!)
         : undefined
@@ -1138,6 +1149,7 @@ export function registerVirtualDirectoryOrganizeIpc() {
         })
       }
 
+      let organizePreviewSucceeded = false
       await acquireLeaseSafely('start')
       try {
         const result = await organizeVectorMatchOrchestrator.execute(
@@ -1189,10 +1201,21 @@ export function registerVirtualDirectoryOrganizeIpc() {
         if (taskRecord.status === 'running') {
           taskRecord.status = 'completed'
         }
+        organizePreviewSucceeded = !abortController.signal.aborted
         return result
       } finally {
         if (hasVaultScope) {
           recentDecisionTraceVault.releaseTask(taskId)
+          if (
+            (!organizePreviewSucceeded || abortController.signal.aborted) &&
+            activeOrganizePreviewByVdir.get(request.vdirId!)?.taskId === taskId
+          ) {
+            if (prevActiveGen) {
+              activeOrganizePreviewByVdir.set(request.vdirId!, prevActiveGen)
+            } else {
+              activeOrganizePreviewByVdir.delete(request.vdirId!)
+            }
+          }
         }
         safeReleaseLease()
         wakePausedTask(taskRecord)
