@@ -206,10 +206,7 @@ export class RecentDecisionTraceVault {
         this.tombstones.delete(tKey)
         return false
       }
-      if (tomb.taskId !== undefined && taskId !== undefined && taskId !== tomb.taskId) {
-        return runSeq <= tomb.runSeq
-      }
-      return runSeq <= tomb.runSeq
+      return true
     }
     return true
   }

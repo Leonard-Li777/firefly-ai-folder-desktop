@@ -37,6 +37,8 @@ import {
   isTagUnembeddableInSession,
   loadCachedTagEmbeddings,
   panDimensionClusterCache,
+  partitionHacItemsWithConservation,
+  recordTagEmbedFailure,
   releaseOmniClusterSlot,
   resolveActiveEmbeddingProfileAndDim,
   setPanClusterCacheEntry
@@ -288,22 +290,44 @@ export const tagTreeQueryPanDomainSubsetMixin = {
                   }
                   byKey.set(tagKey, { tagKey, text })
                 }
-              } catch {
-                // 轻量测试库/表缺失时安全回退当前域 missingTags
+              } catch (err) {
+                logger.warn(
+                  LogCategory.VIRTUAL_DIRECTORY,
+                  `[TagTreeQuery] 查询全库缺失标签差集失败 (${domain})，回退当前域 missingTags:`,
+                  err
+                )
               }
             }
             return Array.from(byKey.values())
           },
           runBackfill: async candidates => {
+            let hadTransientEmbedFailure = false
             const res = await embedAndCacheMissingTags({
               db: this.db,
               candidates,
               existingCache: cachedTagEmbeddings,
               embeddingProfile,
               embeddingDim,
-              embedFn: (texts, embedOpts) => (omniService as any).batchEmbedText(texts, embedOpts),
+              embedFn: async (texts, embedOpts) => {
+                try {
+                  const out = await (omniService as any).batchEmbedText(texts, embedOpts)
+                  if (out === undefined) hadTransientEmbedFailure = true
+                  return out
+                } catch (err) {
+                  hadTransientEmbedFailure = true
+                  throw err
+                }
+              },
               logLabel: `TagTreeQuery:${domain}`
             })
+            if (res.failedKeys.length > 0 && !res.skippedClosedDb) {
+              const failureKind: 'transient' | 'deterministic' = hadTransientEmbedFailure
+                ? 'transient'
+                : 'deterministic'
+              for (const failedKey of res.failedKeys) {
+                recordTagEmbedFailure(embeddingModelFingerprint, failedKey, failureKind)
+              }
+            }
             return { saved: res.saved }
           }
         })
@@ -345,14 +369,23 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         }
       }
 
-      // W5.1 / W5.2 / T11: 严禁向 clusterDocuments 传入 embedding: []（阻断同步 JIT）
+      // W5.1 / W5.2 / T11: 复用 partitionHacItemsWithConservation 严禁向 clusterDocuments 传入 embedding: []（阻断同步 JIT）
+      const partitionedTags = partitionHacItemsWithConservation(
+        domainTags.map((tag, idx) => ({
+          fingerprint:
+            (tag.code && cachedTagEmbeddings.has(tag.code) ? tag.code : undefined) ||
+            (tag.tagValue && cachedTagEmbeddings.has(tag.tagValue) ? tag.tagValue : undefined) ||
+            tag.code ||
+            tag.tagValue ||
+            `${g.code || g.id}__${domain}__${idx}`,
+          tag,
+          idx
+        })),
+        cachedTagEmbeddings
+      )
       const docs: OmniClusterDocument[] = []
-      for (let idx = 0; idx < domainTags.length; idx++) {
-        const tag = domainTags[idx]
-        const cachedVec =
-          (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
-          (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
-        if (!cachedVec || cachedVec.length === 0) continue
+      for (const item of partitionedTags.ready) {
+        const { tag, idx, embedding: cachedVec } = item
         const fp =
           tagToFingerprint.get(tag) ||
           tag.code ||

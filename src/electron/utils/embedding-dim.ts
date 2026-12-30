@@ -5,6 +5,8 @@
  * 引擎在 HAC/检索侧会回退到配置维度，desktop 侧同样禁止从档位字符串嗅探出 1024。
  */
 
+import { logger, LogCategory } from '@firefly/shared'
+
 /** gemma_unified 合法 MRL 维度白名单 */
 export const GEMMA_MRL_DIMS = [256, 512, 768] as const
 
@@ -86,8 +88,11 @@ export function resolveEffectiveEmbeddingProfileAndDim(
       const d = cfg.getValue<number>('EMBEDDING_MRL_DIMENSION')
       if (typeof d === 'number' && Number.isFinite(d)) configuredDim = d
     }
-  } catch {
-    // 配置读取异常时保守回退 classic_light / 384
+  } catch (err) {
+    logger.warn(
+      LogCategory.AI_SERVICE,
+      `[embedding-dim] 读取配置 AI_EMBEDDING_PROFILE / EMBEDDING_MRL_DIMENSION 失败，回退 classic_light/384: ${err instanceof Error ? err.message : String(err)}`
+    )
   }
 
   const isGemma = configuredProfile.toLowerCase().includes('gemma')

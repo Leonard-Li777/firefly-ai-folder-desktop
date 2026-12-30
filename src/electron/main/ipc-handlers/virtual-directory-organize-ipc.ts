@@ -202,7 +202,11 @@ export function getMainUserFeedbackStore(): UserFeedbackStore | undefined {
       path.join(userDataDir, 'decision-sidecar')
     )
     return mainUserFeedbackStoreSingleton
-  } catch {
+  } catch (err: any) {
+    logger.warn(
+      LogCategory.FILE_ORGANIZATION,
+      `[VirtualDirectoryOrganizeIpc] 初始化 UserFeedbackStore 失败，降级禁用反馈存储: ${err?.message ?? err}`
+    )
     mainUserFeedbackStoreSingleton = null
     return undefined
   }
@@ -225,7 +229,11 @@ export function getMainTipAdapterSidecarStore(): TipAdapterSidecarStore | undefi
       path.join(userDataDir, 'decision-sidecar')
     )
     return mainTipAdapterSidecarStoreSingleton
-  } catch {
+  } catch (err: any) {
+    logger.warn(
+      LogCategory.FILE_ORGANIZATION,
+      `[VirtualDirectoryOrganizeIpc] 初始化 TipAdapterSidecarStore 失败，降级禁用 sidecar: ${err?.message ?? err}`
+    )
     mainTipAdapterSidecarStoreSingleton = null
     return undefined
   }

@@ -1,5 +1,10 @@
 import type { Database } from 'better-sqlite3'
-import { getCanonicalConceptName, type SemanticTagInput } from '@firefly/shared'
+import {
+  getCanonicalConceptName,
+  logger,
+  LogCategory,
+  type SemanticTagInput
+} from '@firefly/shared'
 import { decompressText } from '../../../utils/text-compressor'
 import { extractFileGroupCategoryName } from '../../analysis-queue-service/file-processor/omni-category'
 import {
@@ -705,15 +710,16 @@ export class CanonicalDao {
             metaObj = parsed as Record<string, unknown>
           } else {
             metaCorrupt = true
-            console.warn(
+            logger.warn(
+              LogCategory.DATABASE,
               `[CanonicalDao] repairSingleShortcut encountered non-object meta JSON for ${target.fileFingerprint}; preserving raw meta`
             )
           }
         } catch (err) {
           metaCorrupt = true
-          console.warn(
-            `[CanonicalDao] repairSingleShortcut encountered invalid meta JSON for ${target.fileFingerprint}; preserving raw meta:`,
-            err
+          logger.warn(
+            LogCategory.DATABASE,
+            `[CanonicalDao] repairSingleShortcut encountered invalid meta JSON for ${target.fileFingerprint}; preserving raw meta: ${err instanceof Error ? err.message : String(err)}`
           )
         }
       }
@@ -782,20 +788,33 @@ export class CanonicalDao {
         .prepare(`SELECT meta FROM files WHERE file_fingerprint = ?`)
         .get(target.fileFingerprint) as { meta: string | null } | undefined
       let latestMeta: Record<string, unknown> = {}
+      let latestMetaCorrupt = false
       if (latest?.meta) {
         try {
           const parsed = JSON.parse(latest.meta)
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             latestMeta = parsed as Record<string, unknown>
+          } else {
+            latestMetaCorrupt = true
+            logger.warn(
+              LogCategory.DATABASE,
+              `[CanonicalDao] txMarkDone encountered non-object meta JSON for ${target.fileFingerprint}; preserving raw meta and skipping lnk_repair_version write`
+            )
           }
-        } catch {
-          latestMeta = {}
+        } catch (err) {
+          latestMetaCorrupt = true
+          logger.warn(
+            LogCategory.DATABASE,
+            `[CanonicalDao] txMarkDone encountered invalid meta JSON for ${target.fileFingerprint}; preserving raw meta and skipping lnk_repair_version write: ${err instanceof Error ? err.message : String(err)}`
+          )
         }
       }
-      latestMeta.lnk_repair_version = CURRENT_LNK_REPAIR_VERSION
-      this.db
-        .prepare(`UPDATE files SET meta = ? WHERE file_fingerprint = ?`)
-        .run(JSON.stringify(latestMeta), target.fileFingerprint)
+      if (!latestMetaCorrupt) {
+        latestMeta.lnk_repair_version = CURRENT_LNK_REPAIR_VERSION
+        this.db
+          .prepare(`UPDATE files SET meta = ? WHERE file_fingerprint = ?`)
+          .run(JSON.stringify(latestMeta), target.fileFingerprint)
+      }
     })
     txMarkDone()
 
