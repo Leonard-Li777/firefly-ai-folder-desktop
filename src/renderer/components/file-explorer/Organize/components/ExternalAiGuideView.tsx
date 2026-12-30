@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { Button } from '../../../ui/button'
@@ -8,6 +8,7 @@ import {
   DEFAULT_PAGE_VISIBLE_EXTERNAL_AI_COUNT,
   getExternalAiProviders
 } from '../../../../lib/external-ai-providers'
+import { useStepFocusHighlight } from '../../../../lib/external-ai-prompt-guard'
 import { LogCategory, logger } from '@firefly/shared'
 
 interface ExternalAiGuideViewProps {
@@ -15,18 +16,32 @@ interface ExternalAiGuideViewProps {
   highFrequencyTags?: any
   workspaceDirectoryPath?: string
   onNextStep?: () => void
+  /** 当第 1 步提示词生成或更新时通知父组件缓存，供第 3 步防误贴校验 */
+  onPromptChange?: (prompt: string) => void
+  /** 递增序号 > 0 时自动滚动并高亮聚焦第 2 步外部 AI 链接区 */
+  highlightStep2Seq?: number
+  /** 第 2 步高亮聚焦淡出完成回调 */
+  onStep2HighlightComplete?: (completedSeq: number) => void
 }
 
 export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   files = [],
   highFrequencyTags,
-  onNextStep
+  onNextStep,
+  onPromptChange,
+  highlightStep2Seq = 0,
+  onStep2HighlightComplete
 }) => {
   const [promptText, setPromptText] = useState('')
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(true)
   const [copied, setCopied] = useState(false)
   const [anonymizePrompt, setAnonymizePrompt] = useState(false)
   const [showAllProviders, setShowAllProviders] = useState(false)
+  const step2Ref = useRef<HTMLElement | null>(null)
+  const onPromptChangeRef = useRef(onPromptChange)
+  onPromptChangeRef.current = onPromptChange
+
+  useStepFocusHighlight(step2Ref, highlightStep2Seq, onStep2HighlightComplete)
 
   const aiPlatforms = useMemo(() => getExternalAiProviders(t), [])
   const visiblePlatforms = showAllProviders
@@ -85,6 +100,7 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
         })) || ''
 
       setPromptText(text)
+      if (text) onPromptChangeRef.current?.(text)
     } catch (err) {
       logger.warn(LogCategory.FILE_ORGANIZATION, '生成外部AI提示词失败:', err)
       toast.error(t('生成提示词失败，请重试'))
@@ -101,6 +117,7 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
     if (!promptText) return
     try {
       await navigator.clipboard.writeText(promptText)
+      onPromptChangeRef.current?.(promptText)
       setCopied(true)
       toast.success(t('提示词已复制到剪贴板，可直接粘贴到外部 AI'))
       setTimeout(() => setCopied(false), 2500)
@@ -216,8 +233,10 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
         <div className="lg:col-span-5 p-5 flex flex-col gap-5 min-h-0 lg:overflow-y-auto custom-scrollbar">
           {/* 第 2 步：打开外部 AI 助手 */}
           <section
+            ref={step2Ref}
+            tabIndex={-1}
             data-testid="external-ai-step-2"
-            className="flex flex-col gap-3 pb-5 border-b border-border/60 shrink-0"
+            className="flex flex-col gap-3 pb-5 border-b border-border/60 shrink-0 scroll-mt-4 focus:outline-none"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 min-h-8">
               <h3 className="flex items-center gap-2 text-sm font-bold text-foreground min-w-0">

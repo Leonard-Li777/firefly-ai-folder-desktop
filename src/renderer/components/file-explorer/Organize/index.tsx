@@ -238,6 +238,8 @@ export const Organize: React.FC = () => {
   // 可用态由视图经 onCanSubmitChange 上报后同步按钮禁用
   const customTreeRef = useRef<CustomTreeViewHandle>(null)
   const [customTreeCanSubmit, setCustomTreeCanSubmit] = useState<boolean>(false)
+  const [externalAiKnownPrompts, setExternalAiKnownPrompts] = useState<string[]>([])
+  const [externalAiStep2HighlightSeq, setExternalAiStep2HighlightSeq] = useState(0)
 
   const handleClearInspectedFile = useCallback(() => {
     setInspectedFile(null)
@@ -246,15 +248,32 @@ export const Organize: React.FC = () => {
   // 切换工作区目录时自动清理预览选中态，避免残留上一工作区的旧文件预览
   useEffect(() => {
     setInspectedFile(null)
+    setExternalAiKnownPrompts([])
+    setExternalAiStep2HighlightSeq(0)
   }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path])
 
+  const handleExternalAiPromptChange = useCallback((prompt: string) => {
+    if (!prompt) return
+    setExternalAiKnownPrompts(prev => (prev.includes(prompt) ? prev : [...prev, prompt]))
+  }, [])
+
   const handleExternalAiNextStep = useCallback(() => {
+    setExternalAiStep2HighlightSeq(0)
     setDraft({
       name: '',
       strategy: '',
       source: 'external-ai'
     })
     setStage('custom-tree')
+  }, [])
+
+  const handleExternalAiPastedPromptDetected = useCallback(() => {
+    setExternalAiStep2HighlightSeq(seq => seq + 1)
+    setStage('external-ai')
+  }, [])
+
+  const handleExternalAiStep2HighlightComplete = useCallback((completedSeq: number) => {
+    setExternalAiStep2HighlightSeq(prev => (prev === completedSeq ? 0 : prev))
   }, [])
 
   const isReadOnly = stage === 'organizing' || stage === 'done'
@@ -992,6 +1011,9 @@ export const Organize: React.FC = () => {
                             highFrequencyTags={highFrequencyTags}
                             workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
                             onNextStep={handleExternalAiNextStep}
+                            onPromptChange={handleExternalAiPromptChange}
+                            highlightStep2Seq={externalAiStep2HighlightSeq}
+                            onStep2HighlightComplete={handleExternalAiStep2HighlightComplete}
                           />
                         )}
 
@@ -1004,6 +1026,8 @@ export const Organize: React.FC = () => {
                             isExternalAi={
                               draft?.source === 'external-ai' || organizeMode === 'external-ai'
                             }
+                            knownExternalPrompts={externalAiKnownPrompts}
+                            onPastedPromptDetected={handleExternalAiPastedPromptDetected}
                             onBack={handleBack}
                             onCanSubmitChange={setCustomTreeCanSubmit}
                             onSubmit={(name, strategy, tree) => {

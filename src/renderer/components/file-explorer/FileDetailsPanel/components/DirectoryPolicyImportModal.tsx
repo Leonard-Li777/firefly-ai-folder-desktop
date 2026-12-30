@@ -19,6 +19,12 @@ import {
   DEFAULT_MODAL_VISIBLE_EXTERNAL_AI_COUNT,
   getExternalAiProviders
 } from '../../../../lib/external-ai-providers'
+import {
+  EXTERNAL_AI_PASTE_GUARD_TOAST_DURATION_MS,
+  EXTERNAL_AI_PASTE_GUARD_TOAST_ID,
+  isPastedExternalAiPrompt,
+  useStepFocusHighlight
+} from '../../../../lib/external-ai-prompt-guard'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
 import { Button } from '../../../ui/button'
@@ -70,7 +76,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   const [engineError, setEngineError] = useState<EngineErrorState | null>(null)
   const [saving, setSaving] = useState(false)
   const [showAllProviders, setShowAllProviders] = useState(false)
+  const [step2HighlightSeq, setStep2HighlightSeq] = useState(0)
   const activeSignalIdRef = useRef<string | null>(null)
+  const step2Ref = useRef<HTMLElement | null>(null)
+  const knownPromptsRef = useRef<Set<string>>(new Set())
   const [selectedFields, setSelectedFields] = useState<PolicyFieldSelection>({
     namingPattern: false,
     namingTemplate: false,
@@ -86,8 +95,15 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     externalProviders.length - DEFAULT_MODAL_VISIBLE_EXTERNAL_AI_COUNT
   )
 
+  useStepFocusHighlight(step2Ref, step2HighlightSeq)
+
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      knownPromptsRef.current.clear()
+      setStep2HighlightSeq(0)
+      setPromptPreview('')
+      return
+    }
     setEngineError(null)
     setShowAllProviders(false)
     if (initialPack) setRawText(JSON.stringify(initialPack, null, 2))
@@ -105,7 +121,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       activeLanguage || 'zh-CN'
     )
       .then(text => {
-        if (!cancelled) setPromptPreview(text)
+        if (!cancelled) {
+          setPromptPreview(text)
+          if (text) knownPromptsRef.current.add(text)
+        }
       })
       .catch(() => {})
     return () => {
@@ -160,6 +179,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
         )
         setPromptPreview(text)
       }
+      if (text) knownPromptsRef.current.add(text)
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -226,6 +246,40 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     } finally {
       setSaving(false)
     }
+  }
+
+  const notifyStep2Required = () => {
+    setStep2HighlightSeq(seq => seq + 1)
+    toast.warning(
+      t(
+        '检测到你粘贴的是第 1 步提示词，请先在第 2 步选择一个外部 AI 按钮打开外部链接，发送后再粘贴回复'
+      ),
+      EXTERNAL_AI_PASTE_GUARD_TOAST_DURATION_MS,
+      EXTERNAL_AI_PASTE_GUARD_TOAST_ID
+    )
+  }
+
+  const isKnownStep1Prompt = (text: string) => {
+    const candidates = promptPreview
+      ? [promptPreview, ...knownPromptsRef.current]
+      : Array.from(knownPromptsRef.current)
+    return isPastedExternalAiPrompt(text, candidates)
+  }
+
+  const handleStep3Paste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pastedText = e.clipboardData?.getData('text') || ''
+    if (isKnownStep1Prompt(pastedText)) {
+      e.preventDefault()
+      notifyStep2Required()
+    }
+  }
+
+  const handleStep3Change = (nextValue: string) => {
+    if (isKnownStep1Prompt(nextValue)) {
+      notifyStep2Required()
+      return
+    }
+    setRawText(nextValue)
   }
 
   if (!open) return null
@@ -521,8 +575,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
             {activeChannel === 'external' ? (
               <div data-testid="policy-external-steps" className="flex flex-col gap-3.5">
                 <section
+                  ref={step2Ref}
+                  tabIndex={-1}
                   data-testid="policy-external-step-2"
-                  className="flex flex-col gap-2.5 pb-3.5 border-b border-border/60 shrink-0"
+                  className="flex flex-col gap-2.5 pb-3.5 border-b border-border/60 shrink-0 scroll-mt-4 focus:outline-none"
                 >
                   <div className="flex items-center gap-2 min-h-7">
                     <h3
@@ -611,7 +667,8 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                     aria-label={t('粘贴外部助手的回复')}
                     data-testid="policy-import-textarea"
                     value={rawText}
-                    onChange={e => setRawText(e.target.value)}
+                    onPaste={handleStep3Paste}
+                    onChange={e => handleStep3Change(e.target.value)}
                     rows={hasRecognizedFields ? 4 : 6}
                     placeholder={t('在此粘贴助手返回的规则文本…')}
                     className={cn(

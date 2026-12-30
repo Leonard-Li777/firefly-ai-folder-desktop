@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ExternalAiGuideView } from '../components/ExternalAiGuideView'
 import { openExternalLink } from '../../../../lib/external-link'
 
@@ -210,5 +210,66 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
 
     fireEvent.click(nextBtn)
     expect(onNextStep).toHaveBeenCalledTimes(1)
+  })
+
+  it('生成提示词后应上报 onPromptChange，且 highlightStep2Seq 递增时应滚动高亮聚焦第 2 步并平滑淡去', async () => {
+    const onPromptChange = vi.fn()
+    const onStep2HighlightComplete = vi.fn()
+    const stableTags = ['文档', '办公']
+
+    const { rerender } = render(
+      <ExternalAiGuideView
+        files={sampleFiles}
+        highFrequencyTags={stableTags}
+        onPromptChange={onPromptChange}
+        highlightStep2Seq={0}
+        onStep2HighlightComplete={onStep2HighlightComplete}
+      />
+    )
+
+    await waitFor(() => {
+      expect(onPromptChange).toHaveBeenCalledWith(expect.stringContaining('虚拟目录名称：办公规划'))
+    })
+
+    const step2 = screen.getByTestId('external-ai-step-2')
+    const scrollSpy = vi.fn()
+    const focusSpy = vi.fn()
+    step2.scrollIntoView = scrollSpy
+    step2.focus = focusSpy
+
+    vi.useFakeTimers()
+    try {
+      rerender(
+        <ExternalAiGuideView
+          files={sampleFiles}
+          highFrequencyTags={stableTags}
+          onPromptChange={onPromptChange}
+          highlightStep2Seq={1}
+          onStep2HighlightComplete={onStep2HighlightComplete}
+        />
+      )
+
+      act(() => {
+        vi.advanceTimersByTime(32)
+      })
+
+      expect(scrollSpy).toHaveBeenCalled()
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+      expect(step2.classList.contains('ring-2')).toBe(true)
+      expect(step2.classList.contains('ring-primary/70')).toBe(true)
+
+      act(() => {
+        vi.advanceTimersByTime(1800)
+      })
+      expect(step2.classList.contains('ring-2')).toBe(false)
+
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+      expect(step2.classList.contains('transition-all')).toBe(false)
+      expect(onStep2HighlightComplete).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

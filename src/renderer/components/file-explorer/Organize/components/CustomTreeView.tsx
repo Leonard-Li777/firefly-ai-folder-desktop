@@ -11,8 +11,14 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Textarea } from '../../../ui/textarea'
+import { toast } from '../../../common/Toast'
 import { t } from '@app/languages'
 import { useI18nParagraph } from '../../../../hooks/useI18nParagraph'
+import {
+  EXTERNAL_AI_PASTE_GUARD_TOAST_DURATION_MS,
+  EXTERNAL_AI_PASTE_GUARD_TOAST_ID,
+  isPastedExternalAiPrompt
+} from '../../../../lib/external-ai-prompt-guard'
 import {
   extractVirtualDirName,
   isUnclassifiedNodeName,
@@ -30,6 +36,10 @@ interface CustomTreeViewProps {
   initialStrategy?: string
   workspaceDirectoryPath?: string
   isExternalAi?: boolean
+  /** 外部 AI 引导页第 1 步生成的提示词快照集合，用于识别用户误将第 1 步提示词直接粘贴到此处 */
+  knownExternalPrompts?: readonly string[]
+  /** 检测到用户误贴第 1 步提示词时的回调（切回外部 AI 引导页并高亮第 2 步） */
+  onPastedPromptDetected?: () => void
   onBack: () => void
   onSubmit: (name: string, strategy: string, tree: VirtualDirectoryNode[]) => void
   /** 上报「下一步」按钮可用态，驱动面包屑栏按钮禁用 */
@@ -158,6 +168,8 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
       initialStrategy = '',
       workspaceDirectoryPath,
       isExternalAi = false,
+      knownExternalPrompts,
+      onPastedPromptDetected,
       onBack,
       onSubmit,
       onCanSubmitChange
@@ -233,8 +245,36 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
       }
     }
 
+    const handleExternalPromptMismatch = () => {
+      toast.warning(
+        t(
+          '检测到你粘贴的是第 1 步提示词，请先在第 2 步选择一个外部 AI 按钮打开外部链接，发送后再粘贴回复'
+        ),
+        EXTERNAL_AI_PASTE_GUARD_TOAST_DURATION_MS,
+        EXTERNAL_AI_PASTE_GUARD_TOAST_ID
+      )
+      onPastedPromptDetected?.()
+    }
+
+    const handleStrategyPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      if (!isExternalAi || !knownExternalPrompts?.length) return
+      const pastedText = e.clipboardData?.getData('text') || ''
+      if (isPastedExternalAiPrompt(pastedText, knownExternalPrompts)) {
+        e.preventDefault()
+        handleExternalPromptMismatch()
+      }
+    }
+
     // 处理文本输入并自动提取首行虚拟目录名
     const handleStrategyChange = (newVal: string) => {
+      if (
+        isExternalAi &&
+        knownExternalPrompts?.length &&
+        isPastedExternalAiPrompt(newVal, knownExternalPrompts)
+      ) {
+        handleExternalPromptMismatch()
+        return
+      }
       setIsDirty(true)
       const { name: extractedName, cleanStrategy } = extractVirtualDirName(newVal)
       if (extractedName) {
@@ -454,6 +494,7 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
                 <div className="flex-1 min-h-0 relative rounded-xl border border-border/60 bg-background/50 overflow-hidden flex flex-col">
                   <Textarea
                     value={strategy}
+                    onPaste={handleStrategyPaste}
                     onChange={e => handleStrategyChange(e.target.value)}
                     placeholder={isExternalAi ? externalAiPlaceholder : manualPlaceholder}
                     className="flex-1 w-full p-3 font-mono text-xs leading-relaxed text-foreground bg-transparent resize-none border-0 focus-visible:ring-0 focus-visible:border-0 custom-scrollbar"

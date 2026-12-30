@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { toast } from '../../../../common/Toast'
 
@@ -48,6 +48,7 @@ vi.mock('../../../../common/Toast', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),
+    warning: vi.fn(),
     info: vi.fn()
   }
 }))
@@ -92,6 +93,7 @@ import { SettingsCategory } from '@firefly/types'
 import { useConfigStore } from '../../../../../stores/config-store'
 import { DirectoryProfileSection } from '../DirectoryProfileSection'
 import { DirectoryPolicyEditorSection } from '../DirectoryPolicyEditorSection'
+import { DirectoryPolicyImportModal } from '../DirectoryPolicyImportModal'
 import { DetailsCardMetrics } from '../../cards/DetailsCardMetrics'
 
 describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗', () => {
@@ -562,5 +564,81 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       // 复位 store 状态避免影响其他用例
       useConfigStore.setState({ config: { AI_SERVICE_MODE: 'local' } as any })
     }
+  })
+
+  it('DirectoryPolicyImportModal：第 3 步误粘贴第 1 步提示词时应拦截写入、高亮聚焦第 2 步外部 AI 区并弹出 toast 引导', async () => {
+    render(
+      <DirectoryPolicyImportModal
+        open={true}
+        dirPath={'D:\\docs'}
+        onClose={vi.fn()}
+        onApply={vi.fn().mockResolvedValue(undefined)}
+      />
+    )
+
+    const promptEl = screen.getByTestId('policy-prompt-preview')
+    await waitFor(() => {
+      expect(promptEl.textContent).toBeTruthy()
+      expect(promptEl.textContent).not.toContain('正在准备目录概览说明')
+    })
+
+    const generatedPrompt = promptEl.textContent || ''
+    const step2 = screen.getByTestId('policy-external-step-2')
+    const scrollSpy = vi.fn()
+    const focusSpy = vi.fn()
+    step2.scrollIntoView = scrollSpy
+    step2.focus = focusSpy
+
+    const textarea = screen.getByTestId('policy-import-textarea') as HTMLTextAreaElement
+
+    vi.useFakeTimers()
+    try {
+      // 模拟用户将第 1 步提示词（带 CRLF 换行与尾部空白）直接粘贴到第 3 步输入框
+      fireEvent.paste(textarea, {
+        clipboardData: {
+          getData: () => `${generatedPrompt.replace(/\n/g, '\r\n')}   `
+        }
+      })
+
+      act(() => {
+        vi.advanceTimersByTime(32)
+      })
+
+      expect(textarea.value).toBe('')
+      expect(screen.queryByTestId('policy-parse-error')).toBeNull()
+      expect(toast.warning).toHaveBeenCalledWith(
+        expect.stringContaining('第 2 步'),
+        5000,
+        'external-ai-step2-paste-guard'
+      )
+      expect(scrollSpy).toHaveBeenCalled()
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+      expect(step2.classList.contains('ring-2')).toBe(true)
+      expect(step2.classList.contains('ring-primary/70')).toBe(true)
+
+      // 1.8s 后开始淡出，再过 500ms 清理过渡类
+      act(() => {
+        vi.advanceTimersByTime(1800)
+      })
+      expect(step2.classList.contains('ring-2')).toBe(false)
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+      expect(step2.classList.contains('transition-all')).toBe(false)
+
+      // onChange 兜底同样拦截第 1 步提示词
+      fireEvent.change(textarea, { target: { value: generatedPrompt } })
+      expect(textarea.value).toBe('')
+      expect(toast.warning).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+
+    // 正常外部 AI 回复仍可正常粘贴并解析
+    fireEvent.change(textarea, {
+      target: { value: '{"namingPattern":"[年份]项目_内容描述"}' }
+    })
+    expect(textarea.value).toContain('namingPattern')
+    expect(screen.getByTestId('policy-external-step-3').textContent).toContain('已识别规则')
   })
 })

@@ -3,6 +3,7 @@ import React from 'react'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { CustomTreeView } from '../components/CustomTreeView'
 import type { CustomTreeViewHandle } from '../components/CustomTreeView'
+import { toast } from '../../../common/Toast'
 import { parseStrategyToTree, isUnclassifiedNodeName } from '../utils/helpers'
 import desktopRendererParagraphs from '@firefly/i18n-content/languages/paragraphs/desktop-renderer.index'
 
@@ -29,6 +30,15 @@ vi.mock('@app/languages', () => ({
   Translate: ({ children }: any) => children,
   i18nScope: { t: (s: string) => s, activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
   default: { t: (s: string) => s, activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' }
+}))
+
+vi.mock('../../../common/Toast', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    warning: vi.fn(),
+    info: vi.fn()
+  }
 }))
 
 describe('CustomTreeView 自定义目录树 Stage 组件', () => {
@@ -284,5 +294,51 @@ describe('CustomTreeView 自定义目录树 Stage 组件', () => {
       expect(screen.getByText('办公文档')).toBeDefined()
     })
     expect(localStorage.getItem(`organize_custom_strategy_${wsPath}`)).toBeNull()
+  })
+
+  it('外部 AI 模式下误粘贴第 1 步提示词时应拦截写入、弹出 toast 引导并回调 onPastedPromptDetected', () => {
+    const onPastedPromptDetected = vi.fn()
+    const step1Prompt = '### 目录规划提示词\n请根据以下文件列表生成 Markdown 目录树'
+
+    render(
+      <CustomTreeView
+        isExternalAi={true}
+        knownExternalPrompts={[step1Prompt]}
+        onPastedPromptDetected={onPastedPromptDetected}
+        onBack={mockOnBack}
+        onSubmit={mockOnSubmit}
+      />
+    )
+
+    const textareas = document.querySelectorAll('textarea')
+    expect(textareas.length).toBe(1)
+    const strategyTextarea = textareas[0] as HTMLTextAreaElement
+
+    // 1. 模拟 paste 事件（带 CRLF 换行）
+    fireEvent.paste(strategyTextarea, {
+      clipboardData: {
+        getData: () => `${step1Prompt.replace(/\n/g, '\r\n')}\n`
+      }
+    })
+    expect(strategyTextarea.value).toBe('')
+    expect(toast.warning).toHaveBeenCalledWith(
+      expect.stringContaining('第 2 步'),
+      5000,
+      'external-ai-step2-paste-guard'
+    )
+    expect(onPastedPromptDetected).toHaveBeenCalledTimes(1)
+
+    // 2. 模拟 onChange 兜底直接写入第 1 步提示词
+    fireEvent.change(strategyTextarea, { target: { value: step1Prompt } })
+    expect(strategyTextarea.value).toBe('')
+    expect(onPastedPromptDetected).toHaveBeenCalledTimes(2)
+
+    // 3. 粘贴外部 AI 正常返回的 Markdown 目录树应正常解析
+    fireEvent.change(strategyTextarea, {
+      target: { value: '虚拟目录名称：财务归档\n- 合同\n- 发票' }
+    })
+    expect(strategyTextarea.value).toContain('- 合同')
+    expect(screen.getByText('合同')).toBeDefined()
+    expect(onPastedPromptDetected).toHaveBeenCalledTimes(2)
   })
 })
