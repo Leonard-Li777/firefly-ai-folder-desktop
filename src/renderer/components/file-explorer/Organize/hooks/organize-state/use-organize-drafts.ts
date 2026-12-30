@@ -18,6 +18,7 @@ import {
   getFileUniqueKey,
   isUnclassifiedNodeName
 } from '../../utils/helpers'
+import { extractExistingFilesByPath } from '../../utils/reshape-directory-tree'
 import { UNCLASSIFIED_NAME } from './constants'
 
 interface UseOrganizeDraftsParams {
@@ -85,6 +86,17 @@ export function useOrganizeDrafts({
     s.setRescueMissingFeatureCount(0)
   }, [setHasRescueFailed])
 
+  // 切换草稿或进入「继续整理 / 增量整理」时，清空上一会话残留的滑块重塑状态，
+  // 防止旧 rawMatches/filesMap 污染导致拖动及格线阈值时误把当前草稿已归类文件清空。
+  const resetReshapeSessionState = useCallback(() => {
+    const s = useOrganizeStore.getState()
+    s.cancelPendingReshapeSync()
+    s.setRawMatches({})
+    s.setFilesMap({})
+    s.setUserPinnedFileMap(new Map())
+    s.setPreservedExistingFilesByPath({})
+  }, [])
+
   // 处理在模式选择卡片点击选择已保存虚拟目录（增量整理）
   const handleSelectIncrementalVd = useCallback(
     async (vdId: number) => {
@@ -94,6 +106,7 @@ export function useOrganizeDrafts({
         setIncrementalVdId(vdId)
         setOrganizeMode('incremental-organize' as OrganizeMode)
         clearRescueState()
+        resetReshapeSessionState()
 
         // 1. 调后端 IPC 提取需要增量整理的文件（排除了之前在归类子目录里的文件）
         const files = await window.electronAPI!.virtualDirectory.getIncrementalFilesToOrganize(
@@ -174,6 +187,9 @@ export function useOrganizeDrafts({
         setInitialDraftTree(tree)
         setDraftTree(tree)
         setFinalTree(tree)
+        useOrganizeStore
+          .getState()
+          .setPreservedExistingFilesByPath(extractExistingFilesByPath(tree))
 
         // 增量/继续整理初始化：自动实时落盘写库并触发全局同步事件
         try {
@@ -200,10 +216,11 @@ export function useOrganizeDrafts({
         setIsLoadingFiles(false)
       }
     },
-    [currentWorkspaceDirectory, clearRescueState]
+    [currentWorkspaceDirectory, clearRescueState, resetReshapeSessionState]
   )
 
   useEffect(() => {
+    let cancelled = false
     const loadVDirParamData = async () => {
       if (location.pathname !== '/organize') return
       if (!vdIdParam) return
@@ -273,6 +290,7 @@ export function useOrganizeDrafts({
         setDraft(null)
 
         clearRescueState()
+        resetReshapeSessionState()
         if (isIncrementalMode) {
           setStage('structure')
         } else {
@@ -299,6 +317,7 @@ export function useOrganizeDrafts({
           }
 
           const snapshotRes = await window.electronAPI!.virtualDirectory.getTreeSnapshotAsTree(vdId)
+          if (cancelled) return
 
           const rawSnapshotTree = Array.isArray(snapshotRes)
             ? snapshotRes
@@ -388,6 +407,9 @@ export function useOrganizeDrafts({
           setInitialDraftTree(initialTree)
           setDraftTree(initialTree)
           setFinalTree(initialTree)
+          useOrganizeStore
+            .getState()
+            .setPreservedExistingFilesByPath(extractExistingFilesByPath(initialTree))
           // 仅「增量整理」模式（isIncrementalMode）才需要通过 incrementalFiles 标记本批待整理文件，
           // 供 DoneView 的 filterPendingFilesOnly 精准过滤展示本批新归类文件；
           // 「继续整理」入场时不应设置 incrementalFiles，让 toOrganizeSet.size === 0 分支生效，
@@ -417,7 +439,17 @@ export function useOrganizeDrafts({
     }
 
     loadVDirParamData()
-  }, [currentWorkspaceDirectory?.id, location.pathname, vdIdParam, searchParams, clearRescueState])
+    return () => {
+      cancelled = true
+    }
+  }, [
+    currentWorkspaceDirectory?.id,
+    location.pathname,
+    vdIdParam,
+    searchParams,
+    clearRescueState,
+    resetReshapeSessionState
+  ])
 
   // AI Skill API — 接收从后端转发的整理方案，弹出自定义虚拟目录弹窗
   useEffect(() => {

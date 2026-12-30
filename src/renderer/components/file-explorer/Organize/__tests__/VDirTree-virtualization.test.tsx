@@ -107,4 +107,33 @@ describe('VDirTree 虚拟化与大树默认折叠策略 (Ticket 01)', () => {
       'true'
     )
   })
+
+  it('目录节点应在目录名紧右侧渲染文件总计数与增量 +N 徽标', () => {
+    const nodes: VirtualDirectoryNode[] = [
+      {
+        name: '工作文档',
+        files: [],
+        fileCount: 12,
+        subdirectories: []
+      } as any,
+      {
+        name: '参考图片',
+        files: [
+          { id: 1, fileId: 1, name: 'new.jpg', smartName: 'new.jpg', originalPath: 'D:/new.jpg' }
+        ],
+        fileCount: 5,
+        batchNewCount: 1,
+        subdirectories: []
+      } as any
+    ]
+
+    const { getByText } = render(<VDirTree nodes={nodes} />)
+
+    const docLabel = getByText('工作文档').parentElement
+    expect(docLabel?.textContent).toContain('12 个文件')
+
+    const picLabel = getByText('参考图片').parentElement
+    expect(picLabel?.textContent).toContain('5 个文件')
+    expect(picLabel?.textContent).toContain('+1')
+  })
 })

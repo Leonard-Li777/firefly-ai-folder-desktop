@@ -1333,7 +1333,15 @@ export function flattenDirectoriesToRoot(
   skipEmptyDirs = false
 ): VirtualDirectoryNode[] {
   if (!Array.isArray(nodes)) return []
-  const mergedByName = new Map<string, { node: VirtualDirectoryNode; seenFileKeys: Set<string> }>()
+  const mergedByName = new Map<
+    string,
+    {
+      node: VirtualDirectoryNode
+      seenFileKeys: Set<string>
+      hiddenFileCount: number
+      hasBatchMeta: boolean
+    }
+  >()
   const orderedNames: string[] = []
 
   const walk = (list: VirtualDirectoryNode[]) => {
@@ -1352,19 +1360,29 @@ export function flattenDirectoriesToRoot(
             fileCount: 0,
             totalSize: 0
           },
-          seenFileKeys: new Set<string>()
+          seenFileKeys: new Set<string>(),
+          hiddenFileCount: 0,
+          hasBatchMeta: false
         }
         mergedByName.set(dirName, entry)
         orderedNames.push(dirName)
       }
 
-      if (Array.isArray(node.files)) {
-        for (const f of node.files) {
-          if (!f) continue
-          const keys = getAllFileKeys(f)
-          if (keys.length > 0 && keys.some(k => entry!.seenFileKeys.has(k))) continue
-          keys.forEach(k => entry!.seenFileKeys.add(k))
-          entry.node.files.push(f)
+      const rawFiles = Array.isArray(node.files) ? node.files : []
+      for (const f of rawFiles) {
+        if (!f) continue
+        const keys = getAllFileKeys(f)
+        if (keys.length > 0 && keys.some(k => entry!.seenFileKeys.has(k))) continue
+        keys.forEach(k => entry!.seenFileKeys.add(k))
+        entry.node.files.push(f)
+      }
+
+      // 增量预览隐藏前批次 files 时，通过 directFileCount 累加保留被隐藏的历史直属文件数
+      const directTotal = (node as any).directFileCount
+      if (typeof directTotal === 'number') {
+        entry.hasBatchMeta = true
+        if (directTotal > rawFiles.length) {
+          entry.hiddenFileCount += directTotal - rawFiles.length
         }
       }
 
@@ -1378,10 +1396,13 @@ export function flattenDirectoriesToRoot(
 
   const flatDirs: VirtualDirectoryNode[] = []
   for (const name of orderedNames) {
-    const { node } = mergedByName.get(name)!
-    node.fileCount = node.files.length
+    const { node, hiddenFileCount, hasBatchMeta } = mergedByName.get(name)!
+    node.fileCount = node.files.length + hiddenFileCount
+    if (hasBatchMeta) {
+      ;(node as any).batchNewCount = node.files.length
+    }
     node.totalSize = node.files.reduce((sum: number, f: any) => sum + (f.size || 0), 0)
-    if (skipEmptyDirs && node.files.length === 0) {
+    if (skipEmptyDirs && node.fileCount === 0) {
       continue
     }
     flatDirs.push(node)

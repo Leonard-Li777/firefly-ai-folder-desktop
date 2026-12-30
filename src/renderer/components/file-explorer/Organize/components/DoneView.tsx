@@ -234,7 +234,8 @@ export function DoneView({
       const processNode = (node: VirtualDirectoryNode): VirtualDirectoryNode => {
         const subs = (node.subdirectories || []).map(processNode)
 
-        const files = (node.files || []).filter(f => {
+        const allDirectFiles = Array.isArray(node.files) ? node.files : []
+        const files = allDirectFiles.filter(f => {
           if (toOrganizeSet.size === 0) return true
           const fid = String(
             (f as any).fileId ??
@@ -246,12 +247,21 @@ export function DoneView({
           return toOrganizeSet.has(fid) || rescuePinnedFileMap.has(fid)
         })
 
+        // 增量整理隐藏前批次已归类文件时，仍保留各目录的全量已归类文件计数，并额外透传本批新增数
+        const directTotalCount = allDirectFiles.length
+        const totalFileCount =
+          directTotalCount + subs.reduce((sum, s) => sum + (s.fileCount || 0), 0)
+        const batchNewCount =
+          files.length + subs.reduce((sum, s) => sum + ((s as any).batchNewCount || 0), 0)
+
         return {
           ...node,
           files,
           subdirectories: subs,
-          fileCount: files.length + subs.reduce((sum, s) => sum + (s.fileCount || 0), 0)
-        }
+          fileCount: totalFileCount,
+          directFileCount: directTotalCount,
+          batchNewCount
+        } as VirtualDirectoryNode
       }
 
       return nodes.map(processNode)
@@ -263,11 +273,15 @@ export function DoneView({
   const fullClassifiedTree = recalculateNodeFileCounts(rawClassifiedTree)
 
   const isIncremental = Boolean(organizeMode === 'incremental-organize')
+  const pendingFilteredTree = React.useMemo(
+    () => (isIncremental ? filterPendingFilesOnly(fullClassifiedTree) : fullClassifiedTree),
+    [isIncremental, filterPendingFilesOnly, fullClassifiedTree]
+  )
 
   const classifiedTree = isIncremental
     ? showPreviousClassified || toOrganizeSet.size === 0
       ? fullClassifiedTree
-      : recalculateNodeFileCounts(filterPendingFilesOnly(fullClassifiedTree))
+      : pendingFilteredTree
     : fullClassifiedTree
 
   // 勾选「平铺到根目录」时，取消目录嵌套层级，将所有子目录提升到根目录并列展示
@@ -281,9 +295,7 @@ export function DoneView({
 
   const classifiedCount = countRealFiles(classifiedTree)
   const totalClassifiedCount = countRealFiles(fullClassifiedTree)
-  const currentBatchClassifiedCount = countRealFiles(
-    recalculateNodeFileCounts(filterPendingFilesOnly(fullClassifiedTree))
-  )
+  const currentBatchClassifiedCount = countRealFiles(pendingFilteredTree)
 
   const rawUnclassifiedFiles = unclassifiedNode ? unclassifiedNode.files || [] : []
 
@@ -582,13 +594,28 @@ export function DoneView({
     ]
   )
 
+  const hasRawMatches = Boolean(rawMatches && Object.keys(rawMatches).length > 0)
+
   const renderRules = () => {
     // 双滑块样式已收敛至项目级 Slider 原语（ui/slider.tsx 单一事实源）：
     // thumb 显式定义 + 语义变量进度填充轨道 + 焦点环挂 thumb 伪元素
     return (
       <div className="border-t border-border/80 bg-muted/5 p-3 space-y-2.5 shrink-0 mt-2 rounded-xl max-h-[42%] overflow-y-auto">
+        {!hasRawMatches && (
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-muted/40 border border-border/60 rounded-lg px-2.5 py-1.5">
+            <MaterialIcon icon="info" className="text-xs text-muted-foreground shrink-0" />
+            <span>
+              {t('当前为已保存草稿，如需按及格线重新筛选归类，请点击右上角「重新整理」重新计算匹配度')}
+            </span>
+          </div>
+        )}
         {/* 双滑块控制面板：及格线阈值 y 与多目录归属上限 n；flex-wrap 使空间不足时自动换行（不依赖视口断点） */}
-        <div className="flex flex-wrap gap-3 pb-2.5 border-b border-border/60">
+        <div
+          className={cn(
+            'flex flex-wrap gap-3 pb-2.5 border-b border-border/60',
+            !hasRawMatches && 'opacity-60'
+          )}
+        >
           {/* 及格线阈值滑块 y */}
           <div className="space-y-1 flex-1 min-w-[180px]">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground/90">
@@ -612,11 +639,14 @@ export function DoneView({
                 max={0.9}
                 step={0.05}
                 value={thresholdScore ?? 0.4}
+                disabled={!hasRawMatches}
                 onChange={val => {
+                  if (!hasRawMatches) return
                   setThresholdScore(val)
                   handleReshape(val, maxCandidatesPerFile || 1)
                 }}
                 onValueCommit={val => {
+                  if (!hasRawMatches) return
                   if (isLargeWorkspaceReshape) {
                     handleReshapeCommit(val, maxCandidatesPerFile || 1)
                   }
@@ -649,11 +679,14 @@ export function DoneView({
               max={5}
               step={1}
               value={maxCandidatesPerFile || 1}
+              disabled={!hasRawMatches}
               onChange={val => {
+                if (!hasRawMatches) return
                 setMaxCandidatesPerFile(val)
                 handleReshape(thresholdScore ?? 0.4, val)
               }}
               onValueCommit={val => {
+                if (!hasRawMatches) return
                 if (isLargeWorkspaceReshape) {
                   handleReshapeCommit(thresholdScore ?? 0.4, val)
                 }

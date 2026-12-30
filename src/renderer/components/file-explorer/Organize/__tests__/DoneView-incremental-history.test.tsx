@@ -303,4 +303,171 @@ describe('DoneView 增量历史文件防蒸发回归测试 (#139)', () => {
     const docNode = finalTree.find(n => n.name === '综合文档')
     expect(docNode?.files.some((f: any) => (f.fileId ?? f.id) === 912)).toBe(true)
   })
+
+  it('增量模式未勾选「显示前次已归类文件」时，仅展开本批文件但各目录必须保留全量 fileCount 与本批 batchNewCount', () => {
+    const prevFile1 = { id: 101, fileId: 101, name: '旧合同.pdf', relativePath: '旧合同.pdf' }
+    const prevFile2 = { id: 102, fileId: 102, name: '旧发票.pdf', relativePath: '旧发票.pdf' }
+    const prevPic = { id: 103, fileId: 103, name: '旧截图.png', relativePath: '旧截图.png' }
+    const newPic = { id: 104, fileId: 104, name: '新照片.jpg', relativePath: '新照片.jpg' }
+
+    const baseTree: VirtualDirectoryNode[] = [
+      {
+        name: '02-工作与个人文档',
+        parent: null,
+        fileCount: 2,
+        totalSize: 0,
+        files: [],
+        subdirectories: [
+          {
+            name: '合同票据',
+            parent: null,
+            fileCount: 2,
+            totalSize: 0,
+            files: [prevFile1, prevFile2],
+            subdirectories: []
+          }
+        ]
+      },
+      {
+        name: '03-截图与图片',
+        parent: null,
+        fileCount: 2,
+        totalSize: 0,
+        files: [],
+        subdirectories: [
+          {
+            name: '参考图片',
+            parent: null,
+            fileCount: 2,
+            totalSize: 0,
+            files: [prevPic, newPic],
+            subdirectories: []
+          }
+        ]
+      }
+    ]
+
+    const { rerender } = render(
+      <DoneView
+        tree={baseTree}
+        organizeMode="incremental-organize"
+        toOrganizeFiles={[newPic]}
+        options={{
+          allowCreateNew: false,
+          flattenToRoot: false,
+          skipEmptyDirs: false,
+          deduplicateFiles: false
+        }}
+        onReorganize={vi.fn()}
+        onRescue={vi.fn()}
+        hasRescueFailed={false}
+        draft={null}
+        candidate={null}
+        setOptions={vi.fn()}
+      />
+    )
+
+    const nodes = capturedVDirTreeProps?.nodes as any[]
+    expect(nodes).toHaveLength(2)
+
+    const docRoot = nodes.find(n => n.name === '02-工作与个人文档')
+    const contractDir = docRoot.subdirectories[0]
+    expect(docRoot.fileCount).toBe(2)
+    expect(docRoot.batchNewCount).toBe(0)
+    expect(contractDir.files).toHaveLength(0)
+    expect(contractDir.fileCount).toBe(2)
+    expect(contractDir.batchNewCount).toBe(0)
+
+    const picRoot = nodes.find(n => n.name === '03-截图与图片')
+    const refDir = picRoot.subdirectories[0]
+    expect(picRoot.fileCount).toBe(2)
+    expect(picRoot.batchNewCount).toBe(1)
+    expect(refDir.files.map((f: any) => f.id)).toEqual([104])
+    expect(refDir.fileCount).toBe(2)
+    expect(refDir.batchNewCount).toBe(1)
+
+    // 切换平铺模式时，仍应保留全量计数且不把仅有历史文件的目录误判为空目录
+    rerender(
+      <DoneView
+        tree={baseTree}
+        organizeMode="incremental-organize"
+        toOrganizeFiles={[newPic]}
+        options={{
+          allowCreateNew: false,
+          flattenToRoot: true,
+          skipEmptyDirs: true,
+          deduplicateFiles: false
+        }}
+        onReorganize={vi.fn()}
+        onRescue={vi.fn()}
+        hasRescueFailed={false}
+        draft={null}
+        candidate={null}
+        setOptions={vi.fn()}
+      />
+    )
+    const flatNodes = capturedVDirTreeProps?.nodes as any[]
+    const flatContract = flatNodes.find(n => n.name === '合同票据')
+    const flatRef = flatNodes.find(n => n.name === '参考图片')
+    expect(flatContract?.fileCount).toBe(2)
+    expect(flatContract?.batchNewCount).toBe(0)
+    expect(flatRef?.fileCount).toBe(2)
+    expect(flatRef?.batchNewCount).toBe(1)
+  })
+
+  it('继续整理恢复已保存草稿且无 rawMatches 时，双滑块应禁用并提示重新整理，拖动不会清空已归类文件', () => {
+    const savedFile = { id: 301, fileId: 301, name: '已归档合同.pdf', relativePath: '已归档合同.pdf' }
+    const savedTree: VirtualDirectoryNode[] = [
+      {
+        name: '财务档案',
+        parent: null,
+        fileCount: 1,
+        totalSize: 0,
+        subdirectories: [],
+        files: [savedFile]
+      }
+    ]
+
+    useOrganizeStore.setState({
+      stage: 'done',
+      draftTree: savedTree,
+      finalTree: savedTree,
+      rawMatches: {},
+      filesMap: {},
+      thresholdScore: 0.4,
+      maxCandidatesPerFile: 1
+    })
+
+    const { container, getByText } = render(
+      <DoneView
+        tree={savedTree}
+        organizeMode="incremental-organize"
+        options={{
+          allowCreateNew: false,
+          flattenToRoot: false,
+          skipEmptyDirs: false,
+          deduplicateFiles: false
+        }}
+        onReorganize={vi.fn()}
+        onRescue={vi.fn()}
+        hasRescueFailed={false}
+        draft={null}
+        candidate={null}
+        setOptions={vi.fn()}
+      />
+    )
+
+    expect(
+      getByText('当前为已保存草稿，如需按及格线重新筛选归类，请点击右上角「重新整理」重新计算匹配度')
+    ).toBeInTheDocument()
+
+    const sliders = container.querySelectorAll('input[type="range"]')
+    expect(sliders.length).toBe(2)
+    expect((sliders[0] as HTMLInputElement).disabled).toBe(true)
+    expect((sliders[1] as HTMLInputElement).disabled).toBe(true)
+
+    fireEvent.change(sliders[0], { target: { value: '0.1' } })
+    expect(useOrganizeStore.getState().thresholdScore).toBe(0.4)
+    expect(useOrganizeStore.getState().finalTree[0].files).toHaveLength(1)
+  })
 })

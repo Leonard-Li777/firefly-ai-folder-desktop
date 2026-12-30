@@ -569,6 +569,9 @@ export function VDirTree({
 
             const isUnclassified = isUnclassifiedNode(node)
             const isHighFreq = isHighFreqTagNode(node)
+            const fileCount = typeof node.fileCount === 'number' ? node.fileCount : 0
+            const batchNewCount =
+              typeof node.batchNewCount === 'number' ? node.batchNewCount : 0
             return (
               <div
                 className="flex items-center gap-1.5 min-w-0"
@@ -588,6 +591,26 @@ export function VDirTree({
                 {isUnclassified && (
                   <span className="text-xs px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold shrink-0 border border-amber-500/25">
                     {t('待分类')}
+                  </span>
+                )}
+                {fileCount > 0 && (
+                  <span
+                    className={cn(
+                      'text-[11px] leading-none px-1.5 py-0.5 rounded-full shrink-0 tabular-nums font-normal',
+                      isUnclassified
+                        ? 'bg-amber-500/10 text-amber-600/90 dark:text-amber-400/90 font-medium'
+                        : 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {fileCount} {t('个文件')}
+                  </span>
+                )}
+                {!isUnclassified && batchNewCount > 0 && (
+                  <span
+                    className="text-[11px] leading-none px-1.5 py-0.5 rounded-full shrink-0 tabular-nums font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25"
+                    title={t('本次新增 {count} 个文件', { count: batchNewCount })}
+                  >
+                    +{batchNewCount}
                   </span>
                 )}
               </div>
@@ -621,28 +644,16 @@ export function VDirTree({
             )
           }
           renderNodeMeta={(node: any) =>
-            !node.isFile && !node.isAddingPlaceholder && node.fileCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <span
-                  className={cn(
-                    'text-xs shrink-0',
-                    isUnclassifiedNode(node)
-                      ? 'text-amber-600/90 dark:text-amber-400/90 font-medium'
-                      : 'text-muted-foreground'
-                  )}
-                >
-                  {node.fileCount} {t('个文件')}
-                </span>
-                {!isUnclassifiedNode(node) &&
-                  Array.isArray(node.topReasons) &&
-                  node.topReasons.length > 0 && (
-                    <span
-                      className="text-xs text-muted-foreground/80 truncate max-w-[180px]"
-                      title={t('共同特征：{tags}', { tags: node.topReasons.join('、') })}
-                    >
-                      · {t('共同特征：{tags}', { tags: node.topReasons.slice(0, 3).join('、') })}
-                    </span>
-                  )}
+            !node.isFile &&
+            !node.isAddingPlaceholder &&
+            !isUnclassifiedNode(node) &&
+            Array.isArray(node.topReasons) &&
+            node.topReasons.length > 0 ? (
+              <span
+                className="text-xs text-muted-foreground/80 truncate max-w-[180px] inline-block align-middle"
+                title={t('共同特征：{tags}', { tags: node.topReasons.join('、') })}
+              >
+                {t('共同特征：{tags}', { tags: node.topReasons.slice(0, 3).join('、') })}
               </span>
             ) : null
           }
