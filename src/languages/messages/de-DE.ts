@@ -11084,8 +11084,6 @@ export default {
     'Als Allrounder von Google kann er Texte, Bilder und Aufzeichnungen lesen und verstehen und eignet sich besonders gut für englische Materialien.',
   '34931':
     'Er ist ein Meister im Lesen von Bildern mit einem kleinen Körper, er kann den Text auf den Bildern genau identifizieren und es gibt keine Tabus. Er kann auch das Speed Pack nutzen, um es schneller zu machen.',
-  '34932':
-    'Googles Flaggschiff-Allround-Version beherrscht Texte, Bilder und Aufnahmen und kennt keine Tabus. Es erfordert einen größeren Grafikkartenspeicher.',
   '34933':
     'Eine rundum kleine Stahlkanone, die Videospeicher spart und Texte, Bilder und Aufnahmen verarbeiten kann. Es ist sehr schnell und englische Materialien sind einfacher zu verwenden.',
   '34934':
@@ -12042,7 +12040,11 @@ export default {
   '35956':
     'Es handelt sich derzeit um einen gespeicherten Entwurf. Wenn Sie nach der bestandenen Punktzahl neu filtern und kategorisieren müssen, klicken Sie bitte oben rechts auf „Aktualisieren“, um den Übereinstimmungsgrad neu zu berechnen.',
   '35957': '{count} Diesmal wurden neue Dateien hinzugefügt',
+  '35969':
+    'Googles Flaggschiff-Allround-Slim-Version kann Text, Bilder und Aufnahmen verarbeiten. Es spart mehr Videospeicher als die Standardversion und ist besonders effektiv für englische Materialien.',
   '35971': 'Schlank',
+  '35973':
+    'Es wurde festgestellt, dass Sie das Aufforderungswort in Schritt 1 einfügen. Bitte wählen Sie eine externe AI-Schaltfläche aus, um den externen Link in Schritt 2 zu öffnen, senden Sie ihn und fügen Sie dann die Antwort ein.',
   '35976': 'Bereinigte Verzeichnisübersicht und Anpassungsanweisungen kopiert',
   '35978': 'Lokales Entscheidungsmodell (CPU ONNX)',
   '35979':

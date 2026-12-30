@@ -11109,8 +11109,6 @@ export default {
     'Polyvalent produit par Google, il peut lire et comprendre du texte, des images et des enregistrements, et est particulièrement efficace avec les documents en anglais.',
   '34931':
     "Maître de la lecture d'images avec un petit corps, il peut identifier avec précision le texte dans les images et il n'y a pas de tabous. Il peut également utiliser le speed pack pour le rendre plus rapide.",
-  '34932':
-    "La version phare de Google maîtrise parfaitement le texte, les images et les enregistrements et n'a aucun tabou. Cela nécessite une plus grande mémoire de carte graphique.",
   '34933':
     'Un petit canon en acier polyvalent qui économise la mémoire vidéo et peut traiter du texte, des images et des enregistrements. C’est très rapide et les supports en anglais sont plus faciles à utiliser.',
   '34934':
@@ -12051,7 +12049,11 @@ export default {
   '35956':
     "Il s'agit actuellement d'un brouillon enregistré. Si vous devez filtrer à nouveau et catégoriser en fonction de la note de passage, veuillez cliquer sur « Actualiser » dans le coin supérieur droit pour recalculer le diplôme correspondant.",
   '35957': '{count} nouveaux fichiers ajoutés cette fois',
+  '35969':
+    'La version mince et polyvalente phare de Google peut gérer du texte, des images et des enregistrements. Il économise plus de mémoire vidéo que la version standard et est particulièrement efficace pour les documents en anglais.',
   '35971': 'Allégé',
+  '35973':
+    "Il est détecté que vous collez le mot d'invite à l'étape 1. Veuillez sélectionner un bouton AI externe pour ouvrir le lien externe à l'étape 2, envoyez-le, puis collez la réponse.",
   '35976': 'Aperçu anonymisé du répertoire et instructions de personnalisation copiés',
   '35978': 'Modèle de décision local (CPU ONNX)',
   '35979':

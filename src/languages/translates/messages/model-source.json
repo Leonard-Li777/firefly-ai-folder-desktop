@@ -63,21 +63,21 @@
     "ko-KR": "경량",
     "$files": [
       "src/electron/config/model-source.ts(1011-1017)",
-      "src/electron/config/model-source.ts(11355-11361)",
-      "src/electron/config/model-source.ts(12318-12324)",
+      "src/electron/config/model-source.ts(11445-11451)",
+      "src/electron/config/model-source.ts(12408-12414)",
       "src/electron/config/model-source.ts(1761-1767)",
       "src/electron/config/model-source.ts(2497-2503)",
       "src/electron/config/model-source.ts(4864-4870)",
       "src/electron/config/model-source.ts(5374-5380)",
-      "src/electron/config/model-source.ts(5584-5590)",
-      "src/electron/config/model-source.ts(6096-6102)",
-      "src/electron/config/model-source.ts(6300-6306)",
-      "src/electron/config/model-source.ts(6765-6771)",
-      "src/electron/config/model-source.ts(6995-7001)",
-      "src/electron/config/model-source.ts(7461-7467)",
-      "src/electron/config/model-source.ts(8229-8235)",
-      "src/electron/config/model-source.ts(9051-9057)",
-      "src/electron/config/model-source.ts(9769-9775)"
+      "src/electron/config/model-source.ts(5667-5673)",
+      "src/electron/config/model-source.ts(6186-6192)",
+      "src/electron/config/model-source.ts(6390-6396)",
+      "src/electron/config/model-source.ts(6855-6861)",
+      "src/electron/config/model-source.ts(7085-7091)",
+      "src/electron/config/model-source.ts(7551-7557)",
+      "src/electron/config/model-source.ts(8319-8325)",
+      "src/electron/config/model-source.ts(9141-9147)",
+      "src/electron/config/model-source.ts(9859-9865)"
     ],
     "$id": 9607,
     "$reviewed": {
@@ -104,20 +104,21 @@
     "ko-KR": "다중 모드",
     "$files": [
       "src/electron/config/model-source.ts(1020-1027)",
-      "src/electron/config/model-source.ts(13050-13057)",
-      "src/electron/config/model-source.ts(14233-14240)",
-      "src/electron/config/model-source.ts(15378-15385)",
-      "src/electron/config/model-source.ts(16133-16140)",
-      "src/electron/config/model-source.ts(17661-17668)",
+      "src/electron/config/model-source.ts(13140-13147)",
+      "src/electron/config/model-source.ts(14323-14330)",
+      "src/electron/config/model-source.ts(15468-15475)",
+      "src/electron/config/model-source.ts(16223-16230)",
+      "src/electron/config/model-source.ts(17012-17019)",
+      "src/electron/config/model-source.ts(17784-17791)",
       "src/electron/config/model-source.ts(1793-1800)",
-      "src/electron/config/model-source.ts(18614-18621)",
-      "src/electron/config/model-source.ts(19366-19373)",
-      "src/electron/config/model-source.ts(20159-20166)",
-      "src/electron/config/model-source.ts(20905-20912)",
-      "src/electron/config/model-source.ts(21640-21647)",
+      "src/electron/config/model-source.ts(18737-18744)",
+      "src/electron/config/model-source.ts(19489-19496)",
+      "src/electron/config/model-source.ts(20282-20289)",
+      "src/electron/config/model-source.ts(21028-21035)",
+      "src/electron/config/model-source.ts(21763-21770)",
       "src/electron/config/model-source.ts(2529-2536)",
-      "src/electron/config/model-source.ts(8238-8245)",
-      "src/electron/config/model-source.ts(9060-9067)"
+      "src/electron/config/model-source.ts(8328-8335)",
+      "src/electron/config/model-source.ts(9150-9157)"
     ],
     "$id": 9613,
     "$reviewed": {
@@ -144,8 +145,8 @@
     "ko-KR": "이미지 인식",
     "$files": [
       "src/electron/config/model-source.ts(1030-1036)",
-      "src/electron/config/model-source.ts(20915-20921)",
-      "src/electron/config/model-source.ts(21650-21656)"
+      "src/electron/config/model-source.ts(21038-21044)",
+      "src/electron/config/model-source.ts(21773-21779)"
     ],
     "$id": 11298,
     "$reviewed": {
@@ -195,11 +196,11 @@
     "ko-KR": "중국어가 더 낫다",
     "$files": [
       "src/electron/config/model-source.ts(1055-1063)",
-      "src/electron/config/model-source.ts(10557-10565)",
-      "src/electron/config/model-source.ts(11394-11402)",
-      "src/electron/config/model-source.ts(14260-14268)",
-      "src/electron/config/model-source.ts(15405-15413)",
-      "src/electron/config/model-source.ts(9802-9810)"
+      "src/electron/config/model-source.ts(10647-10655)",
+      "src/electron/config/model-source.ts(11484-11492)",
+      "src/electron/config/model-source.ts(14350-14358)",
+      "src/electron/config/model-source.ts(15495-15503)",
+      "src/electron/config/model-source.ts(9892-9900)"
     ],
     "$id": 9657,
     "$reviewed": {
@@ -252,15 +253,15 @@
     "fr-FR": "Prise en charge du fonctionnement du processeur",
     "ko-KR": "CPU 작동 지원",
     "$files": [
-      "src/electron/config/model-source.ts(11372-11383)",
-      "src/electron/config/model-source.ts(12327-12338)",
+      "src/electron/config/model-source.ts(11462-11473)",
+      "src/electron/config/model-source.ts(12417-12428)",
       "src/electron/config/model-source.ts(1770-1781)",
       "src/electron/config/model-source.ts(2506-2517)",
       "src/electron/config/model-source.ts(5383-5394)",
-      "src/electron/config/model-source.ts(6105-6116)",
-      "src/electron/config/model-source.ts(6774-6785)",
-      "src/electron/config/model-source.ts(7470-7481)",
-      "src/electron/config/model-source.ts(9778-9789)"
+      "src/electron/config/model-source.ts(6195-6206)",
+      "src/electron/config/model-source.ts(6864-6875)",
+      "src/electron/config/model-source.ts(7560-7571)",
+      "src/electron/config/model-source.ts(9868-9879)"
     ],
     "$id": 9608,
     "$reviewed": {
@@ -288,10 +289,10 @@
     "$files": [
       "src/electron/config/model-source.ts(1784-1790)",
       "src/electron/config/model-source.ts(2520-2526)",
-      "src/electron/config/model-source.ts(6289-6295)",
-      "src/electron/config/model-source.ts(6788-6794)",
-      "src/electron/config/model-source.ts(6984-6990)",
-      "src/electron/config/model-source.ts(7484-7490)"
+      "src/electron/config/model-source.ts(6379-6385)",
+      "src/electron/config/model-source.ts(6878-6884)",
+      "src/electron/config/model-source.ts(7074-7080)",
+      "src/electron/config/model-source.ts(7574-7580)"
     ],
     "$id": 11221,
     "$reviewed": {
@@ -317,29 +318,28 @@
     "fr-FR": "Non censuré",
     "ko-KR": "무검열",
     "$files": [
-      "src/electron/config/model-source.ts(10074-10080)",
-      "src/electron/config/model-source.ts(10530-10536)",
-      "src/electron/config/model-source.ts(10828-10834)",
-      "src/electron/config/model-source.ts(11304-11310)",
-      "src/electron/config/model-source.ts(11835-11841)",
-      "src/electron/config/model-source.ts(12291-12297)",
-      "src/electron/config/model-source.ts(13757-13763)",
-      "src/electron/config/model-source.ts(14216-14222)",
-      "src/electron/config/model-source.ts(14903-14909)",
-      "src/electron/config/model-source.ts(15361-15367)",
-      "src/electron/config/model-source.ts(16901-16907)",
-      "src/electron/config/model-source.ts(19610-19616)",
-      "src/electron/config/model-source.ts(20142-20148)",
+      "src/electron/config/model-source.ts(10164-10170)",
+      "src/electron/config/model-source.ts(10620-10626)",
+      "src/electron/config/model-source.ts(10918-10924)",
+      "src/electron/config/model-source.ts(11394-11400)",
+      "src/electron/config/model-source.ts(11925-11931)",
+      "src/electron/config/model-source.ts(12381-12387)",
+      "src/electron/config/model-source.ts(13847-13853)",
+      "src/electron/config/model-source.ts(14306-14312)",
+      "src/electron/config/model-source.ts(14993-14999)",
+      "src/electron/config/model-source.ts(15451-15457)",
+      "src/electron/config/model-source.ts(19733-19739)",
+      "src/electron/config/model-source.ts(20265-20271)",
       "src/electron/config/model-source.ts(2740-2746)",
       "src/electron/config/model-source.ts(3246-3252)",
       "src/electron/config/model-source.ts(3469-3475)",
       "src/electron/config/model-source.ts(3957-3963)",
       "src/electron/config/model-source.ts(4640-4646)",
       "src/electron/config/model-source.ts(5347-5353)",
-      "src/electron/config/model-source.ts(5573-5579)",
-      "src/electron/config/model-source.ts(6069-6075)",
-      "src/electron/config/model-source.ts(8248-8254)",
-      "src/electron/config/model-source.ts(9070-9076)"
+      "src/electron/config/model-source.ts(5656-5662)",
+      "src/electron/config/model-source.ts(6159-6165)",
+      "src/electron/config/model-source.ts(8338-8344)",
+      "src/electron/config/model-source.ts(9160-9166)"
     ],
     "$id": 9620,
     "$reviewed": {
@@ -365,8 +365,8 @@
     "fr-FR": "Le plus fort",
     "ko-KR": "가장 강한",
     "$files": [
-      "src/electron/config/model-source.ts(18838-18844)",
-      "src/electron/config/model-source.ts(19396-19402)",
+      "src/electron/config/model-source.ts(18961-18967)",
+      "src/electron/config/model-source.ts(19519-19525)",
       "src/electron/config/model-source.ts(2751-2757)",
       "src/electron/config/model-source.ts(3480-3486)",
       "src/electron/config/model-source.ts(4166-4172)"
@@ -394,7 +394,10 @@
     "de-DE": "Schlank",
     "fr-FR": "Allégé",
     "ko-KR": "경량",
-    "$files": ["src/electron/config/model-source.ts(2762-2768)"],
+    "$files": [
+      "src/electron/config/model-source.ts(16455-16461)",
+      "src/electron/config/model-source.ts(2762-2768)"
+    ],
     "$id": 35971,
     "$reviewed": {
       "ar-EG": "54c235d2",
@@ -443,17 +446,17 @@
     "fr-FR": "Sans restriction",
     "ko-KR": "제한 해제",
     "$files": [
-      "src/electron/config/model-source.ts(10520-10527)",
-      "src/electron/config/model-source.ts(11286-11293)",
-      "src/electron/config/model-source.ts(12281-12288)",
-      "src/electron/config/model-source.ts(14206-14213)",
-      "src/electron/config/model-source.ts(15351-15358)",
+      "src/electron/config/model-source.ts(10610-10617)",
+      "src/electron/config/model-source.ts(11376-11383)",
+      "src/electron/config/model-source.ts(12371-12378)",
+      "src/electron/config/model-source.ts(14296-14303)",
+      "src/electron/config/model-source.ts(15441-15448)",
       "src/electron/config/model-source.ts(3236-3243)",
       "src/electron/config/model-source.ts(3947-3954)",
       "src/electron/config/model-source.ts(4630-4637)",
       "src/electron/config/model-source.ts(4852-4859)",
       "src/electron/config/model-source.ts(5337-5344)",
-      "src/electron/config/model-source.ts(6059-6066)"
+      "src/electron/config/model-source.ts(6149-6156)"
     ],
     "$id": 9628,
     "$reviewed": {
@@ -479,17 +482,17 @@
     "fr-FR": "Texte uniquement",
     "ko-KR": "텍스트만",
     "$files": [
-      "src/electron/config/model-source.ts(10547-10554)",
-      "src/electron/config/model-source.ts(11337-11344)",
-      "src/electron/config/model-source.ts(12308-12315)",
+      "src/electron/config/model-source.ts(10637-10644)",
+      "src/electron/config/model-source.ts(11427-11434)",
+      "src/electron/config/model-source.ts(12398-12405)",
       "src/electron/config/model-source.ts(3263-3270)",
       "src/electron/config/model-source.ts(3974-3981)",
       "src/electron/config/model-source.ts(4657-4664)",
       "src/electron/config/model-source.ts(5364-5371)",
-      "src/electron/config/model-source.ts(6086-6093)",
-      "src/electron/config/model-source.ts(6797-6804)",
-      "src/electron/config/model-source.ts(7493-7500)",
-      "src/electron/config/model-source.ts(9792-9799)"
+      "src/electron/config/model-source.ts(6176-6183)",
+      "src/electron/config/model-source.ts(6887-6894)",
+      "src/electron/config/model-source.ts(7583-7590)",
+      "src/electron/config/model-source.ts(9882-9889)"
     ],
     "$id": 9609,
     "$reviewed": {
@@ -564,7 +567,7 @@
     "ko-KR": "비디오 메모리가 부족하고 파일을 정확하게 정렬하고 싶다면 제가 올바른 선택입니다! 금기사항도 없고 콘텐츠 선택도 없습니다. 유일한 단점은 사진을 볼 수 없다는 것입니다.",
     "$files": [
       "src/electron/config/model-source.ts(5058-5099)",
-      "src/electron/config/model-source.ts(5781-5822)"
+      "src/electron/config/model-source.ts(5863-5904)"
     ],
     "$id": 34923,
     "$reviewed": {
@@ -590,8 +593,8 @@
     "fr-FR": "C'est le plus petit du domaine et très rapide. Il peut être exécuté sur n’importe quel ordinateur en quelques secondes et convient à la description textuelle la plus simple.",
     "ko-KR": "현장에서 가장 작고 매우 빠릅니다. 몇 초 안에 모든 컴퓨터에서 실행할 수 있으며 가장 간단한 텍스트 설명에 적합합니다.",
     "$files": [
-      "src/electron/config/model-source.ts(6487-6525)",
-      "src/electron/config/model-source.ts(7182-7220)"
+      "src/electron/config/model-source.ts(6577-6615)",
+      "src/electron/config/model-source.ts(7272-7310)"
     ],
     "$id": 34924,
     "$reviewed": {
@@ -617,8 +620,8 @@
     "fr-FR": "Reconnaissance d'images jailbreakées",
     "ko-KR": "탈옥 이미지 인식",
     "$files": [
-      "src/electron/config/model-source.ts(7683-7691)",
-      "src/electron/config/model-source.ts(8518-8526)"
+      "src/electron/config/model-source.ts(7773-7781)",
+      "src/electron/config/model-source.ts(8608-8616)"
     ],
     "$id": 22921,
     "$reviewed": {
@@ -644,8 +647,8 @@
     "fr-FR": "Il est de petite taille et rapide en vitesse. Il est très puissant pour visualiser des images et lire du texte. Il n'y a pas de tabous et peut vous aider à organiser toutes vos photos.",
     "ko-KR": "크기가 작고 속도도 빠릅니다. 그림을 보거나 텍스트를 읽는 데 매우 강력합니다. 금기 사항이 없으며 사진을 정리하는 데 도움이 될 수 있습니다.",
     "$files": [
-      "src/electron/config/model-source.ts(7939-7978)",
-      "src/electron/config/model-source.ts(8762-8801)"
+      "src/electron/config/model-source.ts(8029-8068)",
+      "src/electron/config/model-source.ts(8852-8891)"
     ],
     "$id": 34925,
     "$reviewed": {
@@ -671,8 +674,8 @@
     "fr-FR": "Performances à coût élevé",
     "ko-KR": "높은 비용 성능",
     "$files": [
-      "src/electron/config/model-source.ts(8257-8265)",
-      "src/electron/config/model-source.ts(9079-9087)"
+      "src/electron/config/model-source.ts(8347-8355)",
+      "src/electron/config/model-source.ts(9169-9177)"
     ],
     "$id": 22923,
     "$reviewed": {
@@ -698,8 +701,8 @@
     "fr-FR": "Haute qualité",
     "ko-KR": "고품질",
     "$files": [
-      "src/electron/config/model-source.ts(10062-10069)",
-      "src/electron/config/model-source.ts(9310-9317)"
+      "src/electron/config/model-source.ts(10152-10159)",
+      "src/electron/config/model-source.ts(9400-9407)"
     ],
     "$id": 11315,
     "$reviewed": {
@@ -724,7 +727,7 @@
     "de-DE": "Kleine Größe",
     "fr-FR": "Petite taille",
     "ko-KR": "작은 사이즈",
-    "$files": ["src/electron/config/model-source.ts(9322-9329)"],
+    "$files": ["src/electron/config/model-source.ts(9412-9419)"],
     "$id": 20143,
     "$reviewed": {
       "ar-EG": "4126f9cd",
@@ -748,7 +751,7 @@
     "de-DE": "Wenn Sie nicht über genügend Videospeicher verfügen und Dateien sorgfältig sortieren möchten, bin ich die richtige Wahl! Meine Chinesischkenntnisse sind besonders gut. Der einzige Nachteil ist, dass ich Bilder nicht lesen kann.",
     "fr-FR": "Si vous ne disposez pas de suffisamment de mémoire vidéo et souhaitez trier les fichiers avec précision, je suis le bon choix ! Ma compréhension du chinois est particulièrement bonne. Le seul inconvénient est que je ne peux pas lire les images.",
     "ko-KR": "비디오 메모리가 부족하고 파일을 정확하게 정렬하고 싶다면 제가 올바른 선택입니다! 특히 중국어 이해력이 좋습니다. 유일한 단점은 사진을 읽을 수 없다는 것입니다.",
-    "$files": ["src/electron/config/model-source.ts(9487-9528)"],
+    "$files": ["src/electron/config/model-source.ts(9577-9618)"],
     "$id": 34926,
     "$reviewed": {
       "ar-EG": "63e4e333",
@@ -772,7 +775,7 @@
     "de-DE": "Wenn Sie nicht über genügend Videospeicher verfügen und Dateien sorgfältig sortieren möchten, bin ich die richtige Wahl! Chinesisch ist gut und kennt keine Tabus. Der einzige Nachteil ist, dass ich Bilder nicht lesen kann.",
     "fr-FR": "Si vous ne disposez pas de suffisamment de mémoire vidéo et souhaitez trier les fichiers avec précision, je suis le bon choix ! Le chinois est bon et n'a pas de tabous. Le seul inconvénient est que je ne peux pas lire les images.",
     "ko-KR": "비디오 메모리가 부족하고 파일을 정확하게 정렬하고 싶다면 제가 올바른 선택입니다! 중국어는 좋고 금기 사항이 없습니다. 유일한 단점은 사진을 읽을 수 없다는 것입니다.",
-    "$files": ["src/electron/config/model-source.ts(10237-10278)"],
+    "$files": ["src/electron/config/model-source.ts(10327-10368)"],
     "$id": 34927,
     "$reviewed": {
       "ar-EG": "f785bd02",
@@ -797,8 +800,8 @@
     "fr-FR": "Mieux",
     "ko-KR": "더 나은",
     "$files": [
-      "src/electron/config/model-source.ts(10817-10823)",
-      "src/electron/config/model-source.ts(11824-11830)"
+      "src/electron/config/model-source.ts(10907-10913)",
+      "src/electron/config/model-source.ts(11914-11920)"
     ],
     "$id": 20144,
     "$reviewed": {
@@ -823,7 +826,7 @@
     "de-DE": "Es ist ultraklein und weniger als 1G, schnell und kennt keine Tabus. Es ist für alte Computer geeignet, einfache Textbeschreibungen zu erstellen.",
     "fr-FR": "Il est ultra petit et inférieur à 1G, rapide et sans tabous. Il convient aux anciens ordinateurs pour créer des descriptions textuelles simples.",
     "ko-KR": "초소형, 1G 미만, 빠르고 금기 사항이 없습니다. 오래된 컴퓨터에서 간단한 텍스트 설명을 수행하는 데 적합합니다.",
-    "$files": ["src/electron/config/model-source.ts(10996-11035)"],
+    "$files": ["src/electron/config/model-source.ts(11086-11125)"],
     "$id": 34928,
     "$reviewed": {
       "ar-EG": "eefe9608",
@@ -847,7 +850,7 @@
     "de-DE": "Bei einem superkleinen Körper von weniger als 1 G verwende ich zuerst mein Gehirn, bevor ich antworte, und es gibt keine Tabus. Der einzige Nachteil ist, dass ich keine Bilder anschauen kann.",
     "fr-FR": "Avec un super petit corps de moins de 1G, j'utiliserai d'abord mon cerveau avant de répondre, et il n'y a pas de tabous. Le seul inconvénient est que je ne peux pas regarder les photos.",
     "ko-KR": "1G도 안 되는 초소형 신체로, 대답하기 전에 먼저 두뇌를 사용하고 금기 사항이 없습니다. 유일한 단점은 사진을 볼 수 없다는 것입니다.",
-    "$files": ["src/electron/config/model-source.ts(12003-12040)"],
+    "$files": ["src/electron/config/model-source.ts(12093-12130)"],
     "$id": 34929,
     "$reviewed": {
       "ar-EG": "a36864cc",
@@ -872,8 +875,8 @@
     "fr-FR": "Prise en charge audio",
     "ko-KR": "오디오 지원",
     "$files": [
-      "src/electron/config/model-source.ts(12515-12523)",
-      "src/electron/config/model-source.ts(15594-15602)"
+      "src/electron/config/model-source.ts(12605-12613)",
+      "src/electron/config/model-source.ts(15684-15692)"
     ],
     "$id": 9476,
     "$reviewed": {
@@ -899,8 +902,8 @@
     "fr-FR": "Polyvalent produit par Google, il peut lire et comprendre du texte, des images et des enregistrements, et est particulièrement efficace avec les documents en anglais.",
     "ko-KR": "Google이 제작한 만능 제품으로 텍스트, 그림, 녹음을 읽고 이해할 수 있으며 특히 영어 자료에 효과적입니다.",
     "$files": [
-      "src/electron/config/model-source.ts(12756-12795)",
-      "src/electron/config/model-source.ts(15836-15875)"
+      "src/electron/config/model-source.ts(12846-12885)",
+      "src/electron/config/model-source.ts(15926-15965)"
     ],
     "$id": 34930,
     "$reviewed": {
@@ -926,8 +929,8 @@
     "fr-FR": "Vitesse",
     "ko-KR": "속도",
     "$files": [
-      "src/electron/config/model-source.ts(13060-13066)",
-      "src/electron/config/model-source.ts(16143-16149)"
+      "src/electron/config/model-source.ts(13150-13156)",
+      "src/electron/config/model-source.ts(16233-16239)"
     ],
     "$id": 11251,
     "$reviewed": {
@@ -953,10 +956,11 @@
     "fr-FR": "Audio",
     "ko-KR": "오디오",
     "$files": [
-      "src/electron/config/model-source.ts(13069-13075)",
-      "src/electron/config/model-source.ts(16152-16158)",
-      "src/electron/config/model-source.ts(17671-17677)",
-      "src/electron/config/model-source.ts(18624-18630)"
+      "src/electron/config/model-source.ts(13159-13165)",
+      "src/electron/config/model-source.ts(16242-16248)",
+      "src/electron/config/model-source.ts(17022-17028)",
+      "src/electron/config/model-source.ts(17794-17800)",
+      "src/electron/config/model-source.ts(18747-18753)"
     ],
     "$id": 9624,
     "$reviewed": {
@@ -982,11 +986,11 @@
     "fr-FR": "L'anglais est meilleur",
     "ko-KR": "영어가 더 좋아",
     "$files": [
-      "src/electron/config/model-source.ts(13078-13086)",
-      "src/electron/config/model-source.ts(16161-16169)",
-      "src/electron/config/model-source.ts(16918-16926)",
-      "src/electron/config/model-source.ts(17701-17709)",
-      "src/electron/config/model-source.ts(18654-18662)"
+      "src/electron/config/model-source.ts(13168-13176)",
+      "src/electron/config/model-source.ts(16251-16259)",
+      "src/electron/config/model-source.ts(17041-17049)",
+      "src/electron/config/model-source.ts(17824-17832)",
+      "src/electron/config/model-source.ts(18777-18785)"
     ],
     "$id": 9625,
     "$reviewed": {
@@ -1012,8 +1016,8 @@
     "fr-FR": "Champion compact de la vision",
     "ko-KR": "소형 고성능 비전",
     "$files": [
-      "src/electron/config/model-source.ts(13743-13752)",
-      "src/electron/config/model-source.ts(14889-14898)"
+      "src/electron/config/model-source.ts(13833-13842)",
+      "src/electron/config/model-source.ts(14979-14988)"
     ],
     "$id": 9481,
     "$reviewed": {
@@ -1039,8 +1043,8 @@
     "fr-FR": "Maître de la lecture d'images avec un petit corps, il peut identifier avec précision le texte dans les images et il n'y a pas de tabous. Il peut également utiliser le speed pack pour le rendre plus rapide.",
     "ko-KR": "작은 몸집으로 그림 읽기의 달인으로, 그림 속의 글자를 정확하게 식별할 수 있고, 금기 사항도 없다. 그는 또한 스피드 팩을 사용하여 더 빠르게 만들 수 있습니다.",
     "$files": [
-      "src/electron/config/model-source.ts(13920-13960)",
-      "src/electron/config/model-source.ts(15066-15106)"
+      "src/electron/config/model-source.ts(14010-14050)",
+      "src/electron/config/model-source.ts(15156-15196)"
     ],
     "$id": 34931,
     "$reviewed": {
@@ -1065,7 +1069,7 @@
     "de-DE": "Allround",
     "fr-FR": "Polyvalent",
     "ko-KR": "올라운드",
-    "$files": ["src/electron/config/model-source.ts(16355-16361)"],
+    "$files": ["src/electron/config/model-source.ts(16444-16450)"],
     "$id": 9483,
     "$reviewed": {
       "ar-EG": "0595c5b1",
@@ -1079,28 +1083,73 @@
       "ru-RU": "990715c0"
     }
   },
-  "谷歌旗舰全能版，文字、图片、录音样样精通且百无禁忌，需要较大的显卡内存。": {
-    "en-US": "Google's flagship all-rounder — handles text, images, and audio effortlessly, uncensored. Requires more GPU memory.",
-    "es-ES": "La versión integral insignia de Google domina textos, imágenes y grabaciones y no tiene tabúes. Requiere mayor memoria de la tarjeta gráfica.",
-    "ar-EG": "الإصدار الرائد الشامل من Google يتقن النصوص والصور والتسجيلات ولا يحتوي على أي محرمات. يتطلب ذاكرة بطاقة رسومات أكبر.",
-    "pt-PT": "A versão completa principal do Google é proficiente em texto, imagens e gravações e não tem tabus. Requer maior memória da placa gráfica.",
-    "ru-RU": "Флагманская универсальная версия Google хорошо работает с текстом, изображениями и записями и не имеет табу. Требуется больший объем памяти видеокарты.",
-    "ja-JP": "Google の主力のオールラウンド バージョンはテキスト、画像、録音に精通しており、タブーはありません。より大きなグラフィックス カード メモリが必要です。",
-    "de-DE": "Googles Flaggschiff-Allround-Version beherrscht Texte, Bilder und Aufnahmen und kennt keine Tabus. Es erfordert einen größeren Grafikkartenspeicher.",
-    "fr-FR": "La version phare de Google maîtrise parfaitement le texte, les images et les enregistrements et n'a aucun tabou. Cela nécessite une plus grande mémoire de carte graphique.",
-    "ko-KR": "Google의 주력 올라운드 버전은 텍스트, 그림, 녹음에 능숙하며 금기 사항이 없습니다. 더 큰 그래픽 카드 메모리가 필요합니다.",
-    "$files": ["src/electron/config/model-source.ts(16600-16640)"],
-    "$id": 34932,
+  "谷歌旗舰全能瘦身版，文字、图片、录音都能处理，比标准版更省显存，英文资料效果尤其好。": {
+    "en-US": "Google's flagship all-round slim version can handle text, pictures, and recordings. It saves more video memory than the standard version, and is particularly effective for English materials.",
+    "es-ES": "La versión delgada y completa de Google puede manejar texto, imágenes y grabaciones. Ahorra más memoria de vídeo que la versión estándar y es particularmente eficaz para materiales en inglés.",
+    "ar-EG": "يمكن للإصدار النحيف الرائد من Google التعامل مع النصوص والصور والتسجيلات. فهو يوفر ذاكرة فيديو أكبر من الإصدار القياسي، وهو فعال بشكل خاص للمواد الإنجليزية.",
+    "pt-PT": "A versão slim e completa do Google pode lidar com texto, imagens e gravações. Economiza mais memória de vídeo do que a versão padrão e é particularmente eficaz para materiais em inglês.",
+    "ru-RU": "Флагманская универсальная тонкая версия Google может обрабатывать текст, изображения и записи. Он экономит больше видеопамяти, чем стандартная версия, и особенно эффективен для материалов на английском языке.",
+    "ja-JP": "Google の主力製品であるオールラウンド スリム バージョンは、テキスト、写真、録音を処理できます。通常版よりもビデオメモリを節約でき、特に英語教材に効果を発揮します。",
+    "de-DE": "Googles Flaggschiff-Allround-Slim-Version kann Text, Bilder und Aufnahmen verarbeiten. Es spart mehr Videospeicher als die Standardversion und ist besonders effektiv für englische Materialien.",
+    "fr-FR": "La version mince et polyvalente phare de Google peut gérer du texte, des images et des enregistrements. Il économise plus de mémoire vidéo que la version standard et est particulièrement efficace pour les documents en anglais.",
+    "ko-KR": "Google의 주력 제품인 만능 슬림 버전은 텍스트, 사진, 녹음을 처리할 수 있습니다. 표준 버전보다 더 많은 비디오 메모리를 절약하며 특히 영어 자료에 효과적입니다.",
+    "$files": ["src/electron/config/model-source.ts(16695-16741)"],
+    "$id": 35969
+  },
+  "省显存": {
+    "en-US": "Low VRAM",
+    "es-ES": "Guardar memoria de vídeo",
+    "ar-EG": "حفظ ذاكرة الفيديو",
+    "pt-PT": "Economize memória de vídeo",
+    "ru-RU": "Экономьте видеопамять",
+    "ja-JP": "ビデオメモリを節約する",
+    "de-DE": "Videospeicher sparen",
+    "fr-FR": "Enregistrer la mémoire vidéo",
+    "ko-KR": "비디오 메모리 절약",
+    "$files": [
+      "src/electron/config/model-source.ts(17002-17009)",
+      "src/electron/config/model-source.ts(17803-17810)",
+      "src/electron/config/model-source.ts(18756-18763)"
+    ],
+    "$id": 34943,
     "$reviewed": {
-      "ar-EG": "b5d7b4b2",
-      "de-DE": "ed722150",
-      "en-US": "de2163d2",
-      "es-ES": "f9480096",
-      "fr-FR": "fb3074bf",
-      "ja-JP": "14bc08ed",
-      "ko-KR": "e11cfef2",
-      "pt-PT": "2638d8dc",
-      "ru-RU": "d6e291d9"
+      "ar-EG": "0b0f8747",
+      "de-DE": "67fc5e77",
+      "en-US": "a17c6d88",
+      "es-ES": "c193f998",
+      "fr-FR": "dd17e427",
+      "ja-JP": "2fc5fcfb",
+      "ko-KR": "5fe34b89",
+      "pt-PT": "aa76fdc6",
+      "ru-RU": "b850c0ce"
+    }
+  },
+  "大参数": {
+    "en-US": "Large parameters",
+    "es-ES": "Grandes parámetros",
+    "ar-EG": "معلمات كبيرة",
+    "pt-PT": "Parâmetros grandes",
+    "ru-RU": "Большие параметры",
+    "ja-JP": "大きなパラメータ",
+    "de-DE": "Große Parameter",
+    "fr-FR": "Grands paramètres",
+    "ko-KR": "큰 매개변수",
+    "$files": [
+      "src/electron/config/model-source.ts(17031-17038)",
+      "src/electron/config/model-source.ts(19499-19506)",
+      "src/electron/config/model-source.ts(20292-20299)"
+    ],
+    "$id": 9662,
+    "$reviewed": {
+      "ar-EG": "e3c12580",
+      "de-DE": "3666cda4",
+      "en-US": "ecbb4db0",
+      "es-ES": "2dd38b08",
+      "fr-FR": "e67843dc",
+      "ja-JP": "35e902a2",
+      "ko-KR": "844cf43e",
+      "pt-PT": "f4ce3d33",
+      "ru-RU": "b733357b"
     }
   },
   "全能-主力": {
@@ -1113,7 +1162,7 @@
     "de-DE": "Allround-Flaggschiff",
     "fr-FR": "Polyvalent principal",
     "ko-KR": "올라운드 주력",
-    "$files": ["src/electron/config/model-source.ts(17115-17124)"],
+    "$files": ["src/electron/config/model-source.ts(17238-17247)"],
     "$id": 9485,
     "$reviewed": {
       "ar-EG": "e40fdce8",
@@ -1137,7 +1186,7 @@
     "de-DE": "Eine rundum kleine Stahlkanone, die Videospeicher spart und Texte, Bilder und Aufnahmen verarbeiten kann. Es ist sehr schnell und englische Materialien sind einfacher zu verwenden.",
     "fr-FR": "Un petit canon en acier polyvalent qui économise la mémoire vidéo et peut traiter du texte, des images et des enregistrements. C’est très rapide et les supports en anglais sont plus faciles à utiliser.",
     "ko-KR": "비디오 메모리를 절약하고 텍스트, 사진, 녹음을 처리할 수 있는 만능 소형 강철 대포입니다. 매우 빠르고 영어 자료를 사용하기가 더 쉽습니다.",
-    "$files": ["src/electron/config/model-source.ts(17358-17398)"],
+    "$files": ["src/electron/config/model-source.ts(17481-17521)"],
     "$id": 34933,
     "$reviewed": {
       "ar-EG": "1807c8e7",
@@ -1151,33 +1200,6 @@
       "ru-RU": "800a3740"
     }
   },
-  "省显存": {
-    "en-US": "Low VRAM",
-    "es-ES": "Guardar memoria de vídeo",
-    "ar-EG": "حفظ ذاكرة الفيديو",
-    "pt-PT": "Economize memória de vídeo",
-    "ru-RU": "Экономьте видеопамять",
-    "ja-JP": "ビデオメモリを節約する",
-    "de-DE": "Videospeicher sparen",
-    "fr-FR": "Enregistrer la mémoire vidéo",
-    "ko-KR": "비디오 메모리 절약",
-    "$files": [
-      "src/electron/config/model-source.ts(17680-17687)",
-      "src/electron/config/model-source.ts(18633-18640)"
-    ],
-    "$id": 34943,
-    "$reviewed": {
-      "ar-EG": "0b0f8747",
-      "de-DE": "67fc5e77",
-      "en-US": "a17c6d88",
-      "es-ES": "c193f998",
-      "fr-FR": "dd17e427",
-      "ja-JP": "2fc5fcfb",
-      "ko-KR": "5fe34b89",
-      "pt-PT": "aa76fdc6",
-      "ru-RU": "b850c0ce"
-    }
-  },
   "极小显存": {
     "en-US": "Very small video memory",
     "es-ES": "Memoria de vídeo muy pequeña",
@@ -1189,8 +1211,8 @@
     "fr-FR": "Très petite mémoire vidéo",
     "ko-KR": "매우 작은 비디오 메모리",
     "$files": [
-      "src/electron/config/model-source.ts(17690-17698)",
-      "src/electron/config/model-source.ts(18643-18651)"
+      "src/electron/config/model-source.ts(17813-17821)",
+      "src/electron/config/model-source.ts(18766-18774)"
     ],
     "$id": 9670,
     "$reviewed": {
@@ -1215,7 +1237,7 @@
     "de-DE": "Allround – hohe Geschwindigkeit",
     "fr-FR": "Polyvalent – grande vitesse",
     "ko-KR": "만능 - 고속",
-    "$files": ["src/electron/config/model-source.ts(18143-18152)"],
+    "$files": ["src/electron/config/model-source.ts(18266-18275)"],
     "$id": 9486,
     "$reviewed": {
       "ar-EG": "e24054d8",
@@ -1239,7 +1261,7 @@
     "de-DE": "Text, Bilder und Aufzeichnungen funktionieren alle und es verfügt außerdem über integrierte Beschleunigung und Effizienz. Schnelligkeit und Sorgenfreiheit stehen derzeit an erster Stelle.",
     "fr-FR": "Le texte, les images et les enregistrements fonctionnent tous, et sont également dotés d'une accélération et d'une efficacité intégrées. La rapidité et la tranquillité d'esprit sont actuellement le premier choix.",
     "ko-KR": "텍스트, 사진, 녹음이 모두 작동하며 가속 및 효율성도 내장되어 있습니다. 속도와 걱정없는 것이 현재 첫 번째 선택입니다.",
-    "$files": ["src/electron/config/model-source.ts(18311-18350)"],
+    "$files": ["src/electron/config/model-source.ts(18434-18473)"],
     "$id": 34957,
     "$reviewed": {
       "ar-EG": "80cbb29d",
@@ -1263,7 +1285,7 @@
     "de-DE": "Chinas kleines Open-Source-Modell steht auf Platz 1. Es unterstützt die Text- und Bildanalyse und erfordert viel Videospeicher.",
     "fr-FR": "Le petit modèle open source chinois est classé n°1. Il prend en charge l'analyse de texte et d'images et nécessite une grande quantité de mémoire vidéo.",
     "ko-KR": "중국 오픈소스 소형 모델이 1위다. 텍스트와 이미지 분석을 지원하고 대용량 비디오 메모리가 필요하다.",
-    "$files": ["src/electron/config/model-source.ts(19079-19113)"],
+    "$files": ["src/electron/config/model-source.ts(19202-19236)"],
     "$id": 35000,
     "$reviewed": {
       "ar-EG": "8968d306",
@@ -1277,33 +1299,6 @@
       "ru-RU": "ab1d335c"
     }
   },
-  "大参数": {
-    "en-US": "Large parameters",
-    "es-ES": "Grandes parámetros",
-    "ar-EG": "معلمات كبيرة",
-    "pt-PT": "Parâmetros grandes",
-    "ru-RU": "Большие параметры",
-    "ja-JP": "大きなパラメータ",
-    "de-DE": "Große Parameter",
-    "fr-FR": "Grands paramètres",
-    "ko-KR": "큰 매개변수",
-    "$files": [
-      "src/electron/config/model-source.ts(19376-19383)",
-      "src/electron/config/model-source.ts(20169-20176)"
-    ],
-    "$id": 9662,
-    "$reviewed": {
-      "ar-EG": "e3c12580",
-      "de-DE": "3666cda4",
-      "en-US": "ecbb4db0",
-      "es-ES": "2dd38b08",
-      "fr-FR": "e67843dc",
-      "ja-JP": "35e902a2",
-      "ko-KR": "844cf43e",
-      "pt-PT": "f4ce3d33",
-      "ru-RU": "b733357b"
-    }
-  },
   "高精度": {
     "en-US": "High precision",
     "es-ES": "Alta precisión",
@@ -1315,9 +1310,9 @@
     "fr-FR": "Haute précision",
     "ko-KR": "높은 정밀도",
     "$files": [
-      "src/electron/config/model-source.ts(19386-19393)",
-      "src/electron/config/model-source.ts(22481-22488)",
-      "src/electron/config/model-source.ts(23271-23278)"
+      "src/electron/config/model-source.ts(19509-19516)",
+      "src/electron/config/model-source.ts(22604-22611)",
+      "src/electron/config/model-source.ts(23394-23401)"
     ],
     "$id": 9681,
     "$reviewed": {
@@ -1342,7 +1337,7 @@
     "de-DE": "Es ist ein erstklassiges Tool für Experten im Betrachten von Bildern und Schreiben. Der Effekt ist nahezu verlustfrei und es gibt keine Tabus. Die einzige Voraussetzung ist, dass der Grafikkartenspeicher groß sein muss.",
     "fr-FR": "Il s'agit d'un outil de haut niveau destiné aux experts en visualisation d'images et en écriture. L'effet est presque sans perte et il n'y a pas de tabous. La seule exigence est que la mémoire de la carte graphique soit grande.",
     "ko-KR": "사진을 보고 글을 쓰는 전문가를 위한 최고 수준의 도구입니다. 효과는 거의 무손실이며 금기 사항도 없습니다. 유일한 요구 사항은 그래픽 카드 메모리가 커야 한다는 것입니다.",
-    "$files": ["src/electron/config/model-source.ts(19854-19891)"],
+    "$files": ["src/electron/config/model-source.ts(19977-20014)"],
     "$id": 35001,
     "$reviewed": {
       "ar-EG": "1b53d337",
@@ -1366,7 +1361,7 @@
     "de-DE": "Hohe Geschwindigkeit",
     "fr-FR": "Grande vitesse",
     "ko-KR": "고속",
-    "$files": ["src/electron/config/model-source.ts(20179-20185)"],
+    "$files": ["src/electron/config/model-source.ts(20302-20308)"],
     "$id": 35002,
     "$reviewed": {
       "ar-EG": "85ec71e6",
@@ -1390,8 +1385,8 @@
     "fr-FR": "Fort",
     "ko-KR": "강한",
     "$files": [
-      "src/electron/config/model-source.ts(20362-20368)",
-      "src/electron/config/model-source.ts(21098-21104)"
+      "src/electron/config/model-source.ts(20485-20491)",
+      "src/electron/config/model-source.ts(21221-21227)"
     ],
     "$id": 35003,
     "$reviewed": {
@@ -1417,8 +1412,8 @@
     "fr-FR": "Lent",
     "ko-KR": "느린",
     "$files": [
-      "src/electron/config/model-source.ts(20373-20378)",
-      "src/electron/config/model-source.ts(21109-21114)"
+      "src/electron/config/model-source.ts(20496-20501)",
+      "src/electron/config/model-source.ts(21232-21237)"
     ],
     "$id": 35004,
     "$reviewed": {
@@ -1444,8 +1439,8 @@
     "fr-FR": "Ornith 1.5 peut vous donner des noms de fichiers intelligents très satisfaisants. Le seul inconvénient est qu'il est relativement lent.",
     "ko-KR": "Ornith 1.5는 매우 만족스러운 스마트 파일 이름을 제공합니다. 유일한 단점은 상대적으로 느리다는 것입니다.",
     "$files": [
-      "src/electron/config/model-source.ts(20614-20652)",
-      "src/electron/config/model-source.ts(21350-21388)"
+      "src/electron/config/model-source.ts(20737-20775)",
+      "src/electron/config/model-source.ts(21473-21511)"
     ],
     "$id": 35005,
     "$reviewed": {
@@ -1471,8 +1466,8 @@
     "fr-FR": "Intégration de haute précision",
     "ko-KR": "고정밀 임베딩",
     "$files": [
-      "src/electron/config/model-source.ts(21982-21991)",
-      "src/electron/config/model-source.ts(22773-22782)"
+      "src/electron/config/model-source.ts(22105-22114)",
+      "src/electron/config/model-source.ts(22896-22905)"
     ],
     "$id": 20403,
     "$reviewed": {
@@ -1498,8 +1493,8 @@
     "fr-FR": "Conçu pour une recherche précise de fichiers et une classification automatique, la recherche de contenu et le marquage similaires sont précis et stables (non utilisés pour la dénomination des discussions).",
     "ko-KR": "정확한 파일 검색 및 자동 분류를 위해 설계되었으며 유사한 콘텐츠 찾기 및 태깅이 정확하고 안정적입니다(채팅 이름 지정에는 사용되지 않음).",
     "$files": [
-      "src/electron/config/model-source.ts(22147-22198)",
-      "src/electron/config/model-source.ts(22938-22989)"
+      "src/electron/config/model-source.ts(22270-22321)",
+      "src/electron/config/model-source.ts(23061-23112)"
     ],
     "$id": 35006,
     "$reviewed": {
@@ -1525,8 +1520,8 @@
     "fr-FR": "Recherche",
     "ko-KR": "찾다",
     "$files": [
-      "src/electron/config/model-source.ts(22472-22478)",
-      "src/electron/config/model-source.ts(23262-23268)"
+      "src/electron/config/model-source.ts(22595-22601)",
+      "src/electron/config/model-source.ts(23385-23391)"
     ],
     "$id": 35007,
     "$reviewed": {
@@ -1552,8 +1547,8 @@
     "fr-FR": "Classification automatique",
     "ko-KR": "자동 분류",
     "$files": [
-      "src/electron/config/model-source.ts(22491-22499)",
-      "src/electron/config/model-source.ts(23281-23289)"
+      "src/electron/config/model-source.ts(22614-22622)",
+      "src/electron/config/model-source.ts(23404-23412)"
     ],
     "$id": 35008,
     "$reviewed": {

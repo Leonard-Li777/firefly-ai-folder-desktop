@@ -11011,8 +11011,6 @@ export default {
     'Versátil produzido pelo Google, ele pode ler e compreender textos, imagens e gravações e é particularmente eficaz com materiais em inglês.',
   '34931':
     'Mestre na leitura de imagens com corpo pequeno, ele consegue identificar com precisão o texto das imagens e não há tabus. Ele também pode usar o pacote de velocidade para torná-lo mais rápido.',
-  '34932':
-    'A versão completa principal do Google é proficiente em texto, imagens e gravações e não tem tabus. Requer maior memória da placa gráfica.',
   '34933':
     'Um pequeno canhão de aço versátil que economiza memória de vídeo e pode processar texto, imagens e gravações. É muito rápido e os materiais em inglês são mais fáceis de usar.',
   '34934':
@@ -11922,7 +11920,11 @@ export default {
   '35956':
     'Atualmente é um rascunho salvo. Se você precisar filtrar novamente e categorizar de acordo com a pontuação de aprovação, clique em "Atualizar" no canto superior direito para recalcular o grau correspondente.',
   '35957': '{count} novos arquivos adicionados desta vez',
+  '35969':
+    'A versão slim e completa do Google pode lidar com texto, imagens e gravações. Economiza mais memória de vídeo do que a versão padrão e é particularmente eficaz para materiais em inglês.',
   '35971': 'Compacto',
+  '35973':
+    'Foi detectado que você está colando a palavra de prompt na etapa 1. Selecione um botão AI externo para abrir o link externo na etapa 2, envie-o e cole a resposta.',
   '35976': 'Resumo anonimizado do diretório e instruções de personalização copiados',
   '35978': 'Modelo de decisão local (CPU ONNX)',
   '35979':

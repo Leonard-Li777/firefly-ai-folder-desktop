@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "language": "zh",
-  "lastUpdated": "2026-09-26",
+  "lastUpdated": "2026-12-31",
   "models": [
     {
       "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
@@ -241,24 +241,24 @@
       }
     },
     {
-      "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
+      "id": "seaeye/LFM3-1.7B-GGUF:AD-Q4_K_M",
       "name": "LFM3 1.7B（무검열•경량）",
-      "company": "alexwkleung",
+      "company": "AtomicChat",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
-      "modelSize": "1.02GB",
-      "totalSize": "1.02GB",
+      "modelSize": "1.05GB",
+      "totalSize": "1.05GB",
       "recommended": true,
       "description": "비디오 메모리가 부족하고 파일을 정확하게 정렬하고 싶다면 제가 올바른 선택입니다! 금기사항도 없고 콘텐츠 선택도 없습니다. 유일한 단점은 사진을 볼 수 없다는 것입니다.",
       "source": "modelscope",
-      "quantization": "Q4_K_M",
+      "quantization": "AD-Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
       "capabilities": [
         "TEXT"
       ],
       "performance": {
-        "speed": "fast",
+        "speed": "very_fast",
         "quality": "high"
       },
       "tags": [
@@ -692,19 +692,19 @@
       }
     },
     {
-      "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（올라운드）",
+      "id": "mudler/gemma-4-26B-A4B-it-APEX-GGUF:I-Nano",
+      "name": "Gemma 4 26B-it（올라운드•경량）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
-      "modelSize": "12.09GB",
-      "mmproj": "mmproj",
+      "modelSize": "8.82GB",
+      "mmproj": "F16",
       "mmprojSize": "1.11GB",
-      "totalSize": "13.20GB",
+      "totalSize": "9.94GB",
       "recommended": true,
-      "description": "Google의 주력 올라운드 버전은 텍스트, 그림, 녹음에 능숙하며 금기 사항이 없습니다. 더 큰 그래픽 카드 메모리가 필요합니다.",
+      "description": "Google의 주력 제품인 만능 슬림 버전은 텍스트, 사진, 녹음을 처리할 수 있습니다. 표준 버전보다 더 많은 비디오 메모리를 절약하며 특히 영어 자료에 효과적입니다.",
       "source": "modelscope",
-      "quantization": "I-Mini",
+      "quantization": "I-Nano",
       "isMultiModal": true,
       "contextLength": 131072,
       "capabilities": [
@@ -717,8 +717,10 @@
         "quality": "very_high"
       },
       "tags": [
-        "무검열",
-        "NSFW",
+        "비디오 메모리 절약",
+        "다중 모드",
+        "오디오",
+        "큰 매개변수",
         "영어가 더 좋아"
       ],
       "recommendedConfig": {

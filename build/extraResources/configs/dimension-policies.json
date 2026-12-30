@@ -1037,7 +1037,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "内容审查",
@@ -1175,7 +1178,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "敏感内容审查",
@@ -1197,7 +1203,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "暴力审查",
@@ -1219,7 +1228,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "政治合规",
@@ -1241,7 +1253,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "违法检测",
@@ -1263,7 +1278,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "成人审查",
@@ -1575,7 +1593,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "近亲题材",
@@ -1597,7 +1618,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "伴侣互换",
@@ -1619,7 +1643,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "师生情欲",
@@ -1641,7 +1668,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "职场情欲",
@@ -1663,7 +1693,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "多主体色情互动",
@@ -1685,7 +1718,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "亚文化调教",
@@ -1707,7 +1743,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "空间暴露",
@@ -1729,7 +1768,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "制服人设",
@@ -1751,7 +1793,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "情色文学",
@@ -1773,7 +1818,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "生理动作",
@@ -1795,7 +1843,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "违背意愿",
@@ -1817,7 +1868,10 @@
       "ebook",
       "image",
       "video",
-      "archive"
+      "audio",
+      "archive",
+      "document",
+      "text"
     ],
     "contextHints": [
       "多元性取向",
@@ -1841,7 +1895,8 @@
       "video",
       "audio",
       "archive",
-      "document"
+      "document",
+      "text"
     ],
     "contextHints": [
       "年龄适宜性分级",

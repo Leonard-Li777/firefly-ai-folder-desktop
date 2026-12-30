@@ -10,7 +10,7 @@ import { t } from '@app/languages'
 export const MODEL_CONFIG_SOURCE = () => ({
   version: '2.0.0',
   language: 'zh',
-  lastUpdated: '2026-09-26',
+  lastUpdated: '2026-12-31',
   models: [
     {
       id: 'LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M',
@@ -194,22 +194,23 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
-      id: 'alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M',
+      // 镜像源: ModelScope seaeye/LFM3-1.7B-GGUF（脱敏镜像，源自 AtomicChat/LFM3-1.7B-Uncensored-GGUF）
+      id: 'seaeye/LFM3-1.7B-GGUF:AD-Q4_K_M',
       name: `LFM3 1.7B（${t('越狱')}•${t('轻量')}）`,
-      company: 'alexwkleung',
+      company: 'AtomicChat',
       parameterSize: '1.7B',
       intelligenceLevel: 2,
-      modelSize: '1.02GB',
-      totalSize: '1.02GB',
+      modelSize: '1.05GB',
+      totalSize: '1.05GB',
       recommended: true,
       description: t('显存不够又想把文件分得准，选我就对了！百无禁忌不挑内容，唯一缺点不能看图。'),
       source: 'modelscope',
-      quantization: 'Q4_K_M',
+      quantization: 'AD-Q4_K_M',
       isMultiModal: false,
       contextLength: 131072,
       capabilities: ['TEXT'],
       performance: {
-        speed: 'fast',
+        speed: 'very_fast',
         quality: 'high'
       },
       tags: [t('去限制'), t('越狱'), 'NSFW', t('仅文本'), t('轻量'), t('支持CPU运行')],
@@ -551,19 +552,21 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
-      id: 'mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF',
-      name: `Gemma 4 26B-it（${t('全能')}）`,
+      id: 'mudler/gemma-4-26B-A4B-it-APEX-GGUF:I-Nano',
+      name: `Gemma 4 26B-it（${t('全能')}•${t('瘦身')}）`,
       company: 'Mudler',
       parameterSize: '26B',
       intelligenceLevel: 4,
-      modelSize: '12.09GB',
-      mmproj: 'mmproj',
+      modelSize: '8.82GB',
+      mmproj: 'F16',
       mmprojSize: '1.11GB',
-      totalSize: '13.20GB',
+      totalSize: '9.94GB',
       recommended: true,
-      description: t('谷歌旗舰全能版，文字、图片、录音样样精通且百无禁忌，需要较大的显卡内存。'),
+      description: t(
+        '谷歌旗舰全能瘦身版，文字、图片、录音都能处理，比标准版更省显存，英文资料效果尤其好。'
+      ),
       source: 'modelscope',
-      quantization: 'I-Mini',
+      quantization: 'I-Nano',
       isMultiModal: true,
       contextLength: 131072,
       capabilities: ['TEXT', 'IMAGE', 'AUDIO'],
@@ -571,7 +574,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'medium',
         quality: 'very_high'
       },
-      tags: [t('越狱'), 'NSFW', t('英文更佳')],
+      tags: [t('省显存'), t('多模态'), t('音频'), t('大参数'), t('英文更佳')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 3072

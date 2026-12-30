@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "language": "zh",
-  "lastUpdated": "2026-09-26",
+  "lastUpdated": "2026-12-31",
   "models": [
     {
       "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
@@ -241,24 +241,24 @@
       }
     },
     {
-      "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
+      "id": "seaeye/LFM3-1.7B-GGUF:AD-Q4_K_M",
       "name": "LFM3 1.7B（制限解除•軽量）",
-      "company": "alexwkleung",
+      "company": "AtomicChat",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
-      "modelSize": "1.02GB",
-      "totalSize": "1.02GB",
+      "modelSize": "1.05GB",
+      "totalSize": "1.05GB",
       "recommended": true,
       "description": "十分なビデオ メモリがなく、ファイルを正確に並べ替えたい場合は、私が正しい選択です。タブーや内容の選択はありません。唯一の欠点は写真が見れないことです。",
       "source": "modelscope",
-      "quantization": "Q4_K_M",
+      "quantization": "AD-Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
       "capabilities": [
         "TEXT"
       ],
       "performance": {
-        "speed": "fast",
+        "speed": "very_fast",
         "quality": "high"
       },
       "tags": [
@@ -692,19 +692,19 @@
       }
     },
     {
-      "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（オールラウンド）",
+      "id": "mudler/gemma-4-26B-A4B-it-APEX-GGUF:I-Nano",
+      "name": "Gemma 4 26B-it（オールラウンド•軽量）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
-      "modelSize": "12.09GB",
-      "mmproj": "mmproj",
+      "modelSize": "8.82GB",
+      "mmproj": "F16",
       "mmprojSize": "1.11GB",
-      "totalSize": "13.20GB",
+      "totalSize": "9.94GB",
       "recommended": true,
-      "description": "Google の主力のオールラウンド バージョンはテキスト、画像、録音に精通しており、タブーはありません。より大きなグラフィックス カード メモリが必要です。",
+      "description": "Google の主力製品であるオールラウンド スリム バージョンは、テキスト、写真、録音を処理できます。通常版よりもビデオメモリを節約でき、特に英語教材に効果を発揮します。",
       "source": "modelscope",
-      "quantization": "I-Mini",
+      "quantization": "I-Nano",
       "isMultiModal": true,
       "contextLength": 131072,
       "capabilities": [
@@ -717,8 +717,10 @@
         "quality": "very_high"
       },
       "tags": [
-        "制限解除",
-        "NSFW",
+        "ビデオメモリを節約する",
+        "マルチモーダル",
+        "オーディオ",
+        "大きなパラメータ",
         "英語の方が良い"
       ],
       "recommendedConfig": {

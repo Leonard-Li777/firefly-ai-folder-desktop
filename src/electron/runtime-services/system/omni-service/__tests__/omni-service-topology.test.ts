@@ -277,7 +277,7 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
       sharedDir,
       strict: true,
       mounts: {
-        'bekko-a8m': { dir: bekkoDir },
+        'bekko-a8m': { dir: bekkoDir, assetDigest: 'sha256:bekko-v2' },
         'nsfw-mobilenetv2': { dir: path.join(sharedDir, 'nsfw-vis') },
         'nsfw-l3': { dir: path.join(sharedDir, 'nsfw-l3') }
       }
@@ -310,6 +310,7 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
           {
             resourceId: 'bekko-a8m',
             physicalDir: bekkoDir,
+            assetDigest: 'sha256:bekko-v2',
             catalogMeta: {
               targetEnvVar: 'BEKKO_DIR',
               envVarType: 'dir',
@@ -360,6 +361,9 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
     const derived = await buildHotSwapOptionsFromRuntime(host)
     expect(derived).not.toBeNull()
     expect(derived?.expectedResourceIds).toEqual(['bekko-a8m'])
+    expect(derived?.candidateSnapshot.slots.find(s => s.slotId === 'text_bekko')?.assetDigest).toBe(
+      'sha256:bekko-v2'
+    )
 
     await omniLauncherHandleTopologyChanged(host, {
       moduleId: 'perception_nsfw',
@@ -402,7 +406,34 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
     }
     expect(await buildHotSwapOptionsFromRuntime(hostMissingShared)).toBeNull()
 
-    // 2. 推导阶段抛错 → try/catch 捕获并安全退回 omniRestartDetailed
+    // 2. oldManifest.mounts 为 null/数组 或 sharedDir 为非字符串 → 返回 null
+    for (const badManifest of [
+      { version: 1, sharedDir: path.join(tmpDir, '_shared'), mounts: null },
+      { version: 1, sharedDir: path.join(tmpDir, '_shared'), mounts: [] },
+      {
+        version: 1,
+        sharedDir: 12345,
+        mounts: { 'bekko-a8m': { dir: path.join(tmpDir, '_shared', 'bekko') } }
+      }
+    ]) {
+      const badPath = path.join(tmpDir, `bad-manifest-${Math.random().toString(36).slice(2)}.json`)
+      fs.writeFileSync(badPath, JSON.stringify(badManifest), 'utf-8')
+      const badHost = {
+        managedLifecycleActive: true,
+        process: { pid: 5003 },
+        currentMountManifestPath: badPath,
+        getModularResourceService: () => ({
+          isRootUnavailable: () => false,
+          getPluginsRootDir: () => tmpDir
+        })
+      }
+      expect(await buildHotSwapOptionsFromRuntime(badHost)).toBeNull()
+    }
+
+    // 3. 推导阶段抛错 → try/catch 捕获并安全退回 omniRestartDetailed
+    const throwingSnapshot = vi.fn(() => {
+      throw new Error('simulated snapshot failure')
+    })
     const hostThrowing = {
       managedLifecycleActive: true,
       process: { pid: 5002 },
@@ -411,9 +442,7 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
         isRootUnavailable: () => false,
         getPluginsRootDir: () => tmpDir,
         listModules: () => [],
-        getMountableResourcesSnapshot: () => {
-          throw new Error('simulated snapshot failure')
-        }
+        getMountableResourcesSnapshot: throwingSnapshot
       })
     }
     await omniLauncherHandleTopologyChanged(hostThrowing, {
@@ -421,6 +450,7 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
       reason: 'module_change',
       restartPolicy: 'restart'
     })
+    expect(throwingSnapshot).toHaveBeenCalledTimes(1)
     expect(mockOmniRestartDetailed).toHaveBeenCalledTimes(1)
   })
 })

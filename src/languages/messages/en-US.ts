@@ -10897,8 +10897,6 @@ export default {
     'An all-rounder produced by Google, it can read and understand text, pictures, and recordings, and is particularly effective with English materials.',
   '34931':
     'A compact vision specialist with accurate OCR, uncensored, and compatible with an acceleration pack for even faster speed.',
-  '34932':
-    "Google's flagship all-rounder — handles text, images, and audio effortlessly, uncensored. Requires more GPU memory.",
   '34933':
     'A VRAM-friendly, compact powerhouse that handles text, images, and audio fast — especially great for English content.',
   '34934':
@@ -11770,7 +11768,11 @@ export default {
   '35956':
     'It is currently a saved draft. If you need to re-filter and categorize according to the passing score, please click "Refresh" in the upper right corner to recalculate the matching degree.',
   '35957': '{count} new files added this time',
+  '35969':
+    "Google's flagship all-round slim version can handle text, pictures, and recordings. It saves more video memory than the standard version, and is particularly effective for English materials.",
   '35971': 'Slim',
+  '35973':
+    'It is detected that you are pasting the prompt word in step 1. Please select an external AI button to open the external link in step 2, send it and then paste the reply.',
   '35976': 'Copied sanitized directory overview and customization instructions',
   '35978': 'Local decision model (CPU ONNX)',
   '35979':

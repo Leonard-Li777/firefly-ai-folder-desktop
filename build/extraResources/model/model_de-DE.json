@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "language": "zh",
-  "lastUpdated": "2026-09-26",
+  "lastUpdated": "2026-12-31",
   "models": [
     {
       "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
@@ -241,24 +241,24 @@
       }
     },
     {
-      "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
+      "id": "seaeye/LFM3-1.7B-GGUF:AD-Q4_K_M",
       "name": "LFM3 1.7B（Unzensiert•Leicht）",
-      "company": "alexwkleung",
+      "company": "AtomicChat",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
-      "modelSize": "1.02GB",
-      "totalSize": "1.02GB",
+      "modelSize": "1.05GB",
+      "totalSize": "1.05GB",
       "recommended": true,
       "description": "Wenn Sie nicht über genügend Videospeicher verfügen und Dateien sorgfältig sortieren möchten, bin ich die richtige Wahl! Es gibt keine Tabus und keine inhaltliche Auswahl. Der einzige Nachteil ist, dass man sich die Bilder nicht ansehen kann.",
       "source": "modelscope",
-      "quantization": "Q4_K_M",
+      "quantization": "AD-Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
       "capabilities": [
         "TEXT"
       ],
       "performance": {
-        "speed": "fast",
+        "speed": "very_fast",
         "quality": "high"
       },
       "tags": [
@@ -692,19 +692,19 @@
       }
     },
     {
-      "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（Allround）",
+      "id": "mudler/gemma-4-26B-A4B-it-APEX-GGUF:I-Nano",
+      "name": "Gemma 4 26B-it（Allround•Schlank）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
-      "modelSize": "12.09GB",
-      "mmproj": "mmproj",
+      "modelSize": "8.82GB",
+      "mmproj": "F16",
       "mmprojSize": "1.11GB",
-      "totalSize": "13.20GB",
+      "totalSize": "9.94GB",
       "recommended": true,
-      "description": "Googles Flaggschiff-Allround-Version beherrscht Texte, Bilder und Aufnahmen und kennt keine Tabus. Es erfordert einen größeren Grafikkartenspeicher.",
+      "description": "Googles Flaggschiff-Allround-Slim-Version kann Text, Bilder und Aufnahmen verarbeiten. Es spart mehr Videospeicher als die Standardversion und ist besonders effektiv für englische Materialien.",
       "source": "modelscope",
-      "quantization": "I-Mini",
+      "quantization": "I-Nano",
       "isMultiModal": true,
       "contextLength": 131072,
       "capabilities": [
@@ -717,8 +717,10 @@
         "quality": "very_high"
       },
       "tags": [
-        "Unzensiert",
-        "NSFW",
+        "Videospeicher sparen",
+        "Multimodal",
+        "Audio",
+        "Große Parameter",
         "Englisch ist besser"
       ],
       "recommendedConfig": {

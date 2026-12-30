@@ -11072,8 +11072,6 @@ export default {
     'Un todoterreno creado por Google que puede leer y comprender textos, imágenes y grabaciones y es especialmente eficaz con materiales en inglés.',
   '34931':
     'Un maestro en la lectura de imágenes con un cuerpo pequeño, puede identificar con precisión el texto en las imágenes y no hay tabúes. También puede usar el paquete de velocidad para hacerlo más rápido.',
-  '34932':
-    'La versión integral insignia de Google domina textos, imágenes y grabaciones y no tiene tabúes. Requiere mayor memoria de la tarjeta gráfica.',
   '34933':
     'Un pequeño cañón de acero versátil que ahorra memoria de vídeo y puede procesar texto, imágenes y grabaciones. Es muy rápido y los materiales en inglés son más fáciles de usar.',
   '34934':
@@ -12011,7 +12009,11 @@ export default {
   '35956':
     'Actualmente es un borrador guardado. Si necesita volver a filtrar y clasificar según la puntuación aprobatoria, haga clic en "Actualizar" en la esquina superior derecha para volver a calcular el título coincidente.',
   '35957': '{count} archivos nuevos agregados esta vez',
+  '35969':
+    'La versión delgada y completa de Google puede manejar texto, imágenes y grabaciones. Ahorra más memoria de vídeo que la versión estándar y es particularmente eficaz para materiales en inglés.',
   '35971': 'Compacto',
+  '35973':
+    'Se detecta que está pegando la palabra del mensaje en el paso 1. Seleccione un botón AI externo para abrir el enlace externo en el paso 2, envíelo y luego pegue la respuesta.',
   '35976':
     'Se copiaron el resumen anonimizado del directorio y las instrucciones de personalización',
   '35978': 'Modelo de decisión local (CPU ONNX)',

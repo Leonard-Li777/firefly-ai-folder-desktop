@@ -412,7 +412,9 @@ export function buildHotSwapSlotsFromMounts(
       bySlot.set(slotId, {
         slotId,
         resolvedPath,
-        ...(entry.assetDigest ? { assetDigest: entry.assetDigest } : {})
+        ...(typeof entry.assetDigest === 'string' && entry.assetDigest
+          ? { assetDigest: entry.assetDigest }
+          : {})
       })
     }
   }
@@ -857,7 +859,12 @@ export async function buildHotSwapOptionsFromRuntime(
 
   const pluginsRoot = modularResourceService.getPluginsRootDir?.() || ''
   const sharedDir = pluginsRoot ? PluginPathResolver.getSharedDirForRoot(pluginsRoot) : ''
-  if (oldManifest.sharedDir && (!sharedDir || !isPathEqual(oldManifest.sharedDir, sharedDir))) {
+  // 旧版 manifest 可能省略 sharedDir，仅在显式提供时强制校验其类型与路径一致性
+  if (
+    oldManifest.sharedDir != null &&
+    (typeof oldManifest.sharedDir !== 'string' ||
+      (oldManifest.sharedDir && (!sharedDir || !isPathEqual(oldManifest.sharedDir, sharedDir))))
+  ) {
     return null
   }
 
@@ -952,9 +959,7 @@ export async function buildHotSwapOptionsFromRuntime(
     },
     candidateSnapshot: {
       rawJson: JSON.stringify(candidatePayload, null, 2),
-      slots: buildHotSwapSlotsFromMounts(
-        mountsRecord as Record<string, { dir?: string; envValue?: string }>
-      ),
+      slots: buildHotSwapSlotsFromMounts(mountsRecord as Record<string, MountManifestEntryLike>),
       sharedDir: candidatePayload.sharedDir
     },
     expectedResourceIds
@@ -1030,10 +1035,11 @@ export async function omniLauncherHandleTopologyChanged(
             )
           }
         }
-      } catch (hotSwapErr: any) {
+      } catch (hotSwapErr: unknown) {
+        const errMsg = hotSwapErr instanceof Error ? hotSwapErr.message : String(hotSwapErr)
         logger.warn(
           LogCategory.SYSTEM,
-          `[OmniService] 热切槽推导或执行异常 (${hotSwapErr?.message || String(hotSwapErr)})，退回 omniRestartDetailed`
+          `[OmniService] 热切槽推导或执行异常 (${errMsg})，退回 omniRestartDetailed`
         )
       }
     }

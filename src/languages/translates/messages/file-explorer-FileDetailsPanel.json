@@ -325,8 +325,8 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18564-18570)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27527-27533)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(20156-20162)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(29269-29275)",
       "src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(15605-15611)"
     ],
     "$id": 8406,
@@ -364,6 +364,435 @@
       "ko-KR": "72f46595",
       "pt-PT": "93276d1b",
       "ru-RU": "18e99d9c"
+    }
+  },
+  "分析指标": {
+    "en-US": "Analytical indicators",
+    "es-ES": "Indicadores analíticos",
+    "ar-EG": "المؤشرات التحليلية",
+    "pt-PT": "Indicadores analíticos",
+    "ru-RU": "Аналитические показатели",
+    "ja-JP": "分析指標",
+    "de-DE": "Analytische Indikatoren",
+    "fr-FR": "Indicateurs analytiques",
+    "ko-KR": "분석 지표",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardMetrics.tsx(1800-1808)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(864-872)"
+    ],
+    "$id": 41080,
+    "$reviewed": {
+      "ar-EG": "d32b664e",
+      "de-DE": "df4ba093",
+      "en-US": "8fc69400",
+      "es-ES": "95b2510e",
+      "fr-FR": "ddf1c8cf",
+      "ja-JP": "c1812cd8",
+      "ko-KR": "9adc6d62",
+      "pt-PT": "95b2510e",
+      "ru-RU": "ee148689"
+    }
+  },
+  "暂无分析指标": {
+    "en-US": "No analytical indicators",
+    "es-ES": "Aún no hay indicadores de análisis",
+    "ar-EG": "لا توجد مؤشرات تحليلية",
+    "pt-PT": "Sem indicadores analíticos",
+    "ru-RU": "Нет аналитических показателей",
+    "ja-JP": "分析指標なし",
+    "de-DE": "Keine analytischen Indikatoren",
+    "fr-FR": "Pas d'indicateurs analytiques",
+    "ko-KR": "분석 지표 없음",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardMetrics.tsx(3349-3359)"
+    ],
+    "$id": 41081,
+    "$reviewed": {
+      "ar-EG": "94cf7c12",
+      "de-DE": "7d41450f",
+      "en-US": "0e5557e8",
+      "es-ES": "1d80959d",
+      "fr-FR": "721912f5",
+      "ja-JP": "6a0045c4",
+      "ko-KR": "0d6cd17f",
+      "pt-PT": "4cd5d352",
+      "ru-RU": "ff992982"
+    }
+  },
+  "迷你预览": {
+    "en-US": "Mini preview",
+    "es-ES": "Mini vista previa",
+    "ar-EG": "معاينة مصغرة",
+    "pt-PT": "Mini pré-visualização",
+    "ru-RU": "Мини-предварительный просмотр",
+    "ja-JP": "ミニプレビュー",
+    "de-DE": "Mini-Vorschau",
+    "fr-FR": "Mini aperçu",
+    "ko-KR": "미니 미리보기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardMiniPreview.tsx(1326-1334)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(736-744)"
+    ],
+    "$id": 41082,
+    "$reviewed": {
+      "ar-EG": "ab4e2fdf",
+      "de-DE": "c3cd2b69",
+      "en-US": "3749d67f",
+      "es-ES": "88d26e11",
+      "fr-FR": "a81a410c",
+      "ja-JP": "9974c99c",
+      "ko-KR": "a8d842c0",
+      "pt-PT": "ea0dc81f",
+      "ru-RU": "5c226e8e"
+    }
+  },
+  "文件名与描述": {
+    "en-US": "File name and description",
+    "es-ES": "Nombre de archivo y descripción",
+    "ar-EG": "اسم الملف والوصف",
+    "pt-PT": "Nome e descrição do ficheiro",
+    "ru-RU": "Имя файла и описание",
+    "ja-JP": "ファイル名と説明",
+    "de-DE": "Dateiname und Beschreibung",
+    "fr-FR": "Nom et description du fichier",
+    "ko-KR": "파일 이름 및 설명",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(6406-6416)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(779-789)"
+    ],
+    "$id": 41083,
+    "$reviewed": {
+      "ar-EG": "1282fe1b",
+      "de-DE": "7f3f1365",
+      "en-US": "550574b5",
+      "es-ES": "94ae8a31",
+      "fr-FR": "eea1ae13",
+      "ja-JP": "2ab19dc2",
+      "ko-KR": "62337763",
+      "pt-PT": "42459456",
+      "ru-RU": "b9539098"
+    }
+  },
+  "原文件名": {
+    "en-US": "Original filename",
+    "es-ES": "Nombre original del archivo",
+    "ar-EG": "اسم الملف الأصلي",
+    "pt-PT": "Nome de ficheiro original",
+    "ru-RU": "Исходное имя файла",
+    "ja-JP": "元のファイル名",
+    "de-DE": "Originaldateiname",
+    "fr-FR": "Nom de fichier d'origine",
+    "ko-KR": "원본 파일명",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(18472-18480)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(6884-6892)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(7157-7165)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(8975-8983)"
+    ],
+    "$id": 10727,
+    "$reviewed": {
+      "ar-EG": "2f46c908",
+      "de-DE": "7bdbeb85",
+      "en-US": "01a63c03",
+      "es-ES": "0acf130e",
+      "fr-FR": "8c0e0304",
+      "ja-JP": "c1465811",
+      "ko-KR": "abe0d35b",
+      "pt-PT": "18a4c6ad",
+      "ru-RU": "b43e16c2"
+    }
+  },
+  "智能文件名": {
+    "en-US": "Smart file names",
+    "es-ES": "Nombres de archivos inteligentes",
+    "ar-EG": "أسماء الملفات الذكية",
+    "pt-PT": "Nomes de arquivos inteligentes",
+    "ru-RU": "Умные имена файлов",
+    "ja-JP": "スマートファイル名",
+    "de-DE": "Intelligente Dateinamen",
+    "fr-FR": "Noms de fichiers intelligents",
+    "ko-KR": "스마트 파일 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(6896-6905)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(7144-7153)"
+    ],
+    "$id": 10715,
+    "$reviewed": {
+      "ar-EG": "ea83145e",
+      "de-DE": "cfdcbc5f",
+      "en-US": "371cb9c0",
+      "es-ES": "af001a9c",
+      "fr-FR": "a4a2c1ec",
+      "ja-JP": "7a29aef2",
+      "ko-KR": "ae18cc1b",
+      "pt-PT": "e4c4c3f2",
+      "ru-RU": "0f761246"
+    }
+  },
+  "内容描述": {
+    "en-US": "Content description",
+    "es-ES": "Descripción del contenido",
+    "ar-EG": "وصف المحتوى",
+    "pt-PT": "Descrição do conteúdo",
+    "ru-RU": "Описание контента",
+    "ja-JP": "内容説明",
+    "de-DE": "Inhaltsbeschreibung",
+    "fr-FR": "Description du contenu",
+    "ko-KR": "콘텐츠 설명",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(11000-11008)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(19741-19749)"
+    ],
+    "$id": 9451,
+    "$reviewed": {
+      "ar-EG": "7640d3b1",
+      "de-DE": "37ec4ad9",
+      "en-US": "0fd9e78d",
+      "es-ES": "2e5f6051",
+      "fr-FR": "b123bcc0",
+      "ja-JP": "4fcb2f87",
+      "ko-KR": "b49b91ae",
+      "pt-PT": "ece14d71",
+      "ru-RU": "9f806195"
+    }
+  },
+  "语音内容": {
+    "en-US": "Voice content",
+    "es-ES": "Contenido de voz",
+    "ar-EG": "المحتوى الصوتي",
+    "pt-PT": "Conteúdo de voz",
+    "ru-RU": "Голосовой контент",
+    "ja-JP": "音声コンテンツ",
+    "de-DE": "Sprachinhalte",
+    "fr-FR": "Contenu vocal",
+    "ko-KR": "음성 콘텐츠",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(13079-13087)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(13503-13511)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(16284-16292)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(18169-18177)"
+    ],
+    "$id": 40147,
+    "$reviewed": {
+      "ar-EG": "e9d6f8f7",
+      "de-DE": "3f93a44a",
+      "en-US": "8513498b",
+      "es-ES": "e61861a0",
+      "fr-FR": "f96713bf",
+      "ja-JP": "ecb28535",
+      "ko-KR": "a8a9b713",
+      "pt-PT": "78e9be2d",
+      "ru-RU": "24121497"
+    }
+  },
+  "影音摘要": {
+    "en-US": "Audio and video summary",
+    "es-ES": "Resumen en audio y vídeo",
+    "ar-EG": "ملخص الصوت والفيديو",
+    "pt-PT": "Resumo de áudio e vídeo",
+    "ru-RU": "Аудио и видео резюме",
+    "ja-JP": "音声とビデオの概要",
+    "de-DE": "Audio- und Videozusammenfassung",
+    "fr-FR": "Résumé audio et vidéo",
+    "ko-KR": "오디오 및 비디오 요약",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14011-14019)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14501-14509)"
+    ],
+    "$id": 40145,
+    "$reviewed": {
+      "ar-EG": "07bfe3fb",
+      "de-DE": "6d34b877",
+      "en-US": "ee80fbfc",
+      "es-ES": "c9d7caa9",
+      "fr-FR": "353fb04c",
+      "ja-JP": "32fea6ae",
+      "ko-KR": "12a72c80",
+      "pt-PT": "00f0b000",
+      "ru-RU": "e61b44b5"
+    }
+  },
+  "这段视频没有声音": {
+    "en-US": "This video has no sound",
+    "es-ES": "Este video no tiene sonido.",
+    "ar-EG": "هذا الفيديو ليس له صوت",
+    "pt-PT": "Este vídeo não tem som",
+    "ru-RU": "В этом видео нет звука",
+    "ja-JP": "このビデオには音声がありません",
+    "de-DE": "Dieses Video hat keinen Ton",
+    "fr-FR": "Cette vidéo n'a pas de son",
+    "ko-KR": "이 영상에는 소리가 없습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14713-14725)"
+    ],
+    "$id": 40146,
+    "$reviewed": {
+      "ar-EG": "22253e7a",
+      "de-DE": "70b540db",
+      "en-US": "eac5583b",
+      "es-ES": "2c8e97e8",
+      "fr-FR": "b878dc52",
+      "ja-JP": "4063cb67",
+      "ko-KR": "53545125",
+      "pt-PT": "1ad97f6d",
+      "ru-RU": "c028b5a7"
+    }
+  },
+  "背景音乐": {
+    "en-US": "Background music",
+    "es-ES": "Música de fondo",
+    "ar-EG": "موسيقى خلفية",
+    "pt-PT": "Música de fundo",
+    "ru-RU": "Фоновая музыка",
+    "ja-JP": "バックグラウンドミュージック",
+    "de-DE": "Hintergrundmusik",
+    "fr-FR": "Musique de fond",
+    "ko-KR": "배경 음악",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(16869-16877)"
+    ],
+    "$id": 40148,
+    "$reviewed": {
+      "ar-EG": "45727015",
+      "de-DE": "725ccc8d",
+      "en-US": "ef0e5d39",
+      "es-ES": "c47b99c9",
+      "fr-FR": "c2ed1a2f",
+      "ja-JP": "a5e60b84",
+      "ko-KR": "845f43f4",
+      "pt-PT": "18525edc",
+      "ru-RU": "14a6f52a"
+    }
+  },
+  "文件标签": {
+    "en-US": "File label",
+    "es-ES": "Etiqueta de archivo",
+    "ar-EG": "تسمية الملف",
+    "pt-PT": "Rótulo do ficheiro",
+    "ru-RU": "Метка файла",
+    "ja-JP": "ファイルラベル",
+    "de-DE": "Dateibeschriftung",
+    "fr-FR": "Étiquette du fichier",
+    "ko-KR": "파일 레이블",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardTags.tsx(1350-1358)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(821-829)"
+    ],
+    "$id": 41084,
+    "$reviewed": {
+      "ar-EG": "55a41121",
+      "de-DE": "5b1b942a",
+      "en-US": "94d49c10",
+      "es-ES": "74e871ef",
+      "fr-FR": "8f45f98b",
+      "ja-JP": "f45db34f",
+      "ko-KR": "6d3c70c4",
+      "pt-PT": "adf3ee9c",
+      "ru-RU": "8f545e7c"
+    }
+  },
+  "暂无文件标签": {
+    "en-US": "No file label",
+    "es-ES": "Sin etiqueta de archivo",
+    "ar-EG": "لا تسمية ملف",
+    "pt-PT": "Sem etiqueta de ficheiro",
+    "ru-RU": "Нет ярлыка файла",
+    "ja-JP": "ファイルラベルなし",
+    "de-DE": "Keine Dateibezeichnung",
+    "fr-FR": "Aucune étiquette de fichier",
+    "ko-KR": "파일 레이블 없음",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardTags.tsx(1890-1900)"
+    ],
+    "$id": 41085,
+    "$reviewed": {
+      "ar-EG": "14a44828",
+      "de-DE": "61bc2196",
+      "en-US": "59f1e297",
+      "es-ES": "d58cb95b",
+      "fr-FR": "d1e17a25",
+      "ja-JP": "6ae73e7e",
+      "ko-KR": "db4d9be7",
+      "pt-PT": "923508b8",
+      "ru-RU": "b5bd4b0d"
+    }
+  },
+  "目录通过子文件汇聚标签": {
+    "en-US": "The directory aggregates tags through sub-files",
+    "es-ES": "El directorio agrega etiquetas a través de subarchivos",
+    "ar-EG": "يقوم الدليل بتجميع العلامات من خلال الملفات الفرعية",
+    "pt-PT": "O directório agrega etiquetas através de sub-ficheiros",
+    "ru-RU": "Каталог объединяет теги с помощью вложенных файлов",
+    "ja-JP": "ディレクトリは、サブファイルを介してタグを集約します",
+    "de-DE": "Das Verzeichnis aggregiert Tags über Unterdateien",
+    "fr-FR": "Le répertoire agrège les balises via des sous-fichiers",
+    "ko-KR": "디렉토리는 하위 파일을 통해 태그를 집계합니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardTags.tsx(2174-2189)"
+    ],
+    "$id": 41086,
+    "$reviewed": {
+      "ar-EG": "beed9d97",
+      "de-DE": "5f69ad58",
+      "en-US": "5c9ee6a0",
+      "es-ES": "9c5ef1dd",
+      "fr-FR": "c8f18d86",
+      "ja-JP": "4194ff91",
+      "ko-KR": "30613f27",
+      "pt-PT": "3087b8c9",
+      "ru-RU": "9f3a9ed2"
+    }
+  },
+  "至少保留一张卡片，或点击右上角折叠面板": {
+    "en-US": "Keep at least one card, or click the folding panel in the upper right corner",
+    "es-ES": "Guarde al menos una tarjeta o haga clic en el panel plegable en la esquina superior derecha",
+    "ar-EG": "احتفظ ببطاقة واحدة على الأقل ، أو انقر فوق اللوحة القابلة للطي في الزاوية اليمنى العليا",
+    "pt-PT": "Mantenha pelo menos um cartão ou clique no painel dobrável no canto superior direito",
+    "ru-RU": "Сохраните хотя бы одну карточку или нажмите на откидную панель в правом верхнем углу",
+    "ja-JP": "少なくとも一つのカードを保持するか、右上隅にある折りたたみパネルをクリックします",
+    "de-DE": "Behalten Sie mindestens eine Karte oder klicken Sie auf das Klappfeld in der oberen rechten Ecke",
+    "fr-FR": "Conservez au moins une carte ou cliquez sur le panneau de pliage dans le coin supérieur droit",
+    "ko-KR": "하나 이상의 카드를 보관하거나 오른쪽 상단 모서리에있는 접는 패널을 클릭합니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx(1296-1319)"
+    ],
+    "$id": 41087,
+    "$reviewed": {
+      "ar-EG": "bb3c33a2",
+      "de-DE": "a9be85a2",
+      "en-US": "0798bd7d",
+      "es-ES": "7561faf8",
+      "fr-FR": "fd419da0",
+      "ja-JP": "3493eef8",
+      "ko-KR": "4c89f219",
+      "pt-PT": "eb387e0f",
+      "ru-RU": "e0ef06e0"
+    }
+  },
+  "关闭{title}": {
+    "en-US": "Close{title}",
+    "es-ES": "Cerrar{title}",
+    "ar-EG": "إغلاق{title}",
+    "pt-PT": "Fechar{title}",
+    "ru-RU": "закрывать{title}",
+    "ja-JP": "閉じる{title}",
+    "de-DE": "Schließen{title}",
+    "fr-FR": "Fermer{title}",
+    "ko-KR": "닫기{title}",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx(1335-1348)"
+    ],
+    "$id": 41088,
+    "$reviewed": {
+      "ar-EG": "b62c26a3",
+      "de-DE": "b101bf6c",
+      "en-US": "b6db945c",
+      "es-ES": "11d6f8e5",
+      "fr-FR": "9538dca0",
+      "ja-JP": "dd3702bd",
+      "ko-KR": "092cff76",
+      "pt-PT": "869d6427",
+      "ru-RU": "814b828e"
     }
   },
   "重新分析目录": {
@@ -1817,7 +2246,7 @@
     "ko-KR": "AI로 자동 작성",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11891-11901)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12862-12872)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14454-14464)"
     ],
     "$id": 35938,
     "$reviewed": {
@@ -1923,7 +2352,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13702-13713)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13749-13760)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9566-9577)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11158-11169)"
     ],
     "$id": 8424,
     "$reviewed": {
@@ -2109,7 +2538,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(17129-17139)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(17167-17177)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9647-9657)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11239-11249)"
     ],
     "$id": 35688,
     "$reviewed": {
@@ -2267,7 +2696,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(19828-19836)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(19857-19865)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9679-9687)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11271-11279)"
     ],
     "$id": 35694,
     "$reviewed": {
@@ -2319,7 +2748,7 @@
     "fr-FR": "Aperçu anonymisé du répertoire et instructions de personnalisation copiés",
     "ko-KR": "민감 정보가 제거된 디렉터리 개요와 맞춤 설정 안내를 복사했습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(5979-5999)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(6633-6653)"
     ],
     "$id": 35976,
     "$reviewed": {
@@ -2345,7 +2774,7 @@
     "fr-FR": "Aperçu du répertoire et instructions de personnalisation copiés (sans les chemins absolus locaux)",
     "ko-KR": "디렉터리 개요와 맞춤 설정 안내를 복사했습니다(로컬 절대 경로 제외)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(6013-6039)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(6667-6693)"
     ],
     "$id": 35705,
     "$reviewed": {
@@ -2371,7 +2800,7 @@
     "fr-FR": "Échec de la copie. Veuillez réessayer plus tard.",
     "ko-KR": "복사에 실패했습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(6081-6095)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(6735-6749)"
     ],
     "$id": 35706,
     "$reviewed": {
@@ -2386,6 +2815,21 @@
       "ru-RU": "889aa527"
     }
   },
+  "检测到你粘贴的是第 1 步提示词，请先在第 2 步选择一个外部 AI 按钮打开外部链接，发送后再粘贴回复": {
+    "en-US": "It is detected that you are pasting the prompt word in step 1. Please select an external AI button to open the external link in step 2, send it and then paste the reply.",
+    "es-ES": "Se detecta que está pegando la palabra del mensaje en el paso 1. Seleccione un botón AI externo para abrir el enlace externo en el paso 2, envíelo y luego pegue la respuesta.",
+    "ar-EG": "تم اكتشاف أنك تقوم بلصق كلمة المطالبة في الخطوة 1. يرجى تحديد زر AI خارجي لفتح الرابط الخارجي في الخطوة 2، وإرساله ثم لصق الرد.",
+    "pt-PT": "Foi detectado que você está colando a palavra de prompt na etapa 1. Selecione um botão AI externo para abrir o link externo na etapa 2, envie-o e cole a resposta.",
+    "ru-RU": "Обнаружено, что вы вставляете слово-подсказку на шаге 1. Выберите внешнюю кнопку AI, чтобы открыть внешнюю ссылку на шаге 2, отправьте ее, а затем вставьте ответ.",
+    "ja-JP": "手順 1 でプロンプト ワードを貼り付けていることが検出されました。手順 2 で外部 AI ボタン​​を選択して外部リンクを開き、送信して返信を貼り付けてください。",
+    "de-DE": "Es wurde festgestellt, dass Sie das Aufforderungswort in Schritt 1 einfügen. Bitte wählen Sie eine externe AI-Schaltfläche aus, um den externen Link in Schritt 2 zu öffnen, senden Sie ihn und fügen Sie dann die Antwort ein.",
+    "fr-FR": "Il est détecté que vous collez le mot d'invite à l'étape 1. Veuillez sélectionner un bouton AI externe pour ouvrir le lien externe à l'étape 2, envoyez-le, puis collez la réponse.",
+    "ko-KR": "1단계에서 프롬프트 단어를 붙여넣는 것으로 감지됩니다. 2단계에서 외부 링크를 열려면 외부 AI 버튼을 선택하고 전송한 후 답글을 붙여넣으세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8525-8590)"
+    ],
+    "$id": 35972
+  },
   "年度采购合同": {
     "en-US": "Annual procurement contract",
     "es-ES": "Contrato anual de compras",
@@ -2397,7 +2841,7 @@
     "fr-FR": "Contrat d'achat annuel",
     "ko-KR": "연간 구매 계약서",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7915-7925)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9507-9517)"
     ],
     "$id": 35652,
     "$reviewed": {
@@ -2423,7 +2867,7 @@
     "fr-FR": "Compte rendu de revue des exigences du projet",
     "ko-KR": "프로젝트 요구사항 검토 회의록",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7928-7940)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9520-9532)"
     ],
     "$id": 35653,
     "$reviewed": {
@@ -2449,7 +2893,7 @@
     "fr-FR": "Auteur d'exemple",
     "ko-KR": "예시 작성자",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7977-7985)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9569-9577)"
     ],
     "$id": 35654,
     "$reviewed": {
@@ -2475,7 +2919,7 @@
     "fr-FR": "guêpe",
     "ko-KR": "주제",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7993-7999)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9585-9591)"
     ],
     "$id": 35655,
     "$reviewed": {
@@ -2501,7 +2945,7 @@
     "fr-FR": "Attribute",
     "ko-KR": "Attribute",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8008-8014)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9600-9606)"
     ],
     "$id": 35656,
     "$reviewed": {
@@ -2527,7 +2971,7 @@
     "fr-FR": "Règles détectées",
     "ko-KR": "인식된 규칙",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8488-8497)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(10080-10089)"
     ],
     "$id": 35667,
     "$reviewed": {
@@ -2553,7 +2997,7 @@
     "fr-FR": "Impossible de reconnaître un contenu de règle valide. Veuillez vérifier que l'IA externe a renvoyé le bon bloc de règles.",
     "ko-KR": "유효한 규칙 내용을 인식할 수 없습니다. 외부 AI가 올바른 규칙 블록을 반환했는지 확인하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8763-8795)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(10355-10387)"
     ],
     "$id": 39915,
     "$reviewed": {
@@ -2579,7 +3023,7 @@
     "fr-FR": "Astuce : le format de nommage et le modèle d'attributs supplémentaires semblent tous deux contenir une date, ce qui peut entraîner des dates en double dans les noms de fichiers.",
     "ko-KR": "팁: 이름 형식과 추가 속성 템플릿 모두에 날짜가 포함된 것 같습니다. 파일 이름에 날짜가 중복될 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9115-9155)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(10707-10747)"
     ],
     "$id": 35891,
     "$reviewed": {
@@ -2605,7 +3049,7 @@
     "fr-FR": "Aperçu d'exemple :",
     "ko-KR": "샘플 미리보기:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11341-11352)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12933-12944)"
     ],
     "$id": 35892,
     "$reviewed": {
@@ -2631,7 +3075,7 @@
     "fr-FR": "(Nom de fichier long)",
     "ko-KR": "(파일 이름이 김)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11794-11805)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(13386-13397)"
     ],
     "$id": 35893,
     "$reviewed": {
@@ -2657,7 +3101,7 @@
     "fr-FR": "Méthode de génération de règles",
     "ko-KR": "규칙 생성 방법",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12972-12982)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14564-14574)"
     ],
     "$id": 39916,
     "$reviewed": {
@@ -2683,7 +3127,7 @@
     "fr-FR": "Assistant externe",
     "ko-KR": "외부 어시스턴트로 생성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(13719-13729)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15311-15321)"
     ],
     "$id": 35713,
     "$reviewed": {
@@ -2709,7 +3153,7 @@
     "fr-FR": "Direct via le moteur actuel",
     "ko-KR": "현재 엔진으로 직접 생성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(13733-13743)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15325-15335)"
     ],
     "$id": 35714,
     "$reviewed": {
@@ -2735,8 +3179,8 @@
     "fr-FR": "Copier l'aperçu du répertoire et le prompt",
     "ko-KR": "디렉터리 개요 및 프롬프트 복사",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14569-14583)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14868-14882)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16161-16175)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16460-16474)"
     ],
     "$id": 39917,
     "$reviewed": {
@@ -2762,7 +3206,7 @@
     "fr-FR": "Copié",
     "ko-KR": "복사됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15412-15419)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17004-17011)"
     ],
     "$id": 35659,
     "$reviewed": {
@@ -2788,7 +3232,7 @@
     "fr-FR": "Copier en un clic",
     "ko-KR": "원클릭 복사",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15423-15431)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17015-17023)"
     ],
     "$id": 35660,
     "$reviewed": {
@@ -2814,8 +3258,8 @@
     "fr-FR": "Anonymiser : masquer les noms de fichiers (réduit la compréhension du répertoire par l'IA)",
     "ko-KR": "민감 정보 제거: 파일 이름 제외(작업 디렉터리에 대한 AI의 이해도가 낮아질 수 있음)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15690-15717)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16171-16198)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17282-17309)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17763-17790)"
     ],
     "$id": 35977,
     "$reviewed": {
@@ -2841,7 +3285,7 @@
     "fr-FR": "Aperçu du répertoire et du prompt",
     "ko-KR": "디렉터리 개요 및 프롬프트 미리보기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16422-16436)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18014-18028)"
     ],
     "$id": 39918,
     "$reviewed": {
@@ -2867,7 +3311,7 @@
     "fr-FR": "Préparation des instructions d'aperçu du répertoire…",
     "ko-KR": "디렉터리 개요 안내 준비 중…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16751-16766)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18343-18358)"
     ],
     "$id": 35661,
     "$reviewed": {
@@ -2893,7 +3337,7 @@
     "fr-FR": "Générer directement avec le moteur actuel",
     "ko-KR": "현재 엔진으로 직접 생성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17215-17229)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18807-18821)"
     ],
     "$id": 35662,
     "$reviewed": {
@@ -2919,7 +3363,7 @@
     "fr-FR": "Appelle directement le moteur local ou cloud activé, s'appuie sur le profil du répertoire pour générer les trois règles d'organisation et remplit automatiquement l'aperçu à droite.",
     "ko-KR": "활성화된 로컬 또는 클라우드 엔진을 직접 호출하여 디렉터리 프로필을 바탕으로 3-in-1 정리 규칙을 생성하고 오른쪽 미리 보기에 자동으로 채웁니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17369-17437)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18961-19029)"
     ],
     "$id": 35663,
     "$reviewed": {
@@ -2945,7 +3389,7 @@
     "fr-FR": "Arrêt en cours…",
     "ko-KR": "중지 중…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18093-18102)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(19685-19694)"
     ],
     "$id": 35885,
     "$reviewed": {
@@ -2971,7 +3415,7 @@
     "fr-FR": "Génération ({sec} s)…",
     "ko-KR": "생성 중 ({sec}초)…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18132-18149)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(19724-19741)"
     ],
     "$id": 35886,
     "$reviewed": {
@@ -2996,7 +3440,7 @@
     "fr-FR": "Générer les règles",
     "ko-KR": "규칙 생성 시작",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18198-18208)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(19790-19800)"
     ],
     "$id": 35664,
     "$reviewed": {
@@ -3022,7 +3466,7 @@
     "fr-FR": "Accéder aux paramètres du moteur",
     "ko-KR": "엔진 설정으로 이동",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(19523-19533)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21115-21125)"
     ],
     "$id": 35665,
     "$reviewed": {
@@ -3048,7 +3492,7 @@
     "fr-FR": "Passer à l'assistant externe",
     "ko-KR": "외부 어시스턴트로 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(19839-19849)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21431-21441)"
     ],
     "$id": 35888,
     "$reviewed": {
@@ -3074,8 +3518,8 @@
     "fr-FR": "Ouvrir l'assistant IA externe",
     "ko-KR": "외부 AI 도우미 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(20699-20713)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21008-21022)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22387-22401)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22696-22710)"
     ],
     "$id": 39919,
     "$reviewed": {
@@ -3101,7 +3545,7 @@
     "fr-FR": "Choisissez n'importe quel assistant externe, collez-le pour envoyer et communiquez vos idées de dénomination et d'organisation :",
     "ko-KR": "외부 어시스턴트를 선택하고 붙여넣어 전송한 뒤 이름 지정 및 정리 아이디어를 논의하세요:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21188-21218)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22876-22906)"
     ],
     "$id": 39920,
     "$reviewed": {
@@ -3127,8 +3571,8 @@
     "fr-FR": "Sans connexion",
     "ko-KR": "로그인 불필요",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22353-22360)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22635-22642)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(24041-24048)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(24323-24330)"
     ],
     "$id": 39921,
     "$reviewed": {
@@ -3154,7 +3598,7 @@
     "fr-FR": "Afficher moins",
     "ko-KR": "접기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(23670-23678)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(25358-25366)"
     ],
     "$id": 39922,
     "$reviewed": {
@@ -3180,7 +3624,7 @@
     "fr-FR": "Plus de prestataires de services",
     "ko-KR": "더 많은 서비스 제공업체",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(23711-23720)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(25399-25408)"
     ],
     "$id": 39923,
     "$reviewed": {
@@ -3206,9 +3650,9 @@
     "fr-FR": "Coller les résultats et prévisualiser",
     "ko-KR": "결과 붙여넣기 및 미리보기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(24390-24403)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(24698-24711)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(25044-25057)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26078-26091)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26386-26399)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26732-26745)"
     ],
     "$id": 35666,
     "$reviewed": {
@@ -3234,7 +3678,7 @@
     "fr-FR": "Collez les résultats de la règle renvoyés par l'assistant externe dans la zone de saisie ci-dessous, prévisualisez et cochez Enregistrer",
     "ko-KR": "외부 어시스턴트가 반환한 규칙 결과를 아래 입력 상자에 붙여넣고 미리보기한 후 선택하여 저장하세요",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(24925-24957)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26613-26645)"
     ],
     "$id": 39924,
     "$reviewed": {
@@ -3260,7 +3704,7 @@
     "fr-FR": "Collez ici le texte des règles renvoyé par l'assistant…",
     "ko-KR": "어시스턴트가 반환한 규칙 텍스트를 여기에 붙여넣으세요…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(25304-25322)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27046-27064)"
     ],
     "$id": 35889,
     "$reviewed": {
@@ -3286,8 +3730,8 @@
     "fr-FR": "Résultats générés et aperçu",
     "ko-KR": "생성 결과 및 미리보기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26051-26062)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26230-26241)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27793-27804)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27972-27983)"
     ],
     "$id": 35984,
     "$reviewed": {
@@ -3313,7 +3757,7 @@
     "fr-FR": "Génération des règles du répertoire par le moteur actuel…",
     "ko-KR": "현재 엔진으로 디렉터리 규칙을 생성하는 중…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26884-26902)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(28626-28644)"
     ],
     "$id": 35985,
     "$reviewed": {
@@ -3339,7 +3783,7 @@
     "fr-FR": "En attente de génération des règles du répertoire",
     "ko-KR": "디렉터리 규칙 생성 대기 중",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(26906-26918)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(28648-28660)"
     ],
     "$id": 35986,
     "$reviewed": {
@@ -3365,7 +3809,7 @@
     "fr-FR": "Cliquez sur « Générer les règles » à gauche pour analyser automatiquement le format de nommage, le modèle d'attributs supplémentaires et l'axe d'analyse, puis les afficher ici.",
     "ko-KR": "왼쪽의 '규칙 생성 시작'을 클릭하면 이름 형식, 추가 속성 템플릿, 분석 중점이 자동으로 분석되어 여기에 표시됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27051-27123)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(28793-28865)"
     ],
     "$id": 35987,
     "$reviewed": {
@@ -3391,7 +3835,7 @@
     "fr-FR": "Enregistrement…",
     "ko-KR": "저장 중…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27794-27803)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(29536-29545)"
     ],
     "$id": 35894,
     "$reviewed": {
@@ -3417,7 +3861,7 @@
     "fr-FR": "Enregistrer les règles sélectionnées",
     "ko-KR": "선택한 규칙 저장",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(27807-27817)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(29549-29559)"
     ],
     "$id": 35895,
     "$reviewed": {
@@ -4559,435 +5003,6 @@
       "ko-KR": "84137f5c",
       "pt-PT": "f7e4f9f8",
       "ru-RU": "4718b926"
-    }
-  },
-  "分析指标": {
-    "en-US": "Analytical indicators",
-    "es-ES": "Indicadores analíticos",
-    "ar-EG": "المؤشرات التحليلية",
-    "pt-PT": "Indicadores analíticos",
-    "ru-RU": "Аналитические показатели",
-    "ja-JP": "分析指標",
-    "de-DE": "Analytische Indikatoren",
-    "fr-FR": "Indicateurs analytiques",
-    "ko-KR": "분석 지표",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardMetrics.tsx(1800-1808)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(864-872)"
-    ],
-    "$id": 41080,
-    "$reviewed": {
-      "ar-EG": "d32b664e",
-      "de-DE": "df4ba093",
-      "en-US": "8fc69400",
-      "es-ES": "95b2510e",
-      "fr-FR": "ddf1c8cf",
-      "ja-JP": "c1812cd8",
-      "ko-KR": "9adc6d62",
-      "pt-PT": "95b2510e",
-      "ru-RU": "ee148689"
-    }
-  },
-  "暂无分析指标": {
-    "en-US": "No analytical indicators",
-    "es-ES": "Aún no hay indicadores de análisis",
-    "ar-EG": "لا توجد مؤشرات تحليلية",
-    "pt-PT": "Sem indicadores analíticos",
-    "ru-RU": "Нет аналитических показателей",
-    "ja-JP": "分析指標なし",
-    "de-DE": "Keine analytischen Indikatoren",
-    "fr-FR": "Pas d'indicateurs analytiques",
-    "ko-KR": "분석 지표 없음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardMetrics.tsx(3349-3359)"
-    ],
-    "$id": 41081,
-    "$reviewed": {
-      "ar-EG": "94cf7c12",
-      "de-DE": "7d41450f",
-      "en-US": "0e5557e8",
-      "es-ES": "1d80959d",
-      "fr-FR": "721912f5",
-      "ja-JP": "6a0045c4",
-      "ko-KR": "0d6cd17f",
-      "pt-PT": "4cd5d352",
-      "ru-RU": "ff992982"
-    }
-  },
-  "迷你预览": {
-    "en-US": "Mini preview",
-    "es-ES": "Mini vista previa",
-    "ar-EG": "معاينة مصغرة",
-    "pt-PT": "Mini pré-visualização",
-    "ru-RU": "Мини-предварительный просмотр",
-    "ja-JP": "ミニプレビュー",
-    "de-DE": "Mini-Vorschau",
-    "fr-FR": "Mini aperçu",
-    "ko-KR": "미니 미리보기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardMiniPreview.tsx(1326-1334)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(736-744)"
-    ],
-    "$id": 41082,
-    "$reviewed": {
-      "ar-EG": "ab4e2fdf",
-      "de-DE": "c3cd2b69",
-      "en-US": "3749d67f",
-      "es-ES": "88d26e11",
-      "fr-FR": "a81a410c",
-      "ja-JP": "9974c99c",
-      "ko-KR": "a8d842c0",
-      "pt-PT": "ea0dc81f",
-      "ru-RU": "5c226e8e"
-    }
-  },
-  "文件名与描述": {
-    "en-US": "File name and description",
-    "es-ES": "Nombre de archivo y descripción",
-    "ar-EG": "اسم الملف والوصف",
-    "pt-PT": "Nome e descrição do ficheiro",
-    "ru-RU": "Имя файла и описание",
-    "ja-JP": "ファイル名と説明",
-    "de-DE": "Dateiname und Beschreibung",
-    "fr-FR": "Nom et description du fichier",
-    "ko-KR": "파일 이름 및 설명",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(6406-6416)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(779-789)"
-    ],
-    "$id": 41083,
-    "$reviewed": {
-      "ar-EG": "1282fe1b",
-      "de-DE": "7f3f1365",
-      "en-US": "550574b5",
-      "es-ES": "94ae8a31",
-      "fr-FR": "eea1ae13",
-      "ja-JP": "2ab19dc2",
-      "ko-KR": "62337763",
-      "pt-PT": "42459456",
-      "ru-RU": "b9539098"
-    }
-  },
-  "原文件名": {
-    "en-US": "Original filename",
-    "es-ES": "Nombre original del archivo",
-    "ar-EG": "اسم الملف الأصلي",
-    "pt-PT": "Nome de ficheiro original",
-    "ru-RU": "Исходное имя файла",
-    "ja-JP": "元のファイル名",
-    "de-DE": "Originaldateiname",
-    "fr-FR": "Nom de fichier d'origine",
-    "ko-KR": "원본 파일명",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(18472-18480)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(6884-6892)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(7157-7165)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(8975-8983)"
-    ],
-    "$id": 10727,
-    "$reviewed": {
-      "ar-EG": "2f46c908",
-      "de-DE": "7bdbeb85",
-      "en-US": "01a63c03",
-      "es-ES": "0acf130e",
-      "fr-FR": "8c0e0304",
-      "ja-JP": "c1465811",
-      "ko-KR": "abe0d35b",
-      "pt-PT": "18a4c6ad",
-      "ru-RU": "b43e16c2"
-    }
-  },
-  "智能文件名": {
-    "en-US": "Smart file names",
-    "es-ES": "Nombres de archivos inteligentes",
-    "ar-EG": "أسماء الملفات الذكية",
-    "pt-PT": "Nomes de arquivos inteligentes",
-    "ru-RU": "Умные имена файлов",
-    "ja-JP": "スマートファイル名",
-    "de-DE": "Intelligente Dateinamen",
-    "fr-FR": "Noms de fichiers intelligents",
-    "ko-KR": "스마트 파일 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(6896-6905)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(7144-7153)"
-    ],
-    "$id": 10715,
-    "$reviewed": {
-      "ar-EG": "ea83145e",
-      "de-DE": "cfdcbc5f",
-      "en-US": "371cb9c0",
-      "es-ES": "af001a9c",
-      "fr-FR": "a4a2c1ec",
-      "ja-JP": "7a29aef2",
-      "ko-KR": "ae18cc1b",
-      "pt-PT": "e4c4c3f2",
-      "ru-RU": "0f761246"
-    }
-  },
-  "内容描述": {
-    "en-US": "Content description",
-    "es-ES": "Descripción del contenido",
-    "ar-EG": "وصف المحتوى",
-    "pt-PT": "Descrição do conteúdo",
-    "ru-RU": "Описание контента",
-    "ja-JP": "内容説明",
-    "de-DE": "Inhaltsbeschreibung",
-    "fr-FR": "Description du contenu",
-    "ko-KR": "콘텐츠 설명",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(11000-11008)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(19741-19749)"
-    ],
-    "$id": 9451,
-    "$reviewed": {
-      "ar-EG": "7640d3b1",
-      "de-DE": "37ec4ad9",
-      "en-US": "0fd9e78d",
-      "es-ES": "2e5f6051",
-      "fr-FR": "b123bcc0",
-      "ja-JP": "4fcb2f87",
-      "ko-KR": "b49b91ae",
-      "pt-PT": "ece14d71",
-      "ru-RU": "9f806195"
-    }
-  },
-  "语音内容": {
-    "en-US": "Voice content",
-    "es-ES": "Contenido de voz",
-    "ar-EG": "المحتوى الصوتي",
-    "pt-PT": "Conteúdo de voz",
-    "ru-RU": "Голосовой контент",
-    "ja-JP": "音声コンテンツ",
-    "de-DE": "Sprachinhalte",
-    "fr-FR": "Contenu vocal",
-    "ko-KR": "음성 콘텐츠",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(13079-13087)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(13503-13511)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(16284-16292)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(18169-18177)"
-    ],
-    "$id": 40147,
-    "$reviewed": {
-      "ar-EG": "e9d6f8f7",
-      "de-DE": "3f93a44a",
-      "en-US": "8513498b",
-      "es-ES": "e61861a0",
-      "fr-FR": "f96713bf",
-      "ja-JP": "ecb28535",
-      "ko-KR": "a8a9b713",
-      "pt-PT": "78e9be2d",
-      "ru-RU": "24121497"
-    }
-  },
-  "影音摘要": {
-    "en-US": "Audio and video summary",
-    "es-ES": "Resumen en audio y vídeo",
-    "ar-EG": "ملخص الصوت والفيديو",
-    "pt-PT": "Resumo de áudio e vídeo",
-    "ru-RU": "Аудио и видео резюме",
-    "ja-JP": "音声とビデオの概要",
-    "de-DE": "Audio- und Videozusammenfassung",
-    "fr-FR": "Résumé audio et vidéo",
-    "ko-KR": "오디오 및 비디오 요약",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14011-14019)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14501-14509)"
-    ],
-    "$id": 40145,
-    "$reviewed": {
-      "ar-EG": "07bfe3fb",
-      "de-DE": "6d34b877",
-      "en-US": "ee80fbfc",
-      "es-ES": "c9d7caa9",
-      "fr-FR": "353fb04c",
-      "ja-JP": "32fea6ae",
-      "ko-KR": "12a72c80",
-      "pt-PT": "00f0b000",
-      "ru-RU": "e61b44b5"
-    }
-  },
-  "这段视频没有声音": {
-    "en-US": "This video has no sound",
-    "es-ES": "Este video no tiene sonido.",
-    "ar-EG": "هذا الفيديو ليس له صوت",
-    "pt-PT": "Este vídeo não tem som",
-    "ru-RU": "В этом видео нет звука",
-    "ja-JP": "このビデオには音声がありません",
-    "de-DE": "Dieses Video hat keinen Ton",
-    "fr-FR": "Cette vidéo n'a pas de son",
-    "ko-KR": "이 영상에는 소리가 없습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14713-14725)"
-    ],
-    "$id": 40146,
-    "$reviewed": {
-      "ar-EG": "22253e7a",
-      "de-DE": "70b540db",
-      "en-US": "eac5583b",
-      "es-ES": "2c8e97e8",
-      "fr-FR": "b878dc52",
-      "ja-JP": "4063cb67",
-      "ko-KR": "53545125",
-      "pt-PT": "1ad97f6d",
-      "ru-RU": "c028b5a7"
-    }
-  },
-  "背景音乐": {
-    "en-US": "Background music",
-    "es-ES": "Música de fondo",
-    "ar-EG": "موسيقى خلفية",
-    "pt-PT": "Música de fundo",
-    "ru-RU": "Фоновая музыка",
-    "ja-JP": "バックグラウンドミュージック",
-    "de-DE": "Hintergrundmusik",
-    "fr-FR": "Musique de fond",
-    "ko-KR": "배경 음악",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(16869-16877)"
-    ],
-    "$id": 40148,
-    "$reviewed": {
-      "ar-EG": "45727015",
-      "de-DE": "725ccc8d",
-      "en-US": "ef0e5d39",
-      "es-ES": "c47b99c9",
-      "fr-FR": "c2ed1a2f",
-      "ja-JP": "a5e60b84",
-      "ko-KR": "845f43f4",
-      "pt-PT": "18525edc",
-      "ru-RU": "14a6f52a"
-    }
-  },
-  "文件标签": {
-    "en-US": "File label",
-    "es-ES": "Etiqueta de archivo",
-    "ar-EG": "تسمية الملف",
-    "pt-PT": "Rótulo do ficheiro",
-    "ru-RU": "Метка файла",
-    "ja-JP": "ファイルラベル",
-    "de-DE": "Dateibeschriftung",
-    "fr-FR": "Étiquette du fichier",
-    "ko-KR": "파일 레이블",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardTags.tsx(1350-1358)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/stores/details-cards-store.ts(821-829)"
-    ],
-    "$id": 41084,
-    "$reviewed": {
-      "ar-EG": "55a41121",
-      "de-DE": "5b1b942a",
-      "en-US": "94d49c10",
-      "es-ES": "74e871ef",
-      "fr-FR": "8f45f98b",
-      "ja-JP": "f45db34f",
-      "ko-KR": "6d3c70c4",
-      "pt-PT": "adf3ee9c",
-      "ru-RU": "8f545e7c"
-    }
-  },
-  "暂无文件标签": {
-    "en-US": "No file label",
-    "es-ES": "Sin etiqueta de archivo",
-    "ar-EG": "لا تسمية ملف",
-    "pt-PT": "Sem etiqueta de ficheiro",
-    "ru-RU": "Нет ярлыка файла",
-    "ja-JP": "ファイルラベルなし",
-    "de-DE": "Keine Dateibezeichnung",
-    "fr-FR": "Aucune étiquette de fichier",
-    "ko-KR": "파일 레이블 없음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardTags.tsx(1890-1900)"
-    ],
-    "$id": 41085,
-    "$reviewed": {
-      "ar-EG": "14a44828",
-      "de-DE": "61bc2196",
-      "en-US": "59f1e297",
-      "es-ES": "d58cb95b",
-      "fr-FR": "d1e17a25",
-      "ja-JP": "6ae73e7e",
-      "ko-KR": "db4d9be7",
-      "pt-PT": "923508b8",
-      "ru-RU": "b5bd4b0d"
-    }
-  },
-  "目录通过子文件汇聚标签": {
-    "en-US": "The directory aggregates tags through sub-files",
-    "es-ES": "El directorio agrega etiquetas a través de subarchivos",
-    "ar-EG": "يقوم الدليل بتجميع العلامات من خلال الملفات الفرعية",
-    "pt-PT": "O directório agrega etiquetas através de sub-ficheiros",
-    "ru-RU": "Каталог объединяет теги с помощью вложенных файлов",
-    "ja-JP": "ディレクトリは、サブファイルを介してタグを集約します",
-    "de-DE": "Das Verzeichnis aggregiert Tags über Unterdateien",
-    "fr-FR": "Le répertoire agrège les balises via des sous-fichiers",
-    "ko-KR": "디렉토리는 하위 파일을 통해 태그를 집계합니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardTags.tsx(2174-2189)"
-    ],
-    "$id": 41086,
-    "$reviewed": {
-      "ar-EG": "beed9d97",
-      "de-DE": "5f69ad58",
-      "en-US": "5c9ee6a0",
-      "es-ES": "9c5ef1dd",
-      "fr-FR": "c8f18d86",
-      "ja-JP": "4194ff91",
-      "ko-KR": "30613f27",
-      "pt-PT": "3087b8c9",
-      "ru-RU": "9f3a9ed2"
-    }
-  },
-  "至少保留一张卡片，或点击右上角折叠面板": {
-    "en-US": "Keep at least one card, or click the folding panel in the upper right corner",
-    "es-ES": "Guarde al menos una tarjeta o haga clic en el panel plegable en la esquina superior derecha",
-    "ar-EG": "احتفظ ببطاقة واحدة على الأقل ، أو انقر فوق اللوحة القابلة للطي في الزاوية اليمنى العليا",
-    "pt-PT": "Mantenha pelo menos um cartão ou clique no painel dobrável no canto superior direito",
-    "ru-RU": "Сохраните хотя бы одну карточку или нажмите на откидную панель в правом верхнем углу",
-    "ja-JP": "少なくとも一つのカードを保持するか、右上隅にある折りたたみパネルをクリックします",
-    "de-DE": "Behalten Sie mindestens eine Karte oder klicken Sie auf das Klappfeld in der oberen rechten Ecke",
-    "fr-FR": "Conservez au moins une carte ou cliquez sur le panneau de pliage dans le coin supérieur droit",
-    "ko-KR": "하나 이상의 카드를 보관하거나 오른쪽 상단 모서리에있는 접는 패널을 클릭합니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx(1296-1319)"
-    ],
-    "$id": 41087,
-    "$reviewed": {
-      "ar-EG": "bb3c33a2",
-      "de-DE": "a9be85a2",
-      "en-US": "0798bd7d",
-      "es-ES": "7561faf8",
-      "fr-FR": "fd419da0",
-      "ja-JP": "3493eef8",
-      "ko-KR": "4c89f219",
-      "pt-PT": "eb387e0f",
-      "ru-RU": "e0ef06e0"
-    }
-  },
-  "关闭{title}": {
-    "en-US": "Close{title}",
-    "es-ES": "Cerrar{title}",
-    "ar-EG": "إغلاق{title}",
-    "pt-PT": "Fechar{title}",
-    "ru-RU": "закрывать{title}",
-    "ja-JP": "閉じる{title}",
-    "de-DE": "Schließen{title}",
-    "fr-FR": "Fermer{title}",
-    "ko-KR": "닫기{title}",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx(1335-1348)"
-    ],
-    "$id": 41088,
-    "$reviewed": {
-      "ar-EG": "b62c26a3",
-      "de-DE": "b101bf6c",
-      "en-US": "b6db945c",
-      "es-ES": "11d6f8e5",
-      "fr-FR": "9538dca0",
-      "ja-JP": "dd3702bd",
-      "ko-KR": "092cff76",
-      "pt-PT": "869d6427",
-      "ru-RU": "814b828e"
     }
   },
   "目录画像分析完成": {
