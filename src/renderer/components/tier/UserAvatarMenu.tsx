@@ -39,8 +39,10 @@ import {
   ZHIHU_COMMUNITY_URL
 } from '../../lib/marketing-link'
 import { useAppRegion } from '../../lib/app-region'
+import { shouldUseIntlCommunity } from '../../lib/community-audience'
 import { useAuthGateRuntime } from '../../lib/region-startup-gate'
-import { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { i18nScope, t } from '@app/languages'
 import { useLocation } from 'react-router-dom'
 import { useSettingsStore } from '../../stores/settings-store'
 import { useTierStore } from '../../stores/tier-store'
@@ -62,8 +64,12 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
   const logout = useTierStore(s => s.logout)
   const openSettings = useSettingsStore(s => s.openSettings)
   const { activeRegion } = useAppRegion()
+  const { activeLanguage } = useVoerkaI18n(i18nScope)
   const { isGuestPreviewAllowed, openOptionalAuth } = useAuthGateRuntime()
-  const isIntl = activeRegion === 'intl'
+  const isIntlCommunity = shouldUseIntlCommunity({
+    region: activeRegion,
+    language: activeLanguage
+  })
   const location = useLocation()
 
   const [isOpen, setIsOpenState] = useState(false)
@@ -652,7 +658,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
 
                 <div className="my-1 border-t border-border/30 mx-2" />
 
-                {isIntl ? (
+                {isIntlCommunity ? (
                   <button
                     data-testid="user-avatar-telegram-btn"
                     className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-200 group active:scale-[0.98] cursor-pointer"
@@ -754,7 +760,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
         }}
       />
       <AboutDialog open={isAboutOpen} onOpenChange={setIsAboutOpen} />
-      {isIntl ? (
+      {isIntlCommunity ? (
         <TelegramQRDialog open={isTelegramQROpen} onOpenChange={setIsTelegramQROpen} />
       ) : (
         <WechatQRDialog open={isWechatQROpen} onOpenChange={setIsWechatQROpen} />

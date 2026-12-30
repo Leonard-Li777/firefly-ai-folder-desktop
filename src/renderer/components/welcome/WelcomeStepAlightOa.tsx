@@ -1,3 +1,4 @@
+// @oss-thin-shell: Alight 欢迎向导公众号口令验证纯 UI 步骤，复用 WechatOaPasscodePanel，无核心算法
 import React, { useState } from 'react'
 import { Button } from '../ui/button'
 import { Card, CardContent } from '../ui/card'
@@ -5,7 +6,7 @@ import { WelcomeStepLayout } from './WelcomeStepLayout'
 import { WechatOaPasscodePanel, isValidOaPasscode } from '../tier/WechatOaPasscodePanel'
 import { toast } from '../common/Toast'
 import { useVoerkaI18n } from '@voerkai18n/react'
-import i18nScope from '@src/languages'
+import { i18nScope } from '@app/languages'
 
 interface WelcomeStepAlightOaProps {
   onBack: () => void

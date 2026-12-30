@@ -18,6 +18,21 @@ const mockI18nState = vi.hoisted(() => ({
   activeLanguage: undefined as string | undefined
 }))
 
+const mockEditionState = vi.hoisted(() => ({
+  isSearchFree: false
+}))
+
+vi.mock('@/shared/edition', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/shared/edition')>()
+  return {
+    ...actual,
+    getEditionPolicy: () => ({
+      ...actual.getEditionPolicy(),
+      isSearchFree: mockEditionState.isSearchFree
+    })
+  }
+})
+
 vi.mock('@app/languages', () => ({
   default: {},
   t: (str: string, vars?: Record<string, unknown>) => {
@@ -98,6 +113,7 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
     vi.clearAllMocks()
     window.localStorage.clear()
     mockI18nState.activeLanguage = undefined
+    mockEditionState.isSearchFree = false
     statusListener = null
     getStateMock = vi.fn().mockResolvedValue(null)
     quitAndInstallMock = vi.fn().mockResolvedValue(undefined)
@@ -616,5 +632,18 @@ describe('FooterUpdateStatus 轻量气泡弹层交互', () => {
     })
     expect(openFileMock).not.toHaveBeenCalled()
     expect(screen.getByText('未找到安装包，请重新下载')).toBeInTheDocument()
+  })
+
+  it('Alight (isSearchFree=true) 下点击「查看更新」直跳 https://fireflyalight.com', () => {
+    mockEditionState.isSearchFree = true
+    render(<FooterUpdateStatus activeRegion="cn" />)
+
+    act(() => {
+      statusListener?.(makeState({ status: 'downloading', latestVersion: '4.3.1' }))
+    })
+
+    const viewBtn = screen.getByRole('button', { name: /查看更新/ })
+    fireEvent.click(viewBtn)
+    expect(openExternalLink).toHaveBeenCalledWith('https://fireflyalight.com')
   })
 })

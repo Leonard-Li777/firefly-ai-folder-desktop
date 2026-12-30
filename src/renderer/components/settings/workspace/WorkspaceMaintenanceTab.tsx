@@ -25,6 +25,7 @@ import { toast, useToastStore } from '../../common/Toast'
 import { t } from '@app/languages'
 import { getEditionPolicy } from '@shared/edition'
 import { resolveFullEditionWebsiteUrl } from '@shared/full-edition-url'
+import { getAppRegion } from '../../../lib/app-region'
 import { openExternalLink } from '../../../lib/external-link'
 import {
   submitWorkspacePolicyMutation,
@@ -745,7 +746,12 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
               type="button"
               data-testid="search-free-more-workspaces-cta"
               onClick={() =>
-                void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+                void openExternalLink(
+                  resolveFullEditionWebsiteUrl({
+                    region: getAppRegion(),
+                    utmMedium: 'upgrade_banner'
+                  })
+                )
               }
               className="text-[11px] text-muted-foreground/75 hover:text-primary hover:underline transition-colors cursor-pointer leading-tight"
               title={t('点击前往萤核官网了解完整版')}

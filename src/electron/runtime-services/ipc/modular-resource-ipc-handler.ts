@@ -167,7 +167,37 @@ export function registerModularResourceIpcHandlers(
           ...filter,
           includeDraft: filter?.includeDraft ?? effectiveDevMode
         }
-        const modules = service.listModules(listFilter)
+        let modules = service.listModules(listFilter)
+
+        // 同目录跨区域切换（CN <-> INTL 共用 userData/modules/_shared 但主库按区域隔离）与冷启动竞态兜底：
+        // 若当前区域库尚无已安装基础检索引擎，先执行轻量绑定补齐与磁盘逆向自愈，避免欢迎向导门禁误判 base_engine_missing。
+        const hasInstalledBaseEngine = modules.some(
+          m =>
+            (m.capability_slot === 'base_embedding' ||
+              m.id === 'engine_classic_light' ||
+              m.id === 'engine_gemma_unified') &&
+            (m.install_state === 'active' || m.install_state === 'installed_inactive')
+        )
+        if (
+          !hasInstalledBaseEngine &&
+          typeof (service as any).healInstalledModulesFromDisk === 'function'
+        ) {
+          try {
+            if (typeof (service as any).reconcileBuiltinModuleBindingsSync === 'function') {
+              ;(service as any).reconcileBuiltinModuleBindingsSync()
+            }
+            const healed = await (service as any).healInstalledModulesFromDisk()
+            if (Array.isArray(healed) && healed.length > 0) {
+              modules = service.listModules(listFilter)
+            }
+          } catch (healErr) {
+            logger.warn(
+              LogCategory.MAIN,
+              '[ModularResourceIPC] list 磁盘逆向自愈已安装模块失败（非致命）:',
+              healErr
+            )
+          }
+        }
 
         // 冷启动竞态与历史路径缺失自愈兜底：
         // 1. 若冷启动对账早于 firefly-ai-engine 上线导致通用离线翻译仍停留在 not_installed；

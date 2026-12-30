@@ -193,6 +193,7 @@ export function WelcomeWizard({
     onComplete?.()
   }
 
+  const [confirmedLanguage, setConfirmedLanguage] = useState<string | undefined>(undefined)
   const editionPolicy = getEditionPolicy()
   const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
   const hasCloudAccount = editionPolicy.hasCapability('cloud_account')
@@ -200,8 +201,28 @@ export function WelcomeWizard({
   const needsAlightOaStep = shouldRequireAlightOaPasscode({
     hasCloudAccount,
     region: activeRegion,
-    language: activeLanguage
+    language: confirmedLanguage || activeLanguage
   })
+
+  const handleStep1Next = (selectedLanguage?: string) => {
+    if (selectedLanguage) {
+      setConfirmedLanguage(selectedLanguage)
+    }
+    if (!effectiveSkipPluginGate) {
+      setCurrentStep(2)
+      return
+    }
+    const requiresOa = shouldRequireAlightOaPasscode({
+      hasCloudAccount,
+      region: activeRegion,
+      language: selectedLanguage || activeLanguage
+    })
+    if (requiresOa) {
+      setCurrentStep(2)
+    } else {
+      void handleFinish()
+    }
+  }
 
   return (
     <div
@@ -211,22 +232,12 @@ export function WelcomeWizard({
       <Header />
       {!effectiveSkipPluginGate && <WelcomeStepper currentStep={currentStep} />}
       <div className="flex-1 min-h-0 overflow-hidden">
-        {currentStep === 1 && (
-          <WelcomeStep1
-            onNext={
-              effectiveSkipPluginGate
-                ? needsAlightOaStep
-                  ? () => setCurrentStep(2)
-                  : () => void handleFinish()
-                : () => setCurrentStep(2)
-            }
-          />
+        {(currentStep === 1 ||
+          (effectiveSkipPluginGate && currentStep === 2 && !needsAlightOaStep)) && (
+          <WelcomeStep1 onNext={handleStep1Next} />
         )}
         {effectiveSkipPluginGate && needsAlightOaStep && currentStep === 2 && (
-          <WelcomeStepAlightOa
-            onBack={() => setCurrentStep(1)}
-            onVerified={() => void handleFinish()}
-          />
+          <WelcomeStepAlightOa onBack={() => setCurrentStep(1)} onVerified={handleFinish} />
         )}
         {!effectiveSkipPluginGate && currentStep === 2 && (
           <WelcomeStep2PluginSetup

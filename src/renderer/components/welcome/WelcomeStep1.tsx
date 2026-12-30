@@ -11,7 +11,7 @@ import { SUPPORTED_LANGUAGES } from '@firefly/shared'
 import { useAppRegion } from '../../lib/app-region'
 
 interface WelcomeStep1Props {
-  onNext: () => void
+  onNext: (selectedLanguage?: LanguageCode) => void
 }
 
 export function WelcomeStep1({ onNext }: WelcomeStep1Props) {
@@ -79,7 +79,7 @@ export function WelcomeStep1({ onNext }: WelcomeStep1Props) {
       // 2. 再更新确认状态（使用 updateConfigValue 更可靠，避免批量更新冲突）
       await updateConfigValue('LANGUAGE_CONFIRMED', true)
 
-      onNext()
+      onNext(selectedLanguage)
     } catch (error) {
       console.error('保存语言设置失败:', error)
     }

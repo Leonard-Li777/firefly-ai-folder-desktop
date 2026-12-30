@@ -3748,7 +3748,7 @@
     "$files": [
       "src/renderer/components/common/FooterConfigTicker.tsx(1901-1908)",
       "src/renderer/components/common/FooterConfigTicker.tsx(5844-5851)",
-      "src/renderer/components/common/TTSActionGroup.tsx(15551-15558)"
+      "src/renderer/components/common/TTSActionGroup.tsx(15651-15658)"
     ],
     "$id": 21651,
     "$reviewed": {
@@ -8942,7 +8942,7 @@
     "de-DE": "Benötigen Sie Vorlesen oder eine mehrsprachige Übersetzung?",
     "fr-FR": "Besoin d'une lecture à haute voix ou d'une traduction multilingue ?",
     "ko-KR": "큰 소리로 읽어주거나 다국어 번역이 필요하신가요?",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(7775-7790)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(7875-7890)"],
     "$id": 35562
   },
   "译文": {
@@ -8955,7 +8955,7 @@
     "de-DE": "Übersetzung",
     "fr-FR": "Traduction",
     "ko-KR": "번역",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(8277-8283)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(8377-8383)"],
     "$id": 35391
   },
   "语音播放待安装或启动，请在插件中心开启": {
@@ -8968,7 +8968,7 @@
     "de-DE": "Die Sprachwiedergabe muss installiert oder aktiviert sein, bitte aktivieren Sie sie im Plug-in-Center",
     "fr-FR": "La lecture vocale doit être installée ou activée, veuillez l'activer dans le centre de plug-in",
     "ko-KR": "음성 재생을 설치하거나 활성화해야 합니다. 플러그인 센터에서 활성화하세요.",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9170-9193)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9270-9293)"],
     "$id": 31569,
     "$reviewed": {
       "ar-EG": "fcdf81cf",
@@ -8992,7 +8992,7 @@
     "de-DE": "Sprachwiedergabe muss installiert/gestartet werden",
     "fr-FR": "Lecture vocale à installer/démarrer",
     "ko-KR": "음성 재생 설치/시작 예정",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9608-9622)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(9708-9722)"],
     "$id": 31570,
     "$reviewed": {
       "ar-EG": "55d6ee73",
@@ -9016,7 +9016,7 @@
     "de-DE": "Audiodateien wurden im Ordner gefunden",
     "fr-FR": "Les fichiers audio ont été localisés dans le dossier",
     "ko-KR": "오디오 파일이 폴더에 있습니다",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10673-10689)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10773-10789)"],
     "$id": 21215,
     "$reviewed": {
       "ar-EG": "1bf2638a",
@@ -9040,7 +9040,7 @@
     "de-DE": "Die Audiodatei wurde noch nicht generiert und wird nach der Wiedergabe automatisch zwischengespeichert",
     "fr-FR": "Le fichier audio n'a pas encore été généré et sera automatiquement mis en cache après la lecture",
     "ko-KR": "오디오 파일은 아직 생성되지 않았으며 재생 후 자동으로 캐시됩니다",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10727-10748)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(10827-10848)"],
     "$id": 21216,
     "$reviewed": {
       "ar-EG": "c16b6309",
@@ -9064,7 +9064,7 @@
     "de-DE": "Puffernde Stimme, bereit {current}s / {target}s...",
     "fr-FR": "Voix tampon, prêt {current}s / {target}s...",
     "ko-KR": "음성 버퍼링 중, {current}s/{target}s 준비됨...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11568-11608)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11668-11708)"],
     "$id": 22280,
     "$reviewed": {
       "ar-EG": "11a1f408",
@@ -9088,7 +9088,7 @@
     "de-DE": "Stimme wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de la voix, veuillez patienter...",
     "ko-KR": "음성 준비 중입니다. 잠시 기다려 주세요...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11881-11898)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11981-11998)"],
     "$id": 22281,
     "$reviewed": {
       "ar-EG": "a75eefe9",
@@ -9112,7 +9112,7 @@
     "de-DE": "Leseunterbrechung",
     "fr-FR": "Pause lecture",
     "ko-KR": "읽기 일시 중지",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(11944-11952)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12044-12052)"],
     "$id": 21217,
     "$reviewed": {
       "ar-EG": "08076419",
@@ -9136,7 +9136,7 @@
     "de-DE": "Lesen Sie weiter laut",
     "fr-FR": "Continuez à lire à haute voix",
     "ko-KR": "소리내어 계속 읽기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12001-12009)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12101-12109)"],
     "$id": 21218,
     "$reviewed": {
       "ar-EG": "d82cf089",
@@ -9160,7 +9160,7 @@
     "de-DE": "Stimmenlesen",
     "fr-FR": "Lecture vocale",
     "ko-KR": "음성 읽기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12031-12039)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12131-12139)"],
     "$id": 21219,
     "$reviewed": {
       "ar-EG": "736ffbd7",
@@ -9184,7 +9184,7 @@
     "de-DE": "Vorbereitung läuft...",
     "fr-FR": "En préparation...",
     "ko-KR": "준비 중...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(12953-12963)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13053-13063)"],
     "$id": 22282,
     "$reviewed": {
       "ar-EG": "603fa255",
@@ -9208,7 +9208,7 @@
     "de-DE": "Spielend",
     "fr-FR": "Jouer",
     "ko-KR": "재생",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13149-13156)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13249-13256)"],
     "$id": 21220,
     "$reviewed": {
       "ar-EG": "dea42337",
@@ -9232,7 +9232,7 @@
     "de-DE": "Pausieren",
     "fr-FR": "Suspendre",
     "ko-KR": "일시 중지",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13213-13219)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13313-13319)"],
     "$id": 21221,
     "$reviewed": {
       "ar-EG": "1e5093f2",
@@ -9256,7 +9256,7 @@
     "de-DE": "Vorlesen",
     "fr-FR": "Lire à haute voix",
     "ko-KR": "소리내어 읽기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13245-13251)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13345-13351)"],
     "$id": 21222,
     "$reviewed": {
       "ar-EG": "b0eb0da0",
@@ -9280,7 +9280,7 @@
     "de-DE": "Wechseln Sie zum Vorlesesprecher",
     "fr-FR": "Basculer pour lire le prononciateur à haute voix",
     "ko-KR": "소리내어 발음기로 전환",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13743-13754)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(13843-13854)"],
     "$id": 21223,
     "$reviewed": {
       "ar-EG": "e4a45bb0",
@@ -9304,7 +9304,7 @@
     "de-DE": "Kollektion tone",
     "fr-FR": "Ton de collection",
     "ko-KR": "컬렉션 톤",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(14485-14493)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(14585-14593)"],
     "$id": 21224,
     "$reviewed": {
       "ar-EG": "3af4e4e9",
@@ -9328,7 +9328,7 @@
     "de-DE": "Chinesisch",
     "fr-FR": "Chinois",
     "ko-KR": "중국어",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(15634-15640)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(15734-15740)"],
     "$id": 32076,
     "$reviewed": {
       "ar-EG": "00dc9c86",
@@ -9352,7 +9352,7 @@
     "de-DE": "Japanisch",
     "fr-FR": "Japonais",
     "ko-KR": "일본어",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(15720-15726)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(15820-15826)"],
     "$id": 32077,
     "$reviewed": {
       "ar-EG": "85a0d36c",
@@ -9376,7 +9376,7 @@
     "de-DE": "Verwalten Sie Klangfarbe und Einstellungen...",
     "fr-FR": "Gérer le timbre et les paramètres...",
     "ko-KR": "음색 및 설정을 관리합니다...",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(16329-16343)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(16429-16443)"],
     "$id": 21225,
     "$reviewed": {
       "ar-EG": "a3692b4d",
@@ -9400,7 +9400,7 @@
     "de-DE": "Passen Sie die Geschwindigkeit des Vorlesens an",
     "fr-FR": "Ajustez la vitesse de lecture à haute voix",
     "ko-KR": "소리내어 읽는 속도 조정",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(16751-16761)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(16851-16861)"],
     "$id": 21226,
     "$reviewed": {
       "ar-EG": "55b5ffd2",
@@ -9424,7 +9424,7 @@
     "de-DE": "Audiodateien in Ordnern suchen",
     "fr-FR": "Localiser les fichiers audio dans des dossiers",
     "ko-KR": "폴더에서 오디오 파일 찾기",
-    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(18149-18164)"],
+    "$files": ["src/renderer/components/common/TTSActionGroup.tsx(18249-18264)"],
     "$id": 21227,
     "$reviewed": {
       "ar-EG": "612b6d8d",

@@ -13,6 +13,7 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { openExternalLink } from '../../../../lib/external-link'
 import { getEditionPolicy } from '../../../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../../../shared/full-edition-url'
+import { getAppRegion } from '../../../../lib/app-region'
 import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
@@ -1156,7 +1157,10 @@ export const SearchListCardPure = React.memo(
                       onClick={e => {
                         e.stopPropagation()
                         void openExternalLink(
-                          resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' })
+                          resolveFullEditionWebsiteUrl({
+                            region: getAppRegion(),
+                            utmMedium: 'upgrade_banner'
+                          })
                         )
                       }}
                       onDoubleClick={e => e.stopPropagation()}

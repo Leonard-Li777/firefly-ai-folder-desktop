@@ -16,6 +16,7 @@ import { useConfigStore } from '../../stores/config-store'
 import { makeTagKey } from './dimension-tree-utils'
 import { getEditionPolicy } from '@shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '@shared/full-edition-url'
+import { getAppRegion } from '../../lib/app-region'
 import { openExternalLink } from '../../lib/external-link'
 
 interface DimensionFileListPanelProps {
@@ -775,7 +776,10 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                 data-testid="search-free-organize-cta"
                 onClick={() =>
                   void openExternalLink(
-                    resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' })
+                    resolveFullEditionWebsiteUrl({
+                      region: getAppRegion(),
+                      utmMedium: 'upgrade_banner'
+                    })
                   )
                 }
                 className="ml-auto text-[11px] text-muted-foreground/75 hover:text-primary hover:underline transition-colors cursor-pointer shrink-0"

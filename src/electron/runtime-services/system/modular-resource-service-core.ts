@@ -104,7 +104,10 @@ import {
   mrDirGetPluginDirInfo,
   mrDirValidatePluginDir
 } from '../modular-resource/modular-resource-dir-manager'
-import { mrReconcileReconcileOnStartup } from '../modular-resource/modular-resource-reconcile'
+import {
+  mrReconcileReconcileOnStartup,
+  mrReconcileHealInstalledModulesFromDisk
+} from '../modular-resource/modular-resource-reconcile'
 import {
   mrQueryGetModule,
   mrQueryGetActiveModuleBySlot,
@@ -492,6 +495,14 @@ export class ModularResourceService
     resetDownloads: string[]
   }> {
     return mrReconcileReconcileOnStartup(this)
+  }
+
+  /**
+   * 轻量异步磁盘逆向自愈：同 userData 跨区域切换（CN <-> INTL）或欢迎向导门禁早于对账时，
+   * 根据本地物理已落盘资产自动补齐当前区域库的模块安装态与初始 Epoch 1。
+   */
+  public async healInstalledModulesFromDisk(): Promise<string[]> {
+    return mrReconcileHealInstalledModulesFromDisk(this)
   }
 
   /**

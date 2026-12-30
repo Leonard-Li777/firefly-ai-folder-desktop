@@ -1,3 +1,4 @@
+// @oss-thin-shell: 完整版与 Alight 共用的公众号二维码与口令输入纯 UI 面板，无核心算法或云端策略
 import React, { useState } from 'react'
 import { Input } from '../ui/input'
 import { useVoerkaI18n } from '@voerkai18n/react'

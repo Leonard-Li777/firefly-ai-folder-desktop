@@ -12,8 +12,14 @@ import {
 } from '../../../../shared/types/update-state'
 import { getDismissedV3UpdateVersionKey } from '../../common/FooterUpdateStatus'
 
+const mockAudienceState = vi.hoisted(() => ({
+  activeRegion: 'cn' as 'cn' | 'intl',
+  activeLanguage: 'zh-CN'
+}))
+
 vi.mock('@app/languages', () => ({
   default: {},
+  i18nScope: {},
   t: (str: string, vars?: Record<string, unknown>) => {
     if (!vars) return str
     let res = str
@@ -26,6 +32,7 @@ vi.mock('@app/languages', () => ({
 
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
+    activeLanguage: mockAudienceState.activeLanguage,
     t: (str: string, vars?: Record<string, unknown>) => {
       if (!vars) return str
       let res = str
@@ -38,7 +45,7 @@ vi.mock('@voerkai18n/react', () => ({
 }))
 
 vi.mock('../../../lib/app-region', () => ({
-  useAppRegion: () => ({ activeRegion: 'cn' as const })
+  useAppRegion: () => ({ activeRegion: mockAudienceState.activeRegion })
 }))
 
 vi.mock('../../../lib/external-link', () => ({
@@ -90,6 +97,8 @@ describe('AboutDialog 自动更新开关与更新日志回看入口', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     window.localStorage.clear()
+    mockAudienceState.activeRegion = 'cn'
+    mockAudienceState.activeLanguage = 'zh-CN'
     statusListener = null
     ;(globalThis as any).__APP_VERSION__ = '4.1.0'
     useConfigStore.setState({ config: null as any })
@@ -289,5 +298,20 @@ describe('AboutDialog 自动更新开关与更新日志回看入口', () => {
 
     expect(openExternalMock).toHaveBeenCalledWith(MS_STORE_PDP_URI)
     expect(openExternalLink).toHaveBeenCalledWith(MS_STORE_WEB_URL)
+  })
+
+  it('社群分流统一口径：海外+中文展示中文社群频道，海外+英文切换为 Telegram 国际频道', async () => {
+    mockAudienceState.activeRegion = 'intl'
+    mockAudienceState.activeLanguage = 'zh-CN'
+    const { unmount } = render(<AboutDialog open={true} onOpenChange={vi.fn()} />)
+    expect(await screen.findByText('Telegram 中文频道')).toBeInTheDocument()
+    expect(screen.queryByText('Telegram 国际频道')).not.toBeInTheDocument()
+    unmount()
+
+    mockAudienceState.activeRegion = 'intl'
+    mockAudienceState.activeLanguage = 'en-US'
+    render(<AboutDialog open={true} onOpenChange={vi.fn()} />)
+    expect(await screen.findByText('Telegram 国际频道')).toBeInTheDocument()
+    expect(screen.queryByText('Telegram 中文频道')).not.toBeInTheDocument()
   })
 })

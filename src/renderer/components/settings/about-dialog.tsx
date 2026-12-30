@@ -23,7 +23,6 @@ import { openExternalLink } from '../../lib/external-link'
 import {
   ALIGHT_GITHUB_REPO_URL,
   ALIGHT_SITE_ORIGIN,
-  buildOfficialUpdatesUrl,
   getOfficialSiteDomain,
   getSupportEmail,
   getTelegramChannelUrl,
@@ -333,7 +332,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     size="sm"
                     className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
                     onClick={() => {
-                      void openExternalLink(buildOfficialUpdatesUrl(__APP_VERSION__))
+                      void openExternalLink(ALIGHT_SITE_ORIGIN)
                     }}
                   >
                     <MaterialIcon icon="update" className="mr-1.5 text-sm" />

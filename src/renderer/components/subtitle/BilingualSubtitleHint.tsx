@@ -5,6 +5,7 @@ import {
   resolveFullEditionWebsiteUrl,
   shouldShowBilingualSubtitleHint
 } from '../../../shared/full-edition-url'
+import { getAppRegion } from '../../lib/app-region'
 
 export interface BilingualSubtitleHintProps {
   videoLanguage?: string | null
@@ -24,6 +25,7 @@ export const BilingualSubtitleHint: React.FC<BilingualSubtitleHintProps> = ({
   if (!shouldShowBilingualSubtitleHint(videoLanguage, uiLanguage)) return null
 
   const targetUrl = resolveFullEditionWebsiteUrl({
+    region: getAppRegion(),
     utmMedium: upgradeSlot.utmMedium
   })
 

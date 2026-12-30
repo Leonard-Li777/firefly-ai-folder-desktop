@@ -27,6 +27,7 @@ import {
 } from '@firefly/shared'
 import { getEditionPolicy } from '../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
+import { getAppRegion } from '../../lib/app-region'
 import { openExternalLink } from '../../lib/external-link'
 import { toast } from '../common/Toast'
 
@@ -170,7 +171,9 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   }, [showFineGrainedNsfwUpgrade, targetFilePath])
 
   const handleOpenSensitiveUpgradeWebsite = useCallback(() => {
-    void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+    void openExternalLink(
+      resolveFullEditionWebsiteUrl({ region: getAppRegion(), utmMedium: 'upgrade_banner' })
+    )
   }, [])
   const resolvedExt = resolvePreviewExtension({ filePath: targetFilePath, fileName })
   const hasReadableText = useMemo(

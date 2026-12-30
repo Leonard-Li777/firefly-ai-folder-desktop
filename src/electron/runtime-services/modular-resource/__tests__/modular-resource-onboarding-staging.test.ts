@@ -511,4 +511,94 @@ describe('ModularResourceService 无库首装暂存态与延迟建库交接', ()
     expect(embedRow?.install_state).toBe('downloading')
     expect(videoRow?.install_state).toBe('active')
   })
+
+  it('AC 11: 同 userData 跨区域切换（共享 modules/_shared 物理资产已完整落盘，但新区域库 builtin_modules 为 not_installed 且无 Epoch）自动逆向自愈并遵守独占槽位约束', async () => {
+    const realDb = createFreshRealDb()
+    dbsToClose.push(realDb)
+    const service = new ModularResourceService({
+      db: realDb,
+      baseDir: tmpRoot,
+      pluginsRootDir: pluginsRoot
+    })
+    servicesToCleanup.push(service)
+    service.setConfigOrchestrator({
+      getValue: (key: string) => {
+        if (key === 'AI_EMBEDDING_PROFILE') return 'gemma_unified'
+        if (key === 'DEFAULT_LANGUAGE') return 'en-US'
+        return undefined
+      },
+      updateValue: async () => {}
+    })
+    service.ensureDefaultSeeds()
+
+    // 模拟 CN 已在共享 modules/_shared 下安装完 engine_gemma_unified + engine_classic_light + perception_nsfw 物理目录
+    const { BUILTIN_PLUGIN_CATALOG_META } = await import('@firefly/shared')
+    const writeReadyResource = (resourceId: keyof typeof BUILTIN_PLUGIN_CATALOG_META) => {
+      const meta = BUILTIN_PLUGIN_CATALOG_META[resourceId]
+      const dir = path.join(pluginsRoot, '_shared', meta.sharedSubDir)
+      fs.mkdirSync(dir, { recursive: true })
+      const minBytes = Math.max(meta.minPrimaryFileBytes ?? 0, 128 * 1024) + 1024
+      const groups = meta.requiredFileGroups ?? [['model.onnx']]
+      const selectedGroup = groups[0] ?? ['model.onnx']
+      for (const fname of selectedGroup) {
+        const full = path.join(dir, fname)
+        fs.mkdirSync(path.dirname(full), { recursive: true })
+        if (fname === 'current.json') {
+          fs.writeFileSync(full, JSON.stringify({ activeFile: 'model.ffp' }))
+          fs.writeFileSync(path.join(dir, 'model.ffp'), Buffer.alloc(minBytes, 1))
+        } else {
+          fs.writeFileSync(full, Buffer.alloc(minBytes, 1))
+        }
+      }
+      fs.writeFileSync(path.join(dir, '.ready.json'), JSON.stringify({ version: '1.0.0' }))
+    }
+
+    writeReadyResource('embeddinggemma-2-onnx')
+    writeReadyResource('bekko-a8m')
+    writeReadyResource('chinese-clip')
+    writeReadyResource('mobile-clip')
+    writeReadyResource('nsfw-mobilenetv2')
+    writeReadyResource('nsfw-l3')
+
+    // 初始 INTL 区域库所有模块均为 not_installed 且无 serving epoch
+    service.reconcileBuiltinModuleBindingsSync()
+    const beforeGemma = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('engine_gemma_unified') as { install_state: string }
+    expect(beforeGemma.install_state).toBe('not_installed')
+
+    const healed = await service.healInstalledModulesFromDisk()
+    expect(healed).toEqual(
+      expect.arrayContaining(['engine_gemma_unified', 'engine_classic_light', 'perception_nsfw'])
+    )
+
+    const gemmaRow = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('engine_gemma_unified') as { install_state: string }
+    const classicRow = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('engine_classic_light') as { install_state: string }
+    const nsfwRow = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('perception_nsfw') as { install_state: string }
+    const epochRow = realDb
+      .prepare(
+        "SELECT epoch, module_id, text_dim, image_dim, status FROM embedding_epochs WHERE status = 'serving'"
+      )
+      .get() as
+      | { epoch: number; module_id: string; text_dim: number; image_dim: number; status: string }
+      | undefined
+
+    // AI_EMBEDDING_PROFILE=gemma_unified -> gemma 激活，classic 落 installed_inactive 严守独占槽位
+    expect(gemmaRow.install_state).toBe('active')
+    expect(classicRow.install_state).toBe('installed_inactive')
+    expect(nsfwRow.install_state).toBe('active')
+    expect(epochRow).toEqual({
+      epoch: 1,
+      module_id: 'engine_gemma_unified',
+      text_dim: 768,
+      image_dim: 768,
+      status: 'serving'
+    })
+  })
 })

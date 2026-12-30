@@ -4,6 +4,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { WelcomeStepAlightOa } from '../WelcomeStepAlightOa'
+import { WechatQRDialog } from '../../tier/WechatQRDialog'
+
+const mockEditionState = vi.hoisted(() => ({
+  isSearchFree: false
+}))
+
+vi.mock('@shared/edition/index', async importOriginal => {
+  const actual = await importOriginal<typeof import('@shared/edition/index')>()
+  return {
+    ...actual,
+    getEditionPolicy: () => ({
+      ...actual.getEditionPolicy(),
+      isSearchFree: mockEditionState.isSearchFree
+    })
+  }
+})
 
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
@@ -68,5 +84,18 @@ describe('WelcomeStepAlightOa 公众号口令验证步骤', () => {
     expect(screen.queryByText(/口令不正确/)).not.toBeInTheDocument()
     fireEvent.click(submitBtn)
     expect(onVerified).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('WechatQRDialog 版本化留言文案', () => {
+  it('Alight 下提示留言「萤核千寻」，完整版提示留言「萤核」', () => {
+    mockEditionState.isSearchFree = true
+    const { unmount } = render(<WechatQRDialog open={true} onOpenChange={vi.fn()} />)
+    expect(screen.getByText('加微信并留言：萤核千寻，拉你进微信群交流')).toBeInTheDocument()
+    unmount()
+
+    mockEditionState.isSearchFree = false
+    render(<WechatQRDialog open={true} onOpenChange={vi.fn()} />)
+    expect(screen.getByText('加微信并留言：萤核，拉你进微信群交流')).toBeInTheDocument()
   })
 })

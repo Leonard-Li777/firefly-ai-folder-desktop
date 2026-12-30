@@ -116,6 +116,44 @@ describe('modular-resource IPC dbReady 启动门闸防竞态', () => {
     expect(listModules).toHaveBeenCalledTimes(1)
   })
 
+  it('dbReady 就绪后若当前区域库无已安装基础引擎，modular-resource:list 触发磁盘逆向自愈并返回自愈后的已安装列表', async () => {
+    initStartupGates({ bypassAll: true })
+
+    let healed = false
+    const listModules = vi.fn(() =>
+      healed
+        ? [
+            {
+              id: 'engine_gemma_unified',
+              capability_slot: 'base_embedding',
+              install_state: 'active'
+            }
+          ]
+        : []
+    )
+    const reconcileBuiltinModuleBindingsSync = vi.fn()
+    const healInstalledModulesFromDisk = vi.fn(async () => {
+      healed = true
+      return ['engine_gemma_unified']
+    })
+
+    registerModularResourceIpcHandlers({
+      listModules,
+      reconcileBuiltinModuleBindingsSync,
+      healInstalledModulesFromDisk
+    } as any)
+
+    const listHandler = handlers.get('modular-resource:list')!
+    const modules = await listHandler({}, { scope: 'installed' })
+
+    expect(reconcileBuiltinModuleBindingsSync).toHaveBeenCalledTimes(1)
+    expect(healInstalledModulesFromDisk).toHaveBeenCalledTimes(1)
+    expect(listModules).toHaveBeenCalledTimes(2)
+    expect(modules).toEqual([
+      { id: 'engine_gemma_unified', capability_slot: 'base_embedding', install_state: 'active' }
+    ])
+  })
+
   it('install/uninstall/update-state/reconcile 等写入型 IPC 同样受 dbReady 门闸保护', async () => {
     initStartupGates({ bypassAll: false })
 

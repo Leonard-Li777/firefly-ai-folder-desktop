@@ -13,7 +13,9 @@
  */
 
 import * as fs from 'fs'
+import { promises as fsp } from 'fs'
 import * as path from 'path'
+import { existsAsync } from '../../infra/fs'
 import { AsyncLocalStorage } from 'async_hooks'
 import { app as electronApp } from 'electron'
 import type { Database } from 'better-sqlite3'
@@ -711,6 +713,11 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
     }
   }
 
+  // 2.5 逆向自愈同目录跨区域切换（CN <-> INTL 共用 userData/modules/_shared 但主库按区域隔离）：
+  // 若资源物理资产已在磁盘完整就绪，但当前区域库中 builtin_modules 仍为 not_installed，
+  // 自动按独占槽位约束与共享 AI_EMBEDDING_PROFILE 偏好逆向收录为 active / installed_inactive 并补齐 Epoch 1。
+  await mrReconcileHealInstalledModulesFromDisk(host)
+
   // 3. 启动期离线总包两阶段对账自愈与后台 Dry-Run 校验队列
   try {
     const { StartupReconciler } = await import('../modular-resource/startup-reconciler')
@@ -929,4 +936,229 @@ export function mrReconcileRecordDownloadProgress(
   if (stateChanged || (intervalElapsed && bytesChanged)) {
     host.flushProgress(resourceId)
   }
+}
+
+/**
+ * 轻量异步磁盘逆向自愈：
+ * 适用于 CN / INTL 共用同一 userData（共享 modules/_shared 物理资产）但主库按区域隔离的场景，
+ * 以及欢迎向导门禁（modular-resource:list）早于 initializeFullServices 完成时的冷启动竞态兜底。
+ *
+ * 契约：
+ * - 零外网、零子进程，仅做本地目录存在性校验与短事务 DB 更新；
+ * - 严守独占槽位（ux_exclusive_active_slot）：同槽位已有 active 时新收录模块标为 installed_inactive；
+ * - base_embedding 优先按共享 ConfigOrchestrator 的 AI_EMBEDDING_PROFILE 决定激活底座（默认 engine_gemma_unified），
+ *   并在无 serving epoch 时幂等补建 Epoch 1。
+ */
+export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promise<string[]> {
+  const baseDir: string = host.getBaseDir()
+  const pluginsRootDir: string = host.getPluginsRootDir()
+
+  const parsedRoot = path.parse(pluginsRootDir)
+  if (parsedRoot.root && !(await existsAsync(parsedRoot.root))) {
+    return []
+  }
+
+  const resolvedBaseDir = path.resolve(baseDir)
+  const resolvedPluginsRoot = path.resolve(pluginsRootDir)
+  const isDefaultElectronModules =
+    path.basename(resolvedPluginsRoot).toLowerCase() === 'modules' &&
+    path.basename(path.dirname(resolvedPluginsRoot)).toLowerCase() === 'electron' &&
+    path.basename(resolvedBaseDir).toLowerCase() !== 'electron'
+  if (isDefaultElectronModules) {
+    return []
+  }
+
+  const dao: ModularResourceDao = host.getDao()
+
+  // 1. 先对尚未标记 completed 的资源做一次轻量磁盘逆向收录（跳过 pending_delete 与在飞下载）
+  const allResources = dao.resources.listAllSync()
+  for (const res of allResources) {
+    if (
+      host.repairPendingResources.has(res.resource_id) ||
+      res.download_state === 'completed' ||
+      res.download_state === 'pending_delete'
+    ) {
+      continue
+    }
+    if (
+      res.download_state === 'downloading' &&
+      mrFlightHasActiveResourceDownload(host, res.resource_id)
+    ) {
+      continue
+    }
+    let targetAbsPath: string
+    try {
+      targetAbsPath = host.resolvePhysicalPath(res.target_local_path)
+    } catch {
+      continue
+    }
+    if (!(await existsAsync(targetAbsPath))) continue
+
+    let files: string[]
+    try {
+      files = await fsp.readdir(targetAbsPath)
+    } catch {
+      continue
+    }
+    const nonHidden = files.filter(f => !f.startsWith('.'))
+    const catalogMeta = (
+      BUILTIN_PLUGIN_CATALOG_META as Record<
+        string,
+        {
+          requiredFileGroups?: readonly (readonly string[])[]
+          minPrimaryFileBytes?: number
+        }
+      >
+    )[res.resource_id]
+    const filesValid = catalogMeta
+      ? await PluginPathResolver.checkRequiredFileGroupsAsync(
+          targetAbsPath,
+          catalogMeta.requiredFileGroups,
+          catalogMeta.minPrimaryFileBytes
+        )
+      : nonHidden.length > 0
+
+    if (filesValid && (hasAnyReadyMarkerFile(files) || nonHidden.length > 0)) {
+      dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256 || undefined)
+    }
+  }
+
+  // 2. 扫描 not_installed 模块：若其全部必需绑定资源均已 completed 且物理目录存在，则逆向自愈模块状态
+  const wemmManagedModuleIds = new Set<string>(
+    WEMM_MEDIA_ENHANCE_SLOT_SPECS.map(spec => spec.moduleId)
+  )
+  const currentLang = host.getConfigOrchestrator()?.getValue?.('DEFAULT_LANGUAGE') || 'zh-CN'
+  const isZh = String(currentLang).toLowerCase().startsWith('zh')
+  const preferredProfile = String(
+    host.getConfigOrchestrator()?.getValue?.('AI_EMBEDDING_PROFILE') || ''
+  ).toLowerCase()
+
+  const candidates: Array<{ mod: BuiltinModuleRecord; needsClassicMobileClipBackfill: boolean }> =
+    []
+
+  for (const mod of dao.modules.listAllSync()) {
+    if (mod.install_state !== 'not_installed') continue
+    if (mod.availability === 'coming_soon') continue
+    if (wemmManagedModuleIds.has(mod.id) || mod.id === TRANSLATION_PLUGIN_MODULE_ID) continue
+    if (
+      (Array.isArray(host.backgroundInstallQueue) &&
+        host.backgroundInstallQueue.includes(mod.id)) ||
+      host.activeInstallingModuleId === mod.id ||
+      getModuleInstallFlights(host).has(mod.id)
+    ) {
+      continue
+    }
+
+    if (mod.install_path) {
+      try {
+        const modAbsPath = host.resolvePhysicalPath(mod.install_path)
+        if (!(await existsAsync(modAbsPath))) continue
+      } catch {
+        continue
+      }
+    }
+
+    const boundResources = dao.resources.findResourcesByModuleSync(mod.id)
+    if (boundResources.length === 0) continue
+
+    const coreReadyForClassic =
+      mod.id === 'engine_classic_light' &&
+      typeof host.isClassicEngineCoreReady === 'function' &&
+      host.isClassicEngineCoreReady(boundResources)
+
+    let allReady = true
+    let needsClassicMobileClipBackfill = false
+
+    for (const res of boundResources) {
+      if (host.repairPendingResources.has(res.resource_id)) {
+        allReady = false
+        break
+      }
+      let resExists = false
+      try {
+        const resAbsPath = host.resolvePhysicalPath(res.target_local_path)
+        resExists = await existsAsync(resAbsPath)
+      } catch {
+        resExists = false
+      }
+      if (res.download_state !== 'completed' || !resExists) {
+        if (mod.id === 'engine_classic_light' && coreReadyForClassic) {
+          if (res.resource_id === 'mobile-clip' && isZh) continue
+          if (res.resource_id === 'chinese-clip' && !isZh) continue
+          if (res.resource_id === 'mobile-clip' && !isZh) {
+            needsClassicMobileClipBackfill = true
+            continue
+          }
+        }
+        allReady = false
+        break
+      }
+    }
+
+    if (allReady) {
+      candidates.push({ mod, needsClassicMobileClipBackfill })
+    }
+  }
+
+  if (candidates.length === 0) {
+    return []
+  }
+
+  // base_embedding 槽位按共享 AI_EMBEDDING_PROFILE 偏好排序（默认优先 engine_gemma_unified），确保首选底座获得 active
+  const baseEnginePriority = (modId: string): number => {
+    if (preferredProfile === 'classic_light') {
+      if (modId === 'engine_classic_light') return 0
+      if (modId === 'engine_gemma_unified') return 1
+    } else {
+      if (modId === 'engine_gemma_unified') return 0
+      if (modId === 'engine_classic_light') return 1
+    }
+    return 2
+  }
+  candidates.sort((a, b) => baseEnginePriority(a.mod.id) - baseEnginePriority(b.mod.id))
+
+  const healedModules: string[] = []
+  for (const { mod, needsClassicMobileClipBackfill } of candidates) {
+    const slot = mod.capability_slot
+    const isExclusive = isExclusiveCapabilitySlot(slot)
+    const existingActive = isExclusive && slot ? dao.modules.findActiveBySlotSync(slot) : null
+    const targetState: ModuleInstallState =
+      isExclusive && existingActive ? 'installed_inactive' : 'active'
+
+    dao.modules.updateInstallStateSync(mod.id, targetState)
+    healedModules.push(mod.id)
+
+    if (targetState === 'active' && slot === 'base_embedding') {
+      const servingEpoch = dao.epochs?.findServingEpochSync?.()
+      if (!servingEpoch && dao.epochs?.createEpochSync) {
+        const isClassic = mod.id.includes('classic')
+        dao.epochs.createEpochSync({
+          epoch: 1,
+          module_id: mod.id,
+          text_dim: isClassic ? 384 : 768,
+          image_dim: isClassic ? 512 : 768,
+          status: 'serving',
+          reindex_cursor: null
+        })
+      }
+    }
+
+    if (needsClassicMobileClipBackfill) {
+      host.deferredBackfillResources.add('mobile-clip')
+      host.triggerCompanionBackfill('engine_classic_light', 'mobile-clip')
+    }
+  }
+
+  if (healedModules.length > 0) {
+    logger.info(
+      LogCategory.SYSTEM,
+      `[ModularResource] 检测到本地共享插件目录已有完整资产，已自动逆向自愈 ${healedModules.length} 个已安装模块`
+    )
+    if (typeof host.syncEmbeddingProfileToConfig === 'function') {
+      await host.syncEmbeddingProfileToConfig()
+    }
+    host.persistOnboardingStateIfStaging?.()
+  }
+
+  return healedModules
 }

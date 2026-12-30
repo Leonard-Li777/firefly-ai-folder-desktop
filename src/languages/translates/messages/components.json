@@ -3594,6 +3594,19 @@
       "ru-RU": "e0971a72"
     }
   },
+  "萤核智能文件夹支持双语字幕": {
+    "en-US": "Firefly smart folder supports bilingual subtitles",
+    "es-ES": "La Firefly AI Folder admite subtítulos bilingües",
+    "ar-EG": "يدعم Firefly AI Folder الترجمات ثنائية اللغة",
+    "pt-PT": "A Firefly AI Folder suporta legendas bilíngues",
+    "ru-RU": "Firefly AI Folder поддерживает двуязычные субтитры",
+    "ja-JP": "Firefly AI Folderは二か国語字幕をサポートします",
+    "de-DE": "Firefly AI Folder unterstützt zweisprachige Untertitel",
+    "fr-FR": "Le Firefly AI Folder prend en charge les sous-titres bilingues",
+    "ko-KR": "Firefly AI Folder는 이중 언어 자막을 지원합니다",
+    "$files": ["src/renderer/components/subtitle/BilingualSubtitleHint.tsx(1477-1494)"],
+    "$id": 35583
+  },
   "...": {
     "en-US": "...",
     "es-ES": "...",
@@ -3894,19 +3907,6 @@
       "pt-PT": "af576bdb",
       "ru-RU": "e6aea7a1"
     }
-  },
-  "萤核智能文件夹支持双语字幕": {
-    "en-US": "Firefly smart folder supports bilingual subtitles",
-    "es-ES": "La Firefly AI Folder admite subtítulos bilingües",
-    "ar-EG": "يدعم Firefly AI Folder الترجمات ثنائية اللغة",
-    "pt-PT": "A Firefly AI Folder suporta legendas bilíngues",
-    "ru-RU": "Firefly AI Folder поддерживает двуязычные субтитры",
-    "ja-JP": "Firefly AI Folderは二か国語字幕をサポートします",
-    "de-DE": "Firefly AI Folder unterstützt zweisprachige Untertitel",
-    "fr-FR": "Le Firefly AI Folder prend en charge les sous-titres bilingues",
-    "ko-KR": "Firefly AI Folder는 이중 언어 자막을 지원합니다",
-    "$files": ["src/renderer/components/subtitle/BilingualSubtitleHint.tsx(1397-1414)"],
-    "$id": 35583
   },
   "等待": {
     "en-US": "Wait",

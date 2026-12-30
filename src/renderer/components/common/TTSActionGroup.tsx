@@ -27,6 +27,7 @@ import { getLocalizedVoiceDisplayName } from '../../constants/tts-voice-i18n'
 import { QuickTranslateButton } from './QuickTranslatePopover'
 import { getEditionPolicy } from '../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
+import { getAppRegion } from '../../lib/app-region'
 import { openExternalLink } from '../../lib/external-link'
 
 export interface TTSActionGroupProps {
@@ -212,7 +213,9 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
         data-testid="search-free-tts-translate-cta"
         onClick={e => {
           e.stopPropagation()
-          void openExternalLink(resolveFullEditionWebsiteUrl({ utmMedium: 'upgrade_banner' }))
+          void openExternalLink(
+            resolveFullEditionWebsiteUrl({ region: getAppRegion(), utmMedium: 'upgrade_banner' })
+          )
         }}
         className={cn(
           'inline-flex items-center gap-0.5 text-muted-foreground/55 hover:text-primary hover:underline underline-offset-2 transition-colors cursor-pointer select-none whitespace-nowrap',

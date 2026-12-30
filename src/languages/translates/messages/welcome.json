@@ -9,7 +9,7 @@
     "de-DE": "Willkommen - Erste Einrichtung",
     "fr-FR": "Bienvenue - Configuration initiale",
     "ko-KR": "어서오세요 - 초기 설정",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3255-3270)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3302-3317)"],
     "$id": 4599,
     "$reviewed": {
       "ar-EG": "e3411c36",
@@ -33,7 +33,7 @@
     "de-DE": "Bitte wählen Sie Ihre bevorzugte Sprache, um fortzufahren",
     "fr-FR": "Veuillez sélectionner la langue de votre choix pour continuer",
     "ko-KR": "계속 진행하기 위해 사용자 선호 언어를 선택하십시오.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3289-3305)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3336-3352)"],
     "$id": 4600,
     "$reviewed": {
       "ar-EG": "1d370c48",
@@ -58,8 +58,8 @@
     "fr-FR": "Continuer",
     "ko-KR": "계속",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep1.tsx(3600-3606)",
-      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(2112-2118)"
+      "src/renderer/components/welcome/WelcomeStep1.tsx(3647-3653)",
+      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(2193-2199)"
     ],
     "$id": 4583,
     "$reviewed": {
@@ -84,7 +84,7 @@
     "de-DE": "Sprachauswahl",
     "fr-FR": "Sélection de la langue",
     "ko-KR": "언어 선택",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(4051-4059)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(4098-4106)"],
     "$id": 4595,
     "$reviewed": {
       "ar-EG": "dea32dc1",
@@ -3552,8 +3552,8 @@
     "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
     "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1035-1055)",
-      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(2852-2872)"
+      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1116-1136)",
+      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(2933-2953)"
     ],
     "$id": 36009,
     "$reviewed": {
@@ -3577,7 +3577,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto und geben Sie das Passwort ein",
     "fr-FR": "Suivez le compte officiel et remplissez le mot de passe",
     "ko-KR": "공식 계정을 팔로우하고 비밀번호를 입력하세요",
-    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1345-1357)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1426-1438)"],
     "$id": 36010,
     "$reviewed": {
       "ar-EG": "1c9ebac9",
@@ -3600,7 +3600,7 @@
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
     "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
     "ko-KR": "팔로우 후 '메시지'를 클릭하여 환영 메시지의 4자리 코드를 확인하세요('코드'라고 답장하여 받을 수도 있습니다).",
-    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1376-1415)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1457-1496)"],
     "$id": 36017,
     "$reviewed": {
       "ar-EG": "8ea6ae40",
@@ -3623,7 +3623,7 @@
     "de-DE": "Vorheriger Schritt",
     "fr-FR": "Étape précédente",
     "ko-KR": "이전 단계",
-    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1724-1731)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1805-1812)"],
     "$id": 36018
   },
   "选择语言": {
