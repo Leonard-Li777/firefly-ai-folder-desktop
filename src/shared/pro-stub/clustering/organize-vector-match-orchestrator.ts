@@ -157,6 +157,12 @@ export interface OrganizeVectorMatchExecuteOptions {
   chunkSize?: number
   yieldIntervalFiles?: number
   yieldIntervalMs?: number
+  tipAdapterStore?: TipAdapterSidecarStore
+  userFeedbackStore?: UserFeedbackStore
+  decisionTraceOut?: Map<number, DecisionTrace>
+  onDecisionTraces?: (
+    entries: Array<{ fileId: number; recommendedFolder: string; serializedTrace: string }>
+  ) => void
 }
 
 export const FILE_VECTOR_CACHE_VERSION = 2

@@ -36,6 +36,11 @@ import type {
   UpsertDirectoryFilesBatchOptions
 } from '../../runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService'
 import { UserFeedbackStore } from '../../runtime-services/ai/decision-trace-and-feedback'
+import { TipAdapterSidecarStore } from '@pro/decision/decision-tip-adapter'
+import {
+  recentDecisionTraceVault,
+  normalizeVaultFolderPath
+} from '../../runtime-services/filesystem/virtual-directory-service/recent-decision-trace-vault'
 
 /**
  * 统一整理任务控制表记录（覆盖自动分类流式余弦与智能聚类会话预热）
@@ -202,6 +207,46 @@ export function getMainUserFeedbackStore(): UserFeedbackStore | undefined {
   }
 }
 
+let mainTipAdapterSidecarStoreSingleton: TipAdapterSidecarStore | null | undefined
+
+/** 主进程 TipAdapterSidecarStore 惰性单例（落地于 {userData}/decision-sidecar/） */
+export function getMainTipAdapterSidecarStore(): TipAdapterSidecarStore | undefined {
+  if (mainTipAdapterSidecarStoreSingleton !== undefined) {
+    return mainTipAdapterSidecarStoreSingleton ?? undefined
+  }
+  try {
+    const userDataDir = typeof app?.getPath === 'function' ? app.getPath('userData') : ''
+    if (!userDataDir) {
+      mainTipAdapterSidecarStoreSingleton = null
+      return undefined
+    }
+    mainTipAdapterSidecarStoreSingleton = new TipAdapterSidecarStore(
+      path.join(userDataDir, 'decision-sidecar')
+    )
+    return mainTipAdapterSidecarStoreSingleton
+  } catch {
+    mainTipAdapterSidecarStoreSingleton = null
+    return undefined
+  }
+}
+
+export interface ActiveOrganizePreviewGeneration {
+  taskId: string
+  runSeq: number
+  workspaceId: number | string
+  vdirId: number
+}
+
+/** T09 (W2.4): 按 vdirId 维护活跃组织预览代次（仅组织提交路径解析 commitTaskId / commitRunSeq 合流） */
+export const activeOrganizePreviewByVdir = new Map<number, ActiveOrganizePreviewGeneration>()
+
+function extractTargetFolderFromRelativePath(relativePath: string): string {
+  const normalized = (relativePath || '').replace(/\\/g, '/').replace(/^\/+/, '')
+  const lastSlash = normalized.lastIndexOf('/')
+  if (lastSlash <= 0) return ''
+  return normalizeVaultFolderPath(normalized.slice(0, lastSlash))
+}
+
 const DELTA_DEBOUNCE_MS = 300
 const pendingVdirDeltas = new Map<number, PendingVirtualDirectoryDelta>()
 const inFlightVdirFlushes = new Map<number, Promise<void>>()
@@ -221,6 +266,20 @@ export async function flushVirtualDirectoryDelta(
       files: UpsertDirectoryFileItem[],
       options?: UpsertDirectoryFilesBatchOptions
     ) => Promise<unknown>
+    mergeOrganizeDecisionTraces?: (params: {
+      workspaceId: number | string
+      virtualDirectoryId: number
+      commitTaskId: string
+      commitRunSeq: number
+      rows: Array<{ fileId: number; relativePath: string; targetFolder: string }>
+      onOverrideMismatch?: (info: {
+        virtualDirectoryId: number
+        fileId: number
+        recommendedFolder: string
+        finalFolder: string
+        taskId: string
+      }) => void
+    }) => Promise<unknown>
   }
 ): Promise<void> {
   const existingInFlight = inFlightVdirFlushes.get(virtualDirectoryId)
@@ -266,7 +325,64 @@ export async function flushVirtualDirectoryDelta(
     if (feedbackStore && pending.mode === 'user_explicit_move') {
       batchOptions.userFeedbackStore = feedbackStore
     }
+    const activeGen = activeOrganizePreviewByVdir.get(virtualDirectoryId)
+    if (pending.mode === 'user_explicit_move') {
+      // T09: 用户预览期手动拖改仅写 per-key 墓碑，严禁递增任务级 runSeq
+      const tombstoneWsId = pending.workspaceId ?? activeGen?.workspaceId
+      if (tombstoneWsId !== undefined) {
+        const affectedFileIds = new Set<number>(replaceIds)
+        for (const item of filesToWrite) {
+          affectedFileIds.add(item.fileId)
+        }
+        for (const fid of affectedFileIds) {
+          recentDecisionTraceVault.tombstoneFile(tombstoneWsId, fid)
+        }
+      }
+    }
     await targetService.upsertDirectoryFilesBatch(virtualDirectoryId, filesToWrite, batchOptions)
+
+    // T09 (W2.4): 仅组织提交路径（非手动移出且存在活跃预览代次）消费 RecentDecisionTraceVault 合流 decisionTrace
+    if (
+      pending.mode !== 'user_explicit_move' &&
+      activeGen &&
+      filesToWrite.length > 0 &&
+      (pending.workspaceId === undefined ||
+        String(pending.workspaceId) === String(activeGen.workspaceId)) &&
+      typeof targetService.mergeOrganizeDecisionTraces === 'function'
+    ) {
+      try {
+        await targetService.mergeOrganizeDecisionTraces({
+          workspaceId: activeGen.workspaceId,
+          virtualDirectoryId,
+          commitTaskId: activeGen.taskId,
+          commitRunSeq: activeGen.runSeq,
+          rows: filesToWrite.map(item => ({
+            fileId: item.fileId,
+            relativePath: item.relativePath,
+            targetFolder: extractTargetFolderFromRelativePath(item.relativePath)
+          })),
+          onOverrideMismatch: info => {
+            if (feedbackStore && info.recommendedFolder) {
+              void feedbackStore
+                .recordPureRemoval(activeGen.workspaceId, info.fileId, [info.recommendedFolder])
+                .catch(err => {
+                  logger.warn(
+                    LogCategory.FILE_ORGANIZATION,
+                    `[VirtualDirectoryDeltaFlush] 写入目录失配负反馈失败 (fileId=${info.fileId}):`,
+                    err
+                  )
+                })
+            }
+          }
+        })
+      } catch (err) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[VirtualDirectoryDeltaFlush] 合流组织 DecisionTrace 失败（不阻断已提交差量, vdirId=${virtualDirectoryId}）:`,
+          err
+        )
+      }
+    }
   }
 
   const flushPromise = runFlush()
@@ -1004,6 +1120,23 @@ export function registerVirtualDirectoryOrganizeIpc() {
         }
       }
 
+      const hasVaultScope =
+        request.workspaceId !== undefined &&
+        typeof request.vdirId === 'number' &&
+        Number.isFinite(request.vdirId)
+      const activeRunSeq = hasVaultScope
+        ? recentDecisionTraceVault.bumpRunSeq(request.workspaceId!, request.vdirId!)
+        : undefined
+      if (hasVaultScope && activeRunSeq !== undefined) {
+        recentDecisionTraceVault.pinTask(taskId)
+        activeOrganizePreviewByVdir.set(request.vdirId!, {
+          taskId,
+          runSeq: activeRunSeq,
+          workspaceId: request.workspaceId!,
+          vdirId: request.vdirId!
+        })
+      }
+
       await acquireLeaseSafely('start')
       try {
         const result = await organizeVectorMatchOrchestrator.execute(
@@ -1020,6 +1153,28 @@ export function registerVirtualDirectoryOrganizeIpc() {
             taskId,
             signal: abortController.signal,
             waitIfPaused,
+            tipAdapterStore: getMainTipAdapterSidecarStore(),
+            userFeedbackStore: getMainUserFeedbackStore(),
+            onDecisionTraces:
+              hasVaultScope && activeRunSeq !== undefined
+                ? entries => {
+                    for (const entry of entries) {
+                      recentDecisionTraceVault.put(
+                        {
+                          workspaceId: request.workspaceId!,
+                          vdirId: request.vdirId!,
+                          fileId: entry.fileId
+                        },
+                        {
+                          taskId,
+                          runSeq: activeRunSeq,
+                          recommendedFolder: entry.recommendedFolder,
+                          serializedTrace: entry.serializedTrace
+                        }
+                      )
+                    }
+                  }
+                : undefined,
             onStreamProgress: progress => {
               if (releaseLease) armLeaseWatchdog()
               safeSendToWebContents(
@@ -1035,6 +1190,9 @@ export function registerVirtualDirectoryOrganizeIpc() {
         }
         return result
       } finally {
+        if (hasVaultScope) {
+          recentDecisionTraceVault.releaseTask(taskId)
+        }
         safeReleaseLease()
         wakePausedTask(taskRecord)
         releaseTask(taskId, epoch)
