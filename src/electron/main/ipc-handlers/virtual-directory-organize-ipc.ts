@@ -236,6 +236,7 @@ export interface ActiveOrganizePreviewGeneration {
   runSeq: number
   workspaceId: number | string
   vdirId: number
+  completed?: boolean
 }
 
 /** T09 (W2.4): 按 vdirId 维护活跃组织预览代次（仅组织提交路径解析 commitTaskId / commitRunSeq 合流） */
@@ -335,9 +336,11 @@ export async function flushVirtualDirectoryDelta(
         for (const item of filesToWrite) {
           affectedFileIds.add(item.fileId)
         }
-        const tombstoneRunSeq =
-          activeGen?.runSeq ??
-          recentDecisionTraceVault.getCurrentRunSeq(tombstoneWsId, virtualDirectoryId)
+        const currentSeq = recentDecisionTraceVault.getCurrentRunSeq(
+          tombstoneWsId,
+          virtualDirectoryId
+        )
+        const tombstoneRunSeq = Math.max(activeGen?.runSeq ?? 0, currentSeq)
         for (const fid of affectedFileIds) {
           recentDecisionTraceVault.tombstoneFile(
             tombstoneWsId,
@@ -1141,12 +1144,14 @@ export function registerVirtualDirectoryOrganizeIpc() {
         : undefined
       if (hasVaultScope && activeRunSeq !== undefined) {
         recentDecisionTraceVault.pinTask(taskId)
-        activeOrganizePreviewByVdir.set(request.vdirId!, {
+        const currentGen: ActiveOrganizePreviewGeneration = {
           taskId,
           runSeq: activeRunSeq,
           workspaceId: request.workspaceId!,
-          vdirId: request.vdirId!
-        })
+          vdirId: request.vdirId!,
+          completed: false
+        }
+        activeOrganizePreviewByVdir.set(request.vdirId!, currentGen)
       }
 
       let organizePreviewSucceeded = false
@@ -1202,6 +1207,12 @@ export function registerVirtualDirectoryOrganizeIpc() {
           taskRecord.status = 'completed'
         }
         organizePreviewSucceeded = !abortController.signal.aborted
+        if (hasVaultScope && organizePreviewSucceeded) {
+          const activeNow = activeOrganizePreviewByVdir.get(request.vdirId!)
+          if (activeNow?.taskId === taskId) {
+            activeNow.completed = true
+          }
+        }
         return result
       } finally {
         if (hasVaultScope) {
@@ -1210,7 +1221,7 @@ export function registerVirtualDirectoryOrganizeIpc() {
             (!organizePreviewSucceeded || abortController.signal.aborted) &&
             activeOrganizePreviewByVdir.get(request.vdirId!)?.taskId === taskId
           ) {
-            if (prevActiveGen) {
+            if (prevActiveGen?.completed) {
               activeOrganizePreviewByVdir.set(request.vdirId!, prevActiveGen)
             } else {
               activeOrganizePreviewByVdir.delete(request.vdirId!)
