@@ -48,6 +48,49 @@ export interface DecisionTaskFrozenSnapshot {
   maxGrayItems: number
 }
 
+export function resolveDecisionTaskFrozenSnapshot(
+  input: Partial<DecisionTaskFrozenSnapshot> = {},
+  requestedMaxItems?: number
+): DecisionTaskFrozenSnapshot {
+  const manifestTemplateVersion = input.manifestTemplateVersion ?? 'v1.5'
+  const actualTemplateVersion = input.actualTemplateVersion ?? manifestTemplateVersion
+  const maxGrayItems =
+    typeof requestedMaxItems === 'number' &&
+    Number.isFinite(requestedMaxItems) &&
+    requestedMaxItems > 0
+      ? Math.min(Math.floor(requestedMaxItems), DECISION_ORGANIZE_DEGRADED_MAX_GRAY_ITEMS)
+      : DECISION_ORGANIZE_DEGRADED_MAX_GRAY_ITEMS
+  return Object.freeze({
+    reviewAdoptionGatePassed: false,
+    calibrationsSha256: input.calibrationsSha256 ?? 'uncalibrated',
+    effectiveSupportsSharedOptionEmbs: false,
+    effectiveMaxSeqLen:
+      typeof input.effectiveMaxSeqLen === 'number' && Number.isFinite(input.effectiveMaxSeqLen)
+        ? input.effectiveMaxSeqLen
+        : 0,
+    manifestTemplateVersion,
+    actualTemplateVersion,
+    templateVersion: 'v1.0',
+    degraded: true,
+    maxGrayItems
+  })
+}
+
+export interface NormalizedFullCandidateProbs {
+  top1Key: string
+  top1Prob: number
+  top2Prob: number
+  escapeProb: number
+}
+
+export function extractNormalizedFullCandidateProbs(
+  _dist: Record<string, number> | undefined,
+  _nonEscapeKeys: readonly string[],
+  _escapeKey?: string
+): NormalizedFullCandidateProbs | null {
+  return null
+}
+
 export interface DecisionOrganizeArbitrationOptions {
   grayTop1Threshold?: number
   grayMarginThreshold?: number
