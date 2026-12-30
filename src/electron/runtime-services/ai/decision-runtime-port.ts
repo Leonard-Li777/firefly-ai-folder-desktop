@@ -416,7 +416,17 @@ export function inspectDecisionModelAssetReadiness(
             ? parsed.model_file
             : null
       if (declaredModel) {
-        const declaredPath = path.join(decisionModelsDir, declaredModel)
+        const resolvedRoot = path.resolve(decisionModelsDir)
+        const declaredPath = path.resolve(resolvedRoot, declaredModel)
+        const rel = path.relative(resolvedRoot, declaredPath)
+        if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+          return {
+            ready: false,
+            decisionModelsDir,
+            modelFiles: [],
+            reason: 'invalid_manifest'
+          }
+        }
         try {
           const st = fs.statSync(declaredPath)
           if (!st.isFile() || st.size <= 0) {
