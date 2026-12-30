@@ -698,6 +698,7 @@ export interface VideoFollowSubtitleBarProps {
  * - 私有目录严格施加 ph-mask
  */
 const SUBTITLE_FONT_SIZE_STORAGE_KEY = 'firefly_video_subtitle_font_size'
+const SUBTITLE_STATUS_CAROUSEL_INTERVAL_MS = 4000
 
 export type SubtitleFontSize = 'sm' | 'md' | 'lg'
 
@@ -865,6 +866,30 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
   } else {
     display = resolveFollowSubtitleDisplay(activeSeg, currentTimeSec, hasEffectiveAudio)
   }
+
+  const statusMessages = React.useMemo(() => {
+    if (!statusText) return [] as string[]
+    const items = [statusText]
+    if (onSourceLangChange) {
+      items.push(t('视频原语言自动识别不正确？请在浮动字幕工具栏修改语言'))
+    }
+    return items
+  }, [statusText, onSourceLangChange])
+
+  const isStatusCarouselActive = expandedLines > 0 && !display && statusMessages.length > 1
+  const [statusCarouselIndex, setStatusCarouselIndex] = React.useState(0)
+
+  React.useEffect(() => {
+    setStatusCarouselIndex(0)
+    if (!isStatusCarouselActive) return
+    const timer = window.setInterval(() => {
+      setStatusCarouselIndex(prev => (prev + 1) % statusMessages.length)
+    }, SUBTITLE_STATUS_CAROUSEL_INTERVAL_MS)
+    return () => window.clearInterval(timer)
+  }, [isStatusCarouselActive, statusMessages.length, statusText])
+
+  const activeStatusText =
+    statusMessages.length > 0 ? statusMessages[statusCarouselIndex % statusMessages.length] : null
 
   const showOriginalLine =
     display?.mode === 'subtitle' && showBilingual && Boolean(display.originalText)
@@ -1045,9 +1070,14 @@ export const VideoFollowSubtitleBar: React.FC<VideoFollowSubtitleBarProps> = ({
                 <span>{display.text}</span>
               </div>
             )
-          ) : statusText ? (
-            <div className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none">
-              {statusText}
+          ) : activeStatusText ? (
+            <div
+              key={`${statusCarouselIndex}-${activeStatusText}`}
+              data-testid="video-follow-subtitle-status"
+              title={activeStatusText}
+              className="w-full line-clamp-1 text-right text-xs font-normal text-muted-foreground/35 select-none transition-all duration-300 animate-in fade-in slide-in-from-bottom-1"
+            >
+              {activeStatusText}
             </div>
           ) : !getEditionPolicy().hasCapability('subtitle_bilingual') ? (
             <div className="w-full line-clamp-1 text-left text-xs font-normal select-none">
@@ -1088,7 +1118,7 @@ export interface VideoMultimodalBoxProps {
   formatTimestamp?: (sec: number) => string
   isPrivate: boolean
   isSideBySide: boolean | null
-  verticalMultimodalMaxHeight: number
+  verticalMultimodalMaxHeight?: number
   /** Tab 切换模式下隐藏内部标题，避免与外层 Tab 标题重复 */
   hideTitle?: boolean
   /** Tab 切换模式下由外层注入的一级 Tab 导航，与右侧二级控件同行合体以提升层次与空间利用率 */
@@ -1176,12 +1206,18 @@ export const VideoMultimodalBox: React.FC<VideoMultimodalBoxProps> = ({
         isSideBySide === true
           ? 'flex-1 min-h-0'
           : isSideBySide === false
-            ? 'shrink-0'
+            ? verticalMultimodalMaxHeight !== undefined
+              ? 'shrink-0'
+              : 'flex-1 min-h-0'
             : 'shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0',
         isPrivate && 'ph-mask',
         className
       )}
-      style={!isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined}
+      style={
+        !isSideBySide && verticalMultimodalMaxHeight !== undefined
+          ? { maxHeight: `${verticalMultimodalMaxHeight}px` }
+          : undefined
+      }
     >
       <div
         className={cn(

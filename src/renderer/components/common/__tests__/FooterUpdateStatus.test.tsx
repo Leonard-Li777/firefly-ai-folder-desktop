@@ -49,6 +49,7 @@ vi.mock('@/renderer/lib/external-link', () => ({
 }))
 
 vi.mock('@/renderer/lib/marketing-link', () => ({
+  ALIGHT_SITE_ORIGIN: 'https://fireflyalight.com',
   getOfficialSiteOrigin: (region?: string) =>
     region === 'intl' ? 'https://www.aifolder.net' : 'https://aifolder.iocn.cn',
   buildOfficialUpdatesUrl: (

@@ -25,6 +25,7 @@ export type WelcomeGateDecision =
       reason:
         | 'force_config_stage'
         | 'language_unconfirmed'
+        | 'alight_oa_unverified'
         | 'base_engine_missing'
         | 'first_run_incomplete'
     }
@@ -63,6 +64,8 @@ export function resolveWelcomeGateState(params: {
   skipPluginGate?: boolean
   /** 萤核千寻（search_free）内置离线模型已就绪时跳过模型下载门禁 */
   skipDownloadGate?: boolean
+  /** 萤核千寻（search_free）中国大陆中文用户需在完成首次向导前通过公众号口令校验 */
+  requireAlightOaGate?: boolean
 }): WelcomeGateDecision {
   const {
     config,
@@ -70,7 +73,8 @@ export function resolveWelcomeGateState(params: {
     ignoreFirstRunFlag = false,
     forceConfigStage = false,
     skipPluginGate = false,
-    skipDownloadGate = false
+    skipDownloadGate = false,
+    requireAlightOaGate = false
   } = params
   const languageConfirmed = config.languageConfirmed ?? false
   const isFirstRun = config.isFirstRun ?? true
@@ -88,6 +92,14 @@ export function resolveWelcomeGateState(params: {
       completed: false,
       step: 1,
       reason: 'language_unconfirmed'
+    }
+  }
+
+  if (requireAlightOaGate && !ignoreFirstRunFlag && isFirstRun) {
+    return {
+      completed: false,
+      step: 2,
+      reason: 'alight_oa_unverified'
     }
   }
 

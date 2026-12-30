@@ -141,4 +141,44 @@ describe('welcome-gate 强校验门禁测试', () => {
       completed: true
     })
   })
+
+  it('Alight 中国大陆+中文场景（requireAlightOaGate=true）：语言确认后未完成首次向导须停在 Step 2 防强退绕过', () => {
+    expect(
+      resolveWelcomeGateState({
+        config: { languageConfirmed: true, isFirstRun: true },
+        installedModules: [],
+        skipPluginGate: true,
+        requireAlightOaGate: true
+      })
+    ).toEqual({
+      completed: false,
+      step: 2,
+      reason: 'alight_oa_unverified'
+    })
+
+    // 通过公众号口令后 isFirstRun 置为 false，放行
+    expect(
+      resolveWelcomeGateState({
+        config: { languageConfirmed: true, isFirstRun: false },
+        installedModules: [],
+        skipPluginGate: true,
+        requireAlightOaGate: true
+      })
+    ).toEqual({
+      completed: true
+    })
+
+    // 显式忽略首次向导标记时放行
+    expect(
+      resolveWelcomeGateState({
+        config: { languageConfirmed: true, isFirstRun: true },
+        installedModules: [],
+        skipPluginGate: true,
+        requireAlightOaGate: true,
+        ignoreFirstRunFlag: true
+      })
+    ).toEqual({
+      completed: true
+    })
+  })
 })

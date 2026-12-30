@@ -31,10 +31,8 @@ import {
 import { RegionConflictNotice } from './RegionConflictNotice'
 import { i18nScope } from '@app/languages'
 import { translateApiError } from '../../constants/api-error-i18n'
+import { OA_ACCOUNT_NAME, WechatOaPasscodePanel, isValidOaPasscode } from './WechatOaPasscodePanel'
 
-const oaQrImageUrl = new URL('../../assets/official-account-qr.jpg', import.meta.url).href
-const OA_ACCOUNT_NAME = '萤核智能文件夹'
-const OA_FOLLOW_PASSCODE = '7394'
 // Phase 1 国内版聚焦公众号口令单一流；邮箱验证码保留在代码中供 Phase 2 阿里云 DirectMail 就绪后开启
 const ENABLE_EMAIL_BINDING = false
 
@@ -125,7 +123,6 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   // 阶段二：二选一联系方式与邀请码输入状态（默认展示「关注公众号填口令」）
   const [contactTab, setContactTab] = useState<Stage2ContactTab>('wechat_oa')
   const [oaPasscode, setOaPasscode] = useState<string>('')
-  const [oaQrLoadFailed, setOaQrLoadFailed] = useState<boolean>(false)
   const [email, setEmail] = useState<string>('')
   const [otpCode, setOtpCode] = useState<string>('')
   const [invitationCode, setInvitationCode] = useState<string>('')
@@ -402,7 +399,6 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       setStep('qr_loading')
       setContactTab('wechat_oa')
       setOaPasscode('')
-      setOaQrLoadFailed(false)
       setInvitationCode('')
     }
     return () => {
@@ -669,9 +665,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   // 第 2 步：校验公众号 4 位口令（新设备进入第 3 步填邀请码；已参与过邀请的设备直接激活）
   const handleSubmitOaContact = async () => {
     if (isSubmittingRef.current) return
-    const cleanPasscode = oaPasscode.replace(/\s+/g, '')
 
-    if (cleanPasscode !== OA_FOLLOW_PASSCODE) {
+    if (!isValidOaPasscode(oaPasscode)) {
       setError(null)
       setOaPasscodeError(true)
       toast.error(t('口令不正确，请核对公众号自动回复'))
@@ -1012,67 +1007,18 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
             )}
 
             {isOaChannel && (
-              <div className="space-y-3.5" data-testid="panel-wechat-oa">
-                {/* 居中大号公众号二维码：与第 1 步小程序码保持一致的扫码体感 */}
-                <div className="flex flex-col items-center p-4 rounded-2xl bg-muted/40 border border-border/60 space-y-3">
-                  <div className="w-48 h-48 rounded-2xl bg-white p-2 border border-border/60 shadow-inner flex items-center justify-center overflow-hidden">
-                    {oaQrLoadFailed ? (
-                      <div className="text-xs text-center text-muted-foreground leading-relaxed px-2">
-                        {t('二维码加载失败，请在微信搜索关注“{name}”', { name: OA_ACCOUNT_NAME })}
-                      </div>
-                    ) : (
-                      <img
-                        data-testid="oa-qr-image"
-                        src={oaQrImageUrl}
-                        alt={t('{name}公众号二维码', { name: OA_ACCOUNT_NAME })}
-                        className="w-full h-full object-contain"
-                        onError={() => {
-                          setOaQrLoadFailed(true)
-                        }}
-                      />
-                    )}
-                  </div>
-                  <div className="text-center space-y-1">
-                    <div className="text-xs font-semibold text-foreground">
-                      {t('微信扫一扫关注「{name}」', { name: OA_ACCOUNT_NAME })}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      {t('关注后点「私信」查看欢迎语中的 4 位数字口令（也可回复“口令”获取）')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">
-                    {t('输入 4 位数字口令')}
-                  </label>
-                  <Input
-                    data-testid="oa-passcode-input"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder={t('输入公众号回复的 4 位数字口令')}
-                    value={oaPasscode}
-                    onChange={e => {
-                      setOaPasscode(e.target.value.replace(/\D/g, '').slice(0, 4))
-                      if (oaPasscodeError) setOaPasscodeError(false)
-                    }}
-                    onKeyDown={e => {
-                      if (
-                        e.key === 'Enter' &&
-                        !e.nativeEvent.isComposing &&
-                        oaPasscode.trim() &&
-                        step !== 'submitting' &&
-                        !isRegionSubmitting
-                      ) {
-                        void handleSubmitOaContact()
-                      }
-                    }}
-                    disabled={step === 'submitting'}
-                    className="text-center text-base h-10 font-mono tracking-[0.35em]"
-                  />
-                </div>
-              </div>
+              <WechatOaPasscodePanel
+                passcode={oaPasscode}
+                onPasscodeChange={nextValue => {
+                  setOaPasscode(nextValue)
+                  if (oaPasscodeError) setOaPasscodeError(false)
+                }}
+                onSubmit={() => {
+                  void handleSubmitOaContact()
+                }}
+                disabled={step === 'submitting'}
+                submitDisabled={isRegionSubmitting}
+              />
             )}
 
             {ENABLE_EMAIL_BINDING && contactTab === 'email' && (

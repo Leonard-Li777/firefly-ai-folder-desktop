@@ -23,13 +23,14 @@ import { usePluginCenterStore } from './stores/plugin-center-store'
 import { useFirstAnalyzedAutoJump } from './hooks/useFirstAnalyzedAutoJump'
 import { WelcomeWizard } from './components/welcome/WelcomeWizard'
 import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welcome-gate'
+import { shouldRequireAlightOaPasscode } from './lib/community-audience'
 // PRD-0044（S5）：InitialSetupOverlay / GpuDriverOverlay / ModelDownloadProgress / use-model-download
 // 等模型下载与本地切换残留 UI 已随「模型激活归萤核AI引擎独占」整体清退
 import { LicenseGateway } from './components/license/LicenseGateway'
 import { i18nScope, t } from '@app/languages'
 import { getEditionPolicy } from '../shared/edition/index'
 import { applyLangFamilyAttribute } from './lib/lang-family'
-import { useAppRegion, refreshAppRegionState } from './lib/app-region'
+import { useAppRegion, refreshAppRegionState, getAppRegion } from './lib/app-region'
 import {
   computeStartupGateFlags,
   deriveAuthGateProps,
@@ -1365,12 +1366,19 @@ const App: React.FC = () => {
           }
         }
 
+        const requireAlightOaGate = shouldRequireAlightOaPasscode({
+          hasCloudAccount,
+          region: getAppRegion(),
+          language: config.defaultLanguage || i18nScope?.activeLanguage
+        })
+
         const gateDecision = resolveWelcomeGateState({
           config,
           installedModules,
           ignoreFirstRunFlag: Boolean(options?.ignoreForceFlag),
           forceConfigStage: shouldForceConfig,
-          skipPluginGate: skipPluginGate || !hasPluginCenter
+          skipPluginGate: skipPluginGate || !hasPluginCenter,
+          requireAlightOaGate
         })
 
         if (!gateDecision.completed) {

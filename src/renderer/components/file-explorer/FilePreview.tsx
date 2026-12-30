@@ -1345,28 +1345,38 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         hasMultimodalContent: hasVideoSidePanel
       })
 
+      // 竖排等比全显且存在时间轴面板时，取消居中留白，视频贴顶、时间轴面板占满剩余高度
+      const isVerticalFillMode =
+        isSideBySide === false && hasVideoSidePanel && mediaFitMode === 'contain'
+
       const innerClasses =
         isSideBySide === true
           ? 'flex-1 min-h-0 min-w-0 w-full flex flex-row items-stretch justify-center gap-4'
-          : isSideBySide === false
-            ? 'my-auto max-h-full min-h-0 min-w-0 w-full flex flex-col items-center justify-center gap-3'
-            : mediaLayout.inner
+          : isVerticalFillMode
+            ? 'flex-1 h-full min-h-0 min-w-0 w-full flex flex-col items-center justify-start gap-3'
+            : isSideBySide === false
+              ? 'my-auto max-h-full min-h-0 min-w-0 w-full flex flex-col items-center justify-center gap-3'
+              : mediaLayout.inner
 
       const bodyClasses =
         isSideBySide === true
           ? 'flex-1 min-h-0 min-w-0 w-full h-full flex flex-col items-center justify-center overflow-hidden gap-2'
-          : isSideBySide === false
-            ? 'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink'
-            : mediaLayout.body
+          : isVerticalFillMode
+            ? 'w-full min-h-0 max-h-full max-w-full flex flex-col items-center justify-start gap-2 shrink'
+            : isSideBySide === false
+              ? 'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink'
+              : mediaLayout.body
 
       // 视频右侧/底部自适应辅助区容器（承载画面时间轴标签与影音时间轴，跟随 isSideBySide 切换左右/上下）
       const videoSidePanelClasses = !hasVideoSidePanel
         ? 'hidden'
         : isSideBySide === true
-          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col justify-center gap-2.5 overflow-hidden shrink-0'
-          : isSideBySide === false
-            ? 'w-full max-w-2xl shrink-0 flex flex-col gap-2 overflow-hidden'
-            : 'w-full max-w-2xl shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full @[600px]/preview:justify-center flex flex-col gap-2.5 overflow-hidden'
+          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col gap-2.5 overflow-hidden shrink-0'
+          : isVerticalFillMode
+            ? 'w-full max-w-2xl flex-1 min-h-0 flex flex-col gap-2 overflow-hidden'
+            : isSideBySide === false
+              ? 'w-full max-w-2xl shrink-0 flex flex-col gap-2 overflow-hidden'
+              : 'w-full max-w-2xl shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full flex flex-col gap-2.5 overflow-hidden'
 
       const isTabbedTimelines = shouldUseTabbedVideoTimelines({
         hasTagTimeline: hasVideoChunkTags,
@@ -1376,38 +1386,20 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         containerHeight: containerSize.height
       })
 
-      const timelineCardClasses = isTabbedTimelines
-        ? isSideBySide === true
+      // 仅保留 Tab 切换或单时间轴展示，取消双时间轴同时堆叠，当前激活面板占满可用高度
+      const timelineCardClasses =
+        isSideBySide === true || isVerticalFillMode
           ? 'w-full max-w-none flex-1 min-h-0'
-          : 'w-full max-w-none shrink-0'
-        : isSideBySide === true
-          ? hasLowerCardContent
-            ? 'w-full max-w-none max-h-[42%] shrink-0'
-            : 'w-full max-w-none max-h-full shrink-0'
           : isSideBySide === false
             ? 'w-full max-w-none shrink-0'
-            : hasLowerCardContent
-              ? 'w-full max-w-none shrink-0 @[600px]/preview:max-h-[42%]'
-              : 'w-full max-w-none shrink-0 @[600px]/preview:max-h-full'
+            : 'w-full max-w-none shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0'
 
-      // 仅在明确判定为竖排（isSideBySide === false）时施加内联 maxHeight，
-      // 避免 isSideBySide === null 初始兜底态覆盖 CSS 容器查询 @[600px]/preview；
-      // Tab 模式下当前激活的时间轴独占完整竖排高度；双显模式下共享 <= 288px 总预算（tH>=72, mH>=88, tH+mH+8<=288），防止挤压 <video>
-      const videoDualCardVerticalBudget = Math.min(288, verticalMultimodalMaxHeight)
+      // 竖排等比全显下通过 flex-1 min-h-0 充分利用剩余预览高度，不再施加固定 maxHeight 上限；
+      // 仅在可滚动的 fit-width / original 竖排模式下保留安全 maxHeight 约束
       const timelineVerticalMaxHeight =
-        isSideBySide === false
-          ? isTabbedTimelines
-            ? Math.max(88, verticalMultimodalMaxHeight - 32)
-            : hasLowerCardContent
-              ? Math.min(112, Math.max(72, Math.round(videoDualCardVerticalBudget * 0.38)))
-              : verticalMultimodalMaxHeight
-          : undefined
+        isSideBySide === false && !isVerticalFillMode ? verticalMultimodalMaxHeight : undefined
       const videoMultimodalVerticalMaxHeight =
-        isSideBySide === false && isTabbedTimelines
-          ? Math.max(88, verticalMultimodalMaxHeight - 32)
-          : isSideBySide === false && hasVideoChunkTags && timelineVerticalMaxHeight !== undefined
-            ? Math.max(88, videoDualCardVerticalBudget - timelineVerticalMaxHeight - 8)
-            : verticalMultimodalMaxHeight
+        isSideBySide === false && !isVerticalFillMode ? verticalMultimodalMaxHeight : undefined
 
       return (
         <div ref={setContainerEl} className={mediaLayout.outer}>
@@ -1743,7 +1735,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
               return (
                 <div
                   data-testid="video-side-panel"
-                  data-timeline-layout={isTabbedTimelines ? 'tabs' : 'stacked'}
+                  data-timeline-layout={isTabbedTimelines ? 'tabs' : 'single'}
                   className={videoSidePanelClasses}
                 >
                   <VideoChunkTagTimeline
@@ -1794,10 +1786,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                           : undefined
                       }
                       isPanelActive={!isTabbedTimelines || activeTimelineTab === 'av'}
-                      className={cn(
-                        !isTabbedTimelines && hasVideoChunkTags && hasStage3Segments && 'pt-2',
-                        isTabbedTimelines && activeTimelineTab !== 'av' && 'hidden'
-                      )}
+                      className={cn(isTabbedTimelines && activeTimelineTab !== 'av' && 'hidden')}
                     />
                   )}
                 </div>

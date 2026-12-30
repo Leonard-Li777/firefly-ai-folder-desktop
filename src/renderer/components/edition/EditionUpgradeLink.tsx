@@ -3,6 +3,7 @@ import i18nScope, { t } from '@app/languages'
 import { getEditionPolicy, type EditionUpgradeSlotId } from '../../../shared/edition/index'
 import { resolveFullEditionWebsiteUrl } from '../../../shared/full-edition-url'
 import { openExternalLink } from '../../lib/external-link'
+import { getAppRegion } from '../../lib/app-region'
 import { resolveDevMarketingUrl } from '../../lib/marketing-link'
 import { cn } from '../../lib/utils'
 
@@ -62,6 +63,7 @@ export const EditionUpgradeLink: React.FC<EditionUpgradeLinkProps> = ({
     e.stopPropagation()
     const locale = i18nScope?.activeLanguage || undefined
     const rawUrl = resolveFullEditionWebsiteUrl({
+      region: getAppRegion(),
       utmMedium: slotConfig.utmMedium,
       locale
     })

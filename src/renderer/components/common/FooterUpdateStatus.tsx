@@ -4,7 +4,7 @@ import { MaterialIcon } from '@/renderer/lib/utils'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { openExternalLink } from '@/renderer/lib/external-link'
-import { buildOfficialUpdatesUrl } from '@/renderer/lib/marketing-link'
+import { ALIGHT_SITE_ORIGIN, buildOfficialUpdatesUrl } from '@/renderer/lib/marketing-link'
 import { getEditionPolicy } from '@/shared/edition'
 import { compareVersions, LogCategory, logger } from '@firefly/shared'
 import type { NextVersionInfo as ConfigNextVersionInfo } from '@firefly/types'
@@ -264,10 +264,12 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
 
   const handleViewChangelog = () => {
     void openExternalLink(
-      buildOfficialUpdatesUrl(appUpdateState?.latestVersion, {
-        region: activeRegion,
-        activeLanguage
-      })
+      getEditionPolicy().isSearchFree
+        ? ALIGHT_SITE_ORIGIN
+        : buildOfficialUpdatesUrl(appUpdateState?.latestVersion, {
+            region: activeRegion,
+            activeLanguage
+          })
     )
   }
 

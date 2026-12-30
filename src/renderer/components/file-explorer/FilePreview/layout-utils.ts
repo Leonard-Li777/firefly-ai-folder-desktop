@@ -110,25 +110,16 @@ export interface TabbedTimelinesParams {
 
 /**
  * 判断视频预览中的「标签时间轴」与「影音时间轴」在同时存在时，
- * 是否应根据可用容器空间收敛为 Tab 切换模式，避免双滚动区互相挤压。
+ * 是否应组合为 Tab 切换模式。
  *
- * - 仅单个时间轴存在或容器尚未完成首次测量时：保持常规展示（false）
- * - 左右分栏（isSideBySide === true）：高度 < 480px 时切为 Tab
- * - 上下堆叠（isSideBySide === false / null）：高度 < 640px 或宽度 < 420px 时切为 Tab
+ * 已取消双时间轴同时堆叠显示：只要两者同时存在即始终采用 Tab 形式；
+ * 仅单个时间轴存在时保持单面板常规展示（false）。
  */
 export function shouldUseTabbedVideoTimelines({
   hasTagTimeline,
-  hasAvTimeline,
-  isSideBySide,
-  containerWidth,
-  containerHeight
+  hasAvTimeline
 }: TabbedTimelinesParams): boolean {
-  if (!hasTagTimeline || !hasAvTimeline) return false
-  if (containerWidth <= 0 || containerHeight <= 0) return false
-  if (isSideBySide === true) {
-    return containerHeight < 480
-  }
-  return containerHeight < 640 || containerWidth < 420
+  return Boolean(hasTagTimeline && hasAvTimeline)
 }
 
 export const MEDIA_LAYOUT_BY_MODE: Record<MediaFitMode, MediaLayoutClasses> = {

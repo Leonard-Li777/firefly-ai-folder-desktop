@@ -10690,8 +10690,6 @@ export default {
   '32120': "Activation du compte et liaison de l'appareil réussies !",
   '32121':
     'Le mot de passe est incorrect. Veuillez scanner le code QR pour suivre le compte public "{name}" et saisir le mot de passe à 4 chiffres dans la réponse automatique.',
-  '32122':
-    'Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel',
   '32123': 'Vérification du compte officiel réussie !',
   '32124': "Veuillez saisir l'adresse e-mail commune correcte",
   '32125': "Veuillez saisir le code de vérification de l'e-mail à 6 chiffres",
@@ -10707,7 +10705,6 @@ export default {
   '32137': 'Ordinateur actuel',
   '32138': 'Numéro de queue : ...',
   '32139': 'Actualiser le code QR',
-  '32140': 'Suivez le compte officiel et remplissez le mot de passe',
   '32141': "Code de vérification de l'e-mail",
   '32142': 'Échec du chargement du code QR, veuillez rechercher et suivre "{name}" sur WeChat',
   '32143': '{name} Code QR du compte officiel',
@@ -11005,20 +11002,6 @@ export default {
   '33497':
     "Le moteur intelligent local n'a pas pu démarrer normalement. Cliquez sur Réessayer ou redémarrez l'application.",
   '33498': 'Analyse du contenu du fichier ({processed}/{total})...',
-  '33499': 'Année {year}',
-  '33500': 'Année inconnue',
-  '33501': 'Mois inconnu',
-  '33502': 'Auteur inconnu',
-  '33503': 'Emplacement inconnu',
-  '33504': 'Teinte inconnue',
-  '33505': 'Langue inconnue',
-  '33506': 'Autres projets',
-  '33507': 'Autre',
-  '33508': 'Projet par défaut',
-  '33510':
-    'Aucun fichier correspondant trouvé ; les {count} fichiers ont été conservés pour consultation',
-  '33511': 'Résultats du filtre',
-  '33512': 'Fichiers restants',
   '33515': 'Activer maintenant',
   '33517': '{{name}} et associés',
   '33518': 'Groupe épinglé · {{count}} étiquettes',
@@ -11093,6 +11076,7 @@ export default {
   '33652': "Modifier la description de la stratégie d'organisation du répertoire virtuel actuel",
   '33660':
     'Le flux de travail actuel ne contient actuellement aucun fichier audio et vidéo, et les paramètres de dictée vocale suivants ne prendront pas effet.',
+  '33661': 'Autre',
   '34815':
     "L'analyse des fichiers d'arrière-plan a été temporairement suspendue et la puissance de calcul sera utilisée en premier pour la classification actuelle, et sera automatiquement reprise une fois terminée.",
   '34816':
@@ -11554,7 +11538,6 @@ export default {
   '35399': 'Fermer les sous-titres',
   '35400': 'Traduction',
   '35402': 'Automatique',
-  '35408': 'Espagnol',
   '35411': 'Taille de la police des sous-titres',
   '35412': 'Petit',
   '35413': 'Moyen',
@@ -12084,12 +12067,23 @@ export default {
   '35999': 'La lecture du répertoire est lente et les statistiques ne sont pas encore terminées.',
   '36000':
     'Il y a de nombreux fichiers dans le répertoire actuel ou le disque est occupé. Les statistiques ne sont pas encore terminées. Vous pouvez sélectionner directement le workflow ou réessayer plus tard.',
+  '36002':
+    "La langue originale de la vidéo est-elle automatiquement reconnue de manière incorrecte ? Veuillez modifier la langue dans la barre d'outils des sous-titres flottants",
+  '36003':
+    'Ajoutez WeChat et laissez un message : Firefly Qianxun, vous invite à rejoindre le groupe WeChat pour communiquer',
+  '36004':
+    "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement suspendue. Applications à forte utilisation : {apps}, il est recommandé de fermer et de réessayer.",
   '36005':
     "Le changement de répertoire actuel est en cours de traitement ou attend que le redémarrage prenne effet, et il ne peut pas être commuté directement pour le moment ; veuillez conserver le répertoire actuel et vous pourrez le modifier dans les paramètres après être entré dans l'interface principale.",
   '36006':
     "Des plugins ou des modèles sont déjà installés dans le répertoire actuel, il ne peut donc pas être modifié directement pendant l'assistant de configuration ; continuez d'abord avec le répertoire actuel, puis migrez vers un nouveau dossier dans les Paramètres après avoir accédé à l'interface principale.",
   '36007':
     "Il est détecté qu'il existe des plug-ins ou des modèles déjà installés dans le répertoire courant. Le répertoire ne peut pas être modifié directement pendant l'assistant. Si vous devez modifier, veuillez accéder à l'interface principale et migrer dans les paramètres.",
+  '36008':
+    'La mémoire vidéo actuellement disponible est insuffisante et la compréhension approfondie des vidéos longues ne peut pas être démarrée pour le moment. Applications à forte utilisation : {apps}, il est recommandé de fermer et de réessayer.',
+  '36009':
+    'Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel',
+  '36010': 'Suivez le compte officiel et remplissez le mot de passe',
   '36011': "Sélectionnez tout et démarrez l'analyse par lots",
   '36012':
     "Aucun fichier n'est actuellement sélectionné. Voulez-vous sélectionner tous les {count} éléments de la liste actuelle et démarrer l'analyse par lots ?",
@@ -12098,6 +12092,9 @@ export default {
   '36015':
     'Cliquez sur Analyse par lots (si décoché, vous pouvez confirmer pour sélectionner toute la liste actuelle)',
   '36016': 'Langue originale',
+  '36017':
+    "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
+  '36018': 'Étape précédente',
   '36023':
     '[Convertir automatiquement les enregistrements et les vidéos en texte] Comprenez le contenu parlé des vidéos et des enregistrements et extrayez les sous-titres originaux. Vous pouvez rechercher directement « qui a dit une certaine phrase » (les sous-titres originaux et les sous-titres bilingues sont requis). Léger et efficace, il peut fonctionner sans problème sur un ordinateur ordinaire.',
   '36024':
@@ -14336,8 +14333,6 @@ export default {
   '39095':
     'Le code WeChat a été scanné avec succès ! Veuillez scanner le code QR et suivre le compte public officiel pour obtenir le mot de passe à 4 chiffres',
   '39096': 'Scannez et suivez « {name} » sur WeChat',
-  '39097':
-    "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
   '39098': 'Entrez le mot de passe à 4 chiffres',
   '39100': 'Changer un autre compte WeChat',
   '39101': "Code d'invitation d'un ami (facultatif)",

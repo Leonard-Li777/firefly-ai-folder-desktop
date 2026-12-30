@@ -22,6 +22,8 @@ export const FULL_EDITION_CN_ORIGIN = 'https://aifolder.iocn.cn'
 export const FULL_EDITION_INTL_ORIGIN = EDITION_MANIFEST.editions.full.identity.websiteOrigin
 
 export interface ResolveFullEditionUrlOptions {
+  /** 优先使用的全端统一区域口径（来自主进程仲裁 / getAppRegion()）；缺省时退回本地时区判定 */
+  region?: 'cn' | 'intl'
   timeZone?: string
   pathname?: string
   utmMedium?: FullEditionUtmMedium
@@ -41,9 +43,8 @@ export function isMainlandChinaTimezone(timeZone?: string): boolean {
 }
 
 export function resolveFullEditionWebsiteUrl(options: ResolveFullEditionUrlOptions = {}): string {
-  const origin = isMainlandChinaTimezone(options.timeZone)
-    ? FULL_EDITION_CN_ORIGIN
-    : FULL_EDITION_INTL_ORIGIN
+  const isCn = options.region ? options.region === 'cn' : isMainlandChinaTimezone(options.timeZone)
+  const origin = isCn ? FULL_EDITION_CN_ORIGIN : FULL_EDITION_INTL_ORIGIN
 
   let rawPath = options.pathname?.trim() || ''
   if (!rawPath && options.locale && options.locale.trim()) {

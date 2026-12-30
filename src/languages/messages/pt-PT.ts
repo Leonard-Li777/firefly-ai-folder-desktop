@@ -10604,7 +10604,6 @@ export default {
   '32120': 'Ativação da conta e vinculação do dispositivo com sucesso!',
   '32121':
     'A senha está incorreta. Leia o código QR para seguir a conta pública "{name}" e digite a senha de 4 dígitos na resposta automática.',
-  '32122': 'A senha está incorreta, verifique a resposta automática da conta oficial',
   '32123': 'Verificação da conta oficial bem-sucedida!',
   '32124': 'Insira o endereço de e-mail comum correto',
   '32125': 'Insira o código de verificação de e-mail de 6 dígitos',
@@ -10620,7 +10619,6 @@ export default {
   '32137': 'Computador atual',
   '32138': 'Número da cauda: ...',
   '32139': 'Atualizar código QR',
-  '32140': 'Siga a conta oficial e preencha a senha',
   '32141': 'Código de verificação de e-mail',
   '32142': 'Falha ao carregar o código QR. Pesquise e siga "{name}" no WeChat',
   '32143': '{name} Código QR da conta oficial',
@@ -10910,20 +10908,6 @@ export default {
   '33497':
     'O motor inteligente local não conseguiu iniciar normalmente. Clica em Tentar novamente ou reinicia a aplicação.',
   '33498': 'A analisar o conteúdo do ficheiro ({processed}/{total})...',
-  '33499': 'Ano {year}',
-  '33500': 'Ano desconhecido',
-  '33501': 'Mês desconhecido',
-  '33502': 'Autor desconhecido',
-  '33503': 'Localização desconhecida',
-  '33504': 'Matiz desconhecido',
-  '33505': 'Idioma desconhecido',
-  '33506': 'Outros projetos',
-  '33507': 'Outro',
-  '33508': 'Projeto predefinido',
-  '33510':
-    'Nenhum ficheiro correspondente encontrado; todos os {count} ficheiros foram mantidos para visualização',
-  '33511': 'Resultados filtrados',
-  '33512': 'Ficheiros restantes',
   '33515': 'Ativar agora',
   '33517': '{{name}} e relacionados',
   '33518': 'Grupo fixado · Contém {{count}} etiquetas',
@@ -10994,6 +10978,7 @@ export default {
   '33652': 'Editar a descrição da estratégia de organização do diretório virtual atual',
   '33660':
     'O fluxo de trabalho atual não contém ficheiros de áudio ou vídeo, pelo que as seguintes definições de ditado de voz não terão efeito.',
+  '33661': 'Outro',
   '34815':
     'A análise do ficheiro em segundo plano foi temporariamente suspensa e o poder de computação será usado primeiro para a classificação atual e será retomado automaticamente após a conclusão.',
   '34816':
@@ -11445,7 +11430,6 @@ export default {
   '35399': 'Fechar legendas',
   '35400': 'Tradução',
   '35402': 'Automático',
-  '35408': 'Espanhol',
   '35411': 'Tamanho da fonte da legenda',
   '35412': 'Pequeno',
   '35413': 'Médio',
@@ -11954,12 +11938,22 @@ export default {
   '35999': 'A leitura do diretório é lenta e as estatísticas ainda não foram concluídas.',
   '36000':
     'Existem muitos ficheiros no diretório atual ou o disco está ocupado. As estatísticas ainda não foram concluídas. Pode selecionar diretamente o fluxo de trabalho ou tentar novamente mais tarde.',
+  '36002':
+    'O idioma original do vídeo é reconhecido automaticamente de forma incorreta? Modifique o idioma na barra de ferramentas flutuante de legendas',
+  '36003':
+    'Adicione o WeChat e deixe uma mensagem: Firefly Qianxun, convido você para se juntar ao grupo WeChat para se comunicar',
+  '36004':
+    'O uso atual de memória da placa gráfica é alto e foi suspenso automaticamente. Aplicativos com alto uso: {apps}, é recomendável fechar e tentar novamente.',
   '36005':
     'A alteração do diretório atual está a ser processada ou a aguardar reinício para produzir efeito, não podendo ser alterada diretamente por agora; mantenha o diretório atual e poderá alterá-lo nas Definições após entrar na interface principal.',
   '36006':
     'Já existem plugins ou modelos instalados no diretório atual, pelo que não é possível alterar diretamente durante a configuração inicial; continue a utilizar o diretório atual e migre para uma nova pasta nas Definições após entrar na interface principal.',
   '36007':
     'Foi detetado que já existem plugins ou modelos instalados no diretório atual. Não é possível alterar o diretório diretamente durante o assistente. Se precisar de alterar, entre na interface principal e faça a migração nas Definições.',
+  '36008':
+    'A memória de vídeo disponível atualmente é insuficiente e a compreensão profunda de vídeos longos não pode ser iniciada no momento. Aplicativos com alto uso: {apps}, é recomendável fechar e tentar novamente.',
+  '36009': 'A senha está incorreta, verifique a resposta automática da conta oficial',
+  '36010': 'Siga a conta oficial e preencha a senha',
   '36011': 'Selecione tudo e inicie a análise em lote',
   '36012':
     'Nenhum arquivo está selecionado no momento. Deseja selecionar todos os {count} itens da lista atual e iniciar a análise em lote?',
@@ -11968,6 +11962,9 @@ export default {
   '36015':
     'Clique em Análise de lote (se desmarcado, você pode confirmar para selecionar toda a lista atual)',
   '36016': 'Idioma original',
+  '36017':
+    'Após seguir, clique em «Mensagem Privada» para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder «Código» para o obter)',
+  '36018': 'Etapa anterior',
   '36023':
     '[Converta gravações e vídeos automaticamente em texto] Entenda o conteúdo falado em vídeos e gravações e extraia legendas originais. Você pode pesquisar diretamente por "quem disse uma determinada frase" (são necessárias legendas originais e legendas bilíngues). Leve e eficiente, pode funcionar perfeitamente em um computador comum.',
   '36024':
@@ -14193,8 +14190,6 @@ export default {
   '39095':
     'O código WeChat foi digitalizado com sucesso! Por favor, digitalize o código QR e siga a conta pública oficial para obter a senha de 4 dígitos',
   '39096': 'Digitalize e siga "{name}" no WeChat',
-  '39097':
-    'Após seguir, clique em «Mensagem Privada» para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder «Código» para o obter)',
   '39098': 'Digite a senha de 4 dígitos',
   '39100': 'Alterar outra conta WeChat',
   '39101': 'Código de convite de amigo (opcional)',

@@ -57,7 +57,10 @@
     "de-DE": "Weiter",
     "fr-FR": "Continuer",
     "ko-KR": "계속",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3600-3606)"],
+    "$files": [
+      "src/renderer/components/welcome/WelcomeStep1.tsx(3600-3606)",
+      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(2112-2118)"
+    ],
     "$id": 4583,
     "$reviewed": {
       "ar-EG": "b1f6bc26",
@@ -3538,6 +3541,91 @@
       "ru-RU": "e14bded1"
     }
   },
+  "口令不正确，请核对公众号自动回复": {
+    "en-US": "The password is incorrect, please check the official account’s automatic reply",
+    "es-ES": "La contraseña es incorrecta, por favor revisa la respuesta automática de la cuenta oficial.",
+    "ar-EG": "كلمة المرور غير صحيحة، يرجى التحقق من الرد التلقائي للحساب الرسمي",
+    "pt-PT": "A senha está incorreta, verifique a resposta automática da conta oficial",
+    "ru-RU": "Пароль неверен. Проверьте автоматический ответ официального аккаунта.",
+    "ja-JP": "パスワードが間違っています。公式アカウントの自動返信をご確認ください",
+    "de-DE": "Das Passwort ist falsch. Bitte überprüfen Sie die automatische Antwort des offiziellen Kontos",
+    "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
+    "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
+    "$files": [
+      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1035-1055)",
+      "src/renderer/components/welcome/WelcomeStepAlightOa.tsx(2852-2872)"
+    ],
+    "$id": 36009,
+    "$reviewed": {
+      "ar-EG": "68ee5cdf",
+      "de-DE": "a730d68c",
+      "en-US": "5d5a20fe",
+      "es-ES": "3f8e51bd",
+      "fr-FR": "cb379acc",
+      "ko-KR": "efa97b85",
+      "pt-PT": "35cdd517",
+      "ru-RU": "a2e664d6"
+    }
+  },
+  "关注公众号填口令": {
+    "en-US": "Follow the official account and fill in the password",
+    "es-ES": "Sigue la cuenta oficial y completa la contraseña.",
+    "ar-EG": "اتبع الحساب الرسمي واملأ كلمة المرور",
+    "pt-PT": "Siga a conta oficial e preencha a senha",
+    "ru-RU": "Зайдите на официальный аккаунт и введите пароль",
+    "ja-JP": "公式アカウントをフォローし、パスワードを入力してください",
+    "de-DE": "Folgen Sie dem offiziellen Konto und geben Sie das Passwort ein",
+    "fr-FR": "Suivez le compte officiel et remplissez le mot de passe",
+    "ko-KR": "공식 계정을 팔로우하고 비밀번호를 입력하세요",
+    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1345-1357)"],
+    "$id": 36010,
+    "$reviewed": {
+      "ar-EG": "1c9ebac9",
+      "de-DE": "b6ce33f9",
+      "en-US": "e7355dd3",
+      "es-ES": "6f62825f",
+      "fr-FR": "b71471de",
+      "ko-KR": "4074cb7b",
+      "pt-PT": "56c6cf12",
+      "ru-RU": "f38e6179"
+    }
+  },
+  "关注后点「私信」查看欢迎语中的 4 位数字口令（也可回复“口令”获取）": {
+    "en-US": "After following, click \"Private Message\" to view the 4-digit password in the welcome message (you can also reply \"Password\" to obtain it)",
+    "es-ES": "Después de seguir, haga clic en \"Mensaje privado\" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder \"Contraseña\" para obtenerla)",
+    "ar-EG": "بعد المتابعة اضغط على \"رسالة خاصة\" لعرض كلمة المرور المكونة من 4 أرقام في رسالة الترحيب (يمكنك أيضًا الرد بكلمة المرور للحصول عليها)",
+    "pt-PT": "Após seguir, clique em «Mensagem Privada» para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder «Código» para o obter)",
+    "ru-RU": "После этого нажмите «Личное сообщение», чтобы просмотреть 4-значный пароль в приветственном сообщении (вы также можете ответить «Пароль», чтобы получить его).",
+    "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（「パスワード」と返信して取得することもできます）",
+    "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
+    "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
+    "ko-KR": "팔로우 후 '메시지'를 클릭하여 환영 메시지의 4자리 코드를 확인하세요('코드'라고 답장하여 받을 수도 있습니다).",
+    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1376-1415)"],
+    "$id": 36017,
+    "$reviewed": {
+      "ar-EG": "8ea6ae40",
+      "de-DE": "b72ef60b",
+      "en-US": "de23d3b6",
+      "es-ES": "4f481bf6",
+      "fr-FR": "c2d3afca",
+      "ko-KR": "9d22df37",
+      "pt-PT": "5e38914e",
+      "ru-RU": "227b696e"
+    }
+  },
+  "上一步": {
+    "en-US": "Previous step",
+    "es-ES": "Paso anterior",
+    "ar-EG": "الخطوة السابقة",
+    "pt-PT": "Etapa anterior",
+    "ru-RU": "Предыдущий шаг",
+    "ja-JP": "前のステップ",
+    "de-DE": "Vorheriger Schritt",
+    "fr-FR": "Étape précédente",
+    "ko-KR": "이전 단계",
+    "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1724-1731)"],
+    "$id": 36018
+  },
   "选择语言": {
     "en-US": "Select language",
     "es-ES": "Seleccionar idioma",
@@ -3668,7 +3756,7 @@
     "de-DE": "Firefly AI Folder",
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
-    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5748-5759)"],
+    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5979-5990)"],
     "$id": 35950,
     "$reviewed": {
       "ar-EG": "b33198ce",
@@ -3692,7 +3780,7 @@
     "de-DE": "Feuerkern Chihiro",
     "fr-FR": "Noyau de feu Chihiro",
     "ko-KR": "불의 핵 치히로",
-    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5769-5777)"],
+    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(6000-6008)"],
     "$id": 35951
   }
 }

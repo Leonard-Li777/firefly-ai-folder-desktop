@@ -9,7 +9,7 @@
     "de-DE": "Es ist derzeit die neueste Version",
     "fr-FR": "C'est actuellement la dernière version",
     "ko-KR": "그것은 현재 최신 버전입니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6744-6756)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7014-7026)"],
     "$id": 21093,
     "$reviewed": {
       "ar-EG": "f16a617b",
@@ -33,7 +33,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6982-7002)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7252-7272)"],
     "$id": 21094,
     "$reviewed": {
       "ar-EG": "aeebdf04",
@@ -58,8 +58,8 @@
     "fr-FR": "La vérification des mises à jour a échoué, veuillez réessayer plus tard",
     "ko-KR": "업데이트 확인 실패,나중에 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(7149-7165)",
-      "src/renderer/components/settings/about-dialog.tsx(7239-7255)"
+      "src/renderer/components/settings/about-dialog.tsx(7419-7435)",
+      "src/renderer/components/settings/about-dialog.tsx(7509-7525)"
     ],
     "$id": 21095,
     "$reviewed": {
@@ -84,7 +84,7 @@
     "de-DE": "Das Update konnte nicht heruntergeladen werden. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec du téléchargement de la mise à jour, veuillez réessayer plus tard",
     "ko-KR": "업데이트를 다운로드하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7639-7655)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7909-7925)"],
     "$id": 35050,
     "$reviewed": {
       "ar-EG": "f7e07f13",
@@ -108,7 +108,7 @@
     "de-DE": "Update-Einstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec de l'enregistrement des paramètres de mise à jour, veuillez réessayer plus tard",
     "ko-KR": "업데이트 설정을 저장하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8240-8258)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(8510-8528)"],
     "$id": 40141,
     "$reviewed": {
       "ar-EG": "73259bed",
@@ -132,7 +132,7 @@
     "de-DE": "Über Firefly Qianxun",
     "fr-FR": "À propos de Firefly Qianxun",
     "ko-KR": "잉허 첸쉰(Firefly Qianxun) 소개",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9133-9143)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9403-9413)"],
     "$id": 35584
   },
   "关于萤核智能文件夹": {
@@ -145,7 +145,7 @@
     "de-DE": "Über Firefly AI Folder",
     "fr-FR": "À propos du Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 정보",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9147-9160)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9417-9430)"],
     "$id": 10542,
     "$reviewed": {
       "ar-EG": "adfcc4a2",
@@ -169,7 +169,7 @@
     "de-DE": "Sehen Sie sich die Firefly Qianxun-Version, den Engine-Status, die Datenschutzverpflichtung und Aktualisierungsinformationen an",
     "fr-FR": "Afficher la version de Firefly Qianxun, l'état du moteur, l'engagement de confidentialité et les informations de mise à jour",
     "ko-KR": "Firefly Qianxun 버전, 엔진 상태, 개인 정보 보호 약속 및 업데이트 정보 보기",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9256-9283)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9526-9553)"],
     "$id": 35585
   },
   "查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息": {
@@ -182,7 +182,7 @@
     "de-DE": "Version von Firefly AI Folder, Engine-Status, Datenschutzverpflichtung, Open-Source-Danksagungen und Update-Informationen anzeigen",
     "fr-FR": "Afficher la version de Firefly AI Folder, l'état du moteur, l'engagement de confidentialité, les remerciements open source et les informations de mise à jour",
     "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 개인정보 보호 약속, 오픈 소스 감사 및 업데이트 정보 보기",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9303-9338)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9573-9608)"],
     "$id": 35051,
     "$reviewed": {
       "ar-EG": "fc7148ee",
@@ -207,8 +207,8 @@
     "fr-FR": "Noyau de feu Chihiro",
     "ko-KR": "불의 핵 치히로",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(10168-10176)",
-      "src/renderer/components/settings/about-dialog.tsx(9918-9926)"
+      "src/renderer/components/settings/about-dialog.tsx(10188-10196)",
+      "src/renderer/components/settings/about-dialog.tsx(10438-10446)"
     ],
     "$id": 35590
   },
@@ -223,8 +223,8 @@
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(10180-10191)",
-      "src/renderer/components/settings/about-dialog.tsx(9930-9941)"
+      "src/renderer/components/settings/about-dialog.tsx(10200-10211)",
+      "src/renderer/components/settings/about-dialog.tsx(10450-10461)"
     ],
     "$id": 10543,
     "$reviewed": {
@@ -249,7 +249,7 @@
     "de-DE": "Kostenloses, intelligentes Dateisuchtool für den lokalen Offline-Desktop, kompatibel mit jeder Hardware (einschließlich dünner und leichter Low-End-Laptops)",
     "fr-FR": "Outil de recherche de fichiers intelligent, gratuit et local, compatible avec tout le matériel (y compris les ordinateurs portables fins et légers bas de gamme)",
     "ko-KR": "모든 하드웨어(저사양 얇고 가벼운 노트북 포함)와 호환되는 무료 로컬 오프라인 데스크탑 지능형 파일 검색 도구",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(10366-10402)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(10636-10672)"],
     "$id": 35591
   },
   "本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条": {
@@ -262,7 +262,7 @@
     "de-DE": "Lokaler KI-Assistent für intelligente Dateiorganisation und -suche, der unordentliche Dateien automatisch strukturiert",
     "fr-FR": "Assistant IA local-first d'organisation et de recherche de fichiers qui met automatiquement de l'ordre dans vos documents",
     "ko-KR": "로컬 우선 AI 스마트 파일 정리 및 검색 도우미로, 흩어진 자료를 자동으로 깔끔하게 정리합니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(10424-10460)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(10694-10730)"],
     "$id": 35052,
     "$reviewed": {
       "ar-EG": "4e0b341b",
@@ -286,7 +286,7 @@
     "de-DE": "Version {version}",
     "fr-FR": "Version {version}",
     "ko-KR": "버전 {version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(10787-10803)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(11057-11073)"],
     "$id": 10544,
     "$reviewed": {
       "ar-EG": "691dc353",
@@ -310,7 +310,7 @@
     "de-DE": "Engine",
     "fr-FR": "Moteur",
     "ko-KR": "엔진",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(11218-11224)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(11488-11494)"],
     "$id": 11240,
     "$reviewed": {
       "ar-EG": "917c0205",
@@ -334,7 +334,7 @@
     "de-DE": "Nach Updates suchen...",
     "fr-FR": "Vérification des mises à jour...",
     "ko-KR": "업데이트 확인...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12022-12035)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12292-12305)"],
     "$id": 21096,
     "$reviewed": {
       "ar-EG": "68b4f358",
@@ -358,7 +358,7 @@
     "de-DE": "Nach Aktualisierungen suchen",
     "fr-FR": "Vérifier les mises à jour",
     "ko-KR": "업데이트 확인",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12039-12047)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12309-12317)"],
     "$id": 21097,
     "$reviewed": {
       "ar-EG": "4112374c",
@@ -382,7 +382,7 @@
     "de-DE": "Gehen Sie zum Microsoft Store, um nach Updates zu suchen",
     "fr-FR": "Accédez au Microsoft Store pour rechercher des mises à jour",
     "ko-KR": "업데이트를 확인하려면 Microsoft Store로 이동하세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12554-12581)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12824-12851)"],
     "$id": 37491,
     "$reviewed": {
       "ar-EG": "79840d4d",
@@ -407,8 +407,8 @@
     "fr-FR": "Afficher le journal des modifications",
     "ko-KR": "변경 로그 보기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(13133-13143)",
-      "src/renderer/components/settings/about-dialog.tsx(13712-13722)"
+      "src/renderer/components/settings/about-dialog.tsx(13403-13413)",
+      "src/renderer/components/settings/about-dialog.tsx(13982-13992)"
     ],
     "$id": 40142,
     "$reviewed": {
@@ -433,7 +433,7 @@
     "de-DE": "Besuchen Sie die offizielle Website",
     "fr-FR": "Visitez le site officiel",
     "ko-KR": "공식 웹사이트 방문",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14253-14261)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14523-14531)"],
     "$id": 35053,
     "$reviewed": {
       "ar-EG": "d0e2b998",
@@ -457,7 +457,7 @@
     "de-DE": "Wenn es aktiviert ist, prüft es automatisch im Hintergrund neue Versionen und bereitet sie vor. Wenn es ausgeschaltet ist, werden Sie nur dann daran erinnert, das Update-Protokoll zu überprüfen, wenn eine neue Version gefunden wird.",
     "fr-FR": "Lorsqu'il est activé, il vérifiera et préparera automatiquement les nouvelles versions en arrière-plan ; lorsqu'il est désactivé, il vous rappellera uniquement de vérifier le journal de mise à jour lorsqu'une nouvelle version est trouvée.",
     "ko-KR": "이 기능을 켜면 백그라운드에서 자동으로 새 버전을 확인하고 준비합니다. 끄면 새 버전이 발견될 때만 업데이트 로그를 확인하라는 알림이 표시됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15150-15212)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15420-15482)"],
     "$id": 40143,
     "$reviewed": {
       "ar-EG": "fdb111d5",
@@ -481,7 +481,7 @@
     "de-DE": "Automatische Updates aktivieren",
     "fr-FR": "Activer les mises à jour automatiques",
     "ko-KR": "자동 업데이트 활성화",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15752-15762)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16022-16032)"],
     "$id": 40144,
     "$reviewed": {
       "ar-EG": "9c43aea5",
@@ -505,7 +505,7 @@
     "de-DE": "Die aktuelle Version wird vom App Store verwaltet und aktualisiert",
     "fr-FR": "La version actuelle est gérée et mise à jour par l'App Store",
     "ko-KR": "현재 버전은 앱스토어에서 관리 및 업데이트됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15938-15955)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16208-16225)"],
     "$id": 37495,
     "$reviewed": {
       "ar-EG": "cf6b9ed4",
@@ -529,7 +529,7 @@
     "de-DE": "Jetzt Updates herunterladen",
     "fr-FR": "Téléchargez les mises à jour maintenant",
     "ko-KR": "지금 업데이트 다운로드",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(17496-17506)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17766-17776)"],
     "$id": 35054,
     "$reviewed": {
       "ar-EG": "27d6bb43",
@@ -553,7 +553,7 @@
     "de-DE": "Update wird heruntergeladen {percent}%",
     "fr-FR": "Téléchargement de la mise à jour {percent} %",
     "ko-KR": "업데이트 다운로드 중 {percent}%",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18010-18029)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18280-18299)"],
     "$id": 35055,
     "$reviewed": {
       "ar-EG": "9dd9381f",
@@ -577,7 +577,7 @@
     "de-DE": "Neustart zur Installation fehlgeschlagen. Bitte versuchen Sie es später erneut",
     "fr-FR": "Échec du redémarrage pour l'installation, veuillez réessayer plus tard",
     "ko-KR": "재시작 및 설치에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(19496-19512)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(19766-19782)"],
     "$id": 35056,
     "$reviewed": {
       "ar-EG": "df4bea89",
@@ -601,7 +601,7 @@
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(20310-20323)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(20580-20593)"],
     "$id": 35057,
     "$reviewed": {
       "ar-EG": "8a0f8ed2",
@@ -625,7 +625,7 @@
     "de-DE": "Öffnen Sie das Installationspaket, um das Update abzuschließen",
     "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
     "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(20416-20429)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(20686-20699)"],
     "$id": 36027,
     "$reviewed": {
       "ar-EG": "230d0dd8",
@@ -648,7 +648,7 @@
     "de-DE": "Sofort neu starten",
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(20465-20475)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(20735-20745)"],
     "$id": 35058,
     "$reviewed": {
       "ar-EG": "7dbdacae",
@@ -672,7 +672,7 @@
     "de-DE": "Über den Autor",
     "fr-FR": "À propos de l'auteur",
     "ko-KR": "저자 소개",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(21321-21329)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(21591-21599)"],
     "$id": 35597
   },
   "萤核千寻由独立开发者（seaeye）开发，仍在持续进化中，欢迎随时交流与反馈。": {
@@ -685,7 +685,7 @@
     "de-DE": "Firefly Qianxun wurde von einem unabhängigen Entwickler (Seaeye) entwickelt und entwickelt sich ständig weiter. Wir freuen uns jederzeit über Kommunikation und Feedback.",
     "fr-FR": "Firefly Qianxun est développé par un développeur indépendant (seaeye) et continue d'évoluer. Nous apprécions la communication et les commentaires à tout moment.",
     "ko-KR": "Firefly Qianxun은 독립 개발자(seaeye)에 의해 개발되었으며 계속 발전하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(21484-21527)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(21754-21797)"],
     "$id": 35598
   },
   "© 2026 萤核千寻. All rights reserved.": {
@@ -698,7 +698,7 @@
     "de-DE": "© 2026 Firefly Qianxun. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly Qianxun. Tous droits réservés.",
     "ko-KR": "© 2026 잉허 첸쉰. 모든 권리 보유.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(21783-21820)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(22053-22090)"],
     "$id": 35599
   },
   "同作者旗舰神器 · 萤核智能文件夹": {
@@ -711,7 +711,7 @@
     "de-DE": "Das Flaggschiff-Artefakt desselben Autors: Firefly AI Folder",
     "fr-FR": "L'artefact phare du même auteur · Firefly AI Folder",
     "ko-KR": "동일 작가의 주력 유물 · Firefly AI Folder",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(22569-22590)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(22839-22860)"],
     "$id": 35600
   },
   "开源免费": {
@@ -724,7 +724,7 @@
     "de-DE": "Open Source und kostenlos",
     "fr-FR": "Open source et gratuit",
     "ko-KR": "오픈 소스 및 무료",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(22858-22866)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(23128-23136)"],
     "$id": 35601
   },
   "了解详情": {
@@ -737,7 +737,7 @@
     "de-DE": "Erfahren Sie mehr",
     "fr-FR": "Apprendre encore plus",
     "ko-KR": "자세히 알아보기",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(23317-23325)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(23587-23595)"],
     "$id": 35602
   },
   "此外，作者还历时两年全职独立打磨了高端文件整理神器「萤核智能文件夹」。除完整包含萤核千寻的所有功能外，还进一步提供：": {
@@ -750,7 +750,7 @@
     "de-DE": "Darüber hinaus arbeitete der Autor zwei Jahre lang hauptberuflich daran, das High-End-Dateiorganisationstool „Firefly AI Folder“ selbstständig zu verbessern. Es umfasst nicht nur alle Funktionen von Hotaru Core Chihiro, sondern bietet außerdem Folgendes:",
     "fr-FR": "En outre, l'auteur a également passé deux ans à travailler à temps plein pour peaufiner de manière indépendante l'outil d'organisation de fichiers haut de gamme « Firefly AI Folder ». En plus d'inclure entièrement toutes les fonctions de Hotaru Core Chihiro, il fournit également :",
     "ko-KR": "또한 저자는 고급 파일 정리 도구인 \"Firefly AI Folder\"를 독립적으로 다듬기 위해 2년 동안 풀타임으로 일했습니다. 호타루 코어 치히로의 모든 기능을 완전히 포함하는 것 외에도 다음과 같은 추가 기능도 제공합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(23568-23653)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(23838-23923)"],
     "$id": 35603
   },
   "3 小时超长视频完整搜索与双语字幕": {
@@ -763,7 +763,7 @@
     "de-DE": "3 Stunden langes Video mit vollständiger Suche und zweisprachigen Untertiteln",
     "fr-FR": "Vidéo de 3 heures avec recherche complète et sous-titres bilingues",
     "ko-KR": "전체 검색 및 이중 언어 자막이 포함된 3시간 길이의 비디오",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(23855-23876)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24125-24146)"],
     "$id": 35604
   },
   "支持长达 3 小时的视频内容完整检索，并配备双语字幕": {
@@ -776,7 +776,7 @@
     "de-DE": "Unterstützt den vollständigen Abruf von bis zu 3 Stunden Videoinhalt mit zweisprachigen Untertiteln",
     "fr-FR": "Prend en charge la récupération complète jusqu'à 3 heures de contenu vidéo avec sous-titres bilingues",
     "ko-KR": "이중 언어 자막이 포함된 최대 3시간 분량의 비디오 콘텐츠에 대한 완전한 검색 지원",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(23909-23939)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24179-24209)"],
     "$id": 35605
   },
   "更自然的完整智能文件名与文件描述": {
@@ -789,7 +789,7 @@
     "de-DE": "Natürlichere und vollständigere intelligente Dateinamen und Dateibeschreibungen",
     "fr-FR": "Noms de fichiers et descriptions de fichiers intelligents plus naturels et plus complets",
     "ko-KR": "보다 자연스럽고 완전한 지능형 파일 이름 및 파일 설명",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24021-24041)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24291-24311)"],
     "$id": 35606
   },
   "自动生成通顺易懂的完整智能命名与详细内容摘要": {
@@ -802,7 +802,7 @@
     "de-DE": "Generieren Sie automatisch vollständige intelligente Benennungen und detaillierte Inhaltszusammenfassungen, die reibungslos und leicht verständlich sind.",
     "fr-FR": "Générez automatiquement une dénomination intelligente complète et des résumés de contenu détaillés, fluides et faciles à comprendre.",
     "ko-KR": "원활하고 이해하기 쉬운 완전한 지능형 이름 지정 및 자세한 콘텐츠 요약을 자동으로 생성합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24074-24100)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24344-24370)"],
     "$id": 35607
   },
   "强大多维虚拟目录与本地 AI 自动整理分类": {
@@ -815,7 +815,7 @@
     "de-DE": "Leistungsstarkes mehrdimensionales virtuelles Verzeichnis und automatische lokale KI-Klassifizierung",
     "fr-FR": "Répertoire virtuel multidimensionnel puissant et classification automatique locale par IA",
     "ko-KR": "강력한 다차원 가상 디렉터리 및 로컬 AI 자동 분류",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24182-24207)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24452-24477)"],
     "$id": 35617
   },
   "按多维度自动归类并一键智能整理，告别手动建文件夹": {
@@ -828,7 +828,7 @@
     "de-DE": "Klassifizieren Sie automatisch nach mehreren Dimensionen und organisieren Sie sie intelligent mit einem Klick. Verabschieden Sie sich von der manuellen Erstellung von Ordnern",
     "fr-FR": "Classez automatiquement selon plusieurs dimensions et organisez intelligemment en un seul clic, dites adieu à la création manuelle de dossiers",
     "ko-KR": "여러 차원에 따라 자동으로 분류하고 한 번의 클릭으로 지능적으로 구성하므로 수동으로 폴더를 생성할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24240-24268)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24510-24538)"],
     "$id": 35618
   },
   "零磁盘占用无损导出，任意软件直接打开": {
@@ -841,7 +841,7 @@
     "de-DE": "Verlustfreier Export ohne Festplattennutzung und kann direkt von jeder Software geöffnet werden",
     "fr-FR": "Exportation sans perte sans utilisation de disque et peut être ouverte directement par n'importe quel logiciel",
     "ko-KR": "디스크 사용량이 전혀 없는 무손실 내보내기 및 모든 소프트웨어에서 직접 열 수 있음",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24350-24372)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24620-24642)"],
     "$id": 35619
   },
   "支持导出整理后的目录并用任意软件直接打开，不占任何磁盘空间，也无需挪动你的原目录与文件": {
@@ -854,7 +854,7 @@
     "de-DE": "Unterstützt den Export des organisierten Verzeichnisses und dessen direktes Öffnen mit jeder Software. Es belegt keinen Speicherplatz und erfordert keine Verschiebung Ihres ursprünglichen Verzeichnisses und Ihrer Dateien.",
     "fr-FR": "Prend en charge l'exportation du répertoire organisé et son ouverture directement avec n'importe quel logiciel. Il n'occupe aucun espace disque et n'a pas besoin de déplacer votre répertoire et vos fichiers d'origine.",
     "ko-KR": "정리된 디렉터리를 내보내고 모든 소프트웨어에서 직접 열 수 있도록 지원합니다. 디스크 공간을 차지하지 않으며 원래 디렉터리와 파일을 이동할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24405-24479)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24675-24749)"],
     "$id": 35620
   },
   "支持导出为真实目录": {
@@ -867,7 +867,7 @@
     "de-DE": "Unterstützt den Export in ein echtes Verzeichnis",
     "fr-FR": "Prise en charge de l'exportation vers un répertoire réel",
     "ko-KR": "실제 디렉토리로 내보내기 지원",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24586-24599)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24856-24869)"],
     "$id": 35621
   },
   "一键落地整理方案为真实目录，还你一个清爽的桌面和下载目录": {
@@ -880,7 +880,7 @@
     "de-DE": "Implementierung mit einem Klick, um die Lösung in einem echten Verzeichnis zu organisieren, sodass Sie einen sauberen Desktop und ein sauberes Download-Verzeichnis erhalten",
     "fr-FR": "Implémentation en un clic pour organiser la solution dans un répertoire réel, vous offrant ainsi un bureau et un répertoire de téléchargement propres",
     "ko-KR": "원클릭 구현을 통해 솔루션을 실제 디렉토리로 구성하여 깨끗한 데스크탑 및 다운로드 디렉토리를 제공합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(24632-24664)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(24902-24934)"],
     "$id": 35622
   },
   "：": {
@@ -893,7 +893,7 @@
     "de-DE": "：",
     "fr-FR": "：",
     "ko-KR": "：",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(25072-25077)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(25342-25347)"],
     "$id": 35623
   },
   "萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。": {
@@ -906,7 +906,7 @@
     "de-DE": "Firefly AI Folder wurde von seaeye über zwei Jahre hinweg in Vollzeit unabhängig entwickelt und wird stetig weiterentwickelt. Feedback und Austausch sind jederzeit willkommen.",
     "fr-FR": "Firefly AI Folder a été conçu de manière indépendante par seaeye pendant deux ans à temps plein et continue d'évoluer. Vos retours et échanges sont toujours les bienvenus.",
     "ko-KR": "Firefly AI Folder는 seaeye가 2년간 전업으로 독립 개발했으며 지금도 계속 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(25496-25566)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(25766-25836)"],
     "$id": 35059,
     "$reviewed": {
       "ar-EG": "f0581bb7",
@@ -930,7 +930,7 @@
     "de-DE": "Die zentrale Geschäftslogik der Desktop-App ist als Open Source unter der Lizenz CC BY-NC-SA 4.0 veröffentlicht.",
     "fr-FR": "La logique métier principale de l'application de bureau est publiée en open source sous licence CC BY-NC-SA 4.0.",
     "ko-KR": "데스크톱 앱의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 라이선스로 오픈 소스 공개됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(25783-25821)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(26053-26091)"],
     "$id": 35060,
     "$reviewed": {
       "ar-EG": "506228c3",
@@ -954,7 +954,7 @@
     "de-DE": "© 2026 Firefly AI Folder. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly AI Folder. Tous droits réservés.",
     "ko-KR": "© 2026 Firefly AI Folder. 모든 권리 보유.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(25910-25950)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(26180-26220)"],
     "$id": 35061,
     "$reviewed": {
       "ar-EG": "d056c62e",
@@ -978,7 +978,7 @@
     "de-DE": "Offizielle Community und Support",
     "fr-FR": "Communauté officielle et support",
     "ko-KR": "공식 커뮤니티 및 지원",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(26549-26560)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(26819-26830)"],
     "$id": 37672,
     "$reviewed": {
       "ar-EG": "57687958",
@@ -1002,7 +1002,7 @@
     "de-DE": "Offizieller Zhihu-Kreis",
     "fr-FR": "Cercle officiel de Zhihu",
     "ko-KR": "Zhihu 공식 서클",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(26993-27003)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(27272-27282)"],
     "$id": 37673,
     "$reviewed": {
       "ar-EG": "444d77b2",
@@ -1026,7 +1026,7 @@
     "de-DE": "Chinesischer Telegram-Kanal",
     "fr-FR": "Chaîne chinoise Telegram",
     "ko-KR": "텔레그램 중국어 채널",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(27410-27427)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(27698-27715)"],
     "$id": 37674,
     "$reviewed": {
       "ar-EG": "3ecc84d9",
@@ -1050,7 +1050,7 @@
     "de-DE": "Internationaler Telegram-Kanal",
     "fr-FR": "Chaîne internationale Telegram",
     "ko-KR": "텔레그램 국제 채널",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(27431-27448)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(27719-27736)"],
     "$id": 37675,
     "$reviewed": {
       "ar-EG": "d7004b0b",
@@ -1074,7 +1074,7 @@
     "de-DE": "Klicken Sie unten im chinesischen Telegram-Kanal auf „Diskussion“, um der Kommunikationsgruppe „Firefly AI Folder Chat“ beizutreten",
     "fr-FR": "Cliquez sur « Discussion » en bas de la chaîne chinoise Telegram pour accéder au groupe de communication « Firefly AI Folder Chat »",
     "ko-KR": "텔레그램 중국어 채널 하단의 \"토론\"을 클릭하여 \"Firefly AI Folder Chat\" 그룹에 참여하세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(28420-28468)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(28717-28765)"],
     "$id": 37676,
     "$reviewed": {
       "ar-EG": "199e5643",
@@ -1098,7 +1098,7 @@
     "de-DE": "Klicken Sie unten im internationalen Telegram-Kanal auf „Diskutieren“, um der Kommunikationsgruppe „Firefly_AI_Folder Chat“ beizutreten",
     "fr-FR": "Cliquez sur « Discuter » en bas de la chaîne internationale Telegram pour accéder au groupe de communication « Firefly_AI_Folder Chat »",
     "ko-KR": "텔레그램 국제 채널 하단의 \"Discuss\"를 클릭하여 \"Firefly_AI_Folder Chat\" 그룹에 참여하세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(28490-28576)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(28787-28873)"],
     "$id": 37677,
     "$reviewed": {
       "ar-EG": "5e1c44da",
@@ -1122,7 +1122,7 @@
     "de-DE": "Datenschutz- und Sicherheitsverpflichtung",
     "fr-FR": "Engagement en matière de confidentialité et de sécurité",
     "ko-KR": "개인정보 보호 및 보안에 대한 약속",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(29272-29283)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(29569-29580)"],
     "$id": 35062,
     "$reviewed": {
       "ar-EG": "ea98e541",
@@ -1146,7 +1146,7 @@
     "de-DE": "Local-First-Analyse: Alle Analysen privater Verzeichnisse erfolgen lokal; es werden weder Dateiinhalte noch Analyseprotokolle hochgeladen.",
     "fr-FR": "Analyse locale prioritaire : toute l'analyse des répertoires privés s'effectue en local ; aucun contenu de fichier ni historique d'analyse n'est envoyé.",
     "ko-KR": "로컬 우선 분석: 개인 디렉터리의 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(29449-29489)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(29746-29786)"],
     "$id": 35063,
     "$reviewed": {
       "ar-EG": "4a7934ac",
@@ -1170,7 +1170,7 @@
     "de-DE": "Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte",
     "fr-FR": "Aucun dommage aux fichiers d'origine : archivage intelligent via des arborescences de répertoires virtuels, sans jamais déplacer ni altérer les fichiers du disque d'origine sans autorisation",
     "ko-KR": "원본 파일 손상 없음: 가상 디렉터리 트리를 통한 지능적인 보관, 승인 없이 원본 디스크 파일을 이동하거나 변조하지 않음",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(29512-29550)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(29809-29847)"],
     "$id": 35064,
     "$reviewed": {
       "ar-EG": "93c118e5",
@@ -1194,7 +1194,7 @@
     "de-DE": "Minimale Diagnoseprotokolle: Es werden nur notwendige anonymisierte Fehlerinformationen zur Fehlerbehebung und kontinuierlichen Verbesserung erfasst.",
     "fr-FR": "Journaux de diagnostic minimaux : seules les informations d'erreur anonymisées nécessaires au dépannage et à l'amélioration continue sont collectées.",
     "ko-KR": "진단 로그 최소화: 문제 해결과 지속적인 품질 개선에 필요한 비식별화된 오류 정보만 수집합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(29573-29611)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(29870-29908)"],
     "$id": 35065,
     "$reviewed": {
       "ar-EG": "fb7acf68",
@@ -1218,7 +1218,7 @@
     "de-DE": "Keine Datenweitergabe: Benutzerdaten werden niemals an Dritte weitergegeben, und die zentrale Geschäftslogik ist als Open Source überprüfbar.",
     "fr-FR": "Les données ne seront jamais divulguées : les données des utilisateurs ne seront jamais partagées avec des tiers et la logique métier de base est open source et peut être révisée.",
     "ko-KR": "데이터는 절대 유출되지 않습니다. 사용자 데이터는 제3자와 절대 공유되지 않으며 핵심 비즈니스 로직은 오픈 소스이며 검토될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(29634-29671)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(29931-29968)"],
     "$id": 35066,
     "$reviewed": {
       "ar-EG": "146a4107",
@@ -1242,7 +1242,7 @@
     "de-DE": "Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen",
     "fr-FR": "Prise en charge du fonctionnement hors ligne : la version entreprise prend en charge un déploiement hors ligne complet sur un intranet pur pour répondre aux scénarios de conformité de haute sécurité.",
     "ko-KR": "오프라인 작업 지원: 엔터프라이즈 버전은 높은 보안 규정 준수 시나리오를 충족하기 위해 순수 인트라넷에서 완전한 오프라인 배포를 지원합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(29694-29729)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(29991-30026)"],
     "$id": 35067,
     "$reviewed": {
       "ar-EG": "e6725b7d",
@@ -1266,7 +1266,7 @@
     "de-DE": "Danksagungen für Open Source",
     "fr-FR": "Remerciements Open Source",
     "ko-KR": "오픈 소스 감사",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(30712-30720)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(31009-31017)"],
     "$id": 35068,
     "$reviewed": {
       "ar-EG": "454a81ac",
@@ -1290,7 +1290,7 @@
     "de-DE": "Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):",
     "fr-FR": "Merci aux projets et communautés open source exceptionnels suivants pour leurs contributions continues (extraits de certaines dépendances principales) :",
     "ko-KR": "지속적인 기여를 해 주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌):",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(31061-31094)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(31358-31391)"],
     "$id": 35070,
     "$reviewed": {
       "ar-EG": "9c2fd37f",
@@ -1314,7 +1314,7 @@
     "de-DE": "GPLv3-Lizenz",
     "fr-FR": "Licence GPLv3",
     "ko-KR": "GPLv3 라이센스",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(32745-32758)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(33042-33055)"],
     "$id": 35982
   },
   "对应源码获取": {
@@ -1327,7 +1327,7 @@
     "de-DE": "Besorgen Sie sich den entsprechenden Quellcode",
     "fr-FR": "Obtenir le code source correspondant",
     "ko-KR": "해당 소스 코드 얻기",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(33319-33329)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(33616-33626)"],
     "$id": 35992
   },
   "完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。": {
@@ -1340,7 +1340,7 @@
     "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.",
     "fr-FR": "La liste complète des dépendances et les mentions de licence font foi selon le fichier package.json du dépôt source et la licence de chaque projet.",
     "ko-KR": "전체 종속성 목록 및 라이선스 고지는 소스 저장소의 package.json과 각 프로젝트의 라이선스를 따릅니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(34233-34277)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(34530-34574)"],
     "$id": 35071,
     "$reviewed": {
       "ar-EG": "afffb0e0",
@@ -1365,7 +1365,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(34656-34662)",
+      "src/renderer/components/settings/about-dialog.tsx(34953-34959)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3397-3403)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",
@@ -4895,7 +4895,7 @@
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(10847-10853)",
       "src/renderer/components/settings/m5-tts-settings.tsx(21525-21531)",
       "src/renderer/components/settings/tts-settings.tsx(28905-28911)",
-      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40375-40381)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40480-40486)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(28664-28670)",
       "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(5492-5498)"
     ],
@@ -9584,8 +9584,8 @@
     "ko-KR": "...",
     "$files": [
       "src/renderer/components/settings/GenericPluginSettingsPanel.tsx(311-318)",
-      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2239-2246)",
-      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(964-971)"
+      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1035-1042)",
+      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2830-2837)"
     ],
     "$id": 38632
   },
@@ -14468,7 +14468,7 @@
     "ko-KR": "엔진 다시 시작",
     "$files": [
       "src/renderer/components/settings/VramArbiterMeterCard.tsx(8094-8102)",
-      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(29201-29209)"
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(29306-29314)"
     ],
     "$id": 38772,
     "$reviewed": {
@@ -17744,7 +17744,7 @@
     "de-DE": "Der aktuelle Erfahrungsbereich ist die kostenlose Version. Nach dem Upgrade auf Pro können Sie die Verbesserung der Audio- und Videotiefe sowie die Prioritätsverarbeitung des gesamten Videos freischalten.",
     "fr-FR": "La gamme d'expérience actuelle est la version gratuite. Après la mise à niveau vers Pro, vous pouvez débloquer l'amélioration de la profondeur audio et vidéo et le traitement prioritaire de l'intégralité de la vidéo.",
     "ko-KR": "현재 체험 범위는 무료 버전입니다. Pro로 업그레이드한 후 오디오 및 비디오 깊이 향상과 전체 비디오의 우선 처리를 잠금 해제할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1171-1214)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1559-1602)"],
     "$id": 38774,
     "$reviewed": {
       "ar-EG": "7948d68a",
@@ -17758,6 +17758,19 @@
       "ru-RU": "cd7fe49e"
     }
   },
+  "当前显卡显存占用较高，已自动暂停。占用较高的应用：{apps}，建议关闭后重试。": {
+    "en-US": "The current graphics card memory usage is high and has been automatically suspended. Applications with high usage: {apps}, it is recommended to close and try again.",
+    "es-ES": "El uso actual de la memoria de la tarjeta gráfica es elevado y se ha suspendido automáticamente. Aplicaciones con alto uso: {apps}, se recomienda cerrar e intentar nuevamente.",
+    "ar-EG": "الاستخدام الحالي لذاكرة بطاقة الرسومات مرتفع وتم تعليقه تلقائيًا. التطبيقات ذات الاستخدام العالي: {apps}، يوصى بإغلاقها والمحاولة مرة أخرى.",
+    "pt-PT": "O uso atual de memória da placa gráfica é alto e foi suspenso automaticamente. Aplicativos com alto uso: {apps}, é recomendável fechar e tentar novamente.",
+    "ru-RU": "Текущее использование памяти видеокарты велико, и оно было автоматически приостановлено. Приложения с высокой загрузкой: {apps}, рекомендуется закрыть и повторить попытку.",
+    "ja-JP": "現在のグラフィックス カードのメモリ使用量が高いため、自動的に一時停止されています。使用率の高いアプリケーション: {apps}。閉じて再試行することをお勧めします。",
+    "de-DE": "Die aktuelle Speicherauslastung der Grafikkarte ist hoch und wurde automatisch angehalten. Anwendungen mit hoher Nutzung: {apps}, es wird empfohlen, sie zu schließen und es erneut zu versuchen.",
+    "fr-FR": "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement suspendue. Applications à forte utilisation : {apps}, il est recommandé de fermer et de réessayer.",
+    "ko-KR": "현재 그래픽 카드 메모리 사용량이 높아 자동으로 일시 중지되었습니다. 사용량이 많은 애플리케이션: {apps}, 닫고 다시 시도하는 것이 좋습니다.",
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1671-1715)"],
+    "$id": 36004
+  },
   "当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。": {
     "en-US": "The current graphics card memory usage is high and has been automatically suspended. It will automatically resume after the memory is released. You can also try again manually later.",
     "es-ES": "El uso actual de la memoria de la tarjeta gráfica es elevado y se ha suspendido automáticamente. Se reanudará automáticamente después de que se libere la memoria. También puedes volver a intentarlo manualmente más tarde.",
@@ -17768,7 +17781,7 @@
     "de-DE": "Die aktuelle Speicherauslastung der Grafikkarte ist hoch und wurde automatisch angehalten. Es wird automatisch fortgesetzt, nachdem der Speicher freigegeben wurde. Sie können es auch später manuell noch einmal versuchen.",
     "fr-FR": "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement suspendue. Il reprendra automatiquement une fois la mémoire libérée. Vous pouvez également réessayer manuellement plus tard.",
     "ko-KR": "현재 그래픽 카드 메모리 사용량이 높아 자동으로 일시 중지되었습니다. 메모리가 해제되면 자동으로 다시 시작됩니다. 나중에 수동으로 다시 시도할 수도 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1268-1309)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1737-1778)"],
     "$id": 38775,
     "$reviewed": {
       "ar-EG": "590f43d8",
@@ -17782,6 +17795,19 @@
       "ru-RU": "64b94985"
     }
   },
+  "当前可用显存不足，暂无法启动长视频深度理解。占用较高的应用：{apps}，建议关闭后重试。": {
+    "en-US": "The current available video memory is insufficient, and the deep understanding of long videos cannot be started at the moment. Applications with high usage: {apps}, it is recommended to close and try again.",
+    "es-ES": "La memoria de video disponible actualmente es insuficiente y la comprensión profunda de videos largos no se puede iniciar en este momento. Aplicaciones con alto uso: {apps}, se recomienda cerrar e intentar nuevamente.",
+    "ar-EG": "ذاكرة الفيديو المتوفرة حاليًا غير كافية، ولا يمكن البدء في الفهم العميق لمقاطع الفيديو الطويلة في الوقت الحالي. التطبيقات ذات الاستخدام العالي: {apps}، يوصى بإغلاقها والمحاولة مرة أخرى.",
+    "pt-PT": "A memória de vídeo disponível atualmente é insuficiente e a compreensão profunda de vídeos longos não pode ser iniciada no momento. Aplicativos com alto uso: {apps}, é recomendável fechar e tentar novamente.",
+    "ru-RU": "Доступной на данный момент видеопамяти недостаточно, и в данный момент невозможно запустить глубокое понимание длинных видео. Приложения с высокой загрузкой: {apps}, рекомендуется закрыть и повторить попытку.",
+    "ja-JP": "現在利用可能なビデオ メモリが不足しているため、現時点では長いビデオを深く理解することはできません。使用率の高いアプリケーション: {apps}。閉じて再試行することをお勧めします。",
+    "de-DE": "Der derzeit verfügbare Videospeicher reicht nicht aus und das tiefe Verständnis langer Videos kann derzeit nicht gestartet werden. Anwendungen mit hoher Nutzung: {apps}, es wird empfohlen, sie zu schließen und es erneut zu versuchen.",
+    "fr-FR": "La mémoire vidéo actuellement disponible est insuffisante et la compréhension approfondie des vidéos longues ne peut pas être démarrée pour le moment. Applications à forte utilisation : {apps}, il est recommandé de fermer et de réessayer.",
+    "ko-KR": "현재 사용 가능한 비디오 메모리가 부족하여 현재로서는 긴 비디오에 대한 깊은 이해를 시작할 수 없습니다. 사용량이 많은 애플리케이션: {apps}, 닫고 다시 시도하는 것이 좋습니다.",
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1862-1924)"],
+    "$id": 36008
+  },
   "当前可用显存不足，暂无法启动长视频深度理解，请关闭占用显存的应用后重试。": {
     "en-US": "The current available video memory is insufficient, and the in-depth understanding of long videos cannot be started at the moment. Please close the applications that occupy the video memory and try again.",
     "es-ES": "La memoria de vídeo disponible actualmente es insuficiente y no se puede iniciar la comprensión profunda de vídeos largos en este momento. Cierra las aplicaciones que ocupan la memoria de video y vuelve a intentarlo.",
@@ -17792,7 +17818,7 @@
     "de-DE": "Der derzeit verfügbare Videospeicher reicht nicht aus und das detaillierte Verständnis langer Videos kann derzeit nicht gestartet werden. Bitte schließen Sie die Anwendungen, die den Videospeicher belegen, und versuchen Sie es erneut.",
     "fr-FR": "La mémoire vidéo actuellement disponible est insuffisante et la compréhension approfondie des vidéos longues ne peut pas être démarrée pour le moment. Veuillez fermer les applications qui occupent la mémoire vidéo et réessayer.",
     "ko-KR": "현재 사용 가능한 비디오 메모리가 부족하여 현재로서는 긴 비디오에 대한 심층적인 이해를 시작할 수 없습니다. 비디오 메모리를 차지하는 응용 프로그램을 닫고 다시 시도하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1378-1418)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1969-2009)"],
     "$id": 40929,
     "$reviewed": {
       "ar-EG": "2f59e865",
@@ -17816,7 +17842,7 @@
     "de-DE": "Die aktuelle System- oder Grafikkartenhardware unterstützt derzeit keine Verbesserung der Audio- und Videotiefe.",
     "fr-FR": "Le système actuel ou le matériel de la carte graphique ne prend actuellement pas en charge l'amélioration de la profondeur audio et vidéo.",
     "ko-KR": "현재 시스템 또는 그래픽 카드 하드웨어는 현재 오디오 및 비디오 깊이 향상을 지원하지 않습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1483-1507)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2074-2098)"],
     "$id": 38776,
     "$reviewed": {
       "ar-EG": "568893b9",
@@ -17840,7 +17866,7 @@
     "de-DE": "Die Konfiguration der Audio- und Video-Tiefenverbesserungskomponenten ist noch nicht abgeschlossen. Bitte konfigurieren Sie zunächst die benötigten Komponenten mit einem Klick.",
     "fr-FR": "La configuration des composants d'amélioration de la profondeur audio et vidéo n'est pas encore terminée. Veuillez d'abord configurer les composants requis en un seul clic.",
     "ko-KR": "오디오 및 비디오 깊이 향상 구성 요소의 구성이 아직 완료되지 않았습니다. 먼저 한 번의 클릭으로 필요한 구성 요소를 구성하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1566-1596)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2157-2187)"],
     "$id": 38777,
     "$reviewed": {
       "ar-EG": "e45e8ee4",
@@ -17864,7 +17890,7 @@
     "de-DE": "Die lokale Computer-Engine verarbeitet andere Aufgaben. Bitte warten Sie und versuchen Sie es erneut.",
     "fr-FR": "Le moteur informatique local traite d'autres tâches, veuillez patienter et réessayer.",
     "ko-KR": "로컬 컴퓨팅 엔진이 다른 작업을 처리 중입니다. 잠시 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1652-1679)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2243-2270)"],
     "$id": 38778,
     "$reviewed": {
       "ar-EG": "2a5e776b",
@@ -17888,7 +17914,7 @@
     "de-DE": "Das aktuelle Verzeichnis führt eine Verbesserung der Audio- und Videotiefe durch. Bitte warten Sie, bis diese Runde abgeschlossen ist, oder pausieren Sie zunächst.",
     "fr-FR": "Le répertoire actuel effectue une amélioration de la profondeur audio et vidéo, veuillez attendre la fin de ce cycle ou faire une pause d'abord.",
     "ko-KR": "현재 디렉터리는 오디오 및 비디오 깊이 향상을 수행하고 있습니다. 먼저 이 라운드가 완료되거나 일시 중지될 때까지 기다리십시오.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1743-1774)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2334-2365)"],
     "$id": 38779,
     "$reviewed": {
       "ar-EG": "c6a89122",
@@ -17912,7 +17938,7 @@
     "de-DE": "Der Aufgabenstatus hat sich gerade geändert. Die neueste Liste wurde für Sie aktualisiert. Bitte versuchen Sie es erneut.",
     "fr-FR": "Le statut de la tâche vient de changer. La dernière liste a été actualisée pour vous. Veuillez réessayer.",
     "ko-KR": "작업 상태가 방금 변경되었습니다. 최신 목록이 새로 고쳐졌습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1832-1863)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2423-2454)"],
     "$id": 38780,
     "$reviewed": {
       "ar-EG": "54676b90",
@@ -17936,7 +17962,7 @@
     "de-DE": "Die entsprechende Videoverbesserungsaufgabe wurde nicht gefunden. Sie wurde möglicherweise abgeschlossen oder entfernt.",
     "fr-FR": "La tâche d'amélioration vidéo correspondante n'a pas été trouvée. Il a peut-être été complété ou supprimé.",
     "ko-KR": "해당 비디오 향상 작업을 찾을 수 없습니다. 완료되었거나 제거되었을 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1917-1944)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2508-2535)"],
     "$id": 38781,
     "$reviewed": {
       "ar-EG": "c4df884f",
@@ -17960,7 +17986,7 @@
     "de-DE": "Es gibt eine Abweichung im Fortschritt des Videoclips. Das System korrigiert dies automatisch. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Il y a un écart dans la progression du clip vidéo. Le système le corrigera automatiquement. Veuillez réessayer plus tard.",
     "ko-KR": "영상 진행에 편차가 있습니다. 시스템이 자동으로 이를 수정합니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2007-2036)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2598-2627)"],
     "$id": 38782,
     "$reviewed": {
       "ar-EG": "ebdb267e",
@@ -17984,7 +18010,7 @@
     "de-DE": "Der Dienst zur Verbesserung der Audio- und Videotiefe wird vorbereitet. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Le service d'amélioration de la profondeur audio et vidéo est en cours de préparation, veuillez réessayer plus tard.",
     "ko-KR": "오디오 및 비디오 깊이 향상 서비스를 준비 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2096-2120)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2687-2711)"],
     "$id": 38783,
     "$reviewed": {
       "ar-EG": "4f9a94d6",
@@ -18008,7 +18034,7 @@
     "de-DE": "Der Vorgang zur Verbesserung der Videotiefe konnte nicht abgeschlossen werden. Bitte versuchen Sie es später erneut.",
     "fr-FR": "L'opération d'amélioration de la profondeur de la vidéo n'a pas abouti. Veuillez réessayer plus tard.",
     "ko-KR": "동영상 심도 향상 작업을 완료하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2186-2209)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2777-2800)"],
     "$id": 38784,
     "$reviewed": {
       "ar-EG": "0de88f07",
@@ -18032,7 +18058,7 @@
     "de-DE": "Das Videokodierungsformat wird derzeit nicht unterstützt und wurde automatisch übersprungen.",
     "fr-FR": "Le format d'encodage vidéo n'est actuellement pas pris en charge et a été automatiquement ignoré.",
     "ko-KR": "비디오 인코딩 형식은 현재 지원되지 않으며 자동으로 건너뛰었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2406-2426)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2997-3017)"],
     "$id": 38785,
     "$reviewed": {
       "ar-EG": "7d202d96",
@@ -18056,7 +18082,7 @@
     "de-DE": "Ausnahme beim Lesen der Videodatei. Bitte überprüfen Sie die Festplattenverbindung",
     "fr-FR": "Exception de lecture de fichier vidéo, veuillez vérifier la connexion du disque",
     "ko-KR": "비디오 파일 읽기 예외입니다. 디스크 연결을 확인하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2462-2482)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3053-3073)"],
     "$id": 38786,
     "$reviewed": {
       "ar-EG": "df326536",
@@ -18080,7 +18106,7 @@
     "de-DE": "Der verbleibende Speicherplatz reicht nicht aus. Zum Schutz der Systemfestplatte wurde die Verarbeitung angehalten",
     "fr-FR": "Espace disque restant insuffisant, mis en pause pour protéger le disque système",
     "ko-KR": "남은 디스크 공간이 부족하여 시스템 디스크를 보호하기 위해 일시 중지되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2519-2541)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3110-3132)"],
     "$id": 38787,
     "$reviewed": {
       "ar-EG": "6cdbcb42",
@@ -18104,7 +18130,7 @@
     "de-DE": "Nicht genügend verfügbarer Speicher, Verarbeitung angehalten",
     "fr-FR": "Mémoire disponible insuffisante, traitement interrompu",
     "ko-KR": "사용 가능한 메모리가 부족하여 처리가 일시 중지되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2578-2594)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3169-3185)"],
     "$id": 38788,
     "$reviewed": {
       "ar-EG": "69e7f2b3",
@@ -18128,7 +18154,7 @@
     "de-DE": "Die Videospeichernutzung ist zu hoch und der Schutz wurde automatisch herabgestuft.",
     "fr-FR": "L'utilisation de la mémoire vidéo est trop élevée et la protection a été automatiquement dégradée.",
     "ko-KR": "비디오 메모리 사용량이 너무 높아 보호 기능이 자동으로 다운그레이드되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2635-2653)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3226-3244)"],
     "$id": 38789,
     "$reviewed": {
       "ar-EG": "c48e34e8",
@@ -18152,7 +18178,7 @@
     "de-DE": "Bei der aktuellen Fragmentverarbeitung ist eine Zeitüberschreitung aufgetreten. Klicken Sie, um es erneut zu versuchen.",
     "fr-FR": "Le traitement actuel du fragment a expiré, vous pouvez cliquer pour réessayer.",
     "ko-KR": "현재 조각 처리 시간이 초과되었습니다. 클릭하여 다시 시도할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2700-2718)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3291-3309)"],
     "$id": 38790,
     "$reviewed": {
       "ar-EG": "a93c6ce5",
@@ -18176,7 +18202,7 @@
     "de-DE": "Der lokale Analyseprozess wurde unerwartet unterbrochen. Bitte klicken Sie, um es erneut zu versuchen.",
     "fr-FR": "Le processus d’analyse locale a été interrompu de manière inattendue. Veuillez cliquer pour réessayer.",
     "ko-KR": "로컬 분석 프로세스가 예기치 않게 중단되었습니다. 다시 시도하려면 클릭하세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2759-2779)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3350-3370)"],
     "$id": 38791,
     "$reviewed": {
       "ar-EG": "b44de02c",
@@ -18200,7 +18226,7 @@
     "de-DE": "Die erforderliche Erweiterung wurde deinstalliert",
     "fr-FR": "L'amélioration requise a été désinstallée",
     "ko-KR": "필요한 개선 사항이 제거되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2825-2838)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3416-3429)"],
     "$id": 38792,
     "$reviewed": {
       "ar-EG": "1e90ede9",
@@ -18224,7 +18250,7 @@
     "de-DE": "Über den Erfahrungsbereich der aktuellen Version hinaus",
     "fr-FR": "Au-delà de la gamme d'expériences de la version actuelle",
     "ko-KR": "현재 버전의 경험 범위를 넘어서",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2888-2902)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3479-3493)"],
     "$id": 38793,
     "$reviewed": {
       "ar-EG": "a60434c0",
@@ -18248,7 +18274,7 @@
     "de-DE": "Verarbeitung abgebrochen",
     "fr-FR": "Traitement annulé",
     "ko-KR": "처리가 취소되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2939-2948)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3530-3539)"],
     "$id": 38794,
     "$reviewed": {
       "ar-EG": "6e53c783",
@@ -18272,7 +18298,7 @@
     "de-DE": "Zweistufiger Vollverstärkungsmodus",
     "fr-FR": "Mode d'amélioration complète en deux étapes",
     "ko-KR": "듀얼 스테이지 완전 강화 모드",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3175-3188)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3766-3779)"],
     "$id": 38799,
     "$reviewed": {
       "ar-EG": "92ba8b90",
@@ -18296,7 +18322,7 @@
     "de-DE": "Audiovisueller gemeinsamer Suchmodus",
     "fr-FR": "Mode de recherche conjointe audiovisuelle",
     "ko-KR": "시청각 공동 검색 모드",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3231-3243)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3822-3834)"],
     "$id": 38800,
     "$reviewed": {
       "ar-EG": "a942fd24",
@@ -18320,7 +18346,7 @@
     "de-DE": "Der Speicher ist knapp und wartet darauf, wiederhergestellt zu werden",
     "fr-FR": "La mémoire vidéo est limitée et attend sa libération",
     "ko-KR": "메모리가 부족하여 복원을 기다리고 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3287-3299)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3878-3890)"],
     "$id": 38801,
     "$reviewed": {
       "ar-EG": "7838aac4",
@@ -18344,7 +18370,7 @@
     "de-DE": "Kompatibilitätsmodus mit geringem Stromverbrauch",
     "fr-FR": "Mode de compatibilité basse consommation",
     "ko-KR": "저전력 호환 모드",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3342-3353)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3933-3944)"],
     "$id": 38802,
     "$reviewed": {
       "ar-EG": "edf56a72",
@@ -18370,7 +18396,7 @@
     "ko-KR": "현재 기기에서는 아직 지원하지 않습니다.",
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27553-27565)",
-      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3405-3417)"
+      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3996-4008)"
     ],
     "$id": 38803,
     "$reviewed": {
@@ -18395,7 +18421,7 @@
     "de-DE": "Status der Verbesserung der Audio- und Videotiefe: {mode}",
     "fr-FR": "État d'amélioration de la profondeur audio et vidéo : {mode}",
     "ko-KR": "오디오 및 비디오 깊이 향상 상태: {mode}",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3751-3770)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4342-4361)"],
     "$id": 38795,
     "$reviewed": {
       "ar-EG": "4258b21f",
@@ -18419,7 +18445,7 @@
     "de-DE": "Anzahl der zu verbessernden Videos: {count}",
     "fr-FR": "Nombre de vidéos à améliorer : {count}",
     "ko-KR": "개선할 동영상 수: {count}",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3836-3854)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4427-4445)"],
     "$id": 38796,
     "$reviewed": {
       "ar-EG": "8873ad5c",
@@ -18443,7 +18469,7 @@
     "de-DE": "Der Beschleunigungskanal der Grafikkarte befindet sich derzeit in einem Sicherheitsisolationszustand. Es wird empfohlen, die lokale Computer-Engine neu zu starten.",
     "fr-FR": "Le canal d'accélération de la carte graphique est actuellement dans un état d'isolement de sécurité. Il est recommandé de redémarrer le moteur informatique local.",
     "ko-KR": "그래픽 카드 가속 채널은 현재 보안 격리 상태에 있습니다. 로컬 컴퓨팅 엔진을 다시 시작하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(3947-3980)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4538-4571)"],
     "$id": 38797,
     "$reviewed": {
       "ar-EG": "26a28c4e",
@@ -18467,7 +18493,7 @@
     "de-DE": "Anzahl der letzten Auslöser für den Such-Downgrade-Schutz: {count}",
     "fr-FR": "Nombre de déclencheurs récents de protection contre la rétrogradation de la recherche : {count}",
     "ko-KR": "최근 검색 다운그레이드 보호 트리거 수: {count}",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4061-4085)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4652-4676)"],
     "$id": 38798,
     "$reviewed": {
       "ar-EG": "76f81d7b",
@@ -18493,7 +18519,7 @@
     "ko-KR": "오디오 및 비디오 공동 검색 구성 요소",
     "$files": [
       "src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(24384-24396)",
-      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4309-4321)"
+      "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4900-4912)"
     ],
     "$id": 38804,
     "$reviewed": {
@@ -18518,7 +18544,7 @@
     "de-DE": "Native Video-Verständniskomponente",
     "fr-FR": "Composant de compréhension vidéo natif",
     "ko-KR": "네이티브 비디오 이해 구성 요소",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4363-4375)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4954-4966)"],
     "$id": 38805,
     "$reviewed": {
       "ar-EG": "8be1aba9",
@@ -18542,7 +18568,7 @@
     "de-DE": "Komponenten zur Audio- und Videoverbesserung",
     "fr-FR": "Composants d'amélioration audio et vidéo",
     "ko-KR": "오디오 및 비디오 향상 구성요소",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4403-4413)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4994-5004)"],
     "$id": 38806,
     "$reviewed": {
       "ar-EG": "028ccb30",
@@ -18566,7 +18592,7 @@
     "de-DE": "Unterstützt die gemeinsame Suche nach Videoclips basierend auf Bildschirmatmosphäre, Hintergrundmusik, Soundeffekten und gesprochenen Inhalten",
     "fr-FR": "Prend en charge la recherche conjointe de clips vidéo en fonction de l'atmosphère de l'écran, de la musique de fond, des effets sonores et du contenu parlé",
     "ko-KR": "화면 분위기, 배경 음악, 음향 효과, 음성 내용을 기반으로 영상 클립 공동 검색 지원",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4564-4596)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(5155-5187)"],
     "$id": 38807,
     "$reviewed": {
       "ar-EG": "856153cf",
@@ -18590,7 +18616,7 @@
     "de-DE": "Verstehen Sie die Bewegungen der Videokamera, die emotionale Atmosphäre und die gesamte Handlung genau und erstellen Sie detaillierte Inhaltszusammenfassungen",
     "fr-FR": "Comprendre en profondeur les mouvements de la caméra vidéo, l'atmosphère émotionnelle et l'intrigue complète, et générer des résumés de contenu détaillés",
     "ko-KR": "비디오 카메라 움직임, 감정적인 분위기 및 완전한 플롯을 깊이 이해하고 자세한 콘텐츠 요약을 생성합니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4638-4671)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(5229-5262)"],
     "$id": 38808,
     "$reviewed": {
       "ar-EG": "5f450250",
@@ -18614,7 +18640,7 @@
     "de-DE": "Verbessern Sie die umfassenden Abruf- und Verständnisfähigkeiten von Videobildern und -tönen",
     "fr-FR": "Améliorer les capacités complètes de récupération et de compréhension des images et des sons vidéo",
     "ko-KR": "비디오 이미지 및 사운드의 포괄적인 검색 및 이해 기능 향상",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(4699-4721)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(5290-5312)"],
     "$id": 38809,
     "$reviewed": {
       "ar-EG": "4d413de0",
@@ -18638,7 +18664,7 @@
     "de-DE": "Der verbleibende Speicherplatz auf der Festplatte reicht nicht aus. Bitte löschen Sie den Speicherplatz und versuchen Sie es erneut.",
     "fr-FR": "L'espace restant sur le disque est insuffisant. Veuillez libérer l'espace de stockage et réessayer.",
     "ko-KR": "디스크에 남은 공간이 부족합니다. 저장공간을 비우고 다시 시도해주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(6608-6632)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7199-7223)"],
     "$id": 39183,
     "$reviewed": {
       "ar-EG": "5917ff26",
@@ -18662,7 +18688,7 @@
     "de-DE": "Der aktuelle Netzwerk-Proxy erfordert eine Authentifizierung. Bitte überprüfen Sie die System-Proxy-Einstellungen und versuchen Sie es erneut.",
     "fr-FR": "Le proxy réseau actuel nécessite une authentification, veuillez vérifier les paramètres du proxy système et réessayer.",
     "ko-KR": "현재 네트워크 프록시에는 인증이 필요합니다. 시스템 프록시 설정을 확인하고 다시 시도하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(6683-6713)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7274-7304)"],
     "$id": 39184,
     "$reviewed": {
       "ar-EG": "eba47db2",
@@ -18686,7 +18712,7 @@
     "de-DE": "Die heruntergeladene Datei hat die Überprüfung nicht bestanden, was an Netzwerkschwankungen oder dem Abfangen durch Sicherheitssoftware liegen kann. Bitte klicken Sie, um es erneut zu versuchen.",
     "fr-FR": "Le fichier téléchargé n'a pas réussi la vérification, ce qui peut être dû à des fluctuations du réseau ou à une interception d'un logiciel de sécurité. Veuillez cliquer pour réessayer.",
     "ko-KR": "다운로드한 파일이 검증을 통과하지 못했습니다. 이는 네트워크 변동이나 보안 소프트웨어 차단으로 인해 발생할 수 있습니다. 다시 시도하려면 클릭하세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(6762-6799)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7353-7390)"],
     "$id": 39185,
     "$reviewed": {
       "ar-EG": "f55b8fac",
@@ -18710,7 +18736,7 @@
     "de-DE": "Die lokale Computer-Engine wurde noch nicht installiert. Bitte gehen Sie zunächst zu den AI-Engine-Einstellungen, um die Installation abzuschließen.",
     "fr-FR": "Le moteur informatique local n'a pas encore été installé. Veuillez d'abord accéder aux paramètres du moteur AI pour terminer l'installation.",
     "ko-KR": "로컬 컴퓨팅 엔진이 아직 설치되지 않았습니다. 먼저 AI 엔진 설정으로 이동하여 설치를 완료해주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(6852-6884)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7443-7475)"],
     "$id": 39186,
     "$reviewed": {
       "ar-EG": "0f87725b",
@@ -18734,7 +18760,7 @@
     "de-DE": "Die lokale Computer-Engine verarbeitet gerade andere Aufgaben. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Le moteur informatique local traite d'autres tâches. Veuillez réessayer plus tard.",
     "ko-KR": "로컬 컴퓨팅 엔진이 다른 작업을 처리 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(6927-6952)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7518-7543)"],
     "$id": 39187,
     "$reviewed": {
       "ar-EG": "52444553",
@@ -18758,7 +18784,7 @@
     "de-DE": "Eine weitere Komponentenkonfigurationsaufgabe wird ausgeführt. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Une autre tâche de configuration de composant est en cours, veuillez réessayer plus tard.",
     "ko-KR": "다른 구성요소 구성 작업이 진행 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7019-7044)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7610-7635)"],
     "$id": 39188,
     "$reviewed": {
       "ar-EG": "94b2fe6c",
@@ -18782,7 +18808,7 @@
     "de-DE": "Alte Dateien aus der letzten Deinstallation warten noch auf die Freigabe durch das System. Bitte starten Sie die Anwendung neu und versuchen Sie es erneut.",
     "fr-FR": "Les anciens fichiers de la désinstallation précédente attendent d'être libérés par le système. Veuillez redémarrer l'application et réessayer.",
     "ko-KR": "이전 제거 작업의 오래된 파일이 시스템에서 해제되기를 기다리고 있습니다. 앱을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7097-7126)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7688-7717)"],
     "$id": 39189,
     "$reviewed": {
       "ar-EG": "39cb0519",
@@ -18806,7 +18832,7 @@
     "de-DE": "Die Erweiterungskomponente läuft. Bitte pausieren Sie die Analyseaufgabe, bevor Sie sie deinstallieren.",
     "fr-FR": "Le composant d'amélioration est en cours d'exécution. Veuillez suspendre la tâche d'analyse avant de la désinstaller.",
     "ko-KR": "향상 구성요소가 실행 중입니다. 제거하기 전에 분석 작업을 일시 중지하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7172-7199)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7763-7790)"],
     "$id": 39190,
     "$reviewed": {
       "ar-EG": "380ec21c",
@@ -18830,7 +18856,7 @@
     "de-DE": "Die aktuelle Version der lokalen Computer-Engine ist relativ niedrig. Bitte aktualisieren Sie zuerst die Anwendung und konfigurieren Sie sie dann.",
     "fr-FR": "La version actuelle du moteur informatique local est relativement faible, veuillez d'abord mettre à jour l'application puis la configurer.",
     "ko-KR": "로컬 컴퓨팅 엔진의 현재 버전은 상대적으로 낮습니다. 먼저 애플리케이션을 업데이트한 후 구성하세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7253-7281)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7844-7872)"],
     "$id": 39191,
     "$reviewed": {
       "ar-EG": "f11580d3",
@@ -18854,7 +18880,7 @@
     "de-DE": "Diese Komponentenkonfiguration wurde abgebrochen.",
     "fr-FR": "Cette configuration de composant a été annulée.",
     "ko-KR": "이 구성 요소 구성이 취소되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7322-7336)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7913-7927)"],
     "$id": 39192,
     "$reviewed": {
       "ar-EG": "b628049f",
@@ -18878,7 +18904,7 @@
     "de-DE": "Die Komponentenkonfiguration konnte nicht abgeschlossen werden. Bitte überprüfen Sie die Netzwerkverbindung oder das Blockierungsprotokoll der Sicherheitssoftware und klicken Sie auf „Wiederholen“.",
     "fr-FR": "La configuration des composants n'a pas pu être terminée. Veuillez vérifier la connexion réseau ou l'enregistrement d'interception du logiciel de sécurité et cliquez sur Réessayer.",
     "ko-KR": "구성요소 구성을 완료하지 못했습니다. 네트워크 연결이나 보안 소프트웨어 차단 기록을 확인하신 후 재시도를 눌러주세요.",
-    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(7524-7559)"],
+    "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(8115-8150)"],
     "$id": 39193,
     "$reviewed": {
       "ar-EG": "90fe6403",
@@ -18902,7 +18928,7 @@
     "de-DE": "Der Grafikspeicher der Grafikkarte wurde auf ein ausreichendes Niveau wiederhergestellt und Sie können die Tiefe von Audio und Video weiter verbessern.",
     "fr-FR": "La mémoire graphique de la carte graphique a été restaurée à un niveau suffisant et vous pouvez continuer à améliorer la profondeur de l'audio et de la vidéo.",
     "ko-KR": "그래픽 카드의 그래픽 메모리가 충분한 수준으로 복원되었으며 오디오 및 비디오의 깊이를 계속해서 향상시킬 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(10395-10420)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(10456-10481)"],
     "$id": 38810,
     "$reviewed": {
       "ar-EG": "5d0ae57e",
@@ -18926,7 +18952,7 @@
     "de-DE": "Die aktuelle Warteschlange wurde von abgeschlossenen Datensätzen befreit (wird nicht erneut analysiert)",
     "fr-FR": "La file d'attente actuelle a été vidée des enregistrements terminés (ne sera pas réanalysée)",
     "ko-KR": "현재 대기열에서 완료된 기록이 지워졌습니다(재분석되지 않음).",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(15724-15748)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(15785-15809)"],
     "$id": 40930,
     "$reviewed": {
       "ar-EG": "5d8e2474",
@@ -18950,7 +18976,7 @@
     "de-DE": "Die Komponente „Long Video Deep Understanding“ wurde noch nicht installiert. Bitte gehen Sie zum „Plug-in Center“, um die Installation abzuschließen.",
     "fr-FR": "Le composant de compréhension approfondie de la vidéo longue n'a pas encore été installé. Veuillez vous rendre dans le « Centre de plug-ins » pour terminer l'installation.",
     "ko-KR": "장편영상 심층이해 구성요소는 아직 설치되지 않았습니다. 설치를 완료하려면 \"플러그인 센터\"로 이동하세요.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(17943-17976)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18004-18037)"],
     "$id": 40931,
     "$reviewed": {
       "ar-EG": "7d96af57",
@@ -18974,7 +19000,7 @@
     "de-DE": "Die Audio- und Video-Joint-Suchkomponente wurde noch nicht installiert. Bitte gehen Sie zum „Plug-in Center“, um die Installation abzuschließen.",
     "fr-FR": "Le composant de recherche conjointe audio et vidéo n'a pas encore été installé. Veuillez vous rendre dans le « Centre de plug-ins » pour terminer l'installation.",
     "ko-KR": "오디오 및 비디오 공동 검색 구성 요소가 아직 설치되지 않았습니다. 설치를 완료하려면 \"플러그인 센터\"로 이동하세요.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18078-18110)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18139-18171)"],
     "$id": 39895,
     "$reviewed": {
       "ar-EG": "a8a5aa7f",
@@ -18998,7 +19024,7 @@
     "de-DE": "Der Schwerpunkt liegt auf der Einleitung eines tiefgreifenden Verständnisses und einer Segmentierungszusammenfassung langer Videos",
     "fr-FR": "La priorité a été donnée au démarrage d'une compréhension approfondie et d'une synthèse de segmentation des vidéos longues",
     "ko-KR": "긴 영상에 대한 심층적인 이해와 분할 요약을 우선적으로 시작했습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18888-18909)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18949-18970)"],
     "$id": 40932,
     "$reviewed": {
       "ar-EG": "32006e7d",
@@ -19022,7 +19048,7 @@
     "de-DE": "Der Start einer gemeinsamen Audio- und Videosuche hat Vorrang",
     "fr-FR": "La priorité a été donnée au lancement de recherches conjointes audio et vidéo",
     "ko-KR": "공동 오디오 및 비디오 검색을 우선적으로 시작했습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18973-18988)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(19034-19049)"],
     "$id": 40933,
     "$reviewed": {
       "ar-EG": "6947c7d2",
@@ -19046,7 +19072,7 @@
     "de-DE": "Die Verbesserung der Videotiefe hat begonnen",
     "fr-FR": "L'amélioration de la profondeur vidéo a commencé",
     "ko-KR": "영상 깊이 향상이 시작되었습니다",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(19008-19021)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(19069-19082)"],
     "$id": 38813,
     "$reviewed": {
       "ar-EG": "c4b1f82d",
@@ -19070,7 +19096,7 @@
     "de-DE": "Die Verbesserung der Videotiefe wurde angehalten und der Fortschritt der verarbeiteten Clips wurde beibehalten",
     "fr-FR": "L'amélioration de la profondeur vidéo a été suspendue et la progression des clips traités a été conservée",
     "ko-KR": "비디오 깊이 향상이 일시 중지되었으며 처리된 클립의 진행 상황은 유지되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(20079-20104)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(20162-20187)"],
     "$id": 38814,
     "$reviewed": {
       "ar-EG": "b42e87d2",
@@ -19094,7 +19120,7 @@
     "de-DE": "Die Verbesserung der Videotiefe wurde neu gestartet",
     "fr-FR": "L'amélioration de la profondeur vidéo a été redémarrée",
     "ko-KR": "영상 심도 강화가 다시 시작되었습니다",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(20589-20604)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(20672-20687)"],
     "$id": 38815,
     "$reviewed": {
       "ar-EG": "d14b3a5a",
@@ -19118,7 +19144,7 @@
     "de-DE": "Angepinnt, um die Verbesserung dieses Videos zu priorisieren",
     "fr-FR": "Épinglé pour donner la priorité à l'amélioration de cette vidéo",
     "ko-KR": "이 동영상을 개선하는 데 우선순위를 두기 위해 고정되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(21162-21176)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(21267-21281)"],
     "$id": 38817,
     "$reviewed": {
       "ar-EG": "f33e5bd5",
@@ -19143,7 +19169,7 @@
     "fr-FR": "Redémarrage du moteur informatique local, veuillez patienter un instant",
     "ko-KR": "로컬 컴퓨팅 엔진을 다시 시작하는 중입니다. 잠시만 기다려 주세요.",
     "$files": [
-      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22333-22353)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22438-22458)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16875-16895)"
     ],
     "$id": 38818,
@@ -19169,7 +19195,7 @@
     "de-DE": "Jetzt aktualisieren",
     "fr-FR": "Mettre à jour maintenant",
     "ko-KR": "지금 업데이트",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24078-24086)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24183-24191)"],
     "$id": 40571,
     "$reviewed": {
       "ar-EG": "aad6dbc8",
@@ -19193,7 +19219,7 @@
     "de-DE": "Versionswechsel...",
     "fr-FR": "Changer de version...",
     "ko-KR": "버전 전환 중...",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24230-24241)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24335-24346)"],
     "$id": 40934,
     "$reviewed": {
       "ar-EG": "4f86c814",
@@ -19217,7 +19243,7 @@
     "de-DE": "{percent} % werden heruntergeladen",
     "fr-FR": "Téléchargement de {percent} %",
     "ko-KR": "{percent}% 다운로드 중",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24346-24364)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24451-24469)"],
     "$id": 40935,
     "$reviewed": {
       "ar-EG": "4a832d47",
@@ -19241,7 +19267,7 @@
     "de-DE": "Aktualisierung…",
     "fr-FR": "Mise à jour…",
     "ko-KR": "업데이트 중…",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24429-24438)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(24534-24543)"],
     "$id": 40570,
     "$reviewed": {
       "ar-EG": "7e51caef",
@@ -19265,7 +19291,7 @@
     "de-DE": "Die Laufzeitkomponente für Audio- und Videoverbesserung wurde aktualisiert",
     "fr-FR": "Le composant d'exécution d'amélioration audio et vidéo a été mis à jour",
     "ko-KR": "오디오 및 비디오 향상 런타임 구성 요소가 업데이트되었습니다",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(25330-25347)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(25435-25452)"],
     "$id": 40567,
     "$reviewed": {
       "ar-EG": "79e23dcd",
@@ -19289,7 +19315,7 @@
     "de-DE": "Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({version}) erkannt. Beim Aktualisieren muss das Modell nicht erneut heruntergeladen werden.",
     "fr-FR": "Une nouvelle version du composant en cours d'exécution d'amélioration audio et vidéo ({version}) a été détectée. Il n'est pas nécessaire de retélécharger le modèle lors de la mise à jour.",
     "ko-KR": "구성 요소({version})를 실행하는 오디오 및 비디오 향상의 새 버전이 감지되었습니다. 업데이트할 때 모델을 다시 다운로드할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27427-27468)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27532-27573)"],
     "$id": 40936,
     "$reviewed": {
       "ar-EG": "e515cc1b",
@@ -19313,7 +19339,7 @@
     "de-DE": "Eine neue Version der Laufzeitkomponente für Audio- und Videoverbesserung ist verfügbar. Für das Update muss das Modell nicht erneut heruntergeladen werden.",
     "fr-FR": "Une nouvelle version du composant d'exécution d'amélioration audio et vidéo est disponible. La mise à jour ne nécessite pas de retélécharger le modèle.",
     "ko-KR": "오디오 및 비디오 향상 런타임 구성 요소의 새 버전이 있습니다. 업데이트 시 모델을 다시 다운로드할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27566-27597)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27671-27702)"],
     "$id": 40569,
     "$reviewed": {
       "ar-EG": "4e6eca0c",
@@ -19337,7 +19363,7 @@
     "de-DE": "Der GPU-Beschleunigungskanal befindet sich derzeit im Schutzisolationsmodus, und die audiovisuelle Tiefenverbesserung wurde angehalten. Bitte starten Sie die Engine neu, um fortzufahren.",
     "fr-FR": "Le canal d'accélération de la carte graphique est actuellement dans un état de protection et d'isolement, et l'amélioration de la profondeur audio et vidéo a été suspendue. Veuillez redémarrer le moteur pour reprendre.",
     "ko-KR": "그래픽 카드 가속 채널은 현재 보호 및 격리 상태에 있으며 오디오 및 비디오 깊이 향상이 일시 중지되었습니다. 재개하려면 엔진을 다시 시작하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(28682-28722)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(28787-28827)"],
     "$id": 38834,
     "$reviewed": {
       "ar-EG": "decc4995",
@@ -19361,7 +19387,7 @@
     "de-DE": "Pausieren…",
     "fr-FR": "Pause…",
     "ko-KR": "일시중지 중…",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30216-30225)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30321-30330)"],
     "$id": 38837,
     "$reviewed": {
       "ar-EG": "19b0c35c",
@@ -19385,7 +19411,7 @@
     "de-DE": "Verstärkung pausieren",
     "fr-FR": "Suspendre l'amélioration",
     "ko-KR": "강화 일시중지",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30229-30237)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30334-30342)"],
     "$id": 38838,
     "$reviewed": {
       "ar-EG": "7b336d55",
@@ -19409,7 +19435,7 @@
     "de-DE": "Beginnen Sie mit einer tiefgreifenden Verbesserung",
     "fr-FR": "Commencer une amélioration en profondeur",
     "ko-KR": "심층 강화 시작",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30610-30620)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30715-30725)"],
     "$id": 38839,
     "$reviewed": {
       "ar-EG": "9650c4b6",
@@ -19433,7 +19459,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31087-31093)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31192-31198)"],
     "$id": 38840,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -19457,7 +19483,7 @@
     "de-DE": "Komponentenverwaltung",
     "fr-FR": "Gestion des composants",
     "ko-KR": "구성요소 관리",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31418-31426)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31523-31531)"],
     "$id": 38841,
     "$reviewed": {
       "ar-EG": "8e63fb00",
@@ -19481,7 +19507,7 @@
     "de-DE": "Wird angehalten... Bitte warten Sie, bis der aktuelle Clip sicher auf der Festplatte gespeichert wurde.",
     "fr-FR": "Mise en pause... Veuillez attendre que le clip actuel soit enregistré en toute sécurité sur le disque.",
     "ko-KR": "일시 중지 중... 현재 클립이 디스크에 안전하게 저장될 때까지 기다려 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31724-31745)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31829-31850)"],
     "$id": 38842,
     "$reviewed": {
       "ar-EG": "5757b6e4",
@@ -19505,7 +19531,7 @@
     "de-DE": "Im kostenlosen Tarif erhalten Sie die vollständige tiefgehende Audio-Video-Verbesserung für die ersten {percent}% jedes Videos (bis zu {minutes} Min.)",
     "fr-FR": "L'offre gratuite inclut l'amélioration audiovisuelle approfondie complète sur les {percent}% initiaux de chaque vidéo (jusqu'à {minutes} min)",
     "ko-KR": "무료 플랜에서는 각 동영상의 앞부분 {percent}%(최대 {minutes}분)에 대해 심층 오디오·비디오 향상을 모두 체험할 수 있습니다",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33337-33389)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33442-33494)"],
     "$id": 54195,
     "$reviewed": {
       "ar-EG": "47756075",
@@ -19529,7 +19555,7 @@
     "de-DE": "Nach dem Upgrade auf Pro wird die Tiefenverbesserung des gesamten Videos automatisch freigeschaltet, sodass Sie die verbleibenden Clips ohne erneute Analyse fertigstellen können.",
     "fr-FR": "Après la mise à niveau vers Pro, l'amélioration de la profondeur de l'ensemble de la vidéo sera automatiquement déverrouillée, vous permettant de terminer les clips restants sans les réanalyser.",
     "ko-KR": "Pro로 업그레이드하면 전체 비디오의 심도 강화가 자동으로 잠금 해제되어 다시 분석하지 않고도 나머지 클립을 완성할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33615-33655)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33720-33760)"],
     "$id": 38847,
     "$reviewed": {
       "ar-EG": "e135814d",
@@ -19553,7 +19579,7 @@
     "de-DE": "Upgrade Pro jetzt zum Entsperren →",
     "fr-FR": "Mise à niveau Pro maintenant pour déverrouiller →",
     "ko-KR": "이제 프로를 업그레이드하여 잠금을 해제하십시오.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(34057-34074)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(34162-34179)"],
     "$id": 41141,
     "$reviewed": {
       "ar-EG": "253c0853",
@@ -19577,7 +19603,7 @@
     "de-DE": "Gemeinsame Suche nach Audio und Video",
     "fr-FR": "Recherche conjointe d'audio et de vidéo",
     "ko-KR": "오디오와 비디오의 공동 검색",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(35516-35526)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(35621-35631)"],
     "$id": 40937,
     "$reviewed": {
       "ar-EG": "89890a7c",
@@ -19601,7 +19627,7 @@
     "de-DE": "Priorisieren Sie die gemeinsame Abrufwarteschlange für Audio und Video",
     "fr-FR": "Donner la priorité à l’exécution de la file d’attente de récupération conjointe audio et vidéo",
     "ko-KR": "실행 중인 오디오 및 비디오 공동 검색 대기열의 우선순위 지정",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36116-36132)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36221-36237)"],
     "$id": 40938,
     "$reviewed": {
       "ar-EG": "6806ea78",
@@ -19626,8 +19652,8 @@
     "fr-FR": "Démarrer",
     "ko-KR": "시작",
     "$files": [
-      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36477-36483)",
-      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38465-38471)"
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36582-36588)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38570-38576)"
     ],
     "$id": 40939,
     "$reviewed": {
@@ -19653,7 +19679,7 @@
     "fr-FR": "Compréhension approfondie et résumé de la segmentation des longues vidéos",
     "ko-KR": "긴 영상에 대한 깊은 이해와 세분화 요약",
     "$files": [
-      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37492-37508)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37597-37613)",
       "src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(24923-24939)",
       "src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(5234-5250)",
       "src/renderer/components/settings/workspace/AvEnhanceSetupViews.tsx(8765-8781)"
@@ -19681,7 +19707,7 @@
     "de-DE": "Priorisieren Sie die Ausführung langer Warteschlangen für ausführliche Videoanalysen und Segmentierungszusammenfassungen",
     "fr-FR": "Donner la priorité à l’exécution de longues files d’attente de compréhension approfondie et de résumé de segmentation de vidéos",
     "ko-KR": "긴 비디오의 심층적인 이해 및 분할 요약 대기열 실행에 우선순위를 둡니다.",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38098-38120)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38203-38225)"],
     "$id": 40940,
     "$reviewed": {
       "ar-EG": "f22a6ce7",
@@ -19705,7 +19731,7 @@
     "de-DE": "Nicht abgeschlossen",
     "fr-FR": "Non terminé",
     "ko-KR": "완료되지 않음",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(39272-39279)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(39377-39384)"],
     "$id": 40941,
     "$reviewed": {
       "ar-EG": "f16a5c0c",
@@ -19729,7 +19755,7 @@
     "de-DE": "Abgeschlossen",
     "fr-FR": "Terminé",
     "ko-KR": "완료됨",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(39833-39840)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(39938-39945)"],
     "$id": 40942,
     "$reviewed": {
       "ar-EG": "bf5148ef",
@@ -19753,7 +19779,7 @@
     "de-DE": "Bereinigung abgeschlossen",
     "fr-FR": "Nettoyage terminé",
     "ko-KR": "정리 완료",
-    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40875-40884)"],
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40980-40989)"],
     "$id": 40943,
     "$reviewed": {
       "ar-EG": "492046b4",

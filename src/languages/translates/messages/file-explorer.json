@@ -1158,7 +1158,7 @@
     "de-DE": "ReadTextLimit gibt einen Fehler zurück",
     "fr-FR": "ReadTextLimit renvoie un échec",
     "ko-KR": "readTextLimit이 실패를 반환합니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36246-36268)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(38300-38322)"],
     "$id": 8149,
     "$reviewed": {
       "ar-EG": "786d23de",
@@ -1183,7 +1183,7 @@
     "fr-FR": "Impossible de lire le contenu du fichier",
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(36467-36479)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(38521-38533)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(10265-10277)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(3793-3805)"
     ],
@@ -1211,7 +1211,7 @@
     "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
     "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(37188-37216)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(39242-39270)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(8945-8973)"
     ],
     "$id": 21924,
@@ -1238,7 +1238,7 @@
     "fr-FR": "Échec de l'ouverture du fichier",
     "ko-KR": "파일을 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(37334-37344)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(39388-39398)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(9194-9204)"
     ],
     "$id": 21925,
@@ -1265,8 +1265,8 @@
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture vidéo",
     "ko-KR": "귀하의 브라우저는 비디오 재생을 지원하지 않습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(53635-53651)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(56188-56204)"
+      "src/renderer/components/file-explorer/FilePreview.tsx(55319-55335)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(57878-57894)"
     ],
     "$id": 10252,
     "$reviewed": {
@@ -1291,7 +1291,7 @@
     "de-DE": "Untertitel in Echtzeit erkennen...",
     "fr-FR": "Reconnaître les sous-titres en temps réel...",
     "ko-KR": "실시간으로 자막을 인식하는 중...",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(59627-59642)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(61317-61332)"],
     "$id": 35565
   },
   "正在实时识别与翻译字幕...": {
@@ -1304,7 +1304,7 @@
     "de-DE": "Untertitel in Echtzeit erkennen und Übersetzung...",
     "fr-FR": "Reconnaître et traduire les sous-titres en temps réel...",
     "ko-KR": "실시간으로 자막을 인식하고 번역합니다...",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(59668-59686)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(61358-61376)"],
     "$id": 35393
   },
   "已定位至匹配片段": {
@@ -1317,7 +1317,7 @@
     "de-DE": "Passendiges Fragment gefunden",
     "fr-FR": "Segment correspondante détectée",
     "ko-KR": "일치하는 필드로 이동",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(61812-61824)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(63502-63514)"],
     "$id": 20513,
     "$reviewed": {
       "ar-EG": "bd4ada32",
@@ -1341,7 +1341,7 @@
     "de-DE": "Fragment erneut abspielen",
     "fr-FR": "Rejouer le fragment",
     "ko-KR": "필드 재재생",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(62713-62723)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(64403-64413)"],
     "$id": 20514,
     "$reviewed": {
       "ar-EG": "0f765506",
@@ -1831,7 +1831,7 @@
       "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(10603-10612)",
       "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(14684-14693)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(5930-5939)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(8369-8378)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(8356-8365)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(5816-5825)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(8761-8770)"
     ],
@@ -1990,10 +1990,7 @@
     "de-DE": "Dateivorschau",
     "fr-FR": "Aperçu du fichier",
     "ko-KR": "파일 미리보기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileExplorerLayout/LayoutPanelFlightOverlay.tsx(4905-4913)",
-      "src/renderer/components/file-explorer/PreviewContentLazy.tsx(999-1007)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/PreviewContentLazy.tsx(999-1007)"],
     "$id": 39766,
     "$reviewed": {
       "ar-EG": "14a4d25a",
@@ -3736,7 +3733,7 @@
     "fr-FR": "Chronologie de l'étiquette",
     "ko-KR": "라벨 타임라인",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(59888-59897)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(61516-61525)",
       "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(22013-22022)"
     ],
     "$id": 40911,
@@ -3787,10 +3784,10 @@
     "fr-FR": "Cliquez pour passer au moment où cet écran apparaît",
     "ko-KR": "클릭하시면 이 화면이 나타나는 시간으로 이동합니다",
     "$files": [
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(24989-25007)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(26117-26135)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(28773-28791)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(31353-31371)"
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(24996-25014)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(26124-26142)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(28801-28819)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(31402-31420)"
     ],
     "$id": 37359,
     "$reviewed": {
@@ -3816,9 +3813,9 @@
     "fr-FR": "Texte",
     "ko-KR": "텍스트",
     "$files": [
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(26574-26580)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(29470-29476)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(32052-32058)"
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(26581-26587)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(29498-29504)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(32101-32107)"
     ],
     "$id": 35981,
     "$reviewed": {
@@ -3844,8 +3841,8 @@
     "fr-FR": "Besoin d’étiquettes de chronologie complète ?",
     "ko-KR": "전체 타임라인 라벨이 필요하신가요?",
     "$files": [
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(27409-27422)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(30107-30120)"
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(27416-27429)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(30135-30148)"
     ],
     "$id": 35567
   },
@@ -3895,6 +3892,150 @@
       "ko-KR": "e4f8053b",
       "pt-PT": "b879bdaa",
       "ru-RU": "ad054135"
+    }
+  },
+  "正在搜索...": {
+    "en-US": "Searching...",
+    "es-ES": "Buscando...",
+    "ar-EG": "البحث...",
+    "pt-PT": "À procura...",
+    "ru-RU": "Поисковый...",
+    "ja-JP": "検索中...",
+    "de-DE": "Suche...",
+    "fr-FR": "Chercher...",
+    "ko-KR": "검색...",
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25632-25643)"],
+    "$id": 21776,
+    "$reviewed": {
+      "ar-EG": "6d4c4204",
+      "de-DE": "a74cda3e",
+      "en-US": "ba2b5a5f",
+      "es-ES": "cc798cf1",
+      "fr-FR": "e1bc9d28",
+      "ja-JP": "f38e5923",
+      "ko-KR": "7ce859e0",
+      "pt-PT": "8cc41720",
+      "ru-RU": "a1e0d255"
+    }
+  },
+  "正在加载文件...": {
+    "en-US": "Loading files...",
+    "es-ES": "Cargando archivos...",
+    "ar-EG": "جارٍ تحميل الملفات...",
+    "pt-PT": "Carregando arquivos...",
+    "ru-RU": "Загрузка файлов...",
+    "ja-JP": "ファイルをロード中...",
+    "de-DE": "Dateien werden geladen...",
+    "fr-FR": "Chargement des fichiers...",
+    "ko-KR": "파일 로드 중...",
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25673-25686)"],
+    "$id": 22197,
+    "$reviewed": {
+      "ar-EG": "4d7e3424",
+      "de-DE": "18459b5b",
+      "en-US": "a4dd20b1",
+      "es-ES": "c68a7266",
+      "fr-FR": "9e3a60fa",
+      "ja-JP": "9944b48d",
+      "ko-KR": "2d812764",
+      "pt-PT": "74faad10",
+      "ru-RU": "19bd06f3"
+    }
+  },
+  "正在检索文件名、标签与深度多模态语义内容...": {
+    "en-US": "Retrieving file names, tags and deep multi-modal semantic content...",
+    "es-ES": "Recuperando nombres de archivos, etiquetas y contenido semántico multimodal profundo...",
+    "ar-EG": "استرداد أسماء الملفات والعلامات والمحتوى الدلالي العميق متعدد الوسائط...",
+    "pt-PT": "Recuperando nomes de arquivos, tags e conteúdo semântico multimodal profundo...",
+    "ru-RU": "Получение имен файлов, тегов и глубокого мультимодального семантического контента...",
+    "ja-JP": "ファイル名、タグ、詳細なマルチモーダル セマンティック コンテンツを取得しています...",
+    "de-DE": "Abrufen von Dateinamen, Tags und umfassenden multimodalen semantischen Inhalten ...",
+    "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
+    "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25872-25899)"],
+    "$id": 22198,
+    "$reviewed": {
+      "ar-EG": "7cc35705",
+      "de-DE": "5f4a003f",
+      "en-US": "368bd314",
+      "es-ES": "a2ab1511",
+      "fr-FR": "846c64f6",
+      "ja-JP": "a01e40b2",
+      "ko-KR": "5bc005b8",
+      "pt-PT": "d2b32f53",
+      "ru-RU": "867641a6"
+    }
+  },
+  "正在读取目录内容与文件元数据...": {
+    "en-US": "Reading directory contents and file metadata...",
+    "es-ES": "Leyendo contenidos de directorios y metadatos de archivos...",
+    "ar-EG": "قراءة محتويات الدليل وبيانات تعريف الملف...",
+    "pt-PT": "Lendo o conteúdo do diretório e os metadados do arquivo...",
+    "ru-RU": "Чтение содержимого каталога и метаданных файла...",
+    "ja-JP": "ディレクトリの内容とファイルのメタデータを読み取り中...",
+    "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
+    "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
+    "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25929-25950)"],
+    "$id": 22199,
+    "$reviewed": {
+      "ar-EG": "e9fe57d6",
+      "de-DE": "144a8dd1",
+      "en-US": "922c33e6",
+      "es-ES": "15ae2c57",
+      "fr-FR": "426434db",
+      "ja-JP": "138af6b6",
+      "ko-KR": "fb000379",
+      "pt-PT": "ba73a735",
+      "ru-RU": "a436fe2f"
+    }
+  },
+  "在此维度中未找到文件": {
+    "en-US": "File not found in this dimension",
+    "es-ES": "Archivo no encontrado en esta dimensión",
+    "ar-EG": "لم يتم العثور على الملف في هذا البعد",
+    "pt-PT": "Arquivo não encontrado nesta dimensão",
+    "ru-RU": "Файл не найден в этом измерении",
+    "ja-JP": "このディメンションにファイルが見つかりません",
+    "de-DE": "Datei in dieser Dimension nicht gefunden",
+    "fr-FR": "Fichier introuvable dans cette dimension",
+    "ko-KR": "이 차원에서 파일을 찾을 수 없습니다.",
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(26482-26496)"],
+    "$id": 7514,
+    "$reviewed": {
+      "ar-EG": "cbc03e2e",
+      "de-DE": "9b8f6fb0",
+      "en-US": "7e12c51d",
+      "es-ES": "5448cb3e",
+      "fr-FR": "89acbe0e",
+      "ja-JP": "62849f7c",
+      "ko-KR": "24f6ce0a",
+      "pt-PT": "bbb969de",
+      "ru-RU": "88aa7d0a"
+    }
+  },
+  "当前维度标签下暂无匹配文件，请选择其他维度分类。": {
+    "en-US": "There are no matching files under the current dimension label. Please select another dimension category.",
+    "es-ES": "No hay archivos coincidentes bajo la etiqueta de dimensión actual. Seleccione otra categoría de dimensión.",
+    "ar-EG": "لا توجد ملفات مطابقة ضمن تسمية البُعد الحالي. الرجاء تحديد فئة أبعاد أخرى.",
+    "pt-PT": "Não há arquivos correspondentes no rótulo de dimensão atual. Selecione outra categoria de dimensão.",
+    "ru-RU": "Под текущей меткой измерения нет соответствующих файлов. Пожалуйста, выберите другую категорию измерения.",
+    "ja-JP": "現在のディメンション ラベルの下に一致するファイルはありません。別のディメンション カテゴリを選択してください。",
+    "de-DE": "Unter der aktuellen Dimensionsbezeichnung gibt es keine passenden Dateien. Bitte wählen Sie eine andere Dimensionskategorie aus.",
+    "fr-FR": "Il n'existe aucun fichier correspondant sous l'étiquette de dimension actuelle. Veuillez sélectionner une autre catégorie de dimension.",
+    "ko-KR": "현재 측정기준 라벨 아래에 일치하는 파일이 없습니다. 다른 측정기준 카테고리를 선택하세요.",
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(26534-26562)"],
+    "$id": 7515,
+    "$reviewed": {
+      "ar-EG": "2e30a8df",
+      "de-DE": "4d2e3f40",
+      "en-US": "024ef682",
+      "es-ES": "337a7905",
+      "fr-FR": "75a07895",
+      "ja-JP": "414ea47c",
+      "ko-KR": "3476718e",
+      "pt-PT": "8181e48c",
+      "ru-RU": "848c0590"
     }
   },
   "输入新分组名称": {
@@ -4207,176 +4348,6 @@
       "ko-KR": "bf2f4994",
       "pt-PT": "9e0a4030",
       "ru-RU": "d5728167"
-    }
-  },
-  "正在搜索...": {
-    "en-US": "Searching...",
-    "es-ES": "Buscando...",
-    "ar-EG": "البحث...",
-    "pt-PT": "À procura...",
-    "ru-RU": "Поисковый...",
-    "ja-JP": "検索中...",
-    "de-DE": "Suche...",
-    "fr-FR": "Chercher...",
-    "ko-KR": "검색...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25632-25643)"],
-    "$id": 21776,
-    "$reviewed": {
-      "ar-EG": "6d4c4204",
-      "de-DE": "a74cda3e",
-      "en-US": "ba2b5a5f",
-      "es-ES": "cc798cf1",
-      "fr-FR": "e1bc9d28",
-      "ja-JP": "f38e5923",
-      "ko-KR": "7ce859e0",
-      "pt-PT": "8cc41720",
-      "ru-RU": "a1e0d255"
-    }
-  },
-  "正在加载文件...": {
-    "en-US": "Loading files...",
-    "es-ES": "Cargando archivos...",
-    "ar-EG": "جارٍ تحميل الملفات...",
-    "pt-PT": "Carregando arquivos...",
-    "ru-RU": "Загрузка файлов...",
-    "ja-JP": "ファイルをロード中...",
-    "de-DE": "Dateien werden geladen...",
-    "fr-FR": "Chargement des fichiers...",
-    "ko-KR": "파일 로드 중...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25673-25686)"],
-    "$id": 22197,
-    "$reviewed": {
-      "ar-EG": "4d7e3424",
-      "de-DE": "18459b5b",
-      "en-US": "a4dd20b1",
-      "es-ES": "c68a7266",
-      "fr-FR": "9e3a60fa",
-      "ja-JP": "9944b48d",
-      "ko-KR": "2d812764",
-      "pt-PT": "74faad10",
-      "ru-RU": "19bd06f3"
-    }
-  },
-  "正在检索文件名、标签与深度多模态语义内容...": {
-    "en-US": "Retrieving file names, tags and deep multi-modal semantic content...",
-    "es-ES": "Recuperando nombres de archivos, etiquetas y contenido semántico multimodal profundo...",
-    "ar-EG": "استرداد أسماء الملفات والعلامات والمحتوى الدلالي العميق متعدد الوسائط...",
-    "pt-PT": "Recuperando nomes de arquivos, tags e conteúdo semântico multimodal profundo...",
-    "ru-RU": "Получение имен файлов, тегов и глубокого мультимодального семантического контента...",
-    "ja-JP": "ファイル名、タグ、詳細なマルチモーダル セマンティック コンテンツを取得しています...",
-    "de-DE": "Abrufen von Dateinamen, Tags und umfassenden multimodalen semantischen Inhalten ...",
-    "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
-    "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25872-25899)"],
-    "$id": 22198,
-    "$reviewed": {
-      "ar-EG": "7cc35705",
-      "de-DE": "5f4a003f",
-      "en-US": "368bd314",
-      "es-ES": "a2ab1511",
-      "fr-FR": "846c64f6",
-      "ja-JP": "a01e40b2",
-      "ko-KR": "5bc005b8",
-      "pt-PT": "d2b32f53",
-      "ru-RU": "867641a6"
-    }
-  },
-  "正在读取目录内容与文件元数据...": {
-    "en-US": "Reading directory contents and file metadata...",
-    "es-ES": "Leyendo contenidos de directorios y metadatos de archivos...",
-    "ar-EG": "قراءة محتويات الدليل وبيانات تعريف الملف...",
-    "pt-PT": "Lendo o conteúdo do diretório e os metadados do arquivo...",
-    "ru-RU": "Чтение содержимого каталога и метаданных файла...",
-    "ja-JP": "ディレクトリの内容とファイルのメタデータを読み取り中...",
-    "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
-    "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
-    "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(25929-25950)"],
-    "$id": 22199,
-    "$reviewed": {
-      "ar-EG": "e9fe57d6",
-      "de-DE": "144a8dd1",
-      "en-US": "922c33e6",
-      "es-ES": "15ae2c57",
-      "fr-FR": "426434db",
-      "ja-JP": "138af6b6",
-      "ko-KR": "fb000379",
-      "pt-PT": "ba73a735",
-      "ru-RU": "a436fe2f"
-    }
-  },
-  "在此维度中未找到文件": {
-    "en-US": "File not found in this dimension",
-    "es-ES": "Archivo no encontrado en esta dimensión",
-    "ar-EG": "لم يتم العثور على الملف في هذا البعد",
-    "pt-PT": "Arquivo não encontrado nesta dimensão",
-    "ru-RU": "Файл не найден в этом измерении",
-    "ja-JP": "このディメンションにファイルが見つかりません",
-    "de-DE": "Datei in dieser Dimension nicht gefunden",
-    "fr-FR": "Fichier introuvable dans cette dimension",
-    "ko-KR": "이 차원에서 파일을 찾을 수 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(26482-26496)"],
-    "$id": 7514,
-    "$reviewed": {
-      "ar-EG": "cbc03e2e",
-      "de-DE": "9b8f6fb0",
-      "en-US": "7e12c51d",
-      "es-ES": "5448cb3e",
-      "fr-FR": "89acbe0e",
-      "ja-JP": "62849f7c",
-      "ko-KR": "24f6ce0a",
-      "pt-PT": "bbb969de",
-      "ru-RU": "88aa7d0a"
-    }
-  },
-  "当前维度标签下暂无匹配文件，请选择其他维度分类。": {
-    "en-US": "There are no matching files under the current dimension label. Please select another dimension category.",
-    "es-ES": "No hay archivos coincidentes bajo la etiqueta de dimensión actual. Seleccione otra categoría de dimensión.",
-    "ar-EG": "لا توجد ملفات مطابقة ضمن تسمية البُعد الحالي. الرجاء تحديد فئة أبعاد أخرى.",
-    "pt-PT": "Não há arquivos correspondentes no rótulo de dimensão atual. Selecione outra categoria de dimensão.",
-    "ru-RU": "Под текущей меткой измерения нет соответствующих файлов. Пожалуйста, выберите другую категорию измерения.",
-    "ja-JP": "現在のディメンション ラベルの下に一致するファイルはありません。別のディメンション カテゴリを選択してください。",
-    "de-DE": "Unter der aktuellen Dimensionsbezeichnung gibt es keine passenden Dateien. Bitte wählen Sie eine andere Dimensionskategorie aus.",
-    "fr-FR": "Il n'existe aucun fichier correspondant sous l'étiquette de dimension actuelle. Veuillez sélectionner une autre catégorie de dimension.",
-    "ko-KR": "현재 측정기준 라벨 아래에 일치하는 파일이 없습니다. 다른 측정기준 카테고리를 선택하세요.",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(26534-26562)"],
-    "$id": 7515,
-    "$reviewed": {
-      "ar-EG": "2e30a8df",
-      "de-DE": "4d2e3f40",
-      "en-US": "024ef682",
-      "es-ES": "337a7905",
-      "fr-FR": "75a07895",
-      "ja-JP": "414ea47c",
-      "ko-KR": "3476718e",
-      "pt-PT": "8181e48c",
-      "ru-RU": "848c0590"
-    }
-  },
-  "文件属性": {
-    "en-US": "File Properties",
-    "es-ES": "Propiedades del archivo",
-    "ar-EG": "خصائص الملف",
-    "pt-PT": "Propriedades do ficheiro",
-    "ru-RU": "Свойства файла",
-    "ja-JP": "ファイルのプロパティ",
-    "de-DE": "Dateiattribute",
-    "fr-FR": "Propriétés du fichier",
-    "ko-KR": "파일 속성",
-    "$files": [
-      "src/renderer/components/file-explorer/FileExplorerLayout/LayoutPanelFlightOverlay.tsx(4917-4925)"
-    ],
-    "$id": 39767,
-    "$reviewed": {
-      "ar-EG": "be65443d",
-      "de-DE": "b0ebba74",
-      "en-US": "7fa7b2bd",
-      "es-ES": "b7e4b8c8",
-      "fr-FR": "5499df16",
-      "ja-JP": "5b1d1999",
-      "ko-KR": "961e0780",
-      "pt-PT": "3f8f05e3",
-      "ru-RU": "ab6e7adf"
     }
   },
   "未解析到有效的图集页信息": {
@@ -6511,7 +6482,7 @@
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture audio",
     "ko-KR": "귀하의 브라우저는 오디오 재생을 지원하지 않습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(7967-7983)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(7954-7970)"
     ],
     "$id": 10253,
     "$reviewed": {
@@ -6537,7 +6508,7 @@
     "fr-FR": "Le fichier texte actuel est volumineux ({size}) et le système a tronqué les 100 000 premiers mots pour assurer la fluidité de l'affichage.",
     "ko-KR": "현재 텍스트 파일은 크기가 크며({size}) 시스템은 원활한 표시를 위해 처음 100,000단어를 잘랐습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9544-9592)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9531-9579)"
     ],
     "$id": 10306,
     "$reviewed": {
@@ -6563,7 +6534,7 @@
     "fr-FR": "Ouvrir le dossier complet",
     "ko-KR": "전체 파일 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9918-9928)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9905-9915)"
     ],
     "$id": 10307,
     "$reviewed": {
@@ -6589,7 +6560,7 @@
     "fr-FR": "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
     "ko-KR": "이 파일을 앱 내에서 재생할 수 없습니다. 외부 플레이어에서 열어 확인해 보세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(11890-11921)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(11877-11908)"
     ],
     "$id": 38916,
     "$reviewed": {
@@ -6615,7 +6586,7 @@
     "fr-FR": "Lire ce clip dans un lecteur externe",
     "ko-KR": "외부 플레이어에서 이 클립 재생",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12109-12124)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12096-12111)"
     ],
     "$id": 38917,
     "$reviewed": {
@@ -6630,6 +6601,21 @@
       "ru-RU": "90f28e8e"
     }
   },
+  "视频原语言自动识别不正确？请在浮动字幕工具栏修改语言": {
+    "en-US": "Is the original language of the video automatically recognized incorrectly? Please modify the language in the floating subtitle toolbar",
+    "es-ES": "¿Se reconoce automáticamente de forma incorrecta el idioma original del vídeo? Modifique el idioma en la barra de herramientas de subtítulos flotante",
+    "ar-EG": "هل تم التعرف تلقائيًا على اللغة الأصلية للفيديو بشكل غير صحيح؟ الرجاء تعديل اللغة في شريط أدوات الترجمة العائمة",
+    "pt-PT": "O idioma original do vídeo é reconhecido automaticamente de forma incorreta? Modifique o idioma na barra de ferramentas flutuante de legendas",
+    "ru-RU": "Исходный язык видео распознается автоматически неправильно? Пожалуйста, измените язык на панели инструментов плавающих субтитров.",
+    "ja-JP": "ビデオの元の言語は自動的に誤って認識されますか?フローティング字幕ツールバーで言語を変更してください",
+    "de-DE": "Wird die Originalsprache des Videos automatisch falsch erkannt? Bitte ändern Sie die Sprache in der schwebenden Untertitel-Symbolleiste",
+    "fr-FR": "La langue originale de la vidéo est-elle automatiquement reconnue de manière incorrecte ? Veuillez modifier la langue dans la barre d'outils des sous-titres flottants",
+    "ko-KR": "영상의 원래 언어가 자동으로 잘못 인식되나요? 플로팅 자막 툴바에서 언어를 수정해주세요",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28348-28378)"
+    ],
+    "$id": 36002
+  },
   "显示字幕": {
     "en-US": "Show subtitles",
     "es-ES": "Mostrar subtítulos",
@@ -6641,7 +6627,7 @@
     "fr-FR": "Afficher les sous-titres",
     "ko-KR": "자막 표시",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28549-28557)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(29942-29950)"
     ],
     "$id": 35397
   },
@@ -6656,7 +6642,7 @@
     "fr-FR": "Développez deux lignes de sous-titres",
     "ko-KR": "자막 두 줄 확장",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28583-28593)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(29976-29986)"
     ],
     "$id": 35398
   },
@@ -6671,7 +6657,7 @@
     "fr-FR": "Fermer les sous-titres",
     "ko-KR": "자막 닫기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(28597-28605)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(29990-29998)"
     ],
     "$id": 35399
   },
@@ -6686,7 +6672,7 @@
     "fr-FR": "Cliquez pour afficher uniquement les sous-titres traduits",
     "ko-KR": "번역된 자막만 보려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30738-30751)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32131-32144)"
     ],
     "$id": 41370,
     "$reviewed": {
@@ -6712,7 +6698,7 @@
     "fr-FR": "Cliquez pour afficher les sous-titres bilingues",
     "ko-KR": "이중 언어 자막을 표시하려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30755-30769)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32148-32162)"
     ],
     "$id": 41371,
     "$reviewed": {
@@ -6738,7 +6724,7 @@
     "fr-FR": "Bilingue",
     "ko-KR": "이중 언어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30962-30968)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32355-32361)"
     ],
     "$id": 41372,
     "$reviewed": {
@@ -6764,7 +6750,7 @@
     "fr-FR": "Traduction",
     "ko-KR": "번역",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(30972-30978)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32365-32371)"
     ],
     "$id": 35400
   },
@@ -6779,9 +6765,9 @@
     "fr-FR": "Langue originale",
     "ko-KR": "원어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31156-31164)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31315-31323)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31539-31547)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32549-32557)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32708-32716)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32932-32940)"
     ],
     "$id": 36016
   },
@@ -6796,7 +6782,7 @@
     "fr-FR": "Automatique",
     "ko-KR": "오토매틱",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31700-31706)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33093-33099)"
     ],
     "$id": 35402
   },
@@ -6811,7 +6797,7 @@
     "fr-FR": "Chinois",
     "ko-KR": "중국어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31752-31758)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33145-33151)"
     ],
     "$id": 35403,
     "$reviewed": {
@@ -6836,7 +6822,7 @@
     "fr-FR": "Anglais",
     "ko-KR": "영어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31804-31810)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33197-33203)"
     ],
     "$id": 35404,
     "$reviewed": {
@@ -6861,7 +6847,7 @@
     "fr-FR": "Japonais",
     "ko-KR": "일본어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31856-31862)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33249-33255)"
     ],
     "$id": 35405,
     "$reviewed": {
@@ -6886,7 +6872,7 @@
     "fr-FR": "Coréen",
     "ko-KR": "한국어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31908-31914)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33301-33307)"
     ],
     "$id": 35406,
     "$reviewed": {
@@ -6900,97 +6886,6 @@
       "ru-RU": "bf185993"
     }
   },
-  "法语": {
-    "en-US": "French",
-    "es-ES": "Francés",
-    "ar-EG": "فرنسي",
-    "pt-PT": "Francês",
-    "ru-RU": "Французский",
-    "ja-JP": "フランス語",
-    "de-DE": "Französisch",
-    "fr-FR": "Français",
-    "ko-KR": "프랑스어",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(31960-31966)"
-    ],
-    "$id": 35407,
-    "$reviewed": {
-      "ar-EG": "cc6fec45",
-      "de-DE": "a2091993",
-      "en-US": "44389f6a",
-      "es-ES": "ff222e74",
-      "fr-FR": "2ca514eb",
-      "ko-KR": "1466201e",
-      "pt-PT": "248e231f",
-      "ru-RU": "7e67ed1c"
-    }
-  },
-  "西语": {
-    "en-US": "Spanish",
-    "es-ES": "Español",
-    "ar-EG": "الأسبانية",
-    "pt-PT": "Espanhol",
-    "ru-RU": "испанский",
-    "ja-JP": "スペイン語",
-    "de-DE": "Spanisch",
-    "fr-FR": "Espagnol",
-    "ko-KR": "스페인어",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32012-32018)"
-    ],
-    "$id": 35408
-  },
-  "德语": {
-    "en-US": "German",
-    "es-ES": "Alemán",
-    "ar-EG": "الألمانية",
-    "pt-PT": "Alemão",
-    "ru-RU": "немецкий",
-    "ja-JP": "ドイツ語",
-    "de-DE": "Deutsch",
-    "fr-FR": "Allemand",
-    "ko-KR": "독일어",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32064-32070)"
-    ],
-    "$id": 35409,
-    "$reviewed": {
-      "ar-EG": "a21349c4",
-      "de-DE": "a6a77092",
-      "en-US": "da91388c",
-      "es-ES": "d52eb4d2",
-      "fr-FR": "f1dbd916",
-      "ko-KR": "f6b6a57c",
-      "pt-PT": "f3cc806a",
-      "ru-RU": "b10f9b42"
-    }
-  },
-  "俄语": {
-    "en-US": "Russian",
-    "es-ES": "Ruso",
-    "ar-EG": "الروسية",
-    "pt-PT": "Russo",
-    "ru-RU": "Русский",
-    "ja-JP": "ロシア",
-    "de-DE": "Russisch",
-    "fr-FR": "Russe",
-    "ko-KR": "러시아어",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32116-32122)"
-    ],
-    "$id": 35410,
-    "$reviewed": {
-      "ar-EG": "22a237c7",
-      "de-DE": "8e854ff7",
-      "en-US": "74ad93cb",
-      "es-ES": "d4ef4774",
-      "fr-FR": "e7fa7af0",
-      "ja-JP": "2b63917c",
-      "ko-KR": "368c0072",
-      "pt-PT": "18b540ad",
-      "ru-RU": "5537fc8e"
-    }
-  },
   "字幕字体大小": {
     "en-US": "Subtitle font size",
     "es-ES": "Tamaño de fuente de los subtítulos",
@@ -7002,8 +6897,8 @@
     "fr-FR": "Taille de la police des sous-titres",
     "ko-KR": "자막 글꼴 크기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32325-32335)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32625-32635)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33510-33520)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33810-33820)"
     ],
     "$id": 35411
   },
@@ -7018,7 +6913,7 @@
     "fr-FR": "Petit",
     "ko-KR": "작은",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32786-32791)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(33971-33976)"
     ],
     "$id": 35412
   },
@@ -7033,7 +6928,7 @@
     "fr-FR": "Moyen",
     "ko-KR": "중간",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32837-32842)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(34022-34027)"
     ],
     "$id": 35413,
     "$reviewed": {
@@ -7058,7 +6953,7 @@
     "fr-FR": "Grand",
     "ko-KR": "큰",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(32888-32893)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(34073-34078)"
     ],
     "$id": 35414
   },
@@ -7073,8 +6968,8 @@
     "fr-FR": "Image",
     "ko-KR": "그림",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(35200-35206)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44317-44323)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(36385-36391)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45945-45951)"
     ],
     "$id": 40921,
     "$reviewed": {
@@ -7100,7 +6995,7 @@
     "fr-FR": "Besoin de sous-titres bilingues ?",
     "ko-KR": "이중 언어 자막이 필요하십니까?",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(36599-36610)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(38054-38065)"
     ],
     "$id": 35568
   },
@@ -7115,7 +7010,7 @@
     "fr-FR": "Il n'y a pas de sous-titres pour la période actuelle",
     "ko-KR": "현재 기간에는 자막이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(36812-36823)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(38267-38278)"
     ],
     "$id": 40917,
     "$reviewed": {
@@ -7141,7 +7036,7 @@
     "fr-FR": "Masqué, cliquez pour agrandir",
     "ko-KR": "숨겨져 있습니다. 펼치려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(36999-37011)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(38454-38466)"
     ],
     "$id": 41374,
     "$reviewed": {
@@ -7167,8 +7062,8 @@
     "fr-FR": "Chronologie du contenu",
     "ko-KR": "콘텐츠 타임라인",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(41141-41150)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(58799-58808)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(42769-42778)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(60427-60436)"
     ],
     "$id": 41375,
     "$reviewed": {
@@ -7194,7 +7089,7 @@
     "fr-FR": "Mode d'affichage",
     "ko-KR": "디스플레이 모드",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(41329-41337)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(42957-42965)"
     ],
     "$id": 41376,
     "$reviewed": {
@@ -7220,7 +7115,7 @@
     "fr-FR": "Suivre",
     "ko-KR": "따르다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(41997-42003)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43625-43631)"
     ],
     "$id": 40918,
     "$reviewed": {
@@ -7246,7 +7141,7 @@
     "fr-FR": "Texte intégral",
     "ko-KR": "전문",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(42969-42975)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44597-44603)"
     ],
     "$id": 40919,
     "$reviewed": {
@@ -7271,7 +7166,7 @@
     "fr-FR": "Filtrage de contenu",
     "ko-KR": "콘텐츠 필터링",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43116-43124)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44744-44752)"
     ],
     "$id": 41377,
     "$reviewed": {
@@ -7297,7 +7192,7 @@
     "fr-FR": "Tous",
     "ko-KR": "전체",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(43741-43747)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(45369-45375)"
     ],
     "$id": 40920,
     "$reviewed": {
@@ -7323,9 +7218,9 @@
     "fr-FR": "Voix",
     "ko-KR": "목소리",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(44955-44961)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(49664-49670)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(52930-52936)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(46583-46589)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(51292-51298)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(54558-54564)"
     ],
     "$id": 40922,
     "$reviewed": {
@@ -7351,7 +7246,7 @@
     "fr-FR": "Musique/environnement",
     "ko-KR": "음악/환경",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(53768-53777)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(55396-55405)"
     ],
     "$id": 40923,
     "$reviewed": {
@@ -7377,7 +7272,7 @@
     "fr-FR": "Ambiance/humeur",
     "ko-KR": "분위기/기분",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(54340-54349)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(55968-55977)"
     ],
     "$id": 40924,
     "$reviewed": {
@@ -7403,7 +7298,7 @@
     "fr-FR": "Atmosphère",
     "ko-KR": "대기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(54833-54839)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(56461-56467)"
     ],
     "$id": 40925,
     "$reviewed": {
@@ -7429,8 +7324,8 @@
     "fr-FR": "Mouvement de caméra",
     "ko-KR": "카메라 무빙",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(55163-55169)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(55659-55665)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(56791-56797)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(57287-57293)"
     ],
     "$id": 40926,
     "$reviewed": {
@@ -7456,8 +7351,8 @@
     "fr-FR": "Étiquettes",
     "ko-KR": "태그",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(55998-56004)",
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(56470-56476)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(57626-57632)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(58098-58104)"
     ],
     "$id": 41378,
     "$reviewed": {
@@ -7483,7 +7378,7 @@
     "fr-FR": "Il n’existe aucun résumé de segment à l’heure actuelle.",
     "ko-KR": "현재 시점에는 세그먼트 요약이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(57023-57038)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(58651-58666)"
     ],
     "$id": 40928,
     "$reviewed": {
@@ -7509,7 +7404,7 @@
     "fr-FR": "Changement de chronologie vidéo",
     "ko-KR": "비디오 타임라인 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(57652-57663)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(59280-59291)"
     ],
     "$id": 40909,
     "$reviewed": {

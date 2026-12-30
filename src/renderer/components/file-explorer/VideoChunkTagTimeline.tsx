@@ -688,7 +688,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           onWheel={() => {
             userScrollPauseUntilRef.current = Date.now() + 4000
           }}
-          className="flex flex-col gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
+          className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-y-auto preview-scrollbar"
         >
           {chunkSlices.map((slice, sliceIdx) => {
             const isSliceActive = sliceIdx === activeChunkSliceIndex
@@ -770,7 +770,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           onWheel={() => {
             userScrollPauseUntilRef.current = Date.now() + 4000
           }}
-          className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
+          className="flex flex-wrap items-center content-start gap-1.5 flex-1 min-h-0 overflow-y-auto preview-scrollbar"
         >
           {timelineSliceTags.map((item, itemIdx) => {
             const isItemActive = itemIdx === activeTimelineSliceIndex
@@ -830,7 +830,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           onWheel={() => {
             userScrollPauseUntilRef.current = Date.now() + 4000
           }}
-          className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
+          className="flex flex-wrap items-center content-start gap-1.5 flex-1 min-h-0 overflow-y-auto preview-scrollbar"
         >
           {curatedTags.map(tag => {
             const tagSource = normalizeTagSource(tag.source)

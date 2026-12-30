@@ -8,6 +8,7 @@ import {
   findActiveStage3SegmentIndex,
   resolveFollowSubtitleDisplay,
   sanitizeStage3AudioField,
+  VideoFollowSubtitleBar,
   type Stage3TimelineSegment
 } from '../FilePreview/MediaPreviewSections'
 import { shouldUseTabbedVideoTimelines } from '../FilePreview/layout-utils'
@@ -371,13 +372,12 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
         expect(inner.getAttribute('data-layout-direction')).toBe('col')
       })
 
-      const tStyle = screen.getByTestId('video-chunk-tag-timeline').style.maxHeight
-      const mStyle = screen.getByTestId('preview-multimodal-box').style.maxHeight
-      const tH = parseInt(tStyle, 10)
-      const mH = parseInt(mStyle, 10)
-      expect(tH).toBeGreaterThanOrEqual(72)
-      expect(mH).toBeGreaterThanOrEqual(88)
-      expect(tH + mH + 8).toBeLessThanOrEqual(288)
+      expect(screen.getByTestId('video-side-panel').getAttribute('data-timeline-layout')).toBe(
+        'tabs'
+      )
+      expect(screen.getByTestId('video-side-panel').className).toContain('flex-1')
+      expect(screen.getByTestId('video-chunk-tag-timeline').style.maxHeight).toBe('')
+      expect(screen.getByTestId('preview-multimodal-box').style.maxHeight).toBe('')
     } finally {
       window.ResizeObserver = originalRO
       playSpy.mockRestore()
@@ -586,16 +586,16 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
         />
       )
 
-      // 标签时间轴更名生效
-      const tagTimeline = await screen.findByTestId('video-chunk-tag-timeline')
-      expect(tagTimeline.textContent).toContain('标签时间轴')
-      expect(tagTimeline.textContent).not.toContain('画面时间轴')
+      // 标签时间轴与内容时间轴同时存在时自动组合为 Tab 形式，Tab 栏显示更名后的名称
+      const tabBar = await screen.findByTestId('video-timelines-tab-bar')
+      expect(tabBar.textContent).toContain('标签时间轴')
+      expect(tabBar.textContent).not.toContain('画面时间轴')
+      expect(tabBar.textContent).toContain('内容时间轴')
+      expect(tabBar.textContent).not.toContain('影音时间轴')
 
-      // 内容时间轴更名生效且去掉外框（无 bg-muted/40 / border-border/50 卡片框）
+      // 内容时间轴去掉外框（无 bg-muted/40 / border-border/50 卡片框）
       const avBox = await screen.findByTestId('preview-multimodal-box')
       expect(avBox.getAttribute('data-av-timeline')).toBe('true')
-      expect(avBox.textContent).toContain('内容时间轴')
-      expect(avBox.textContent).not.toContain('影音时间轴')
       expect(avBox.className).not.toContain('bg-muted/40')
       expect(avBox.className).not.toContain('border-border/50')
 
@@ -617,8 +617,8 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
     }
   })
 
-  it('switches between tabbed and simultaneous timelines based on container space', async () => {
-    // 纯函数判定覆盖宽/窄/高/矮边界
+  it('always uses tabbed timelines when both exist and fills full vertical height without top blank', async () => {
+    // 已取消双时间轴同时堆叠显示：只要两者同时存在即始终为 Tab 模式，不论容器宽高
     expect(
       shouldUseTabbedVideoTimelines({
         hasTagTimeline: true,
@@ -627,7 +627,7 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
         containerWidth: 1000,
         containerHeight: 720
       })
-    ).toBe(false)
+    ).toBe(true)
     expect(
       shouldUseTabbedVideoTimelines({
         hasTagTimeline: true,
@@ -642,8 +642,8 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
         hasTagTimeline: true,
         hasAvTimeline: true,
         isSideBySide: false,
-        containerWidth: 360,
-        containerHeight: 560
+        containerWidth: 580,
+        containerHeight: 850
       })
     ).toBe(true)
     expect(
@@ -687,10 +687,10 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
         expect(screen.getByTestId('preview-multimodal-box')).toBeTruthy()
       })
 
-      // 紧凑空间 (360 x 520) -> 切为 Tab 模式，默认展示影音时间轴、隐藏标签时间轴
+      // 竖排高容器 (580 x 850) -> 依然为 Tab 模式，且视频贴顶不留白、时间轴占满剩余高度
       act(() => {
         roCallback?.(
-          [{ contentRect: { width: 360, height: 520 } as DOMRectReadOnly } as ResizeObserverEntry],
+          [{ contentRect: { width: 580, height: 850 } as DOMRectReadOnly } as ResizeObserverEntry],
           {} as ResizeObserver
         )
       })
@@ -700,6 +700,12 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
           'tabs'
         )
       })
+      const mediaInner = screen.getByTestId('preview-media-inner')
+      expect(mediaInner.className).toContain('flex-1')
+      expect(mediaInner.className).toContain('justify-start')
+      expect(mediaInner.className).not.toContain('my-auto')
+      expect(screen.getByTestId('video-side-panel').className).toContain('flex-1')
+      expect(screen.getByTestId('preview-multimodal-box').style.maxHeight).toBe('')
       expect(screen.getByTestId('video-timelines-tab-bar')).toBeTruthy()
       expect(screen.getByTestId('video-chunk-tag-timeline').classList.contains('hidden')).toBe(true)
       expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(false)
@@ -711,7 +717,7 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       )
       expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(true)
 
-      // 扩大至宽敞空间 (1100 x 720) -> 恢复双时间轴同显
+      // 扩大至宽敞空间 (1100 x 720) -> 仍保持 Tab 模式（已取消双时间轴同显）
       act(() => {
         roCallback?.(
           [
@@ -724,15 +730,18 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       })
 
       await waitFor(() => {
-        expect(screen.getByTestId('video-side-panel').getAttribute('data-timeline-layout')).toBe(
-          'stacked'
-        )
+        expect(
+          screen.getByTestId('preview-media-inner').getAttribute('data-layout-direction')
+        ).toBe('row')
       })
-      expect(screen.queryByTestId('video-timelines-tab-bar')).toBeNull()
+      expect(screen.getByTestId('video-side-panel').getAttribute('data-timeline-layout')).toBe(
+        'tabs'
+      )
+      expect(screen.getByTestId('video-timelines-tab-bar')).toBeTruthy()
       expect(screen.getByTestId('video-chunk-tag-timeline').classList.contains('hidden')).toBe(
         false
       )
-      expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(false)
+      expect(screen.getByTestId('preview-multimodal-box').classList.contains('hidden')).toBe(true)
     } finally {
       window.ResizeObserver = originalRO
       playSpy.mockRestore()
@@ -1163,6 +1172,64 @@ describe('Ticket 04: FilePreview Option A Dual-Track AV Timeline (AC-5)', () => 
       delete (window as any).electronAPI.subtitle
       delete (window as any).electronAPI.modularResource
       playSpy.mockRestore()
+    }
+  })
+
+  it('rotates recognizing status text with language-switch tip when onSourceLangChange is available', () => {
+    vi.useFakeTimers()
+    try {
+      const onSourceLangChange = vi.fn()
+      const { rerender } = render(
+        <VideoFollowSubtitleBar
+          segments={[]}
+          activeIndex={-1}
+          currentTimeSec={0}
+          isPrivate={false}
+          statusText="正在实时识别与翻译字幕..."
+          sourceLang="auto"
+          onSourceLangChange={onSourceLangChange}
+        />
+      )
+
+      expect(screen.getByTestId('video-follow-subtitle-status').textContent).toBe(
+        '正在实时识别与翻译字幕...'
+      )
+
+      act(() => {
+        vi.advanceTimersByTime(4000)
+      })
+      expect(screen.getByTestId('video-follow-subtitle-status').textContent).toBe(
+        '视频原语言自动识别不正确？请在浮动字幕工具栏修改语言'
+      )
+
+      act(() => {
+        vi.advanceTimersByTime(4000)
+      })
+      expect(screen.getByTestId('video-follow-subtitle-status').textContent).toBe(
+        '正在实时识别与翻译字幕...'
+      )
+
+      // 未提供语言切换回调时不轮播语言提示
+      rerender(
+        <VideoFollowSubtitleBar
+          segments={[]}
+          activeIndex={-1}
+          currentTimeSec={0}
+          isPrivate={false}
+          statusText="正在实时识别字幕..."
+        />
+      )
+      expect(screen.getByTestId('video-follow-subtitle-status').textContent).toBe(
+        '正在实时识别字幕...'
+      )
+      act(() => {
+        vi.advanceTimersByTime(8000)
+      })
+      expect(screen.getByTestId('video-follow-subtitle-status').textContent).toBe(
+        '正在实时识别字幕...'
+      )
+    } finally {
+      vi.useRealTimers()
     }
   })
 })

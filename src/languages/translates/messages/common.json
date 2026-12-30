@@ -844,8 +844,8 @@
       "src/renderer/components/common/FooterConfigTicker.tsx(5476-5482)",
       "src/renderer/components/common/FooterNoticeBanner.tsx(4824-4830)",
       "src/renderer/components/common/FooterNoticeBanner.tsx(4848-4854)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(11865-11871)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(11898-11904)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(11968-11974)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(12001-12007)",
       "src/renderer/components/common/QuickTranslatePopover.tsx(15122-15128)"
     ],
     "$id": 39465,
@@ -5302,8 +5302,8 @@
     "fr-FR": "Paquet d'installation introuvable, veuillez le télécharger à nouveau",
     "ko-KR": "설치 패키지를 찾을 수 없습니다. 다시 다운로드하세요.",
     "$files": [
-      "src/renderer/components/common/FooterUpdateStatus.tsx(10146-10162)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(9887-9903)"
+      "src/renderer/components/common/FooterUpdateStatus.tsx(10249-10265)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(9990-10006)"
     ],
     "$id": 40125,
     "$reviewed": {
@@ -5329,9 +5329,9 @@
     "fr-FR": "Nouvelle version prête",
     "ko-KR": "새 버전이 준비되었습니다",
     "$files": [
-      "src/renderer/components/common/FooterUpdateStatus.tsx(10751-10761)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(11583-11593)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(17491-17501)"
+      "src/renderer/components/common/FooterUpdateStatus.tsx(10854-10864)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(11686-11696)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(17594-17604)"
     ],
     "$id": 40014,
     "$reviewed": {
@@ -5357,9 +5357,9 @@
     "fr-FR": "Téléchargement de la nouvelle version en arrière-plan",
     "ko-KR": "백그라운드로 새 버전 다운로드 중",
     "$files": [
-      "src/renderer/components/common/FooterUpdateStatus.tsx(10765-10778)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(11597-11610)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(16978-16991)"
+      "src/renderer/components/common/FooterUpdateStatus.tsx(10868-10881)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(11700-11713)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(17081-17094)"
     ],
     "$id": 35046,
     "$reviewed": {
@@ -5384,7 +5384,7 @@
     "de-DE": "Firefly Chihiro v{version} wurde heruntergeladen. Sie können das Update sofort neu starten oder es beim nächsten Start automatisch anwenden.",
     "fr-FR": "Firefly Chihiro v{version} a été téléchargé. Vous pouvez redémarrer la mise à jour immédiatement ou l'appliquer automatiquement au prochain démarrage.",
     "ko-KR": "Firefly Chihiro v{version}가 다운로드되었습니다. 업데이트를 즉시 다시 시작하거나 다음 시작 시 자동으로 적용할 수 있습니다.",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12251-12296)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12354-12399)"],
     "$id": 36024
   },
   "萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。": {
@@ -5397,7 +5397,7 @@
     "de-DE": "Firefly AI Folder v{version} wurde erfolgreich heruntergeladen. Sie können sofort neu starten, um das Update anzuwenden, oder es beim nächsten Start automatisch anwenden.",
     "fr-FR": "Le téléchargement de Firefly AI Folder v{version} est terminé. Vous pouvez redémarrer immédiatement pour mettre à jour ou appliquer automatiquement la mise à jour au prochain démarrage.",
     "ko-KR": "Firefly AI Folder v{version} 다운로드 완료. 즉시 재시작하여 업데이트하거나 다음 시작 시 자동 적용할 수 있습니다.",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12389-12460)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12492-12563)"],
     "$id": 40015,
     "$reviewed": {
       "ar-EG": "44c9fa06",
@@ -5421,7 +5421,7 @@
     "de-DE": "Die neue Version wurde heruntergeladen. Starten Sie jetzt neu, um zu aktualisieren, oder sie wird beim nächsten Start automatisch angewendet.",
     "fr-FR": "La nouvelle version a été téléchargée. Redémarrez maintenant pour mettre à jour, sinon elle sera appliquée automatiquement au prochain démarrage.",
     "ko-KR": "새 버전이 다운로드되었습니다. 지금 다시 시작하여 업데이트하거나 다음 시작 시 자동으로 적용할 수 있습니다.",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12598-12630)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12701-12733)"],
     "$id": 40565,
     "$reviewed": {
       "ar-EG": "d7392524",
@@ -5445,7 +5445,7 @@
     "de-DE": "Erstelle nun das inkrementelle Delta-Updatepaket für die neueste Version v{version} für Sie...",
     "fr-FR": "Téléchargement du paquet de mise à jour différentielle incrémentielle v{version}...",
     "ko-KR": "최신 버전 v{version} 증분 차등 업데이트 패키지를 가져오는 중...",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12730-12766)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12833-12869)"],
     "$id": 40016,
     "$reviewed": {
       "ar-EG": "ecffab1e",
@@ -5469,7 +5469,7 @@
     "de-DE": "Das neueste inkrementelle Delta-Update-Paket wird heruntergeladen …",
     "fr-FR": "Téléchargement du dernier package de mise à jour différentielle incrémentielle...",
     "ko-KR": "최신 버전의 증분 차등 업데이트 패키지를 가져오는 중...",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12853-12877)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12956-12980)"],
     "$id": 40566,
     "$reviewed": {
       "ar-EG": "07702a3a",
@@ -5494,8 +5494,8 @@
     "fr-FR": "Afficher les mises à jour",
     "ko-KR": "업데이트 보기",
     "$files": [
-      "src/renderer/components/common/FooterUpdateStatus.tsx(14129-14137)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(14625-14633)"
+      "src/renderer/components/common/FooterUpdateStatus.tsx(14232-14240)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(14728-14736)"
     ],
     "$id": 40017,
     "$reviewed": {
@@ -5520,7 +5520,7 @@
     "de-DE": "Wirkt beim nächsten Start",
     "fr-FR": "Prise d'effet au prochain démarrage",
     "ko-KR": "다음 시작 시 적용",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(14851-14861)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(14954-14964)"],
     "$id": 40018,
     "$reviewed": {
       "ar-EG": "fc88f1d5",
@@ -5544,7 +5544,7 @@
     "de-DE": "Öffnen Sie das Installationspaket, um das Update abzuschließen",
     "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
     "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(15279-15292)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(15382-15395)"],
     "$id": 40019,
     "$reviewed": {
       "ar-EG": "230d0dd8",
@@ -5569,8 +5569,8 @@
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
     "$files": [
-      "src/renderer/components/common/FooterUpdateStatus.tsx(15825-15835)",
-      "src/renderer/components/common/FooterUpdateStatus.tsx(17515-17525)"
+      "src/renderer/components/common/FooterUpdateStatus.tsx(15928-15938)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(17618-17628)"
     ],
     "$id": 35049,
     "$reviewed": {
@@ -5595,7 +5595,7 @@
     "de-DE": "Neue Version v{version} wird im Hintergrund heruntergeladen",
     "fr-FR": "Téléchargement de la nouvelle version v{version} en arrière-plan",
     "ko-KR": "백그라운드에서 새 버전 v{version} 다운로드 중",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(16909-16933)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(17012-17036)"],
     "$id": 35045,
     "$reviewed": {
       "ar-EG": "fe69e08a",
@@ -5619,7 +5619,7 @@
     "de-DE": "Update wird heruntergeladen {percent}%",
     "fr-FR": "Téléchargement de la mise à jour {percent}%",
     "ko-KR": "업데이트 다운로드 중 {percent}%",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(17125-17144)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(17228-17247)"],
     "$id": 35047,
     "$reviewed": {
       "ar-EG": "9dd9381f",
@@ -5643,7 +5643,7 @@
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(17429-17442)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(17532-17545)"],
     "$id": 35048,
     "$reviewed": {
       "ar-EG": "0f70069e",
@@ -5667,7 +5667,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(19147-19167)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(19250-19270)"],
     "$id": 3263,
     "$reviewed": {
       "ar-EG": "aeebdf04",

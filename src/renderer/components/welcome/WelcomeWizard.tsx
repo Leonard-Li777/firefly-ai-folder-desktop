@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@src/languages'
 import { WelcomeStep1 } from './WelcomeStep1'
+import { WelcomeStepAlightOa } from './WelcomeStepAlightOa'
 import { WelcomeStep2PluginSetup } from './WelcomeStep2PluginSetup'
 import { WelcomeStep3PluginDir } from './WelcomeStep3PluginDir'
 import { WelcomeStep4InstallMethod } from './WelcomeStep4InstallMethod'
@@ -19,6 +20,8 @@ import { usePluginCenterStore } from '@stores/plugin-center-store'
 import { Header } from '../common/Header'
 import './welcome.css'
 import { captureEvent } from '../../lib/posthog'
+import { useAppRegion } from '../../lib/app-region'
+import { shouldRequireAlightOaPasscode } from '../../lib/community-audience'
 import { getEditionPolicy } from '../../../shared/edition/index'
 
 interface WelcomeWizardProps {
@@ -50,6 +53,7 @@ export function WelcomeWizard({
   onComplete
 }: WelcomeWizardProps) {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const { activeRegion } = useAppRegion()
   const [currentStep, setCurrentStep] = useState<WelcomeStepNumber>(initialStep)
 
   // 跨步骤共享选择结果
@@ -189,8 +193,15 @@ export function WelcomeWizard({
     onComplete?.()
   }
 
-  const hasPluginCenter = getEditionPolicy().hasCapability('plugin_center')
+  const editionPolicy = getEditionPolicy()
+  const hasPluginCenter = editionPolicy.hasCapability('plugin_center')
+  const hasCloudAccount = editionPolicy.hasCapability('cloud_account')
   const effectiveSkipPluginGate = Boolean(skipPluginGate) || !hasPluginCenter
+  const needsAlightOaStep = shouldRequireAlightOaPasscode({
+    hasCloudAccount,
+    region: activeRegion,
+    language: activeLanguage
+  })
 
   return (
     <div
@@ -202,7 +213,19 @@ export function WelcomeWizard({
       <div className="flex-1 min-h-0 overflow-hidden">
         {currentStep === 1 && (
           <WelcomeStep1
-            onNext={effectiveSkipPluginGate ? () => void handleFinish() : () => setCurrentStep(2)}
+            onNext={
+              effectiveSkipPluginGate
+                ? needsAlightOaStep
+                  ? () => setCurrentStep(2)
+                  : () => void handleFinish()
+                : () => setCurrentStep(2)
+            }
+          />
+        )}
+        {effectiveSkipPluginGate && needsAlightOaStep && currentStep === 2 && (
+          <WelcomeStepAlightOa
+            onBack={() => setCurrentStep(1)}
+            onVerified={() => void handleFinish()}
           />
         )}
         {!effectiveSkipPluginGate && currentStep === 2 && (

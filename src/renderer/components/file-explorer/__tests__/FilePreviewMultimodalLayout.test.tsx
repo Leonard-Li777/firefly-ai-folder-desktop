@@ -460,22 +460,25 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       expect(timeline.className).toContain('ph-mask')
       expect(timeline.style.maxHeight).toBe('')
 
-      // 宽容器 (>= 720px)：切换左右分栏，且仅时间轴时垂直居中紧贴内容不拉伸留白
+      // 宽容器 (>= 720px)：切换左右分栏，时间轴占满侧栏高度
       act(() => {
         resizeCallback([{ contentRect: { width: 820, height: 600 } }])
       })
       expect(inner.getAttribute('data-layout-direction')).toBe('row')
       expect(sidePanel.className).toContain('h-full')
-      expect(sidePanel.className).toContain('justify-center')
-      expect(timeline.className).toContain('max-h-full')
-      expect(timeline.className).not.toContain('flex-1')
+      expect(timeline.className).toContain('flex-1')
+      expect(timeline.className).toContain('min-h-0')
 
-      // 极窄容器 (< 440px)：切换上下布局并设置竖排 maxHeight，且不触发重挂载二次拉取
+      // 极窄容器 (< 440px)：切换上下布局，视频贴顶且时间轴占满剩余高度（不施加固定 maxHeight 截断），且不触发重挂载二次拉取
       act(() => {
         resizeCallback([{ contentRect: { width: 420, height: 600 } }])
       })
       expect(inner.getAttribute('data-layout-direction')).toBe('col')
-      expect(timeline.style.maxHeight).toBe('288px')
+      expect(inner.className).toContain('flex-1')
+      expect(inner.className).toContain('justify-start')
+      expect(sidePanel.className).toContain('flex-1')
+      expect(timeline.className).toContain('flex-1')
+      expect(timeline.style.maxHeight).toBe('')
       expect(fetcherMock).toHaveBeenCalledTimes(1)
 
       // 跨视频切换且标签数相同（1 -> 1）：video-side-panel 必须恢复可见而非锁死 hidden
@@ -501,7 +504,7 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
         />
       )
       expect(screen.queryByTestId('preview-multimodal-box')).toBeNull()
-      expect(screen.getByTestId('video-chunk-tag-timeline').style.maxHeight).toBe('288px')
+      expect(screen.getByTestId('video-chunk-tag-timeline').style.maxHeight).toBe('')
     } finally {
       window.ResizeObserver = originalRO
       api.getVideoChunkTagsByFilePath = prevFetcher

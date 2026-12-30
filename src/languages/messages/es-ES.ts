@@ -10657,8 +10657,6 @@ export default {
     '¡La activación de la cuenta y la vinculación del dispositivo se realizaron correctamente!',
   '32121':
     'La contraseña es incorrecta. Escanee el código QR para seguir la cuenta pública "{name}" e ingrese la contraseña de 4 dígitos en la respuesta automática.',
-  '32122':
-    'La contraseña es incorrecta, por favor revisa la respuesta automática de la cuenta oficial.',
   '32123': '¡Verificación oficial de la cuenta exitosa!',
   '32124': 'Por favor ingrese la dirección de correo electrónico común correcta',
   '32125': 'Por favor ingrese el código de verificación de correo electrónico de 6 dígitos',
@@ -10676,7 +10674,6 @@ export default {
   '32137': 'Computadora actual',
   '32138': 'Número de cola: ...',
   '32139': 'Actualizar código QR',
-  '32140': 'Sigue la cuenta oficial y completa la contraseña.',
   '32141': 'Código de verificación de correo electrónico',
   '32142': 'Error al cargar el código QR, busque y siga "{name}" en WeChat',
   '32143': '{name} Código QR de la cuenta oficial',
@@ -10969,20 +10966,6 @@ export default {
   '33497':
     'El motor inteligente local no pudo iniciarse correctamente. Haz clic en Reintentar o reinicia la aplicación.',
   '33498': 'Analizando el contenido del archivo ({processed}/{total})...',
-  '33499': 'Año {year}',
-  '33500': 'Año desconocido',
-  '33501': 'Mes desconocido',
-  '33502': 'Autor desconocido',
-  '33503': 'Ubicación desconocida',
-  '33504': 'Tono desconocido',
-  '33505': 'Idioma desconocido',
-  '33506': 'Otros proyectos',
-  '33507': 'Otros',
-  '33508': 'Proyecto predeterminado',
-  '33510':
-    'No se encontraron archivos coincidentes; se mantuvieron los {count} archivos para su visualización',
-  '33511': 'Resultados filtrados',
-  '33512': 'Archivos restantes',
   '33515': 'Activar ahora',
   '33517': '{{name}} y relacionados',
   '33518': 'Grupo fijado · {{count}} etiquetas',
@@ -11056,6 +11039,7 @@ export default {
   '33652': 'Editar la descripción de la estrategia de organización del directorio virtual actual',
   '33660':
     'El flujo de trabajo actual no contiene archivos de audio y video, y las siguientes configuraciones de dictado de voz no tendrán efecto.',
+  '33661': 'Otros',
   '34815':
     'El análisis de archivos en segundo plano se suspendió temporalmente y la potencia informática se utilizará primero para la clasificación actual y se reanudará automáticamente una vez finalizado.',
   '34816':
@@ -11515,7 +11499,6 @@ export default {
   '35399': 'Cerrar subtítulos',
   '35400': 'Traducción',
   '35402': 'Automático',
-  '35408': 'Español',
   '35411': 'Tamaño de fuente de los subtítulos',
   '35412': 'Pequeño',
   '35413': 'Medio',
@@ -12045,12 +12028,23 @@ export default {
   '35999': 'La lectura del directorio es lenta y las estadísticas aún no se han completado.',
   '36000':
     'Hay muchos archivos en el directorio actual o el disco está ocupado. Las estadísticas aún no se han completado. Puede seleccionar directamente el flujo de trabajo o volver a intentarlo más tarde.',
+  '36002':
+    '¿Se reconoce automáticamente de forma incorrecta el idioma original del vídeo? Modifique el idioma en la barra de herramientas de subtítulos flotante',
+  '36003':
+    'Agregue WeChat y deje un mensaje: Firefly Qianxun, lo invito a unirse al grupo WeChat para comunicarse',
+  '36004':
+    'El uso actual de la memoria de la tarjeta gráfica es elevado y se ha suspendido automáticamente. Aplicaciones con alto uso: {apps}, se recomienda cerrar e intentar nuevamente.',
   '36005':
     'El cambio de directorio actual se está procesando o esperando que el reinicio surta efecto y no se puede cambiar directamente por el momento; conserve el directorio actual y podrá cambiarlo en la configuración después de ingresar a la interfaz principal.',
   '36006':
     'Ya hay complementos o modelos instalados en el directorio actual, por lo que no se puede cambiar directamente durante la configuración inicial; conserve primero el directorio actual y migre a una nueva carpeta en Configuración tras entrar en la interfaz principal.',
   '36007':
     'Se detecta que ya hay complementos o modelos instalados en el directorio actual. El directorio no se puede cambiar directamente durante el asistente. Si necesita realizar un cambio, ingrese a la interfaz principal y migre en la configuración.',
+  '36008':
+    'La memoria de video disponible actualmente es insuficiente y la comprensión profunda de videos largos no se puede iniciar en este momento. Aplicaciones con alto uso: {apps}, se recomienda cerrar e intentar nuevamente.',
+  '36009':
+    'La contraseña es incorrecta, por favor revisa la respuesta automática de la cuenta oficial.',
+  '36010': 'Sigue la cuenta oficial y completa la contraseña.',
   '36011': 'Seleccionar todo e iniciar el análisis por lotes',
   '36012':
     'Actualmente no hay archivos seleccionados. ¿Quiere seleccionar todos los {count} elementos de la lista actual e iniciar el análisis por lotes?',
@@ -12059,6 +12053,9 @@ export default {
   '36015':
     'Haga clic en Análisis por lotes (si no está marcado, puede confirmar para seleccionar toda la lista actual)',
   '36016': 'Idioma original',
+  '36017':
+    'Después de seguir, haga clic en "Mensaje privado" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder "Contraseña" para obtenerla)',
+  '36018': 'Paso anterior',
   '36023':
     '[Convierta automáticamente grabaciones y videos a texto] Comprenda el contenido hablado en videos y grabaciones y extraiga subtítulos originales. Puede buscar directamente "quién dijo una determinada frase" (se requieren subtítulos originales y bilingües). Ligero y eficiente, puede funcionar sin problemas en una computadora normal.',
   '36024':
@@ -14292,8 +14289,6 @@ export default {
   '39095':
     '¡El código WeChat se ha escaneado correctamente! Escanee el código QR y siga la cuenta pública oficial para obtener la contraseña de 4 dígitos',
   '39096': 'Escanee y siga "{name}" en WeChat',
-  '39097':
-    'Después de seguir, haga clic en "Mensaje privado" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder "Contraseña" para obtenerla)',
   '39098': 'Ingrese la contraseña de 4 dígitos',
   '39100': 'Cambiar otra cuenta de WeChat',
   '39101': 'Código de invitación de amigo (opcional)',

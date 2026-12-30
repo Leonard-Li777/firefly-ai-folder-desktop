@@ -9,7 +9,7 @@
     "de-DE": "Für mehr Verzeichnisverwaltung und mehrere Arbeitsbereiche testen Sie bitte die Vollversion.",
     "fr-FR": "Pour plus de gestion d’annuaire et plusieurs espaces de travail, veuillez découvrir la version complète.",
     "ko-KR": "더 많은 디렉터리 관리와 여러 작업 공간을 원하시면 정식 버전을 경험해 보세요.",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1069-1090)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1121-1142)"],
     "$id": 35944
   },
   "批量智能整理与虚拟目录请体验完整版": {
@@ -22,7 +22,7 @@
     "de-DE": "Erleben Sie die Vollversion von Batch Intelligent Organization und Virtual Directory",
     "fr-FR": "Veuillez découvrir la version complète de l'organisation intelligente par lots et du répertoire virtuel",
     "ko-KR": "일괄 지능형 구성 및 가상 디렉터리 정식 버전을 경험해 보세요.",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1142-1163)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1194-1215)"],
     "$id": 35945
   },
   "更多精细敏感内容分级标签请体验完整版": {
@@ -35,7 +35,7 @@
     "de-DE": "Ausführlichere Klassifizierungsbezeichnungen für sensible Inhalte finden Sie in der Vollversion.",
     "fr-FR": "Pour des étiquettes de classification de contenu sensible plus détaillées, veuillez consulter la version complète.",
     "ko-KR": "더 자세한 민감한 콘텐츠 분류 라벨을 보려면 정식 버전을 경험해 보세요.",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1216-1238)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1268-1290)"],
     "$id": 35946
   },
   "双语字幕翻译请体验完整版": {
@@ -48,7 +48,7 @@
     "de-DE": "Bitte erleben Sie die Vollversion der zweisprachigen Untertitelübersetzung",
     "fr-FR": "Veuillez découvrir la version complète de la traduction bilingue des sous-titres",
     "ko-KR": "이중언어 자막 번역 풀버전을 경험해 보세요",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1290-1306)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1342-1358)"],
     "$id": 35947
   },
   "了解萤核智能文件夹完整版": {
@@ -61,7 +61,7 @@
     "de-DE": "Erfahren Sie mehr über die Vollversion von Firefly AI Folder",
     "fr-FR": "Découvrez la version complète de Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 정식 버전에 대해 알아보세요",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1359-1375)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1411-1427)"],
     "$id": 35948
   },
   "对比完整版全部能力": {
@@ -74,7 +74,7 @@
     "de-DE": "Vergleichen Sie alle Funktionen der Vollversion",
     "fr-FR": "Comparez toutes les fonctionnalités de la version complète",
     "ko-KR": "정식 버전의 모든 기능 비교",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1432-1445)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1484-1497)"],
     "$id": 35949
   },
   "了解完整版": {
@@ -87,7 +87,7 @@
     "de-DE": "Erfahren Sie die Vollversion",
     "fr-FR": "Apprenez la version complète",
     "ko-KR": "정식 버전 알아보기",
-    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(2892-2901)"],
+    "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(2974-2983)"],
     "$id": 35828
   },
   "Firefly 官方": {
@@ -3895,6 +3895,19 @@
       "ru-RU": "e6aea7a1"
     }
   },
+  "萤核智能文件夹支持双语字幕": {
+    "en-US": "Firefly smart folder supports bilingual subtitles",
+    "es-ES": "La Firefly AI Folder admite subtítulos bilingües",
+    "ar-EG": "يدعم Firefly AI Folder الترجمات ثنائية اللغة",
+    "pt-PT": "A Firefly AI Folder suporta legendas bilíngues",
+    "ru-RU": "Firefly AI Folder поддерживает двуязычные субтитры",
+    "ja-JP": "Firefly AI Folderは二か国語字幕をサポートします",
+    "de-DE": "Firefly AI Folder unterstützt zweisprachige Untertitel",
+    "fr-FR": "Le Firefly AI Folder prend en charge les sous-titres bilingues",
+    "ko-KR": "Firefly AI Folder는 이중 언어 자막을 지원합니다",
+    "$files": ["src/renderer/components/subtitle/BilingualSubtitleHint.tsx(1397-1414)"],
+    "$id": 35583
+  },
   "等待": {
     "en-US": "Wait",
     "es-ES": "Esperar",
@@ -5003,19 +5016,6 @@
       "pt-PT": "3ed83954",
       "ru-RU": "733e0ea1"
     }
-  },
-  "萤核智能文件夹支持双语字幕": {
-    "en-US": "Firefly smart folder supports bilingual subtitles",
-    "es-ES": "La Firefly AI Folder admite subtítulos bilingües",
-    "ar-EG": "يدعم Firefly AI Folder الترجمات ثنائية اللغة",
-    "pt-PT": "A Firefly AI Folder suporta legendas bilíngues",
-    "ru-RU": "Firefly AI Folder поддерживает двуязычные субтитры",
-    "ja-JP": "Firefly AI Folderは二か国語字幕をサポートします",
-    "de-DE": "Firefly AI Folder unterstützt zweisprachige Untertitel",
-    "fr-FR": "Le Firefly AI Folder prend en charge les sous-titres bilingues",
-    "ko-KR": "Firefly AI Folder는 이중 언어 자막을 지원합니다",
-    "$files": ["src/renderer/components/subtitle/BilingualSubtitleHint.tsx(1397-1414)"],
-    "$id": 35583
   },
   "开启自动更新失败，请稍后重试": {
     "en-US": "Failed to enable automatic updates, please try again later.",

@@ -33,8 +33,10 @@ import {
   ZHIHU_COMMUNITY_URL
 } from '../../lib/marketing-link'
 import { useAppRegion } from '../../lib/app-region'
+import { shouldUseCnCommunity } from '../../lib/community-audience'
 import { useConfigStore } from '../../stores/config-store'
-import { t } from '@app/languages'
+import i18nScope, { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
 import { compareVersions } from '@firefly/shared'
 import { EditionFeatureGate, EditionUpgradeLink, useEditionCapability } from '../edition'
 import {
@@ -92,9 +94,13 @@ const getOpenSourceNotices = () => [
 
 export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) => {
   const { activeRegion } = useAppRegion()
-  const isCn = activeRegion === 'cn'
+  const { activeLanguage } = useVoerkaI18n(i18nScope)
+  const isCnCommunity = shouldUseCnCommunity({
+    region: activeRegion,
+    language: activeLanguage
+  })
   const supportEmail = getSupportEmail(activeRegion)
-  const telegramChannelUrl = getTelegramChannelUrl(activeRegion)
+  const telegramChannelUrl = getTelegramChannelUrl(isCnCommunity ? 'cn' : 'intl')
   const [omniVersion, setOmniVersion] = React.useState<string>('')
   const [isCheckingUpdate, setIsCheckingUpdate] = React.useState(false)
   const [isStartingDownload, setIsStartingDownload] = React.useState(false)
@@ -617,7 +623,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 </h3>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {isCn && (
+                {isCnCommunity && (
                   <Button
                     type="button"
                     variant="outline"
@@ -636,7 +642,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                   className="h-7 text-xs px-2.5"
                   onClick={() => openExternalLink(telegramChannelUrl)}
                 >
-                  {isCn ? t('Telegram 中文频道') : t('Telegram 国际频道')}
+                  {isCnCommunity ? t('Telegram 中文频道') : t('Telegram 国际频道')}
                   <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
                 </Button>
                 <Button
@@ -655,7 +661,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                {isCn
+                {isCnCommunity
                   ? t('在 Telegram 中文频道底部点击「讨论」即可进入「萤核智能文件夹 Chat」交流群')
                   : t(
                       '在 Telegram 国际频道底部点击「Discuss」即可进入「Firefly_AI_Folder Chat」交流群'

@@ -21,6 +21,7 @@ import { Button } from '../ui/button'
 
 import { PaymentFlowDialog } from '../tier/PaymentFlowDialog'
 import { WechatQRDialog } from '../tier/WechatQRDialog'
+import { TelegramQRDialog } from '../tier/TelegramQRDialog'
 import { AboutDialog } from '../settings/about-dialog'
 import { ResourceContentionBanner } from './ResourceContentionBanner'
 import { BodyIndexRebuildingHint } from '../common/BodyIndexRebuildingHint'
@@ -41,6 +42,8 @@ import { getDevBuildLabel } from '../common/footer-display-helpers'
 import { markFirstAnalyzedAutoJumpDone } from '../../hooks/useFirstAnalyzedAutoJump'
 import { getEditionPolicy } from '../../../shared/edition'
 import { openExternalLink } from '../../lib/external-link'
+import { useAppRegion } from '../../lib/app-region'
+import { shouldUseIntlCommunity } from '../../lib/community-audience'
 
 interface DirectoryHeaderProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
@@ -280,7 +283,13 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
     const hasMultiWorkspace = editionPolicy.hasCapability('multi_workspace')
     const hasWorkflowEngine = editionPolicy.hasCapability('workflow_engine')
     const isAlightBrand = !hasOrganize
+    const { activeRegion } = useAppRegion()
+    const useIntlCommunity = shouldUseIntlCommunity({
+      region: activeRegion,
+      language: activeLanguage
+    })
     const [wechatQrOpen, setWechatQrOpen] = useState(false)
+    const [telegramQrOpen, setTelegramQrOpen] = useState(false)
     const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
     // 萤核千寻：顶部轮播固定使用本地预置品牌 Slogan 与实用小贴士，不从网络拉取消息
     const searchFreeTickerItems = useMemo<LatestNewsItem[]>(() => {
@@ -718,17 +727,21 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                   <button
                     type="button"
                     data-no-drag
-                    data-testid="header-wechat-group-btn"
-                    onClick={() => setWechatQrOpen(true)}
+                    data-testid={
+                      useIntlCommunity ? 'header-telegram-btn' : 'header-wechat-group-btn'
+                    }
+                    onClick={() =>
+                      useIntlCommunity ? setTelegramQrOpen(true) : setWechatQrOpen(true)
+                    }
                     style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                     className="no-drag group flex-shrink-0 h-7 px-2 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-150 cursor-pointer flex items-center gap-1.5 select-none active:scale-95"
-                    title={t('微信群')}
+                    title={useIntlCommunity ? 'Telegram' : t('微信群')}
                   >
                     <MaterialIcon
                       icon="forum"
                       className="text-sm leading-none text-muted-foreground group-hover:text-foreground transition-colors"
                     />
-                    <span>{t('微信群')}</span>
+                    <span>{useIntlCommunity ? 'Telegram' : t('微信群')}</span>
                   </button>
                   <button
                     type="button"
@@ -1710,7 +1723,12 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             <div className="h-full w-full bg-gradient-to-r from-transparent via-primary to-transparent animate-indeterminate-bar" />
           </div>
         )}
-        {!hasCloudAccount && <WechatQRDialog open={wechatQrOpen} onOpenChange={setWechatQrOpen} />}
+        {!hasCloudAccount && (
+          <>
+            <WechatQRDialog open={wechatQrOpen} onOpenChange={setWechatQrOpen} />
+            <TelegramQRDialog open={telegramQrOpen} onOpenChange={setTelegramQrOpen} />
+          </>
+        )}
         {!hasCloudAccount && aboutDialogOpen && (
           <AboutDialog open={aboutDialogOpen} onOpenChange={setAboutDialogOpen} />
         )}
