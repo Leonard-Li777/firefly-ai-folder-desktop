@@ -10,6 +10,41 @@ import type {
 import { ipcRenderer } from 'electron'
 import { logger } from './shared-context'
 
+type PreloadLogCategory = Parameters<typeof logger.warn>[0]
+const noopUnsubscribe = () => {}
+
+function describeCallbackType(callback: unknown): string {
+  if (callback === null) return 'null'
+  if (Array.isArray(callback)) return 'array'
+  return typeof callback
+}
+
+function warnInvalidIpcCallback(methodName: string, channel: string, callback: unknown): void {
+  logger.warn(
+    'IPC' as PreloadLogCategory,
+    `[preload/organize] ${methodName} ignored non-function callback`,
+    {
+      channel,
+      callbackType: describeCallbackType(callback),
+      stack: new Error(`Invalid callback for ${methodName} (${channel})`).stack
+    }
+  )
+}
+
+function registerSafeIpcListener<T>(
+  channel: string,
+  methodName: string,
+  callback: (payload: T) => void
+): () => void {
+  if (typeof callback !== 'function') {
+    warnInvalidIpcCallback(methodName, channel, callback)
+    return noopUnsubscribe
+  }
+  const handler = (_event: any, payload: T) => callback(payload)
+  ipcRenderer.on(channel, handler)
+  return () => ipcRenderer.removeListener(channel, handler)
+}
+
 export const organizeApi = {
   // 批量预处理工作台 (重命名、打标、查重、有效画像配置)
   organizeBatch: {
@@ -32,11 +67,8 @@ export const organizeApi = {
       }
     ): Promise<boolean> => ipcRenderer.invoke('delete-tag-globally', dimensionId, tagName, options),
     scanDuplicates: (options: any): Promise<any[]> => ipcRenderer.invoke('duplicate:scan', options),
-    onScanProgress: (callback: (data: any) => void): (() => void) => {
-      const handler = (_: any, data: any) => callback(data)
-      ipcRenderer.on('duplicate:scan-progress', handler)
-      return () => ipcRenderer.removeListener('duplicate:scan-progress', handler)
-    },
+    onScanProgress: (callback: (data: any) => void): (() => void) =>
+      registerSafeIpcListener('duplicate:scan-progress', 'organizeBatch.onScanProgress', callback),
     trashDuplicates: (filePaths: string[]): Promise<any> =>
       ipcRenderer.invoke('duplicate:trash', filePaths),
     executeStrategyFix: (
@@ -209,11 +241,12 @@ export const organizeApi = {
         virtualDirectoryId,
         workspacePath
       ),
-    onReorganizeProgress: (callback: (progress: any) => void) => {
-      const handler = (_event: any, payload: any) => callback(payload)
-      ipcRenderer.on('virtual-directory/reorganize-progress', handler)
-      return () => ipcRenderer.removeListener('virtual-directory/reorganize-progress', handler)
-    }
+    onReorganizeProgress: (callback: (progress: any) => void) =>
+      registerSafeIpcListener(
+        'virtual-directory/reorganize-progress',
+        'virtualDirectory.onReorganizeProgress',
+        callback
+      )
   },
 
   // AI分析结果查询
@@ -291,12 +324,12 @@ export const organizeApi = {
     },
     onDimensionGroupsPatched: (
       callback: (event: DimensionGroupsPatchEvent) => void
-    ): (() => void) => {
-      const handler = (_: any, data: DimensionGroupsPatchEvent) => callback(data)
-      ipcRenderer.on('analyzed-directory/dimension-groups-patched', handler)
-      return () =>
-        ipcRenderer.removeListener('analyzed-directory/dimension-groups-patched', handler)
-    },
+    ): (() => void) =>
+      registerSafeIpcListener(
+        'analyzed-directory/dimension-groups-patched',
+        'analyzedDirectory.onDimensionGroupsPatched',
+        callback
+      ),
     applyPanClusterOverride: (params: {
       workspaceId: string | number
       rootGroupCode: string
@@ -436,11 +469,12 @@ export const organizeApi = {
         processedFiles: number
         totalFiles: number
       }) => void
-    ) => {
-      const handler = (_event: any, progress: any) => callback(progress)
-      ipcRenderer.on('organize-real-directory/cosine-progress', handler)
-      return () => ipcRenderer.removeListener('organize-real-directory/cosine-progress', handler)
-    },
+    ) =>
+      registerSafeIpcListener(
+        'organize-real-directory/cosine-progress',
+        'organizeRealDirectory.onCosineProgress',
+        callback
+      ),
     onSmartClusterProgress: (
       callback: (progress: {
         taskId: string
@@ -449,12 +483,12 @@ export const organizeApi = {
         completed: number
         total: number
       }) => void
-    ) => {
-      const handler = (_event: any, progress: any) => callback(progress)
-      ipcRenderer.on('organize-real-directory/smart-cluster-progress', handler)
-      return () =>
-        ipcRenderer.removeListener('organize-real-directory/smart-cluster-progress', handler)
-    },
+    ) =>
+      registerSafeIpcListener(
+        'organize-real-directory/smart-cluster-progress',
+        'organizeRealDirectory.onSmartClusterProgress',
+        callback
+      ),
     smartClusterHac: (params: {
       workspaceId?: number
       workspaceDirectoryPath?: string
@@ -504,18 +538,20 @@ export const organizeApi = {
       ipcRenderer.invoke('organize-real-directory/undo-session', params),
     deleteSession: (params: { workspaceDirectoryPath: string; sessionId: string }) =>
       ipcRenderer.invoke('organize-real-directory/delete-session', params),
-    onProgressUpdate: (callback: (progress: any) => void) => {
-      const handler = (_event: any, progress: any) => callback(progress)
-      ipcRenderer.on('organize-progress-update', handler)
-      return () => ipcRenderer.removeListener('organize-progress-update', handler)
-    },
+    onProgressUpdate: (callback: (progress: any) => void) =>
+      registerSafeIpcListener(
+        'organize-progress-update',
+        'organizeRealDirectory.onProgressUpdate',
+        callback
+      ),
 
     // 添加进度监听
-    onPlanProgress: (callback: (progress: any) => void) => {
-      ipcRenderer.on('organize-plan-progress', (_event, progress) => {
-        callback(progress)
-      })
-    },
+    onPlanProgress: (callback: (progress: any) => void) =>
+      registerSafeIpcListener(
+        'organize-plan-progress',
+        'organizeRealDirectory.onPlanProgress',
+        callback
+      ),
 
     // 添加移除监听器的方法
     removePlanProgressListener: () => {
@@ -532,6 +568,10 @@ export const organizeApi = {
 
   // AI分类通信
   onAIClassificationRequest: (callback: (event: any, request: any) => void) => {
+    if (typeof callback !== 'function') {
+      warnInvalidIpcCallback('onAIClassificationRequest', 'ai-classification-request', callback)
+      return noopUnsubscribe
+    }
     const handler = (_event: any, request: any) => callback(_event, request)
     ipcRenderer.on('ai-classification-request', handler)
     return () => ipcRenderer.removeListener('ai-classification-request', handler)
