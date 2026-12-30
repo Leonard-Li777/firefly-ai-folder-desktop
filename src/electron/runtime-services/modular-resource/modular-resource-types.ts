@@ -27,6 +27,12 @@ export interface IModularResourceService {
     resetDownloads: string[]
   }>
 
+  /** 对齐 builtin_modules 与共享资源的绑定关系 */
+  reconcileBuiltinModuleBindingsSync?(): void
+
+  /** 轻量异步磁盘逆向自愈（共享物理资产目录跨区域切换与冷启动竞态兜底） */
+  healInstalledModulesFromDisk?(): Promise<string[]>
+
   /** 增量同步插件目录元数据（满足 IN-04：remote.catalog_version < local.catalog_version 时忽略并告警；离线静默兜底） */
   syncCatalog(entries: CatalogModuleEntry[]): Promise<{
     updated: number

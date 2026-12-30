@@ -154,6 +154,64 @@ describe('modular-resource IPC dbReady 启动门闸防竞态', () => {
     ])
   })
 
+  it('modular-resource:list 带非引擎 category 过滤时不误触发磁盘逆向自愈', async () => {
+    initStartupGates({ bypassAll: true })
+
+    const listModules = vi.fn(() => [])
+    const reconcileBuiltinModuleBindingsSync = vi.fn()
+    const healInstalledModulesFromDisk = vi.fn(async () => ['engine_gemma_unified'])
+
+    registerModularResourceIpcHandlers({
+      listModules,
+      reconcileBuiltinModuleBindingsSync,
+      healInstalledModulesFromDisk
+    } as any)
+
+    const listHandler = handlers.get('modular-resource:list')!
+    const modules = await listHandler({}, { scope: 'installed', category: 'perception' })
+
+    expect(modules).toEqual([])
+    expect(reconcileBuiltinModuleBindingsSync).not.toHaveBeenCalled()
+    expect(healInstalledModulesFromDisk).not.toHaveBeenCalled()
+  })
+
+  it('modular-resource:list 带 category=ai-engine 过滤时正常触发磁盘逆向自愈', async () => {
+    initStartupGates({ bypassAll: true })
+
+    let healed = false
+    const listModules = vi.fn(() =>
+      healed
+        ? [
+            {
+              id: 'engine_gemma_unified',
+              capability_slot: 'base_embedding',
+              install_state: 'active'
+            }
+          ]
+        : []
+    )
+    const reconcileBuiltinModuleBindingsSync = vi.fn()
+    const healInstalledModulesFromDisk = vi.fn(async () => {
+      healed = true
+      return ['engine_gemma_unified']
+    })
+
+    registerModularResourceIpcHandlers({
+      listModules,
+      reconcileBuiltinModuleBindingsSync,
+      healInstalledModulesFromDisk
+    } as any)
+
+    const listHandler = handlers.get('modular-resource:list')!
+    const modules = await listHandler({}, { scope: 'installed', category: 'ai-engine' })
+
+    expect(reconcileBuiltinModuleBindingsSync).toHaveBeenCalledTimes(1)
+    expect(healInstalledModulesFromDisk).toHaveBeenCalledTimes(1)
+    expect(modules).toEqual([
+      { id: 'engine_gemma_unified', capability_slot: 'base_embedding', install_state: 'active' }
+    ])
+  })
+
   it('install/uninstall/update-state/reconcile 等写入型 IPC 同样受 dbReady 门闸保护', async () => {
     initStartupGates({ bypassAll: false })
 

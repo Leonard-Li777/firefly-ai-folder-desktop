@@ -567,10 +567,15 @@ describe('ModularResourceService 无库首装暂存态与延迟建库交接', ()
       .get('engine_gemma_unified') as { install_state: string }
     expect(beforeGemma.install_state).toBe('not_installed')
 
-    const healed = await service.healInstalledModulesFromDisk()
-    expect(healed).toEqual(
+    // 并发双调单飞保护：共享同一次 in-flight 执行，绝不把已激活的首选底座误降级为 installed_inactive
+    const [healedA, healedB] = await Promise.all([
+      service.healInstalledModulesFromDisk(),
+      service.healInstalledModulesFromDisk()
+    ])
+    expect(healedA).toEqual(
       expect.arrayContaining(['engine_gemma_unified', 'engine_classic_light', 'perception_nsfw'])
     )
+    expect(healedB).toEqual(healedA)
 
     const gemmaRow = realDb
       .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
@@ -598,6 +603,58 @@ describe('ModularResourceService 无库首装暂存态与延迟建库交接', ()
       module_id: 'engine_gemma_unified',
       text_dim: 768,
       image_dim: 768,
+      status: 'serving'
+    })
+  })
+
+  it('AC 12: embedding_epochs 已存在非 serving 的 epoch=1 时，磁盘逆向自愈递增分配 epoch=2 不抛主键冲突', async () => {
+    const realDb = createFreshRealDb()
+    dbsToClose.push(realDb)
+    const service = new ModularResourceService({
+      db: realDb,
+      baseDir: tmpRoot,
+      pluginsRootDir: pluginsRoot
+    })
+    servicesToCleanup.push(service)
+    service.setConfigOrchestrator({
+      getValue: (key: string) => {
+        if (key === 'AI_EMBEDDING_PROFILE') return 'gemma_unified'
+        if (key === 'DEFAULT_LANGUAGE') return 'en-US'
+        return undefined
+      },
+      updateValue: async () => {}
+    })
+    service.ensureDefaultSeeds()
+
+    // 预先插入一条 retired 的 epoch=1
+    service.getDao().epochs.createEpochSync({
+      epoch: 1,
+      module_id: 'engine_classic_light',
+      text_dim: 384,
+      image_dim: 512,
+      status: 'retired',
+      reindex_cursor: null
+    })
+
+    const { BUILTIN_PLUGIN_CATALOG_META } = await import('@firefly/shared')
+    const meta = BUILTIN_PLUGIN_CATALOG_META['embeddinggemma-2-onnx']
+    const dir = path.join(pluginsRoot, '_shared', meta.sharedSubDir)
+    fs.mkdirSync(dir, { recursive: true })
+    const minBytes = Math.max(meta.minPrimaryFileBytes ?? 0, 128 * 1024) + 1024
+    fs.writeFileSync(path.join(dir, 'current.json'), JSON.stringify({ activeFile: 'model.ffp' }))
+    fs.writeFileSync(path.join(dir, 'model.ffp'), Buffer.alloc(minBytes, 1))
+    fs.writeFileSync(path.join(dir, '.ready.json'), JSON.stringify({ version: '1.0.0' }))
+
+    service.reconcileBuiltinModuleBindingsSync()
+    const healed = await service.healInstalledModulesFromDisk()
+    expect(healed).toContain('engine_gemma_unified')
+
+    const servingRow = realDb
+      .prepare("SELECT epoch, module_id, status FROM embedding_epochs WHERE status = 'serving'")
+      .get() as { epoch: number; module_id: string; status: string } | undefined
+    expect(servingRow).toEqual({
+      epoch: 2,
+      module_id: 'engine_gemma_unified',
       status: 'serving'
     })
   })

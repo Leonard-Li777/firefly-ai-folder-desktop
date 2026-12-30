@@ -173,6 +173,7 @@ export class ModularResourceService
   implements IModularResourceService
 {
   private static instance: ModularResourceService | null = null
+  protected healDiskInFlightPromise: Promise<string[]> | null = null
 
   static getInstance(): ModularResourceService {
     if (!ModularResourceService.instance) {

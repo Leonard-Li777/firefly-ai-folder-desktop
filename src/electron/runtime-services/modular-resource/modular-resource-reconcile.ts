@@ -715,8 +715,16 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
 
   // 2.5 逆向自愈同目录跨区域切换（CN <-> INTL 共用 userData/modules/_shared 但主库按区域隔离）：
   // 若资源物理资产已在磁盘完整就绪，但当前区域库中 builtin_modules 仍为 not_installed，
-  // 自动按独占槽位约束与共享 AI_EMBEDDING_PROFILE 偏好逆向收录为 active / installed_inactive 并补齐 Epoch 1。
-  await mrReconcileHealInstalledModulesFromDisk(host)
+  // 自动按独占槽位约束与共享 AI_EMBEDDING_PROFILE 偏好逆向收录为 active / installed_inactive 并补齐 serving epoch。
+  try {
+    await mrReconcileHealInstalledModulesFromDisk(host)
+  } catch (healErr) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      '[ModularResource] 启动对账阶段磁盘逆向自愈异常（非致命，继续后续对账）:',
+      healErr
+    )
+  }
 
   // 3. 启动期离线总包两阶段对账自愈与后台 Dry-Run 校验队列
   try {
@@ -939,17 +947,36 @@ export function mrReconcileRecordDownloadProgress(
 }
 
 /**
+ * @oss-thin-shell: 公开仓插件生命周期与本地 DB 状态对账薄壳；资产元数据与物理校验规则全部委派给 @firefly/shared（BUILTIN_PLUGIN_CATALOG_META / PluginPathResolver）。
+ *
  * 轻量异步磁盘逆向自愈：
  * 适用于 CN / INTL 共用同一 userData（共享 modules/_shared 物理资产）但主库按区域隔离的场景，
  * 以及欢迎向导门禁（modular-resource:list）早于 initializeFullServices 完成时的冷启动竞态兜底。
  *
  * 契约：
- * - 零外网、零子进程，仅做本地目录存在性校验与短事务 DB 更新；
- * - 严守独占槽位（ux_exclusive_active_slot）：同槽位已有 active 时新收录模块标为 installed_inactive；
+ * - 单飞互斥（in-flight promise guard）：并发触发共享同一次执行，防独占槽位误降级与重复扫盘；
+ * - 零外网、零子进程，仅做异步本地目录校验与短事务 DB 更新；
+ * - 严守独占槽位（ux_exclusive_active_slot）：写入前重读最新 install_state，同槽位已有 active 时新收录模块标为 installed_inactive；
  * - base_embedding 优先按共享 ConfigOrchestrator 的 AI_EMBEDDING_PROFILE 决定激活底座（默认 engine_gemma_unified），
- *   并在无 serving epoch 时幂等补建 Epoch 1。
+ *   并在无 serving/building epoch 时按 MAX(epoch)+1 幂等补建新代际。
  */
 export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promise<string[]> {
+  if (host.healDiskInFlightPromise) {
+    return host.healDiskInFlightPromise
+  }
+
+  const runPromise = runHealInstalledModulesFromDisk(host)
+  host.healDiskInFlightPromise = runPromise
+  try {
+    return await runPromise
+  } finally {
+    if (host.healDiskInFlightPromise === runPromise) {
+      host.healDiskInFlightPromise = null
+    }
+  }
+}
+
+async function runHealInstalledModulesFromDisk(host: any): Promise<string[]> {
   const baseDir: string = host.getBaseDir()
   const pluginsRootDir: string = host.getPluginsRootDir()
 
@@ -989,7 +1016,12 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
     let targetAbsPath: string
     try {
       targetAbsPath = host.resolvePhysicalPath(res.target_local_path)
-    } catch {
+    } catch (pathErr) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[ModularResource] 逆向自愈解析资源物理路径失败，已跳过: ${res.resource_id}`,
+        pathErr
+      )
       continue
     }
     if (!(await existsAsync(targetAbsPath))) continue
@@ -997,10 +1029,14 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
     let files: string[]
     try {
       files = await fsp.readdir(targetAbsPath)
-    } catch {
+    } catch (readErr) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[ModularResource] 逆向自愈读取资源目录失败，已跳过: ${res.resource_id}`,
+        readErr
+      )
       continue
     }
-    const nonHidden = files.filter(f => !f.startsWith('.'))
     const catalogMeta = (
       BUILTIN_PLUGIN_CATALOG_META as Record<
         string,
@@ -1010,15 +1046,15 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
         }
       >
     )[res.resource_id]
-    const filesValid = catalogMeta
+    const isReady = catalogMeta
       ? await PluginPathResolver.checkRequiredFileGroupsAsync(
           targetAbsPath,
           catalogMeta.requiredFileGroups,
           catalogMeta.minPrimaryFileBytes
         )
-      : nonHidden.length > 0
+      : hasAnyReadyMarkerFile(files)
 
-    if (filesValid && (hasAnyReadyMarkerFile(files) || nonHidden.length > 0)) {
+    if (isReady) {
       dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256 || undefined)
     }
   }
@@ -1053,7 +1089,12 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
       try {
         const modAbsPath = host.resolvePhysicalPath(mod.install_path)
         if (!(await existsAsync(modAbsPath))) continue
-      } catch {
+      } catch (modPathErr) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[ModularResource] 逆向自愈解析模块安装路径失败，已跳过: ${mod.id}`,
+          modPathErr
+        )
         continue
       }
     }
@@ -1078,7 +1119,12 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
       try {
         const resAbsPath = host.resolvePhysicalPath(res.target_local_path)
         resExists = await existsAsync(resAbsPath)
-      } catch {
+      } catch (resPathErr) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[ModularResource] 逆向自愈校验绑定资源路径失败: ${res.resource_id}`,
+          resPathErr
+        )
         resExists = false
       }
       if (res.download_state !== 'completed' || !resExists) {
@@ -1119,6 +1165,12 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
 
   const healedModules: string[] = []
   for (const { mod, needsClassicMobileClipBackfill } of candidates) {
+    // 跨越异步磁盘校验后重读最新 DB 状态，防止并发安装/卸载/自愈覆写或误降级已激活模块
+    const latestMod = dao.modules.findByIdSync?.(mod.id)
+    if (latestMod && latestMod.install_state !== 'not_installed') {
+      continue
+    }
+
     const slot = mod.capability_slot
     const isExclusive = isExclusiveCapabilitySlot(slot)
     const existingActive = isExclusive && slot ? dao.modules.findActiveBySlotSync(slot) : null
@@ -1130,16 +1182,33 @@ export async function mrReconcileHealInstalledModulesFromDisk(host: any): Promis
 
     if (targetState === 'active' && slot === 'base_embedding') {
       const servingEpoch = dao.epochs?.findServingEpochSync?.()
-      if (!servingEpoch && dao.epochs?.createEpochSync) {
-        const isClassic = mod.id.includes('classic')
-        dao.epochs.createEpochSync({
-          epoch: 1,
-          module_id: mod.id,
-          text_dim: isClassic ? 384 : 768,
-          image_dim: isClassic ? 512 : 768,
-          status: 'serving',
-          reindex_cursor: null
-        })
+      const buildingEpoch = dao.epochs?.findBuildingEpochSync?.()
+      if (!servingEpoch && !buildingEpoch && dao.epochs?.createEpochSync) {
+        try {
+          let nextEpoch = 1
+          const db = host.getDb?.()
+          if (db && typeof db.prepare === 'function') {
+            const maxRow = db
+              .prepare('SELECT COALESCE(MAX(epoch), 0) AS max_epoch FROM embedding_epochs')
+              .get() as { max_epoch?: number } | undefined
+            nextEpoch = (maxRow?.max_epoch ?? 0) + 1
+          }
+          const isClassic = mod.id.includes('classic')
+          dao.epochs.createEpochSync({
+            epoch: nextEpoch,
+            module_id: mod.id,
+            text_dim: isClassic ? 384 : 768,
+            image_dim: isClassic ? 512 : 768,
+            status: 'serving',
+            reindex_cursor: null
+          })
+        } catch (epochErr) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[ModularResource] 逆向自愈补建 serving epoch 失败（非致命）: ${mod.id}`,
+            epochErr
+          )
+        }
       }
     }
 

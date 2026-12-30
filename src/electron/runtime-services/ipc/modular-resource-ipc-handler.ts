@@ -170,23 +170,21 @@ export function registerModularResourceIpcHandlers(
         let modules = service.listModules(listFilter)
 
         // 同目录跨区域切换（CN <-> INTL 共用 userData/modules/_shared 但主库按区域隔离）与冷启动竞态兜底：
-        // 若当前区域库尚无已安装基础检索引擎，先执行轻量绑定补齐与磁盘逆向自愈，避免欢迎向导门禁误判 base_engine_missing。
-        const hasInstalledBaseEngine = modules.some(
-          m =>
-            (m.capability_slot === 'base_embedding' ||
-              m.id === 'engine_classic_light' ||
-              m.id === 'engine_gemma_unified') &&
-            (m.install_state === 'active' || m.install_state === 'installed_inactive')
-        )
-        if (
-          !hasInstalledBaseEngine &&
-          typeof (service as any).healInstalledModulesFromDisk === 'function'
-        ) {
+        // 仅在未按非引擎分类过滤时检查基础检索引擎，避免切到 perception 等子分类视图时反复扫盘。
+        const shouldCheckBaseEngine = !listFilter.category || listFilter.category === 'ai-engine'
+        const hasInstalledBaseEngine =
+          !shouldCheckBaseEngine ||
+          modules.some(
+            m =>
+              (m.capability_slot === 'base_embedding' ||
+                m.id === 'engine_classic_light' ||
+                m.id === 'engine_gemma_unified') &&
+              (m.install_state === 'active' || m.install_state === 'installed_inactive')
+          )
+        if (!hasInstalledBaseEngine && typeof service.healInstalledModulesFromDisk === 'function') {
           try {
-            if (typeof (service as any).reconcileBuiltinModuleBindingsSync === 'function') {
-              ;(service as any).reconcileBuiltinModuleBindingsSync()
-            }
-            const healed = await (service as any).healInstalledModulesFromDisk()
+            service.reconcileBuiltinModuleBindingsSync?.()
+            const healed = await service.healInstalledModulesFromDisk()
             if (Array.isArray(healed) && healed.length > 0) {
               modules = service.listModules(listFilter)
             }
