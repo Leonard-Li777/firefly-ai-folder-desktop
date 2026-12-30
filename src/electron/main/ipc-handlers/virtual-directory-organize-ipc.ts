@@ -1,3 +1,4 @@
+// @oss-thin-shell: Electron main IPC wiring shell delegating to Pro orchestrator, TipAdapterSidecarStore, and OSS RecentDecisionTraceVault
 import { app, ipcMain, type WebContents } from 'electron'
 import crypto from 'crypto'
 import path from 'node:path'

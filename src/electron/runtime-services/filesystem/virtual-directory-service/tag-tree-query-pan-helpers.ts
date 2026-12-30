@@ -456,6 +456,9 @@ export function dispatchFullDbTagBackfill(params: {
   }
   const expectedGen = getPanClusterGeneration()
   const promise = (async () => {
+    // Yield one microtask so `inFlightFullDbTagBackfillMap.set(key, promise)` always runs
+    // before `finally` can delete `key`, preventing sync throws from poisoning the singleflight map.
+    await Promise.resolve()
     try {
       const allMissing = await params.loadAllMissingTagCandidates()
       const filtered = allMissing.filter(
@@ -467,7 +470,9 @@ export function dispatchFullDbTagBackfill(params: {
       const res = await params.runBackfill(filtered)
       return { attempted: filtered.length, saved: res?.saved ?? 0 }
     } finally {
-      inFlightFullDbTagBackfillMap.delete(key)
+      if (inFlightFullDbTagBackfillMap.get(key) === promise) {
+        inFlightFullDbTagBackfillMap.delete(key)
+      }
     }
   })()
   inFlightFullDbTagBackfillMap.set(key, promise)
