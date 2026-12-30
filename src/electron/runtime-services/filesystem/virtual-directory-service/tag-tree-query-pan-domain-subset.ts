@@ -27,8 +27,12 @@ import {
   PAN_CLUSTER_CACHE_TTL_MS,
   type PanClusterPlanCluster,
   acquireOmniClusterSlot,
+  buildPanClusterQuintupleKey,
+  dispatchFullDbTagBackfill,
+  evaluatePanClusterCoverageTier,
   fallbackClusterTags,
   getGroupRootCode,
+  getPanClusterGeneration,
   inFlightClusterDomainMap,
   loadCachedTagEmbeddings,
   panDimensionClusterCache,
@@ -36,6 +40,8 @@ import {
   resolveActiveEmbeddingProfileAndDim,
   setPanClusterCacheEntry
 } from './tag-tree-query-pan-helpers'
+import { isPendingEmbeddingFingerprint } from '../../../utils/embedding-dim'
+import { PAN_OPEN_TAG_FILTER_RULE_VERSION } from './dimension-tree-snapshot-helper'
 
 import type { TagTreeQuery } from './TagTreeQuery'
 
@@ -65,7 +71,10 @@ export const tagTreeQueryPanDomainSubsetMixin = {
       return { clusters: [], unclusteredTags: domainTags }
     }
 
-    const { embeddingProfile, embeddingDim } = resolveActiveEmbeddingProfileAndDim()
+    const { embeddingProfile, embeddingDim, embeddingModelFingerprint } =
+      resolveActiveEmbeddingProfileAndDim()
+    const isPendingModelFingerprint = isPendingEmbeddingFingerprint(embeddingModelFingerprint)
+    const callGeneration = getPanClusterGeneration()
     const rootGroupCode = getGroupRootCode(g)
     const wsKey =
       workspaceId !== undefined && workspaceId !== null ? String(workspaceId) : undefined
@@ -154,10 +163,18 @@ export const tagTreeQueryPanDomainSubsetMixin = {
     // 当 Omni 已成功评估（omniAttempted: true）即使返回 0 簇也命中负缓存，不再穿透打 Omni；
     // 仅当之前处于离线/超时降级（!cached.omniAttempted）且 Omni 就绪且文本塔非冷未初始化且不在失败冷却期时才升级聚类质量
     const snapshotProfileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
-    const cacheKey = `${wsKey ?? 'default'}::${rootGroupCode}::domain_${domain}::${snapshotProfileKey}:${embeddingDim}::${domainTags.length}::${domainTags
+    const tagSetHash = domainTags
       .map(t => `${t.code || t.tagValue || ''}`)
       .sort()
-      .join(';')}`
+      .join(';')
+    const quintupleKey = buildPanClusterQuintupleKey({
+      embeddingProfile: snapshotProfileKey,
+      embeddingDim,
+      embeddingModelFingerprint,
+      tagSetHash: `${domainTags.length}::${tagSetHash}`,
+      filterRuleVersion: PAN_OPEN_TAG_FILTER_RULE_VERSION
+    })
+    const cacheKey = `${wsKey ?? 'default'}::${rootGroupCode}::domain_${domain}::${quintupleKey}`
     const now = Date.now()
     const cached = panDimensionClusterCache.get(cacheKey)
     const inFailureCooldown = Boolean(
@@ -212,14 +229,25 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         }
       }
       if (missingTags.length > 0 && typeof (omniService as any)?.batchEmbedText === 'function') {
-        await embedAndCacheMissingTags({
-          db: this.db,
-          candidates: missingTags,
-          existingCache: cachedTagEmbeddings,
+        // W5.1 / T11: 无论 80%–99% 还是 < 80%，missingTags.length > 0 即触发后台全库差集单飞回填
+        dispatchFullDbTagBackfill({
+          workspaceId: wsKey ?? 'default',
           embeddingProfile,
           embeddingDim,
-          embedFn: (texts, embedOpts) => (omniService as any).batchEmbedText(texts, embedOpts),
-          logLabel: `TagTreeQuery:${domain}`
+          embeddingModelFingerprint,
+          loadAllMissingTagCandidates: async () => missingTags,
+          runBackfill: async candidates => {
+            const res = await embedAndCacheMissingTags({
+              db: this.db,
+              candidates,
+              existingCache: cachedTagEmbeddings,
+              embeddingProfile,
+              embeddingDim,
+              embedFn: (texts, embedOpts) => (omniService as any).batchEmbedText(texts, embedOpts),
+              logLabel: `TagTreeQuery:${domain}`
+            })
+            return { saved: res.saved }
+          }
         })
       }
 
@@ -259,14 +287,18 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         }
       }
 
-      return domainTags.map((tag, idx) => {
+      // W5.1 / W5.2 / T11: 严禁向 clusterDocuments 传入 embedding: []（阻断同步 JIT）
+      const docs: OmniClusterDocument[] = []
+      for (let idx = 0; idx < domainTags.length; idx++) {
+        const tag = domainTags[idx]
+        const cachedVec =
+          (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
+          (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
+        if (!cachedVec || cachedVec.length === 0) continue
         const fp =
           tagToFingerprint.get(tag) ||
           tag.code ||
           `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
-        const cachedVec =
-          (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
-          (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
         const sampledFps = sampledFpsByTag.get(tag)
         let fileCentroidEmbedding: number[] | undefined
         if (sampledFps && fileVecMap.size > 0) {
@@ -280,18 +312,19 @@ export const tagTreeQueryPanDomainSubsetMixin = {
           }
         }
         const hypernymPaths = extractTagHypernymPaths(tag, rootGroupCode, ROOT_DIMENSION_CODES)
-        return {
+        docs.push({
           fingerprint: fp,
-          embedding: cachedVec ?? [],
+          embedding: cachedVec,
           keywords: [tag.tagValue],
           embeddingText: tag.tagValue,
-          preferEmbeddingText: !cachedVec,
+          preferEmbeddingText: false,
           fileCategory: domain,
           ...(hypernymPaths ? { hypernymPaths } : {}),
           ...(sampledFps ? { fileFingerprints: sampledFps } : {}),
           ...(fileCentroidEmbedding ? { fileCentroidEmbedding } : {})
-        }
-      })
+        })
+      }
+      return docs
     }
 
     // 0.5 路（Phase 3 SWR 读路径 + O(K) 质心增量吸附）：
@@ -406,14 +439,17 @@ export const tagTreeQueryPanDomainSubsetMixin = {
                   domain,
                   activeFpSet
                 )
-                savePanClusterSnapshots(
-                  this.db,
-                  wsKey,
-                  rootGroupCode,
-                  domain,
-                  embeddingProfile,
-                  mergedWithOverrides
-                )
+                // W5.1 / T11: 'pending' 哨兵或代次变更时严禁写入 pan_cluster_snapshots
+                if (!isPendingModelFingerprint && getPanClusterGeneration() === callGeneration) {
+                  savePanClusterSnapshots(
+                    this.db,
+                    wsKey,
+                    rootGroupCode,
+                    domain,
+                    embeddingProfile,
+                    mergedWithOverrides
+                  )
+                }
                 setPanClusterCacheEntry(cacheKey, {
                   clusters: mergedWithOverrides,
                   isFromOmni: true,
@@ -576,8 +612,14 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         )
       }
 
-      // Phase 3：当存在工作区上下文且为 Omni 有效聚类时，持久化簇快照与质心供后续 <5ms SWR 读路径使用
-      if (wsKey && isOmniClustered && planClusters.length > 0) {
+      // Phase 3 + W5.1: 仅当指纹非 'pending'、generation 未变化且为 Omni 有效聚类时才持久化簇快照
+      if (
+        wsKey &&
+        isOmniClustered &&
+        planClusters.length > 0 &&
+        !isPendingModelFingerprint &&
+        getPanClusterGeneration() === callGeneration
+      ) {
         savePanClusterSnapshots(
           this.db,
           wsKey,

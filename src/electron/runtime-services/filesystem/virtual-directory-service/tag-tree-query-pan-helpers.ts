@@ -17,6 +17,12 @@ import {
   type MediaDomain
 } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import {
+  PENDING_EMBEDDING_MODEL_FINGERPRINT,
+  type EmbeddingProfileTriple,
+  isPendingEmbeddingFingerprint,
+  resolveEffectiveEmbeddingProfileAndDim
+} from '../../../utils/embedding-dim'
 import { clearOntologyTagBackfillState } from './ontology-cluster-fusion'
 import { CONTENT_TAGS_CODE } from './tag-tree-query-shared'
 import {
@@ -243,22 +249,254 @@ export function loadCachedTagEmbeddings(
   return result
 }
 
-/** 复用 ConfigOrchestrator 解析当前激活的向量档位与目标维度 */
-export function resolveActiveEmbeddingProfileAndDim(): {
-  embeddingProfile: 'classic_light' | 'gemma_unified'
-  embeddingDim: number
-} {
+/** W5.1 / T11: 内存态活跃文本塔模型指纹（冷启动为 `'pending'`，由 Omni text tower ready 事件一次性刷新） */
+let currentTextTowerFingerprint: string = PENDING_EMBEDDING_MODEL_FINGERPRINT
+let currentTextTowerReady = false
+
+/** W5.1 / T11: 泛维度聚类 generation 代次守卫（防止陈旧异步回填覆盖新指纹/新规则快照） */
+let panClusterGeneration = 1
+
+export function getPanClusterGeneration(): number {
+  return panClusterGeneration
+}
+
+export function bumpPanClusterGeneration(): number {
+  panClusterGeneration += 1
+  return panClusterGeneration
+}
+
+/**
+ * W5.1 / T11: 由 Omni 活跃文本塔 ready 事件或就绪检查刷新稳定模型指纹。
+ * 指纹变更时自动清零旧指纹对应的 session 级 unembeddable 计数并递增 generation。
+ */
+export function refreshActiveTextTowerFingerprint(fingerprint: string | null | undefined): void {
+  const next = (fingerprint ?? '').trim()
+  if (!next || isPendingEmbeddingFingerprint(next)) {
+    currentTextTowerFingerprint = PENDING_EMBEDDING_MODEL_FINGERPRINT
+    currentTextTowerReady = false
+    return
+  }
+  if (next !== currentTextTowerFingerprint) {
+    currentTextTowerFingerprint = next
+    currentTextTowerReady = true
+    bumpPanClusterGeneration()
+    // 清理其他旧指纹的 session 级 unembeddable 状态
+    for (const key of Array.from(unembeddableFailuresByFingerprint.keys())) {
+      if (key !== next) unembeddableFailuresByFingerprint.delete(key)
+    }
+    for (const key of Array.from(unembeddableTagIdsByFingerprint.keys())) {
+      if (key !== next) unembeddableTagIdsByFingerprint.delete(key)
+    }
+  } else {
+    currentTextTowerReady = true
+  }
+}
+
+/** 复用 ConfigOrchestrator 解析当前激活的向量档位、目标维度与模型指纹三元组 */
+export function resolveActiveEmbeddingProfileAndDim(options?: {
+  activeTextTowerFingerprint?: string | null
+  isTextTowerReady?: boolean
+}): EmbeddingProfileTriple {
+  const effectiveTowerFp =
+    options?.activeTextTowerFingerprint !== undefined
+      ? options.activeTextTowerFingerprint
+      : currentTextTowerFingerprint
+  const effectiveReady =
+    options?.isTextTowerReady !== undefined ? options.isTextTowerReady : currentTextTowerReady
   try {
     const config = ConfigOrchestrator.getInstance()
-    const configuredProfile = config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
-    const isGemma = configuredProfile.includes('gemma')
-    const embeddingProfile = isGemma ? 'gemma_unified' : 'classic_light'
-    const configuredDim = config.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
-    const embeddingDim = isGemma ? (GEMMA_MRL_DIMS.has(configuredDim) ? configuredDim : 512) : 384
-    return { embeddingProfile, embeddingDim }
+    return resolveEffectiveEmbeddingProfileAndDim({
+      config,
+      activeTextTowerFingerprint: effectiveTowerFp,
+      isTextTowerReady: effectiveReady
+    })
   } catch {
-    return { embeddingProfile: 'classic_light', embeddingDim: 384 }
+    return resolveEffectiveEmbeddingProfileAndDim({
+      config: null,
+      activeTextTowerFingerprint: effectiveTowerFp,
+      isTextTowerReady: effectiveReady
+    })
   }
+}
+
+/** W5.1 / T11: 五元组缓存/快照键（缺失 filterRuleVersion 的存量快照默认视为 0 触发重建） */
+export interface PanClusterQuintupleKeyParams {
+  embeddingProfile: string
+  embeddingDim: number
+  embeddingModelFingerprint: string
+  tagSetHash: string
+  filterRuleVersion?: number | null
+}
+
+export function buildPanClusterQuintupleKey(params: PanClusterQuintupleKeyParams): string {
+  const profile = String(params.embeddingProfile || 'classic_light').trim()
+  const dim =
+    Number.isFinite(params.embeddingDim) && params.embeddingDim > 0 ? params.embeddingDim : 384
+  const fp = (params.embeddingModelFingerprint || PENDING_EMBEDDING_MODEL_FINGERPRINT).trim()
+  const tagSetHash = String(params.tagSetHash || '').trim()
+  const filterRuleVersion =
+    typeof params.filterRuleVersion === 'number' && Number.isFinite(params.filterRuleVersion)
+      ? params.filterRuleVersion
+      : 0
+  return `${profile}|${dim}|${fp}|${tagSetHash}|frv${filterRuleVersion}`
+}
+
+/** W5.1 / T11: 三档覆盖率分流判定（防止 80%–99% 覆盖率档覆盖完整快照） */
+export type PanClusterCoverageTier = 'complete' | 'partial_high' | 'low'
+
+export function evaluatePanClusterCoverageTier(
+  totalCount: number,
+  cachedCount: number
+): PanClusterCoverageTier {
+  if (totalCount <= 0 || cachedCount >= totalCount) return 'complete'
+  const ratio = cachedCount / totalCount
+  if (ratio >= 0.8) return 'partial_high'
+  return 'low'
+}
+
+/** W5.1 / T11: Session 级 unembeddable 确定性错误计数阈值（仅针对单条输入的确定性错误） */
+export const UNEMBEDDABLE_DETERMINISTIC_THRESHOLD = 3
+
+const unembeddableFailuresByFingerprint = new Map<string, Map<string, number>>()
+const unembeddableTagIdsByFingerprint = new Map<string, Set<string>>()
+
+export interface RecordTagEmbedFailureResult {
+  count: number
+  markedUnembeddable: boolean
+}
+
+/**
+ * 仅对单条输入的确定性错误递增计数，达 `N = 3` 标记为 session 级 `unembeddable`；
+ * 引擎未就绪 / 超时等瞬态错误严禁调用此函数（传 `errorKind: 'transient'` 会直接跳过计数）。
+ */
+export function recordTagEmbedFailure(
+  embeddingModelFingerprint: string,
+  tagKey: string,
+  errorKind: 'deterministic' | 'transient' = 'deterministic'
+): RecordTagEmbedFailureResult {
+  if (errorKind !== 'deterministic' || !tagKey) {
+    return { count: 0, markedUnembeddable: false }
+  }
+  const fp = (embeddingModelFingerprint || PENDING_EMBEDDING_MODEL_FINGERPRINT).trim()
+  let counts = unembeddableFailuresByFingerprint.get(fp)
+  if (!counts) {
+    counts = new Map<string, number>()
+    unembeddableFailuresByFingerprint.set(fp, counts)
+  }
+  const next = (counts.get(tagKey) ?? 0) + 1
+  counts.set(tagKey, next)
+  if (next >= UNEMBEDDABLE_DETERMINISTIC_THRESHOLD) {
+    let blocked = unembeddableTagIdsByFingerprint.get(fp)
+    if (!blocked) {
+      blocked = new Set<string>()
+      unembeddableTagIdsByFingerprint.set(fp, blocked)
+    }
+    blocked.add(tagKey)
+    return { count: next, markedUnembeddable: true }
+  }
+  return { count: next, markedUnembeddable: false }
+}
+
+export function isTagUnembeddableInSession(
+  embeddingModelFingerprint: string,
+  tagKey: string
+): boolean {
+  const fp = (embeddingModelFingerprint || PENDING_EMBEDDING_MODEL_FINGERPRINT).trim()
+  return Boolean(unembeddableTagIdsByFingerprint.get(fp)?.has(tagKey))
+}
+
+export function getSessionUnembeddableTagIds(embeddingModelFingerprint: string): string[] {
+  const fp = (embeddingModelFingerprint || PENDING_EMBEDDING_MODEL_FINGERPRINT).trim()
+  return Array.from(unembeddableTagIdsByFingerprint.get(fp) ?? [])
+}
+
+export function clearSessionUnembeddableForFingerprint(embeddingModelFingerprint?: string): void {
+  if (!embeddingModelFingerprint) {
+    unembeddableFailuresByFingerprint.clear()
+    unembeddableTagIdsByFingerprint.clear()
+    return
+  }
+  const fp = embeddingModelFingerprint.trim()
+  unembeddableFailuresByFingerprint.delete(fp)
+  unembeddableTagIdsByFingerprint.delete(fp)
+}
+
+/** W5.1 / T11: 全库缺失差集单飞回填去重表（key = workspaceId|profile|dim|fingerprint） */
+export const inFlightFullDbTagBackfillMap = new Map<
+  string,
+  Promise<{ attempted: number; saved: number }>
+>()
+
+export function buildFullDbTagBackfillKey(params: {
+  workspaceId: string | number
+  embeddingProfile: string
+  embeddingDim: number
+  embeddingModelFingerprint: string
+}): string {
+  return `${params.workspaceId}|${params.embeddingProfile}|${params.embeddingDim}|${params.embeddingModelFingerprint}`
+}
+
+/**
+ * W5.1 / T11: 派发全库缺失标签差集后台单飞回填。
+ * 前台 `missingTags` 仅作触发信号，实际由 `loadAllMissingTagCandidates()` 拉取全库差集，
+ * 避免不同 `tagSetHash` 并发互相饿死。
+ */
+export function dispatchFullDbTagBackfill(params: {
+  workspaceId: string | number
+  embeddingProfile: string
+  embeddingDim: number
+  embeddingModelFingerprint: string
+  loadAllMissingTagCandidates: () => Promise<Array<{ tagKey: string; text: string }>>
+  runBackfill: (candidates: Array<{ tagKey: string; text: string }>) => Promise<{ saved: number }>
+}): { dispatched: boolean; key: string; promise: Promise<{ attempted: number; saved: number }> } {
+  const key = buildFullDbTagBackfillKey(params)
+  const existing = inFlightFullDbTagBackfillMap.get(key)
+  if (existing) {
+    return { dispatched: false, key, promise: existing }
+  }
+  const expectedGen = getPanClusterGeneration()
+  const promise = (async () => {
+    try {
+      const allMissing = await params.loadAllMissingTagCandidates()
+      const filtered = allMissing.filter(
+        c => c.tagKey && !isTagUnembeddableInSession(params.embeddingModelFingerprint, c.tagKey)
+      )
+      if (filtered.length === 0 || getPanClusterGeneration() !== expectedGen) {
+        return { attempted: 0, saved: 0 }
+      }
+      const res = await params.runBackfill(filtered)
+      return { attempted: filtered.length, saved: res?.saved ?? 0 }
+    } finally {
+      inFlightFullDbTagBackfillMap.delete(key)
+    }
+  })()
+  inFlightFullDbTagBackfillMap.set(key, promise)
+  return { dispatched: true, key, promise }
+}
+
+/**
+ * W5.2 / T11: HAC 禁同步 JIT 与文件守恒分流纯函数。
+ * 严格将输入划分为 `{ ready, pending }`，确保 `input.length === ready.length + pending.length`，
+ * 且 `ready` 项均持有非空有效缓存向量（绝不传 `embedding: []`）。
+ */
+export function partitionHacItemsWithConservation<T extends { fingerprint: string }>(
+  items: readonly T[],
+  cachedVectors: Map<string, number[]>
+): {
+  ready: Array<T & { embedding: number[] }>
+  pending: T[]
+} {
+  const ready: Array<T & { embedding: number[] }> = []
+  const pending: T[] = []
+  for (const item of items) {
+    const vec = cachedVectors.get(item.fingerprint)
+    if (Array.isArray(vec) && vec.length > 0) {
+      ready.push({ ...item, embedding: vec })
+    } else {
+      pending.push(item)
+    }
+  }
+  return { ready, pending }
 }
 
 /**

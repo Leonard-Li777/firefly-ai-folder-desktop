@@ -11,6 +11,31 @@ import type {
 export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v4'
 export const DIMENSION_TREE_SNAPSHOT_MAX_BYTES = 4 * 1024 * 1024
 
+/**
+ * 开源构建恒等桩版本号：严格固定为 1（绝不返回 0，避免与存量缺版本快照默认值 0 冲突导致无限重建）
+ */
+export const PAN_OPEN_TAG_FILTER_RULE_VERSION = 1
+
+export function isDeviceModelCodeNoise(_rawName: string): boolean {
+  return false
+}
+
+export function isNegatedAcousticOrVisualNoise(_rawName: string): boolean {
+  return false
+}
+
+export function isOpenTagNoiseForCluster(_rawName: string, _tagCode?: string): boolean {
+  return false
+}
+
+export function isClusterMedoidNameBlocked(
+  _rawName: string,
+  _namingTier?: string,
+  _tagCode?: string
+): boolean {
+  return false
+}
+
 export interface EffectiveWorkspaceScope {
   workspaceId?: number
   effectiveSubDirectoryPath?: string
