@@ -6,8 +6,8 @@
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "18dc796dd0a2db14fb747eb810c697645f2076c52cd4cdb963b09eecdd96ab18",
-  "bake_fingerprint": "10b888fce606ceba858d4ad02f36956ff66a8527edcf760a6388477f89e37cd3",
+  "canonical_sha256": "c5da1e851010c3dd223599309c69acd500cf36e281aef44c5ed63acccecc6f7b",
+  "bake_fingerprint": "f5f9a2c9368bcc8a22b7c29a114eaf919d28a817afc6f813fadbaacb2ff045bc",
   "domains": [
     {
       "domain_id": "domain_universal_cleanup",
