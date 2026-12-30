@@ -23,6 +23,7 @@ import {
   getAllFileKeys,
   isUnclassifiedNodeName,
   filterEmptyDirectoryNodes,
+  filterPendingFilesOnly,
   flattenDirectoriesToRoot
 } from '../utils/helpers'
 import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
@@ -198,84 +199,45 @@ export function DoneView({
   const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
   const unclassifiedNode = tree.find(n => isUnclassifiedNodeName(n.name))
 
-  const isUnclassifiedName = (name: string) => isUnclassifiedNodeName(name)
-  const filterUnclassified = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] =>
-    nodes
-      .filter(n => !isUnclassifiedName(n.name))
-      .map(n => {
-        const subs = filterUnclassified(n.subdirectories || [])
-        const cleanFiles = (n.files || []).filter(
-          f =>
-            !(f.name && isUnclassifiedNodeName(f.name)) &&
-            !(f.smartName && isUnclassifiedNodeName(f.smartName)) &&
-            !f.isUnclassified &&
-            !f.unclassified
-        )
-        return {
-          ...n,
-          files: cleanFiles,
-          subdirectories: subs
-        }
-      })
-      .filter(n => {
-        // 若启用 options.skipEmptyDirs（不生成空目录），仅保留包含文件或子目录的有效节点
-        if (options?.skipEmptyDirs) {
-          const hasFiles = (n.files || []).length > 0
-          const hasSubs = (n.subdirectories || []).length > 0
-          return hasFiles || hasSubs
-        }
-        return true
-      })
-
-  const filterPendingFilesOnly = React.useCallback(
-    (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
-      if (!Array.isArray(nodes)) return []
-
-      const processNode = (node: VirtualDirectoryNode): VirtualDirectoryNode => {
-        const subs = (node.subdirectories || []).map(processNode)
-
-        const allDirectFiles = Array.isArray(node.files) ? node.files : []
-        const files = allDirectFiles.filter(f => {
-          if (toOrganizeSet.size === 0) return true
-          const fid = String(
-            (f as any).fileId ??
-              (f as any).id ??
-              (f as any).fileFingerprint ??
-              (f as any).path ??
-              (f as any).name
+  const fullClassifiedTree = React.useMemo(() => {
+    const filterUnclassified = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] =>
+      nodes
+        .filter(n => !isUnclassifiedNodeName(n.name))
+        .map(n => {
+          const subs = filterUnclassified(n.subdirectories || [])
+          const cleanFiles = (n.files || []).filter(
+            f =>
+              !(f.name && isUnclassifiedNodeName(f.name)) &&
+              !(f.smartName && isUnclassifiedNodeName(f.smartName)) &&
+              !f.isUnclassified &&
+              !f.unclassified
           )
-          return toOrganizeSet.has(fid) || rescuePinnedFileMap.has(fid)
+          return {
+            ...n,
+            files: cleanFiles,
+            subdirectories: subs
+          }
+        })
+        .filter(n => {
+          // 若启用 options.skipEmptyDirs（不生成空目录），仅保留包含文件或子目录的有效节点
+          if (options?.skipEmptyDirs) {
+            const hasFiles = (n.files || []).length > 0
+            const hasSubs = (n.subdirectories || []).length > 0
+            return hasFiles || hasSubs
+          }
+          return true
         })
 
-        // 增量整理隐藏前批次已归类文件时，仍保留各目录的全量已归类文件计数，并额外透传本批新增数
-        const directTotalCount = allDirectFiles.length
-        const totalFileCount =
-          directTotalCount + subs.reduce((sum, s) => sum + (s.fileCount || 0), 0)
-        const batchNewCount =
-          files.length + subs.reduce((sum, s) => sum + ((s as any).batchNewCount || 0), 0)
-
-        return {
-          ...node,
-          files,
-          subdirectories: subs,
-          fileCount: totalFileCount,
-          directFileCount: directTotalCount,
-          batchNewCount
-        } as VirtualDirectoryNode
-      }
-
-      return nodes.map(processNode)
-    },
-    [toOrganizeSet, rescuePinnedFileMap]
-  )
-
-  const rawClassifiedTree = filterUnclassified(tree)
-  const fullClassifiedTree = recalculateNodeFileCounts(rawClassifiedTree)
+    return recalculateNodeFileCounts(filterUnclassified(tree))
+  }, [tree, options?.skipEmptyDirs])
 
   const isIncremental = Boolean(organizeMode === 'incremental-organize')
   const pendingFilteredTree = React.useMemo(
-    () => (isIncremental ? filterPendingFilesOnly(fullClassifiedTree) : fullClassifiedTree),
-    [isIncremental, filterPendingFilesOnly, fullClassifiedTree]
+    () =>
+      isIncremental
+        ? filterPendingFilesOnly(fullClassifiedTree, toOrganizeSet, rescuePinnedFileMap)
+        : fullClassifiedTree,
+    [isIncremental, fullClassifiedTree, toOrganizeSet, rescuePinnedFileMap]
   )
 
   const classifiedTree = isIncremental

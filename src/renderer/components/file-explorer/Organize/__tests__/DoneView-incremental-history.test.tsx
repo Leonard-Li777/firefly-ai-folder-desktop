@@ -79,6 +79,7 @@ vi.mock('@/renderer/components/file-explorer/Organize/components/VDirTree', () =
 }))
 
 import { DoneView } from '../components/DoneView'
+import { filterPendingFilesOnly } from '../utils/helpers'
 import { useOrganizeTree } from '../hooks/organize-state/use-organize-tree'
 import { useOrganizeStore } from '../../../../stores/organize-store'
 
@@ -469,5 +470,50 @@ describe('DoneView 增量历史文件防蒸发回归测试 (#139)', () => {
     fireEvent.change(sliders[0], { target: { value: '0.1' } })
     expect(useOrganizeStore.getState().thresholdScore).toBe(0.4)
     expect(useOrganizeStore.getState().finalTree[0].files).toHaveLength(1)
+  })
+
+  it('共享 filterPendingFilesOnly（供 OrganizingView 与 DoneView 复用）隐藏历史文件时保留全量 fileCount/directFileCount 与 batchNewCount', () => {
+    const histFile = { id: 1, fileId: 1, name: 'hist.pdf', smartName: 'hist.pdf' } as any
+    const newFile = { id: 2, fileId: 2, name: 'new.jpg', smartName: 'new.jpg' } as any
+    const tree: VirtualDirectoryNode[] = [
+      {
+        name: '文档',
+        parent: null,
+        fileCount: 1,
+        totalSize: 0,
+        files: [histFile],
+        subdirectories: []
+      },
+      {
+        name: '图片',
+        parent: null,
+        fileCount: 2,
+        totalSize: 0,
+        files: [],
+        subdirectories: [
+          {
+            name: '参考图',
+            parent: '图片',
+            fileCount: 2,
+            totalSize: 0,
+            files: [histFile, newFile],
+            subdirectories: []
+          }
+        ]
+      }
+    ]
+
+    const filtered = filterPendingFilesOnly(tree, new Set(['2']))
+    expect(filtered[0].files).toHaveLength(0)
+    expect(filtered[0].fileCount).toBe(1)
+    expect(filtered[0].directFileCount).toBe(1)
+    expect(filtered[0].batchNewCount).toBe(0)
+
+    expect(filtered[1].fileCount).toBe(2)
+    expect(filtered[1].batchNewCount).toBe(1)
+    expect(filtered[1].subdirectories?.[0].files.map((f: any) => f.id)).toEqual([2])
+    expect(filtered[1].subdirectories?.[0].fileCount).toBe(2)
+    expect(filtered[1].subdirectories?.[0].directFileCount).toBe(2)
+    expect(filtered[1].subdirectories?.[0].batchNewCount).toBe(1)
   })
 })

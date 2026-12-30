@@ -1,5 +1,5 @@
 import { VirtualDirectoryNode } from '@firefly/types'
-import { OrganizeMode } from '../types'
+import { IncrementalVirtualDirectoryNode, OrganizeMode } from '../types'
 import { t } from '@app/languages'
 import { SENTINEL_NAMES } from '@firefly/shared'
 
@@ -1325,18 +1325,63 @@ export function filterEmptyDirectoryNodes(nodes: VirtualDirectoryNode[]): Virtua
 }
 
 /**
+ * 增量整理隐藏「前次已归类文件」时的共享树过滤（DoneView 与 OrganizingView 单一事实源）：
+ * - `node.files` 仅保留属于本批待整理（或额外保护集合）的文件；
+ * - 完整保留含历史文件在内的 `fileCount`、`directFileCount`，并递归统计本批新增 `batchNewCount`。
+ */
+export function filterPendingFilesOnly(
+  nodes: VirtualDirectoryNode[],
+  toOrganizeSet: Set<string>,
+  extraIncludedIds?: { has: (id: string) => boolean }
+): IncrementalVirtualDirectoryNode[] {
+  if (!Array.isArray(nodes)) return []
+
+  const processNode = (node: VirtualDirectoryNode): IncrementalVirtualDirectoryNode => {
+    const subs = (node.subdirectories || []).map(processNode)
+
+    const allDirectFiles = Array.isArray(node.files) ? node.files : []
+    const files = allDirectFiles.filter(f => {
+      if (toOrganizeSet.size === 0) return true
+      const fid = String(
+        (f as any).fileId ??
+          (f as any).id ??
+          (f as any).fileFingerprint ??
+          (f as any).path ??
+          (f as any).name
+      )
+      return toOrganizeSet.has(fid) || Boolean(extraIncludedIds?.has(fid))
+    })
+
+    const directTotalCount = allDirectFiles.length
+    const totalFileCount = directTotalCount + subs.reduce((sum, s) => sum + (s.fileCount || 0), 0)
+    const batchNewCount = files.length + subs.reduce((sum, s) => sum + (s.batchNewCount || 0), 0)
+
+    return {
+      ...node,
+      files,
+      subdirectories: subs,
+      fileCount: totalFileCount,
+      directFileCount: directTotalCount,
+      batchNewCount
+    }
+  }
+
+  return nodes.map(processNode)
+}
+
+/**
  * 取消目录嵌套层级，将所有嵌套子目录提升平铺到根目录（各自保留所属文件；同名目录合并并按全特征 Key 去重，自动跳过未归类节点）。
  * 供 DoneView「平铺到根目录」预览与保存落盘复用。
  */
 export function flattenDirectoriesToRoot(
-  nodes: VirtualDirectoryNode[],
+  nodes: IncrementalVirtualDirectoryNode[],
   skipEmptyDirs = false
-): VirtualDirectoryNode[] {
+): IncrementalVirtualDirectoryNode[] {
   if (!Array.isArray(nodes)) return []
   const mergedByName = new Map<
     string,
     {
-      node: VirtualDirectoryNode
+      node: IncrementalVirtualDirectoryNode
       seenFileKeys: Set<string>
       hiddenFileCount: number
       hasBatchMeta: boolean
@@ -1344,7 +1389,7 @@ export function flattenDirectoriesToRoot(
   >()
   const orderedNames: string[] = []
 
-  const walk = (list: VirtualDirectoryNode[]) => {
+  const walk = (list: IncrementalVirtualDirectoryNode[]) => {
     for (const node of list) {
       if (!node || isUnclassifiedNodeName(node.name)) continue
       const dirName = sanitizeDirectoryName(node.name).trim() || node.name
@@ -1378,7 +1423,7 @@ export function flattenDirectoriesToRoot(
       }
 
       // 增量预览隐藏前批次 files 时，通过 directFileCount 累加保留被隐藏的历史直属文件数
-      const directTotal = (node as any).directFileCount
+      const directTotal = node.directFileCount
       if (typeof directTotal === 'number') {
         entry.hasBatchMeta = true
         if (directTotal > rawFiles.length) {
@@ -1394,12 +1439,12 @@ export function flattenDirectoriesToRoot(
 
   walk(nodes)
 
-  const flatDirs: VirtualDirectoryNode[] = []
+  const flatDirs: IncrementalVirtualDirectoryNode[] = []
   for (const name of orderedNames) {
     const { node, hiddenFileCount, hasBatchMeta } = mergedByName.get(name)!
     node.fileCount = node.files.length + hiddenFileCount
     if (hasBatchMeta) {
-      ;(node as any).batchNewCount = node.files.length
+      node.batchNewCount = node.files.length
     }
     node.totalSize = node.files.reduce((sum: number, f: any) => sum + (f.size || 0), 0)
     if (skipEmptyDirs && node.fileCount === 0) {

@@ -9,7 +9,11 @@ import { EmptyState } from '../../../common/EmptyState'
 import { VDirTree } from './VDirTree'
 import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
 import { Checkbox } from '../../../../components/ui/checkbox'
-import { recalculateNodeFileCounts, isUnclassifiedNodeName } from '../utils/helpers'
+import {
+  recalculateNodeFileCounts,
+  isUnclassifiedNodeName,
+  filterPendingFilesOnly
+} from '../utils/helpers'
 import { SENTINEL_NAMES } from '@firefly/shared'
 
 const UNCLASSIFIED_NAME = SENTINEL_NAMES.UNCLASSIFIED
@@ -56,38 +60,6 @@ export function OrganizingView({
 
   const isUnclassifiedName = (name: string) => isUnclassifiedNodeName(name)
 
-  const filterPendingFilesOnly = React.useCallback(
-    (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
-      if (!Array.isArray(nodes)) return []
-
-      const processNode = (node: VirtualDirectoryNode): VirtualDirectoryNode => {
-        const subs = (node.subdirectories || []).map(processNode)
-
-        const files = (node.files || []).filter(f => {
-          if (toOrganizeSet.size === 0) return true
-          const fid = String(
-            (f as any).fileId ??
-              (f as any).id ??
-              (f as any).fileFingerprint ??
-              (f as any).path ??
-              (f as any).name
-          )
-          return toOrganizeSet.has(fid)
-        })
-
-        return {
-          ...node,
-          files,
-          subdirectories: subs,
-          fileCount: files.length + subs.reduce((sum, s) => sum + (s.fileCount || 0), 0)
-        }
-      }
-
-      return nodes.map(processNode)
-    },
-    [toOrganizeSet]
-  )
-
   const displayTree = React.useMemo(() => {
     const filterUnclassifiedNodes = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
       return (nodes || [])
@@ -101,12 +73,10 @@ export function OrganizingView({
     const fullTree = recalculateNodeFileCounts(rawTree)
 
     if (isIncremental) {
-      return showPreviousClassified
-        ? fullTree
-        : recalculateNodeFileCounts(filterPendingFilesOnly(fullTree))
+      return showPreviousClassified ? fullTree : filterPendingFilesOnly(fullTree, toOrganizeSet)
     }
     return fullTree
-  }, [tree, isIncremental, showPreviousClassified, filterPendingFilesOnly])
+  }, [tree, isIncremental, showPreviousClassified, toOrganizeSet])
 
   return (
     <SplitPane

@@ -1,5 +1,5 @@
 import type { MutableRefObject } from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { VirtualDirectory, VirtualDirectoryFileRow, VirtualDirectoryNode } from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
@@ -97,10 +97,14 @@ export function useOrganizeDrafts({
     s.setPreservedExistingFilesByPath({})
   }, [])
 
+  // 递增请求序号，防止快速连续切换增量草稿时早发晚归的异步响应覆盖新草稿状态
+  const selectIncrementalSeqRef = useRef(0)
+
   // 处理在模式选择卡片点击选择已保存虚拟目录（增量整理）
   const handleSelectIncrementalVd = useCallback(
     async (vdId: number) => {
       if (!currentWorkspaceDirectory?.path) return
+      const seq = ++selectIncrementalSeqRef.current
       try {
         setIsLoadingFiles(true)
         setIncrementalVdId(vdId)
@@ -114,6 +118,7 @@ export function useOrganizeDrafts({
           vdId,
           currentWorkspaceDirectory.id
         )
+        if (seq !== selectIncrementalSeqRef.current) return
         const formattedIncremental = (files || []).map((f: any) => {
           let ext = f.extension
           if (!ext && f.path) {
@@ -133,6 +138,7 @@ export function useOrganizeDrafts({
         const vdList = await window.electronAPI!.virtualDirectory.list(
           currentWorkspaceDirectory.id || 0
         )
+        if (seq !== selectIncrementalSeqRef.current) return
         const targetVDir = vdList?.find((d: VirtualDirectory) => d.id === vdId)
         if (targetVDir) {
           setCurrentVDir(targetVDir)
@@ -156,6 +162,7 @@ export function useOrganizeDrafts({
 
         // 3. 拉取该虚拟目录当前的树结构快照并同步未归类节点
         const res = await window.electronAPI!.virtualDirectory.getTreeSnapshotAsTree(vdId)
+        if (seq !== selectIncrementalSeqRef.current) return
         let tree = Array.isArray(res) ? res : res?.tree || []
 
         let unclassifiedNode = tree.find((n: any) => isUnclassifiedNodeName(n.name))
@@ -194,6 +201,7 @@ export function useOrganizeDrafts({
         // 增量/继续整理初始化：自动实时落盘写库并触发全局同步事件
         try {
           await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(vdId, tree)
+          if (seq !== selectIncrementalSeqRef.current) return
           window.dispatchEvent(
             new CustomEvent('vdir:incremental-updated', { detail: { vdirId: vdId } })
           )
@@ -201,6 +209,7 @@ export function useOrganizeDrafts({
           logger.warn(LogCategory.FILE_ORGANIZATION, '增量整理初始化写库失败:', syncErr)
         }
 
+        if (seq !== selectIncrementalSeqRef.current) return
         // 4. 增量/继续整理直达 done / structure 阶段
         if (formattedIncremental.length === 0) {
           setStage('done')
@@ -210,10 +219,13 @@ export function useOrganizeDrafts({
           toast.success(t('已加载增量整理待处理文件与现有分类结构'))
         }
       } catch (err) {
+        if (seq !== selectIncrementalSeqRef.current) return
         logger.error(LogCategory.FILE_ORGANIZATION, '加载增量整理失败:', err)
         toast.error(t('加载增量整理文件失败'))
       } finally {
-        setIsLoadingFiles(false)
+        if (seq === selectIncrementalSeqRef.current) {
+          setIsLoadingFiles(false)
+        }
       }
     },
     [currentWorkspaceDirectory, clearRescueState, resetReshapeSessionState]
@@ -299,10 +311,12 @@ export function useOrganizeDrafts({
 
         try {
           let targetVDir = await window.electronAPI!.virtualDirectory.get(vdId)
+          if (cancelled) return
           if (!targetVDir) {
             const list = await window.electronAPI!.virtualDirectory.list(
               currentWorkspaceDirectory?.id || 0
             )
+            if (cancelled) return
             targetVDir =
               list?.find((d: VirtualDirectory) => String(d.id) === String(vdIdParam)) || null
           }
@@ -426,6 +440,7 @@ export function useOrganizeDrafts({
               vdId,
               initialTree
             )
+            if (cancelled) return
             window.dispatchEvent(
               new CustomEvent('vdir:incremental-updated', { detail: { vdirId: vdId } })
             )
