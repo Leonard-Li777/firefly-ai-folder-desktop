@@ -1,6 +1,14 @@
 import type { RecoverableFileItem } from '@runtime/system/workspace-recovery-queue-service'
 import type { enqueueRecovery } from '@runtime/system/workspace-recovery-queue-service'
 
+export type GlobalAnalysisControlSource =
+  | 'main_queue'
+  | 'video_backfill'
+  | 'av_enhance'
+  | 'recovery'
+  | 'file_watcher'
+export type MainQueueResumeResult = 'started' | 'none' | 'blocked'
+
 export type IdleBackfillTriggerReason =
   | 'queue_drained'
   | 'main_queue_idle'
@@ -13,6 +21,7 @@ export type IdleBackfillTriggerReason =
   | 'manual_recovery'
   | 'subtitle_p0_ended'
   | 'subtitle_slice_yielded'
+  | 'pressure_relieved'
 
 export interface IdlePowerMonitorState {
   onBattery: boolean
@@ -70,7 +79,12 @@ export interface IdleBackfillCoordinatorDeps {
   isUserPaused?: () => boolean
   isSystemQuotaPaused?: () => boolean
   isVideoBackfillRunning?: () => boolean
-  startVideoBackfill: (reason: string) => boolean
+  startVideoBackfill: (reason: string) => Promise<boolean> | boolean
+  pauseMainQueueActiveLoad?: () => Promise<void> | void
+  pauseVideoBackfillActiveLoad?: () => Promise<void> | void
+  pauseWeMMActiveWave?: () => Promise<void> | void
+  resumeMainQueueIfPending?: () => MainQueueResumeResult
+  pauseTimeoutMs?: number
   resumeCanonicalIfPending?: (workspaceId: number, maxBatch: number) => Promise<number>
   isWeMMWaveActive?: () => boolean
   tryStartWeMMAutoIdle?: (workspaceId: number) => Promise<boolean>

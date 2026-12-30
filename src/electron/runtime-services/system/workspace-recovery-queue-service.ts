@@ -1041,16 +1041,18 @@ export async function enqueueRecovery(
           size: Number(it.fileSize ?? 0),
           type: 'file' as const,
           workspaceId
-        }))
+        })),
+        true,
+        { intent: options?.source === 'auto_idle' ? 'internal' : 'user' }
       )
     }
-    if (videoItems.length > 0) {
-      analysisQueueService.startVideoBackfill('manual_recovery')
+    if (options?.source !== 'auto_idle' && videoItems.length > 0 && nonVideoItems.length === 0) {
+      await analysisQueueService.startVideoBackfill('manual_recovery', { byUser: true })
     }
     const queuedCount = new Set([
       ...rendererThumbItems.map(i => i.workspaceFileId),
       ...nonVideoItems.map(i => i.workspaceFileId),
-      ...videoItems.map(i => i.workspaceFileId)
+      ...(options?.source === 'auto_idle' ? [] : videoItems.map(i => i.workspaceFileId))
     ]).size
     return {
       success: true,

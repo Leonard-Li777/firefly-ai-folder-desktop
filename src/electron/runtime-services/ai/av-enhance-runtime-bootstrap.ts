@@ -110,6 +110,7 @@ export function computeCanonicalPolicyHash(policy: WeMMQuotaPolicy): string {
 
 let hydratingStartedAt: number | null = null
 let hydratingWarned = false
+let weMMNormalizationReady = false
 const HYDRATING_WARN_THRESHOLD_MS = 10_000
 
 export function createDefaultWeMMPolicyProvider(): WeMMPolicyProvider {
@@ -1720,6 +1721,7 @@ export function createAvEnhanceIpcRuntime(
     resolveMediaFile,
     resolveSpeechTranscript,
     repairCorruptVideoWindow: repairCorruptVideoWindowWithFfmpeg,
+    isGloballyUserPaused: () => Boolean((idleBackfillCoordinator as any)?.isGloballyUserPaused?.()),
     callbacks: {
       onConfigChanged: (workspaceId, config) => {
         if (deps.onConfigChanged) {
@@ -1939,13 +1941,26 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
   }
 
   // 接入统一空闲级联调度器 P4（WeMM 影音深度增强空闲自动触发 + 显存互斥）
+  // @pitfall: video-av-enhancement-dao 的 ZERO_TRUST_CLAIM_BASE_WHERE 含 AND c.user_paused = 0；冷启动/DB 重绑必须在注册 P4 门禁前归一化历史 user_paused=1，否则纯空闲流 P4 永久跳过；失败时置 weMMNormalizationReady=false 阻断全部 P4 自动入口。
+  weMMNormalizationReady = false
+  try {
+    targetDb.prepare('UPDATE workspace_av_control SET user_paused = 0 WHERE user_paused = 1').run()
+    weMMNormalizationReady = true
+  } catch (err) {
+    logger.warn(
+      LogCategory.AI_SERVICE,
+      '[AvEnhanceRuntime] 历史 user_paused 归一化失败，已阻断 P4 自动入口:',
+      err
+    )
+  }
   const WEMM_AUTO_IDLE_NO_PROGRESS_COOLDOWN_MS = 5 * 60 * 1000
   const lastAutoIdleAttemptByWs = new Map<string, { attemptedAt: number; pendingKey: string }>()
   idleBackfillCoordinator.updateDeps({
     isWeMMWaveActive: () => runtime.orchestrator.isWaveActive(),
+    pauseWeMMActiveWave: () => runtime.orchestrator.cancelActiveJob('global_user_paused'),
     tryStartWeMMAutoIdle: async (workspaceId: number) => {
       const wsKey = String(workspaceId)
-      if (runtime.orchestrator.isWaveActive()) return false
+      if (!weMMNormalizationReady || runtime.orchestrator.isWaveActive()) return false
       const ctrl = runtime.dao.getWorkspaceControl(wsKey)
       if (ctrl?.user_paused === 1) return false
 
@@ -2007,8 +2022,10 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
   })
   activeSubscriptionCleanups.push(() => {
     lastAutoIdleAttemptByWs.clear()
+    weMMNormalizationReady = false
     idleBackfillCoordinator.updateDeps({
       isWeMMWaveActive: undefined,
+      pauseWeMMActiveWave: undefined,
       tryStartWeMMAutoIdle: undefined
     })
   })
@@ -2019,6 +2036,7 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
 
 export function resetAvEnhanceRuntimeForTest(): void {
   void disposeAvEnhanceRuntimeSubscriptions()
+  weMMNormalizationReady = false
   initializedDb = null
   setAvEnhanceIpcRuntime(null)
   activePolicyProvider = createDefaultWeMMPolicyProvider()

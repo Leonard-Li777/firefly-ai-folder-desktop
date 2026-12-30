@@ -313,6 +313,8 @@ export class WorkspaceRuntimeContextService {
         workspaceFileIds?: number[]
       ): Promise<{ success: boolean; queued?: number; error?: string }> => {
         idleBackfillCoordinator.clearRecoveryCooldown(workspaceId, workspaceFileIds)
+        const { analysisQueueService } = await import('../analysis-queue-service')
+        analysisQueueService.clearSystemQuotaPause()
         return enqueueRecovery(workspaceId, workspaceFileIds)
       }
     )
@@ -331,7 +333,9 @@ export class WorkspaceRuntimeContextService {
       if (payload?.workspaceId != null) {
         await analysisQueueService.notifyWorkspaceConfigChangedForBackfill(payload.workspaceId)
       }
-      const started = analysisQueueService.startVideoBackfill('manual_start')
+      const started = await analysisQueueService.startVideoBackfill('manual_start', {
+        byUser: true
+      })
       return { started }
     })
 

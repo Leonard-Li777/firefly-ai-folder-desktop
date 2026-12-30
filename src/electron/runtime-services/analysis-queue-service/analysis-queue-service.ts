@@ -84,7 +84,10 @@ import {
   type ExtensionMismatchItem
 } from './extension-and-precheck-helpers'
 import { panClusterPrecomputeScheduler } from '../filesystem/virtual-directory-service/pan-cluster-precompute-scheduler'
-import { idleBackfillCoordinator } from '../system/idle-backfill-coordinator'
+import {
+  idleBackfillCoordinator,
+  type MainQueueResumeResult
+} from '../system/idle-backfill-coordinator'
 import { rendererThumbnailBackfillService } from '../filesystem/renderer-thumbnail-backfill-service'
 import {
   createAnalysisDbWriterProcess,
@@ -97,7 +100,9 @@ import {
   installAnalysisCanonicalMaintenance,
   type AnalysisQueueMutationHost,
   type AnalysisQueueSnapshotHost,
-  type AnalysisQueueStatusSummary
+  type AnalysisQueueStatusSummary,
+  type EnqueueOptions,
+  type StartQueueOptions
 } from './analysis-queue-host'
 import * as queueMutations from './analysis-queue-mutations'
 import * as queueSnapshots from './analysis-queue-snapshots'
@@ -340,7 +345,7 @@ export class AnalysisQueueService {
     this.statsCollector = new AnalysisStatsCollector()
     this.videoSegmentBackfillWorker = createVideoSegmentBackfillWorker({
       isMainQueueActive: () => this.isMainQueueActiveForBackground(),
-      isUserPaused: () => this.userPaused,
+      isUserPaused: () => this.isUserPaused(),
       isSystemQuotaPaused: () => this.systemQuotaPaused,
       onDrained: (wsId, info) => {
         idleBackfillCoordinator.onVideoBackfillDrained(wsId ?? this.lastActiveWorkspaceId, info)
@@ -361,7 +366,10 @@ export class AnalysisQueueService {
       isUserPaused: () => this.userPaused,
       isSystemQuotaPaused: () => this.systemQuotaPaused,
       isVideoBackfillRunning: () => this.videoSegmentBackfillWorker.isRunning(),
-      startVideoBackfill: reason => this.videoSegmentBackfillWorker.scheduleStart(reason),
+      startVideoBackfill: reason => this.startVideoBackfill(reason, { byUser: false }),
+      pauseMainQueueActiveLoad: () => this.pause(undefined, { byGlobalPauseHook: true }),
+      pauseVideoBackfillActiveLoad: () => this.videoSegmentBackfillWorker.abortAndWaitCurrent(),
+      resumeMainQueueIfPending: () => this.resumeMainQueueIfPending(),
       onYieldVideoBackfill: reason => {
         logger.debug(
           LogCategory.ANALYSIS_QUEUE,
@@ -411,7 +419,7 @@ export class AnalysisQueueService {
       }
     })
     rendererThumbnailBackfillService.setRuntimeDeps({
-      isUserPaused: () => this.userPaused,
+      isUserPaused: () => this.isUserPaused(),
       isMainQueueActive: () => this.isMainQueueActiveForBackground(),
       clearRecoveryCooldown: (wsId, ids, options) =>
         idleBackfillCoordinator.clearRecoveryCooldown(wsId, ids, options),
@@ -447,7 +455,7 @@ export class AnalysisQueueService {
       writeDispatcher: this.writeDispatcher,
       pause: options => this.pause(undefined, options),
       addItems: async (inputs, forceReanalyze) => {
-        await this.addItems(inputs, forceReanalyze)
+        await this.addItems(inputs, forceReanalyze, { intent: 'internal' })
       },
       reinitFromAdapters: adapters => this.reinitFromAdapters(adapters),
       gpuYieldHooks: {
@@ -505,7 +513,8 @@ export class AnalysisQueueService {
     getWriteDispatcher: () => this.writeDispatcher,
     triggerAbort: reason => this.triggerAbort(reason),
     wakeVisualBreakerWaiter: () => this.wakeVisualBreakerWaiter(),
-    start: workspaceId => this.start(workspaceId),
+    start: (workspaceId, options) =>
+      options ? this.start(workspaceId, options) : this.start(workspaceId),
     enqueueWorkspaceInBackground: workspaceId => this.enqueueWorkspaceInBackground(workspaceId)
   }
 
@@ -725,7 +734,7 @@ export class AnalysisQueueService {
       this.running ||
       this.isProcessingLoopActive ||
       this.runningWorkspaceStack.length > 0 ||
-      this.userPaused ||
+      this.isUserPaused() ||
       this.systemQuotaPaused
     ) {
       return
@@ -834,7 +843,7 @@ export class AnalysisQueueService {
         !this.running &&
         !this.isProcessingLoopActive &&
         this.runningWorkspaceStack.length === 0 &&
-        !this.userPaused &&
+        !this.isUserPaused() &&
         !this.systemQuotaPaused
       ) {
         const targetWsId = await this.resolveIdleBackfillWorkspaceId(workspaceId)
@@ -886,77 +895,87 @@ export class AnalysisQueueService {
     }
   }
 
-  async start(workspaceId?: number, options?: { byUser?: boolean }): Promise<void> {
-    if (this.systemQuotaPaused && !options?.byUser) {
-      logger.info(
-        LogCategory.ANALYSIS_QUEUE,
-        '[分析队列] 处于系统配额硬停状态，拒绝非用户显式发起的 start()'
+  async start(workspaceId?: number, options?: StartQueueOptions): Promise<void> {
+    const proPause = this.hasProGlobalPause()
+    let handoffActive = false
+    let started = false
+    if ((options?.byUser || options?.clearGlobalUserPause) && proPause) {
+      if (
+        !(await idleBackfillCoordinator.requestGlobalResume(
+          options?.byUser ? 'main_queue' : 'file_watcher',
+          workspaceId ?? this.lastActiveWorkspaceId
+        ))
       )
-      return
+        return
+      handoffActive = true
+    } else if (!proPause && (options?.byUser || options?.clearGlobalUserPause)) {
+      this.userPaused = false
     }
-    if (this.computeYieldLeases.size > 0) {
-      if (!options?.byUser) {
-        if (this.userPaused || this.systemQuotaPaused) {
-          return
-        }
-        // 处于高优归类/聚类让路窗口：记录待恢复工作区到延迟栈，待让路租约释放后自动启动
-        if (this.computeYieldSavedStack === null) {
-          this.computeYieldSavedStack = []
-        }
-        if (workspaceId) {
-          if (!this.computeYieldSavedStack.includes(workspaceId)) {
-            this.computeYieldSavedStack.push(workspaceId)
-          }
-        } else {
-          this.computeYieldDeferredStartAll = true
-        }
+    try {
+      if (this.isUserPaused()) return
+      if (this.systemQuotaPaused && !options?.byUser) {
         logger.info(
           LogCategory.ANALYSIS_QUEUE,
-          `[分析队列] 当前正为智能归类/聚类让路，暂缓非用户发起的 start(workspace=${workspaceId ?? 'all'})，待归类完成后自动恢复`
+          '[分析队列] 处于系统配额硬停状态，拒绝非用户显式发起的 start()'
         )
-        this.writeDispatcher.emitUpdate()
         return
       }
-      // 用户显式点击继续分析：用户显式意图优先，取消后续自动恢复接管
-      this.computeYieldSavedStack = null
-      this.computeYieldDeferredStartAll = false
-    }
-    if (workspaceId) {
-      if (!(await this.ensureWorkspaceConfigReadyOrBrake(workspaceId, false))) return
-      // 步骤 1：指定了工作空间，先置顶运行栈
-      this.runningWorkspaceStack = this.runningWorkspaceStack.filter(id => id !== workspaceId)
-      this.runningWorkspaceStack.push(workspaceId)
-      // 步骤 2（必须在 isProcessingLoopActive 早退之前）：跨工作区实时抢占（涵盖预热与执行周期）
-      this.preemptOtherWorkspaceIfActive(workspaceId)
-    } else {
-      // 未指定工作空间：将所有活跃工作空间推入处理栈，并确保用户当前工作目录始终位于栈顶（最先分析）
-      const allWorkspaces = await databaseService.getAllWorkspaceDirectories()
-      const currentWs =
-        typeof databaseService.getCurrentWorkspaceDirectory === 'function'
-          ? await databaseService.getCurrentWorkspaceDirectory()
-          : null
-      const currentWsId = currentWs?.id ?? null
-
-      for (const ws of allWorkspaces) {
-        if (ws.id && ws.id !== currentWsId && !this.runningWorkspaceStack.includes(ws.id)) {
-          this.runningWorkspaceStack.push(ws.id)
+      if (this.computeYieldLeases.size > 0) {
+        if (!options?.byUser) {
+          if (this.isUserPaused() || this.systemQuotaPaused) return
+          if (this.computeYieldSavedStack === null) this.computeYieldSavedStack = []
+          if (workspaceId) {
+            if (!this.computeYieldSavedStack.includes(workspaceId))
+              this.computeYieldSavedStack.push(workspaceId)
+          } else {
+            this.computeYieldDeferredStartAll = true
+          }
+          logger.info(
+            LogCategory.ANALYSIS_QUEUE,
+            `[分析队列] 当前正为智能归类/聚类让路，暂缓非用户发起的 start(workspace=${workspaceId ?? 'all'})，待归类完成后自动恢复`
+          )
+          this.writeDispatcher.emitUpdate()
+          return
+        }
+        this.computeYieldSavedStack = null
+        this.computeYieldDeferredStartAll = false
+      }
+      if (workspaceId) {
+        if (!(await this.ensureWorkspaceConfigReadyOrBrake(workspaceId, false))) return
+        this.runningWorkspaceStack = this.runningWorkspaceStack.filter(id => id !== workspaceId)
+        this.runningWorkspaceStack.push(workspaceId)
+        this.preemptOtherWorkspaceIfActive(workspaceId)
+      } else {
+        const allWorkspaces = await databaseService.getAllWorkspaceDirectories()
+        const currentWs =
+          typeof databaseService.getCurrentWorkspaceDirectory === 'function'
+            ? await databaseService.getCurrentWorkspaceDirectory()
+            : null
+        const currentWsId = currentWs?.id ?? null
+        for (const ws of allWorkspaces) {
+          if (ws.id && ws.id !== currentWsId && !this.runningWorkspaceStack.includes(ws.id))
+            this.runningWorkspaceStack.push(ws.id)
+        }
+        if (currentWsId != null) {
+          this.runningWorkspaceStack = this.runningWorkspaceStack.filter(id => id !== currentWsId)
+          this.runningWorkspaceStack.push(currentWsId)
+          this.preemptOtherWorkspaceIfActive(currentWsId)
         }
       }
-      if (currentWsId != null) {
-        this.runningWorkspaceStack = this.runningWorkspaceStack.filter(id => id !== currentWsId)
-        this.runningWorkspaceStack.push(currentWsId)
-        this.preemptOtherWorkspaceIfActive(currentWsId)
+      this.userPaused = false
+      if (options?.byUser) this.systemQuotaPaused = false
+      started = this.runningWorkspaceStack.length > 0
+      this.running = started
+      if (started) {
+        idleBackfillCoordinator.onMainQueueActivated()
+        this.videoSegmentBackfillWorker.requestYield()
+        this.syncHibernationState(true)
       }
+    } finally {
+      if (handoffActive)
+        idleBackfillCoordinator.endResumeHandoff(started, workspaceId ?? this.lastActiveWorkspaceId)
     }
-
-    this.userPaused = false
-    if (options?.byUser) {
-      this.systemQuotaPaused = false
-    }
-    this.running = true
-    idleBackfillCoordinator.onMainQueueActivated()
-    this.videoSegmentBackfillWorker.requestYield()
-    this.syncHibernationState(true)
+    if (!started) return
     // Wave 1 闲置门控：仅在显式启用 Stage 2 Worker 切流时拉起 worker_threads，避免零流量空转与心跳开销
     if (process.env.ANALYSIS_USE_STAGE2_WORKER === '1') {
       this.workerBridge.start()
@@ -1410,8 +1429,23 @@ export class AnalysisQueueService {
     }
   }
 
+  private hasProGlobalPause(): boolean {
+    return typeof (idleBackfillCoordinator as any)?.requestGlobalPause === 'function'
+  }
+
+  // @pitfall: 级联前置恢复严禁携带 byUser 或 clearGlobalUserPause，绝不可在后台级联内部解除全局用户暂停或配额硬停
+  private resumeMainQueueIfPending(): MainQueueResumeResult {
+    if (this.isUserPaused() || this.systemQuotaPaused || this.computeYieldLeases.size > 0)
+      return 'blocked'
+    if (!this.queueManager?.getSnapshot().items.some(i => i.status === 'pending')) return 'none'
+    void this.start()
+    return 'started'
+  }
+
   isUserPaused(): boolean {
-    return this.userPaused
+    return this.hasProGlobalPause()
+      ? idleBackfillCoordinator.isGloballyUserPaused() || this.userPaused
+      : this.userPaused
   }
 
   isSystemQuotaPaused(): boolean {
@@ -1422,7 +1456,7 @@ export class AnalysisQueueService {
     if (!this.systemQuotaPaused) return
     this.systemQuotaPaused = false
     if (
-      !this.userPaused &&
+      !this.isUserPaused() &&
       !this.running &&
       !this.isProcessingLoopActive &&
       this.runningWorkspaceStack.length === 0
@@ -1433,28 +1467,39 @@ export class AnalysisQueueService {
 
   async pause(
     workspaceId?: number,
-    options?: { byUser?: boolean; byQuota?: boolean; bySystemYield?: boolean }
+    options?: {
+      byUser?: boolean
+      byQuota?: boolean
+      bySystemYield?: boolean
+      byGlobalPauseHook?: boolean
+    }
   ): Promise<void> {
     let targetWsId = workspaceId
-    if (!targetWsId && !options?.bySystemYield) {
+    if (!targetWsId && !options?.bySystemYield && !options?.byGlobalPauseHook) {
       const currentWs = await databaseService.getCurrentWorkspaceDirectory()
-      if (currentWs?.id) {
-        targetWsId = currentWs.id
-      }
+      if (currentWs?.id) targetWsId = currentWs.id
     }
-
     if (options?.byUser) {
-      this.userPaused = true
-      // 用户显式暂停优先于系统让路自动恢复，防止归类结束后违背用户意图自动拉起
       this.computeYieldSavedStack = null
       this.computeYieldDeferredStartAll = false
+      if (this.hasProGlobalPause()) {
+        await idleBackfillCoordinator.requestGlobalPause(
+          'main_queue',
+          targetWsId ?? this.lastActiveWorkspaceId
+        )
+        return
+      }
+      this.userPaused = true
     }
     if (options?.byQuota) {
       this.systemQuotaPaused = true
       this.computeYieldSavedStack = null
       this.computeYieldDeferredStartAll = false
     }
-    if (options?.byUser || options?.byQuota || options?.bySystemYield) {
+    if (
+      !options?.byGlobalPauseHook &&
+      (options?.byUser || options?.byQuota || options?.bySystemYield)
+    ) {
       idleBackfillCoordinator.onPauseStateChanged(true, targetWsId ?? this.lastActiveWorkspaceId)
       // D-9 安全边界让出：不硬中断在途长视频切片，仅在安全边界停止继续取新切片
       this.videoSegmentBackfillWorker.requestSafeBoundaryYield()
@@ -1503,12 +1548,20 @@ export class AnalysisQueueService {
     this.writeDispatcher.emitUpdate()
   }
 
-  async addItems(inputs: EnqueueInput[], forceReanalyze = false): Promise<EnqueueResult> {
-    return queueMutations.addItems(this.mutationHost, inputs, forceReanalyze)
+  async addItems(
+    inputs: EnqueueInput[],
+    forceReanalyze = false,
+    options?: EnqueueOptions
+  ): Promise<EnqueueResult> {
+    return queueMutations.addItems(this.mutationHost, inputs, forceReanalyze, options)
   }
 
-  async addItemsResolved(inputs: EnqueueInput[], forceReanalyze = false): Promise<EnqueueResult> {
-    return queueMutations.addItemsResolved(this.mutationHost, inputs, forceReanalyze)
+  async addItemsResolved(
+    inputs: EnqueueInput[],
+    forceReanalyze = false,
+    options?: EnqueueOptions
+  ): Promise<EnqueueResult> {
+    return queueMutations.addItemsResolved(this.mutationHost, inputs, forceReanalyze, options)
   }
 
   async deleteItem(id: number): Promise<void> {
@@ -1657,7 +1710,7 @@ export class AnalysisQueueService {
     return (
       this.computeYieldLeases.size > 0 &&
       this.computeYieldSavedStack !== null &&
-      !this.userPaused &&
+      !this.isUserPaused() &&
       !this.systemQuotaPaused
     )
   }
@@ -1764,7 +1817,7 @@ export class AnalysisQueueService {
 
     if (
       this.computeYieldLeases.size === 0 &&
-      !this.userPaused &&
+      !this.isUserPaused() &&
       !this.systemQuotaPaused &&
       !this.running &&
       !this.isProcessingLoopActive &&
@@ -1785,7 +1838,7 @@ export class AnalysisQueueService {
 
     if (savedStack === null || (savedStack.length === 0 && !deferredStartAll)) {
       if (
-        !this.userPaused &&
+        !this.isUserPaused() &&
         !this.systemQuotaPaused &&
         !this.running &&
         !this.isProcessingLoopActive &&
@@ -1797,7 +1850,7 @@ export class AnalysisQueueService {
       return
     }
 
-    if (this.userPaused || this.systemQuotaPaused || this.running) {
+    if (this.isUserPaused() || this.systemQuotaPaused || this.running) {
       this.writeDispatcher.emitUpdate()
       return
     }
@@ -1932,14 +1985,35 @@ export class AnalysisQueueService {
     return queueMutations.requeueIncompleteVideos(this.mutationHost)
   }
 
-  public startVideoBackfill(reason = 'manual'): boolean {
-    return (
-      this.videoSegmentBackfillWorker.resumeByUser() ||
-      this.videoSegmentBackfillWorker.scheduleStart(reason)
-    )
+  public async startVideoBackfill(
+    reason = 'manual',
+    options?: { byUser?: boolean }
+  ): Promise<boolean> {
+    if (options?.byUser) {
+      const run = async () => {
+        this.clearSystemQuotaPause()
+        const started =
+          this.videoSegmentBackfillWorker.resumeByUser() ||
+          this.videoSegmentBackfillWorker.scheduleStart(reason)
+        return { started, value: started }
+      }
+      if (!this.hasProGlobalPause()) return (await run()).value
+      const gate = await idleBackfillCoordinator.runWithGlobalResume(
+        'video_backfill',
+        this.lastActiveWorkspaceId,
+        run
+      )
+      return gate.resumed ? Boolean(gate.value) : false
+    }
+    if (this.isUserPaused() || this.systemQuotaPaused) return false
+    return this.videoSegmentBackfillWorker.scheduleStart(reason)
   }
 
   public async pauseVideoBackfill(): Promise<void> {
+    if (this.hasProGlobalPause()) {
+      await idleBackfillCoordinator.requestGlobalPause('video_backfill', this.lastActiveWorkspaceId)
+      return
+    }
     await this.videoSegmentBackfillWorker.pauseByUser()
   }
 

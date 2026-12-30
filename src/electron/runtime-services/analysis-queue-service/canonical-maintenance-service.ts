@@ -186,13 +186,16 @@ export function createDefaultMaintenanceDeps(): CanonicalMaintenanceDeps {
       const { analysisQueueService } = await import('./index')
       await analysisQueueService.addItems(
         inputs.map(i => ({ ...i, forceReanalyze: true })),
-        true
+        true,
+        { intent: 'internal' }
       )
     },
     isUserPaused: () => {
       try {
         // 惰性读取避免循环依赖
-        const mod = require('./index') as { analysisQueueService?: { isUserPaused?: () => boolean } }
+        const mod = require('./index') as {
+          analysisQueueService?: { isUserPaused?: () => boolean }
+        }
         return Boolean(mod?.analysisQueueService?.isUserPaused?.())
       } catch {
         return false
@@ -612,9 +615,7 @@ export class CanonicalMaintenanceService {
         const fresh = seen ? toRequeue.filter(fp => !seen.has(fp)) : toRequeue
         if (fresh.length > 0) {
           const remainingBudget =
-            control?.maxBatch !== undefined
-              ? Math.max(0, control.maxBatch - requeued)
-              : undefined
+            control?.maxBatch !== undefined ? Math.max(0, control.maxBatch - requeued) : undefined
           const outcome = await this.requeueForReanalysis(dao, fresh, spec.label, reasons, {
             isManual,
             maxBatch: remainingBudget

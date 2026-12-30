@@ -35,11 +35,13 @@ vi.mock('@app/languages', () => ({
 }))
 
 import { AnalysisQueueService } from '../analysis-queue-service'
+import { idleBackfillCoordinator } from '../../system/idle-backfill-coordinator'
 
 describe('AnalysisQueueService: getQueueStatus 与 getProgress', () => {
   let service: AnalysisQueueService
 
   beforeEach(() => {
+    idleBackfillCoordinator.dispose()
     service = new AnalysisQueueService()
   })
 

@@ -52,6 +52,7 @@ import type {
 import { registerSafeIpcHandler, type IpcMainLike } from './safe-ipc-handler'
 import { setRegisteredAvEnhanceRuntime } from '../../runtime-services/ai/av-enhance-runtime-registry'
 import { backfillWorkspaceVideosForAvEnhance } from '../../runtime-services/ai/av-enhance-backfill'
+import { idleBackfillCoordinator } from '../../runtime-services/system/idle-backfill-coordinator'
 import {
   AvEnhanceSetupService,
   toSetupModuleId,
@@ -1028,6 +1029,31 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
     targetIpcMain
   )
 
+  const hasProGlobalPause = () =>
+    typeof (idleBackfillCoordinator as any)?.requestGlobalPause === 'function'
+  const runWeMMStartWithGlobalResume = async <T extends { ok: boolean }>(
+    wsId: string,
+    run: () => Promise<T>
+  ): Promise<T | AvEnhanceIpcError> => {
+    const wsNum = Number.isFinite(Number(wsId)) ? Number(wsId) : undefined
+    const exec = async () => {
+      try {
+        ;(
+          await import('../../runtime-services/analysis-queue-service')
+        ).analysisQueueService.clearSystemQuotaPause()
+      } catch {
+        /* isolated test */
+      }
+      const value = await run()
+      return { started: Boolean(value.ok), value }
+    }
+    if (!hasProGlobalPause()) return (await exec()).value
+    const gate = await idleBackfillCoordinator.runWithGlobalResume('av_enhance', wsNum, exec)
+    return gate.resumed
+      ? gate.value!
+      : { ok: false, code: 'ERR_ENGINE_BUSY', message: stableErrorKey('ERR_ENGINE_BUSY') }
+  }
+
   registerSafeIpcHandler(
     AV_ENHANCE_CHANNELS.START,
     async (
@@ -1042,27 +1068,27 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       const rt = requireRuntime()
       if ('ok' in rt) return rt
       try {
-        rt.ensureEntitlementSynced?.(wsId)
-        if (rt.db) {
-          await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
-        }
-        const { result: res, woke } = await runWithEngineAutoWake(rt, 'start', wsId, () =>
-          rt.orchestrator.startWorkspaceWave(wsId, {
-            maxDurationSec: filter?.maxDurationSec,
-            preferredQueue: filter?.preferredQueue,
-            preemptRunning: filter?.preemptRunning
-          })
-        )
-        if (res.ok) {
-          notifyEngineActiveForAvEnhance()
-        } else {
-          if (woke) rearmEngineIdleHibernationForAvEnhance()
-          if (res.code === 'ERR_VRAM_BUSY') {
-            const topVramConsumers = await probeTopExternalVramConsumers(3).catch(() => [])
-            if (topVramConsumers.length > 0) return { ...res, topVramConsumers }
+        return await runWeMMStartWithGlobalResume(wsId, async () => {
+          rt.ensureEntitlementSynced?.(wsId)
+          if (rt.db) await backfillWorkspaceVideosForAvEnhance(rt.db, rt.dao, wsId)
+          const { result: res, woke } = await runWithEngineAutoWake(rt, 'start', wsId, () =>
+            rt.orchestrator.startWorkspaceWave(wsId, {
+              maxDurationSec: filter?.maxDurationSec,
+              preferredQueue: filter?.preferredQueue,
+              preemptRunning: filter?.preemptRunning
+            })
+          )
+          if (res.ok) {
+            notifyEngineActiveForAvEnhance()
+          } else {
+            if (woke) rearmEngineIdleHibernationForAvEnhance()
+            if (res.code === 'ERR_VRAM_BUSY') {
+              const topVramConsumers = await probeTopExternalVramConsumers(3).catch(() => [])
+              if (topVramConsumers.length > 0) return { ...res, topVramConsumers }
+            }
           }
-        }
-        return res
+          return res
+        })
       } catch (err) {
         logger.warn(
           LogCategory.MAIN,
@@ -1086,7 +1112,14 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       const rt = requireRuntime()
       if ('ok' in rt) return rt
       try {
-        await rt.orchestrator.pauseWorkspace(wsId, 'user_paused')
+        if (hasProGlobalPause()) {
+          await idleBackfillCoordinator.requestGlobalPause(
+            'av_enhance',
+            Number.isFinite(Number(wsId)) ? Number(wsId) : undefined
+          )
+        } else {
+          await rt.orchestrator.pauseWorkspace(wsId, 'user_paused')
+        }
         return { ok: true }
       } catch (err) {
         logger.warn(
@@ -1111,29 +1144,29 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
       const rt = requireRuntime()
       if ('ok' in rt) return rt
       try {
-        rt.ensureEntitlementSynced?.(wsId)
-        const { result: res, woke } = await runWithEngineAutoWake(rt, 'retry', wsId, () =>
-          rt.orchestrator.retryWorkspaceWave(wsId)
-        )
-        if (!res.ok) {
-          if (woke) {
-            rearmEngineIdleHibernationForAvEnhance()
+        return await runWeMMStartWithGlobalResume(wsId, async () => {
+          rt.ensureEntitlementSynced?.(wsId)
+          const { result: res, woke } = await runWithEngineAutoWake(rt, 'retry', wsId, () =>
+            rt.orchestrator.retryWorkspaceWave(wsId)
+          )
+          if (!res.ok) {
+            if (woke) rearmEngineIdleHibernationForAvEnhance()
+            const topVramConsumers =
+              res.code === 'ERR_VRAM_BUSY'
+                ? await probeTopExternalVramConsumers(3).catch(() => [])
+                : []
+            return {
+              ok: false,
+              code: res.code,
+              reason: res.reason,
+              holdingWorkspaceId: res.holdingWorkspaceId,
+              ...(topVramConsumers.length > 0 ? { topVramConsumers } : {}),
+              message: res.message
+            }
           }
-          const topVramConsumers =
-            res.code === 'ERR_VRAM_BUSY'
-              ? await probeTopExternalVramConsumers(3).catch(() => [])
-              : []
-          return {
-            ok: false,
-            code: res.code,
-            reason: res.reason,
-            holdingWorkspaceId: res.holdingWorkspaceId,
-            ...(topVramConsumers.length > 0 ? { topVramConsumers } : {}),
-            message: res.message
-          }
-        }
-        notifyEngineActiveForAvEnhance()
-        return { ok: true }
+          notifyEngineActiveForAvEnhance()
+          return { ok: true }
+        })
       } catch (err) {
         logger.warn(
           LogCategory.MAIN,

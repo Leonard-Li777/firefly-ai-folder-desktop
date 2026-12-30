@@ -76,6 +76,10 @@ export interface AnalysisQueueStatusSummary {
   failed: number
 }
 
+export type EnqueueIntent = 'user' | 'user_new_file' | 'internal'
+export type EnqueueOptions = { intent?: EnqueueIntent }
+export type StartQueueOptions = { byUser?: boolean; clearGlobalUserPause?: boolean }
+
 /**
  * 队列变更操作窄 Host 接口（单向依赖，严禁反向导入 analysis-queue-service.ts）
  */
@@ -95,7 +99,7 @@ export interface AnalysisQueueMutationHost {
   getWriteDispatcher: () => AnalysisWriteDispatcher
   triggerAbort: (reason: WarmupAbortReason) => void
   wakeVisualBreakerWaiter: () => void
-  start: (workspaceId?: number) => Promise<void>
+  start: (workspaceId?: number, options?: StartQueueOptions) => Promise<void>
   /** 运行中收到非当前工作目录的后台入队时，将其放入运行栈底而不抢占当前工作目录 */
   enqueueWorkspaceInBackground: (workspaceId: number) => void
 }

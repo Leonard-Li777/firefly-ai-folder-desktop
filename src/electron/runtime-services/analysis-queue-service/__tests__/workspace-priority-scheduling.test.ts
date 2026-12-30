@@ -43,6 +43,7 @@ describe('AnalysisQueueService: 当前工作目录优先调度与跨工作区抢
 
   beforeEach(() => {
     vi.restoreAllMocks()
+    idleBackfillCoordinator.dispose()
     service = new AnalysisQueueService()
   })
 
@@ -267,5 +268,76 @@ describe('AnalysisQueueService: 当前工作目录优先调度与跨工作区抢
     internal.userPaused = true
     await internal.scheduleStartupIdleBackfillIfIdle()
     expect(idleSpy).not.toHaveBeenCalled()
+  })
+
+  it('AC-4/5/11/12/13/22: 全局暂停下 addItems 三分支意图与系统配额硬停正交隔离', async () => {
+    const internal = service as any
+    internal.isInitialized = true
+    const addItemsMock = vi.fn().mockResolvedValue({
+      addedCount: 1,
+      updatedCount: 0,
+      blockedCount: 0,
+      blockedWorkspaces: [],
+      enqueuedWorkspaceIds: [1]
+    })
+    internal.queueManager = {
+      addItems: addItemsMock,
+      getSnapshot: () => ({ items: [], running: false })
+    }
+    vi.spyOn(databaseService, 'getCurrentWorkspaceDirectory').mockResolvedValue({
+      id: 1,
+      path: 'D:\\ws1',
+      name: 'ws1',
+      isActive: true
+    } as any)
+    const startSpy = vi.spyOn(service, 'start').mockResolvedValue(undefined)
+
+    // 1) 主队列点击用户暂停 → 同步委托至全局暂停 SSOT
+    await service.pause(1, { byUser: true })
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(true)
+    expect(service.isUserPaused()).toBe(true)
+
+    // 2) internal 入队（修改文件/自动恢复/维护）不得解除全局暂停或拉起主队列
+    await service.addItems(
+      [{ path: 'D:\\ws1\\mod.jpg', name: 'mod.jpg', size: 10, type: '.jpg' }],
+      false,
+      { intent: 'internal' }
+    )
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(startSpy).not.toHaveBeenCalled()
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(true)
+
+    // 3) user_new_file 全部去重（addedCount=0）不得解除全局暂停
+    addItemsMock.mockResolvedValueOnce({
+      addedCount: 0,
+      updatedCount: 0,
+      blockedCount: 0,
+      blockedWorkspaces: [],
+      enqueuedWorkspaceIds: []
+    })
+    await service.addItems(
+      [{ path: 'D:\\ws1\\dup.jpg', name: 'dup.jpg', size: 10, type: '.jpg' }],
+      false,
+      { intent: 'user_new_file' }
+    )
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(startSpy).not.toHaveBeenCalled()
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(true)
+
+    // 4) user_new_file (addedCount>0) 以 clearGlobalUserPause:true + byUser:false 启动，绝不借道 byUser:true 击穿 systemQuotaPaused（AC-4/13）
+    await service.addItems(
+      [{ path: 'D:\\ws1\\new2.jpg', name: 'new2.jpg', size: 10, type: '.jpg' }],
+      false,
+      { intent: 'user_new_file' }
+    )
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(startSpy).toHaveBeenCalledWith(1, { clearGlobalUserPause: true, byUser: false })
+
+    // 5) 实际调用 start(1, { clearGlobalUserPause: true, byUser: false }) 在 systemQuotaPaused=true 时保持配额锁不启动（AC-13）
+    startSpy.mockRestore()
+    internal.systemQuotaPaused = true
+    await service.start(1, { clearGlobalUserPause: true, byUser: false })
+    expect(internal.systemQuotaPaused).toBe(true)
+    expect(internal.running).toBe(false)
   })
 })

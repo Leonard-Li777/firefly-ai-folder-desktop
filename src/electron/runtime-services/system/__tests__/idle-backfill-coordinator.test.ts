@@ -769,6 +769,7 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
     // 0) 硬件/显存忙碌 (paused_vram_busy)：绝不触发 onWaveStateChanged(true)，也不写 user_paused
     const busyOrch = new WeMMWaveOrchestrator({
       dao: mockDao as any,
+      sleep: async () => {},
       engineClient: {
         getProfile: vi.fn().mockResolvedValue({
           snapshot: { ...baseSnapshot, currentUsageMb: 11800 }
@@ -861,6 +862,171 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
     expect(okRes.ok).toBe(true)
     expect(vramStates).toEqual([true, false])
     expect(throwingOrch.isWaveActive()).toBe(false)
+  })
+
+  it('TC-19 (AC-1/2/3/6): 全局暂停停机链、5s 超时保护与 pauseEpoch 并发仲裁', async () => {
+    let releaseSlowStop!: () => void
+    let blockFirstVideoStop = true
+    let heavyStillActive = true
+    const stopOrder: string[] = []
+    const thumbStates: boolean[] = []
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => heavyStillActive,
+      startVideoBackfill: () => false,
+      pauseTimeoutMs: 5000,
+      setRendererThumbPausedByVram: paused => thumbStates.push(paused),
+      pauseMainQueueActiveLoad: async () => {
+        stopOrder.push('main_queue')
+      },
+      pauseVideoBackfillActiveLoad: async () => {
+        stopOrder.push('video_backfill')
+        if (blockFirstVideoStop) {
+          blockFirstVideoStop = false
+          await new Promise<void>(resolve => {
+            releaseSlowStop = resolve
+          })
+        }
+      },
+      pauseWeMMActiveWave: async () => {
+        stopOrder.push('wemm_wave')
+      },
+      onYieldDecisionBackfill: async reason => {
+        stopOrder.push(`decision:${reason}`)
+      }
+    })
+
+    // 1) 同步立闸 + 广播停机钩子 + 暂停渲染补图
+    const pausePromise = coordinator.requestGlobalPause('main_queue', 1)
+    expect(coordinator.isGloballyUserPaused()).toBe(true)
+    expect(coordinator.getPauseEpoch()).toBe(1)
+    expect(thumbStates).toEqual([true])
+
+    // 2) evalEpoch 变化（如 onMainQueueActivated）不递增 pauseEpoch（AC-6）
+    coordinator.onMainQueueActivated()
+    expect(coordinator.getPauseEpoch()).toBe(1)
+
+    // 3) 停机未完成且重负载仍活跃，超过 5000ms 超时拒绝恢复并保持全局暂停（AC-3）
+    const resumeAttempt1 = coordinator.requestGlobalResume('main_queue', 1)
+    await vi.advanceTimersByTimeAsync(5000)
+    await expect(resumeAttempt1).resolves.toBe(false)
+    expect(coordinator.isGloballyUserPaused()).toBe(true)
+
+    // 4) 停机期间再次点击暂停递增 pauseEpoch，旧恢复请求失效（AC-6）
+    const resumeAttempt2 = coordinator.requestGlobalResume('video_backfill', 1)
+    const pausePromise2 = coordinator.requestGlobalPause('av_enhance', 1)
+    expect(coordinator.getPauseEpoch()).toBe(2)
+
+    // 释放慢停机钩子且重负载静默
+    heavyStillActive = false
+    releaseSlowStop()
+    await pausePromise
+    await pausePromise2
+    await expect(resumeAttempt2).resolves.toBe(false)
+    expect(coordinator.isGloballyUserPaused()).toBe(true)
+    expect(stopOrder).toContain('main_queue')
+    expect(stopOrder).toContain('video_backfill')
+    expect(stopOrder).toContain('wemm_wave')
+    expect(stopOrder).toContain('decision:global_user_paused')
+
+    // 5) 停机彻底落定后，新的恢复请求成功翻态并解除渲染补图暂停
+    const resumed = await coordinator.requestGlobalResume('main_queue', 1)
+    expect(resumed).toBe(true)
+    expect(coordinator.isGloballyUserPaused()).toBe(false)
+    expect(thumbStates[thumbStates.length - 1]).toBe(false)
+  })
+
+  it('TC-20 (AC-15/18/21 + cascade-preface + OSS stub): 交接门禁、压力下降沿、入队三分支与 OSS 存根边界', async () => {
+    const thumbStates: boolean[] = []
+    const resumeMainPending = vi.fn(() => true)
+    const startVideoBackfill = vi.fn(() => false)
+    let wemmActive = false
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      isWeMMWaveActive: () => wemmActive,
+      resumeMainQueueIfPending: resumeMainPending,
+      startVideoBackfill,
+      setRendererThumbPausedByVram: paused => thumbStates.push(paused),
+      debounceMs: 100
+    })
+
+    // 1) runWithGlobalResume 空启动后通过 endResumeHandoff 补发空闲评估（AC-15）
+    await coordinator.requestGlobalPause('main_queue', 2)
+    const emptyStartRes = await coordinator.runWithGlobalResume(
+      'video_backfill',
+      2,
+      async () => false
+    )
+    expect(emptyStartRes.resumed).toBe(true)
+    expect(coordinator.isGloballyUserPaused()).toBe(false)
+    await vi.advanceTimersByTimeAsync(150)
+    // 级联前置先检主队列待办（resumeMainQueueIfPending）
+    expect(resumeMainPending).toHaveBeenCalledTimes(1)
+
+    // 2) 外部资源压力下降沿（true -> false 才唤醒，重复 false 不重复唤醒；派生 thumb 暂停合并）（AC-18）
+    resumeMainPending.mockClear()
+    thumbStates.length = 0
+    coordinator.onExternalResourcePressure(true)
+    expect(thumbStates).toEqual([true])
+    wemmActive = true
+    coordinator.onExternalResourcePressure(false)
+    // WeMM 仍活跃，thumb 必须保持暂停不误放行
+    expect(thumbStates).not.toContain(false)
+    wemmActive = false
+    coordinator.onWeMMWaveStateChanged(false, 2)
+    expect(thumbStates[thumbStates.length - 1]).toBe(false)
+
+    // 重复 false 不应再次触发唤醒
+    await vi.advanceTimersByTimeAsync(150)
+    const callsAfterFirstEdge = resumeMainPending.mock.calls.length
+    coordinator.onExternalResourcePressure(false)
+    await vi.advanceTimersByTimeAsync(150)
+    expect(resumeMainPending.mock.calls.length).toBe(callsAfterFirstEdge)
+
+    // 3) evaluateEnqueueDisposition 三分支语义（AC-4/5/11/12/13/22）
+    await coordinator.requestGlobalPause('main_queue', 2)
+    const pausedEpoch = coordinator.getPauseEpoch()
+    expect(
+      coordinator.evaluateEnqueueDisposition('user_new_file', true, true, pausedEpoch)
+    ).toEqual({
+      pauseEpochChanged: false,
+      isUserWake: true,
+      blockedByPause: false
+    })
+    expect(
+      coordinator.evaluateEnqueueDisposition('user_new_file', false, true, pausedEpoch)
+    ).toEqual({
+      pauseEpochChanged: false,
+      isUserWake: false,
+      blockedByPause: true
+    })
+    expect(coordinator.evaluateEnqueueDisposition('internal', true, true, pausedEpoch)).toEqual({
+      pauseEpochChanged: false,
+      isUserWake: false,
+      blockedByPause: true
+    })
+    // 异步入队期间 pauseEpoch 递增 → pauseEpochChanged=true 拦截本轮唤醒
+    expect(
+      coordinator.evaluateEnqueueDisposition('user_new_file', true, true, pausedEpoch - 1)
+        .pauseEpochChanged
+    ).toBe(true)
+
+    // 未暂停时 internal 正常启动
+    await coordinator.requestGlobalResume('main_queue', 2)
+    coordinator.endResumeHandoff(true, 2)
+    expect(
+      coordinator.evaluateEnqueueDisposition('internal', true, true, coordinator.getPauseEpoch())
+    ).toEqual({
+      pauseEpochChanged: false,
+      isUserWake: false,
+      blockedByPause: false
+    })
+
+    // 4) OSS 存根模块不导出运行时 requestGlobalPause（保障 OSS 回退探针有效）
+    const stubMod =
+      await import('../../../../shared/pro-stub/hibernation/idle-backfill-coordinator')
+    expect(typeof (stubMod.idleBackfillCoordinator as any).requestGlobalPause).toBe('undefined')
   })
 })
 

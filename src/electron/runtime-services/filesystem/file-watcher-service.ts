@@ -669,6 +669,7 @@ class FileWatcherService {
             const fileName = path.basename(filePath)
             const fileExt = path.extname(filePath).toLowerCase()
 
+            // @pitfall: 新增文件传 user_new_file（解除全局暂停但 byUser: false 不击穿配额硬停），修改分支传 internal
             await analysisQueueService.addItems(
               [
                 {
@@ -678,7 +679,8 @@ class FileWatcherService {
                   type: fileExt || 'unknown'
                 }
               ],
-              false
+              false,
+              { intent: 'user_new_file' }
             )
 
             logger.debug(
@@ -808,7 +810,8 @@ class FileWatcherService {
                   type: fileExt || 'unknown'
                 }
               ],
-              true
+              true,
+              { intent: 'internal' }
             )
 
             logger.debug(

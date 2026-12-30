@@ -1,7 +1,12 @@
 import { LogCategory, logger, isPathEqual, isSubPath } from '@firefly/shared'
 import type { QueueActionScope } from '@firefly/types'
 import { databaseService } from '../database/database-service'
-import type { AnalysisQueueMutationHost } from './analysis-queue-host'
+import { idleBackfillCoordinator } from '../system/idle-backfill-coordinator'
+import type {
+  AnalysisQueueMutationHost,
+  EnqueueIntent,
+  EnqueueOptions
+} from './analysis-queue-host'
 import { bumpRetagEpochIfNoActiveTask } from './file-processor/stage-reuse-planner'
 import type { EnqueueResult } from './queue-manager'
 import type { EnqueueInput } from './types'
@@ -73,58 +78,78 @@ export function bumpRetagEpochsIfIdle(fingerprints: ReadonlyArray<string>): void
 
 async function scheduleAfterEnqueue(
   host: AnalysisQueueMutationHost,
-  result: EnqueueResult
+  result: EnqueueResult,
+  intent: EnqueueIntent,
+  startPauseEpoch: number
 ): Promise<void> {
-  if (result.addedCount > 0 || result.updatedCount > 0) {
+  const hasNew = result.addedCount > 0
+  const hasAny = hasNew || result.updatedCount > 0
+  const coord = idleBackfillCoordinator as any
+  const { pauseEpochChanged, isUserWake, blockedByPause } =
+    typeof coord?.evaluateEnqueueDisposition === 'function'
+      ? coord.evaluateEnqueueDisposition(intent, hasNew, hasAny, startPauseEpoch)
+      : {
+          pauseEpochChanged: false,
+          isUserWake: (intent === 'user' && hasAny) || (intent === 'user_new_file' && hasNew),
+          blockedByPause: false
+        }
+  if (hasAny) {
     host.getBatchPlanSession().clear()
-    host.getVideoSegmentBackfillWorker().requestYield()
+    if (!blockedByPause && !pauseEpochChanged) host.getVideoSegmentBackfillWorker().requestYield()
     host.wakeVisualBreakerWaiter()
   }
   if (!host.isInitialized()) return
-
   const enqueuedWsIds = result.enqueuedWorkspaceIds ?? []
   const currentWs =
     typeof databaseService.getCurrentWorkspaceDirectory === 'function'
       ? await databaseService.getCurrentWorkspaceDirectory()
       : null
-  const currentWsId = currentWs?.id ?? null
-
-  // 用户在当前工作目录入队时，无论主循环是否已在跑其它工作目录，都立即置顶当前工作目录并抢占优先分析
-  if (currentWsId != null && enqueuedWsIds.includes(currentWsId)) {
-    void host.start(currentWsId)
+  const targetWsId =
+    currentWs?.id != null && enqueuedWsIds.includes(currentWs.id) ? currentWs.id : undefined
+  if (pauseEpochChanged) {
+    idleBackfillCoordinator.scheduleOnMainQueueIdle(
+      targetWsId ?? enqueuedWsIds[0] ?? null,
+      'main_queue_idle'
+    )
     return
   }
-
+  if (blockedByPause) return
+  // @pitfall: user / user_new_file 仅传 clearGlobalUserPause: true + byUser: false，严禁借道 byUser: true 击穿 systemQuotaPaused
+  const startOpts = isUserWake ? { clearGlobalUserPause: true, byUser: false } : undefined
+  if (targetWsId != null) {
+    void (startOpts ? host.start(targetWsId, startOpts) : host.start(targetWsId))
+    return
+  }
   if (!host.isProcessingLoopActive()) {
-    void host.start()
+    void (startOpts ? host.start(undefined, startOpts) : host.start())
     return
   }
-
-  // 主循环已在运行且本次入队属于非当前工作目录（例如后台扫描），仅排入栈底，不抢占当前工作目录
-  for (const wsId of enqueuedWsIds) {
-    host.enqueueWorkspaceInBackground(wsId)
-  }
+  for (const wsId of enqueuedWsIds) host.enqueueWorkspaceInBackground(wsId)
 }
 
 export async function addItems(
   host: AnalysisQueueMutationHost,
   inputs: EnqueueInput[],
-  forceReanalyze = false
+  forceReanalyze = false,
+  options?: EnqueueOptions
 ): Promise<EnqueueResult> {
+  const startPauseEpoch = (idleBackfillCoordinator as any).getPauseEpoch?.() ?? 0
   await host.ensureInitialized()
   const result = await host.getQueueManager().addItems(inputs, forceReanalyze)
-  await scheduleAfterEnqueue(host, result)
+  await scheduleAfterEnqueue(host, result, options?.intent ?? 'internal', startPauseEpoch)
   return result
 }
 
 export async function addItemsResolved(
   host: AnalysisQueueMutationHost,
   inputs: EnqueueInput[],
-  forceReanalyze = false
+  forceReanalyze = false,
+  options?: EnqueueOptions
 ): Promise<EnqueueResult> {
+  const startPauseEpoch = (idleBackfillCoordinator as any).getPauseEpoch?.() ?? 0
   await host.ensureInitialized()
   const result = await host.getQueueManager().addItemsResolved(inputs, forceReanalyze)
-  await scheduleAfterEnqueue(host, result)
+  await scheduleAfterEnqueue(host, result, options?.intent ?? 'internal', startPauseEpoch)
   return result
 }
 

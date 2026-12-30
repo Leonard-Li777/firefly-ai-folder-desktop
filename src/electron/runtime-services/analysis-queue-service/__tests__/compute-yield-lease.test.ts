@@ -35,11 +35,13 @@ vi.mock('@app/languages', () => ({
 }))
 
 import { AnalysisQueueService, hasDiscreteGpuFromEngineSnapshot } from '../analysis-queue-service'
+import { idleBackfillCoordinator } from '../../system/idle-backfill-coordinator'
 
 describe('AnalysisQueueService: 高优归类/聚类算力让路租约 (computeYieldLease)', () => {
   let service: AnalysisQueueService
 
   beforeEach(() => {
+    idleBackfillCoordinator.dispose()
     service = new AnalysisQueueService()
   })
 

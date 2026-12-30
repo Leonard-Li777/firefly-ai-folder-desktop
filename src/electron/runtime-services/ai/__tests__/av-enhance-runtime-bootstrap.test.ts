@@ -22,6 +22,10 @@ vi.mock('electron', () => ({
   ipcMain: {
     handle: vi.fn(),
     removeHandler: vi.fn()
+  },
+  powerMonitor: {
+    on: vi.fn(),
+    removeListener: vi.fn()
   }
 }))
 
@@ -2270,5 +2274,75 @@ describe('av-enhance-runtime-bootstrap', () => {
       .get() as { stage3_summary_json: string }
     const decodeFailSummary = JSON.parse(decodeFailRow.stage3_summary_json)
     expect(decodeFailSummary.segments[0].speechText).toBe('保留的真实对白')
+  })
+
+  it('T-25 (AC-7/8/9/10/13): WeMM IPC 全局暂停不写 DB user_paused=1、开始/重试走全局恢复并清配额锁、冷启动归一化', async () => {
+    const { idleBackfillCoordinator } = await import('../../system/idle-backfill-coordinator')
+    const { analysisQueueService } = await import('../../analysis-queue-service')
+    idleBackfillCoordinator.dispose()
+
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>()
+    const fakeIpc = {
+      handle: (channel: string, listener: (...args: any[]) => Promise<any>) => {
+        handlers.set(channel, listener)
+      }
+    }
+
+    const rt = createAvEnhanceIpcRuntime(db, {
+      getBaseUrl: () => 'http://127.0.0.1:28123',
+      getAuthToken: () => 'test-token'
+    })
+    const cancelSpy = vi
+      .spyOn(rt.orchestrator, 'cancelActiveJob')
+      .mockResolvedValue({ cancelled: true })
+    const startWaveSpy = vi
+      .spyOn(rt.orchestrator, 'startWorkspaceWave')
+      .mockResolvedValue({ ok: true } as any)
+    const clearQuotaSpy = vi
+      .spyOn(analysisQueueService, 'clearSystemQuotaPause')
+      .mockImplementation(() => {})
+
+    // 注册 WeMM 停机钩子到协调器（模拟 bootstrap 绑定）
+    idleBackfillCoordinator.updateDeps({
+      pauseWeMMActiveWave: async () => {
+        await rt.orchestrator.cancelActiveJob('global_user_paused')
+      }
+    })
+
+    // 预置旧版 user_paused=1 行，验证冷启动归一化 SQL 可一次性归零
+    rt.dao.setUserPaused('4', true)
+    expect(rt.dao.getWorkspaceControl('4')?.user_paused).toBe(1)
+    db.prepare(`UPDATE workspace_av_control SET user_paused = 0 WHERE user_paused = 1`).run()
+    expect(rt.dao.getWorkspaceControl('4')?.user_paused).toBe(0)
+
+    setAvEnhanceIpcRuntime(rt)
+    registerAvEnhanceIPCHandlers(fakeIpc as any)
+
+    // 1) av-enhance:pause 触发全局暂停并调用 cancelActiveJob('global_user_paused')，严禁写 DB user_paused=1（AC-7）
+    const pauseHandler = handlers.get(AV_ENHANCE_CHANNELS.PAUSE)!
+    const pauseRes = await pauseHandler({}, '4')
+    expect(pauseRes.ok).toBe(true)
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(true)
+    expect(cancelSpy).toHaveBeenCalledWith('global_user_paused')
+    expect(rt.dao.getWorkspaceControl('4')?.user_paused ?? 0).toBe(0)
+
+    // 2) av-enhance:start 解除全局暂停、清理 systemQuotaPaused 并启动波次（AC-8/13）
+    const startHandler = handlers.get(AV_ENHANCE_CHANNELS.START)!
+    const startRes = await startHandler({}, '4')
+    expect(startRes.ok).toBe(true)
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(false)
+    expect(clearQuotaSpy).toHaveBeenCalledTimes(1)
+    expect(startWaveSpy).toHaveBeenCalledTimes(1)
+
+    // 3) 再次全局暂停后，av-enhance:retry 同样走全局恢复并清理 systemQuotaPaused（AC-13）
+    await pauseHandler({}, '4')
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(true)
+    const retryHandler = handlers.get(AV_ENHANCE_CHANNELS.RETRY)!
+    const retryRes = await retryHandler({}, '4')
+    expect(retryRes.ok).toBe(true)
+    expect(idleBackfillCoordinator.isGloballyUserPaused()).toBe(false)
+    expect(clearQuotaSpy).toHaveBeenCalledTimes(2)
+
+    idleBackfillCoordinator.dispose()
   })
 })
