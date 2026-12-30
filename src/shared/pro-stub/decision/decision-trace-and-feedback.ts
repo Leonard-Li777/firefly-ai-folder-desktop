@@ -10,7 +10,7 @@ import type {
   DecisionRuntimeTier
 } from '@runtime/ai/decision-runtime-port'
 
-export const DECISION_TRACE_SCHEMA_VERSION = 1 as const
+export const DECISION_TRACE_SCHEMA_VERSION = 2 as const
 export const DECISION_TRACE_MAX_UTF8_BYTES = 300 as const
 export const MAX_REJECTED_FOLDER_IDS = 20 as const
 export const SHORT_HEX_PREFIX_LEN = 12 as const
@@ -33,6 +33,7 @@ export interface DecisionTrace {
   candidateTruncated: boolean
   effectivePriorHash?: string
   calibrationVersion?: string
+  effectiveDistSource?: 'smoothed' | 'postPrior' | 'raw'
   timestampMs?: number
 }
 

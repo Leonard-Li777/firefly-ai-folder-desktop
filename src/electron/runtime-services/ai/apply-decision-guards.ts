@@ -46,6 +46,8 @@ export interface DecisionGuardInput {
   baseProbabilities?: Record<string, number>
   /** 先验融合后的最高候选 ID（缺省表示未应用先验或与 baseSelectedId 一致） */
   postPriorSelectedId?: string
+  /** 先验融合后的全候选概率分布（用于对称改判与有效分布溯源） */
+  postPriorProbabilities?: Record<string, number>
   /** 图平滑后的最高候选 ID */
   smoothedSelectedId?: string
   /** 图平滑后的分布（仅在改写 selectedId 时透出） */
@@ -76,6 +78,7 @@ export interface GuardedDecisionResult {
   readonly baseSelectedId?: string
   readonly baseProbability: number
   readonly probabilities: Record<string, number>
+  readonly postPriorProbabilities?: Record<string, number>
   readonly smoothedDistribution?: Record<string, number>
   readonly priorFlipped: boolean
   readonly smoothingFlipped: boolean
@@ -97,6 +100,7 @@ interface GuardContext {
   baseSelectedId?: string
   baseProbability: number
   probabilities: Record<string, number>
+  postPriorProbabilities?: Record<string, number>
   smoothedDistribution?: Record<string, number>
   priorFlipped: boolean
   smoothingFlipped: boolean
@@ -130,6 +134,9 @@ const FROZEN_DECISION_GUARDS: ReadonlyArray<readonly [DecisionGuardStageName, Gu
     [
       'prior_consistency',
       (ctx, input) => {
+        if (input.postPriorProbabilities) {
+          ctx.postPriorProbabilities = { ...input.postPriorProbabilities }
+        }
         if (
           input.postPriorSelectedId !== undefined &&
           input.postPriorSelectedId !== ctx.baseSelectedId
@@ -248,6 +255,7 @@ export function applyDecisionGuards(input: DecisionGuardInput): GuardedDecisionR
     baseSelectedId: ctx.baseSelectedId,
     baseProbability: ctx.baseProbability,
     probabilities: ctx.probabilities,
+    ...(ctx.postPriorProbabilities ? { postPriorProbabilities: ctx.postPriorProbabilities } : {}),
     ...(ctx.smoothedDistribution ? { smoothedDistribution: ctx.smoothedDistribution } : {}),
     priorFlipped: ctx.priorFlipped,
     smoothingFlipped: ctx.smoothingFlipped,

@@ -39,6 +39,12 @@ import type { SmartClusteringSchemeOutcome } from '@pro/smart-clustering/smart-c
 import { ClusteringMode } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import {
+  mergeDecisionTraceRowInSqlite,
+  recentDecisionTraceVault,
+  type MergeTraceRowResult,
+  type RecentDecisionTraceVault
+} from './recent-decision-trace-vault'
+import {
   isLegacyUnknownMeta,
   isUserAssignedBy,
   isUserAssignedMeta,
@@ -752,6 +758,113 @@ export class VirtualDirectoryService {
       }
 
       return outcome.result
+    } finally {
+      releaseLock()
+      if (this._vdirWriteLocks.get(virtualDirectoryId) === tailLock) {
+        this._vdirWriteLocks.delete(virtualDirectoryId)
+      }
+    }
+  }
+
+  /**
+   * T09 (W2.4): 仅组织提交路径使用的代次安全 trace 合流方法。
+   * - 严格保持锁序：先取 `_vdirWriteLocks` -> 再进 `BEGIN IMMEDIATE`；
+   * - 零 Pro 依赖，仅消费 `RecentDecisionTraceVault` 中的不透明 JSON 字符串；
+   * - 事务提交成功后才从 Vault 消费逐出已处理键；
+   * - 目录失配时写 `overridden: true` + `finalFolder`（不写 `assignedBy`）并记录负反馈回调。
+   */
+  public async mergeOrganizeDecisionTraces(params: {
+    workspaceId: number | string
+    virtualDirectoryId: number
+    commitTaskId: string
+    commitRunSeq: number
+    rows: Array<{ fileId: number; relativePath: string; targetFolder: string }>
+    vault?: RecentDecisionTraceVault
+    onOverrideMismatch?: (info: {
+      virtualDirectoryId: number
+      fileId: number
+      recommendedFolder: string
+      finalFolder: string
+      taskId: string
+    }) => void
+  }): Promise<Record<number, MergeTraceRowResult>> {
+    const {
+      workspaceId,
+      virtualDirectoryId,
+      commitTaskId,
+      commitRunSeq,
+      rows,
+      vault = recentDecisionTraceVault,
+      onOverrideMismatch
+    } = params
+
+    const prevLock = this._vdirWriteLocks.get(virtualDirectoryId) ?? Promise.resolve()
+    let releaseLock!: () => void
+    const currentLock = new Promise<void>(resolve => {
+      releaseLock = resolve
+    })
+    const tailLock = prevLock.then(() => currentLock)
+    this._vdirWriteLocks.set(virtualDirectoryId, tailLock)
+
+    await prevLock
+    try {
+      const db = this.getDatabase()
+      const results: Record<number, MergeTraceRowResult> = {}
+      const keysToConsume: Array<{ workspaceId: number | string; vdirId: number; fileId: number }> =
+        []
+      const pendingOverrides: Array<{
+        virtualDirectoryId: number
+        fileId: number
+        recommendedFolder: string
+        finalFolder: string
+        taskId: string
+      }> = []
+
+      const tx = db.transaction(() => {
+        for (const row of rows) {
+          const entry = vault.get({
+            workspaceId,
+            vdirId: virtualDirectoryId,
+            fileId: row.fileId
+          })
+          if (!entry) {
+            results[row.fileId] = { status: 'skipped_not_found' }
+            continue
+          }
+          const res = mergeDecisionTraceRowInSqlite(db, {
+            virtualDirectoryId,
+            fileId: row.fileId,
+            relativePath: row.relativePath,
+            targetFolder: row.targetFolder,
+            entry,
+            commitTaskId,
+            commitRunSeq,
+            onOverrideMismatch: info => pendingOverrides.push(info)
+          })
+          results[row.fileId] = res
+          if (res.status === 'merged' || res.status === 'overridden') {
+            keysToConsume.push({
+              workspaceId,
+              vdirId: virtualDirectoryId,
+              fileId: row.fileId
+            })
+          }
+        }
+      })
+
+      tx.immediate()
+
+      // 事务提交成功后才消费逐出对应 Vault 键
+      for (const k of keysToConsume) {
+        vault.delete(k)
+      }
+      if (onOverrideMismatch) {
+        for (const info of pendingOverrides) {
+          onOverrideMismatch(info)
+        }
+      }
+
+      return results
     } finally {
       releaseLock()
       if (this._vdirWriteLocks.get(virtualDirectoryId) === tailLock) {
