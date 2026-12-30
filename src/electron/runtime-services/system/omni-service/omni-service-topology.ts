@@ -429,7 +429,7 @@ export function computeHotSwapAllowedSlotIdsFromMounts(
   return computeHotSwapAllowedSlotIds(
     buildHotSwapSlotsFromMounts(oldMounts),
     buildHotSwapSlotsFromMounts(newMounts)
-  )
+  ).filter(id => !NEVER_TOPOLOGY_EVICT_SLOTS.has(id))
 }
 
 export interface HotSwapSlotEntry {
@@ -822,7 +822,13 @@ export async function buildHotSwapOptionsFromRuntime(
   try {
     oldRawJson = fs.readFileSync(manifestPath, 'utf-8')
     oldManifest = JSON.parse(oldRawJson)
-    if (!oldManifest || typeof oldManifest !== 'object' || !oldManifest.mounts) {
+    if (
+      !oldManifest ||
+      typeof oldManifest !== 'object' ||
+      !oldManifest.mounts ||
+      typeof oldManifest.mounts !== 'object' ||
+      Array.isArray(oldManifest.mounts)
+    ) {
       return null
     }
   } catch (err) {
@@ -851,7 +857,7 @@ export async function buildHotSwapOptionsFromRuntime(
 
   const pluginsRoot = modularResourceService.getPluginsRootDir?.() || ''
   const sharedDir = pluginsRoot ? PluginPathResolver.getSharedDirForRoot(pluginsRoot) : ''
-  if (oldManifest.sharedDir && sharedDir && !isPathEqual(oldManifest.sharedDir, sharedDir)) {
+  if (oldManifest.sharedDir && (!sharedDir || !isPathEqual(oldManifest.sharedDir, sharedDir))) {
     return null
   }
 
@@ -921,7 +927,10 @@ export async function buildHotSwapOptionsFromRuntime(
       ...(typeof meta.dim === 'number' ? { dim: meta.dim } : {}),
       ...(typeof meta.encoderId === 'number' ? { encoderId: meta.encoderId } : {}),
       ...(meta.vocabMeta ? { vocabMeta: { ...meta.vocabMeta } } : {}),
-      ...(effectiveVisualVocabMeta ? { visualVocabMeta: { ...effectiveVisualVocabMeta } } : {})
+      ...(effectiveVisualVocabMeta ? { visualVocabMeta: { ...effectiveVisualVocabMeta } } : {}),
+      ...(typeof item.assetDigest === 'string' && item.assetDigest
+        ? { assetDigest: item.assetDigest }
+        : {})
     }
     expectedResourceIds.push(item.resourceId)
   }
@@ -999,27 +1008,32 @@ export async function omniLauncherHandleTopologyChanged(
     }
   } else {
     let hotSwapped = false
-    const effectiveHotSwap =
-      opts.hotSwap ??
-      (host.process && host.currentMountManifestPath
-        ? await buildHotSwapOptionsFromRuntime(host)
-        : null)
-    if (effectiveHotSwap && host.process && host.currentMountManifestPath) {
-      const hsRes = await omniLauncherHotSwapTopology(host, effectiveHotSwap)
-      if (hsRes.ok && hsRes.hotSwapped) {
-        hotSwapped = true
-        ok = true
-        if (effectiveHotSwap.expectedResourceIds) {
-          host.lastExpectedMounts = [...effectiveHotSwap.expectedResourceIds]
+    if (host.process && host.currentMountManifestPath) {
+      try {
+        const effectiveHotSwap = opts.hotSwap ?? (await buildHotSwapOptionsFromRuntime(host))
+        if (effectiveHotSwap) {
+          const hsRes = await omniLauncherHotSwapTopology(host, effectiveHotSwap)
+          if (hsRes.ok && hsRes.hotSwapped) {
+            hotSwapped = true
+            ok = true
+            if (effectiveHotSwap.expectedResourceIds) {
+              host.lastExpectedMounts = [...effectiveHotSwap.expectedResourceIds]
+            }
+            logger.info(
+              LogCategory.SYSTEM,
+              `[OmniService] 免重启五步原子热切槽成功 (controlPlaneMs=${hsRes.controlPlaneMs}, totalMs=${hsRes.totalMs}, evicted=${hsRes.evictedSlots.join(',') || 'none'})`
+            )
+          } else {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[OmniService] 热切槽未收敛 (${hsRes.fallbackReason || hsRes.error || 'unknown'})，退回 omniRestartDetailed`
+            )
+          }
         }
-        logger.info(
-          LogCategory.SYSTEM,
-          `[OmniService] 免重启五步原子热切槽成功 (controlPlaneMs=${hsRes.controlPlaneMs}, totalMs=${hsRes.totalMs}, evicted=${hsRes.evictedSlots.join(',') || 'none'})`
-        )
-      } else {
+      } catch (hotSwapErr: any) {
         logger.warn(
           LogCategory.SYSTEM,
-          `[OmniService] 热切槽未收敛 (${hsRes.fallbackReason || hsRes.error || 'unknown'})，退回 omniRestartDetailed`
+          `[OmniService] 热切槽推导或执行异常 (${hotSwapErr?.message || String(hotSwapErr)})，退回 omniRestartDetailed`
         )
       }
     }

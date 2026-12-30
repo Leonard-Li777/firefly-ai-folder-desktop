@@ -374,4 +374,53 @@ describe('omni-service-topology hot-swap slot mapping & 5-step atomic protocol',
     const updatedManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
     expect(Object.keys(updatedManifest.mounts)).toEqual(['bekko-a8m'])
   })
+
+  it('falls back to omniRestartDetailed when hot-swap derivation throws or sharedDir disappears', async () => {
+    mockOmniRestartDetailed.mockClear()
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-hotswap-fallback-'))
+    tempDirs.push(tmpDir)
+    const manifestPath = path.join(tmpDir, 'active-mounts.json')
+    fs.writeFileSync(
+      manifestPath,
+      JSON.stringify({
+        version: 1,
+        sharedDir: path.join(tmpDir, '_shared'),
+        mounts: { 'bekko-a8m': { dir: path.join(tmpDir, '_shared', 'bekko') } }
+      }),
+      'utf-8'
+    )
+
+    // 1. sharedDir 丢失（getPluginsRootDir 返回空串）→ buildHotSwapOptionsFromRuntime 返回 null → 退回重启
+    const hostMissingShared = {
+      managedLifecycleActive: true,
+      process: { pid: 5001 },
+      currentMountManifestPath: manifestPath,
+      getModularResourceService: () => ({
+        isRootUnavailable: () => false,
+        getPluginsRootDir: () => ''
+      })
+    }
+    expect(await buildHotSwapOptionsFromRuntime(hostMissingShared)).toBeNull()
+
+    // 2. 推导阶段抛错 → try/catch 捕获并安全退回 omniRestartDetailed
+    const hostThrowing = {
+      managedLifecycleActive: true,
+      process: { pid: 5002 },
+      currentMountManifestPath: manifestPath,
+      getModularResourceService: () => ({
+        isRootUnavailable: () => false,
+        getPluginsRootDir: () => tmpDir,
+        listModules: () => [],
+        getMountableResourcesSnapshot: () => {
+          throw new Error('simulated snapshot failure')
+        }
+      })
+    }
+    await omniLauncherHandleTopologyChanged(hostThrowing, {
+      moduleId: 'perception_nsfw',
+      reason: 'module_change',
+      restartPolicy: 'restart'
+    })
+    expect(mockOmniRestartDetailed).toHaveBeenCalledTimes(1)
+  })
 })
