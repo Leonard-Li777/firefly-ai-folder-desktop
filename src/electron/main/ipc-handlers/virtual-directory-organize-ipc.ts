@@ -924,11 +924,13 @@ export function registerVirtualDirectoryOrganizeIpc() {
     }
   )
 
-  /** 整理会话文件特征池化缓存 (避免搜索交互时反复扫 SQLite，容量 10 条工作区记录) */
+  /** 整理会话文件特征池化缓存 (避免搜索交互时反复扫 SQLite 与重算语义向量，容量 10 条工作区记录) */
   const fileTagsSessionCache = new Map<
     string,
     Record<number, Array<{ code: string; weight: number }>>
   >()
+  const fileVectorSessionCache = new Map<string, number[]>()
+  const extensionCountsSessionCache = new Map<string, Record<string, number>>()
 
   ipcMain.handle(
     'organize-real-directory/match-perspectives-and-structures',
@@ -1014,11 +1016,42 @@ export function registerVirtualDirectoryOrganizeIpc() {
       // 经与烘焙脚本严格同算法的确定性语义投影生成聚合向量。
       // 维度跟当前 Profile 严格一致（classic_light/bekko -> 384，gemma_unified -> 512），
       // 两套引擎各有独立的烘焙向量矩阵，禁止跨维度复用。
-      const fileVector = await buildAggregateCanonicalVector(
-        request.fileIds,
-        activeProfile === 'gemma_512' ? 512 : 384
-      )
-      const extensionCounts = await buildExtensionCounts(request.fileIds)
+      const vectorCacheKey = cacheKey ? `${cacheKey}:${activeProfile}` : ''
+      let fileVector: number[] | undefined
+      const cachedVector = vectorCacheKey ? fileVectorSessionCache.get(vectorCacheKey) : undefined
+      if (cachedVector) {
+        fileVector = cachedVector.slice()
+      } else {
+        fileVector = await buildAggregateCanonicalVector(
+          request.fileIds,
+          activeProfile === 'gemma_512' ? 512 : 384
+        )
+        if (vectorCacheKey && fileVector && fileVector.length > 0) {
+          if (!fileVectorSessionCache.has(vectorCacheKey) && fileVectorSessionCache.size >= 10) {
+            const firstKey = fileVectorSessionCache.keys().next().value
+            if (firstKey !== undefined) fileVectorSessionCache.delete(firstKey)
+          }
+          fileVectorSessionCache.set(vectorCacheKey, fileVector.slice())
+        }
+      }
+
+      let extensionCounts: Record<string, number> | undefined
+      const cachedExtensionCounts = cacheKey ? extensionCountsSessionCache.get(cacheKey) : undefined
+      if (cachedExtensionCounts) {
+        extensionCounts = { ...cachedExtensionCounts }
+      } else {
+        extensionCounts = await buildExtensionCounts(request.fileIds)
+        if (cacheKey && extensionCounts && Object.keys(extensionCounts).length > 0) {
+          if (
+            !extensionCountsSessionCache.has(cacheKey) &&
+            extensionCountsSessionCache.size >= 10
+          ) {
+            const firstKey = extensionCountsSessionCache.keys().next().value
+            if (firstKey !== undefined) extensionCountsSessionCache.delete(firstKey)
+          }
+          extensionCountsSessionCache.set(cacheKey, { ...extensionCounts })
+        }
+      }
       const matchResult = await matchService.matchPerspectivesAndStructures({
         ...request,
         aiProfile: activeProfile,

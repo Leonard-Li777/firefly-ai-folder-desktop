@@ -95,7 +95,6 @@ describe('IdentityBlueprintSelectView Component', () => {
       recommendedIdentities: mockIdentities,
       recommendedStructures: mockStructures
     })
-
     ;(window as any).electronAPI = {
       organizeRealDirectory: {
         matchPerspectivesAndStructures: mockMatchPerspectives
@@ -507,5 +506,193 @@ describe('IdentityBlueprintSelectView Component', () => {
     })
     expect(screen.queryByText('01_需求与调研')).not.toBeInTheDocument()
     i18nState.activeLanguage = 'zh-CN'
+  })
+
+  it('搜索计算期间应保留已有候选结构卡片可继续操作，不得整片卸载卡死', async () => {
+    let resolveSearch!: (value: any) => void
+    mockMatchPerspectives
+      .mockResolvedValueOnce({
+        recommendedIdentities: mockIdentities,
+        recommendedStructures: mockStructures
+      })
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            resolveSearch = resolve
+          })
+      )
+
+    render(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('UI/UX 设计全生命周期模板')).toBeInTheDocument()
+    })
+
+    const input = screen.getByPlaceholderText(/搜索身份或输入诉求/)
+    fireEvent.change(input, { target: { value: '摄影' } })
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
+
+    // 搜索请求在途期间：旧卡片仍然保留且可交互，同时展示轻量更新指示器而非整区占位
+    await waitFor(() => {
+      expect(screen.getByTestId('blueprint-updating-indicator')).toBeInTheDocument()
+    })
+    expect(screen.getByText('UI/UX 设计全生命周期模板')).toBeInTheDocument()
+    expect(screen.queryByText('正在协同计算最契合的目录模板...')).not.toBeInTheDocument()
+
+    // 在搜索完成前直接点击卡片按钮依然可响应
+    fireEvent.click(screen.getAllByText('使用此结构')[0])
+    expect(mockSelectStructure).toHaveBeenCalledTimes(1)
+
+    resolveSearch({
+      recommendedIdentities: mockIdentities,
+      recommendedStructures: mockStructures
+    })
+    await waitFor(() => {
+      expect(screen.queryByTestId('blueprint-updating-indicator')).not.toBeInTheDocument()
+    })
+  })
+
+  it('全量模板超过 24 套时默认仅首屏渲染 24 张卡片，点击展开按钮后再展示其余方案', async () => {
+    const manyStructures: RecommendedStructureItem[] = Array.from({ length: 30 }, (_, idx) => ({
+      templateId: `tpl_${idx + 1}`,
+      name: `候选模板_${idx + 1}`,
+      templateType: idx % 2 === 0 ? 'classification' : 'workflow',
+      targetIdentities: ['ui_designer'],
+      paths: [`01_目录_${idx + 1}/子目录`],
+      score: 1 - idx * 0.01,
+      rationale: ''
+    }))
+
+    mockMatchPerspectives.mockResolvedValueOnce({
+      recommendedIdentities: mockIdentities,
+      allStructures: manyStructures,
+      recommendedStructures: manyStructures.slice(0, 12)
+    })
+
+    render(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('候选模板_1')).toBeInTheDocument()
+    })
+    expect(screen.getByText('候选模板_24')).toBeInTheDocument()
+    expect(screen.queryByText('候选模板_25')).not.toBeInTheDocument()
+
+    const loadMoreBtn = screen.getByTestId('blueprint-load-more-btn')
+    expect(loadMoreBtn.textContent).toContain('展开其余 6 个方案')
+
+    fireEvent.click(loadMoreBtn)
+    expect(screen.getByText('候选模板_30')).toBeInTheDocument()
+    expect(screen.queryByTestId('blueprint-load-more-btn')).not.toBeInTheDocument()
+  })
+
+  it('点击清空搜索按钮后仅触发一次匹配请求，不再在 300ms 防抖后重复请求', async () => {
+    render(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(mockMatchPerspectives).toHaveBeenCalledTimes(1)
+    })
+
+    const searchInput = screen.getByPlaceholderText(/搜索身份或输入诉求/i)
+    fireEvent.change(searchInput, { target: { value: '设计' } })
+
+    const closeIcon = await screen.findByText('close')
+    fireEvent.click(closeIcon.closest('button')!)
+
+    await waitFor(() => {
+      expect(searchInput).toHaveValue('')
+      expect(mockMatchPerspectives).toHaveBeenCalledTimes(2)
+    })
+
+    await new Promise(resolve => setTimeout(resolve, 400))
+    expect(mockMatchPerspectives).toHaveBeenCalledTimes(2)
+  })
+
+  it('搜索「长辈」时以该关键词开头的工作流模板应排在更高分数的无关模板之前', async () => {
+    const rankedStructures = [
+      {
+        templateId: 'tpl_unrelated_high',
+        name: '通用代码与项目归档',
+        templateType: 'classification' as const,
+        targetIdentities: ['id_dev'],
+        paths: ['01_源码', '02_文档'],
+        score: 0.99,
+        rationale: '按文件扩展名与标签匹配度极高的无关模板'
+      },
+      {
+        templateId: 'tpl_mention_desc',
+        name: '0-6岁婴幼儿成长与育儿档案',
+        templateType: 'workflow' as const,
+        targetIdentities: ['id_parent'],
+        paths: ['01_成长照片', '02_疫苗体检'],
+        score: 0.88,
+        rationale: '对应长辈端档案的婴幼儿缺口'
+      },
+      {
+        templateId: 'tpl_senior_medical',
+        name: '长辈就医与体检记录库',
+        templateType: 'workflow' as const,
+        targetIdentities: ['id_senior'],
+        paths: ['01_体检报告', '02_病历处方'],
+        score: 0.35,
+        rationale: '适合整理长辈就医与体检记录'
+      },
+      {
+        templateId: 'tpl_senior_life',
+        name: '长辈生活档案与家庭回忆录',
+        templateType: 'workflow' as const,
+        targetIdentities: ['id_senior'],
+        paths: ['01_家庭合影', '02_人生故事'],
+        score: 0.42,
+        rationale: '记录长辈日常生活与家庭回忆'
+      }
+    ]
+    mockMatchPerspectives.mockResolvedValue({
+      recommendedIdentities: mockIdentities,
+      recommendedStructures: rankedStructures,
+      allStructures: rankedStructures
+    })
+
+    render(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('通用代码与项目归档')).toBeInTheDocument()
+    })
+
+    const searchInput = screen.getByPlaceholderText(/搜索身份或输入诉求/i)
+    fireEvent.change(searchInput, { target: { value: '长辈' } })
+
+    await waitFor(() => {
+      const headings = screen
+        .getAllByRole('heading', { level: 4 })
+        .map(el => el.textContent?.trim())
+      expect(headings[0]).toBe('长辈生活档案与家庭回忆录')
+      expect(headings[1]).toBe('长辈就医与体检记录库')
+      expect(headings[2]).toBe('0-6岁婴幼儿成长与育儿档案')
+      expect(headings[3]).toBe('通用代码与项目归档')
+    })
   })
 })

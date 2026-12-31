@@ -1,4 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+  useDeferredValue,
+  startTransition
+} from 'react'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { Button } from '../../../ui/button'
 import { Badge } from '../../../ui/badge'
@@ -47,10 +55,13 @@ export interface IdentityBlueprintSelectViewProps {
   onBack?: () => void
 }
 
+const INITIAL_VISIBLE_STRUCTURES = 24
+const EMPTY_IDENTITY_NAMES: string[] = []
+
 /**
  * 递归渲染只读目录结构树（带层级缩进与树导引线）
  */
-export function ReadonlyDirectoryTree({
+export const ReadonlyDirectoryTree = React.memo(function ReadonlyDirectoryTree({
   nodes,
   depth = 0
 }: {
@@ -83,7 +94,7 @@ export function ReadonlyDirectoryTree({
       })}
     </div>
   )
-}
+})
 
 /**
  * 推荐候选目录结构卡片：
@@ -93,7 +104,7 @@ const StructureCard: React.FC<{
   struct: RecommendedStructureItem
   selectedIdentityNames: string[]
   onSelectStructure: IdentityBlueprintSelectViewProps['onSelectStructure']
-}> = ({ struct, selectedIdentityNames, onSelectStructure }) => {
+}> = React.memo(({ struct, selectedIdentityNames, onSelectStructure }) => {
   const treeNodes = useMemo(() => pathsToDirectoryNodes(struct.paths || []), [struct.paths])
 
   return (
@@ -153,7 +164,7 @@ const StructureCard: React.FC<{
       </div>
     </div>
   )
-}
+})
 
 export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewProps> = ({
   workspaceId,
@@ -168,6 +179,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
   const [recommendedIdentities, setRecommendedIdentities] = useState<RecommendedIdentityItem[]>([])
   const [recommendedStructures, setRecommendedStructures] = useState<RecommendedStructureItem[]>([])
   const [selectedIdentityIds, setSelectedIdentityIds] = useState<string[]>([])
+  const [visibleStructureCount, setVisibleStructureCount] = useState<number>(
+    INITIAL_VISIBLE_STRUCTURES
+  )
 
   // 折叠展开状态：默认展开首个领域与分类
   const [expandedDomains, setExpandedDomains] = useState<Set<string>>(new Set())
@@ -178,6 +192,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
   const isFirstRenderRef = useRef<boolean>(true)
   const hasInitializedTreeRef = useRef<boolean>(false)
+  const skipNextDebouncePromptRef = useRef<string | null>(null)
   // 持有最新 fileIds 引用，避免后台分析队列逐个完成文件触发 fileIds 变动时重跑匹配并刷新目录列表区
   const fileIdsRef = useRef<number[] | undefined>(fileIds)
   fileIdsRef.current = fileIds
@@ -204,8 +219,11 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
             res.allStructures && res.allStructures.length > 0
               ? res.allStructures
               : res.recommendedStructures || []
-          setRecommendedIdentities(idents)
-          setRecommendedStructures(structs)
+          startTransition(() => {
+            setRecommendedIdentities(idents)
+            setRecommendedStructures(structs)
+            setVisibleStructureCount(INITIAL_VISIBLE_STRUCTURES)
+          })
 
           // 仅在初始加载或清空搜索时默认展开
           if (!userPrompt.trim() && idents.length > 0 && !hasInitializedTreeRef.current) {
@@ -243,6 +261,12 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
       return
     }
 
+    const skipPrompt = skipNextDebouncePromptRef.current
+    skipNextDebouncePromptRef.current = null
+    if (skipPrompt === prompt) {
+      return
+    }
+
     debounceTimerRef.current = setTimeout(() => {
       executeMatching(prompt)
     }, 300)
@@ -254,8 +278,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
     }
   }, [prompt, executeMatching])
 
-  // 实时搜索关键词
-  const searchKeyword = prompt.trim().toLowerCase()
+  // 延迟派生搜索关键词，保证输入框键入零卡顿
+  const deferredPrompt = useDeferredValue(prompt)
+  const searchKeyword = deferredPrompt.trim().toLowerCase()
 
   // 基于搜索词过滤身份列表
   const filteredIdentities = useMemo(() => {
@@ -320,18 +345,29 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
     }))
   }, [filteredIdentities])
 
-  // 搜索态下自动展开所有命中结果所在的领域与分类 (Union 并集模式，保护手动折叠)
+  // 搜索态下自动展开所有命中结果所在的领域与分类 (Union 并集模式，保护手动折叠；无新增项时不触发多余重渲染)
   useEffect(() => {
     if (searchKeyword && filteredIdentities.length > 0) {
       const matchedDomainIds = new Set(filteredIdentities.map(i => i.domainId))
       const matchedCatIds = new Set(filteredIdentities.map(i => i.categoryId))
-      setExpandedDomains(prev => new Set([...prev, ...matchedDomainIds]))
-      setExpandedCategories(prev => new Set([...prev, ...matchedCatIds]))
+      setExpandedDomains(prev => {
+        for (const id of matchedDomainIds) {
+          if (!prev.has(id)) return new Set([...prev, ...matchedDomainIds])
+        }
+        return prev
+      })
+      setExpandedCategories(prev => {
+        for (const id of matchedCatIds) {
+          if (!prev.has(id)) return new Set([...prev, ...matchedCatIds])
+        }
+        return prev
+      })
     }
   }, [searchKeyword, filteredIdentities])
 
   // 切换勾选身份
   const handleToggleIdentity = (id: string) => {
+    setVisibleStructureCount(INITIAL_VISIBLE_STRUCTURES)
     setSelectedIdentityIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]))
   }
 
@@ -355,8 +391,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
     })
   }
 
-  // 已勾选的身份名称列表
+  // 已勾选的身份名称列表（空选时复用稳定常量，避免打字触发右侧卡片重渲染）
   const selectedIdentityNames = useMemo(() => {
+    if (selectedIdentityIds.length === 0) return EMPTY_IDENTITY_NAMES
     const set = new Set(selectedIdentityIds)
     return recommendedIdentities.filter(i => set.has(i.identityId)).map(i => i.name)
   }, [selectedIdentityIds, recommendedIdentities])
@@ -387,9 +424,48 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
 
   // 0ms 纯内存分层置顶重排 (Zero-IPC Tiered Sort)
   const displayStructures = useMemo(() => {
-    // 1. 无勾选身份时：搜索态或全局推荐态，直接按后端算法相似度降序展示
+    // 1. 无勾选身份时：
+    //    - 搜索态：按名称前缀命中(Tier 0) -> 名称包含命中(Tier 1) -> 命中身份/路径/描述命中(Tier 2) -> 其他(Tier 3) 分层置顶，
+    //      避免工作区文件特征分饱和（0.9~1.0）盖过用户明确键入的词项（如搜索「长辈」时「长辈生活档案与家庭回忆录」排在前面）
+    //    - 全局推荐态：直接按后端算法相似度降序展示
     if (selectedIdentityIds.length === 0) {
-      return recommendedStructures
+      if (!searchKeyword) {
+        return recommendedStructures
+      }
+
+      const searchTokens = searchKeyword.split(/[\s,，、/_-]+/).filter(Boolean)
+      const matchedIdentityIdSet = new Set(filteredIdentities.map(i => i.identityId))
+
+      const getSearchTier = (struct: RecommendedStructureItem): number => {
+        const nameLower = (struct.name || '').toLowerCase()
+        if (nameLower.startsWith(searchKeyword)) return 0
+        if (
+          nameLower.includes(searchKeyword) ||
+          (searchTokens.length > 1 && searchTokens.every(tok => nameLower.includes(tok)))
+        ) {
+          return 1
+        }
+        const rationaleLower = (struct.rationale || '').toLowerCase()
+        const pathsLower = (struct.paths || []).join(' ').toLowerCase()
+        const combined = `${nameLower} ${pathsLower} ${rationaleLower}`
+        if (
+          (struct.targetIdentities || []).some(id => matchedIdentityIdSet.has(id)) ||
+          pathsLower.includes(searchKeyword) ||
+          rationaleLower.includes(searchKeyword) ||
+          (searchTokens.length > 1 && searchTokens.every(tok => combined.includes(tok)))
+        ) {
+          return 2
+        }
+        return 3
+      }
+
+      return [...recommendedStructures].sort((a, b) => {
+        const tierDiff = getSearchTier(a) - getSearchTier(b)
+        if (tierDiff !== 0) {
+          return tierDiff
+        }
+        return b.score - a.score
+      })
     }
 
     // 2. 有勾选身份时：按 Tier 1 (首选分类版) -> Tier 2 (次选工作流版) -> Tier 3 (其他) 绝对置顶
@@ -417,7 +493,31 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
       }
       return b.score - a.score
     })
-  }, [selectedIdentityIds, recommendedStructures, recommendedIdentities])
+  }, [
+    selectedIdentityIds,
+    recommendedStructures,
+    recommendedIdentities,
+    searchKeyword,
+    filteredIdentities
+  ])
+
+  const visibleStructures = useMemo(
+    () => displayStructures.slice(0, visibleStructureCount),
+    [displayStructures, visibleStructureCount]
+  )
+  const remainingStructureCount = Math.max(0, displayStructures.length - visibleStructures.length)
+
+  const handleClearSearch = useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    if (prompt !== '') {
+      skipNextDebouncePromptRef.current = ''
+      setPrompt('')
+    }
+    executeMatching('')
+  }, [prompt, executeMatching])
 
   return (
     <div className="flex-1 flex flex-col h-full w-full overflow-hidden bg-background">
@@ -467,6 +567,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
                 if (e.key === 'Enter') {
                   if (debounceTimerRef.current) {
                     clearTimeout(debounceTimerRef.current)
+                    debounceTimerRef.current = null
                   }
                   executeMatching(prompt)
                 }
@@ -477,13 +578,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
             {prompt && (
               <button
                 type="button"
-                onClick={() => {
-                  if (debounceTimerRef.current) {
-                    clearTimeout(debounceTimerRef.current)
-                  }
-                  setPrompt('')
-                  executeMatching('')
-                }}
+                onClick={handleClearSearch}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
               >
                 <MaterialIcon icon="close" className="text-xs" />
@@ -697,10 +792,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      setPrompt('')
-                      executeMatching('')
-                    }}
+                    onClick={handleClearSearch}
                     className="h-7 text-xs mt-2"
                   >
                     {t('清空搜索')}
@@ -730,6 +822,15 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
                     {t('{count} 个匹配方案', { count: displayStructures.length })}
                   </Badge>
                 )}
+                {isLoading && displayStructures.length > 0 && (
+                  <span
+                    data-testid="blueprint-updating-indicator"
+                    className="inline-flex items-center gap-1 text-[11px] text-primary shrink-0 whitespace-nowrap"
+                  >
+                    <MaterialIcon icon="sync" className="text-xs animate-spin" />
+                    <span>{t('计算中...')}</span>
+                  </span>
+                )}
               </div>
               {(() => {
                 const subtitleText =
@@ -750,22 +851,39 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
             </div>
           </div>
 
-          {isLoading ? (
+          {isLoading && displayStructures.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center space-y-3 text-muted-foreground">
               <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
               <p className="text-sm">{t('正在协同计算最契合的目录模板...')}</p>
             </div>
-          ) : displayStructures.length > 0 ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 w-full">
-              {displayStructures.map((struct, idx) => (
-                <StructureCard
-                  key={struct.templateId || idx}
-                  struct={struct}
-                  selectedIdentityNames={selectedIdentityNames}
-                  onSelectStructure={onSelectStructure}
-                />
-              ))}
-            </div>
+          ) : visibleStructures.length > 0 ? (
+            <>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 w-full">
+                {visibleStructures.map((struct, idx) => (
+                  <StructureCard
+                    key={struct.templateId || idx}
+                    struct={struct}
+                    selectedIdentityNames={selectedIdentityNames}
+                    onSelectStructure={onSelectStructure}
+                  />
+                ))}
+              </div>
+              {remainingStructureCount > 0 && (
+                <div className="flex justify-center pt-1 pb-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid="blueprint-load-more-btn"
+                    onClick={() => setVisibleStructureCount(displayStructures.length)}
+                    className="h-8 text-xs gap-1.5"
+                  >
+                    <MaterialIcon icon="expand_more" className="text-sm" />
+                    <span>{t('展开其余 {count} 个方案', { count: remainingStructureCount })}</span>
+                  </Button>
+                </div>
+              )}
+            </>
           ) : (
             <div className="h-64 flex flex-col items-center justify-center space-y-3 text-muted-foreground text-center">
               <MaterialIcon icon="folder_off" className="text-4xl opacity-50" />
