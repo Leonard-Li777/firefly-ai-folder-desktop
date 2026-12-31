@@ -10,7 +10,9 @@ export {
   selectHighEntropyCutPairs,
   resolveGreedyConflictFreeCliqueMerges,
   getSameBatchNoulRankScore,
-  arbitrateEdgeClusterMerges
+  arbitrateEdgeClusterMerges,
+  selectBoundaryClusterCandidates,
+  arbitrateBoundaryClusterReassignment
 } from '@pro/decision/decision-clustering-arbiter'
 
 export type {
@@ -20,5 +22,12 @@ export type {
   ClusterCutPairCandidate,
   SelectHighEntropyCutOptions,
   GreedyCliqueMergeResult,
-  EdgeMergeArbitrationResult
+  EdgeMergeArbitrationResult,
+  BoundaryClusterDescriptor,
+  BoundaryFileInput,
+  BoundaryReassignmentCandidate,
+  SelectBoundaryCandidatesOptions,
+  BoundaryReassignmentDecision,
+  BoundaryReassignmentArbitrationOptions,
+  BoundaryReassignmentArbitrationResult
 } from '@pro/decision/decision-clustering-arbiter'

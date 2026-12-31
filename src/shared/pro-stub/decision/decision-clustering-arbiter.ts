@@ -6,6 +6,7 @@
 
 import type {
   DecisionAnswer,
+  DecisionBatchResult,
   DecisionRouteAction,
   DecisionRuntimePort
 } from '@runtime/ai/decision-runtime-port'
@@ -128,5 +129,89 @@ export async function arbitrateEdgeClusterMerges(
       rankScoreKind: 'calibrated_probability'
     })),
     forbidTransitiveCascade: true
+  }
+}
+
+export interface BoundaryClusterDescriptor {
+  clusterId: string
+  clusterName: string
+  size: number
+  topTags: readonly string[]
+}
+
+export interface BoundaryFileInput {
+  fingerprint: string
+  fileId?: number
+  fileName: string
+  filePath?: string
+  tags: readonly string[]
+  currentClusterId: string
+}
+
+export interface BoundaryReassignmentCandidate {
+  fingerprint: string
+  fileId?: number
+  fileName: string
+  filePath?: string
+  tags: readonly string[]
+  fromClusterId: string
+  ownAffinity: number
+  bestAltClusterId: string
+  bestAltAffinity: number
+  candidateClusterIds: string[]
+}
+
+export interface SelectBoundaryCandidatesOptions {
+  maxFiles?: number
+  minSourceClusterSize?: number
+  maxCandidateClusters?: number
+  weakOwnAffinityThreshold?: number
+  minAltAffinityThreshold?: number
+  tightMarginThreshold?: number
+}
+
+export interface BoundaryReassignmentDecision {
+  fingerprint: string
+  fromClusterId: string
+  toClusterId: string
+  reassignApproved: boolean
+  route: DecisionRouteAction
+  confidence: number
+}
+
+export interface BoundaryReassignmentArbitrationOptions {
+  confidenceThreshold?: number
+  timeoutMs?: number
+  signal?: AbortSignal
+}
+
+export interface BoundaryReassignmentArbitrationResult {
+  tier: DecisionBatchResult['tier']
+  degradeChain: DecisionBatchResult['degradeChain']
+  decisions: BoundaryReassignmentDecision[]
+  evaluatedCount: number
+  approvedCount: number
+}
+
+export function selectBoundaryClusterCandidates(
+  _clusters: readonly BoundaryClusterDescriptor[],
+  _files: readonly BoundaryFileInput[],
+  _options: SelectBoundaryCandidatesOptions = {}
+): BoundaryReassignmentCandidate[] {
+  return []
+}
+
+export async function arbitrateBoundaryClusterReassignment(
+  _port: DecisionRuntimePort,
+  _clusters: readonly BoundaryClusterDescriptor[],
+  _candidates: readonly BoundaryReassignmentCandidate[],
+  _options: BoundaryReassignmentArbitrationOptions = {}
+): Promise<BoundaryReassignmentArbitrationResult> {
+  return {
+    tier: 'tier3_deterministic_fallback',
+    degradeChain: [],
+    decisions: [],
+    evaluatedCount: 0,
+    approvedCount: 0
   }
 }

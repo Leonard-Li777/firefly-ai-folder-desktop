@@ -22,6 +22,8 @@ import {
 import { organizeVectorMatchOrchestrator } from '../../runtime-services/filesystem/organize-vector-match-orchestrator'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import { omniService } from '../../runtime-services/system/omni-service'
+import { getDecisionRuntimeSingleton } from '../../runtime-services/ai/decision-runtime-singleton'
+import { arbitratePerspectiveBlueprintWithDecision } from '@pro/decision/decision-workflow-arbiter'
 import {
   yieldToEventLoop,
   buildAggregateCanonicalVector,
@@ -1017,13 +1019,89 @@ export function registerVirtualDirectoryOrganizeIpc() {
         activeProfile === 'gemma_512' ? 512 : 384
       )
       const extensionCounts = await buildExtensionCounts(request.fileIds)
-      return await matchService.matchPerspectivesAndStructures({
+      const matchResult = await matchService.matchPerspectivesAndStructures({
         ...request,
         aiProfile: activeProfile,
         injectedFileTags: fileTags,
         injectedFileVector: fileVector,
         injectedExtensionCounts: extensionCounts
       })
+
+      // 决策模型灰区精排（身份蓝图匹配工作流目录）：仅在决策引擎就绪且存在候选灰区时触发，严格 Fail-Closed
+      if (matchResult.recommendedStructures.length >= 2) {
+        try {
+          const decisionRuntime = getDecisionRuntimeSingleton()
+          if (decisionRuntime.isReady()) {
+            const tagCountMap = new Map<string, number>()
+            for (const tags of Object.values(fileTags)) {
+              for (const t of tags) {
+                tagCountMap.set(t.code, (tagCountMap.get(t.code) ?? 0) + (t.weight || 1))
+              }
+            }
+            const topFileTags = Array.from(tagCountMap.entries())
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 12)
+              .map(([code]) => code)
+
+            let sampledFileNames: string[] = []
+            const db = databaseService.db
+            if (db && Array.isArray(request.fileIds) && request.fileIds.length > 0) {
+              const sampleIds = request.fileIds.slice(0, 10)
+              const placeholders = sampleIds.map(() => '?').join(',')
+              const nameRows = db
+                .prepare(`SELECT name FROM workspace_files WHERE id IN (${placeholders})`)
+                .all(...sampleIds) as Array<{ name: string | null }>
+              sampledFileNames = nameRows
+                .map(r => (typeof r.name === 'string' ? r.name.trim() : ''))
+                .filter(Boolean)
+            }
+
+            const arb = await arbitratePerspectiveBlueprintWithDecision(
+              decisionRuntime.cachingPort,
+              {
+                naturalLanguagePrompt: request.naturalLanguagePrompt,
+                selectedIdentityIds: request.selectedIdentityIds,
+                extensionCounts,
+                topFileTags,
+                sampledFileNames,
+                candidates: matchResult.recommendedStructures.map(s => ({
+                  templateId: s.templateId,
+                  name: s.name,
+                  templateType: s.templateType,
+                  paths: s.paths,
+                  score: s.score,
+                  rationale: s.rationale,
+                  targetIdentities: s.targetIdentities
+                })),
+                language: request.language
+              },
+              { timeoutMs: 800 }
+            )
+
+            if (arb.applied && Object.keys(arb.scoreOverrides).length > 0) {
+              const updatedAll = matchResult.allStructures
+                .map(item => {
+                  const override = arb.scoreOverrides[item.templateId]
+                  return override !== undefined ? { ...item, score: override } : item
+                })
+                .sort((a, b) => b.score - a.score)
+              matchResult.allStructures = updatedAll
+              matchResult.recommendedStructures = updatedAll.slice(0, 12)
+              logger.info(
+                LogCategory.FILE_ORGANIZATION,
+                `[IPC][IdentityBlueprintDecision] 灰区精排生效 (${arb.elapsedMs}ms, candidates=${arb.candidateCount}, action=${arb.action ?? 'none'}, winner=${arb.winningTemplateId ?? 'none'}, conf=${(arb.confidence ?? 0).toFixed(3)})`
+              )
+            }
+          }
+        } catch (err) {
+          logger.debug(
+            LogCategory.FILE_ORGANIZATION,
+            `[IPC][IdentityBlueprintDecision] 灰区精排跳过（保持原排序）: ${err instanceof Error ? err.message : String(err)}`
+          )
+        }
+      }
+
+      return matchResult
     }
   )
 

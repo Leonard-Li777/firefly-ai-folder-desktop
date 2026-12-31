@@ -19,6 +19,11 @@ import type {
 import { logger, LogCategory, stripTrailingSlash } from '@firefly/shared'
 import { ConfigDbManager } from '../config/config-db-manager'
 import { OmniService } from '../system/omni-service'
+import { getDecisionRuntimeSingleton } from '../ai/decision-runtime-singleton'
+import {
+  arbitrateWorkflowRecommendationWithDecision,
+  type WorkflowCandidateForDecision
+} from '@pro/decision/decision-workflow-arbiter'
 import { probeDirectoryMediaHeaders } from './media-header-probe-helper'
 
 interface OfficialVectorsCacheEntry {
@@ -412,6 +417,97 @@ export class WorkflowSemanticMatcherService {
         if (cos >= 0.52 && cos >= unlockThreshold) {
           unlockedWorkflowIds.push(wId)
         }
+      }
+    }
+
+    // 7. 决策模型灰区精排（Top-K <= 8 + __escape__；高置信向量快通道直通；超时/未就绪严格 Fail-Closed）
+    const remainingBudgetMs = timeoutBudgetMs - (Date.now() - startMs)
+    if (!signal.aborted && remainingBudgetMs >= 220 && workflowIds.length >= 2) {
+      try {
+        const decisionRuntime = getDecisionRuntimeSingleton()
+        if (decisionRuntime.isReady()) {
+          const unlockedSet = new Set(unlockedWorkflowIds)
+          const workflowMetaById = new Map<
+            string,
+            { name: string; summary: string; persona?: string; treeSnippet?: string }
+          >()
+          for (const w of officialWorkflows) {
+            workflowMetaById.set(w.id, {
+              name: w.name || w.id,
+              summary: w.summary || '',
+              persona: w.persona || undefined,
+              treeSnippet: flattenDirectoryTree(w.preset_directory_tree).slice(0, 8).join(', ')
+            })
+          }
+          for (const w of customWorkflows) {
+            workflowMetaById.set(w.id, {
+              name: w.name || w.id,
+              summary: w.summary || '',
+              persona: undefined,
+              treeSnippet: flattenDirectoryTree(w.preset_directory_tree).slice(0, 8).join(', ')
+            })
+          }
+
+          const candidates: WorkflowCandidateForDecision[] = workflowIds.map(wId => {
+            const meta = workflowMetaById.get(wId)
+            return {
+              workflowId: wId,
+              name: meta?.name || wId,
+              summary: meta?.summary || '',
+              persona: meta?.persona,
+              treeSnippet: meta?.treeSnippet,
+              rawCosine: rawCosineByWorkflowId[wId] ?? 0,
+              semanticScore: semanticScoresByWorkflowId[wId] ?? 0.5,
+              unlocked: unlockedSet.has(wId)
+            }
+          })
+
+          const arb = await arbitrateWorkflowRecommendationWithDecision(
+            decisionRuntime.cachingPort,
+            {
+              dirPath: req.dirPath,
+              dirSemanticText: dirText,
+              countsByExt: req.countsByExt,
+              sampledFileNames: req.sampledFileNames,
+              sampledSubDirNames: req.sampledSubDirNames,
+              candidates,
+              language: effectiveLang
+            },
+            {
+              timeoutMs: Math.min(700, remainingBudgetMs - 40),
+              signal
+            }
+          )
+
+          if (arb.applied) {
+            for (const [wId, overrideScore] of Object.entries(arb.scoreOverrides)) {
+              semanticScoresByWorkflowId[wId] = overrideScore
+            }
+            for (const promotedId of arb.promotedUnlockIds) {
+              if (!unlockedSet.has(promotedId)) {
+                unlockedSet.add(promotedId)
+                unlockedWorkflowIds.push(promotedId)
+              }
+            }
+            if (arb.vetoedUnlockIds.length > 0) {
+              const vetoSet = new Set(arb.vetoedUnlockIds)
+              for (let idx = unlockedWorkflowIds.length - 1; idx >= 0; idx -= 1) {
+                if (vetoSet.has(unlockedWorkflowIds[idx])) {
+                  unlockedWorkflowIds.splice(idx, 1)
+                }
+              }
+            }
+            logger.info(
+              LogCategory.SYSTEM,
+              `[WorkflowSemanticMatcherService] Decision灰区精排生效 (${arb.elapsedMs}ms, candidates=${arb.candidateCount}, action=${arb.action ?? 'none'}, winner=${arb.winningWorkflowId ?? 'none'}, escapeVeto=${arb.escapeVetoed}, conf=${(arb.confidence ?? 0).toFixed(3)})`
+            )
+          }
+        }
+      } catch (err: any) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[WorkflowSemanticMatcherService] Decision灰区精排跳过（已保持向量分）: ${err?.message ?? err}`
+        )
       }
     }
 
