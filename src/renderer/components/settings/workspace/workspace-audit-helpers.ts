@@ -325,8 +325,7 @@ export function useAuditFieldHighlight(
 
     const targetVisualClasses = [
       ...HIGHLIGHT_RING_CLASSES,
-      ...(hasDestructiveBg ? [] : ['bg-primary/10']),
-      ...(prefersReducedMotion ? [] : [flashClass]),
+      flashClass,
       ...(hasRounded ? [] : ['rounded-xl'])
     ]
     const addedVisualClasses = targetVisualClasses.filter(cls => !el.classList.contains(cls))
@@ -343,6 +342,9 @@ export function useAuditFieldHighlight(
       if (replacedTransitionClasses.length > 0) {
         el.classList.remove(...replacedTransitionClasses)
       }
+      // 强制触发回流确保连续触发时闪烁动画从第 0 帧重新播放
+      el.classList.remove(flashClass)
+      void el.offsetWidth
       el.classList.add(...addedTransitionClasses, ...addedVisualClasses)
 
       // 先移除高亮视觉类（保留过渡类实现 500ms 平滑淡去），过渡结束后再回收过渡类并通知完成

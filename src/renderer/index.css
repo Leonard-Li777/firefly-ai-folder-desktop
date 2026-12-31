@@ -245,50 +245,6 @@ select {
   animation: breathe 2s ease-in-out infinite;
 }
 
-/* 聚焦高亮工具明显闪烁动效（3 次高对比脉冲光晕 + 背景提亮，用于引导定位与配置审计跳转） */
-@keyframes focus-highlight-flash {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 2px var(--background),
-      0 0 0 4px color-mix(in srgb, var(--focus-highlight-color, var(--primary)) 40%, transparent),
-      0 0 8px 0 color-mix(in srgb, var(--focus-highlight-color, var(--primary)) 18%, transparent);
-    background-color: color-mix(
-      in srgb,
-      var(--focus-highlight-color, var(--primary)) 6%,
-      transparent
-    );
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px var(--background),
-      0 0 0 5px var(--focus-highlight-color, var(--primary)),
-      0 0 24px 5px color-mix(in srgb, var(--focus-highlight-color, var(--primary)) 65%, transparent);
-    background-color: color-mix(
-      in srgb,
-      var(--focus-highlight-color, var(--primary)) 22%,
-      transparent
-    );
-  }
-}
-
-.focus-highlight-flash {
-  --focus-highlight-color: var(--primary);
-  animation: focus-highlight-flash 0.55s ease-in-out 3;
-}
-
-.focus-highlight-flash-destructive {
-  --focus-highlight-color: var(--destructive);
-  animation: focus-highlight-flash 0.55s ease-in-out 3;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .focus-highlight-flash,
-  .focus-highlight-flash-destructive {
-    animation: none;
-  }
-}
-
 @keyframes shimmer {
   0% {
     background-position: -1000px 0;
