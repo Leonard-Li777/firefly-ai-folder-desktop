@@ -30,7 +30,7 @@ import {
   buildPanClusterQuintupleKey,
   dispatchFullDbTagBackfill,
   evaluatePanClusterCoverageTier,
-  fallbackClusterTags,
+  fallbackClusterTagsAsync,
   getGroupRootCode,
   getPanClusterGeneration,
   inFlightClusterDomainMap,
@@ -47,6 +47,186 @@ import { isPendingEmbeddingFingerprint } from '../../../utils/embedding-dim'
 import { PAN_OPEN_TAG_FILTER_RULE_VERSION } from './dimension-tree-snapshot-helper'
 
 import type { TagTreeQuery } from './TagTreeQuery'
+
+/** 小批量基线（<=100 条保持 loaded=3000ms / idle_evicted=6000ms 契约，保护既有单测与快失败边界） */
+export const PAN_CLUSTER_SMALL_BATCH_DOC_BASELINE = 100
+/** 超过此阈值走四段式流式预热会话（create/append/run/delete），避免单次 HTTP 塞入数千条触发 3s 断连孤儿计算 */
+export const PAN_CLUSTER_SESSION_STREAM_THRESHOLD = 300
+/** 流式预热会话单片追加上限 */
+export const PAN_CLUSTER_SESSION_CHUNK_SIZE = 200
+/** 流式会话不可用时，单次直连 HTTP 的最大文档数（按 fileCount 降序保留高价值标签） */
+export const PAN_CLUSTER_DIRECT_HTTP_MAX_DOCS = 600
+
+/**
+ * 自适应计算泛维度 Omni 聚类超时预算：
+ * - docCount <= 100：严格保持 loaded=3000ms / idle_evicted=6000ms（保护 pan-cluster-tristate-gating 契约）；
+ * - docCount > 100：按每 100 条递增 2000ms，上限 30000ms（后台 SWR 基线 5000ms，上限 25000ms）。
+ */
+export function resolvePanClusterTimeoutMs(
+  gemmaTextState: GemmaTextState,
+  docCount: number,
+  isBackgroundSWR: boolean = false
+): number {
+  const baseMs = isBackgroundSWR ? 5000 : gemmaTextState === 'idle_evicted' ? 6000 : 3000
+  if (!(docCount > PAN_CLUSTER_SMALL_BATCH_DOC_BASELINE)) {
+    return baseMs
+  }
+  const extraSteps = Math.ceil((docCount - PAN_CLUSTER_SMALL_BATCH_DOC_BASELINE) / 100)
+  const capMs = isBackgroundSWR ? 25000 : 30000
+  return Math.min(capMs, baseMs + extraSteps * 2000)
+}
+
+async function executeOmniPanClustering(params: {
+  clusterDocs: OmniClusterDocument[]
+  tagByFingerprint: Map<string, DimensionTag>
+  embeddingProfile: 'classic_light' | 'gemma_unified'
+  embeddingDim: number
+  gemmaTextState: GemmaTextState
+  isBackgroundSWR: boolean
+  skipIfEvicted?: boolean
+}) {
+  const {
+    clusterDocs,
+    tagByFingerprint,
+    embeddingProfile,
+    embeddingDim,
+    gemmaTextState,
+    isBackgroundSWR,
+    skipIfEvicted
+  } = params
+
+  const commonClusterOpts = {
+    embeddingProfile,
+    embeddingDim,
+    coarseDistanceThreshold: 0.55,
+    distanceThreshold: 0.38,
+    maxLeafSize: MAX_CLUSTER_LEAF_CAPACITY,
+    maxDepth: 3,
+    maxRootDirectories: 10,
+    maxSubdirectories: 10,
+    clusteringMode: 'balanced' as const,
+    minClusterSize: 2,
+    disableKeywordJaccard: true,
+    allowSingleFallbackCluster: false,
+    enableMeanCentering: true,
+    namingStrategy: 'ontology_medoid' as const,
+    enableGuardedAbsorption: true,
+    guardedAbsorptionMinSimilarity: 0.6,
+    ...(skipIfEvicted ? { skipIfEvicted: true } : {})
+  }
+
+  // 大批量（>300 条）优先走四段式流式预热会话，分片预热向量再执行 HAC，避免单次 HTTP 超时留下孤儿计算
+  const canUseClusterSession =
+    clusterDocs.length > PAN_CLUSTER_SESSION_STREAM_THRESHOLD &&
+    !skipIfEvicted &&
+    typeof omniService?.createClusterSession === 'function' &&
+    typeof omniService?.appendClusterSession === 'function' &&
+    typeof omniService?.runClusterSession === 'function'
+
+  if (canUseClusterSession) {
+    let sessionId: string | undefined
+    let epoch = 0
+    let sessionReadyForRun = false
+    try {
+      // 仅对 create/append 建链阶段捕获异常以安全回退直连 HTTP；
+      // 一旦进入 runClusterSession，超时或失败不再回退直连，避免向 2 线程聚类池双倍提交重算。
+      try {
+        const created = await omniService.createClusterSession(
+          {
+            embeddingProfile,
+            embeddingDim,
+            expectedCount: clusterDocs.length
+          },
+          15000
+        )
+        if (created?.success && created.sessionId) {
+          sessionId = created.sessionId
+          epoch = created.epoch ?? 0
+          let appendFailed = false
+          for (
+            let offset = 0;
+            offset < clusterDocs.length;
+            offset += PAN_CLUSTER_SESSION_CHUNK_SIZE
+          ) {
+            const chunk = clusterDocs.slice(offset, offset + PAN_CLUSTER_SESSION_CHUNK_SIZE)
+            const appended = await omniService.appendClusterSession(
+              {
+                sessionId,
+                epoch,
+                documents: chunk
+              },
+              30000
+            )
+            if (!appended?.success) {
+              appendFailed = true
+              break
+            }
+          }
+          if (!appendFailed) {
+            sessionReadyForRun = true
+          }
+        }
+      } catch {
+        sessionReadyForRun = false
+      }
+
+      if (sessionReadyForRun && sessionId) {
+        const runTimeoutMs = resolvePanClusterTimeoutMs(
+          gemmaTextState,
+          clusterDocs.length,
+          isBackgroundSWR
+        )
+        return await omniService.runClusterSession(
+          {
+            sessionId,
+            epoch,
+            expectedCount: clusterDocs.length,
+            coarseDistanceThreshold: commonClusterOpts.coarseDistanceThreshold,
+            distanceThreshold: commonClusterOpts.distanceThreshold,
+            maxLeafSize: commonClusterOpts.maxLeafSize,
+            maxDepth: commonClusterOpts.maxDepth,
+            maxRootDirectories: commonClusterOpts.maxRootDirectories,
+            maxSubdirectories: commonClusterOpts.maxSubdirectories,
+            clusteringMode: commonClusterOpts.clusteringMode,
+            minClusterSize: commonClusterOpts.minClusterSize,
+            disableKeywordJaccard: commonClusterOpts.disableKeywordJaccard,
+            allowSingleFallbackCluster: commonClusterOpts.allowSingleFallbackCluster,
+            enableMeanCentering: commonClusterOpts.enableMeanCentering,
+            namingStrategy: commonClusterOpts.namingStrategy,
+            enableGuardedAbsorption: commonClusterOpts.enableGuardedAbsorption,
+            guardedAbsorptionMinSimilarity: commonClusterOpts.guardedAbsorptionMinSimilarity
+          },
+          runTimeoutMs
+        )
+      }
+    } finally {
+      if (sessionId && typeof omniService?.deleteClusterSession === 'function') {
+        void Promise.resolve(omniService.deleteClusterSession(sessionId, 5000)).catch(() => {})
+      }
+    }
+  }
+
+  // 会话不可用或中小批量直连：超过 600 条时按 fileCount 降序截取高价值标签，杜绝单包塞入数千长尾单文件标签
+  let directDocs = clusterDocs
+  if (clusterDocs.length > PAN_CLUSTER_DIRECT_HTTP_MAX_DOCS) {
+    directDocs = [...clusterDocs]
+      .sort(
+        (a, b) =>
+          (tagByFingerprint.get(b.fingerprint)?.fileCount ?? 0) -
+          (tagByFingerprint.get(a.fingerprint)?.fileCount ?? 0)
+      )
+      .slice(0, PAN_CLUSTER_DIRECT_HTTP_MAX_DOCS)
+  }
+  const timeoutMs = resolvePanClusterTimeoutMs(gemmaTextState, directDocs.length, isBackgroundSWR)
+  return await omniService.clusterDocuments(
+    {
+      documents: directDocs,
+      ...commonClusterOpts
+    },
+    timeoutMs,
+    true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
+  )
+}
 
 export const tagTreeQueryPanDomainSubsetMixin = {
   async clusterDomainTagSubset(
@@ -473,30 +653,15 @@ export const tagTreeQueryPanDomainSubsetMixin = {
               const docs = await buildOmniClusterDocuments()
               await acquireOmniClusterSlot()
               try {
-                const bgRes = await omniService.clusterDocuments(
-                  {
-                    documents: docs,
-                    embeddingProfile,
-                    embeddingDim,
-                    coarseDistanceThreshold: 0.55,
-                    distanceThreshold: 0.38,
-                    maxLeafSize: MAX_CLUSTER_LEAF_CAPACITY,
-                    maxDepth: 3,
-                    maxRootDirectories: 10,
-                    maxSubdirectories: 10,
-                    clusteringMode: 'balanced',
-                    minClusterSize: 2,
-                    disableKeywordJaccard: true,
-                    allowSingleFallbackCluster: false,
-                    enableMeanCentering: true,
-                    namingStrategy: 'ontology_medoid',
-                    enableGuardedAbsorption: true,
-                    guardedAbsorptionMinSimilarity: 0.6,
-                    skipIfEvicted: true
-                  },
-                  5000,
-                  true
-                )
+                const bgRes = await executeOmniPanClustering({
+                  clusterDocs: docs,
+                  tagByFingerprint,
+                  embeddingProfile,
+                  embeddingDim,
+                  gemmaTextState,
+                  isBackgroundSWR: true,
+                  skipIfEvicted: true
+                })
                 // 显式早退守卫：skipped: true 响应严禁触碰 savePanClusterSnapshots / setPanClusterCacheEntry
                 if (!bgRes?.success || bgRes.skipped || !bgRes.result?.clusters) {
                   return resolvedPlan
@@ -593,33 +758,17 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         gemmaTextState !== 'cold_uninitialized' &&
         typeof omniService?.clusterDocuments === 'function'
       ) {
-        const fgTimeoutMs = gemmaTextState === 'idle_evicted' ? 6000 : 3000
         const clusterDocs = await buildOmniClusterDocuments()
         await acquireOmniClusterSlot()
         try {
-          const res = await omniService.clusterDocuments(
-            {
-              documents: clusterDocs,
-              embeddingProfile,
-              embeddingDim,
-              coarseDistanceThreshold: 0.55,
-              distanceThreshold: 0.38,
-              maxLeafSize: MAX_CLUSTER_LEAF_CAPACITY,
-              maxDepth: 3,
-              maxRootDirectories: 10,
-              maxSubdirectories: 10,
-              clusteringMode: 'balanced',
-              minClusterSize: 2,
-              disableKeywordJaccard: true,
-              allowSingleFallbackCluster: false,
-              enableMeanCentering: true,
-              namingStrategy: 'ontology_medoid',
-              enableGuardedAbsorption: true,
-              guardedAbsorptionMinSimilarity: 0.6
-            },
-            fgTimeoutMs,
-            true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
-          )
+          const res = await executeOmniPanClustering({
+            clusterDocs,
+            tagByFingerprint,
+            embeddingProfile,
+            embeddingDim,
+            gemmaTextState,
+            isBackgroundSWR: false
+          })
           if (res && res.success && !res.skipped) {
             // Omni 成功返回结果即标记 omniAttempted = true（含合法 0 簇负缓存，阻断穿透死循环）
             omniAttempted = true
@@ -678,9 +827,9 @@ export const tagTreeQueryPanDomainSubsetMixin = {
         }
       }
 
-      // B 路：确定性本地词根/频次聚类兜底（仅当 Omni 未成功评估时触发；若 Omni 已合法评估为 0 簇则尊重其结果）
+      // B 路：确定性本地词根/频次聚类兜底（异步分片让渡事件循环，杜绝大批量标签主线程卡死）
       if (!omniAttempted && planClusters.length === 0) {
-        const fallbackClusters = fallbackClusterTags(domainTags, g.name || g.code || '')
+        const fallbackClusters = await fallbackClusterTagsAsync(domainTags, g.name || g.code || '')
         planClusters = fallbackClusters.map(c => ({
           clusterId: buildStableClusterId(rootGroupCode, domain, c.folderName),
           folderName: c.folderName,

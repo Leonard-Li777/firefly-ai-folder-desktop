@@ -555,6 +555,53 @@ export function releaseOmniClusterSlot(): void {
  * - 中文/日韩连续片段沿用 2~6 字 N-gram 词根提取；
  * - 英文按完整词边界切分并采用 >=3 字符结构启发式过滤短词，严禁硬编码多语言停用词表。
  */
+const FALLBACK_YIELD_ITEM_STRIDE = 64
+const FALLBACK_YIELD_BUDGET_MS = 16
+
+/**
+ * 主动让渡 Node/Electron 主进程事件循环一个时间片，避免大批量同步循环造成秒级卡顿
+ */
+export function yieldToEventLoop(): Promise<void> {
+  return new Promise<void>(resolve => setImmediate(resolve))
+}
+
+function extractFallbackTokensForTag(
+  t: DimensionTag,
+  recordToken: (key: string, display: string, tag: DimensionTag, seenInTag: Set<string>) => void
+): void {
+  const val = t.tagValue?.trim()
+  if (!val || val.length < 2) return
+
+  const seenGramsInTag = new Set<string>()
+
+  // 1. 提取连续 CJK（中/日/韩）片段做 2~6 字 N-gram 词根提取
+  const cjkSegments = val.match(
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu
+  )
+  if (cjkSegments) {
+    for (const seg of cjkSegments) {
+      if (seg.length < 2) continue
+      for (let len = 2; len <= Math.min(seg.length, 6); len++) {
+        for (let i = 0; i <= seg.length - len; i++) {
+          const sub = seg.substring(i, i + len)
+          if (sub.length < 2) continue
+          recordToken(sub, sub, t, seenGramsInTag)
+        }
+      }
+    }
+  }
+
+  // 2. 提取完整英文词边界 token（严禁在英文单词内部切片，结构启发式要求长度 >= 3）
+  const latinWords = val.match(/[A-Za-z][A-Za-z0-9]*/g)
+  if (latinWords) {
+    for (const word of latinWords) {
+      if (word.length < 3) continue
+      const lower = word.toLowerCase()
+      recordToken(`en:${lower}`, word, t, seenGramsInTag)
+    }
+  }
+}
+
 export function fallbackClusterTags(
   tags: DimensionTag[],
   groupName: string
@@ -577,37 +624,7 @@ export function fallbackClusterTags(
   }
 
   for (const t of tags) {
-    const val = t.tagValue?.trim()
-    if (!val || val.length < 2) continue
-
-    const seenGramsInTag = new Set<string>()
-
-    // 1. 提取连续 CJK（中/日/韩）片段做 2~6 字 N-gram 词根提取
-    const cjkSegments = val.match(
-      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu
-    )
-    if (cjkSegments) {
-      for (const seg of cjkSegments) {
-        if (seg.length < 2) continue
-        for (let len = 2; len <= Math.min(seg.length, 6); len++) {
-          for (let i = 0; i <= seg.length - len; i++) {
-            const sub = seg.substring(i, i + len)
-            if (sub.length < 2) continue
-            recordToken(sub, sub, t, seenGramsInTag)
-          }
-        }
-      }
-    }
-
-    // 2. 提取完整英文词边界 token（严禁在英文单词内部切片，结构启发式要求长度 >= 3）
-    const latinWords = val.match(/[A-Za-z][A-Za-z0-9]*/g)
-    if (latinWords) {
-      for (const word of latinWords) {
-        if (word.length < 3) continue
-        const lower = word.toLowerCase()
-        recordToken(`en:${lower}`, word, t, seenGramsInTag)
-      }
-    }
+    extractFallbackTokensForTag(t, recordToken)
   }
 
   const groupNameTrimmed = groupName?.trim() || ''
@@ -652,6 +669,106 @@ export function fallbackClusterTags(
       for (const t of matchingTags) {
         assigned.add(t)
       }
+    }
+  }
+
+  return clusters
+}
+
+/**
+ * 异步时间片让渡版确定性本地聚类：与 `fallbackClusterTags` 结果 100% 等价，
+ * 但每处理 64 项或耗时达到 16ms 主动 `setImmediate` 让渡事件循环，杜绝大批量标签主线程卡死。
+ */
+export async function fallbackClusterTagsAsync(
+  tags: DimensionTag[],
+  groupName: string
+): Promise<Array<{ folderName: string; tags: DimensionTag[] }>> {
+  if (tags.length < 2) {
+    return []
+  }
+
+  const tagsSnapshot = tags.slice()
+  const substringCounts = new Map<string, number>()
+  const tagsBySubstring = new Map<string, DimensionTag[]>()
+  const displayNameByKey = new Map<string, string>()
+
+  const recordToken = (key: string, display: string, tag: DimensionTag, seenInTag: Set<string>) => {
+    if (seenInTag.has(key)) return
+    seenInTag.add(key)
+    substringCounts.set(key, (substringCounts.get(key) || 0) + 1)
+    if (!tagsBySubstring.has(key)) tagsBySubstring.set(key, [])
+    tagsBySubstring.get(key)!.push(tag)
+    if (!displayNameByKey.has(key)) displayNameByKey.set(key, display)
+  }
+
+  let lastYieldMs = Date.now()
+  for (let i = 0; i < tagsSnapshot.length; i++) {
+    extractFallbackTokensForTag(tagsSnapshot[i], recordToken)
+    if (
+      (i + 1) % FALLBACK_YIELD_ITEM_STRIDE === 0 &&
+      Date.now() - lastYieldMs >= FALLBACK_YIELD_BUDGET_MS
+    ) {
+      await yieldToEventLoop()
+      lastYieldMs = Date.now()
+    }
+  }
+
+  const groupNameTrimmed = groupName?.trim() || ''
+  const groupNameLower = groupNameTrimmed.toLowerCase()
+  const sentinelDisplayValues = new Set<string>(Object.values(SENTINEL_NAMES))
+  const candidates: Array<{ key: string; display: string; count: number; score: number }> = []
+
+  let entryIdx = 0
+  for (const [key, count] of substringCounts.entries()) {
+    if (count >= 2) {
+      const display = displayNameByKey.get(key) || key
+      const displayLower = display.toLowerCase()
+      const skipGroup =
+        groupNameTrimmed &&
+        (display === groupNameTrimmed ||
+          display.includes(groupNameTrimmed) ||
+          groupNameTrimmed.includes(display) ||
+          displayLower === groupNameLower)
+      if (!skipGroup && !sentinelDisplayValues.has(display)) {
+        const score = count * (display.length >= 4 ? 2.0 : display.length >= 3 ? 1.5 : 1.0)
+        candidates.push({ key, display, count, score })
+      }
+    }
+    if (
+      (entryIdx + 1) % FALLBACK_YIELD_ITEM_STRIDE === 0 &&
+      Date.now() - lastYieldMs >= FALLBACK_YIELD_BUDGET_MS
+    ) {
+      await yieldToEventLoop()
+      lastYieldMs = Date.now()
+    }
+    entryIdx++
+  }
+
+  candidates.sort(
+    (a, b) => b.score - a.score || b.count - a.count || b.display.length - a.display.length
+  )
+
+  const assigned = new Set<DimensionTag>()
+  const clusters: Array<{ folderName: string; tags: DimensionTag[] }> = []
+
+  for (let i = 0; i < candidates.length; i++) {
+    const cand = candidates[i]
+    const matchingTags = (tagsBySubstring.get(cand.key) || []).filter(t => !assigned.has(t))
+    if (matchingTags.length >= 2) {
+      clusters.push({
+        folderName: cand.display,
+        tags: matchingTags
+      })
+      for (const t of matchingTags) {
+        assigned.add(t)
+      }
+    }
+    if (
+      (i + 1) % FALLBACK_YIELD_ITEM_STRIDE === 0 &&
+      Date.now() - lastYieldMs >= FALLBACK_YIELD_BUDGET_MS
+    ) {
+      await yieldToEventLoop()
+      lastYieldMs = Date.now()
     }
   }
 

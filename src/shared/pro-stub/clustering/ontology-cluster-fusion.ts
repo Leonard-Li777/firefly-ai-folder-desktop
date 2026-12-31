@@ -25,6 +25,7 @@ export {
  * 开源构建最小降级存根（`@pro/clustering/ontology-cluster-fusion`，真实实现位于 `apps/desktop/pro/src/clustering/`）
  */
 export const MAX_CLUSTER_LEAF_CAPACITY = 30
+export const DECISION_ONTOLOGY_DEFAULT_MAX_ITEMS = 96
 
 export const ONTOLOGY_SHELL_NOUN_CODES: ReadonlySet<string> = new Set([
   'omw.entity',

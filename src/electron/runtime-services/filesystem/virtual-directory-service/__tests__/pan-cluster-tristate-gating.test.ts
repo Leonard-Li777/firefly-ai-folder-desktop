@@ -8,12 +8,17 @@ const {
   mockLoadUserClusterOverrides,
   mockShouldTriggerFullRecluster,
   mockTryIncrementalCentroidAbsorb,
-  mockSetPanClusterCacheEntry
+  mockSetPanClusterCacheEntry,
+  mockLoadCachedTagEmbeddings
 } = vi.hoisted(() => ({
   mockOmniService: {
     isReady: vi.fn(() => true),
     getGemmaTextState: vi.fn((): 'cold_uninitialized' | 'loaded' | 'idle_evicted' => 'loaded'),
     clusterDocuments: vi.fn(),
+    createClusterSession: vi.fn(),
+    appendClusterSession: vi.fn(),
+    runClusterSession: vi.fn(),
+    deleteClusterSession: vi.fn(() => Promise.resolve(true)),
     checkHealth: vi.fn(() => Promise.resolve(true)),
     batchEmbedText: vi.fn(() => Promise.resolve(null))
   },
@@ -32,7 +37,8 @@ const {
     ],
     unmatchedNewKeys: ['tag-3', 'tag-4']
   })),
-  mockSetPanClusterCacheEntry: vi.fn()
+  mockSetPanClusterCacheEntry: vi.fn(),
+  mockLoadCachedTagEmbeddings: vi.fn(() => new Map<string, number[]>())
 }))
 
 vi.mock('../../../../config/config-orchestrator', () => ({
@@ -63,7 +69,7 @@ vi.mock('../tag-tree-query-pan-helpers', async importOriginal => {
   const actual = await importOriginal<typeof import('../tag-tree-query-pan-helpers')>()
   return {
     ...actual,
-    loadCachedTagEmbeddings: vi.fn(() => new Map<string, number[]>()),
+    loadCachedTagEmbeddings: (...args: any[]) => mockLoadCachedTagEmbeddings(...args),
     setPanClusterCacheEntry: (...args: any[]) => {
       mockSetPanClusterCacheEntry(...args)
       return actual.setPanClusterCacheEntry(...(args as [any, any]))
@@ -71,7 +77,11 @@ vi.mock('../tag-tree-query-pan-helpers', async importOriginal => {
   }
 })
 
-import { tagTreeQueryPanDomainSubsetMixin } from '../tag-tree-query-pan-domain-subset'
+import {
+  resolvePanClusterTimeoutMs,
+  tagTreeQueryPanDomainSubsetMixin
+} from '../tag-tree-query-pan-domain-subset'
+import { fallbackClusterTags, fallbackClusterTagsAsync } from '../tag-tree-query-pan-helpers'
 import { panDimensionClusterCache, inFlightClusterDomainMap } from '../tag-tree-query-pan-helpers'
 
 function makeTags(count: number): DimensionTag[] {
@@ -221,5 +231,70 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
     const [, timeoutMs] = mockOmniService.clusterDocuments.mock.calls[0]
     expect(timeoutMs).toBe(3000)
     expect(mockOmniService.checkHealth).toHaveBeenCalledTimes(1)
+  })
+
+  it('自适应超时契约：docCount <= 100 严格保持 3000/6000ms，超基线后平滑递增且有上限', () => {
+    expect(resolvePanClusterTimeoutMs('loaded', 3)).toBe(3000)
+    expect(resolvePanClusterTimeoutMs('loaded', 100)).toBe(3000)
+    expect(resolvePanClusterTimeoutMs('idle_evicted', 100)).toBe(6000)
+    expect(resolvePanClusterTimeoutMs('loaded', 250)).toBe(7000)
+    expect(resolvePanClusterTimeoutMs('loaded', 4000)).toBe(30000)
+    expect(resolvePanClusterTimeoutMs('loaded', 50, true)).toBe(5000)
+    expect(resolvePanClusterTimeoutMs('loaded', 2000, true)).toBe(25000)
+  })
+
+  it('大批量聚类 (>300 条) 自动走四段式流式预热会话并在 finally 清理会话，不塞入单次 clusterDocuments', async () => {
+    mockOmniService.getGemmaTextState.mockReturnValue('loaded')
+    const largeEmbMap = new Map<string, number[]>()
+    const dummyVec = Array.from({ length: 384 }, (_, idx) => (idx === 0 ? 1 : 0))
+    for (let i = 1; i <= 350; i += 1) {
+      largeEmbMap.set(`tag-${i}`, dummyVec)
+    }
+    mockLoadCachedTagEmbeddings.mockReturnValueOnce(largeEmbMap)
+    mockOmniService.createClusterSession.mockResolvedValueOnce({
+      success: true,
+      sessionId: 'sess-large-1',
+      epoch: 1
+    })
+    mockOmniService.appendClusterSession.mockResolvedValue({ success: true })
+    mockOmniService.runClusterSession.mockResolvedValueOnce({
+      success: true,
+      result: {
+        clusters: [
+          {
+            folderName: '大批量流式簇',
+            fingerprints: ['tag-1', 'tag-2']
+          }
+        ],
+        durationMs: 1200
+      }
+    })
+
+    const res = await host.clusterDomainTagSubset(
+      dummyGroup,
+      'image',
+      makeTags(350),
+      undefined,
+      'ws-large'
+    )
+
+    expect(mockOmniService.clusterDocuments).not.toHaveBeenCalled()
+    expect(mockOmniService.createClusterSession).toHaveBeenCalledTimes(1)
+    expect(mockOmniService.appendClusterSession).toHaveBeenCalledTimes(2)
+    expect(mockOmniService.runClusterSession).toHaveBeenCalledTimes(1)
+    expect(mockOmniService.deleteClusterSession).toHaveBeenCalledWith('sess-large-1', 5000)
+    expect(res.clusters[0]?.folderName).toBe('大批量流式簇')
+  })
+
+  it('fallbackClusterTagsAsync 与同步版 fallbackClusterTags 产出完全等价', async () => {
+    const sampleTags: DimensionTag[] = [
+      { tagValue: '项目方案一', code: 't1', fileCount: 3 } as DimensionTag,
+      { tagValue: '项目方案二', code: 't2', fileCount: 2 } as DimensionTag,
+      { tagValue: 'Rust Engine', code: 't3', fileCount: 1 } as DimensionTag,
+      { tagValue: 'Rust Runtime', code: 't4', fileCount: 1 } as DimensionTag
+    ]
+    const syncRes = fallbackClusterTags(sampleTags, '内容标签')
+    const asyncRes = await fallbackClusterTagsAsync(sampleTags, '内容标签')
+    expect(asyncRes).toEqual(syncRes)
   })
 })

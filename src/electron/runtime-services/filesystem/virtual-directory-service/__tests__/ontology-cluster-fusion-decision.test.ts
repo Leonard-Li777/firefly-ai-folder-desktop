@@ -465,4 +465,103 @@ describe('runPostClusterPrototypeCompetitionWithDecision', () => {
     warnSpy.mockRestore()
     infoSpy.mockRestore()
   })
+
+  it('灰区排序与默认截断：按 margin 升序 + fileCount 降序优先裁决最模糊且覆盖文件最多的标签，并受 maxItems 保护', async () => {
+    const ontoParentTag = makeTag('onto-parent', '旅行')
+    const ontoEntry = {
+      tag: ontoParentTag,
+      code: 'onto-parent',
+      prototypeEmbedding: [1, 0]
+    }
+    const clusterTarget = {
+      clusterCode: 'theme::cluster_1',
+      clusterCodePath: '/theme/theme::cluster_1',
+      clusterNamePath: '/主题/摄影作品',
+      clusterNode: makeTag('theme::cluster_1', '摄影作品'),
+      memberLevel: 2,
+      centroidEmbedding: [0, 1],
+      memberTags: [] as DimensionTag[]
+    }
+
+    // tagLowFileWideMargin: margin 较大且 fileCount=1
+    // tagHighFileTieMargin: margin 较小且 fileCount=20（应排最前）
+    // tagLowFileTieMargin: margin 相同但 fileCount=2（应排第二）
+    const tagLowFileWideMargin = { ...makeTag('t_wide', '宽间隔低频'), fileCount: 1 }
+    const tagLowFileTieMargin = { ...makeTag('t_tight_low', '窄间隔低频'), fileCount: 2 }
+    const tagHighFileTieMargin = { ...makeTag('t_tight_high', '窄间隔高频'), fileCount: 20 }
+    const tags = [tagLowFileWideMargin, tagLowFileTieMargin, tagHighFileTieMargin]
+
+    // onto 有 +0.03 权威偏置：
+    // [0.76, 0.65] -> onto=0.79, cluster=0.65 -> margin=0.14 (较宽)
+    // [0.70, 0.714] -> onto=0.73, cluster=0.714 -> margin=0.016 (极窄)
+    const embMap = new Map<string, number[]>([
+      ['t_wide', [0.76, 0.65]],
+      ['t_tight_low', [0.7, 0.714]],
+      ['t_tight_high', [0.7, 0.714]]
+    ])
+
+    const assignedMemberTags = new Set<DimensionTag>()
+    const recordAbsorbedUnderOntology = vi.fn()
+    const attachMemberUnderCluster = vi.fn()
+    const resolveMemberFileSetAndCount = vi.fn(() => ({ fileSet: new Set(['f1']), fileCount: 1 }))
+
+    mockIsReady.mockReturnValue(true)
+    const arbitratedTagNames: string[] = []
+    mockBatchEvaluate.mockImplementation(
+      async (_state: unknown, questions: Array<{ id: string; instructions?: string }>) => {
+        for (const q of questions) {
+          arbitratedTagNames.push(q.instructions || q.id)
+        }
+        return {
+          tier: 'tier2_cpu_onnx',
+          degradeChain: [],
+          answers: Object.fromEntries(
+            questions.map(q => [
+              q.id,
+              {
+                questionId: q.id,
+                type: 'choice',
+                choiceKey: 'opt_1',
+                probabilities: { opt_0: 0.2, opt_1: 0.78, [DECISION_ESCAPE_OPTION_KEY]: 0.02 },
+                confidence: 0.78,
+                route: 'auto'
+              }
+            ])
+          )
+        }
+      }
+    )
+
+    await runPostClusterPrototypeCompetitionWithDecision(
+      {
+        db: {},
+        wsKey: undefined,
+        rootGroupCode: 'theme',
+        embeddingProfile: 'test-profile',
+        embeddingDim: 2,
+        remainingForCompetition: tags,
+        tagDomainMap: new Map(tags.map(t => [t.code!, 'image' as const])),
+        ontologyParentsByDomain: new Map([['image' as const, [ontoEntry]]]),
+        activeLeafClustersByDomain: new Map([['image' as const, [clusterTarget]]]),
+        assignedMemberTags,
+        absorbedIntoOntologyMap: new Map(),
+        recordAbsorbedUnderOntology,
+        attachMemberUnderCluster,
+        resolveMemberFileSetAndCount,
+        loadCachedTagEmbeddings: () => embMap
+      },
+      { maxItems: 2, batchSize: 1, totalBudgetMs: 1000 }
+    )
+
+    // maxItems=2 仅裁决前 2 项，且裁决队列按 margin 升序 + fileCount 降序排列：
+    // 先裁决 窄间隔高频(fileCount=20)，再裁决 窄间隔低频(fileCount=2)，宽间隔项被截断走向量结果
+    expect(arbitratedTagNames).toHaveLength(2)
+    expect(arbitratedTagNames[0]).toContain('窄间隔高频')
+    expect(arbitratedTagNames[1]).toContain('窄间隔低频')
+    expect(attachMemberUnderCluster).toHaveBeenCalledTimes(2)
+    const attachedTags = attachMemberUnderCluster.mock.calls.map(call => call[0])
+    expect(attachedTags).toContain(tagHighFileTieMargin)
+    expect(attachedTags).toContain(tagLowFileTieMargin)
+    expect(attachedTags).not.toContain(tagLowFileWideMargin)
+  })
 })
