@@ -74,11 +74,8 @@ export function useStepFocusHighlight(
     const addedTransitionClasses = prefersReducedMotion
       ? []
       : HIGHLIGHT_TRANSITION_CLASSES.filter(cls => !el.classList.contains(cls))
-    const targetVisualClasses = [
-      ...HIGHLIGHT_RING_CLASSES,
-      'focus-highlight-flash',
-      ...(hasRounded ? [] : ['rounded-xl'])
-    ]
+    const flashClass = 'focus-highlight-flash'
+    const targetVisualClasses = [...HIGHLIGHT_RING_CLASSES, ...(hasRounded ? [] : ['rounded-xl'])]
     const addedVisualClasses = targetVisualClasses.filter(cls => !el.classList.contains(cls))
 
     let fadeTimer: number | undefined
@@ -93,13 +90,13 @@ export function useStepFocusHighlight(
       if (replacedTransitionClasses.length > 0) {
         el.classList.remove(...replacedTransitionClasses)
       }
-      // 强制触发回流确保连续触发时闪烁动画从第 0 帧重新播放
-      el.classList.remove('focus-highlight-flash')
+      // 强制触发回流确保连续触发时闪烁动画从第 0 帧重新播放，且始终显式重新挂载 flashClass
+      el.classList.remove(flashClass)
       void el.offsetWidth
-      el.classList.add(...addedTransitionClasses, ...addedVisualClasses)
+      el.classList.add(...addedTransitionClasses, ...addedVisualClasses, flashClass)
 
       fadeTimer = window.setTimeout(() => {
-        el.classList.remove(...addedVisualClasses)
+        el.classList.remove(...addedVisualClasses, flashClass)
         if (prefersReducedMotion) {
           onCompleteRef.current?.(triggerSeq)
           return
@@ -122,7 +119,7 @@ export function useStepFocusHighlight(
       if (cleanupTimer !== undefined) {
         window.clearTimeout(cleanupTimer)
       }
-      el.classList.remove(...addedVisualClasses, ...addedTransitionClasses)
+      el.classList.remove(...addedVisualClasses, flashClass, ...addedTransitionClasses)
       if (replacedTransitionClasses.length > 0) {
         el.classList.add(...replacedTransitionClasses)
       }

@@ -323,11 +323,7 @@ export function useAuditFieldHighlight(
       ? 'focus-highlight-flash-destructive'
       : 'focus-highlight-flash'
 
-    const targetVisualClasses = [
-      ...HIGHLIGHT_RING_CLASSES,
-      flashClass,
-      ...(hasRounded ? [] : ['rounded-xl'])
-    ]
+    const targetVisualClasses = [...HIGHLIGHT_RING_CLASSES, ...(hasRounded ? [] : ['rounded-xl'])]
     const addedVisualClasses = targetVisualClasses.filter(cls => !el.classList.contains(cls))
 
     let fadeTimer: number | undefined
@@ -342,14 +338,14 @@ export function useAuditFieldHighlight(
       if (replacedTransitionClasses.length > 0) {
         el.classList.remove(...replacedTransitionClasses)
       }
-      // 强制触发回流确保连续触发时闪烁动画从第 0 帧重新播放
+      // 强制触发回流确保连续触发时闪烁动画从第 0 帧重新播放，且始终显式重新挂载 flashClass
       el.classList.remove(flashClass)
       void el.offsetWidth
-      el.classList.add(...addedTransitionClasses, ...addedVisualClasses)
+      el.classList.add(...addedTransitionClasses, ...addedVisualClasses, flashClass)
 
       // 先移除高亮视觉类（保留过渡类实现 500ms 平滑淡去），过渡结束后再回收过渡类并通知完成
       fadeTimer = window.setTimeout(() => {
-        el.classList.remove(...addedVisualClasses)
+        el.classList.remove(...addedVisualClasses, flashClass)
         cleanupTimer = window.setTimeout(() => {
           el.classList.remove(...addedTransitionClasses)
           if (replacedTransitionClasses.length > 0) {
@@ -368,7 +364,7 @@ export function useAuditFieldHighlight(
       if (cleanupTimer !== undefined) {
         window.clearTimeout(cleanupTimer)
       }
-      el.classList.remove(...addedVisualClasses, ...addedTransitionClasses)
+      el.classList.remove(...addedVisualClasses, flashClass, ...addedTransitionClasses)
       if (replacedTransitionClasses.length > 0) {
         el.classList.add(...replacedTransitionClasses)
       }
