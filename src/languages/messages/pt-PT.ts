@@ -11262,9 +11262,8 @@ export default {
     'Não foi possível carregar a visualização. Verifique o formato do arquivo ou tente novamente.',
   '35236': 'Tradução off-line universal',
   '35237':
-    '[Legendas bilíngues para vídeos e tradução de documentos em vários idiomas] O modelo de tradução offline local integrado suporta a visualização de legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros e tradução de documentos em vários idiomas. Recomenda-se ter 16GB de memória e placa gráfica core ou independente para obter uma experiência bilíngue em tempo real; um computador comum também pode realizar tradução offline em segundo plano.',
-  '35238':
-    'Memória recomendada de 16 GB · Tela central/tela independente pode traduzir em tempo real',
+    '[Legendas bilíngues para vídeos e tradução de documentos em vários idiomas] O modelo de tradução offline local integrado suporta a pré-visualização de legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros e tradução de documentos em vários idiomas. Recomenda-se ter 16GB de memória e placa gráfica core ou independente para obter uma experiência bilíngue em tempo real; um computador comum também pode realizar tradução offline em segundo plano.',
+  '35238': '16 GB de RAM recomendados · GPU integrada/dedicada para tradução em tempo real',
   '35239': 'área atual',
   '35240': '{panel}Falha no carregamento',
   '35241': 'Falha no carregamento do módulo de interface',
@@ -11398,7 +11397,7 @@ export default {
   '35371':
     'Após fechar algum software que ocupa muita memória ou memória de vídeo, clique em “Tentar novamente”',
   '35372':
-    'Se a tela de visualização ou a aceleração do hardware ainda estiverem anormais, reinicie o aplicativo para retomar a renderização da GPU.',
+    'Se a ecrã de pré-visualização ou a aceleração do hardware ainda estiverem anormais, reinicie o aplicativo para retomar a renderização da GPU.',
   '35373': '{panel}Ocorreu uma exceção',
   '35374':
     '{panel}Ocorreu um erro inesperado durante a renderização e outras áreas funcionais não foram afetadas.',
@@ -11436,30 +11435,30 @@ export default {
   '35479':
     '[Legendas bilíngues on-line em tempo real] Suporta geração local em tempo real de legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros ou sem legendas, tornando o reconhecimento e a tradução do idioma mais precisos e rápidos; suporta coexistência inteligente de placas gráficas e recuperação automática de exceções, e os prompts do componente abaixo do player podem ser fechados a qualquer momento',
   '35480':
-    '[Grande atualização de clustering e organização inteligentes] Página de seleção do modo de organização recentemente revisada, o clustering inteligente oferece suporte à continuação em lote de diretórios muito grandes e prompts de progresso claros; uma nova visualização embutida do arquivo de arrastar e soltar é adicionada à página de conclusão, e o mecanismo de IA é automaticamente encontrado para compensar o tempo com um clique, e a fila de análise cede automaticamente durante a organização sem competir pelo poder de computação',
+    '[Grande atualização de clustering e organização inteligentes] Página de seleção do modo de organização recentemente revisada, o clustering inteligente oferece suporte à continuação em lote de diretórios muito grandes e prompts de progresso claros; uma nova pré-visualização embutida do ficheiro de arrastar e soltar é adicionada à página de conclusão, e o mecanismo de IA é automaticamente encontrado para compensar o tempo com um clique, e a fila de análise cede automaticamente durante a organização sem competir pelo poder de computação',
   '35481':
     '[Orientação para iniciantes em todo o site está online] 28 novas orientações de número de série foram adicionadas a 10 páginas principais (abrangendo linha do tempo de vídeo, leitura resumida de voz, organização e transferência e layout de diretório virtual), usando exibição mutuamente exclusiva e lembretes de salto leve, e evitando e não bloqueando automaticamente ao abrir o centro de plug-in',
   '35482':
     '[Aprimoramento de áudio e vídeo e fila unificada] Atualize a fila de análise unificada com quatro guias. O aprimoramento de áudio e vídeo divide as filas duplas para iniciar de forma independente e exibe o progresso do segmento e o consumo de tempo em tempo real. Ele oferece suporte ao reparo automático e tolerante a falhas de fatias de vídeo danificadas. Clique duas vezes na barra de progresso da barra inferior para fechar rapidamente a fila.',
   '35483':
-    '[As visualizações 3D e de modelos são mais confiáveis] Reparos abrangentes para problemas de erro de visualização de modelos 3D e arquitetônicos, adicionando motivos de falha claros e nova tentativa de entrada com um clique, e isolando exceções de visualização para evitar atrasos de interface causados ​​por reinicializações repetidas da placa gráfica.',
+    '[As pré-visualizações 3D e de modelos são mais confiáveis] Reparos abrangentes para problemas de erro de pré-visualização de modelos 3D e arquitetônicos, adicionando motivos de falha claros e nova tentativa de entrada com um clique, e isolando exceções de pré-visualização para evitar atrasos de interface causados por reinicializações repetidas da placa gráfica.',
   '35484':
-    '[Aceleração de inicialização e economia de energia ociosa] Otimize de forma abrangente a inicialização da interface principal, grande rolagem de diretório e velocidade de leitura e gravação de banco de dados, suspenda automaticamente quando ocioso para liberar recursos, reduzindo significativamente a ocupação em segundo plano',
+    '[Aceleração de arranque e economia de energia ociosa] Otimize de forma abrangente a arranque da interface principal, grande deslocamento de diretório e velocidade de leitura e gravação de banco de dados, suspenda automaticamente quando ocioso para liberar recursos, reduzindo significativamente a ocupação em segundo plano',
   '35485':
     '[Percepção gráfica individual e facilidade de uso discreto] A coordenação inteligente da coexistência e análise gráfica abre caminho ao reproduzir legendas ou executar operações e otimiza a estabilidade do modo de espera e detecção de placas multi-gráficas. Computadores e dispositivos de baixo perfil sem placas gráficas independentes funcionam com mais facilidade.',
   '35486':
-    '[Visualização mais limpa e pesquisa mais precisa] Feche o agrupamento da lista na janela pop-up de configuração de exibição de exibição e a barra de ferramentas será mais simples; melhorar de forma abrangente o peso de recuperação de nomes de arquivos reais na pesquisa global e otimizar a precisão da classificação do tipo de arquivo e da determinação de conteúdo confidencial',
+    '[Pré-visualização mais limpa e pesquisa mais precisa] Feche o agrupamento da lista na janela pop-up de configuração de exibição de exibição e a barra de ferramentas será mais simples; melhorar de forma abrangente o peso de recuperação de nomes de ficheiros reais na pesquisa global e otimizar a precisão da classificação do tipo de ficheiro e da determinação de conteúdo confidencial',
   '35487':
-    '[A substituição e o download do mecanismo são mais estáveis] Corrigidas falhas de atualização a quente do mecanismo e falhas parciais de inicialização, nova tentativa automática aprimorada de falhas temporárias de download, isolamento de reconhecimento de modelo e compatibilidade de pacote de instalação multiplataforma, além de tornar o diagnóstico de log mais preciso',
+    '[A substituição e o download do mecanismo são mais estáveis] Corrigidas falhas de atualização a quente do mecanismo e falhas parciais de arranque, nova tentativa automática aprimorada de falhas temporárias de download, isolamento de reconhecimento de modelo e compatibilidade de pacote de instalação multiplataforma, além de tornar o diagnóstico de log mais preciso',
   '35488':
     '[Calibração abrangente da experiência multilíngue] Adicionadas instruções completas para 10 idiomas na Microsoft App Store, otimizou o cabeçalho da fila de análise e vários prompts de interface e corrigiu os detalhes de exibição da tradução e exibição do nome do idioma.',
   '35498': 'O diretório de plugins antigo foi limpo e foram libertados {size} de espaço',
   '35552': 'A versão atual usa apenas mecanismos de pesquisa locais',
   '35553':
-    'O número de arquivos a serem classificados desta vez excede o limite superior da capacidade de agrupamento automático único. Recomenda-se classificá-los em diretórios ou lotes.',
+    'O número de ficheiros a serem classificados desta vez excede o limite superior da capacidade de agrupamento automático único. Recomenda-se classificá-los em diretórios ou lotes.',
   '35554': 'Esta classificação foi interrompida.',
   '35555':
-    'A CPU continuará ocupada durante a análise do arquivo. Se a pesquisa travar, você poderá pausar a fila de análise e ceder o poder de computação à operação atual.',
+    'A CPU continuará ocupada durante a análise do ficheiro. Se a pesquisa travar, você poderá pausar a fila de análise e ceder o poder de computação à operação atual.',
   '35558': 'Selecione uma pasta local para recuperar',
   '35559':
     'Análise semântica de IA local, sem necessidade de upload para a nuvem, você pode iniciar a recuperação após selecionar uma pasta',
@@ -11472,19 +11471,19 @@ export default {
   '35567': 'Precisa de rótulos de linha do tempo completos?',
   '35568': 'Precisa de legendas bilíngues?',
   '35569':
-    'Firefly Qianxun · Ferramenta de pesquisa de arquivos inteligente gratuita, puramente local e offline, os dados não saem da máquina e podem funcionar sem problemas, mesmo em notebooks finos e leves de baixo custo',
+    'Firefly Qianxun · Ferramenta de pesquisa de ficheiros inteligente gratuita, puramente local e offline, os dados não saem da máquina e podem funcionar sem problemas, mesmo em notebooks finos e leves de baixo custo',
   '35570':
-    'Dicas: Faça bom uso das regras de acesso e inclusão de arquivos para filtrar com precisão os arquivos que não precisam ser verificados por caminho ou sufixo.',
+    'Dicas: Faça bom uso das regras de acesso e inclusão de ficheiros para filtrar com precisão os ficheiros que não precisam ser verificados por caminho ou sufixo.',
   '35571':
-    'Dicas: A caixa de pesquisa oferece suporte à pesquisa por conteúdo da tela, texto do documento ou descrição semântica. Mesmo que não se lembre do nome do arquivo, você pode pesquisá-lo e localizá-lo em segundos.',
+    'Dicas: A caixa de pesquisa oferece suporte à pesquisa por conteúdo da ecrã, texto do documento ou descrição semântica. Mesmo que não se lembre do nome do ficheiro, você pode pesquisá-lo e localizá-lo em segundos.',
   '35572':
-    'Dicas: Suporta visualização direta de mais de 300 formatos de arquivo e a pesquisa de imagens de vídeo pode localizar diretamente o período de tempo correspondente',
+    'Dicas: Suporta pré-visualização direta de mais de 300 formatos de ficheiro e a pesquisa de imagens de vídeo pode localizar diretamente o período de tempo correspondente',
   '35573':
-    'Dicas: Filtre a combinação da árvore de dimensões de rótulos à esquerda para convergir rapidamente os arquivos de destino em dados massivos',
+    'Dicas: Filtre a combinação da árvore de dimensões de rótulos à esquerda para convergir rapidamente os ficheiros de destino em dados massivos',
   '35574':
-    'Dicas: Ao importar um diretório grande pela primeira vez, o plano de fundo cria automaticamente um banco de dados. Durante a análise, você pode pesquisar arquivos no banco de dados a qualquer momento. Quando inativo, ele baixa automaticamente para economizar energia.',
+    'Dicas: Ao importar um diretório grande pela primeira vez, o plano de fundo cria automaticamente um banco de dados. Durante a análise, você pode pesquisar ficheiros no banco de dados a qualquer momento. Quando inativo, ele baixa automaticamente para economizar energia.',
   '35575':
-    'Compromisso de privacidade: toda indexação e identificação são concluídas localmente, nenhum conteúdo do arquivo é carregado e pode ser usado normalmente mesmo se a rede estiver desconectada.',
+    'Compromisso de privacidade: toda indexação e identificação são concluídas localmente, nenhum conteúdo do ficheiro é carregado e pode ser usado normalmente mesmo se a rede estiver desconectada.',
   '35577': 'Dicas de uso',
   '35578': 'Site oficial',
   '35579': 'Grupo WeChat',
@@ -11494,14 +11493,14 @@ export default {
   '35583': 'A Firefly AI Folder suporta legendas bilíngues',
   '35584': 'Sobre Firefly Qianxun',
   '35585':
-    'Veja a versão de Firefly Qianxun, status do motor, compromisso de privacidade e informações de atualização',
+    'Veja a versão de Firefly Qianxun, estado do motor, compromisso de privacidade e informações de atualização',
   '35586': 'Sair e cancelar a migração',
   '35587': 'Manter em execução',
   '35588': 'A migrar o diretório de plugins',
   '35589':
     'A migração de diretório está em curso. Fechar a aplicação irá abortar a migração e reverter automaticamente os dados copiados. Tem a certeza de que pretende sair?',
   '35591':
-    'Ferramenta de pesquisa de arquivos inteligente de desktop off-line local gratuita, compatível com todos os hardwares (incluindo laptops finos e leves de baixo custo)',
+    'Ferramenta de pesquisa de ficheiros inteligente de desktop off-line local gratuita, compatível com todos os hardwares (incluindo laptops finos e leves de baixo custo)',
   '35593': 'Abrir janela principal',
   '35594': 'Nenhum diretório de trabalho adicionado',
   '35596': 'Sair',
@@ -11513,11 +11512,11 @@ export default {
   '35601': 'Código aberto e gratuito',
   '35602': 'Saber mais',
   '35603':
-    'Além disso, o autor também passou dois anos trabalhando em tempo integral para aprimorar de forma independente a ferramenta de organização de arquivos de última geração "Firefly AI Folder". Além de incluir totalmente todas as funções do Hotaru Core Chihiro, ele também oferece:',
+    'Além disso, o autor também passou dois anos trabalhando em tempo integral para aperfeiçoar de forma independente a ferramenta de organização de ficheiros de última geração "Firefly AI Folder". Além de incluir totalmente todas as funções do Firefly Qianxun, ele também oferece:',
   '35604': 'Vídeo de 3 horas de duração com pesquisa completa e legendas bilíngues',
   '35605':
     'Suporta recuperação completa de até 3 horas de conteúdo de vídeo com legendas bilíngues',
-  '35606': 'Nomes de arquivos e descrições de arquivos inteligentes mais naturais e completos',
+  '35606': 'Nomes de ficheiros e descrições de ficheiros inteligentes mais naturais e completos',
   '35607':
     'Gere automaticamente nomenclaturas inteligentes completas e resumos detalhados de conteúdo que sejam simples e fáceis de entender.',
   '35608': 'O caminho do ficheiro está vazio ou não é uma string',
@@ -11535,7 +11534,7 @@ export default {
   '35619':
     'Exportação sem perdas com uso zero de disco e pode ser aberta diretamente por qualquer software',
   '35620':
-    'Suporta exportar o diretório organizado e abri-lo diretamente com qualquer software. Ele não ocupa nenhum espaço em disco e não precisa mover o diretório e os arquivos originais.',
+    'Suporta exportar o diretório organizado e abri-lo diretamente com qualquer software. Ele não ocupa nenhum espaço em disco e não precisa mover o diretório e os ficheiros originais.',
   '35621': 'Suporte à exportação para diretório real',
   '35622':
     'Implementação com um clique para organizar a solução em um diretório real, proporcionando uma área de trabalho limpa e um diretório de download',
@@ -11547,11 +11546,11 @@ export default {
   '35626': 'Clique para ir ao site oficial da Firefly para conhecer a versão completa',
   '35627': 'Precisa de mais diretórios de trabalho?',
   '35629': 'Precisa pesquisar o filme inteiro?',
-  '35630': 'Vá para filtrar alguns arquivos',
+  '35630': 'Vá para filtrar alguns ficheiros',
   '35631':
-    'Atualmente há {count} arquivos no total. O sistema irá classificá-los automaticamente em lotes. Você pode interrompê-los a qualquer momento durante o processo.',
+    'Atualmente há {count} ficheiros no total. O sistema irá classificá-los automaticamente em lotes. Você pode interrompê-los a qualquer momento durante o processo.',
   '35632':
-    'Alguns arquivos não podem ser classificados automaticamente e podem ser ajustados manualmente.',
+    'Alguns ficheiros não podem ser classificados automaticamente e podem ser ajustados manualmente.',
   '35633':
     'O formato de nomenclatura é inválido. Verifica se existem caracteres inválidos, parênteses por fechar ou delimitadores no início ou no fim.',
   '35639':
@@ -11627,9 +11626,9 @@ export default {
   '35706': 'Falha ao copiar. Tenta novamente mais tarde.',
   '35713': 'Gerar com assistente externo',
   '35714': 'Direto com o motor atual',
-  '35716': 'Arquivos analisados ​​que atualmente não requerem calibração',
+  '35716': 'Ficheiros analisados que atualmente não requerem calibração',
   '35717':
-    'Verifique se a extensão do arquivo analisado na área de trabalho atual é consistente com o conteúdo real',
+    'Verifique se a extensão do ficheiro analisado na área de trabalho atual é consistente com o conteúdo real',
   '35719': 'Ocorreu um erro de rede. Tente novamente mais tarde.',
   '35720':
     'A autorização de início de sessão está incompleta ou não tem permissão de acesso. Tente novamente.',
@@ -11915,11 +11914,11 @@ export default {
   '35948': 'Saiba mais sobre a versão completa do Firefly AI Folder',
   '35949': 'Compare todos os recursos da versão completa',
   '35950': 'Firefly AI Folder',
-  '35951': 'Núcleo de fogo Chihiro',
+  '35951': 'Firefly Qianxun',
   '35955': 'As legendas ao vivo estão ocupando o mecanismo local. Tente novamente mais tarde.',
   '35956':
     'Atualmente é um rascunho salvo. Se você precisar filtrar novamente e categorizar de acordo com a pontuação de aprovação, clique em "Atualizar" no canto superior direito para recalcular o grau correspondente.',
-  '35957': '{count} novos arquivos adicionados desta vez',
+  '35957': '{count} novos ficheiros adicionados desta vez',
   '35969':
     'A versão slim e completa do Google pode lidar com texto, imagens e gravações. Economiza mais memória de vídeo do que a versão padrão e é particularmente eficaz para materiais em inglês.',
   '35971': 'Compacto',
@@ -11962,9 +11961,9 @@ export default {
   '36010': 'Siga a conta oficial e preencha a senha',
   '36011': 'Selecione tudo e inicie a análise em lote',
   '36012':
-    'Nenhum arquivo está selecionado no momento. Deseja selecionar todos os {count} itens da lista atual e iniciar a análise em lote?',
+    'Nenhum ficheiro está selecionado no momento. Deseja selecionar todos os {count} itens da lista atual e iniciar a análise em lote?',
   '36013': 'Confirmar',
-  '36014': 'Não há arquivos analisáveis ​​na lista atual',
+  '36014': 'Não há ficheiros analisáveis na lista atual',
   '36015':
     'Clique em Análise de lote (se desmarcado, você pode confirmar para selecionar toda a lista atual)',
   '36016': 'Idioma original',
@@ -11974,10 +11973,10 @@ export default {
   '36023':
     '[Converta gravações e vídeos automaticamente em texto] Entenda o conteúdo falado em vídeos e gravações e extraia legendas originais. Você pode pesquisar diretamente por "quem disse uma determinada frase" (são necessárias legendas originais e legendas bilíngues). Leve e eficiente, pode funcionar perfeitamente em um computador comum.',
   '36024':
-    'O núcleo do Fire Chihiro v{version} foi baixado. Você pode reiniciar a atualização imediatamente ou aplicá-la automaticamente na próxima inicialização.',
+    'Firefly Qianxun v{version} foi transferido. Você pode reiniciar a atualização imediatamente ou aplicá-la automaticamente na próxima arranque.',
   '36025':
-    'Entenda o conteúdo falado em áudio e vídeo e converta-o em legendas de texto. Você pode pesquisar arquivos diretamente por diálogo (são necessárias legendas originais e legendas bilíngues).',
-  '36026': 'Chihiro Hotaru - Registro de atualização',
+    'Entenda o conteúdo falado em áudio e vídeo e converta-o em legendas de texto. Você pode pesquisar ficheiros diretamente por diálogo (são necessárias legendas originais e legendas bilíngues).',
+  '36026': 'Firefly Qianxun - Registro de atualização',
   '36027': 'Abra o pacote de instalação para concluir a atualização',
   '36028':
     'Compreenda o conteúdo falado em gravações de vídeo e áudio e gere automaticamente linhas de texto frase por frase (são necessárias legendas no idioma original e legendas bilíngues)',
@@ -11985,6 +11984,10 @@ export default {
     'Converta automaticamente fala e vídeo em texto para fácil pesquisa e organização direta (são necessárias legendas no idioma original e legendas bilíngues)',
   '36030':
     'Entenda o diálogo em vídeos e gravações e extraia legendas. Você pode encontrar diretamente o vídeo correspondente por linhas (são necessárias legendas originais e legendas bilíngues)',
+  '36032': 'Expandir os planos {count} restantes',
+  '36033': 'Preparando recursos semânticos de ficheiro ({completed}/{total})...',
+  '36034': 'Preparando recursos semânticos de ficheiro...',
+  '36035': 'Aquecendo vetores de ficheiro ({completed}/{total}) em lotes...',
   '36036':
     'Interruptor e prompt predefinidos globais de reconhecimento de unidade mínima (podem ser substituídos nas definições de cada diretório)',
   '36037': 'Falha ao guardar o interruptor de identificação de unidade mínima',
@@ -11994,6 +11997,7 @@ export default {
   '36041': 'Prompt predefinido global configurado',
   '36042':
     'Controle de forma independente o interruptor e o prompt de reconhecimento de unidade mínima para o diretório de trabalho atual, substituindo as predefinições do fluxo de trabalho e as definições globais',
+  '36043': 'Computando estrutura de clustering semântico ({completed}/{total})...',
   '36044': 'Repor predefinição global',
   '36045':
     'O diretório identificado como unidade mínima será processado como um único ficheiro para evitar resultados de análise demasiado fragmentados; as alterações são guardadas automaticamente após a edição.',
@@ -12002,13 +12006,17 @@ export default {
   '36047':
     'O reconhecimento de unidade mínima está desativado; o prompt personalizado de reconhecimento de unidade não está ativo de momento.',
   '36048': 'Unidade mínima desativada',
+  '36049': 'Computando estrutura de clustering semântico...',
+  '36050': 'Limites de diretório de calibração inteligente ({completed}/{total})...',
   '36052': 'Biblioteca de design UI/UX',
+  '36054': 'Calibrando limites de diretório de forma inteligente...',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
   '36067': '03-Documentação de entrega',
   '36069': '01-Arquivar capturas de tela de produtos concorrentes',
   '36070': '02-Coleção de inspiração de design',
   '36071': '03-Referência de caso da indústria',
+  '36074': 'Cancelar cálculo',
   '36076': 'Módulo de negócios principal',
   '36077': 'Biblioteca de componentes públicos',
   '36078': 'Função utilitária',
@@ -12022,6 +12030,8 @@ export default {
   '36087': 'Configuração CI-CD',
   '36089': 'Construir produto',
   '36090': 'Pacote de lançamento de versão',
+  '36091': 'Preparando para classificar...',
+  '36092': 'Categorizando ficheiros rapidamente ({current}/{total})...',
   '36114': 'Lista de verificação de implantação',
   '36116': '01-Relatório de teste da unidade',
   '36117': 'Relatório de teste 02-E2E',

@@ -11369,8 +11369,7 @@ export default {
   '35236': 'Traduction universelle hors ligne',
   '35237':
     "[Sous-titres bilingues pour les vidéos et traduction multilingue des documents] Le modèle de traduction local hors ligne intégré prend en charge le visionnage de sous-titres bilingues tout en lisant des vidéos en langues étrangères et la traduction multilingue des documents. Il est recommandé d'avoir 16 Go de mémoire et une carte graphique principale ou indépendante pour obtenir une expérience bilingue en temps réel ; un ordinateur ordinaire peut également effectuer une traduction hors ligne en arrière-plan.",
-  '35238':
-    "Mémoire recommandée de 16 Go · L'affichage principal/l'affichage indépendant peut traduire en temps réel",
+  '35238': '16 Go de RAM recommandés · GPU intégré/dédié pour la traduction en temps réel',
   '35239': 'Zone actuelle',
   '35240': '{panel}Échec du chargement',
   '35241': "Le chargement du module d'interface a échoué",
@@ -11622,7 +11621,7 @@ export default {
   '35601': 'Open source et gratuit',
   '35602': 'Apprendre encore plus',
   '35603':
-    "En outre, l'auteur a également passé deux ans à travailler à temps plein pour peaufiner de manière indépendante l'outil d'organisation de fichiers haut de gamme « Firefly AI Folder ». En plus d'inclure entièrement toutes les fonctions de Hotaru Core Chihiro, il fournit également :",
+    "En outre, l'auteur a également passé deux ans à travailler à temps plein pour peaufiner de manière indépendante l'outil d'organisation de fichiers haut de gamme « Firefly AI Folder ». En plus d'inclure entièrement toutes les fonctions de Firefly Qianxun, il fournit également :",
   '35604': 'Vidéo de 3 heures avec recherche complète et sous-titres bilingues',
   '35605':
     "Prend en charge la récupération complète jusqu'à 3 heures de contenu vidéo avec sous-titres bilingues",
@@ -12044,7 +12043,7 @@ export default {
   '35948': 'Découvrez la version complète de Firefly AI Folder',
   '35949': 'Comparez toutes les fonctionnalités de la version complète',
   '35950': 'Firefly AI Folder',
-  '35951': 'Noyau de feu Chihiro',
+  '35951': 'Firefly Qianxun',
   '35955': 'Les sous-titres en direct occupent le moteur local, veuillez réessayer plus tard',
   '35956':
     "Il s'agit actuellement d'un brouillon enregistré. Si vous devez filtrer à nouveau et catégoriser en fonction de la note de passage, veuillez cliquer sur « Actualiser » dans le coin supérieur droit pour recalculer le diplôme correspondant.",
@@ -12104,10 +12103,10 @@ export default {
   '36023':
     '[Convertir automatiquement les enregistrements et les vidéos en texte] Comprenez le contenu parlé des vidéos et des enregistrements et extrayez les sous-titres originaux. Vous pouvez rechercher directement « qui a dit une certaine phrase » (les sous-titres originaux et les sous-titres bilingues sont requis). Léger et efficace, il peut fonctionner sans problème sur un ordinateur ordinaire.',
   '36024':
-    "Firefly Chihiro v{version} a été téléchargé. Vous pouvez redémarrer la mise à jour immédiatement ou l'appliquer automatiquement au prochain démarrage.",
+    "Firefly Qianxun v{version} a été téléchargé. Vous pouvez redémarrer la mise à jour immédiatement ou l'appliquer automatiquement au prochain démarrage.",
   '36025':
     'Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue (les sous-titres originaux et les sous-titres bilingues sont requis).',
-  '36026': 'Chihiro Hotaru – Journal de mise à jour',
+  '36026': 'Firefly Qianxun – Journal de mise à jour',
   '36027': "Ouvrez le package d'installation pour terminer la mise à jour",
   '36028':
     'Comprenez le contenu parlé dans les enregistrements vidéo et audio et générez automatiquement des lignes de texte phrase par phrase (des sous-titres en langue originale et des sous-titres bilingues sont requis)',
@@ -12115,6 +12114,10 @@ export default {
     'Convertissez automatiquement la parole et la parole vidéo en texte pour une recherche et une organisation directes et faciles (des sous-titres en langue originale et des sous-titres bilingues sont requis)',
   '36030':
     'Comprenez le dialogue dans les vidéos et les enregistrements et extrayez les sous-titres. Vous pouvez retrouver directement la vidéo correspondante par lignes (les sous-titres originaux et les sous-titres bilingues sont obligatoires)',
+  '36032': 'Développer les {count} plans restants',
+  '36033': 'Préparation des fonctionnalités sémantiques des fichiers ({completed}/{total})...',
+  '36034': 'Préparation des fonctionnalités sémantiques des fichiers...',
+  '36035': 'Réchauffement des vecteurs de fichiers ({completed}/{total}) par lots...',
   '36036':
     "Interrupteur et prompt globaux par défaut pour la reconnaissance d'unité minimale (modifiable individuellement par répertoire de travail)",
   '36037': "Échec de l'enregistrement de l'interrupteur de reconnaissance d'unité minimale",
@@ -12124,6 +12127,7 @@ export default {
   '36041': 'Prompt global par défaut configuré',
   '36042':
     "Contrôlez indépendamment l'interrupteur et le prompt de reconnaissance d'unité minimale pour le répertoire de travail actuel, en remplaçant les valeurs par défaut du flux de travail et les paramètres globaux",
+  '36043': 'Calcul de la structure de clustering sémantique ({completed}/{total})...',
   '36044': 'Restaurer les valeurs par défaut globales',
   '36045':
     "Le répertoire identifié comme la plus petite unité sera traité comme un fichier complet pour éviter une fragmentation excessive des résultats d'analyse ; il sera automatiquement enregistré après l'édition.",
@@ -12132,13 +12136,17 @@ export default {
   '36047':
     "La reconnaissance d'unité minimale est désactivée ; le prompt personnalisé de reconnaissance d'unité est actuellement inactif.",
   '36048': 'Unité minimale désactivée',
+  '36049': 'Calcul de la structure de clustering sémantique...',
+  '36050': 'Limites des répertoires de calibrage intelligent ({completed}/{total})...',
   '36052': 'Bibliothèque de conception UI/UX',
+  '36054': 'Calibrer intelligemment les limites des répertoires...',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",
   '36067': '03-Documentation de livraison',
   '36069': "01-Archiver les captures d'écran des produits concurrents",
   '36070': '02-Collection inspiration design',
   '36071': "03-Référence du cas d'industrie",
+  '36074': 'Annuler le calcul',
   '36076': 'Module métier de base',
   '36077': 'Bibliothèque de composants publique',
   '36078': 'Fonction utilitaire',
@@ -12152,6 +12160,8 @@ export default {
   '36087': 'Configuration CI-CD',
   '36089': 'Créer un produit',
   '36090': 'Package de version',
+  '36091': 'Préparation du classement...',
+  '36092': 'Catégoriser rapidement les fichiers ({current}/{total})...',
   '36114': 'Liste de contrôle de déploiement',
   '36116': '01-Rapport de test unitaire',
   '36117': "Rapport d'essai 02-E2E",

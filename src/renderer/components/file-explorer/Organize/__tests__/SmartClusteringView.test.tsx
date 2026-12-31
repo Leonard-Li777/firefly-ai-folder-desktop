@@ -98,18 +98,21 @@ describe('SmartClusteringView Component', () => {
       />
     )
 
-    expect(mockSmartClusterHac).toHaveBeenCalledWith({
-      workspaceId: 1,
-      workspaceDirectoryPath: '/test/workspace',
-      fileIds: undefined,
-      prompt: '',
-      maxDepth: 3,
-      maxRootDirectories: 5,
-      maxSubdirectories: 5,
-      similarityThreshold: 0.6,
-      clusteringMode: 'balanced',
-      force: false
-    })
+    expect(mockSmartClusterHac).toHaveBeenCalledWith(
+      expect.objectContaining({
+        taskId: expect.stringMatching(/^smart-cluster-/),
+        workspaceId: 1,
+        workspaceDirectoryPath: '/test/workspace',
+        fileIds: undefined,
+        prompt: '',
+        maxDepth: 3,
+        maxRootDirectories: 5,
+        maxSubdirectories: 5,
+        similarityThreshold: 0.6,
+        clusteringMode: 'balanced',
+        force: false
+      })
+    )
 
     // 等待渲染完成
     await waitFor(() => {
@@ -135,18 +138,20 @@ describe('SmartClusteringView Component', () => {
     fireEvent.click(exampleChip)
 
     await waitFor(() => {
-      expect(mockSmartClusterHac).toHaveBeenCalledWith({
-        workspaceId: 1,
-        workspaceDirectoryPath: '/test/workspace',
-        fileIds: undefined,
-        prompt: '按年份与财务类型归类',
-        maxDepth: 3,
-        maxRootDirectories: 5,
-        maxSubdirectories: 5,
-        similarityThreshold: 0.6,
-        clusteringMode: 'balanced',
-        force: false
-      })
+      expect(mockSmartClusterHac).toHaveBeenCalledWith(
+        expect.objectContaining({
+          workspaceId: 1,
+          workspaceDirectoryPath: '/test/workspace',
+          fileIds: undefined,
+          prompt: '按年份与财务类型归类',
+          maxDepth: 3,
+          maxRootDirectories: 5,
+          maxSubdirectories: 5,
+          similarityThreshold: 0.6,
+          clusteringMode: 'balanced',
+          force: false
+        })
+      )
     })
   })
 
@@ -405,18 +410,20 @@ describe('SmartClusteringView Component', () => {
     // 等待 400ms 防抖
     await waitFor(
       () => {
-        expect(mockSmartClusterHac).toHaveBeenCalledWith({
-          workspaceId: 1,
-          workspaceDirectoryPath: '/test/workspace',
-          fileIds: undefined,
-          prompt: '',
-          maxDepth: 5,
-          maxRootDirectories: 5,
-          maxSubdirectories: 5,
-          similarityThreshold: 0.6,
-          clusteringMode: 'balanced',
-          force: false
-        })
+        expect(mockSmartClusterHac).toHaveBeenCalledWith(
+          expect.objectContaining({
+            workspaceId: 1,
+            workspaceDirectoryPath: '/test/workspace',
+            fileIds: undefined,
+            prompt: '',
+            maxDepth: 5,
+            maxRootDirectories: 5,
+            maxSubdirectories: 5,
+            similarityThreshold: 0.6,
+            clusteringMode: 'balanced',
+            force: false
+          })
+        )
       },
       { timeout: 2000 }
     )
@@ -482,18 +489,20 @@ describe('SmartClusteringView Component', () => {
     fireEvent.click(preciseBtn)
 
     await waitFor(() => {
-      expect(mockSmartClusterHac).toHaveBeenCalledWith({
-        workspaceId: 1,
-        workspaceDirectoryPath: '/test/workspace',
-        fileIds: undefined,
-        prompt: '',
-        maxDepth: 3,
-        maxRootDirectories: 5,
-        maxSubdirectories: 5,
-        similarityThreshold: 0.6,
-        clusteringMode: 'precise',
-        force: false
-      })
+      expect(mockSmartClusterHac).toHaveBeenCalledWith(
+        expect.objectContaining({
+          workspaceId: 1,
+          workspaceDirectoryPath: '/test/workspace',
+          fileIds: undefined,
+          prompt: '',
+          maxDepth: 3,
+          maxRootDirectories: 5,
+          maxSubdirectories: 5,
+          similarityThreshold: 0.6,
+          clusteringMode: 'precise',
+          force: false
+        })
+      )
     })
 
     // 点击【全量收纳】
@@ -501,18 +510,20 @@ describe('SmartClusteringView Component', () => {
     fireEvent.click(completeBtn)
 
     await waitFor(() => {
-      expect(mockSmartClusterHac).toHaveBeenCalledWith({
-        workspaceId: 1,
-        workspaceDirectoryPath: '/test/workspace',
-        fileIds: undefined,
-        prompt: '',
-        maxDepth: 3,
-        maxRootDirectories: 5,
-        maxSubdirectories: 5,
-        similarityThreshold: 0.6,
-        clusteringMode: 'complete',
-        force: false
-      })
+      expect(mockSmartClusterHac).toHaveBeenCalledWith(
+        expect.objectContaining({
+          workspaceId: 1,
+          workspaceDirectoryPath: '/test/workspace',
+          fileIds: undefined,
+          prompt: '',
+          maxDepth: 3,
+          maxRootDirectories: 5,
+          maxSubdirectories: 5,
+          similarityThreshold: 0.6,
+          clusteringMode: 'complete',
+          force: false
+        })
+      )
     })
   })
 
@@ -1019,5 +1030,93 @@ describe('SmartClusteringView Component', () => {
       expect(screen.getByText('智能整理服务暂时忙碌，请稍后点击重新生成。')).toBeInTheDocument()
     })
     expect(container.textContent || '').not.toMatch(forbiddenJargonRe)
+  })
+
+  it('聚类计算期间实时展示阶段进度条，并支持点击取消计算', async () => {
+    let progressListener: ((p: any) => void) | null = null
+    const mockCancelSmartCluster = vi.fn().mockResolvedValue({ success: true })
+    let capturedTaskId = ''
+    let resolveCluster!: (val: any) => void
+    ;(window as any).electronAPI.organizeRealDirectory.onSmartClusterProgress = vi.fn(cb => {
+      progressListener = cb
+      return () => {
+        progressListener = null
+      }
+    })
+    ;(window as any).electronAPI.organizeRealDirectory.cancelSmartCluster = mockCancelSmartCluster
+    mockSmartClusterHac.mockImplementationOnce(
+      params =>
+        new Promise(resolve => {
+          capturedTaskId = params.taskId
+          resolveCluster = resolve
+        })
+    )
+
+    render(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[1, 2, 3, 4]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    // 初始进入 prepare 阶段进度条
+    await waitFor(() => {
+      expect(screen.getByRole('progressbar')).toBeInTheDocument()
+    })
+    expect(capturedTaskId).toMatch(/^smart-cluster-/)
+
+    // 先推送 prewarm 72/152（真实分批预热主耗时区间：12% -> 76%），并验证乱序旧 batchSeq 不倒退进度条
+    act(() => {
+      progressListener?.({
+        taskId: capturedTaskId,
+        batchSeq: 2,
+        phase: 'prewarm',
+        completed: 72,
+        total: 152
+      })
+      progressListener?.({
+        taskId: capturedTaskId,
+        batchSeq: 1,
+        phase: 'prepare',
+        completed: 10,
+        total: 152
+      })
+    })
+    await waitFor(() => {
+      expect(screen.getByText(/正在分批预热文件向量 \(72\/152\)/)).toBeInTheDocument()
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42')
+    })
+
+    // 推送 refining 2/3 进度，进度条与文案实时更新（88% -> 98%）
+    act(() => {
+      progressListener?.({
+        taskId: capturedTaskId,
+        batchSeq: 3,
+        phase: 'refining',
+        completed: 2,
+        total: 3
+      })
+    })
+    await waitFor(() => {
+      expect(screen.getByText(/正在智能校准目录边界 \(2\/3\)/)).toBeInTheDocument()
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '95')
+    })
+
+    // 点击取消计算，调用 cancelSmartCluster 并结束加载态
+    fireEvent.click(screen.getByRole('button', { name: /取消计算/ }))
+    expect(mockCancelSmartCluster).toHaveBeenCalledWith(capturedTaskId)
+    await waitFor(() => {
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    })
+
+    resolveCluster({
+      success: false,
+      failureReason: 'cancelled',
+      summary: '',
+      directories: [],
+      durationMs: 100
+    })
   })
 })

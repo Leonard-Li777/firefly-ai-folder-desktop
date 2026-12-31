@@ -2494,6 +2494,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -2821,14 +2822,25 @@
     "ar-EG": "تم اكتشاف أنك تقوم بلصق كلمة المطالبة في الخطوة 1. يرجى تحديد زر AI خارجي لفتح الرابط الخارجي في الخطوة 2، وإرساله ثم لصق الرد.",
     "pt-PT": "Foi detectado que você está colando a palavra de prompt na etapa 1. Selecione um botão AI externo para abrir o link externo na etapa 2, envie-o e cole a resposta.",
     "ru-RU": "Обнаружено, что вы вставляете слово-подсказку на шаге 1. Выберите внешнюю кнопку AI, чтобы открыть внешнюю ссылку на шаге 2, отправьте ее, а затем вставьте ответ.",
-    "ja-JP": "手順 1 でプロンプト ワードを貼り付けていることが検出されました。手順 2 で外部 AI ボタン​​を選択して外部リンクを開き、送信して返信を貼り付けてください。",
+    "ja-JP": "手順 1 でプロンプト ワードを貼り付けていることが検出されました。手順 2 で外部 AI ボタンを選択して外部リンクを開き、送信して返信を貼り付けてください。",
     "de-DE": "Es wurde festgestellt, dass Sie das Aufforderungswort in Schritt 1 einfügen. Bitte wählen Sie eine externe AI-Schaltfläche aus, um den externen Link in Schritt 2 zu öffnen, senden Sie ihn und fügen Sie dann die Antwort ein.",
     "fr-FR": "Il est détecté que vous collez le mot d'invite à l'étape 1. Veuillez sélectionner un bouton AI externe pour ouvrir le lien externe à l'étape 2, envoyez-le, puis collez la réponse.",
     "ko-KR": "1단계에서 프롬프트 단어를 붙여넣는 것으로 감지됩니다. 2단계에서 외부 링크를 열려면 외부 AI 버튼을 선택하고 전송한 후 답글을 붙여넣으세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8525-8590)"
     ],
-    "$id": 35972
+    "$id": 35972,
+    "$reviewed": {
+      "ar-EG": "7393c448",
+      "de-DE": "653eff04",
+      "en-US": "d61c1628",
+      "es-ES": "5d711123",
+      "fr-FR": "8592f43d",
+      "ja-JP": "d0669fe6",
+      "ko-KR": "8bd14935",
+      "pt-PT": "d001c4db",
+      "ru-RU": "574dbb67"
+    }
   },
   "年度采购合同": {
     "en-US": "Annual procurement contract",
@@ -3424,6 +3436,7 @@
       "en-US": "0803865a",
       "es-ES": "1fc1f538",
       "fr-FR": "29ad8981",
+      "ja-JP": "5f192ca9",
       "ko-KR": "2f910c93",
       "pt-PT": "1f0e233b",
       "ru-RU": "66bfe600"
@@ -7042,6 +7055,7 @@
       "en-US": "77b96fe8",
       "es-ES": "f006792c",
       "fr-FR": "90196a1f",
+      "ja-JP": "579f280b",
       "ko-KR": "5834eda8",
       "pt-PT": "9f1a5c10",
       "ru-RU": "8a1424f7"

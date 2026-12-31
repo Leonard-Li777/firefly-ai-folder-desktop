@@ -11330,8 +11330,7 @@ export default {
   '35236': 'Traducción universal sin conexión',
   '35237':
     '[Subtítulos bilingües para videos y traducción de documentos en varios idiomas] El modelo de traducción local sin conexión incorporado admite la visualización de subtítulos bilingües mientras se reproducen videos en idiomas extranjeros y la traducción de documentos en varios idiomas. Se recomienda contar con 16GB de memoria y un núcleo o tarjeta gráfica independiente para obtener una experiencia bilingüe en tiempo real; una computadora normal también puede realizar traducciones sin conexión en segundo plano.',
-  '35238':
-    'Memoria recomendada de 16 GB · Pantalla central/pantalla independiente que se puede traducir en tiempo real',
+  '35238': '16 GB de RAM recomendados · GPU integrada/dedicada para traducción en tiempo real',
   '35239': 'área actual',
   '35240': '{panel}Error al cargar',
   '35241': 'Error al cargar el módulo de interfaz',
@@ -11511,7 +11510,7 @@ export default {
   '35482':
     '[Mejora de audio y video y cola unificada] Actualice la cola de análisis unificada con cuatro pestañas. La mejora de audio y video divide las colas duales para comenzar de forma independiente y muestra el progreso del segmento y el consumo de tiempo en tiempo real. Admite la reparación automática tolerante a fallos de fragmentos de vídeo dañados. Haga doble clic en la barra de progreso de la barra inferior para cerrar rápidamente la cola.',
   '35483':
-    '[Las vistas previas de modelos y 3D son más confiables] Reparaciones integrales de problemas de errores de vista previa de modelos arquitectónicos y 3D, agregando razones claras de falla y entrada de reintento con un solo clic, y aislando excepciones de vista previa para evitar retrasos en la interfaz causados ​​por reinicios repetidos de la tarjeta gráfica.',
+    '[Las vistas previas de modelos y 3D son más confiables] Reparaciones integrales de problemas de errores de vista previa de modelos arquitectónicos y 3D, agregando razones claras de falla y entrada de reintento con un solo clic, y aislando excepciones de vista previa para evitar retrasos en la interfaz causados por reinicios repetidos de la tarjeta gráfica.',
   '35484':
     '[Aceleración de inicio y ahorro de energía en inactividad] Optimice de manera integral el inicio de la interfaz principal, el desplazamiento de directorios grandes y la velocidad de lectura y escritura de la base de datos, suspenda automáticamente cuando esté inactivo para liberar recursos, lo que reduce significativamente la ocupación en segundo plano',
   '35485':
@@ -11519,7 +11518,7 @@ export default {
   '35486':
     '[Vista más limpia y búsqueda más precisa] Cierre la agrupación de listas en la ventana emergente de configuración de visualización de la vista y la barra de herramientas será más simple; Mejore de manera integral el peso de recuperación de nombres de archivos reales en la búsqueda global y optimice la precisión de la clasificación de tipos de archivos y la determinación de contenido confidencial.',
   '35487':
-    '[El reemplazo y la descarga del motor son más estables] Se corrigieron fallas de actualización en caliente del motor y fallas de inicio parcial, reintento automático mejorado de fallas de descarga temporales, aislamiento de reconocimiento de modelo y compatibilidad de paquetes de instalación multiplataforma, y ​​se hizo que el diagnóstico de registros fuera más preciso',
+    '[El reemplazo y la descarga del motor son más estables] Se corrigieron fallas de actualización en caliente del motor y fallas de inicio parcial, reintento automático mejorado de fallas de descarga temporales, aislamiento de reconocimiento de modelo y compatibilidad de paquetes de instalación multiplataforma, y se hizo que el diagnóstico de registros fuera más preciso',
   '35488':
     '[Calibración integral de la experiencia en varios idiomas] Se agregaron declaraciones completas para 10 idiomas en Microsoft App Store, optimizó el encabezado de la cola de análisis y múltiples indicaciones de la interfaz, y corrigió los detalles de la visualización de la traducción y la visualización del nombre del idioma.',
   '35498': 'Se limpió el antiguo directorio de complementos y se liberó {size} de espacio',
@@ -11583,7 +11582,7 @@ export default {
   '35601': 'Código abierto y gratuito',
   '35602': 'Más información',
   '35603':
-    'Además, el autor también pasó dos años trabajando a tiempo completo para pulir de forma independiente la herramienta de organización de archivos de alta gama "Firefly AI Folder". Además de incluir completamente todas las funciones de Hotaru Core Chihiro, también proporciona:',
+    'Además, el autor también pasó dos años trabajando a tiempo completo para pulir de forma independiente la herramienta de organización de archivos de alta gama "Firefly AI Folder". Además de incluir completamente todas las funciones de Firefly Qianxun, también proporciona:',
   '35604': 'Vídeo de 3 horas de duración con búsqueda completa y subtítulos bilingües.',
   '35605':
     'Admite la recuperación completa de hasta 3 horas de contenido de video con subtítulos bilingües',
@@ -12004,7 +12003,7 @@ export default {
   '35948': 'Conozca la versión completa de Firefly AI Folder',
   '35949': 'Compare todas las capacidades de la versión completa',
   '35950': 'Firefly AI Folder',
-  '35951': 'Núcleo de fuego Chihiro',
+  '35951': 'Firefly Qianxun',
   '35955': 'Los subtítulos en vivo están ocupando el motor local. Vuelve a intentarlo más tarde.',
   '35956':
     'Actualmente es un borrador guardado. Si necesita volver a filtrar y clasificar según la puntuación aprobatoria, haga clic en "Actualizar" en la esquina superior derecha para volver a calcular el título coincidente.',
@@ -12065,10 +12064,10 @@ export default {
   '36023':
     '[Convierta automáticamente grabaciones y videos a texto] Comprenda el contenido hablado en videos y grabaciones y extraiga subtítulos originales. Puede buscar directamente "quién dijo una determinada frase" (se requieren subtítulos originales y bilingües). Ligero y eficiente, puede funcionar sin problemas en una computadora normal.',
   '36024':
-    'Se ha descargado Firefly Chihiro v{version}. Puede reiniciar la actualización inmediatamente o aplicarla automáticamente en el próximo inicio.',
+    'Se ha descargado Firefly Qianxun v{version}. Puede reiniciar la actualización inmediatamente o aplicarla automáticamente en el próximo inicio.',
   '36025':
     'Comprenda el contenido hablado en audio y video y conviértalo en subtítulos de texto. Puede buscar archivos directamente por diálogo (se requieren subtítulos originales y subtítulos bilingües).',
-  '36026': 'Chihiro Hotaru - Registro de actualización',
+  '36026': 'Firefly Qianxun - Registro de actualización',
   '36027': 'Abra el paquete de instalación para completar la actualización.',
   '36028':
     'Comprenda el contenido hablado en grabaciones de video y audio y genere automáticamente líneas de texto oración por oración (se requieren subtítulos en el idioma original y subtítulos bilingües)',
@@ -12076,6 +12075,10 @@ export default {
     'Convierta automáticamente voz y video en texto para facilitar la búsqueda y organización directa (se requieren subtítulos en el idioma original y subtítulos bilingües)',
   '36030':
     'Comprender los diálogos en vídeos y grabaciones y extraer subtítulos. Puede encontrar directamente el video correspondiente por líneas (se requieren subtítulos originales y subtítulos bilingües)',
+  '36032': 'Ampliar los {count} planes restantes',
+  '36033': 'Preparando características semánticas del archivo ({completed}/{total})...',
+  '36034': 'Preparando características semánticas del archivo...',
+  '36035': 'Calentando vectores de archivos ({completed}/{total}) en lotes...',
   '36036':
     'Interruptor y prompt predeterminados globales para reconocimiento de unidades mínimas (se puede anular en la configuración de cada directorio)',
   '36037': 'No se pudo guardar el interruptor de identificación de unidad mínima',
@@ -12085,6 +12088,7 @@ export default {
   '36041': 'Prompt predeterminado global configurado',
   '36042':
     'Controle de forma independiente el interruptor y el prompt de reconocimiento de unidad mínima para el directorio de trabajo actual, anulando los valores predeterminados del flujo de trabajo y la configuración global',
+  '36043': 'Calcular la estructura de agrupamiento semántico ({completed}/{total})...',
   '36044': 'Restaurar valor predeterminado global',
   '36045':
     'El directorio identificado como la unidad más pequeña se procesará como un archivo completo para evitar resultados de análisis de fragmentación excesiva; se guardará automáticamente después de editarlo.',
@@ -12093,13 +12097,17 @@ export default {
   '36047':
     'El reconocimiento de unidad mínima está desactivado; el prompt personalizado de reconocimiento de unidad no está activo.',
   '36048': 'Unidad mínima desactivada',
+  '36049': 'Computación de la estructura de agrupamiento semántico...',
+  '36050': 'Límites de directorio de calibración inteligente ({completed}/{total})...',
   '36052': 'Biblioteca de diseño UI/UX',
+  '36054': 'Calibrando inteligentemente los límites del directorio...',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',
   '36067': '03-Documentación de entrega',
   '36069': '01-Archivar capturas de pantalla de productos de la competencia',
   '36070': '02-Colección de inspiración de diseño',
   '36071': '03-Referencia de caso de la industria',
+  '36074': 'Cancelar cálculo',
   '36076': 'Módulo de negocio principal',
   '36077': 'Biblioteca de componentes públicos',
   '36078': 'Función de utilidad',
@@ -12113,6 +12121,8 @@ export default {
   '36087': 'Configuración CI-CD',
   '36089': 'Construir producto',
   '36090': 'Paquete de lanzamiento de versión',
+  '36091': 'Preparándonos para clasificar...',
+  '36092': 'Categorizando archivos rápidamente ({current}/{total})...',
   '36114': 'Lista de verificación de implementación',
   '36116': '01-Informe de prueba de la unidad',
   '36117': '02-E2E informe de prueba',

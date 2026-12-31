@@ -353,6 +353,7 @@
       "en-US": "4f62997b",
       "es-ES": "4f62997b",
       "fr-FR": "4f62997b",
+      "ja-JP": "03bc5a1e",
       "ko-KR": "d0be2d6d",
       "pt-PT": "4f62997b",
       "ru-RU": "238b4bd4"
@@ -921,7 +922,18 @@
     "fr-FR": "Le moteur de rendu 3D est temporairement indisponible",
     "ko-KR": "3D 렌더링 엔진을 일시적으로 사용할 수 없습니다.",
     "$files": ["src/renderer/lib/webgl-error-utils.ts(1822-1838)"],
-    "$id": 35227
+    "$id": 35227,
+    "$reviewed": {
+      "ar-EG": "a8e7deb7",
+      "de-DE": "9dc1f4d7",
+      "en-US": "45223c42",
+      "es-ES": "28270bb2",
+      "fr-FR": "1d412ceb",
+      "ja-JP": "55012e72",
+      "ko-KR": "fc140660",
+      "pt-PT": "73f6e6fa",
+      "ru-RU": "eef9fd0d"
+    }
   },
   "系统显存或内存紧张导致 GPU 图形进程异常重启，WebGL 渲染被暂时限制。请稍候片刻或释放部分显存/内存后点击重试，也可重启应用立即恢复。": {
     "en-US": "System video memory or memory shortage causes the GPU graphics process to restart abnormally, and WebGL rendering is temporarily limited. Please wait for a moment or release part of the video memory/memory and click Retry. You can also restart the application to recover immediately.",
@@ -934,7 +946,18 @@
     "fr-FR": "La mémoire vidéo du système ou un manque de mémoire entraîne un redémarrage anormal du processus graphique du GPU et le rendu WebGL est temporairement limité. Veuillez patienter un moment ou libérer une partie de la mémoire vidéo et cliquez sur Réessayer. Vous pouvez également redémarrer l'application pour récupérer immédiatement.",
     "ko-KR": "시스템 비디오 메모리 또는 메모리 부족으로 인해 GPU 그래픽 프로세스가 비정상적으로 다시 시작되고 WebGL 렌더링이 일시적으로 제한됩니다. 잠시 기다리거나 비디오 메모리/메모리의 일부를 해제한 후 다시 시도를 클릭하십시오. 애플리케이션을 다시 시작하여 즉시 복구할 수도 있습니다.",
     "$files": ["src/renderer/lib/webgl-error-utils.ts(1855-1939)"],
-    "$id": 35228
+    "$id": 35228,
+    "$reviewed": {
+      "ar-EG": "3a78b0e0",
+      "de-DE": "a3c80f2f",
+      "en-US": "5c347595",
+      "es-ES": "9cf30775",
+      "fr-FR": "86ed65e4",
+      "ja-JP": "659fc769",
+      "ko-KR": "33f3ef5a",
+      "pt-PT": "be967032",
+      "ru-RU": "b1658ae1"
+    }
   },
   "3D 图形上下文已中断": {
     "en-US": "3D graphics context has been interrupted",
@@ -947,7 +970,18 @@
     "fr-FR": "Le contexte graphique 3D a été interrompu",
     "ko-KR": "3D 그래픽 컨텍스트가 중단되었습니다.",
     "$files": ["src/renderer/lib/webgl-error-utils.ts(2065-2080)"],
-    "$id": 35229
+    "$id": 35229,
+    "$reviewed": {
+      "ar-EG": "7f9ab0be",
+      "de-DE": "9ae03007",
+      "en-US": "bf300b94",
+      "es-ES": "196e5f4f",
+      "fr-FR": "15fac339",
+      "ja-JP": "89057d71",
+      "ko-KR": "6c272956",
+      "pt-PT": "680b28eb",
+      "ru-RU": "4eaf5ec7"
+    }
   },
   "GPU 图形进程发生重置或当前显存不足，导致 3D 渲染上下文丢失。等待 GPU 恢复后点击重试即可重新加载。": {
     "en-US": "The GPU graphics process is reset or there is currently insufficient video memory, causing the 3D rendering context to be lost. Wait for the GPU to recover and click Retry to reload.",
@@ -960,7 +994,18 @@
     "fr-FR": "Le processus graphique du GPU est réinitialisé ou la mémoire vidéo est actuellement insuffisante, entraînant la perte du contexte de rendu 3D. Attendez que le GPU récupère et cliquez sur Réessayer pour recharger.",
     "ko-KR": "GPU 그래픽 프로세스가 재설정되거나 현재 비디오 메모리가 부족하여 3D 렌더링 컨텍스트가 손실됩니다. GPU가 복구될 때까지 기다린 후 Retry를 클릭하여 다시 로드하세요.",
     "$files": ["src/renderer/lib/webgl-error-utils.ts(2097-2165)"],
-    "$id": 35230
+    "$id": 35230,
+    "$reviewed": {
+      "ar-EG": "cbdf7c9a",
+      "de-DE": "d099b6dc",
+      "en-US": "6fcd8f14",
+      "es-ES": "020148ef",
+      "fr-FR": "ec2f9fbd",
+      "ja-JP": "2cc67d1f",
+      "ko-KR": "f8b32ead",
+      "pt-PT": "bb6282f7",
+      "ru-RU": "34c725f9"
+    }
   },
   "无法创建 WebGL 3D 渲染环境": {
     "en-US": "Unable to create WebGL 3D rendering environment",
@@ -973,7 +1018,18 @@
     "fr-FR": "Impossible de créer un environnement de rendu 3D WebGL",
     "ko-KR": "WebGL 3D 렌더링 환경을 만들 수 없습니다",
     "$files": ["src/renderer/lib/webgl-error-utils.ts(2298-2320)"],
-    "$id": 35231
+    "$id": 35231,
+    "$reviewed": {
+      "ar-EG": "10bcd6dc",
+      "de-DE": "e1eaa5d9",
+      "en-US": "94d08a76",
+      "es-ES": "be0dc79f",
+      "fr-FR": "7cf11976",
+      "ja-JP": "7469e566",
+      "ko-KR": "25605fd3",
+      "pt-PT": "7908dff9",
+      "ru-RU": "1d0c3c93"
+    }
   },
   "当前无法初始化 WebGL 图形上下文，通常由系统显存/内存不足、GPU 进程异常重启或显卡驱动未启用硬件加速引起。请释放资源后重试。": {
     "en-US": "The WebGL graphics context cannot currently be initialized, usually caused by insufficient system video memory/memory, an abnormal restart of the GPU process, or the graphics driver not enabling hardware acceleration. Please release the resources and try again.",
@@ -986,7 +1042,18 @@
     "fr-FR": "Le contexte graphique WebGL ne peut actuellement pas être initialisé, généralement en raison d'une mémoire vidéo système insuffisante, d'un redémarrage anormal du processus GPU ou d'un pilote graphique n'activant pas l'accélération matérielle. Veuillez libérer les ressources et réessayer.",
     "ko-KR": "WebGL 그래픽 컨텍스트를 현재 초기화할 수 없습니다. 일반적으로 시스템 비디오 메모리/메모리 부족, GPU 프로세스의 비정상적인 재시작 또는 하드웨어 가속을 활성화하지 않는 그래픽 드라이버로 인해 발생합니다. 리소스를 해제하고 다시 시도하십시오.",
     "$files": ["src/renderer/lib/webgl-error-utils.ts(2337-2417)"],
-    "$id": 35232
+    "$id": 35232,
+    "$reviewed": {
+      "ar-EG": "f3012c86",
+      "de-DE": "abc7aa3d",
+      "en-US": "566486f9",
+      "es-ES": "eb1dcf57",
+      "fr-FR": "080e7703",
+      "ja-JP": "be41a085",
+      "ko-KR": "3678326f",
+      "pt-PT": "39575abc",
+      "ru-RU": "2f9cb329"
+    }
   },
   "预览加载失败": {
     "en-US": "Preview failed to load",
@@ -1006,6 +1073,7 @@
       "en-US": "43b0b289",
       "es-ES": "974c9dd1",
       "fr-FR": "b694fc81",
+      "ja-JP": "5f43387f",
       "ko-KR": "bd94da51",
       "pt-PT": "c11c1779",
       "ru-RU": "d0dff7b0"
@@ -1029,6 +1097,7 @@
       "en-US": "dd863679",
       "es-ES": "4e59db1b",
       "fr-FR": "6df3af9e",
+      "ja-JP": "ef458b62",
       "ko-KR": "5454b7de",
       "pt-PT": "27033f8f",
       "ru-RU": "842b6669"

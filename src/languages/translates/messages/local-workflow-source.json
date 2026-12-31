@@ -34,7 +34,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/electron/config/local-workflow-source.ts(4306-4313)"],
-    "$id": 34958
+    "$id": 34958,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图": {
     "en-US": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",

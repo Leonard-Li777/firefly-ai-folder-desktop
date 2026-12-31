@@ -133,7 +133,18 @@
     "fr-FR": "À propos de Firefly Qianxun",
     "ko-KR": "잉허 첸쉰(Firefly Qianxun) 소개",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(9376-9386)"],
-    "$id": 35584
+    "$id": 35584,
+    "$reviewed": {
+      "ar-EG": "8e91560b",
+      "de-DE": "b25e924f",
+      "en-US": "465c1d82",
+      "es-ES": "c22b6749",
+      "fr-FR": "a11087f0",
+      "ja-JP": "00762cbf",
+      "ko-KR": "f5b7d777",
+      "pt-PT": "6517c1d2",
+      "ru-RU": "75c4daa2"
+    }
   },
   "关于萤核智能文件夹": {
     "en-US": "About Firefly AI Folder",
@@ -163,14 +174,25 @@
     "en-US": "View Firefly Qianxun version, engine status, privacy commitment and update information",
     "es-ES": "Ver la versión de Firefly Qianxun, el estado del motor, el compromiso de privacidad y la información de actualización",
     "ar-EG": "عرض إصدار Firefly Qianxun وحالة المحرك والتزام الخصوصية ومعلومات التحديث",
-    "pt-PT": "Veja a versão de Firefly Qianxun, status do motor, compromisso de privacidade e informações de atualização",
+    "pt-PT": "Veja a versão de Firefly Qianxun, estado do motor, compromisso de privacidade e informações de atualização",
     "ru-RU": "Просмотр версии Firefly Qianxun, состояния ядра, обязательств по конфиденциальности и информации об обновлениях.",
     "ja-JP": "Firefly Qianxun のバージョン、エンジンのステータス、プライバシーへの取り組み、および更新情報を表示します",
     "de-DE": "Sehen Sie sich die Firefly Qianxun-Version, den Engine-Status, die Datenschutzverpflichtung und Aktualisierungsinformationen an",
     "fr-FR": "Afficher la version de Firefly Qianxun, l'état du moteur, l'engagement de confidentialité et les informations de mise à jour",
     "ko-KR": "Firefly Qianxun 버전, 엔진 상태, 개인 정보 보호 약속 및 업데이트 정보 보기",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(9499-9526)"],
-    "$id": 35585
+    "$id": 35585,
+    "$reviewed": {
+      "ar-EG": "90fb794b",
+      "de-DE": "a240000f",
+      "en-US": "24424641",
+      "es-ES": "441076c1",
+      "fr-FR": "dd8e31cd",
+      "ja-JP": "b4943e53",
+      "ko-KR": "e4d7aa12",
+      "pt-PT": "f6d53bc2",
+      "ru-RU": "5001ff37"
+    }
   },
   "查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息": {
     "en-US": "View Firefly AI Folder version, engine status, privacy commitment, open-source acknowledgments, and update information",
@@ -197,20 +219,31 @@
     }
   },
   "萤核千寻": {
-    "en-US": "Firefly Chihiro",
-    "es-ES": "Núcleo de fuego Chihiro",
+    "en-US": "Firefly Qianxun",
+    "es-ES": "Firefly Qianxun",
     "ar-EG": "جوهر النار شيهيرو",
-    "pt-PT": "Núcleo de fogo Chihiro",
-    "ru-RU": "Огненное ядро ​​Тихиро",
+    "pt-PT": "Firefly Qianxun",
+    "ru-RU": "Огненное ядро Тихиро",
     "ja-JP": "ファイヤーコアチヒロ",
-    "de-DE": "Feuerkern Chihiro",
-    "fr-FR": "Noyau de feu Chihiro",
+    "de-DE": "Firefly Qianxun",
+    "fr-FR": "Firefly Qianxun",
     "ko-KR": "불의 핵 치히로",
     "$files": [
       "src/renderer/components/settings/about-dialog.tsx(10161-10169)",
       "src/renderer/components/settings/about-dialog.tsx(10411-10419)"
     ],
-    "$id": 35590
+    "$id": 35590,
+    "$reviewed": {
+      "ar-EG": "e9d9123c",
+      "de-DE": "84062390",
+      "en-US": "84062390",
+      "es-ES": "84062390",
+      "fr-FR": "84062390",
+      "ja-JP": "67034a6c",
+      "ko-KR": "667be880",
+      "pt-PT": "84062390",
+      "ru-RU": "20ad9a6a"
+    }
   },
   "萤核智能文件夹": {
     "en-US": "Firefly AI Folder",
@@ -243,14 +276,25 @@
     "en-US": "Free, local offline desktop intelligent file search tool, compatible with all hardware (including low-end thin and light laptops)",
     "es-ES": "Herramienta de búsqueda de archivos inteligente de escritorio sin conexión, local y gratuita, compatible con todo el hardware (incluidas las computadoras portátiles delgadas y livianas de gama baja)",
     "ar-EG": "أداة مجانية للبحث عن الملفات الذكية على سطح المكتب المحلي دون الاتصال بالإنترنت، متوافقة مع جميع الأجهزة (بما في ذلك أجهزة الكمبيوتر المحمولة الرفيعة والخفيفة)",
-    "pt-PT": "Ferramenta de pesquisa de arquivos inteligente de desktop off-line local gratuita, compatível com todos os hardwares (incluindo laptops finos e leves de baixo custo)",
+    "pt-PT": "Ferramenta de pesquisa de ficheiros inteligente de desktop off-line local gratuita, compatível com todos os hardwares (incluindo laptops finos e leves de baixo custo)",
     "ru-RU": "Бесплатный интеллектуальный инструмент поиска файлов на локальном автономном компьютере, совместимый со всем оборудованием (включая недорогие тонкие и легкие ноутбуки)",
     "ja-JP": "すべてのハードウェア (ローエンドの薄型および軽量ラップトップを含む) と互換性のある、無料のローカル オフライン デスクトップ インテリジェント ファイル検索ツール",
     "de-DE": "Kostenloses, intelligentes Dateisuchtool für den lokalen Offline-Desktop, kompatibel mit jeder Hardware (einschließlich dünner und leichter Low-End-Laptops)",
     "fr-FR": "Outil de recherche de fichiers intelligent, gratuit et local, compatible avec tout le matériel (y compris les ordinateurs portables fins et légers bas de gamme)",
     "ko-KR": "모든 하드웨어(저사양 얇고 가벼운 노트북 포함)와 호환되는 무료 로컬 오프라인 데스크탑 지능형 파일 검색 도구",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(10609-10645)"],
-    "$id": 35591
+    "$id": 35591,
+    "$reviewed": {
+      "ar-EG": "3e70a89c",
+      "de-DE": "af0f3d72",
+      "en-US": "d3638351",
+      "es-ES": "25d2f55e",
+      "fr-FR": "eb74b071",
+      "ja-JP": "d0c11bb4",
+      "ko-KR": "e1cb7585",
+      "pt-PT": "8b6889ad",
+      "ru-RU": "19d05237"
+    }
   },
   "本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条": {
     "en-US": "A local-first AI file organization and retrieval assistant that automatically keeps cluttered files in order",
@@ -633,6 +677,7 @@
       "en-US": "5f89b665",
       "es-ES": "8fbd67e7",
       "fr-FR": "8806e5fc",
+      "ja-JP": "d37ce042",
       "ko-KR": "5b34ac39",
       "pt-PT": "373962f6",
       "ru-RU": "fed79b71"
@@ -673,7 +718,18 @@
     "fr-FR": "À propos de l'auteur",
     "ko-KR": "저자 소개",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(21542-21550)"],
-    "$id": 35597
+    "$id": 35597,
+    "$reviewed": {
+      "ar-EG": "99495ac2",
+      "de-DE": "6b6e90ec",
+      "en-US": "d24f4b50",
+      "es-ES": "cef9e069",
+      "fr-FR": "ab199f65",
+      "ja-JP": "c625c8f0",
+      "ko-KR": "9e74d800",
+      "pt-PT": "f91368bc",
+      "ru-RU": "bd27d3e4"
+    }
   },
   "萤核千寻由独立开发者（seaeye）开发，仍在持续进化中，欢迎随时交流与反馈。": {
     "en-US": "Firefly Qianxun is developed by an independent developer (seaeye) and is still evolving. We welcome communication and feedback at any time.",
@@ -686,7 +742,18 @@
     "fr-FR": "Firefly Qianxun est développé par un développeur indépendant (seaeye) et continue d'évoluer. Nous apprécions la communication et les commentaires à tout moment.",
     "ko-KR": "Firefly Qianxun은 독립 개발자(seaeye)에 의해 개발되었으며 계속 발전하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(21705-21748)"],
-    "$id": 35598
+    "$id": 35598,
+    "$reviewed": {
+      "ar-EG": "879cf79f",
+      "de-DE": "8f9d446b",
+      "en-US": "5500f0b2",
+      "es-ES": "7c45b8c4",
+      "fr-FR": "cff7bdb1",
+      "ja-JP": "046d8ab9",
+      "ko-KR": "912d03bd",
+      "pt-PT": "ea9e5293",
+      "ru-RU": "401f84e2"
+    }
   },
   "© 2026 萤核千寻. All rights reserved.": {
     "en-US": "© 2026 Firefly Qianxun. All rights reserved.",
@@ -699,10 +766,21 @@
     "fr-FR": "© 2026 Firefly Qianxun. Tous droits réservés.",
     "ko-KR": "© 2026 잉허 첸쉰. 모든 권리 보유.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(22004-22041)"],
-    "$id": 35599
+    "$id": 35599,
+    "$reviewed": {
+      "ar-EG": "58e20ac1",
+      "de-DE": "bd8e72a2",
+      "en-US": "07b834d4",
+      "es-ES": "1aa72821",
+      "fr-FR": "2e7f212a",
+      "ja-JP": "8cf1dbd3",
+      "ko-KR": "0b22a52a",
+      "pt-PT": "de49ac27",
+      "ru-RU": "9096d832"
+    }
   },
   "同作者旗舰神器 · 萤核智能文件夹": {
-    "en-US": "The same author’s flagship artifact · Firefly AI Folder",
+    "en-US": "Flagship tool by the same author · Firefly AI Folder",
     "es-ES": "El artefacto insignia del mismo autor · Firefly AI Folder",
     "ar-EG": "القطعة الأثرية الرئيسية للمؤلف نفسه · Firefly AI Folder",
     "pt-PT": "O principal artefato do mesmo autor · Firefly AI Folder",
@@ -712,7 +790,18 @@
     "fr-FR": "L'artefact phare du même auteur · Firefly AI Folder",
     "ko-KR": "동일 작가의 주력 유물 · Firefly AI Folder",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(22790-22811)"],
-    "$id": 35600
+    "$id": 35600,
+    "$reviewed": {
+      "ar-EG": "2011f988",
+      "de-DE": "aeb7744c",
+      "en-US": "0d5b0563",
+      "es-ES": "6a185949",
+      "fr-FR": "29f270dd",
+      "ja-JP": "83c8ffc9",
+      "ko-KR": "38da3134",
+      "pt-PT": "304c2dae",
+      "ru-RU": "9fd9176c"
+    }
   },
   "开源免费": {
     "en-US": "Open source and free",
@@ -725,7 +814,18 @@
     "fr-FR": "Open source et gratuit",
     "ko-KR": "오픈 소스 및 무료",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(23079-23087)"],
-    "$id": 35601
+    "$id": 35601,
+    "$reviewed": {
+      "ar-EG": "47d97df8",
+      "de-DE": "56ba359d",
+      "en-US": "25921d8b",
+      "es-ES": "ef904cae",
+      "fr-FR": "3ea70f11",
+      "ja-JP": "05c0ea5a",
+      "ko-KR": "7eadeca3",
+      "pt-PT": "282d5f47",
+      "ru-RU": "df229313"
+    }
   },
   "了解详情": {
     "en-US": "Learn more",
@@ -738,20 +838,42 @@
     "fr-FR": "Apprendre encore plus",
     "ko-KR": "자세히 알아보기",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(23538-23546)"],
-    "$id": 35602
+    "$id": 35602,
+    "$reviewed": {
+      "ar-EG": "d981c0a1",
+      "de-DE": "ef9ebb5e",
+      "en-US": "824d76b1",
+      "es-ES": "df90d21c",
+      "fr-FR": "a8c5ea0f",
+      "ja-JP": "c23e8b9d",
+      "ko-KR": "9788c80d",
+      "pt-PT": "d347690d",
+      "ru-RU": "d61a4585"
+    }
   },
   "此外，作者还历时两年全职独立打磨了高端文件整理神器「萤核智能文件夹」。除完整包含萤核千寻的所有功能外，还进一步提供：": {
-    "en-US": "In addition, the author also spent two years working full-time to independently polish the high-end file organization tool \"Firefly AI Folder\". In addition to fully including all the functions of Hotaru Core Chihiro, it also further provides:",
-    "es-ES": "Además, el autor también pasó dos años trabajando a tiempo completo para pulir de forma independiente la herramienta de organización de archivos de alta gama \"Firefly AI Folder\". Además de incluir completamente todas las funciones de Hotaru Core Chihiro, también proporciona:",
-    "ar-EG": "بالإضافة إلى ذلك، أمضى المؤلف أيضًا عامين في العمل بدوام كامل لتحسين أداة تنظيم الملفات المتطورة \"Firefly AI Folder\" بشكل مستقل. بالإضافة إلى تضمين جميع وظائف Hotaru Core Chihiro بشكل كامل، فإنه يوفر أيضًا ما يلي:",
-    "pt-PT": "Além disso, o autor também passou dois anos trabalhando em tempo integral para aprimorar de forma independente a ferramenta de organização de arquivos de última geração \"Firefly AI Folder\". Além de incluir totalmente todas as funções do Hotaru Core Chihiro, ele também oferece:",
-    "ru-RU": "Кроме того, автор потратил два года на то, чтобы самостоятельно усовершенствовать высококлассный инструмент организации файлов «Firefly AI Folder». Помимо полного включения всех функций Hotaru Core Chihiro, он также обеспечивает:",
-    "ja-JP": "さらに、著者は2年間フルタイムで取り組み、ハイエンドファイル整理ツール「Firefly AI Folder」を独自に磨き上げました。 Hotaru Core Chihiro のすべての機能が完全に含まれていることに加えて、さらに次の機能も提供します。",
-    "de-DE": "Darüber hinaus arbeitete der Autor zwei Jahre lang hauptberuflich daran, das High-End-Dateiorganisationstool „Firefly AI Folder“ selbstständig zu verbessern. Es umfasst nicht nur alle Funktionen von Hotaru Core Chihiro, sondern bietet außerdem Folgendes:",
-    "fr-FR": "En outre, l'auteur a également passé deux ans à travailler à temps plein pour peaufiner de manière indépendante l'outil d'organisation de fichiers haut de gamme « Firefly AI Folder ». En plus d'inclure entièrement toutes les fonctions de Hotaru Core Chihiro, il fournit également :",
+    "en-US": "In addition, the author also spent two years working full-time to independently polish the high-end file organization tool \"Firefly AI Folder\". In addition to fully including all the functions of Firefly Qianxun, it also further provides:",
+    "es-ES": "Además, el autor también pasó dos años trabajando a tiempo completo para pulir de forma independiente la herramienta de organización de archivos de alta gama \"Firefly AI Folder\". Además de incluir completamente todas las funciones de Firefly Qianxun, también proporciona:",
+    "ar-EG": "بالإضافة إلى ذلك، أمضى المؤلف أيضًا عامين في العمل بدوام كامل لتحسين أداة تنظيم الملفات المتطورة \"Firefly AI Folder\" بشكل مستقل. بالإضافة إلى تضمين جميع وظائف Firefly Qianxun بشكل كامل، فإنه يوفر أيضًا ما يلي:",
+    "pt-PT": "Além disso, o autor também passou dois anos trabalhando em tempo integral para aperfeiçoar de forma independente a ferramenta de organização de ficheiros de última geração \"Firefly AI Folder\". Além de incluir totalmente todas as funções do Firefly Qianxun, ele também oferece:",
+    "ru-RU": "Кроме того, автор потратил два года на то, чтобы самостоятельно усовершенствовать высококлассный инструмент организации файлов «Firefly AI Folder». Помимо полного включения всех функций Firefly Qianxun, он также обеспечивает:",
+    "ja-JP": "さらに、著者は2年間フルタイムで取り組み、ハイエンドファイル整理ツール「Firefly AI Folder」を独自に磨き上げました。 Firefly Qianxun のすべての機能が完全に含まれていることに加えて、さらに次の機能も提供します。",
+    "de-DE": "Darüber hinaus arbeitete der Autor zwei Jahre lang hauptberuflich daran, das High-End-Dateiorganisationstool „Firefly AI Folder“ selbstständig zu verbessern. Es umfasst nicht nur alle Funktionen von Firefly Qianxun, sondern bietet außerdem Folgendes:",
+    "fr-FR": "En outre, l'auteur a également passé deux ans à travailler à temps plein pour peaufiner de manière indépendante l'outil d'organisation de fichiers haut de gamme « Firefly AI Folder ». En plus d'inclure entièrement toutes les fonctions de Firefly Qianxun, il fournit également :",
     "ko-KR": "또한 저자는 고급 파일 정리 도구인 \"Firefly AI Folder\"를 독립적으로 다듬기 위해 2년 동안 풀타임으로 일했습니다. 호타루 코어 치히로의 모든 기능을 완전히 포함하는 것 외에도 다음과 같은 추가 기능도 제공합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(23789-23874)"],
-    "$id": 35603
+    "$id": 35603,
+    "$reviewed": {
+      "ar-EG": "9c188b56",
+      "de-DE": "cda2eed7",
+      "en-US": "a94d7476",
+      "es-ES": "2b7d1744",
+      "fr-FR": "58ff788d",
+      "ja-JP": "057cbfc4",
+      "ko-KR": "37c04f62",
+      "pt-PT": "8cccd066",
+      "ru-RU": "23df8bb8"
+    }
   },
   "3 小时超长视频完整搜索与双语字幕": {
     "en-US": "3 hours long video with full search and bilingual subtitles",
@@ -764,7 +886,18 @@
     "fr-FR": "Vidéo de 3 heures avec recherche complète et sous-titres bilingues",
     "ko-KR": "전체 검색 및 이중 언어 자막이 포함된 3시간 길이의 비디오",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24076-24097)"],
-    "$id": 35604
+    "$id": 35604,
+    "$reviewed": {
+      "ar-EG": "c299780a",
+      "de-DE": "36c64c87",
+      "en-US": "7b5801ee",
+      "es-ES": "6eed846f",
+      "fr-FR": "b4d74b45",
+      "ja-JP": "2ee14880",
+      "ko-KR": "82c966aa",
+      "pt-PT": "dcd520ad",
+      "ru-RU": "7b406e76"
+    }
   },
   "支持长达 3 小时的视频内容完整检索，并配备双语字幕": {
     "en-US": "Supports complete retrieval of up to 3 hours of video content with bilingual subtitles",
@@ -777,20 +910,42 @@
     "fr-FR": "Prend en charge la récupération complète jusqu'à 3 heures de contenu vidéo avec sous-titres bilingues",
     "ko-KR": "이중 언어 자막이 포함된 최대 3시간 분량의 비디오 콘텐츠에 대한 완전한 검색 지원",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24130-24160)"],
-    "$id": 35605
+    "$id": 35605,
+    "$reviewed": {
+      "ar-EG": "8d1d7c19",
+      "de-DE": "25bdf9b7",
+      "en-US": "ebfdefc2",
+      "es-ES": "dbd2b257",
+      "fr-FR": "9ed9c457",
+      "ja-JP": "45eba997",
+      "ko-KR": "76bded3e",
+      "pt-PT": "eabe331c",
+      "ru-RU": "6a5c2a2c"
+    }
   },
   "更自然的完整智能文件名与文件描述": {
     "en-US": "More natural and complete intelligent file names and file descriptions",
     "es-ES": "Nombres de archivos y descripciones de archivos inteligentes más naturales y completos",
     "ar-EG": "المزيد من أسماء الملفات الذكية الطبيعية والكاملة وأوصاف الملفات",
-    "pt-PT": "Nomes de arquivos e descrições de arquivos inteligentes mais naturais e completos",
+    "pt-PT": "Nomes de ficheiros e descrições de ficheiros inteligentes mais naturais e completos",
     "ru-RU": "Более естественные и полные интеллектуальные имена файлов и описания файлов.",
     "ja-JP": "より自然で完全なインテリジェントなファイル名とファイル説明",
     "de-DE": "Natürlichere und vollständigere intelligente Dateinamen und Dateibeschreibungen",
     "fr-FR": "Noms de fichiers et descriptions de fichiers intelligents plus naturels et plus complets",
     "ko-KR": "보다 자연스럽고 완전한 지능형 파일 이름 및 파일 설명",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24242-24262)"],
-    "$id": 35606
+    "$id": 35606,
+    "$reviewed": {
+      "ar-EG": "76789913",
+      "de-DE": "e7f14de8",
+      "en-US": "7580638e",
+      "es-ES": "6e56664c",
+      "fr-FR": "120d68cf",
+      "ja-JP": "853a3299",
+      "ko-KR": "40dd7b89",
+      "pt-PT": "8a704d4c",
+      "ru-RU": "bf16a512"
+    }
   },
   "自动生成通顺易懂的完整智能命名与详细内容摘要": {
     "en-US": "Automatically generate complete intelligent naming and detailed content summaries that are smooth and easy to understand.",
@@ -803,7 +958,18 @@
     "fr-FR": "Générez automatiquement une dénomination intelligente complète et des résumés de contenu détaillés, fluides et faciles à comprendre.",
     "ko-KR": "원활하고 이해하기 쉬운 완전한 지능형 이름 지정 및 자세한 콘텐츠 요약을 자동으로 생성합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24295-24321)"],
-    "$id": 35607
+    "$id": 35607,
+    "$reviewed": {
+      "ar-EG": "58ef3bcf",
+      "de-DE": "af748923",
+      "en-US": "b9c492fd",
+      "es-ES": "864bf57e",
+      "fr-FR": "b319d243",
+      "ja-JP": "380cb416",
+      "ko-KR": "4a71ef93",
+      "pt-PT": "73b66f7c",
+      "ru-RU": "fefd0e0b"
+    }
   },
   "强大多维虚拟目录与本地 AI 自动整理分类": {
     "en-US": "Powerful multi-dimensional virtual directory and local AI automatic classification",
@@ -816,7 +982,18 @@
     "fr-FR": "Répertoire virtuel multidimensionnel puissant et classification automatique locale par IA",
     "ko-KR": "강력한 다차원 가상 디렉터리 및 로컬 AI 자동 분류",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24403-24428)"],
-    "$id": 35617
+    "$id": 35617,
+    "$reviewed": {
+      "ar-EG": "f33a4541",
+      "de-DE": "d9458abc",
+      "en-US": "57b43215",
+      "es-ES": "36bb1e75",
+      "fr-FR": "f8aff801",
+      "ja-JP": "61fb80c2",
+      "ko-KR": "517629e9",
+      "pt-PT": "307d6565",
+      "ru-RU": "ef0d9a52"
+    }
   },
   "按多维度自动归类并一键智能整理，告别手动建文件夹": {
     "en-US": "Automatically classify according to multiple dimensions and intelligently organize with one click, say goodbye to manually creating folders",
@@ -829,7 +1006,18 @@
     "fr-FR": "Classez automatiquement selon plusieurs dimensions et organisez intelligemment en un seul clic, dites adieu à la création manuelle de dossiers",
     "ko-KR": "여러 차원에 따라 자동으로 분류하고 한 번의 클릭으로 지능적으로 구성하므로 수동으로 폴더를 생성할 필요가 없습니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24461-24489)"],
-    "$id": 35618
+    "$id": 35618,
+    "$reviewed": {
+      "ar-EG": "3f9cc45d",
+      "de-DE": "e9adf1aa",
+      "en-US": "e58d0a17",
+      "es-ES": "13866af5",
+      "fr-FR": "472299bf",
+      "ja-JP": "5b048e85",
+      "ko-KR": "fb25d37c",
+      "pt-PT": "c457327d",
+      "ru-RU": "fb4f6083"
+    }
   },
   "零磁盘占用无损导出，任意软件直接打开": {
     "en-US": "Lossless export with zero disk usage and can be opened directly by any software",
@@ -842,20 +1030,42 @@
     "fr-FR": "Exportation sans perte sans utilisation de disque et peut être ouverte directement par n'importe quel logiciel",
     "ko-KR": "디스크 사용량이 전혀 없는 무손실 내보내기 및 모든 소프트웨어에서 직접 열 수 있음",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24571-24593)"],
-    "$id": 35619
+    "$id": 35619,
+    "$reviewed": {
+      "ar-EG": "157f18c5",
+      "de-DE": "af8a8053",
+      "en-US": "35309dc7",
+      "es-ES": "d33503c9",
+      "fr-FR": "e7f52f72",
+      "ja-JP": "056e3533",
+      "ko-KR": "cb255950",
+      "pt-PT": "67f8f886",
+      "ru-RU": "7ad4fc53"
+    }
   },
   "支持导出整理后的目录并用任意软件直接打开，不占任何磁盘空间，也无需挪动你的原目录与文件": {
     "en-US": "Supports exporting the organized directory and opening it directly with any software. It does not occupy any disk space and does not need to move your original directory and files.",
     "es-ES": "Admite exportar el directorio organizado y abrirlo directamente con cualquier software. No ocupa espacio en disco y no necesita mover su directorio ni sus archivos originales.",
     "ar-EG": "يدعم تصدير الدليل المنظم وفتحه مباشرة بأي برنامج. لا يشغل أي مساحة على القرص ولا يحتاج إلى نقل الدليل والملفات الأصلية.",
-    "pt-PT": "Suporta exportar o diretório organizado e abri-lo diretamente com qualquer software. Ele não ocupa nenhum espaço em disco e não precisa mover o diretório e os arquivos originais.",
+    "pt-PT": "Suporta exportar o diretório organizado e abri-lo diretamente com qualquer software. Ele não ocupa nenhum espaço em disco e não precisa mover o diretório e os ficheiros originais.",
     "ru-RU": "Поддерживает экспорт организованного каталога и открытие его напрямую с помощью любого программного обеспечения. Он не занимает места на диске и не требует перемещения исходного каталога и файлов.",
     "ja-JP": "整理されたディレクトリのエクスポートと、任意のソフトウェアで直接開くことをサポートします。ディスクスペースを占有せず、元のディレクトリやファイルを移動する必要もありません。",
     "de-DE": "Unterstützt den Export des organisierten Verzeichnisses und dessen direktes Öffnen mit jeder Software. Es belegt keinen Speicherplatz und erfordert keine Verschiebung Ihres ursprünglichen Verzeichnisses und Ihrer Dateien.",
     "fr-FR": "Prend en charge l'exportation du répertoire organisé et son ouverture directement avec n'importe quel logiciel. Il n'occupe aucun espace disque et n'a pas besoin de déplacer votre répertoire et vos fichiers d'origine.",
     "ko-KR": "정리된 디렉터리를 내보내고 모든 소프트웨어에서 직접 열 수 있도록 지원합니다. 디스크 공간을 차지하지 않으며 원래 디렉터리와 파일을 이동할 필요가 없습니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24626-24700)"],
-    "$id": 35620
+    "$id": 35620,
+    "$reviewed": {
+      "ar-EG": "9dcaab0c",
+      "de-DE": "3a20aca0",
+      "en-US": "4a8f89b0",
+      "es-ES": "aa283bc2",
+      "fr-FR": "1368fcf1",
+      "ja-JP": "c0bfef01",
+      "ko-KR": "fcf0943b",
+      "pt-PT": "d8ad5e4a",
+      "ru-RU": "296b9101"
+    }
   },
   "支持导出为真实目录": {
     "en-US": "Support exporting to real directory",
@@ -868,7 +1078,18 @@
     "fr-FR": "Prise en charge de l'exportation vers un répertoire réel",
     "ko-KR": "실제 디렉토리로 내보내기 지원",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24807-24820)"],
-    "$id": 35621
+    "$id": 35621,
+    "$reviewed": {
+      "ar-EG": "2cc64df7",
+      "de-DE": "608b4e39",
+      "en-US": "2be2a7a8",
+      "es-ES": "4a8b58c9",
+      "fr-FR": "5f3f8b88",
+      "ja-JP": "9d81d43c",
+      "ko-KR": "b3658109",
+      "pt-PT": "e920fa57",
+      "ru-RU": "6e4c30a1"
+    }
   },
   "一键落地整理方案为真实目录，还你一个清爽的桌面和下载目录": {
     "en-US": "One-click implementation to organize the solution into a real directory, giving you a clean desktop and download directory",
@@ -881,10 +1102,21 @@
     "fr-FR": "Implémentation en un clic pour organiser la solution dans un répertoire réel, vous offrant ainsi un bureau et un répertoire de téléchargement propres",
     "ko-KR": "원클릭 구현을 통해 솔루션을 실제 디렉토리로 구성하여 깨끗한 데스크탑 및 다운로드 디렉토리를 제공합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(24853-24885)"],
-    "$id": 35622
+    "$id": 35622,
+    "$reviewed": {
+      "ar-EG": "653ec6d1",
+      "de-DE": "0acaffce",
+      "en-US": "dbce47bc",
+      "es-ES": "194f7616",
+      "fr-FR": "f33ed5d5",
+      "ja-JP": "5554a1d1",
+      "ko-KR": "36c58883",
+      "pt-PT": "6b7cf205",
+      "ru-RU": "b8a56ff1"
+    }
   },
   "：": {
-    "en-US": "：",
+    "en-US": ":",
     "es-ES": "：",
     "ar-EG": "：",
     "pt-PT": "：",
@@ -894,7 +1126,18 @@
     "fr-FR": "：",
     "ko-KR": "：",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(25293-25298)"],
-    "$id": 35623
+    "$id": 35623,
+    "$reviewed": {
+      "ar-EG": "570462fe",
+      "de-DE": "570462fe",
+      "en-US": "05a79f06",
+      "es-ES": "570462fe",
+      "fr-FR": "570462fe",
+      "ja-JP": "570462fe",
+      "ko-KR": "570462fe",
+      "pt-PT": "570462fe",
+      "ru-RU": "570462fe"
+    }
   },
   "萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。": {
     "en-US": "Firefly AI Folder was independently crafted by seaeye over two years of full-time work and continues to evolve. Feedback and discussions are always welcome.",
@@ -1315,7 +1558,18 @@
     "fr-FR": "Licence GPLv3",
     "ko-KR": "GPLv3 라이센스",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(32993-33006)"],
-    "$id": 35982
+    "$id": 35982,
+    "$reviewed": {
+      "ar-EG": "2e42990f",
+      "de-DE": "2e99a6bf",
+      "en-US": "012429a4",
+      "es-ES": "f05b885e",
+      "fr-FR": "9c0fbd6e",
+      "ja-JP": "9fdf3eb0",
+      "ko-KR": "dab9848d",
+      "pt-PT": "a8b6cf4a",
+      "ru-RU": "57ee734a"
+    }
   },
   "对应源码获取": {
     "en-US": "Obtain the corresponding source code",
@@ -1328,7 +1582,18 @@
     "fr-FR": "Obtenir le code source correspondant",
     "ko-KR": "해당 소스 코드 얻기",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(33567-33577)"],
-    "$id": 35992
+    "$id": 35992,
+    "$reviewed": {
+      "ar-EG": "482ce9b8",
+      "de-DE": "fce893cf",
+      "en-US": "0c2331e0",
+      "es-ES": "4f39d85a",
+      "fr-FR": "800c897c",
+      "ja-JP": "8b9ca391",
+      "ko-KR": "ed414d4b",
+      "pt-PT": "67b9eabf",
+      "ru-RU": "caccf3c4"
+    }
   },
   "完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。": {
     "en-US": "The complete dependency list and license notices are governed by package.json in the source repository and each project's license.",
@@ -4576,6 +4841,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -6029,6 +6295,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6818,6 +7085,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -7995,7 +8263,18 @@
     "fr-FR": "Comprenez le contenu parlé dans les enregistrements vidéo et audio et générez automatiquement des lignes de texte phrase par phrase (des sous-titres en langue originale et des sous-titres bilingues sont requis)",
     "ko-KR": "비디오 및 오디오 녹음의 음성 내용을 이해하고 문장별 텍스트 라인을 자동으로 생성합니다(원어 언어 자막 및 이중 언어 자막이 필요함)",
     "$files": ["src/renderer/components/settings/external-api-settings.tsx(3720-3763)"],
-    "$id": 36028
+    "$id": 36028,
+    "$reviewed": {
+      "ar-EG": "fb803861",
+      "de-DE": "34a66aa2",
+      "en-US": "13a45340",
+      "es-ES": "2b2390a1",
+      "fr-FR": "64135040",
+      "ja-JP": "29fa4585",
+      "ko-KR": "52538c23",
+      "pt-PT": "7cadfeac",
+      "ru-RU": "ed6b7f7a"
+    }
   },
   "真人语音朗读": {
     "en-US": "Real voice reading aloud",
@@ -9587,7 +9866,18 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1035-1042)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2830-2837)"
     ],
-    "$id": 38632
+    "$id": 38632,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -12605,7 +12895,18 @@
     "fr-FR": "Style d'interface, règles d'exclusion globales, identification minimale de l'unité et économie d'énergie de stockage",
     "ko-KR": "인터페이스 스타일, 전역 제외 규칙, 최소 단위 식별 및 저장 에너지 절약",
     "$files": ["src/renderer/components/settings/SystemSettingsDialog.tsx(8442-8469)"],
-    "$id": 35624
+    "$id": 35624,
+    "$reviewed": {
+      "ar-EG": "7f4b7b4f",
+      "de-DE": "4b0667ef",
+      "en-US": "6b1aa127",
+      "es-ES": "dffac947",
+      "fr-FR": "8035f298",
+      "ja-JP": "c968ee86",
+      "ko-KR": "4acc85d5",
+      "pt-PT": "7f0ee409",
+      "ru-RU": "1abfc9d5"
+    }
   },
   "通用环境、界面风格、高级 AI 引擎与全局忽略规则": {
     "en-US": "Common environment, interface style, advanced AI engine and global ignore rules",
@@ -13183,6 +13484,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13710,6 +14012,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -17769,7 +18072,18 @@
     "fr-FR": "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement suspendue. Applications à forte utilisation : {apps}, il est recommandé de fermer et de réessayer.",
     "ko-KR": "현재 그래픽 카드 메모리 사용량이 높아 자동으로 일시 중지되었습니다. 사용량이 많은 애플리케이션: {apps}, 닫고 다시 시도하는 것이 좋습니다.",
     "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1671-1715)"],
-    "$id": 36004
+    "$id": 36004,
+    "$reviewed": {
+      "ar-EG": "91bec08a",
+      "de-DE": "f8b71dc8",
+      "en-US": "0b5d5bf2",
+      "es-ES": "c8b305f0",
+      "fr-FR": "a033def2",
+      "ja-JP": "c4cfa7f2",
+      "ko-KR": "cad974ff",
+      "pt-PT": "7c039683",
+      "ru-RU": "72f50ad2"
+    }
   },
   "当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。": {
     "en-US": "The current graphics card memory usage is high and has been automatically suspended. It will automatically resume after the memory is released. You can also try again manually later.",
@@ -17806,7 +18120,18 @@
     "fr-FR": "La mémoire vidéo actuellement disponible est insuffisante et la compréhension approfondie des vidéos longues ne peut pas être démarrée pour le moment. Applications à forte utilisation : {apps}, il est recommandé de fermer et de réessayer.",
     "ko-KR": "현재 사용 가능한 비디오 메모리가 부족하여 현재로서는 긴 비디오에 대한 깊은 이해를 시작할 수 없습니다. 사용량이 많은 애플리케이션: {apps}, 닫고 다시 시도하는 것이 좋습니다.",
     "$files": ["src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(1862-1924)"],
-    "$id": 36008
+    "$id": 36008,
+    "$reviewed": {
+      "ar-EG": "0b47e699",
+      "de-DE": "efa5da21",
+      "en-US": "3afa96ea",
+      "es-ES": "d39c4e73",
+      "fr-FR": "b5a004cd",
+      "ja-JP": "844cbcd2",
+      "ko-KR": "aaa1d614",
+      "pt-PT": "0f0a8855",
+      "ru-RU": "ec92e8e7"
+    }
   },
   "当前可用显存不足，暂无法启动长视频深度理解，请关闭占用显存的应用后重试。": {
     "en-US": "The current available video memory is insufficient, and the in-depth understanding of long videos cannot be started at the moment. Please close the applications that occupy the video memory and try again.",
@@ -21164,6 +21489,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -24991,6 +25317,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -30312,7 +30639,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(28889-28906)"
     ],
-    "$id": 35626
+    "$id": 35626,
+    "$reviewed": {
+      "ar-EG": "ce713a15",
+      "de-DE": "09267f32",
+      "en-US": "4bd0f0fd",
+      "es-ES": "1cde1db3",
+      "fr-FR": "c02458c7",
+      "ja-JP": "dd69b19c",
+      "ko-KR": "c2bf0d44",
+      "pt-PT": "cf39804b",
+      "ru-RU": "b375f899"
+    }
   },
   "需要更多工作目录？": {
     "en-US": "Need more working directories?",
@@ -30327,7 +30665,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(28938-28951)"
     ],
-    "$id": 35627
+    "$id": 35627,
+    "$reviewed": {
+      "ar-EG": "2ff4aa7c",
+      "de-DE": "278d0cda",
+      "en-US": "0cd685a1",
+      "es-ES": "7b550b5d",
+      "fr-FR": "104aea4b",
+      "ja-JP": "a9dfe0c2",
+      "ko-KR": "c1410745",
+      "pt-PT": "e0ac6e5d",
+      "ru-RU": "484dc1b7"
+    }
   },
   "确认安全重置「{name}」？": {
     "en-US": "Confirm safe reset '{name}'?",
@@ -30765,6 +31114,7 @@
       "en-US": "1796ce68",
       "es-ES": "ce2a9918",
       "fr-FR": "434a48b0",
+      "ja-JP": "0308fc3d",
       "ko-KR": "946bc46d",
       "pt-PT": "19860105",
       "ru-RU": "2d8fa6de"
@@ -30946,6 +31296,7 @@
       "en-US": "80ea156e",
       "es-ES": "bbaee1c0",
       "fr-FR": "56357abb",
+      "ja-JP": "28ff5ffe",
       "ko-KR": "15d7052c",
       "pt-PT": "b511db1a",
       "ru-RU": "a4dd2d7f"
@@ -31887,6 +32238,7 @@
       "en-US": "a97e1101",
       "es-ES": "cf347100",
       "fr-FR": "ca3a2e8b",
+      "ja-JP": "9a5a44b9",
       "ko-KR": "f55308a0",
       "pt-PT": "c953d5ff",
       "ru-RU": "ac16937d"
@@ -32760,7 +33112,18 @@
     "fr-FR": "Convertissez automatiquement la parole et la parole vidéo en texte pour une recherche et une organisation directes et faciles (des sous-titres en langue originale et des sous-titres bilingues sont requis)",
     "ko-KR": "손쉬운 직접 검색 및 구성을 위해 음성 및 비디오 음성을 텍스트로 자동 변환합니다(원문 언어 자막 및 이중 언어 자막이 필요함)",
     "$files": ["src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(14557-14600)"],
-    "$id": 36029
+    "$id": 36029,
+    "$reviewed": {
+      "ar-EG": "5926da06",
+      "de-DE": "b6f4364f",
+      "en-US": "c055424c",
+      "es-ES": "32977503",
+      "fr-FR": "a868748f",
+      "ja-JP": "0b83d5df",
+      "ko-KR": "95b7aaa9",
+      "pt-PT": "a5a7cf12",
+      "ru-RU": "64ad5e09"
+    }
   },
   "自动识别不适宜公开的图文，帮您提前标记或过滤": {
     "en-US": "Automatically identify graphics and texts that are not suitable for disclosure, and help you mark or filter in advance",

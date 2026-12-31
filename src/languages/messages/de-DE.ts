@@ -11343,8 +11343,7 @@ export default {
   '35236': 'Universelle Offline-Übersetzung',
   '35237':
     '[Zweisprachige Untertitel für Videos und mehrsprachige Übersetzung von Dokumenten] Das integrierte lokale Offline-Übersetzungsmodell unterstützt das Ansehen zweisprachiger Untertitel beim Abspielen fremdsprachiger Videos und die mehrsprachige Übersetzung von Dokumenten. Es wird empfohlen, über 16 GB Speicher und eine Core- oder unabhängige Grafikkarte zu verfügen, um ein zweisprachiges Echtzeiterlebnis zu erhalten; Ein gewöhnlicher Computer kann auch eine Offline-Übersetzung im Hintergrund durchführen.',
-  '35238':
-    'Empfohlener 16-GB-Speicher · Kernanzeige/unabhängige Anzeige kann in Echtzeit übersetzt werden',
+  '35238': '16 GB RAM empfohlen · Integrierte/dedizierte GPU für Echtzeitübersetzung',
   '35239': 'Aktuellen Bereich',
   '35240': '{panel}Laden fehlgeschlagen',
   '35241': 'Das Laden des Schnittstellenmoduls ist fehlgeschlagen',
@@ -11594,7 +11593,7 @@ export default {
   '35601': 'Open Source und kostenlos',
   '35602': 'Erfahren Sie mehr',
   '35603':
-    'Darüber hinaus arbeitete der Autor zwei Jahre lang hauptberuflich daran, das High-End-Dateiorganisationstool „Firefly AI Folder“ selbstständig zu verbessern. Es umfasst nicht nur alle Funktionen von Hotaru Core Chihiro, sondern bietet außerdem Folgendes:',
+    'Darüber hinaus arbeitete der Autor zwei Jahre lang hauptberuflich daran, das High-End-Dateiorganisationstool „Firefly AI Folder“ selbstständig zu verbessern. Es umfasst nicht nur alle Funktionen von Firefly Qianxun, sondern bietet außerdem Folgendes:',
   '35604': '3 Stunden langes Video mit vollständiger Suche und zweisprachigen Untertiteln',
   '35605':
     'Unterstützt den vollständigen Abruf von bis zu 3 Stunden Videoinhalt mit zweisprachigen Untertiteln',
@@ -12035,7 +12034,7 @@ export default {
   '35948': 'Erfahren Sie mehr über die Vollversion von Firefly AI Folder',
   '35949': 'Vergleichen Sie alle Funktionen der Vollversion',
   '35950': 'Firefly AI Folder',
-  '35951': 'Feuerkern Chihiro',
+  '35951': 'Firefly Qianxun',
   '35955': 'Live-Untertitel belegen die lokale Engine. Bitte versuchen Sie es später noch einmal',
   '35956':
     'Es handelt sich derzeit um einen gespeicherten Entwurf. Wenn Sie nach der bestandenen Punktzahl neu filtern und kategorisieren müssen, klicken Sie bitte oben rechts auf „Aktualisieren“, um den Übereinstimmungsgrad neu zu berechnen.',
@@ -12096,10 +12095,10 @@ export default {
   '36023':
     '[Aufnahmen und Videos automatisch in Text umwandeln] Verstehen Sie den gesprochenen Inhalt in Videos und Aufnahmen und extrahieren Sie Originaluntertitel. Sie können direkt nach „Wer hat einen bestimmten Satz gesagt“ suchen (Original-Untertitel und zweisprachige Untertitel sind erforderlich). Es ist leicht und effizient und kann problemlos auf einem normalen Computer ausgeführt werden.',
   '36024':
-    'Firefly Chihiro v{version} wurde heruntergeladen. Sie können das Update sofort neu starten oder es beim nächsten Start automatisch anwenden.',
+    'Firefly Qianxun v{version} wurde heruntergeladen. Sie können das Update sofort neu starten oder es beim nächsten Start automatisch anwenden.',
   '36025':
     'Verstehen Sie den gesprochenen Inhalt in Audio und Video und wandeln Sie ihn in Textuntertitel um. Sie können Dateien direkt per Dialog durchsuchen (Original-Untertitel und zweisprachige Untertitel sind erforderlich).',
-  '36026': 'Chihiro Hotaru – Protokoll aktualisieren',
+  '36026': 'Firefly Qianxun – Protokoll aktualisieren',
   '36027': 'Öffnen Sie das Installationspaket, um das Update abzuschließen',
   '36028':
     'Verstehen Sie den gesprochenen Inhalt in Video- und Audioaufnahmen und generieren Sie automatisch satzweise Textzeilen (Untertitel in der Originalsprache und zweisprachige Untertitel sind erforderlich)',
@@ -12107,6 +12106,10 @@ export default {
     'Wandeln Sie Sprache und Videosprache automatisch in Text um, um die direkte Suche und Organisation zu erleichtern (Untertitel in der Originalsprache und zweisprachige Untertitel sind erforderlich).',
   '36030':
     'Verstehen Sie den Dialog in Videos und Aufnahmen und extrahieren Sie Untertitel. Sie können das entsprechende Video direkt nach Zeilen finden (Originaluntertitel und zweisprachige Untertitel sind erforderlich)',
+  '36032': 'Erweitern Sie die verbleibenden {count} Pläne',
+  '36033': 'Semantische Funktionen der Datei werden vorbereitet ({completed}/{total})...',
+  '36034': 'Semantische Dateifunktionen werden vorbereitet...',
+  '36035': 'Dateivektoren ({completed}/{total}) stapelweise aufwärmen ...',
   '36036':
     'Globaler Standard-Schalter und Prompt für die Erkennung kleinster Einheiten (kann pro Arbeitsverzeichnis überschrieben werden)',
   '36037': 'Der Schalter zur Identifizierung der Mindesteinheit konnte nicht gespeichert werden',
@@ -12116,6 +12119,7 @@ export default {
   '36041': 'Globaler Standard-Prompt konfiguriert',
   '36042':
     'Schalter und Prompt für die Erkennung minimaler Einheiten unabhängig für das aktuelle Arbeitsverzeichnis steuern und Workflow-Standards sowie globale Einstellungen überschreiben',
+  '36043': 'Berechnung der semantischen Clustering-Struktur ({completed}/{total})...',
   '36044': 'Globale Standardeinstellung wiederherstellen',
   '36045':
     'Das als kleinste Einheit identifizierte Verzeichnis wird als ganze Datei verarbeitet, um übermäßige Fragmentierungsanalyseergebnisse zu vermeiden; Es wird nach der Bearbeitung automatisch gespeichert.',
@@ -12124,13 +12128,17 @@ export default {
   '36047':
     'Die Erkennung minimaler Einheiten ist deaktiviert; der benutzerdefinierte Prompt ist derzeit nicht aktiv.',
   '36048': 'Mindesteinheit aus',
+  '36049': 'Berechnung der semantischen Clusterstruktur...',
+  '36050': 'Intelligente Kalibrierung der Verzeichnisgrenzen ({completed}/{total})...',
   '36052': 'UI/UX-Designbibliothek',
+  '36054': 'Verzeichnisgrenzen intelligent kalibrieren...',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',
   '36067': '03-Lieferdokumentation',
   '36069': '01-Archivieren Sie Screenshots von Konkurrenzprodukten',
   '36070': '02-Design-Inspirationskollektion',
   '36071': '03-Referenz zum Branchenfall',
+  '36074': 'Berechnung abbrechen',
   '36076': 'Kerngeschäftsmodul',
   '36077': 'Öffentliche Komponentenbibliothek',
   '36078': 'Utility-Funktion',
@@ -12144,6 +12152,8 @@ export default {
   '36087': 'CI-CD-Konfiguration',
   '36089': 'Produkt erstellen',
   '36090': 'Versionsfreigabepaket',
+  '36091': 'Vorbereitung zur Klassifizierung...',
+  '36092': 'Dateien schnell kategorisieren ({current}/{total})...',
   '36114': 'Checkliste für die Bereitstellung',
   '36116': '01-Gerätetestbericht',
   '36117': '02-E2E Testbericht',

@@ -881,6 +881,55 @@ export class CanonicalMaintenanceService {
     return reset
   }
 
+  /**
+   * W4.2 存量 `.lnk`/`.url` 幂等轻量修复（启动维护入口自动调用，线上升级无感生效）：
+   * 仅扫描 `files.meta.lnk_repair_version < CURRENT_LNK_REPAIR_VERSION` 的快捷方式记录，
+   * 清洗幻觉占位描述、回填已有 OS provenance 描述、清理受污染自动标签，并重建 canonical 文本与向量。
+   * 严禁波及非快捷方式文件，且每条独立容错（失败时不写版本号，下次启动自动续跑）。
+   */
+  async runShortcutRepairIfNeeded(
+    limit = 200
+  ): Promise<{ scanned: number; repaired: number; failed: number }> {
+    const dao = this.deps.resolveDao()
+    const targets = dao.listShortcutTargetsNeedingRepair(limit)
+    if (targets.length === 0) {
+      return { scanned: 0, repaired: 0, failed: 0 }
+    }
+    let repaired = 0
+    let failed = 0
+    for (const target of targets) {
+      if (this.deps.isUserPaused?.() || this.deps.isSystemQuotaPaused?.()) {
+        break
+      }
+      try {
+        const res = await dao.repairSingleShortcut(target, {
+          // 复用已有 meta.provenance（不依赖重跑 LLM/外部进程），后续如需重提可由调用方扩展
+          extractProvenance: async () => null,
+          rebuildAndReembed: async (fp: string) => {
+            dao.markCanonicalPending([fp])
+            await this.deps.solidify(fp)
+          }
+        })
+        if (res.repaired) {
+          repaired += 1
+        }
+      } catch (err: any) {
+        failed += 1
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[CanonicalMaintenance] 快捷方式轻量修复单条失败（下次启动自动续跑）fp=${target.fileFingerprint}: ${err?.message ?? err}`
+        )
+      }
+    }
+    if (repaired > 0 || failed > 0) {
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        `[CanonicalMaintenance] 存量快捷方式轻量修复完成：scanned=${targets.length}, repaired=${repaired}, failed=${failed}`
+      )
+    }
+    return { scanned: targets.length, repaired, failed }
+  }
+
   /** 重建计数（供设置页展示；方案 §3.10「禁止静默空召回」） */
   getRebuildCounts(): CanonicalRebuildCounts {
     try {

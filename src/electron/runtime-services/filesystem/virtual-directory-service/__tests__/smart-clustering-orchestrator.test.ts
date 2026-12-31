@@ -526,11 +526,11 @@ describe('SmartClusteringOrchestrator V3 P0 (T0-T3)', () => {
     expect(runSpy).toHaveBeenCalledTimes(1)
     expect(runSpy.mock.calls[0][0].expectedCount).toBe(count)
     expect(clusterSpy).not.toHaveBeenCalled()
-    expect(progressEvents).toEqual([
+    expect(progressEvents.filter(e => e.phase === 'prewarm')).toEqual([
       { phase: 'prewarm', completed: 500, total: 620 },
-      { phase: 'prewarm', completed: 620, total: 620 },
-      { phase: 'clustering', completed: 620, total: 620 }
+      { phase: 'prewarm', completed: 620, total: 620 }
     ])
+    expect(progressEvents).toContainEqual({ phase: 'clustering', completed: 620, total: 620 })
   })
 
   it('Ticket 03 (Slice 3): SESSION_CAPACITY_EXCEEDED 返回 session_capacity_exceeded 并清理会话', async () => {
@@ -577,5 +577,80 @@ describe('SmartClusteringOrchestrator V3 P0 (T0-T3)', () => {
       resumable: false
     })
     expect(deleteSpy).toHaveBeenCalledWith('sess-cap')
+  })
+
+  it('交互式低阈值自适应分批预热：152 份文件按 prewarmTriggerThreshold=24, prewarmBatchSize=0 拆分为 7 批真实 append 并递增上报 prewarm 进度', async () => {
+    const count = 152
+    const insertFile = db.prepare(
+      `INSERT INTO workspace_files (id, workspace_id, path, name, file_fingerprint, is_analyzed) VALUES (?, 10, ?, ?, ?, 1)`
+    )
+    const insertMeta = db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES (?, ?)`)
+    const insertContent = db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, content) VALUES (?, ?)`
+    )
+    for (let i = 1; i <= count; i++) {
+      const fp = `fp-adaptive-${i}`
+      insertFile.run(i, `/ws/a${i}.txt`, `a${i}.txt`, fp)
+      insertMeta.run(fp, `档案_${i}`)
+      insertContent.run(fp, `内容 ${i}`)
+    }
+
+    const createSpy = vi.spyOn(omniService, 'createClusterSession').mockResolvedValue({
+      success: true,
+      sessionId: 'sess-adaptive',
+      epoch: 1,
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384
+    })
+    const appendSpy = vi
+      .spyOn(omniService, 'appendClusterSession')
+      .mockImplementation(async req => ({
+        success: true,
+        sessionId: req.sessionId,
+        epoch: req.epoch,
+        appendedCount: req.items.length,
+        totalCount: req.items.length,
+        approxBytes: req.items.length * 512,
+        unprocessedFileIds: []
+      }))
+    const runSpy = vi.spyOn(omniService, 'runClusterSession').mockResolvedValue({
+      success: true,
+      result: {
+        clusters: [
+          {
+            id: 'c1',
+            folderName: '档案分类',
+            fingerprints: Array.from({ length: count }, (_, idx) => `fp-adaptive-${idx + 1}`),
+            subClusters: []
+          }
+        ],
+        unclassifiedFiles: [],
+        totalFiles: count,
+        clusterCount: 1,
+        durationMs: 18
+      }
+    })
+    const clusterSpy = vi.spyOn(omniService, 'clusterDocuments')
+
+    const progressEvents: Array<{ phase: string; completed: number; total: number }> = []
+    const orchestrator = new SmartClusteringOrchestrator({ db })
+    const outcome = await orchestrator.generateSchemeWithMeta(10, undefined, undefined, {
+      prewarmTriggerThreshold: 24,
+      prewarmBatchSize: 0,
+      onProgress: ev => {
+        progressEvents.push(ev)
+      }
+    })
+
+    expect(outcome.ok).toBe(true)
+    expect(createSpy).toHaveBeenCalledTimes(1)
+    // 152 / 24 = 6 批 24 + 1 批 8 = 7 批
+    expect(appendSpy).toHaveBeenCalledTimes(7)
+    expect(appendSpy.mock.calls.map(c => c[0].items.length)).toEqual([24, 24, 24, 24, 24, 24, 8])
+    expect(runSpy).toHaveBeenCalledTimes(1)
+    expect(clusterSpy).not.toHaveBeenCalled()
+    expect(progressEvents.filter(e => e.phase === 'prewarm').map(e => e.completed)).toEqual([
+      0, 24, 48, 72, 96, 120, 144, 152
+    ])
   })
 })

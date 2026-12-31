@@ -412,6 +412,13 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     const resumeCosine = vi.fn().mockResolvedValue({ success: true })
     const cancelCosine = vi.fn().mockResolvedValue({ success: true })
 
+    let reorgProgressCb: ((evt: any) => void) | null = null
+    ;(window as any).electronAPI.virtualDirectory.onReorganizeProgress = vi.fn(cb => {
+      reorgProgressCb = cb
+      return () => {
+        reorgProgressCb = null
+      }
+    })
     ;(window as any).electronAPI.organizeRealDirectory.onCosineProgress = vi.fn(cb => {
       progressCb = cb
       return () => {
@@ -491,12 +498,53 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     expect(typeof reqArg.taskId).toBe('string')
 
     // 验证 taskId + batchSeq 单调递增过滤（忽略不同 taskId 和倒退 batchSeq）
+    // 同时验证后端 processedFiles 字段生效，且 legacy onReorganizeProgress 广播 prepare/matching 不得覆盖造成闪动
     await act(async () => {
       progressCb?.({ taskId: 'other-task', batchSeq: 1, completedFiles: 99, totalFiles: 100 })
-      progressCb?.({ taskId: reqArg.taskId, batchSeq: 2, completedFiles: 60, totalFiles: 100 })
+      progressCb?.({
+        taskId: reqArg.taskId,
+        batchSeq: 2,
+        phase: 'matching',
+        completedFiles: 60,
+        totalFiles: 100
+      })
       progressCb?.({ taskId: reqArg.taskId, batchSeq: 1, completedFiles: 20, totalFiles: 100 })
+      reorgProgressCb?.({
+        taskId: reqArg.taskId,
+        currentStep: 0,
+        totalSteps: 100,
+        message: 'prepare'
+      })
+      reorgProgressCb?.({
+        taskId: reqArg.taskId,
+        currentStep: 40,
+        totalSteps: 100,
+        message: 'matching:40/100'
+      })
     })
     expect(useOrganizeStore.getState().progressInfo.current).toBe(60)
+    expect(useOrganizeStore.getState().progressInfo.message).not.toContain('prepare')
+    expect(useOrganizeStore.getState().progressInfo.message).not.toContain('matching:')
+
+    // 验证后端真实字段 processedFiles 推进，且迟到的 prepare 阶段不会倒退覆盖
+    await act(async () => {
+      progressCb?.({
+        taskId: reqArg.taskId,
+        batchSeq: 3,
+        phase: 'matching',
+        processedFiles: 85,
+        totalFiles: 100
+      })
+      progressCb?.({
+        taskId: reqArg.taskId,
+        batchSeq: 4,
+        phase: 'prepare',
+        processedFiles: 0,
+        totalFiles: 100
+      })
+    })
+    expect(useOrganizeStore.getState().progressInfo.current).toBe(85)
+    expect(useOrganizeStore.getState().progressInfo.message).not.toContain('prepare')
 
     // 验证暂停 / 恢复 / 取消转发至 cosine taskId
     await act(async () => {

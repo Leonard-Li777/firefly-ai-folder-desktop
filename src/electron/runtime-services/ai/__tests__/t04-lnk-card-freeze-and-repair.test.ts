@@ -70,7 +70,20 @@ describe('T04 W4.2: resolveFileDescription hallucination guard', () => {
     expect(isHallucinatedFileDescription('指向未定义')).toBe(true)
     expect(isHallucinatedFileDescription('该快捷方式指向未定义目标')).toBe(true)
     expect(isHallucinatedFileDescription('信息不足')).toBe(true)
+    expect(isHallucinatedFileDescription('未提供文件内容，信息不足')).toBe(true)
+    expect(isHallucinatedFileDescription('快捷方式指向的链接，内容为未定义')).toBe(true)
+    expect(isHallucinatedFileDescription('快捷方式指向未定义，内容为空')).toBe(true)
+    expect(isHallucinatedFileDescription('快捷方式指向未定义的链接，内容为未知')).toBe(true)
+    expect(isHallucinatedFileDescription('快捷方式指向未指明，仅显示名称为 Google Drive.lnk')).toBe(
+      true
+    )
+    expect(isHallucinatedFileDescription('快捷方式指向未指明，仅显示名称与大小')).toBe(true)
+    expect(isHallucinatedFileDescription('快捷方式，指向未指定的程序')).toBe(true)
+    expect(isHallucinatedFileDescription('快捷方式，指向未知程序')).toBe(true)
+    expect(isHallucinatedFileDescription('该快捷方式位于桌面，但内容为未定义')).toBe(true)
+    expect(isHallucinatedFileDescription('可执行文件的快捷方式，大小为2.3KB')).toBe(true)
     expect(isHallucinatedFileDescription('Cursor AI 代码编辑器')).toBe(false)
+    expect(isHallucinatedFileDescription('火绒安全软件客户端')).toBe(false)
 
     expect(
       resolveFileDescription({
@@ -243,14 +256,22 @@ describe('T04 W4.2: four-step idempotent LNK repair pipeline', () => {
 
     // After crash: lnk_repair_version MUST NOT be written; target remains eligible for resume
     const afterCrash = db
-      .prepare(`SELECT meta, author, smart_name FROM files WHERE file_fingerprint = 'fp-lnk-1'`)
-      .get() as { meta: string; author: string | null; smart_name: string }
+      .prepare(
+        `SELECT meta, author, smart_name, description FROM files WHERE file_fingerprint = 'fp-lnk-1'`
+      )
+      .get() as {
+      meta: string
+      author: string | null
+      smart_name: string
+      description: string | null
+    }
     const afterCrashMeta = JSON.parse(afterCrash.meta)
     expect(afterCrashMeta.lnk_repair_version).toBeUndefined()
     expect(afterCrashMeta.existing).toBe(true)
     expect(afterCrashMeta.provenance.targetKind).toBe('pe_exe')
     expect(afterCrash.author).toBeNull()
     expect(afterCrash.smart_name).toBe('Cursor')
+    expect(afterCrash.description).toBe('Cursor Code Editor')
     expect(dao.listShortcutTargetsNeedingRepair(50).map(t => t.fileFingerprint)).toContain(
       'fp-lnk-1'
     )
@@ -284,9 +305,10 @@ describe('T04 W4.2: four-step idempotent LNK repair pipeline', () => {
     })
     expect(res2.authorCleaned).toBe(false)
     const urlRow = db
-      .prepare(`SELECT author, meta FROM files WHERE file_fingerprint = 'fp-url-1'`)
-      .get() as { author: string; meta: string }
+      .prepare(`SELECT author, description, meta FROM files WHERE file_fingerprint = 'fp-url-1'`)
+      .get() as { author: string; description: string | null; meta: string }
     expect(urlRow.author).toBe('Microsoft Corporation')
+    expect(urlRow.description).toBe('API Docs')
     expect(JSON.parse(urlRow.meta).lnk_repair_version).toBe(CURRENT_LNK_REPAIR_VERSION)
 
     // Both shortcuts are now done; queue is empty; .pdf is untouched
@@ -297,6 +319,84 @@ describe('T04 W4.2: four-step idempotent LNK repair pipeline', () => {
       )
       .all()
     expect(pdfTags).toEqual([{ tag_code: 'ai.report', source: 'ai' }])
+
+    db.close()
+  })
+
+  it('clears hallucinated .lnk description to null when provenance has no description', async () => {
+    const db = createMinimalRepairDb()
+    const dao = new CanonicalDao(db)
+
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, smart_name, description, file_group, author, meta)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).run('fp-lnk-empty', '火绒', '未提供文件内容，信息不足', 'unknown', null, null)
+    db.prepare(`INSERT INTO workspace_files (file_fingerprint, name, path) VALUES (?, ?, ?)`).run(
+      'fp-lnk-empty',
+      '火绒.lnk',
+      'F:\\lilun\\Desktop\\火绒.lnk'
+    )
+
+    const targets = dao.listShortcutTargetsNeedingRepair(10)
+    expect(targets.map(t => t.fileFingerprint)).toEqual(['fp-lnk-empty'])
+
+    await dao.repairSingleShortcut(targets[0], {
+      extractProvenance: vi.fn().mockResolvedValue(null),
+      rebuildAndReembed: vi.fn().mockResolvedValue(undefined)
+    })
+
+    const row = db
+      .prepare(`SELECT description FROM files WHERE file_fingerprint = 'fp-lnk-empty'`)
+      .get() as { description: string | null }
+    expect(row.description).toBeNull()
+
+    db.close()
+  })
+
+  it('upgrades v1 .lnk rows to v2 using existing meta.provenance when extractProvenance returns null', async () => {
+    const db = createMinimalRepairDb()
+    const dao = new CanonicalDao(db)
+
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, smart_name, description, file_group, author, meta)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).run(
+      'fp-lnk-v1-upgrade',
+      '火绒',
+      '未提供文件内容，信息不足',
+      'unknown',
+      null,
+      JSON.stringify({
+        lnk_repair_version: 1,
+        provenance: {
+          targetProgram: 'HipsMain.exe',
+          targetKind: 'pe_exe',
+          fileDescription: 'Huorong Internet Security Main UI',
+          productName: 'Huorong Internet Security'
+        }
+      })
+    )
+    db.prepare(`INSERT INTO workspace_files (file_fingerprint, name, path) VALUES (?, ?, ?)`).run(
+      'fp-lnk-v1-upgrade',
+      '火绒.lnk',
+      'F:\\lilun\\Desktop\\火绒.lnk'
+    )
+
+    const targets = dao.listShortcutTargetsNeedingRepair(10)
+    expect(targets.map(t => t.fileFingerprint)).toEqual(['fp-lnk-v1-upgrade'])
+
+    await dao.repairSingleShortcut(targets[0], {
+      extractProvenance: vi.fn().mockResolvedValue(null),
+      rebuildAndReembed: vi.fn().mockResolvedValue(undefined)
+    })
+
+    const row = db
+      .prepare(`SELECT description, meta FROM files WHERE file_fingerprint = 'fp-lnk-v1-upgrade'`)
+      .get() as { description: string | null; meta: string }
+    expect(row.description).toBe('Huorong Internet Security Main UI')
+    expect(JSON.parse(row.meta).lnk_repair_version).toBe(CURRENT_LNK_REPAIR_VERSION)
+    // 幂等验证：二次扫描不再重复命中
+    expect(dao.listShortcutTargetsNeedingRepair(10)).toEqual([])
 
     db.close()
   })

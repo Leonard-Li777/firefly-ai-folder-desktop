@@ -21,10 +21,14 @@ import type { SuperNodeAndGraphSmoothingOptions } from '@pro/decision/decision-s
  * 开源构建最小降级存根（`@pro/clustering/organize-vector-match-orchestrator`，真实实现位于 `apps/desktop/pro/src/clustering/`）
  */
 export const DECISION_ORGANIZE_GRAY_TOP1_THRESHOLD = 0.6
+export const DECISION_ORGANIZE_LISTWISE_GRAY_TOP1_THRESHOLD = 0.85
 export const DECISION_ORGANIZE_GRAY_MARGIN_THRESHOLD = 0.06
 export const DECISION_ORGANIZE_MIN_CONFIDENCE = 0.6
 export const DECISION_ORGANIZE_VETO_VECTOR_THRESHOLD = 0.6
 export const DECISION_ORGANIZE_VETO_ESCAPE_PROB_MIN = 0.55
+export const DECISION_ORGANIZE_HIGH_CONF_VETO_ESCAPE_PROB_MIN = 0.85
+export const DECISION_ORGANIZE_LISTWISE_VETO_ESCAPE_PROB_MIN = 0.4
+export const DECISION_ORGANIZE_LISTWISE_VETO_MARGIN_MIN = 0.1
 export const DECISION_ORGANIZE_REVIEW_TOP1_MIN = 0.35
 export const DECISION_ORGANIZE_REVIEW_MARGIN_MIN = 0.12
 export const DECISION_ORGANIZE_BATCH_SIZE = 12
@@ -32,6 +36,7 @@ export const DECISION_ORGANIZE_BATCH_TIMEOUT_MS = 1500
 export const DECISION_ORGANIZE_GLOBAL_BUDGET_MS = 6000
 export const DECISION_ORGANIZE_TOTAL_BUDGET_MS = 6000
 export const DECISION_ORGANIZE_GLOBAL_MAX_GRAY_ITEMS = 120
+export const DECISION_ORGANIZE_LISTWISE_MAX_GRAY_ITEMS = 500
 export const DECISION_ORGANIZE_MAX_ITEMS_PER_CHUNK = 60
 export const DECISION_ORGANIZE_DEGRADED_MAX_GRAY_ITEMS = 24
 export const DECISION_ORGANIZE_MAX_CANDIDATES = 11
@@ -117,6 +122,7 @@ export interface DecisionOrganizeArbitrationOptions {
   embeddingEpoch?: string
   superNodeAndSmoothing?: SuperNodeAndGraphSmoothingOptions
   decisionTraceOut?: Map<number, DecisionTrace>
+  onProgress?: (completedGrayItems: number, totalGrayItems: number) => void
 }
 
 export interface DecisionOrganizeArbitrationStats {

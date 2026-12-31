@@ -174,92 +174,169 @@
     "en-US": "Firefly Qianxun · Free, purely local and offline intelligent file search tool, the data does not leave the machine, and it can run smoothly even on low-end thin and light notebooks",
     "es-ES": "Firefly Qianxun · Herramienta de búsqueda de archivos inteligente gratuita, puramente local y fuera de línea, los datos no salen de la máquina y puede funcionar sin problemas incluso en portátiles delgados y livianos de gama baja",
     "ar-EG": "Firefly Qianxun · أداة بحث ذكية مجانية ومحلية تمامًا وغير متصلة بالإنترنت، ولا تترك البيانات الجهاز، ويمكن تشغيلها بسلاسة حتى على أجهزة الكمبيوتر المحمولة الرقيقة والخفيفة المنخفضة",
-    "pt-PT": "Firefly Qianxun · Ferramenta de pesquisa de arquivos inteligente gratuita, puramente local e offline, os dados não saem da máquina e podem funcionar sem problemas, mesmo em notebooks finos e leves de baixo custo",
+    "pt-PT": "Firefly Qianxun · Ferramenta de pesquisa de ficheiros inteligente gratuita, puramente local e offline, os dados não saem da máquina e podem funcionar sem problemas, mesmo em notebooks finos e leves de baixo custo",
     "ru-RU": "Firefly Qianxun · Бесплатный, локальный и автономный интеллектуальный инструмент поиска файлов. Данные не покидают компьютер, и он может работать без сбоев даже на тонких и легких ноутбуках низкого класса.",
     "ja-JP": "Firefly Qianxun · 無料の純粋にローカルでオフラインのインテリジェントなファイル検索ツール。データはマシンの外に流出せず、ローエンドの薄型軽量ノートブックでもスムーズに実行できます。",
     "de-DE": "Firefly Qianxun · Kostenloses, rein lokales und offline intelligentes Dateisuchtool, die Daten verlassen das Gerät nicht und es kann auch auf dünnen und leichten Low-End-Notebooks reibungslos laufen",
     "fr-FR": "Firefly Qianxun · Outil de recherche de fichiers intelligent gratuit, purement local et hors ligne, les données ne quittent pas la machine et peuvent fonctionner sans problème même sur des ordinateurs portables fins et légers bas de gamme.",
     "ko-KR": "Firefly Qianxun · 순수 로컬 및 오프라인 지능형 파일 검색 도구인 무료, 데이터가 기계 외부로 유출되지 않으며 저가형 얇고 가벼운 노트북에서도 원활하게 실행할 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13120-13179)"],
-    "$id": 35569
+    "$id": 35569,
+    "$reviewed": {
+      "ar-EG": "b215301c",
+      "de-DE": "35d34faf",
+      "en-US": "999a7a24",
+      "es-ES": "44e1072f",
+      "fr-FR": "e9ce04a0",
+      "ja-JP": "f13dd72d",
+      "ko-KR": "72f3ce01",
+      "pt-PT": "e291f87d",
+      "ru-RU": "599ae349"
+    }
   },
   "小贴士：善用文件准入与包含规则，可按路径或后缀精准滤掉不需要扫描的文件": {
     "en-US": "Tips: Make good use of file access and inclusion rules to accurately filter out files that do not need to be scanned by path or suffix.",
     "es-ES": "Consejos: Haga un buen uso de las reglas de inclusión y acceso a archivos para filtrar con precisión los archivos que no necesitan ser analizados por ruta o sufijo.",
     "ar-EG": "نصائح: استفد جيدًا من قواعد الوصول إلى الملفات وإدراجها لتصفية الملفات التي لا تحتاج إلى فحصها حسب المسار أو اللاحقة بدقة.",
-    "pt-PT": "Dicas: Faça bom uso das regras de acesso e inclusão de arquivos para filtrar com precisão os arquivos que não precisam ser verificados por caminho ou sufixo.",
+    "pt-PT": "Dicas: Faça bom uso das regras de acesso e inclusão de ficheiros para filtrar com precisão os ficheiros que não precisam ser verificados por caminho ou sufixo.",
     "ru-RU": "Советы: эффективно используйте правила доступа к файлам и включения, чтобы точно отфильтровывать файлы, которые не нужно сканировать, по пути или суффиксу.",
     "ja-JP": "ヒント: ファイル アクセスと包含ルールを上手に利用して、パスまたはサフィックスによってスキャンする必要のないファイルを正確に除外します。",
     "de-DE": "Tipps: Nutzen Sie Dateizugriffs- und Einschlussregeln sinnvoll, um Dateien, die nicht nach Pfad oder Suffix gescannt werden müssen, genau herauszufiltern.",
     "fr-FR": "Conseils : Faites bon usage des règles d'accès et d'inclusion des fichiers pour filtrer avec précision les fichiers qui n'ont pas besoin d'être analysés par chemin ou suffixe.",
     "ko-KR": "팁: 파일 액세스 및 포함 규칙을 잘 활용하여 경로나 접미사로 검사할 필요가 없는 파일을 정확하게 필터링하세요.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13229-13268)"],
-    "$id": 35570
+    "$id": 35570,
+    "$reviewed": {
+      "ar-EG": "7e7c29c3",
+      "de-DE": "c468af5f",
+      "en-US": "c35b8fb2",
+      "es-ES": "10df0f4a",
+      "fr-FR": "9ff9c917",
+      "ja-JP": "d286f096",
+      "ko-KR": "35a69b7f",
+      "pt-PT": "660a5061",
+      "ru-RU": "fe7bfd02"
+    }
   },
   "小贴士：搜索框支持按画面内容、文档正文或语义描述查找，记不清文件名也能秒搜定位": {
     "en-US": "Tips: The search box supports searching by screen content, document text or semantic description. Even if you can’t remember the file name, you can search and locate it in seconds.",
     "es-ES": "Sugerencias: El cuadro de búsqueda admite búsquedas por contenido de la pantalla, texto del documento o descripción semántica. Incluso si no recuerda el nombre del archivo, puede buscarlo y localizarlo en segundos.",
     "ar-EG": "نصائح: يدعم مربع البحث البحث حسب محتوى الشاشة أو نص المستند أو الوصف الدلالي. حتى إذا لم تتمكن من تذكر اسم الملف، يمكنك البحث عنه وتحديد موقعه في ثوانٍ.",
-    "pt-PT": "Dicas: A caixa de pesquisa oferece suporte à pesquisa por conteúdo da tela, texto do documento ou descrição semântica. Mesmo que não se lembre do nome do arquivo, você pode pesquisá-lo e localizá-lo em segundos.",
+    "pt-PT": "Dicas: A caixa de pesquisa oferece suporte à pesquisa por conteúdo da ecrã, texto do documento ou descrição semântica. Mesmo que não se lembre do nome do ficheiro, você pode pesquisá-lo e localizá-lo em segundos.",
     "ru-RU": "Советы: Поле поиска поддерживает поиск по содержимому экрана, тексту документа или смысловому описанию. Даже если вы не помните имя файла, вы можете найти его за считанные секунды.",
     "ja-JP": "ヒント: 検索ボックスは、画面コンテンツ、ドキュメント テキスト、またはセマンティック記述による検索をサポートしています。ファイル名を思い出せなくても、数秒で検索して見つけることができます。",
     "de-DE": "Tipps: Das Suchfeld unterstützt die Suche nach Bildschirminhalt, Dokumenttext oder semantischer Beschreibung. Auch wenn Sie sich nicht an den Dateinamen erinnern, können Sie ihn in Sekundenschnelle suchen und finden.",
     "fr-FR": "Conseils : La zone de recherche prend en charge la recherche par contenu d'écran, texte de document ou description sémantique. Même si vous ne vous souvenez plus du nom du fichier, vous pouvez le rechercher et le localiser en quelques secondes.",
     "ko-KR": "팁: 검색 상자는 화면 내용, 문서 텍스트 또는 의미 설명을 통한 검색을 지원합니다. 파일 이름이 기억나지 않더라도 몇 초 안에 파일을 검색하고 찾을 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13307-13350)"],
-    "$id": 35571
+    "$id": 35571,
+    "$reviewed": {
+      "ar-EG": "9288f4a4",
+      "de-DE": "ea97de8c",
+      "en-US": "41234516",
+      "es-ES": "245d8033",
+      "fr-FR": "8f45ccba",
+      "ja-JP": "bf7edd60",
+      "ko-KR": "5d4bccac",
+      "pt-PT": "03b7c0a4",
+      "ru-RU": "6310f423"
+    }
   },
   "小贴士：支持 300+ 文件格式直接预览，搜索视频画面可直接定位到对应时间帧": {
     "en-US": "Tips: Supports direct preview of 300+ file formats, and searching for video images can directly locate the corresponding time frame",
     "es-ES": "Sugerencias: admite vista previa directa de más de 300 formatos de archivos y la búsqueda de imágenes de video puede ubicar directamente el período de tiempo correspondiente",
     "ar-EG": "نصائح: يدعم المعاينة المباشرة لأكثر من 300 تنسيق ملف، ويمكن للبحث عن صور الفيديو تحديد الإطار الزمني المقابل مباشرة",
-    "pt-PT": "Dicas: Suporta visualização direta de mais de 300 formatos de arquivo e a pesquisa de imagens de vídeo pode localizar diretamente o período de tempo correspondente",
+    "pt-PT": "Dicas: Suporta pré-visualização direta de mais de 300 formatos de ficheiro e a pesquisa de imagens de vídeo pode localizar diretamente o período de tempo correspondente",
     "ru-RU": "Советы: поддерживает прямой предварительный просмотр более 300 форматов файлов, а поиск видеоизображений позволяет напрямую найти соответствующий временной интервал.",
     "ja-JP": "ヒント: 300 以上のファイル形式の直接プレビューをサポートし、ビデオ画像を検索すると、対応するタイムフレームを直接見つけることができます。",
     "de-DE": "Tipps: Unterstützt die direkte Vorschau von über 300 Dateiformaten und die Suche nach Videobildern kann den entsprechenden Zeitrahmen direkt finden",
     "fr-FR": "Conseils : prend en charge l'aperçu direct de plus de 300 formats de fichiers et la recherche d'images vidéo permet de localiser directement la période correspondante",
     "ko-KR": "팁: 300개 이상의 파일 형식에 대한 직접 미리보기를 지원하고 비디오 이미지를 검색하면 해당 시간대를 직접 찾을 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13389-13431)"],
-    "$id": 35572
+    "$id": 35572,
+    "$reviewed": {
+      "ar-EG": "78ea8676",
+      "de-DE": "e0a02c9a",
+      "en-US": "f6f87a39",
+      "es-ES": "c56c4c8b",
+      "fr-FR": "a63030ac",
+      "ja-JP": "e732b249",
+      "ko-KR": "3d88dffa",
+      "pt-PT": "4d38b5b7",
+      "ru-RU": "50bbec22"
+    }
   },
   "小贴士：通过左侧标签维度树组合筛选，可快速在海量资料中收敛目标文件": {
     "en-US": "Tips: Filter through the label dimension tree combination on the left to quickly converge the target files in massive data",
     "es-ES": "Consejos: filtre a través de la combinación del árbol de dimensiones de etiquetas a la izquierda para hacer converger rápidamente los archivos de destino en datos masivos",
     "ar-EG": "نصائح: قم بالتصفية من خلال مجموعة شجرة أبعاد التسمية الموجودة على اليسار لتجميع الملفات المستهدفة بسرعة في البيانات الضخمة",
-    "pt-PT": "Dicas: Filtre a combinação da árvore de dimensões de rótulos à esquerda para convergir rapidamente os arquivos de destino em dados massivos",
+    "pt-PT": "Dicas: Filtre a combinação da árvore de dimensões de rótulos à esquerda para convergir rapidamente os ficheiros de destino em dados massivos",
     "ru-RU": "Советы. Отфильтруйте комбинацию деревьев измерений меток слева, чтобы быстро объединить целевые файлы в массивные данные.",
     "ja-JP": "ヒント: 左側のラベル ディメンション ツリーの組み合わせをフィルタリングして、大量のデータ内のターゲット ファイルを迅速に収束します。",
     "de-DE": "Tipps: Filtern Sie durch die Beschriftungs-Dimensionsbaumkombination auf der linken Seite, um die Zieldateien schnell in großen Datenmengen zusammenzuführen",
     "fr-FR": "Conseils : Filtrez à travers la combinaison d'arborescence de dimensions d'étiquettes sur la gauche pour faire converger rapidement les fichiers cibles dans des données massives.",
     "ko-KR": "팁: 왼쪽의 레이블 차원 트리 조합을 통해 필터링하여 대용량 데이터의 대상 파일을 빠르게 수렴합니다.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13470-13507)"],
-    "$id": 35573
+    "$id": 35573,
+    "$reviewed": {
+      "ar-EG": "70dec6de",
+      "de-DE": "28338d68",
+      "en-US": "24e136a6",
+      "es-ES": "115d33d2",
+      "fr-FR": "12eceb52",
+      "ja-JP": "13fb2132",
+      "ko-KR": "d480e252",
+      "pt-PT": "98da6225",
+      "ru-RU": "4399fee5"
+    }
   },
   "小贴士：首次导入大目录时后台自动建库，分析期间随时可搜已入库文件，闲置自动降载省电": {
     "en-US": "Tips: When importing a large directory for the first time, the background automatically builds a database. During analysis, you can search for files in the database at any time. When idle, it automatically downloads to save power.",
     "es-ES": "Sugerencias: al importar un directorio grande por primera vez, el fondo crea automáticamente una base de datos. Durante el análisis, puede buscar archivos en la base de datos en cualquier momento. Cuando está inactivo, se descarga automáticamente para ahorrar energía.",
     "ar-EG": "نصائح: عند استيراد دليل كبير لأول مرة، تقوم الخلفية تلقائيًا بإنشاء قاعدة بيانات. أثناء التحليل، يمكنك البحث عن الملفات في قاعدة البيانات في أي وقت. عندما يكون خاملاً، يتم تنزيله تلقائيًا لتوفير الطاقة.",
-    "pt-PT": "Dicas: Ao importar um diretório grande pela primeira vez, o plano de fundo cria automaticamente um banco de dados. Durante a análise, você pode pesquisar arquivos no banco de dados a qualquer momento. Quando inativo, ele baixa automaticamente para economizar energia.",
+    "pt-PT": "Dicas: Ao importar um diretório grande pela primeira vez, o plano de fundo cria automaticamente um banco de dados. Durante a análise, você pode pesquisar ficheiros no banco de dados a qualquer momento. Quando inativo, ele baixa automaticamente para economizar energia.",
     "ru-RU": "Советы: При первом импорте большого каталога в фоновом режиме автоматически создается база данных. Во время анализа вы можете в любой момент искать файлы в базе данных. В режиме ожидания он автоматически загружается для экономии энергии.",
     "ja-JP": "ヒント: 大きなディレクトリを初めてインポートする場合、バックグラウンドでデータベースが自動的に構築されます。分析中、いつでもデータベース内のファイルを検索できます。アイドル状態では、電力を節約するために自動的にダウンロードされます。",
     "de-DE": "Tipps: Beim ersten Import eines großen Verzeichnisses baut der Hintergrund automatisch eine Datenbank auf. Während der Analyse können Sie jederzeit nach Dateien in der Datenbank suchen. Im Leerlauf wird der Download automatisch durchgeführt, um Strom zu sparen.",
     "fr-FR": "Conseils : Lors de l'importation d'un répertoire volumineux pour la première fois, l'arrière-plan crée automatiquement une base de données. Pendant l'analyse, vous pouvez rechercher des fichiers dans la base de données à tout moment. Lorsqu'il est inactif, il se télécharge automatiquement pour économiser de l'énergie.",
     "ko-KR": "팁: 처음으로 큰 디렉터리를 가져올 때 백그라운드에서 자동으로 데이터베이스를 구축합니다. 분석하는 동안 언제든지 데이터베이스에서 파일을 검색할 수 있습니다. 유휴 상태에서는 자동으로 다운로드되어 전력을 절약합니다.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13546-13604)"],
-    "$id": 35574
+    "$id": 35574,
+    "$reviewed": {
+      "ar-EG": "41b617fe",
+      "de-DE": "b5700910",
+      "en-US": "93791b60",
+      "es-ES": "232c82a9",
+      "fr-FR": "b4af8658",
+      "ja-JP": "23ddca09",
+      "ko-KR": "d7ab4d03",
+      "pt-PT": "68add5ce",
+      "ru-RU": "0b396414"
+    }
   },
   "隐私承诺：所有索引与识别均在本地完成，不上传任何文件内容，断网环境同样正常使用": {
     "en-US": "Privacy Commitment: All indexing and identification are completed locally, no file content is uploaded, and it can be used normally even if the network is disconnected.",
     "es-ES": "Compromiso de privacidad: toda la indexación e identificación se completa localmente, no se carga ningún contenido de archivo y se puede utilizar normalmente incluso si la red está desconectada.",
     "ar-EG": "التزام الخصوصية: يتم استكمال جميع عمليات الفهرسة والتعريف محليًا، ولا يتم تحميل أي محتوى للملف، ويمكن استخدامه بشكل طبيعي حتى في حالة قطع اتصال الشبكة.",
-    "pt-PT": "Compromisso de privacidade: toda indexação e identificação são concluídas localmente, nenhum conteúdo do arquivo é carregado e pode ser usado normalmente mesmo se a rede estiver desconectada.",
+    "pt-PT": "Compromisso de privacidade: toda indexação e identificação são concluídas localmente, nenhum conteúdo do ficheiro é carregado e pode ser usado normalmente mesmo se a rede estiver desconectada.",
     "ru-RU": "Обязательства по конфиденциальности: все индексирование и идентификация выполняются локально, содержимое файла не загружается, и его можно использовать в обычном режиме, даже если сеть отключена.",
     "ja-JP": "プライバシーへの取り組み: すべてのインデックス作成と識別はローカルで完了し、ファイル コンテンツはアップロードされず、ネットワークが切断されていても通常どおり使用できます。",
     "de-DE": "Datenschutzverpflichtung: Die gesamte Indizierung und Identifizierung erfolgt lokal, es werden keine Dateiinhalte hochgeladen und sie können normal verwendet werden, auch wenn die Netzwerkverbindung getrennt ist.",
     "fr-FR": "Engagement de confidentialité : toutes les indexations et identifications sont effectuées localement, aucun contenu de fichier n'est téléchargé et il peut être utilisé normalement même si le réseau est déconnecté.",
     "ko-KR": "개인 정보 보호 약속: 모든 인덱싱 및 식별이 로컬에서 완료되고 파일 내용이 업로드되지 않으며 네트워크 연결이 끊어져도 정상적으로 사용할 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13654-13697)"],
-    "$id": 35575
+    "$id": 35575,
+    "$reviewed": {
+      "ar-EG": "5c2753df",
+      "de-DE": "960b6d90",
+      "en-US": "3ae5e73c",
+      "es-ES": "1892417a",
+      "fr-FR": "adf1ecbb",
+      "ja-JP": "301a65ff",
+      "ko-KR": "19b8672b",
+      "pt-PT": "74c87cae",
+      "ru-RU": "3a1847fa"
+    }
   },
   "真实目录": {
     "en-US": "Real directory",
@@ -351,6 +428,7 @@
       "en-US": "9207b334",
       "es-ES": "48a0fe9f",
       "fr-FR": "838a7e57",
+      "ja-JP": "bd63f469",
       "ko-KR": "c3541032",
       "pt-PT": "48a0fe9f",
       "ru-RU": "0f8e1722"
@@ -648,17 +726,28 @@
     }
   },
   "萤核千寻": {
-    "en-US": "Firefly Chihiro",
-    "es-ES": "Núcleo de fuego Chihiro",
+    "en-US": "Firefly Qianxun",
+    "es-ES": "Firefly Qianxun",
     "ar-EG": "جوهر النار شيهيرو",
-    "pt-PT": "Núcleo de fogo Chihiro",
-    "ru-RU": "Огненное ядро ​​Тихиро",
+    "pt-PT": "Firefly Qianxun",
+    "ru-RU": "Огненное ядро Тихиро",
     "ja-JP": "ファイヤーコアチヒロ",
-    "de-DE": "Feuerkern Chihiro",
-    "fr-FR": "Noyau de feu Chihiro",
+    "de-DE": "Firefly Qianxun",
+    "fr-FR": "Firefly Qianxun",
     "ko-KR": "불의 핵 치히로",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(24243-24251)"],
-    "$id": 35576
+    "$id": 35576,
+    "$reviewed": {
+      "ar-EG": "e9d9123c",
+      "de-DE": "84062390",
+      "en-US": "84062390",
+      "es-ES": "84062390",
+      "fr-FR": "84062390",
+      "ja-JP": "67034a6c",
+      "ko-KR": "667be880",
+      "pt-PT": "84062390",
+      "ru-RU": "20ad9a6a"
+    }
   },
   "萤核智能文件夹": {
     "en-US": "Firefly AI Folder",
@@ -695,7 +784,18 @@
     "fr-FR": "Conseils d'utilisation",
     "ko-KR": "사용 팁",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(24827-24836)"],
-    "$id": 35577
+    "$id": 35577,
+    "$reviewed": {
+      "ar-EG": "b60aeba6",
+      "de-DE": "d4051c6a",
+      "en-US": "fb238d08",
+      "es-ES": "d90f3a02",
+      "fr-FR": "df40b6fc",
+      "ja-JP": "bc7d412e",
+      "ko-KR": "81deda9f",
+      "pt-PT": "b0ba8a11",
+      "ru-RU": "247d772a"
+    }
   },
   "关闭插件中心": {
     "en-US": "Close plugin center",
@@ -799,6 +899,7 @@
       "en-US": "6fb4f653",
       "es-ES": "44c86135",
       "fr-FR": "a11457fe",
+      "ja-JP": "98415cc8",
       "ko-KR": "a1f89be8",
       "pt-PT": "a7127ff6",
       "ru-RU": "e5bd4005"
@@ -818,7 +919,18 @@
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(30211-30218)",
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(30515-30522)"
     ],
-    "$id": 35579
+    "$id": 35579,
+    "$reviewed": {
+      "ar-EG": "efad78f9",
+      "de-DE": "0ef45251",
+      "en-US": "959839c1",
+      "es-ES": "0058c0e9",
+      "fr-FR": "97d8b253",
+      "ja-JP": "3ef5c02b",
+      "ko-KR": "8ba6a9fb",
+      "pt-PT": "0058c0e9",
+      "ru-RU": "c2fbf10c"
+    }
   },
   "关于": {
     "en-US": "About",
@@ -834,7 +946,18 @@
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(31134-31140)",
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(31404-31410)"
     ],
-    "$id": 35580
+    "$id": 35580,
+    "$reviewed": {
+      "ar-EG": "38486333",
+      "de-DE": "91bdaa2d",
+      "en-US": "6b21fb79",
+      "es-ES": "8669f038",
+      "fr-FR": "9337bb2f",
+      "ja-JP": "b01fdc5e",
+      "ko-KR": "7215bc04",
+      "pt-PT": "23930282",
+      "ru-RU": "57afad13"
+    }
   },
   "最小化": {
     "en-US": "Minimize",
@@ -854,6 +977,7 @@
       "en-US": "1c5b768c",
       "es-ES": "29bd1ffc",
       "fr-FR": "86a52505",
+      "ja-JP": "ca8223c5",
       "ko-KR": "e095d4f3",
       "pt-PT": "29bd1ffc",
       "ru-RU": "4faa82f5"
@@ -901,6 +1025,7 @@
       "en-US": "35afae8b",
       "es-ES": "222faf08",
       "fr-FR": "0811e108",
+      "ja-JP": "da2d806e",
       "ko-KR": "268678cf",
       "pt-PT": "222faf08",
       "ru-RU": "fd3ae0ea"
@@ -973,7 +1098,18 @@
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(60762-60773)",
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(61382-61393)"
     ],
-    "$id": 35581
+    "$id": 35581,
+    "$reviewed": {
+      "ar-EG": "d80a553b",
+      "de-DE": "63fee0ab",
+      "en-US": "47fb3aa6",
+      "es-ES": "ba674dd2",
+      "fr-FR": "389f788c",
+      "ja-JP": "be5717fc",
+      "ko-KR": "8fa976ec",
+      "pt-PT": "c19d7b73",
+      "ru-RU": "f33fe009"
+    }
   },
   "当前工作目录: {name}，点击切换": {
     "en-US": "Current working directory: {name}, click to switch",
@@ -1493,7 +1629,18 @@
     "fr-FR": "Recherche locale hors ligne, sélectionnez le répertoire pour démarrer immédiatement",
     "ko-KR": "로컬 오프라인 검색, 즉시 시작할 디렉터리를 선택하세요.",
     "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(61554-61573)"],
-    "$id": 35582
+    "$id": 35582,
+    "$reviewed": {
+      "ar-EG": "db99c7b2",
+      "de-DE": "ec41a2bf",
+      "en-US": "344cf998",
+      "es-ES": "73324d73",
+      "fr-FR": "f757466d",
+      "ja-JP": "f49d3118",
+      "ko-KR": "6315e076",
+      "pt-PT": "d6265546",
+      "ru-RU": "47cf965c"
+    }
   },
   "企业版暂不支持极速目录": {
     "en-US": "The enterprise version does not currently support speed directories.",

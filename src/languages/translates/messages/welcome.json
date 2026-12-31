@@ -777,7 +777,18 @@
     "fr-FR": "Comprenez le dialogue dans les vidéos et les enregistrements et extrayez les sous-titres. Vous pouvez retrouver directement la vidéo correspondante par lignes (les sous-titres originaux et les sous-titres bilingues sont obligatoires)",
     "ko-KR": "영상과 녹음 속 대화를 이해하고 자막을 추출합니다. 해당 영상을 대사별로 바로 찾아보실 수 있습니다. (원본 자막과 이중언어 자막이 필요합니다.)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15169-15216)"],
-    "$id": 36030
+    "$id": 36030,
+    "$reviewed": {
+      "ar-EG": "db194036",
+      "de-DE": "ff135c3b",
+      "en-US": "b5dbdcde",
+      "es-ES": "1851bc5d",
+      "fr-FR": "b8c38cf7",
+      "ja-JP": "32efb14f",
+      "ko-KR": "ee5f33bd",
+      "pt-PT": "c3f72509",
+      "ru-RU": "3b9b8a5b"
+    }
   },
   "可选功能": {
     "en-US": "Optional features",
@@ -3320,6 +3331,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -3562,6 +3574,7 @@
       "en-US": "5d5a20fe",
       "es-ES": "3f8e51bd",
       "fr-FR": "cb379acc",
+      "ja-JP": "2b404871",
       "ko-KR": "efa97b85",
       "pt-PT": "35cdd517",
       "ru-RU": "a2e664d6"
@@ -3585,6 +3598,7 @@
       "en-US": "e7355dd3",
       "es-ES": "6f62825f",
       "fr-FR": "b71471de",
+      "ja-JP": "6c6e354f",
       "ko-KR": "4074cb7b",
       "pt-PT": "56c6cf12",
       "ru-RU": "f38e6179"
@@ -3608,6 +3622,7 @@
       "en-US": "de23d3b6",
       "es-ES": "4f481bf6",
       "fr-FR": "c2d3afca",
+      "ja-JP": "ef8fabe8",
       "ko-KR": "9d22df37",
       "pt-PT": "5e38914e",
       "ru-RU": "227b696e"
@@ -3624,7 +3639,18 @@
     "fr-FR": "Étape précédente",
     "ko-KR": "이전 단계",
     "$files": ["src/renderer/components/welcome/WelcomeStepAlightOa.tsx(1805-1812)"],
-    "$id": 36018
+    "$id": 36018,
+    "$reviewed": {
+      "ar-EG": "5d90043d",
+      "de-DE": "476f19dd",
+      "en-US": "da57050a",
+      "es-ES": "cf5088d4",
+      "fr-FR": "4b2bab32",
+      "ja-JP": "fe2b1013",
+      "ko-KR": "81ee03a0",
+      "pt-PT": "7822a347",
+      "ru-RU": "5d4c1fa9"
+    }
   },
   "选择语言": {
     "en-US": "Select language",
@@ -3771,16 +3797,27 @@
     }
   },
   "萤核千寻": {
-    "en-US": "Firefly Chihiro",
-    "es-ES": "Núcleo de fuego Chihiro",
+    "en-US": "Firefly Qianxun",
+    "es-ES": "Firefly Qianxun",
     "ar-EG": "جوهر النار شيهيرو",
-    "pt-PT": "Núcleo de fogo Chihiro",
-    "ru-RU": "Огненное ядро ​​Тихиро",
+    "pt-PT": "Firefly Qianxun",
+    "ru-RU": "Огненное ядро Тихиро",
     "ja-JP": "ファイヤーコアチヒロ",
-    "de-DE": "Feuerkern Chihiro",
-    "fr-FR": "Noyau de feu Chihiro",
+    "de-DE": "Firefly Qianxun",
+    "fr-FR": "Firefly Qianxun",
     "ko-KR": "불의 핵 치히로",
     "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(6000-6008)"],
-    "$id": 35951
+    "$id": 35951,
+    "$reviewed": {
+      "ar-EG": "e9d9123c",
+      "de-DE": "84062390",
+      "en-US": "84062390",
+      "es-ES": "84062390",
+      "fr-FR": "84062390",
+      "ja-JP": "67034a6c",
+      "ko-KR": "667be880",
+      "pt-PT": "84062390",
+      "ru-RU": "20ad9a6a"
+    }
   }
 }

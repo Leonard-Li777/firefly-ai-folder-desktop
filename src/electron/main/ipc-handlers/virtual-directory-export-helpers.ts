@@ -45,8 +45,9 @@ export async function buildAggregateCanonicalVector(
         )
         .all(...chunk) as Array<{ canonical_text: string | null }>
 
-      for (const row of rows) {
-        const text = row.canonical_text
+      let lastYieldAt = Date.now()
+      for (let idx = 0; idx < rows.length; idx++) {
+        const text = rows[idx].canonical_text
         if (!text || !text.trim()) continue
         // 领域基底与模板侧保持一致（模板向量以 domain_template 烘焙），否则向量不在同一空间
         const v = generateSemanticVector({
@@ -57,6 +58,10 @@ export async function buildAggregateCanonicalVector(
         })
         for (let d = 0; d < dim; d++) agg[d] += v[d]
         used++
+        if ((idx & 15) === 15 && Date.now() - lastYieldAt >= 16) {
+          await yieldToEventLoop()
+          lastYieldAt = Date.now()
+        }
       }
       if (i + chunkSize < fileIds.length) {
         await yieldToEventLoop()

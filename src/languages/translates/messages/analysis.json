@@ -15,7 +15,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6371-6378)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)"
     ],
-    "$id": 32264
+    "$id": 32264,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -643,7 +654,7 @@
     "en-US": "The CPU will continue to be occupied during file analysis. If the search is stuck, you can pause the analysis queue and give up the computing power to the current operation.",
     "es-ES": "La CPU seguirá ocupada durante el análisis de archivos. Si la búsqueda se detiene, puede pausar la cola de análisis y ceder la potencia informática a la operación actual.",
     "ar-EG": "ستظل وحدة المعالجة المركزية مشغولة أثناء تحليل الملف. إذا توقف البحث، فيمكنك إيقاف قائمة انتظار التحليل مؤقتًا والتخلي عن قوة الحوسبة للعملية الحالية.",
-    "pt-PT": "A CPU continuará ocupada durante a análise do arquivo. Se a pesquisa travar, você poderá pausar a fila de análise e ceder o poder de computação à operação atual.",
+    "pt-PT": "A CPU continuará ocupada durante a análise do ficheiro. Se a pesquisa travar, você poderá pausar a fila de análise e ceder o poder de computação à operação atual.",
     "ru-RU": "Процессор будет по-прежнему занят во время анализа файлов. Если поиск застрял, вы можете приостановить очередь анализа и передать вычислительные мощности текущей операции.",
     "ja-JP": "ファイル分析中も CPU は占有され続けます。検索が停止した場合は、分析キューを一時停止し、現在の操作にコンピューティング能力を放棄できます。",
     "de-DE": "Während der Dateianalyse wird die CPU weiterhin ausgelastet sein. Wenn die Suche hängen bleibt, können Sie die Analysewarteschlange anhalten und die Rechenleistung dem aktuellen Vorgang überlassen.",
@@ -653,7 +664,18 @@
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(19433-19502)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(20017-20084)"
     ],
-    "$id": 35555
+    "$id": 35555,
+    "$reviewed": {
+      "ar-EG": "e5390620",
+      "de-DE": "5cc965e2",
+      "en-US": "71fedf82",
+      "es-ES": "91fd4f8b",
+      "fr-FR": "92becbad",
+      "ja-JP": "c54952bc",
+      "ko-KR": "b93a6aca",
+      "pt-PT": "5e9eccb6",
+      "ru-RU": "d995be31"
+    }
   },
   "文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作": {
     "en-US": "The CPU will continue to be occupied during file analysis. If there are lags in search, speech synthesis, file sorting, and file cleaning, you can pause the analysis queue and give up computing power to the current operation.",
@@ -846,7 +868,18 @@
     "fr-FR": "Les sous-titres en direct occupent le moteur local, veuillez réessayer plus tard",
     "ko-KR": "실시간 자막이 로컬 엔진을 사용하고 있습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27031-27053)"],
-    "$id": 35955
+    "$id": 35955,
+    "$reviewed": {
+      "ar-EG": "b3c408c5",
+      "de-DE": "6ff3e646",
+      "en-US": "6e90bdeb",
+      "es-ES": "362a3524",
+      "fr-FR": "b3a88eac",
+      "ja-JP": "1572ea67",
+      "ko-KR": "475bdda7",
+      "pt-PT": "e978ecd3",
+      "ru-RU": "d980a6c2"
+    }
   },
   "系统繁忙，请稍后再试": {
     "en-US": "The system is busy, please try again later",
@@ -3298,6 +3331,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -5221,14 +5255,25 @@
     "en-US": "Check whether the extension of the analyzed file in the current workspace is consistent with the real content",
     "es-ES": "Compruebe si la extensión del archivo analizado en el espacio de trabajo actual es coherente con el contenido real",
     "ar-EG": "تحقق مما إذا كان امتداد الملف الذي تم تحليله في مساحة العمل الحالية متوافقًا مع المحتوى الحقيقي",
-    "pt-PT": "Verifique se a extensão do arquivo analisado na área de trabalho atual é consistente com o conteúdo real",
+    "pt-PT": "Verifique se a extensão do ficheiro analisado na área de trabalho atual é consistente com o conteúdo real",
     "ru-RU": "Проверьте, соответствует ли расширение анализируемого файла в текущей рабочей области реальному содержимому.",
     "ja-JP": "現在のワークスペースで分析されたファイルの拡張子が実際の内容と一致しているかどうかを確認します",
     "de-DE": "Überprüfen Sie, ob die Erweiterung der analysierten Datei im aktuellen Arbeitsbereich mit dem tatsächlichen Inhalt übereinstimmt",
     "fr-FR": "Vérifier si l'extension du fichier analysé dans l'espace de travail actuel est cohérente avec le contenu réel",
     "ko-KR": "현재 작업공간에서 분석된 파일의 확장자가 실제 내용과 일치하는지 확인",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(13639-13668)"],
-    "$id": 35717
+    "$id": 35717,
+    "$reviewed": {
+      "ar-EG": "48f83692",
+      "de-DE": "fbf79ef6",
+      "en-US": "7a182ce5",
+      "es-ES": "4df6e7ae",
+      "fr-FR": "df95e9fc",
+      "ja-JP": "d937c30c",
+      "ko-KR": "b26299f8",
+      "pt-PT": "207f6811",
+      "ru-RU": "7720d23d"
+    }
   },
   "扩展名校准": {
     "en-US": "Extension calibration",
@@ -5241,7 +5286,18 @@
     "fr-FR": "Étalonnage des extensions",
     "ko-KR": "확장 교정",
     "$files": ["src/renderer/components/analysis/unified-queue/QueueTopBar.tsx(13768-13777)"],
-    "$id": 35721
+    "$id": 35721,
+    "$reviewed": {
+      "ar-EG": "46223286",
+      "de-DE": "26d06cb3",
+      "en-US": "289e22a3",
+      "es-ES": "38c18b67",
+      "fr-FR": "d7ff2e28",
+      "ja-JP": "d8512355",
+      "ko-KR": "30b95df9",
+      "pt-PT": "1a9726cb",
+      "ru-RU": "8093904f"
+    }
   },
   "分析太慢？切换引擎设置": {
     "en-US": "Analysis too slow? Switch engine settings",

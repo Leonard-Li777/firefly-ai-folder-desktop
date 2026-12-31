@@ -23,20 +23,36 @@
  * 判定逻辑集中于此，两处调用不再可能漂移。
  */
 /**
- * 空正文快捷方式（`.lnk`/`.url`）常见的 AI 幻觉描述模式。
- * 当存在有效 provenance 描述时，阻断这些幻觉串覆盖真实描述。
+ * 空正文快捷方式（`.lnk`/`.url`）与无内容文件常见的 AI 幻觉/占位描述模式。
+ * 阻断这些无信息占位串覆盖真实 provenance 描述或污染 `files.description` / 向量化文本。
  */
-const SHORTCUT_HALLUCINATION_RE =
+const SHORTCUT_HALLUCINATION_EXACT_RE =
   /^(?:指向未定义|未定义|信息不足|无法确定|未知目标|无有效描述|暂无描述|undefined|unknown\s*target|n\/a)$/i
 
+const SHORTCUT_HALLUCINATION_SUBSTR_RES: RegExp[] = [
+  /指向未定义/,
+  /未提供文件内容/,
+  /信息不足[。\s]*$/,
+  /快捷方式指向的链接[，,]?\s*内容为未定义/,
+  /快捷方式指向未指明/,
+  /快捷方式[，,]?\s*指向未(?:指定|命名|指明)的?主?程序/,
+  /快捷方式[，,]?\s*指向未知(?:程序|目标)/,
+  /快捷方式指向.*?(?:但具体(?:名称|内容)(?:未提供|未知)|内容为未提供)/,
+  /可执行文件的快捷方式[，,]?指向未(?:提供|指明)/,
+  /未知文件[，,]?未提供/,
+  /内容为(?:空|未知|未定义|未提供)[。\s]*$/,
+  /^仅显示名称(?:为|与大小)/,
+  /^可执行文件的快捷方式[，,]?大小为/
+]
+
 /**
- * 判断 AI 生成的描述是否属于无依据幻觉串。
+ * 判断 AI 生成的描述是否属于无依据幻觉/占位串。
  */
 export function isHallucinatedFileDescription(desc?: string | null): boolean {
   const t = (desc ?? '').trim()
   if (!t) return false
-  if (SHORTCUT_HALLUCINATION_RE.test(t)) return true
-  return t.includes('指向未定义')
+  if (SHORTCUT_HALLUCINATION_EXACT_RE.test(t)) return true
+  return SHORTCUT_HALLUCINATION_SUBSTR_RES.some(re => re.test(t))
 }
 
 export function resolveFileDescription(params: {

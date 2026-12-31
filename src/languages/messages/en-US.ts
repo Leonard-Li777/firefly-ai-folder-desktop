@@ -11144,9 +11144,8 @@ export default {
   '35236': 'Universal offline translation',
   '35237':
     '[Bilingual subtitles for videos and multi-language translation of documents] Built-in local offline translation model supports watching bilingual subtitles while playing foreign language videos and multi-language translation of documents. It is recommended to have 16GB of memory and a core or independent graphics card to obtain a real-time bilingual experience; an ordinary computer can also perform offline translation in the background.',
-  '35238':
-    'Recommended 16GB memory · Core display / independent display can translate in real time',
-  '35239': 'Current area',
+  '35238': 'Recommended 16 GB RAM · Integrated/discrete GPU for real-time translation',
+  '35239': 'Current region',
   '35240': '{panel}Loading failed',
   '35241': 'Interface module loading failed',
   '35242':
@@ -11281,7 +11280,7 @@ export default {
   '35373': '{panel}Exception occurred',
   '35374':
     '{panel}An unexpected error occurred during rendering, and other functional areas are not affected.',
-  '35375': 'An unexpected error was encountered while applying rendering.',
+  '35375': 'An unexpected error occurred while rendering the app.',
   '35376': 'Click "Retry" to try to restore the current interface',
   '35377':
     'If the problem occurs repeatedly, you can click "Refresh Page" or restart the application, and expand the "Error Details" troubleshooting',
@@ -11296,7 +11295,7 @@ export default {
   '35385':
     'The "Universal Offline Translation" plug-in has not been installed. Once installed, text and subtitles can be translated locally offline.',
   '35387':
-    'The text exceeds the maximum single supported length of the current model ({max} words). Only the first {max} words are translated. More translations and incremental translations are not supported at the moment.',
+    "The text exceeds the current model's maximum single-pass length ({max} characters). Only the first {max} characters were translated; further and incremental translation are not supported yet.",
   '35388': 'Calling local translation model...',
   '35390': 'Copy translation',
   '35393': 'Recognizing and translating subtitles in real time...',
@@ -11314,11 +11313,11 @@ export default {
   '35414': 'Big',
   '35477': 'Subtitle interval',
   '35479':
-    '[Real-time bilingual subtitles online] Supports local real-time generation of bilingual subtitles when playing videos in foreign languages ​​or without subtitles, making language recognition and translation more accurate and faster; supports intelligent coexistence of graphics cards and automatic recovery from exceptions, and the component prompts below the player can be closed at any time',
+    '[Real-time bilingual subtitles online] Supports local real-time generation of bilingual subtitles when playing videos in foreign languages or without subtitles, making language recognition and translation more accurate and faster; supports intelligent coexistence of graphics cards and automatic recovery from exceptions, and the component prompts below the player can be closed at any time',
   '35480':
-    '[Major upgrade of intelligent clustering and organization] Newly revised organization mode selection page, intelligent clustering supports batch continuation of very large directories and clear progress prompts; a new drag-and-drop file inline preview is added to the completion page, and the AI ​​engine is automatically found to make up time with one click, and the analysis queue automatically gives way during organization without competing for computing power',
+    '[Major upgrade of intelligent clustering and organization] Newly revised organization mode selection page, intelligent clustering supports batch continuation of very large directories and clear progress prompts; a new drag-and-drop file inline preview is added to the completion page, and the AI engine is automatically found to make up time with one click, and the analysis queue automatically gives way during organization without competing for computing power',
   '35481':
-    '[Site-wide novice guidance is online] 28 new serial number guidances have been added to 10 core pages (covering video timeline, summary voice reading, organization and handover, and virtual directory layout), using mutually exclusive display and light jumping reminders, and automatically avoiding and not blocking when opening the plug-in center',
+    '[Onboarding Guide Launched] Added 28 numbered onboarding tips across 10 core pages (covering the video timeline, summary read-aloud, organization handoff, and virtual directory layout) with mutually exclusive display, subtle bounce cues, and automatic avoidance when opening the Plugin Center.',
   '35482':
     '[Audio and video enhancement and unified queue] Upgrade the unified analysis queue with four tabs. The audio and video enhancement splits the dual queues to start independently and displays the segment progress and time consumption in real time. It supports automatic fault-tolerant repair of damaged video slices. Double-click the bottom bar progress bar to quickly close the queue.',
   '35483':
@@ -11326,13 +11325,13 @@ export default {
   '35484':
     '[Startup speed-up and idle power saving] Comprehensively optimize the main interface startup, large directory scrolling and database reading and writing speed, automatically sleep when idle to release resources, significantly reducing background occupancy',
   '35485':
-    '[Individual graphics perception and low-profile friendliness] Intelligent coordination of graphics coexistence and analysis makes way when playing subtitles or running operations, and optimizes the stability of standby and multi-graphics card detection. Low-profile computers and devices without independent graphics cards run more smoothly.',
+    '[Discrete GPU Awareness & Low-Spec Friendly] Intelligently coordinates VRAM coexistence and pauses analysis during subtitle playback or file organization, and improves standby and multi-GPU detection stability for smoother performance on low-spec PCs and systems without a discrete GPU.',
   '35486':
-    '[Cleaner view and more accurate search] Close the list grouping to the view display setting pop-up window, and the toolbar is simpler; comprehensively improve the recall weight of real file names in global search, and optimize the accuracy of file type classification and sensitive content determination',
+    '[Cleaner View & More Accurate Search] Moved list grouping into the View Display Settings popover for a cleaner toolbar; boosted global search recall weight for actual filenames, and improved file type classification and sensitive content detection accuracy.',
   '35487':
-    '[Engine replacement and downloading are more stable] Fixed engine hot update crashes and partial startup crashes, enhanced automatic retry of temporary download failures, model recognition isolation and multi-platform installation package compatibility, and made log diagnosis more accurate',
+    '[Engine Updates & More Reliable Downloads] Fixed engine hot-update crashes and startup crashes, strengthened automatic retry for transient download failures, model recognition isolation, and multi-platform installer compatibility, with sharper log diagnostics.',
   '35488':
-    '[Comprehensive calibration of multi-language experience] Added complete statements for 10 languages ​​in the Microsoft App Store, optimized the analysis queue header and multiple interface prompts, and fixed the details of translation display and language name display.',
+    '[Calibrated Multi-Language Experience] Added complete 10-language declarations for the Microsoft Store, refined the analysis queue header and UI prompts, and fixed translation display and language name details.',
   '35498': 'Old plugin directory cleaned up, freeing {size} of space',
   '35552': 'The current version only uses local search engines',
   '35553':
@@ -11388,11 +11387,11 @@ export default {
   '35598':
     'Firefly Qianxun is developed by an independent developer (seaeye) and is still evolving. We welcome communication and feedback at any time.',
   '35599': '© 2026 Firefly Qianxun. All rights reserved.',
-  '35600': 'The same author’s flagship artifact · Firefly AI Folder',
+  '35600': 'Flagship tool by the same author · Firefly AI Folder',
   '35601': 'Open source and free',
   '35602': 'Learn more',
   '35603':
-    'In addition, the author also spent two years working full-time to independently polish the high-end file organization tool "Firefly AI Folder". In addition to fully including all the functions of Hotaru Core Chihiro, it also further provides:',
+    'In addition, the author also spent two years working full-time to independently polish the high-end file organization tool "Firefly AI Folder". In addition to fully including all the functions of Firefly Qianxun, it also further provides:',
   '35604': '3 hours long video with full search and bilingual subtitles',
   '35605': 'Supports complete retrieval of up to 3 hours of video content with bilingual subtitles',
   '35606': 'More natural and complete intelligent file names and file descriptions',
@@ -11416,7 +11415,7 @@ export default {
   '35621': 'Support exporting to real directory',
   '35622':
     'One-click implementation to organize the solution into a real directory, giving you a clean desktop and download directory',
-  '35623': '：',
+  '35623': ':',
   '35624':
     'Interface style, global exclusion rules, minimum unit identification and storage energy saving',
   '35625': 'Local storage is initializing. Please wait a moment and click Retry.',
@@ -11763,7 +11762,7 @@ export default {
   '35948': 'Learn about the full version of Firefly AI Folder',
   '35949': 'Compare all capabilities of the full version',
   '35950': 'Firefly AI Folder',
-  '35951': 'Firefly Chihiro',
+  '35951': 'Firefly Qianxun',
   '35955': 'Live subtitles are occupying the local engine, please try again later',
   '35956':
     'It is currently a saved draft. If you need to re-filter and categorize according to the passing score, please click "Refresh" in the upper right corner to recalculate the matching degree.',
@@ -11820,10 +11819,10 @@ export default {
   '36023':
     '[Automatically convert recordings and videos to text] Understand the spoken content in videos and recordings and extract original subtitles. You can directly search for "who said a certain sentence" (original subtitles and bilingual subtitles are required). Lightweight and efficient, it can run smoothly on an ordinary computer.',
   '36024':
-    'Firefly Chihiro v{version} has been downloaded. You can restart the update immediately or apply it automatically at the next startup.',
+    'Firefly Qianxun v{version} has been downloaded. You can restart the update immediately or apply it automatically at the next startup.',
   '36025':
     'Understand the spoken content in audio and video and convert it into text subtitles. You can search files directly by dialogue (original subtitles and bilingual subtitles are required).',
-  '36026': 'Chihiro Hotaru - Update Log',
+  '36026': 'Firefly Qianxun - Update Log',
   '36027': 'Open the installation package to complete the update',
   '36028':
     'Understand the spoken content in video and audio recordings, and automatically generate sentence-by-sentence text lines (original language subtitles and bilingual subtitles are required)',
@@ -11831,6 +11830,10 @@ export default {
     'Automatically convert speech and video speech into text for easy direct search and organization (original language subtitles and bilingual subtitles are required)',
   '36030':
     'Understand the dialogue in videos and recordings and extract subtitles. You can directly find the corresponding video by lines (original subtitles and bilingual subtitles are required)',
+  '36032': 'Expand remaining {count} plans',
+  '36033': 'Preparing file semantic features ({completed}/{total})...',
+  '36034': 'Preparing file semantic features...',
+  '36035': 'Warming up file vectors ({completed}/{total}) in batches...',
   '36036':
     'Global default atomic unit recognition toggle and prompt (can be overridden per workspace directory)',
   '36037': 'Failed to save minimum unit recognition toggle',
@@ -11840,6 +11843,7 @@ export default {
   '36041': 'Global default prompt configured',
   '36042':
     'Independently control the minimum unit recognition toggle and prompt for the current working directory, overriding workflow defaults and global settings',
+  '36043': 'Computing semantic clustering structure ({completed}/{total})...',
   '36044': 'Restore global default',
   '36045':
     'Directories identified as a minimum unit are processed as a single item to avoid fragmented analysis results; changes are saved automatically.',
@@ -11848,13 +11852,17 @@ export default {
   '36047':
     'Minimum unit recognition is turned off; the custom unit recognition prompt is currently inactive.',
   '36048': 'Minimum unit off',
+  '36049': 'Computing semantic clustering structure...',
+  '36050': 'Smart calibrating directory boundaries ({completed}/{total})...',
   '36052': 'UI/UX design library',
+  '36054': 'Smartly calibrating directory boundaries...',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',
   '36067': '03-Delivery documentation',
   '36069': '01-Archive screenshots of competing products',
   '36070': '02-Design inspiration collection',
   '36071': '03-Industry case reference',
+  '36074': 'Cancel calculation',
   '36076': 'Core business module',
   '36077': 'Public component library',
   '36078': 'Utility function',
@@ -11868,6 +11876,8 @@ export default {
   '36087': 'CI-CD configuration',
   '36089': 'Build product',
   '36090': 'Version release package',
+  '36091': 'Preparing to classify...',
+  '36092': 'Categorizing files quickly ({current}/{total})...',
   '36114': 'Deployment checklist',
   '36116': '01-Unit test report',
   '36117': '02-E2E test report',

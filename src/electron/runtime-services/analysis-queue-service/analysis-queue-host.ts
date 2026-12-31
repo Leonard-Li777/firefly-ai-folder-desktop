@@ -547,9 +547,11 @@ export function installAnalysisCanonicalMaintenance(options?: {
       `[CanonicalMaintenance] 监听注册失败（不影响分析队列）: ${err?.message ?? err}`
     )
   }
-  // 启动后回填：先探空 ready 行（向量被删除但 state 未失效的场景），再有界回填
+  // 启动后回填：先对存量 .lnk/.url 执行版本化幂等轻量修复（清理幻觉描述并回填 provenance），
+  // 再探空 ready 行（向量被删除但 state 未失效的场景），最后有界回填
   void (async () => {
     try {
+      await canonicalMaintenanceService.runShortcutRepairIfNeeded()
       await canonicalMaintenanceService.probeReadyRowsForMissingVectors()
       const solidified = await canonicalMaintenanceService.runBackfill()
       if (solidified > 0) {

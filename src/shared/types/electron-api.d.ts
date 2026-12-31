@@ -1036,12 +1036,13 @@ declare global {
           callback: (progress: {
             taskId: string
             batchSeq: number
-            phase: 'prewarm' | 'clustering'
+            phase: 'prepare' | 'prewarm' | 'clustering' | 'refining'
             completed: number
             total: number
           }) => void
         ) => () => void
         smartClusterHac: (params: {
+          taskId?: string
           workspaceId?: number
           workspaceDirectoryPath?: string
           fileIds?: number[]
@@ -1068,6 +1069,7 @@ declare global {
             | 'jit_partial_timeout'
             | 'client_timeout'
             | 'insufficient_files'
+            | 'cancelled'
             | 'engine_error'
           resumable?: boolean
           jitProgress?: { completed: number; total: number; remaining: number }
@@ -1097,7 +1099,7 @@ declare global {
           callback: (progress: {
             taskId: string
             batchSeq: number
-            phase: 'prewarm' | 'clustering'
+            phase: 'prepare' | 'prewarm' | 'clustering' | 'refining'
             completed: number
             total: number
           }) => void

@@ -8,7 +8,7 @@ import type {
 /**
  * 开源构建最小降级存根（`@pro/clustering/dimension-tree-snapshot-helper`，真实实现位于 `apps/desktop/pro/src/clustering/`）
  */
-export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v4'
+export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v5'
 export const DIMENSION_TREE_SNAPSHOT_MAX_BYTES = 4 * 1024 * 1024
 
 /**

@@ -105,6 +105,12 @@ export function useOrganizeExecution({
 
     const unsubProgress = window.electronAPI!.virtualDirectory.onReorganizeProgress(
       (progress: any) => {
+        // 极速余弦归类阶段由 onCosineProgress 按 taskId 独占驱动进度，
+        // 忽略同阶段或并发预览任务经 legacy 通道广播的 prepare / matching:x/y，杜绝双通道闪动
+        if (activeCosineTaskIdRef.current) {
+          return
+        }
+
         setProgressInfo({
           current: progress.currentStep || 0,
           total: progress.totalSteps || 1,
@@ -257,19 +263,60 @@ export function useOrganizeExecution({
         const cosineTaskId = `cosine-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
         activeCosineTaskIdRef.current = cosineTaskId
         let lastBatchSeq = -1
+        let lastCompletedFiles = 0
+        let lastPhaseRank = -1
+        const getPhaseRank = (phase?: string): number | null => {
+          if (phase === 'done') return 2
+          if (phase === 'matching') return 1
+          if (phase === 'prepare') return 0
+          return null
+        }
+        setProgressInfo({
+          current: 0,
+          total: Math.max(fileIds.length, 1),
+          message: t('正在准备归类...')
+        })
         const unsubCosineProgress = window.electronAPI?.organizeRealDirectory?.onCosineProgress?.(
           (evt: any) => {
             if (!evt || evt.taskId !== cosineTaskId) return
-            const seq = typeof evt.batchSeq === 'number' ? evt.batchSeq : -1
+            const seq =
+              typeof evt.batchSeq === 'number' && Number.isFinite(evt.batchSeq) ? evt.batchSeq : -1
             if (seq >= 0 && seq <= lastBatchSeq) return
+            const incomingRank = getPhaseRank(evt.phase)
+            if (incomingRank !== null && incomingRank < lastPhaseRank && evt.status !== 'paused') {
+              return
+            }
             if (seq >= 0) lastBatchSeq = seq
+            const total = Math.max(
+              typeof evt.totalFiles === 'number' && Number.isFinite(evt.totalFiles)
+                ? evt.totalFiles
+                : fileIds.length,
+              1
+            )
+            const rawCompleted =
+              typeof evt.processedFiles === 'number' && Number.isFinite(evt.processedFiles)
+                ? evt.processedFiles
+                : typeof evt.completedFiles === 'number' && Number.isFinite(evt.completedFiles)
+                  ? evt.completedFiles
+                  : lastCompletedFiles
+            const nextCurrent = Math.min(total, Math.max(lastCompletedFiles, rawCompleted))
+            lastCompletedFiles = nextCurrent
+            if (evt.status !== 'paused' && incomingRank !== null) {
+              lastPhaseRank = Math.max(lastPhaseRank, incomingRank)
+            }
+            const message =
+              evt.status === 'paused'
+                ? t('已暂停')
+                : lastPhaseRank <= 0 && nextCurrent === 0
+                  ? t('正在准备归类...')
+                  : t('正在极速归类文件 ({current}/{total})...', {
+                      current: nextCurrent,
+                      total
+                    })
             setProgressInfo({
-              current: typeof evt.completedFiles === 'number' ? evt.completedFiles : 0,
-              total: Math.max(
-                typeof evt.totalFiles === 'number' ? evt.totalFiles : fileIds.length,
-                1
-              ),
-              message: evt.status === 'paused' ? t('已暂停') : t('正在极速归类文件...')
+              current: nextCurrent,
+              total,
+              message
             })
           }
         )

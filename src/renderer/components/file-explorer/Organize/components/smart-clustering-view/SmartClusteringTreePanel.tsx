@@ -15,10 +15,79 @@ export type SmartClusteringFailureReason =
   | 'insufficient_files'
   | 'engine_error'
 
+export type SmartClusteringProgressPhase = 'prepare' | 'prewarm' | 'clustering' | 'refining'
+
+export interface SmartClusteringLiveProgress {
+  phase: SmartClusteringProgressPhase
+  completed: number
+  total: number
+}
+
 export interface SmartClusteringJitProgress {
   completed: number
   total: number
   remaining: number
+}
+
+function computeSmartClusteringPercent(progress?: SmartClusteringLiveProgress | null): number {
+  if (!progress) return 6
+  const safeTotal =
+    typeof progress.total === 'number' && Number.isFinite(progress.total) && progress.total > 0
+      ? progress.total
+      : 0
+  const safeCompleted =
+    typeof progress.completed === 'number' && Number.isFinite(progress.completed)
+      ? Math.max(0, progress.completed)
+      : 0
+  const ratio = safeTotal > 0 ? Math.max(0, Math.min(1, safeCompleted / safeTotal)) : 0
+  switch (progress.phase) {
+    case 'prepare':
+      return Math.round(4 + ratio * 8) // 4% -> 12%
+    case 'prewarm':
+      return Math.round(12 + ratio * 64) // 12% -> 76%（真实分批向量化主耗时区间）
+    case 'clustering':
+      return safeTotal > 0 && safeCompleted > 0
+        ? Math.round(76 + ratio * 12) // 76% -> 88%
+        : 78
+    case 'refining':
+      return Math.round(88 + ratio * 10) // 88% -> 98%
+    default:
+      return 8
+  }
+}
+
+function resolveSmartClusteringPhaseLabel(progress?: SmartClusteringLiveProgress | null): string {
+  if (!progress) return t('正在智能整理目录...')
+  switch (progress.phase) {
+    case 'prepare':
+      return progress.total > 0
+        ? t('正在准备文件语义特征 ({completed}/{total})...', {
+            completed: progress.completed,
+            total: progress.total
+          })
+        : t('正在准备文件语义特征...')
+    case 'prewarm':
+      return t('正在分批预热文件向量 ({completed}/{total})...', {
+        completed: progress.completed,
+        total: progress.total
+      })
+    case 'clustering':
+      return progress.total > 0 && progress.completed > 0
+        ? t('正在计算语义聚类结构 ({completed}/{total})...', {
+            completed: progress.completed,
+            total: progress.total
+          })
+        : t('正在计算语义聚类结构...')
+    case 'refining':
+      return progress.total > 0
+        ? t('正在智能校准目录边界 ({completed}/{total})...', {
+            completed: progress.completed,
+            total: progress.total
+          })
+        : t('正在智能校准目录边界...')
+    default:
+      return t('正在智能整理目录...')
+  }
 }
 
 export interface SmartClusteringTreePanelProps {
@@ -26,6 +95,10 @@ export interface SmartClusteringTreePanelProps {
   summary: string
   durationMs: number
   isGenerating: boolean
+  /** 实时阶段进度（由主进程 smart-cluster-progress 推送） */
+  clusterProgress?: SmartClusteringLiveProgress | null
+  /** 取消当前聚类计算 */
+  onCancelClustering?: () => void
   isPolishing: boolean
   isLlmReady: boolean
   hasPinnedFiles: boolean
@@ -63,6 +136,8 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
   summary,
   durationMs,
   isGenerating,
+  clusterProgress = null,
+  onCancelClustering,
   isPolishing,
   isLlmReady,
   hasPinnedFiles,
@@ -86,14 +161,28 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
   onMoveNodeOrFile,
   onUnpinFile
 }) => {
+  const [elapsedSec, setElapsedSec] = React.useState(0)
+  React.useEffect(() => {
+    if (!isGenerating) {
+      setElapsedSec(0)
+      return
+    }
+    const startedAt = Date.now()
+    const timer = window.setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - startedAt) / 1000))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [isGenerating])
+
+  const progressPercent = computeSmartClusteringPercent(clusterProgress)
+  const progressLabel = resolveSmartClusteringPhaseLabel(clusterProgress)
+
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-card/40">
       {/* 顶部工具栏与统计 */}
       <div className="h-14 px-6 border-b border-border/60 flex items-center justify-between shrink-0 bg-background/80 backdrop-blur-xs">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="text-sm font-bold text-foreground truncate">
-            {t('生成结果目录树')}
-          </span>
+          <span className="text-sm font-bold text-foreground truncate">{t('生成结果目录树')}</span>
           {summary && (
             <Badge variant="secondary" className="text-[11px] font-normal truncate max-w-md">
               {summary}
@@ -163,15 +252,51 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
             content: (
               <div className="h-full w-full flex-1 min-w-0 overflow-y-auto p-4 md:p-6 relative">
                 {isGenerating ? (
-                  <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground">
+                  <div className="h-full flex flex-col items-center justify-center space-y-4 py-20 text-muted-foreground">
                     <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
-                    <p className="text-sm font-medium">{t('正在智能整理目录...')}</p>
+                    <div className="w-full max-w-sm space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span
+                          className="font-medium text-foreground truncate pr-2"
+                          title={progressLabel}
+                        >
+                          {progressLabel}
+                        </span>
+                        <span className="tabular-nums text-muted-foreground shrink-0 whitespace-nowrap">
+                          {progressPercent}%{elapsedSec > 0 ? ` · ${elapsedSec}s` : ''}
+                        </span>
+                      </div>
+                      <div
+                        className="h-2 w-full rounded-full bg-muted overflow-hidden"
+                        role="progressbar"
+                        aria-valuenow={progressPercent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className="h-full rounded-full bg-primary transition-all duration-300 ease-out"
+                          style={{ width: `${progressPercent}%` }}
+                        />
+                      </div>
+                    </div>
                     <OrganizeComputeYieldHint className="max-w-lg text-center" />
+                    {onCancelClustering && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-3 text-xs shrink-0 whitespace-nowrap"
+                        onClick={onCancelClustering}
+                      >
+                        <MaterialIcon icon="close" className="text-sm mr-1" />
+                        {t('取消计算')}
+                      </Button>
+                    )}
                   </div>
                 ) : errorMsg || failureReason ? (
                   (() => {
                     const isPartialResumable = resumable === true && Boolean(jitProgress)
-                    const isClientTimeout = !isPartialResumable && failureReason === 'client_timeout'
+                    const isClientTimeout =
+                      !isPartialResumable && failureReason === 'client_timeout'
                     const isResumableCard = isPartialResumable || isClientTimeout
                     const cardTitle = isPartialResumable
                       ? t('本批文件较多，尚未全部整理完')
@@ -185,7 +310,9 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
                             jitProgress
                           )
                         : isClientTimeout
-                          ? t('已完成的部分准备工作已临时保留，点击「继续生成」可接着上批进度继续。')
+                          ? t(
+                              '已完成的部分准备工作已临时保留，点击「继续生成」可接着上批进度继续。'
+                            )
                           : failureReason === 'insufficient_files'
                             ? t(
                                 '当前已分析的文件数量不足，暂无法自动分组，请先等待文件分析完成或增加勾选文件后再试。'
@@ -225,10 +352,7 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
                     {isPolishing && <OrganizeComputeYieldHint />}
                     {qualityGuidanceHint && (
                       <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                        <MaterialIcon
-                          icon="lightbulb"
-                          className="text-sm text-primary shrink-0"
-                        />
+                        <MaterialIcon icon="lightbulb" className="text-sm text-primary shrink-0" />
                         <span>{qualityGuidanceHint}</span>
                       </div>
                     )}

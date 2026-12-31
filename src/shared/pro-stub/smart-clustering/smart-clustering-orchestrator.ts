@@ -57,7 +57,7 @@ export type SmartClusteringFailureReason =
   | 'engine_error'
 
 export interface SmartClusteringProgressEvent {
-  phase: 'prewarm' | 'clustering'
+  phase: 'prepare' | 'prewarm' | 'clustering' | 'refining'
   completed: number
   total: number
 }
@@ -109,6 +109,8 @@ export interface SmartClusteringOptions {
   signal?: AbortSignal
   onProgress?: (progress: SmartClusteringProgressEvent) => void
   onSessionCreated?: (sessionId: string) => void
+  prewarmTriggerThreshold?: number
+  prewarmBatchSize?: number
 }
 
 export interface SmartClusteringOrchestratorDeps {

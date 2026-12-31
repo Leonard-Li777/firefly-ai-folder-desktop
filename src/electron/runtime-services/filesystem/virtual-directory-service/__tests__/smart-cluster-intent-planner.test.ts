@@ -177,12 +177,54 @@ describe('buildIntentAxisDirectoryTree 显式轴 + 簇内 HAC 混合编排', () 
 
   it('残余主题 HAC 保留多级目录深度并严格受子目录数上限约束', async () => {
     const yearFiles: IntentFileRecord[] = [
-      { id: 1, fileFingerprint: 'f1', name: 'a.pdf', rawName: 'a.pdf', path: 'C:\\w\\a.pdf', createdAt: '2026-01-01' },
-      { id: 2, fileFingerprint: 'f2', name: 'b.pdf', rawName: 'b.pdf', path: 'C:\\w\\b.pdf', createdAt: '2026-01-02' },
-      { id: 3, fileFingerprint: 'f3', name: 'c.pdf', rawName: 'c.pdf', path: 'C:\\w\\c.pdf', createdAt: '2026-01-03' },
-      { id: 4, fileFingerprint: 'f4', name: 'd.pdf', rawName: 'd.pdf', path: 'C:\\w\\d.pdf', createdAt: '2026-01-04' },
-      { id: 5, fileFingerprint: 'f5', name: 'e.pdf', rawName: 'e.pdf', path: 'C:\\w\\e.pdf', createdAt: '2026-01-05' },
-      { id: 6, fileFingerprint: 'f6', name: 'f.pdf', rawName: 'f.pdf', path: 'C:\\w\\f.pdf', createdAt: '2026-01-06' }
+      {
+        id: 1,
+        fileFingerprint: 'f1',
+        name: 'a.pdf',
+        rawName: 'a.pdf',
+        path: 'C:\\w\\a.pdf',
+        createdAt: '2026-01-01'
+      },
+      {
+        id: 2,
+        fileFingerprint: 'f2',
+        name: 'b.pdf',
+        rawName: 'b.pdf',
+        path: 'C:\\w\\b.pdf',
+        createdAt: '2026-01-02'
+      },
+      {
+        id: 3,
+        fileFingerprint: 'f3',
+        name: 'c.pdf',
+        rawName: 'c.pdf',
+        path: 'C:\\w\\c.pdf',
+        createdAt: '2026-01-03'
+      },
+      {
+        id: 4,
+        fileFingerprint: 'f4',
+        name: 'd.pdf',
+        rawName: 'd.pdf',
+        path: 'C:\\w\\d.pdf',
+        createdAt: '2026-01-04'
+      },
+      {
+        id: 5,
+        fileFingerprint: 'f5',
+        name: 'e.pdf',
+        rawName: 'e.pdf',
+        path: 'C:\\w\\e.pdf',
+        createdAt: '2026-01-05'
+      },
+      {
+        id: 6,
+        fileFingerprint: 'f6',
+        name: 'f.pdf',
+        rawName: 'f.pdf',
+        path: 'C:\\w\\f.pdf',
+        createdAt: '2026-01-06'
+      }
     ]
     const mockRunHac = vi.fn(async () => ({
       clusters: [
@@ -217,5 +259,98 @@ describe('buildIntentAxisDirectoryTree 显式轴 + 簇内 HAC 混合编排', () 
     })
     expect(cappedRes.directories[0].subdirectories.length).toBe(2)
     expect(cappedRes.directories[0].fileCount).toBe(6)
+  })
+
+  it('平铺目录下“按项目与设计稿归档”仅单次调用完整深度 HAC（禁止 1+N 串行子桶爆炸）且防止同名嵌套', async () => {
+    const desktopFiles: IntentFileRecord[] = Array.from({ length: 8 }, (_, i) => ({
+      id: i + 1,
+      fileFingerprint: `d${i + 1}`,
+      name: `file_${i + 1}.png`,
+      rawName: `file_${i + 1}.png`,
+      path: `F:\\lilun\\Desktop\\file_${i + 1}.png`,
+      createdAt: '2026-02-23'
+    }))
+
+    const mockRunHac = vi.fn(async () => ({
+      clusters: [
+        {
+          fingerprints: ['d1', 'd2', 'd3', 'd4'],
+          folderName: '李伦',
+          path: ['李伦', '不同', '李伦']
+        },
+        { fingerprints: ['d5', 'd6', 'd7', 'd8'], folderName: '设计稿', path: ['设计稿', '界面'] }
+      ],
+      unclassifiedFiles: []
+    }))
+
+    const res = await buildIntentAxisDirectoryTree({
+      intent: parseSmartClusterIntent('按项目与设计稿归档'),
+      files: desktopFiles,
+      maxDepth: 3,
+      maxRootDirectories: 20,
+      maxSubdirectories: 12,
+      runHacOnFingerprints: mockRunHac
+    })
+
+    // 关键性能回归：仅触发 1 次全深度 HAC，而非 1 + N 次串行子桶调用
+    expect(mockRunHac).toHaveBeenCalledTimes(1)
+    expect(mockRunHac).toHaveBeenCalledWith(expect.any(Array), '设计稿', 3, 20)
+
+    // 关键结构回归：禁止祖先同名嵌套（李伦 -> 不同 -> 李伦 必须折叠为 李伦 -> 不同）
+    const lilunNode = res.directories.find(d => d.name === '李伦')
+    expect(lilunNode).toBeDefined()
+    expect(lilunNode!.fileCount).toBe(4)
+    expect(lilunNode!.subdirectories.map(s => s.name)).toEqual(['不同'])
+    expect(lilunNode!.subdirectories[0].subdirectories).toEqual([])
+    expect(lilunNode!.subdirectories[0].files.length).toBe(4)
+  })
+
+  it('硬轴子树挂载 HAC 时严格消除与父目录同名的嵌套节点且文件 100% 守恒', async () => {
+    const projectFiles: IntentFileRecord[] = [
+      { id: 1, fileFingerprint: 'p1', name: 'a.png', rawName: 'a.png', path: 'C:\\w\\李伦\\a.png' },
+      { id: 2, fileFingerprint: 'p2', name: 'b.png', rawName: 'b.png', path: 'C:\\w\\李伦\\b.png' },
+      { id: 3, fileFingerprint: 'p3', name: 'c.png', rawName: 'c.png', path: 'C:\\w\\李伦\\c.png' },
+      { id: 4, fileFingerprint: 'p4', name: 'd.png', rawName: 'd.png', path: 'C:\\w\\李伦\\d.png' },
+      {
+        id: 5,
+        fileFingerprint: 'p5',
+        name: 'e.png',
+        rawName: 'e.png',
+        path: 'C:\\w\\设计项目\\e.png'
+      },
+      {
+        id: 6,
+        fileFingerprint: 'p6',
+        name: 'f.png',
+        rawName: 'f.png',
+        path: 'C:\\w\\设计项目\\f.png'
+      }
+    ]
+
+    const mockRunHac = vi.fn(async () => ({
+      clusters: [
+        { fingerprints: ['p1', 'p2'], folderName: '李伦', path: ['不同', '李伦'] },
+        { fingerprints: ['p3', 'p4'], folderName: '李伦', path: ['李伦'] }
+      ],
+      unclassifiedFiles: []
+    }))
+
+    const res = await buildIntentAxisDirectoryTree({
+      intent: parseSmartClusterIntent('按项目与设计稿归档'),
+      files: projectFiles,
+      maxDepth: 3,
+      maxRootDirectories: 10,
+      maxSubdirectories: 10,
+      runHacOnFingerprints: mockRunHac
+    })
+
+    const lilun = res.directories.find(d => d.name === '李伦')
+    expect(lilun).toBeDefined()
+    expect(lilun!.fileCount).toBe(4)
+    // p1/p2 的 ['不同', '李伦'] 折叠为 ['不同']；p3/p4 的 ['李伦'] 直接挂回父节点李伦，绝不出现 李伦/李伦 或 李伦/不同/李伦
+    expect(lilun!.subdirectories.map(s => s.name)).toEqual(['不同'])
+    expect(lilun!.subdirectories[0].subdirectories).toEqual([])
+    expect(lilun!.subdirectories[0].files.length).toBe(2)
+    expect(lilun!.files.length).toBe(2)
   })
 })

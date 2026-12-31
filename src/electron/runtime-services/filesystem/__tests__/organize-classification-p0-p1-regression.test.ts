@@ -23,7 +23,14 @@ vi.mock('../../ai/decision-runtime-singleton', () => ({
   })
 }))
 
-import { arbitrateOrganizeGrayZoneWithDecision } from '../organize-vector-match-orchestrator'
+import {
+  arbitrateOrganizeGrayZoneWithDecision,
+  DECISION_ORGANIZE_DEGRADED_MAX_GRAY_ITEMS,
+  DECISION_ORGANIZE_GLOBAL_MAX_GRAY_ITEMS,
+  DECISION_ORGANIZE_LISTWISE_MAX_GRAY_ITEMS,
+  resolveDecisionTaskFrozenSnapshot,
+  sanitizeDecisionFileDescription
+} from '../organize-vector-match-orchestrator'
 
 const DOMAIN_KEYWORDS = {
   document: ['文档', '报表', '总结', 'document', 'report'],
@@ -159,23 +166,32 @@ describe('P0/P1 文件归类错分根治回归测试', () => {
       4: { fileId: 4, candidates: matches[4], topScore: 0.52, isUnclassified: false }
     }
 
-    const mockedAnswers: Record<string, { choiceKey: string; confidence: number }> = {
-      q_0: { choiceKey: 'opt_1', confidence: 0.88 },
-      q_1: { choiceKey: 'opt_1', confidence: 0.91 },
-      q_2: { choiceKey: 'opt_1', confidence: 0.84 },
-      q_3: { choiceKey: DECISION_ESCAPE_OPTION_KEY, confidence: 0.79 }
+    const mockedAnswersByFileId: Record<number, { choiceKey: string; confidence: number }> = {
+      1: { choiceKey: 'opt_1', confidence: 0.88 },
+      2: { choiceKey: 'opt_1', confidence: 0.91 },
+      3: { choiceKey: 'opt_1', confidence: 0.84 },
+      4: { choiceKey: DECISION_ESCAPE_OPTION_KEY, confidence: 0.79 }
     }
     mockBatchEvaluate.mockImplementation(
-      async (_state: unknown, questions: Array<{ id: string }>) => {
+      async (_state: unknown, questions: Array<{ id: string; instructions?: string }>) => {
         const answers: Record<string, unknown> = {}
         for (const q of questions) {
-          const picked = mockedAnswers[q.id]
+          const idMatch = q.instructions?.match(/file (\d+)/)
+          const fId = idMatch ? Number(idMatch[1]) : -1
+          const picked = mockedAnswersByFileId[fId]
           if (picked) {
+            const remainder = Math.max(0, Number(((1 - picked.confidence) / 2).toFixed(4)))
+            const probabilities: Record<string, number> = {
+              opt_0: remainder,
+              opt_1: remainder,
+              [DECISION_ESCAPE_OPTION_KEY]: remainder,
+              [picked.choiceKey]: picked.confidence
+            }
             answers[q.id] = {
               questionId: q.id,
               type: 'choice',
               choiceKey: picked.choiceKey,
-              probabilities: { [picked.choiceKey]: picked.confidence },
+              probabilities,
               confidence: picked.confidence,
               route: 'auto',
               source: 'model'
@@ -194,7 +210,8 @@ describe('P0/P1 文件归类错分根治回归测试', () => {
       fileIds,
       results,
       matches,
-      fileMetaMap
+      fileMetaMap,
+      { reviewAdoptionGatePassed: true }
     )
 
     expect(stats.grayItems).toBe(4)
@@ -243,5 +260,365 @@ describe('P0/P1 文件归类错分根治回归测试', () => {
     })
     expect(stats2.arbitrated).toBe(0)
     expect(s2.matches[1][0].path).toBe(officePath)
+  })
+
+  it('修复 4c: 模板叶子总数 <= 11 时向决策模型自动补全跨分支全量叶子目录，零目录名硬编码即可纠正跨分支错分', async () => {
+    mockIsReady.mockReturnValue(true)
+
+    const allLeafPaths = [
+      '01-软件安装包/应用程序安装包',
+      '01-软件安装包/驱动与系统补丁',
+      '02-文档与电子书/办公文档',
+      '02-文档与电子书/电子书与说明书',
+      '03-压缩包与归档/常规压缩包',
+      '04-多媒体资源/图片素材',
+      '04-多媒体资源/音视频文件'
+    ]
+    const matches: Record<number, PathCandidateHit[]> = {
+      1: [
+        { path: '02-文档与电子书/电子书与说明书', score: 0.44, isLeaf: true },
+        { path: '02-文档与电子书/办公文档', score: 0.39, isLeaf: true }
+      ]
+    }
+    const results: Record<number, FilePathScoreResult> = {
+      1: { fileId: 1, candidates: matches[1], topScore: 0.44, isUnclassified: false }
+    }
+    const fileMetaMap: Record<number, FileMetaItem> = {
+      1: {
+        ...makeFileMeta('百度网盘.lnk', '.lnk', 'unknown'),
+        description: '快捷方式指向的链接，内容为未定义'
+      }
+    }
+
+    let capturedOptions: Array<{ key: string; description: string }> = []
+    mockBatchEvaluate.mockImplementationOnce(
+      async (
+        _state: unknown,
+        questions: Array<{ id: string; options?: Array<{ key: string; description: string }> }>
+      ) => {
+        capturedOptions = questions[0]?.options ?? []
+        const appOpt = capturedOptions.find(opt => opt.description.includes('应用程序安装包'))
+        expect(appOpt).toBeTruthy()
+        return {
+          tier: 'tier2_cpu_onnx',
+          degradeChain: [],
+          answers: {
+            [questions[0].id]: {
+              questionId: questions[0].id,
+              type: 'choice',
+              choiceKey: appOpt!.key,
+              probabilities: { [appOpt!.key]: 0.72, opt_0: 0.14 },
+              confidence: 0.72,
+              route: 'auto',
+              source: 'model'
+            }
+          }
+        }
+      }
+    )
+
+    const stats = await arbitrateOrganizeGrayZoneWithDecision([1], results, matches, fileMetaMap, {
+      allLeafPaths,
+      reviewAdoptionGatePassed: true
+    })
+
+    expect(stats.grayItems).toBe(1)
+    expect(stats.flipped).toBe(1)
+    // 所有 7 个跨分支叶子目录均应进入候选，且不包含 escape 外的缺失
+    for (const leaf of allLeafPaths) {
+      expect(capturedOptions.some(opt => opt.description === leaf)).toBe(true)
+    }
+    expect(matches[1][0].path).toBe('01-软件安装包/应用程序安装包')
+  })
+
+  it('修复 4d: sanitizeDecisionFileDescription 过滤真实库中观测到的快捷方式/空内容占位描述', () => {
+    expect(sanitizeDecisionFileDescription('未提供文件内容，信息不足')).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('快捷方式指向的链接，内容为未定义')).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('快捷方式指向未定义，内容为空')).toBeUndefined()
+    expect(
+      sanitizeDecisionFileDescription('快捷方式指向未指明，仅显示名称为 Google Drive.lnk')
+    ).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('快捷方式，指向未指定的程序')).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('快捷方式，指向未知程序')).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('该快捷方式位于桌面，但内容为未定义')).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('可执行文件的快捷方式，大小为2.3KB')).toBeUndefined()
+    expect(sanitizeDecisionFileDescription('火绒安全软件客户端')).toBe('火绒安全软件客户端')
+  })
+
+  it('修复 4e: 非降级 listwise_schema (V2.2) 解锁 500 条灰区配额，避免 >120 文件工作区被截断漏判', () => {
+    const v22Snap = resolveDecisionTaskFrozenSnapshot({
+      reviewAdoptionGatePassed: true,
+      scorerArchitecture: 'listwise_schema',
+      effectiveSupportsSharedOptionEmbs: false,
+      effectiveMaxSeqLen: 448
+    })
+    expect(v22Snap.degraded).toBe(false)
+    expect(v22Snap.maxGrayItems).toBe(DECISION_ORGANIZE_LISTWISE_MAX_GRAY_ITEMS)
+    expect(v22Snap.maxGrayItems).toBe(500)
+
+    const siameseSnap = resolveDecisionTaskFrozenSnapshot({
+      reviewAdoptionGatePassed: true,
+      effectiveSupportsSharedOptionEmbs: true,
+      effectiveMaxSeqLen: 256
+    })
+    expect(siameseSnap.degraded).toBe(false)
+    expect(siameseSnap.maxGrayItems).toBe(DECISION_ORGANIZE_GLOBAL_MAX_GRAY_ITEMS)
+
+    const degradedSnap = resolveDecisionTaskFrozenSnapshot({
+      reviewAdoptionGatePassed: true,
+      effectiveSupportsSharedOptionEmbs: false,
+      effectiveMaxSeqLen: 256
+    })
+    expect(degradedSnap.degraded).toBe(true)
+    expect(degradedSnap.maxGrayItems).toBe(DECISION_ORGANIZE_DEGRADED_MAX_GRAY_ITEMS)
+  })
+
+  it('修复 4f: 校准门禁通过且 V2.2 极高置信度拒识 (escapeProb >= 0.85) 时，允许推翻 top1Score >= 0.60 的向量虚高错分', async () => {
+    mockIsReady.mockReturnValue(true)
+
+    const makeCase = () => {
+      const matches: Record<number, PathCandidateHit[]> = {
+        1: [
+          { path: '01-家庭老照片与相册/老照片扫描件', score: 0.64, isLeaf: true },
+          { path: '01-家庭老照片与相册/全家福与亲友合影', score: 0.6, isLeaf: true }
+        ]
+      }
+      const results: Record<number, FilePathScoreResult> = {
+        1: { fileId: 1, candidates: matches[1], topScore: 0.64, isUnclassified: false }
+      }
+      const fileMetaMap: Record<number, FileMetaItem> = {
+        1: makeFileMeta('vim_editor_interface_java_code_2009.png', '.png', 'image')
+      }
+      return { matches, results, fileMetaMap }
+    }
+
+    mockBatchEvaluate.mockImplementation(
+      async (_state: unknown, questions: Array<{ id: string }>) => ({
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          [questions[0].id]: {
+            questionId: questions[0].id,
+            type: 'choice',
+            choiceKey: DECISION_ESCAPE_OPTION_KEY,
+            probabilities: {
+              opt_0: 0.001,
+              opt_1: 0.0,
+              [DECISION_ESCAPE_OPTION_KEY]: 0.999
+            },
+            confidence: 0.999,
+            route: 'abstain',
+            source: 'model'
+          }
+        }
+      })
+    )
+
+    // 1. 门禁通过 -> 允许高置信度推翻 0.64 虚高向量分
+    const c1 = makeCase()
+    const stats1 = await arbitrateOrganizeGrayZoneWithDecision(
+      [1],
+      c1.results,
+      c1.matches,
+      c1.fileMetaMap,
+      { reviewAdoptionGatePassed: true }
+    )
+    expect(stats1.vetoed).toBe(1)
+    expect(c1.results[1].isUnclassified).toBe(true)
+    expect(c1.matches[1]).toEqual([])
+
+    // 2. 门禁未通过 -> 仍受 top1Score < 0.60 保护，不推翻
+    const c2 = makeCase()
+    const stats2 = await arbitrateOrganizeGrayZoneWithDecision(
+      [1],
+      c2.results,
+      c2.matches,
+      c2.fileMetaMap,
+      { reviewAdoptionGatePassed: false }
+    )
+    expect(stats2.vetoed).toBe(0)
+    expect(c2.results[1].isUnclassified).toBe(false)
+  })
+
+  it('修复 4g: 校准非降级 V2.2 listwise_schema 灰区上界放宽至 0.85，拦截 top1>=0.60 且 margin>=0.06 的词面陷阱快捷方式', async () => {
+    mockIsReady.mockReturnValue(true)
+
+    const makeTrapCase = () => {
+      const matches: Record<number, PathCandidateHit[]> = {
+        1: [
+          { path: '01-家庭老照片与相册/老照片扫描件', score: 0.72, isLeaf: true },
+          { path: '01-家庭老照片与相册/全家福与亲友合影', score: 0.6, isLeaf: true }
+        ]
+      }
+      const results: Record<number, FilePathScoreResult> = {
+        1: { fileId: 1, candidates: matches[1], topScore: 0.72, isUnclassified: false }
+      }
+      const fileMetaMap: Record<number, FileMetaItem> = {
+        1: makeFileMeta('Photoshop.lnk', '.lnk', 'document', 'Adobe Photoshop CS6')
+      }
+      return { matches, results, fileMetaMap }
+    }
+
+    mockBatchEvaluate.mockImplementation(
+      async (_state: unknown, questions: Array<{ id: string }>) => ({
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          [questions[0].id]: {
+            questionId: questions[0].id,
+            type: 'choice',
+            choiceKey: DECISION_ESCAPE_OPTION_KEY,
+            probabilities: {
+              opt_0: 0.001,
+              opt_1: 0.0,
+              [DECISION_ESCAPE_OPTION_KEY]: 0.999
+            },
+            confidence: 0.999,
+            route: 'abstain',
+            source: 'model'
+          }
+        }
+      })
+    )
+
+    // 1. 校准非降级 listwise_schema (V2.2) -> 0.72 < 0.85 进入灰区并被 V2.2 0.999 拒识
+    const c1 = makeTrapCase()
+    const stats1 = await arbitrateOrganizeGrayZoneWithDecision(
+      [1],
+      c1.results,
+      c1.matches,
+      c1.fileMetaMap,
+      {
+        reviewAdoptionGatePassed: true,
+        frozenSnapshot: {
+          reviewAdoptionGatePassed: true,
+          scorerArchitecture: 'listwise_schema',
+          effectiveSupportsSharedOptionEmbs: false,
+          effectiveMaxSeqLen: 512,
+          manifestTemplateVersion: 'v2.0',
+          actualTemplateVersion: 'v2.0'
+        }
+      }
+    )
+    expect(stats1.grayItems).toBe(1)
+    expect(stats1.vetoed).toBe(1)
+    expect(c1.results[1].isUnclassified).toBe(true)
+    expect(c1.matches[1]).toEqual([])
+
+    // 2. 非 listwise (legacy siamese) -> 保持 0.60 上界，0.72 且 margin=0.12 不进入灰区
+    const c2 = makeTrapCase()
+    const stats2 = await arbitrateOrganizeGrayZoneWithDecision(
+      [1],
+      c2.results,
+      c2.matches,
+      c2.fileMetaMap,
+      {
+        reviewAdoptionGatePassed: true,
+        frozenSnapshot: {
+          reviewAdoptionGatePassed: true,
+          scorerArchitecture: 'siamese',
+          effectiveSupportsSharedOptionEmbs: true,
+          effectiveMaxSeqLen: 256
+        }
+      }
+    )
+    expect(stats2.grayItems).toBe(0)
+    expect(stats2.vetoed).toBe(0)
+    expect(c2.results[1].isUnclassified).toBe(false)
+  })
+
+  it('修复 4h: 多路 listwise softmax 下 escapeProb >= 0.40 且领先最佳候选 >= 0.10 时允许拒识，边界模糊 (margin < 0.10) 保持安全不误拒', async () => {
+    mockIsReady.mockReturnValue(true)
+
+    const makeCase = () => {
+      const matches: Record<number, PathCandidateHit[]> = {
+        1: [
+          { path: '01-家庭老照片与相册/老照片扫描件', score: 0.72, isLeaf: true },
+          { path: '01-家庭老照片与相册/全家福与亲友合影', score: 0.6, isLeaf: true }
+        ]
+      }
+      const results: Record<number, FilePathScoreResult> = {
+        1: { fileId: 1, candidates: matches[1], topScore: 0.72, isUnclassified: false }
+      }
+      const fileMetaMap: Record<number, FileMetaItem> = {
+        1: makeFileMeta('Photoshop.lnk', '.lnk', 'unknown', 'Adobe Photoshop CS6')
+      }
+      return { matches, results, fileMetaMap }
+    }
+
+    const listwiseSnap = {
+      reviewAdoptionGatePassed: true,
+      scorerArchitecture: 'listwise_schema' as const,
+      effectiveSupportsSharedOptionEmbs: false,
+      effectiveMaxSeqLen: 512,
+      manifestTemplateVersion: 'v2.0',
+      actualTemplateVersion: 'v2.0'
+    }
+
+    // 1. escape=0.45 vs opt_0=0.33 (margin=0.12 >= 0.10) -> 推翻词面陷阱
+    mockBatchEvaluate.mockImplementationOnce(
+      async (_state: unknown, questions: Array<{ id: string }>) => ({
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          [questions[0].id]: {
+            questionId: questions[0].id,
+            type: 'choice',
+            choiceKey: DECISION_ESCAPE_OPTION_KEY,
+            probabilities: {
+              opt_0: 0.33,
+              opt_1: 0.22,
+              [DECISION_ESCAPE_OPTION_KEY]: 0.45
+            },
+            confidence: 0.45,
+            route: 'abstain',
+            source: 'model'
+          }
+        }
+      })
+    )
+    const c1 = makeCase()
+    const stats1 = await arbitrateOrganizeGrayZoneWithDecision(
+      [1],
+      c1.results,
+      c1.matches,
+      c1.fileMetaMap,
+      { reviewAdoptionGatePassed: true, frozenSnapshot: listwiseSnap }
+    )
+    expect(stats1.vetoed).toBe(1)
+    expect(c1.results[1].isUnclassified).toBe(true)
+
+    // 2. escape=0.42 vs opt_0=0.38 (margin=0.04 < 0.10) -> 边界模糊，不误拒
+    mockBatchEvaluate.mockImplementationOnce(
+      async (_state: unknown, questions: Array<{ id: string }>) => ({
+        tier: 'tier2_cpu_onnx',
+        degradeChain: [],
+        answers: {
+          [questions[0].id]: {
+            questionId: questions[0].id,
+            type: 'choice',
+            choiceKey: DECISION_ESCAPE_OPTION_KEY,
+            probabilities: {
+              opt_0: 0.38,
+              opt_1: 0.2,
+              [DECISION_ESCAPE_OPTION_KEY]: 0.42
+            },
+            confidence: 0.42,
+            route: 'abstain',
+            source: 'model'
+          }
+        }
+      })
+    )
+    const c2 = makeCase()
+    const stats2 = await arbitrateOrganizeGrayZoneWithDecision(
+      [1],
+      c2.results,
+      c2.matches,
+      c2.fileMetaMap,
+      { reviewAdoptionGatePassed: true, frozenSnapshot: listwiseSnap }
+    )
+    expect(stats2.vetoed).toBe(0)
+    expect(c2.results[1].isUnclassified).toBe(false)
   })
 })

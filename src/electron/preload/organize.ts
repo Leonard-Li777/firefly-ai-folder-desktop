@@ -479,7 +479,7 @@ export const organizeApi = {
       callback: (progress: {
         taskId: string
         batchSeq: number
-        phase: 'prewarm' | 'clustering'
+        phase: 'prepare' | 'prewarm' | 'clustering' | 'refining'
         completed: number
         total: number
       }) => void
@@ -490,6 +490,7 @@ export const organizeApi = {
         callback
       ),
     smartClusterHac: (params: {
+      taskId?: string
       workspaceId?: number
       workspaceDirectoryPath?: string
       fileIds?: number[]
@@ -516,6 +517,7 @@ export const organizeApi = {
         | 'jit_partial_timeout'
         | 'client_timeout'
         | 'insufficient_files'
+        | 'cancelled'
         | 'engine_error'
       resumable?: boolean
       jitProgress?: { completed: number; total: number; remaining: number }

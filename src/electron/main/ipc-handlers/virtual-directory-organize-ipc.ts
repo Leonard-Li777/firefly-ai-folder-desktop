@@ -1487,7 +1487,7 @@ export function registerVirtualDirectoryOrganizeIpc() {
       const abortController = new AbortController()
       const taskRec: OrganizeTaskRecord = {
         taskId,
-        ownerWebContentsId: event.sender.id,
+        ownerWebContentsId: event?.sender?.id ?? -1,
         workspaceId: wsId,
         epoch,
         status: 'running',
@@ -1503,7 +1503,9 @@ export function registerVirtualDirectoryOrganizeIpc() {
         cancelOrganizeTask(taskId)
       }
       organizeTaskRegistry.set(taskId, taskRec)
-      ensureWebContentsTaskCleanupBound(event.sender)
+      if (event?.sender) {
+        ensureWebContentsTaskCleanupBound(event.sender)
+      }
 
       let batchSeq = 0
       try {
@@ -1522,22 +1524,26 @@ export function registerVirtualDirectoryOrganizeIpc() {
               clusteringMode: params.clusteringMode,
               constraints: params.constraints,
               signal: abortController.signal,
+              prewarmTriggerThreshold: 24,
+              prewarmBatchSize: 0,
               onSessionCreated: sid => {
                 taskRec.sessionId = sid
               },
               onProgress: progress => {
                 batchSeq += 1
-                safeSendToWebContents(
-                  event.sender,
-                  'organize-real-directory/smart-cluster-progress',
-                  {
-                    taskId,
-                    batchSeq,
-                    phase: progress.phase,
-                    completed: progress.completed,
-                    total: progress.total
-                  }
-                )
+                if (event?.sender) {
+                  safeSendToWebContents(
+                    event.sender,
+                    'organize-real-directory/smart-cluster-progress',
+                    {
+                      taskId,
+                      batchSeq,
+                      phase: progress.phase,
+                      completed: progress.completed,
+                      total: progress.total
+                    }
+                  )
+                }
               }
             }
           )

@@ -19,7 +19,8 @@ import { SmartClusteringControlPanel } from './smart-clustering-view/SmartCluste
 import {
   SmartClusteringTreePanel,
   type SmartClusteringFailureReason,
-  type SmartClusteringJitProgress
+  type SmartClusteringJitProgress,
+  type SmartClusteringLiveProgress
 } from './smart-clustering-view/SmartClusteringTreePanel'
 
 export type { ClusteringMode }
@@ -87,6 +88,9 @@ const SmartClusteringViewInner = (
 
   const [tree, setTree] = useState<VirtualDirectoryNode[]>([])
   const [isGenerating, setIsGenerating] = useState<boolean>(false)
+  const [clusterProgress, setClusterProgress] = useState<SmartClusteringLiveProgress | null>(null)
+  const activeTaskIdRef = React.useRef<string | null>(null)
+  const lastBatchSeqRef = React.useRef<number>(-1)
   const [isTreeDirty, setIsTreeDirty] = useState<boolean>(false)
   const [summary, setSummary] = useState<string>('')
   const [durationMs, setDurationMs] = useState<number>(0)
@@ -214,6 +218,64 @@ const SmartClusteringViewInner = (
     setJitProgress(undefined)
   }, [])
 
+  // 订阅主进程智能聚类实时阶段进度，卸载时清理并中止进行中的任务
+  useEffect(() => {
+    const organizeApi = window.electronAPI?.organizeRealDirectory
+    const unsub =
+      typeof organizeApi?.onSmartClusterProgress === 'function'
+        ? organizeApi.onSmartClusterProgress(progress => {
+            if (
+              !progress ||
+              !activeTaskIdRef.current ||
+              progress.taskId !== activeTaskIdRef.current
+            ) {
+              return
+            }
+            const seq =
+              typeof progress.batchSeq === 'number' && Number.isFinite(progress.batchSeq)
+                ? progress.batchSeq
+                : -1
+            if (seq >= 0 && seq <= lastBatchSeqRef.current) {
+              return
+            }
+            if (seq >= 0) {
+              lastBatchSeqRef.current = seq
+            }
+            setClusterProgress({
+              phase: progress.phase,
+              completed: progress.completed,
+              total: progress.total
+            })
+          })
+        : undefined
+    return () => {
+      if (typeof unsub === 'function') unsub()
+      const pendingTaskId = activeTaskIdRef.current
+      if (pendingTaskId && typeof organizeApi?.cancelSmartCluster === 'function') {
+        void Promise.resolve(organizeApi.cancelSmartCluster(pendingTaskId)).catch(() => {})
+      }
+      activeTaskIdRef.current = null
+      lastBatchSeqRef.current = -1
+    }
+  }, [])
+
+  const handleCancelClustering = useCallback(() => {
+    const taskId = activeTaskIdRef.current
+    activeTaskIdRef.current = null
+    lastBatchSeqRef.current = -1
+    currentRequestIdRef.current += 1
+    setIsGenerating(false)
+    setClusterProgress(null)
+    if (
+      taskId &&
+      typeof window.electronAPI?.organizeRealDirectory?.cancelSmartCluster === 'function'
+    ) {
+      void Promise.resolve(
+        window.electronAPI.organizeRealDirectory.cancelSmartCluster(taskId)
+      ).catch(() => {})
+    }
+  }, [])
+
   // 执行聚类请求核心函数
   const executeClustering = useCallback(
     async (
@@ -230,8 +292,25 @@ const SmartClusteringViewInner = (
         }
       }
     ) => {
+      const prevTaskId = activeTaskIdRef.current
+      if (
+        prevTaskId &&
+        typeof window.electronAPI?.organizeRealDirectory?.cancelSmartCluster === 'function'
+      ) {
+        void Promise.resolve(
+          window.electronAPI.organizeRealDirectory.cancelSmartCluster(prevTaskId)
+        ).catch(() => {})
+      }
       const requestId = ++currentRequestIdRef.current
+      const taskId = `smart-cluster-${Date.now()}-${requestId}`
+      activeTaskIdRef.current = taskId
+      lastBatchSeqRef.current = -1
       setIsGenerating(true)
+      setClusterProgress({
+        phase: 'prepare',
+        completed: 0,
+        total: Array.isArray(paramsRef.current.fileIds) ? paramsRef.current.fileIds.length : 0
+      })
       clearFailureState()
       try {
         const {
@@ -247,6 +326,7 @@ const SmartClusteringViewInner = (
         const effectiveMode = customOptions?.clusteringMode ?? clusteringModeRef.current
 
         const res = await window.electronAPI.organizeRealDirectory.smartClusterHac({
+          taskId,
           workspaceId: wsId,
           workspaceDirectoryPath: wsPath,
           fileIds: fIds,
@@ -262,6 +342,10 @@ const SmartClusteringViewInner = (
 
         // 若请求已过时（用户后续输入已触发新请求），丢弃该次响应
         if (requestId !== currentRequestIdRef.current) {
+          return
+        }
+
+        if (res && !res.success && res.failureReason === 'cancelled') {
           return
         }
 
@@ -339,7 +423,9 @@ const SmartClusteringViewInner = (
         }
       } finally {
         if (requestId === currentRequestIdRef.current) {
+          activeTaskIdRef.current = null
           setIsGenerating(false)
+          setClusterProgress(null)
         }
       }
     },
@@ -596,6 +682,8 @@ const SmartClusteringViewInner = (
         summary={summary}
         durationMs={durationMs}
         isGenerating={isGenerating}
+        clusterProgress={clusterProgress}
+        onCancelClustering={handleCancelClustering}
         isPolishing={isPolishing}
         isLlmReady={isLlmReady}
         hasPinnedFiles={userMovedFilesRef.current.size > 0}

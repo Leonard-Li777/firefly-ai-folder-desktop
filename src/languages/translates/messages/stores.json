@@ -154,14 +154,25 @@
     "en-US": "Analyzed files that currently do not require calibration",
     "es-ES": "Archivos analizados que actualmente no requieren calibración",
     "ar-EG": "تحليل الملفات التي لا تحتاج للمعايرة حاليا",
-    "pt-PT": "Arquivos analisados ​​que atualmente não requerem calibração",
+    "pt-PT": "Ficheiros analisados que atualmente não requerem calibração",
     "ru-RU": "Проанализированы файлы, которые на данный момент не требуют калибровки.",
     "ja-JP": "現在キャリブレーションを必要としない分析済みファイル",
     "de-DE": "Analysierte Dateien, die derzeit keiner Kalibrierung bedürfen",
     "fr-FR": "Fichiers analysés qui ne nécessitent actuellement pas d'étalonnage",
     "ko-KR": "현재 보정이 필요하지 않은 분석된 파일",
     "$files": ["src/renderer/stores/analysis-queue-store.ts(27412-27428)"],
-    "$id": 35716
+    "$id": 35716,
+    "$reviewed": {
+      "ar-EG": "08212c25",
+      "de-DE": "1a584de8",
+      "en-US": "841845f6",
+      "es-ES": "b8124a75",
+      "fr-FR": "2a23de38",
+      "ja-JP": "090ca2df",
+      "ko-KR": "75aa302f",
+      "pt-PT": "cfb90d85",
+      "ru-RU": "a02d6c65"
+    }
   },
   "当前工作区尚未配置 AI 策略，分析已暂停。请先完成工作区配置。": {
     "en-US": "The current workspace has no AI policy configured and analysis is paused. Please complete the workspace configuration first.",
@@ -2591,7 +2602,18 @@
     "fr-FR": "[Convertir automatiquement les enregistrements et les vidéos en texte] Comprenez le contenu parlé des vidéos et des enregistrements et extrayez les sous-titres originaux. Vous pouvez rechercher directement « qui a dit une certaine phrase » (les sous-titres originaux et les sous-titres bilingues sont requis). Léger et efficace, il peut fonctionner sans problème sur un ordinateur ordinaire.",
     "ko-KR": "[녹화, 동영상을 텍스트로 자동 변환] 동영상, 녹음 속 음성 내용을 이해하고 원본 자막을 추출합니다. \"특정 문장을 누가 말했는지\"를 직접 검색할 수 있습니다. (원본 자막과 이중언어 자막이 필요합니다.) 가볍고 효율적이므로 일반 컴퓨터에서 원활하게 실행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(25210-25301)"],
-    "$id": 36023
+    "$id": 36023,
+    "$reviewed": {
+      "ar-EG": "3f43d5f8",
+      "de-DE": "78920949",
+      "en-US": "90472775",
+      "es-ES": "95a1cc60",
+      "fr-FR": "b7e953d2",
+      "ja-JP": "2fed802e",
+      "ko-KR": "89a194cf",
+      "pt-PT": "6cffcb8d",
+      "ru-RU": "cf8d7454"
+    }
   },
   "配置要求低 · 普通电脑流畅运行": {
     "en-US": "Low configuration requirements · Ordinary computers run smoothly",
@@ -3529,33 +3551,66 @@
     "fr-FR": "Traduction universelle hors ligne",
     "ko-KR": "범용 오프라인 번역",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(34160-34170)"],
-    "$id": 35236
+    "$id": 35236,
+    "$reviewed": {
+      "ar-EG": "bd5c85c5",
+      "de-DE": "8a38f440",
+      "en-US": "8a4b4017",
+      "es-ES": "9ce3d046",
+      "fr-FR": "6b790249",
+      "ja-JP": "d6401a1f",
+      "ko-KR": "58f9badf",
+      "pt-PT": "872ab168",
+      "ru-RU": "c871aaf0"
+    }
   },
   "【视频双语字幕与文档多语言翻译】内置本地离线翻译模型，支持外语视频边播边看双语字幕以及文档多语言翻译。推荐 16GB 内存及核显或独立显卡以获得实时双语体验；普通电脑也可后台离线翻译。": {
     "en-US": "[Bilingual subtitles for videos and multi-language translation of documents] Built-in local offline translation model supports watching bilingual subtitles while playing foreign language videos and multi-language translation of documents. It is recommended to have 16GB of memory and a core or independent graphics card to obtain a real-time bilingual experience; an ordinary computer can also perform offline translation in the background.",
     "es-ES": "[Subtítulos bilingües para videos y traducción de documentos en varios idiomas] El modelo de traducción local sin conexión incorporado admite la visualización de subtítulos bilingües mientras se reproducen videos en idiomas extranjeros y la traducción de documentos en varios idiomas. Se recomienda contar con 16GB de memoria y un núcleo o tarjeta gráfica independiente para obtener una experiencia bilingüe en tiempo real; una computadora normal también puede realizar traducciones sin conexión en segundo plano.",
     "ar-EG": "[ترجمات ثنائية اللغة لمقاطع الفيديو وترجمة المستندات متعددة اللغات] يدعم نموذج الترجمة المحلي المدمج دون اتصال بالإنترنت مشاهدة الترجمات ثنائية اللغة أثناء تشغيل مقاطع الفيديو باللغات الأجنبية وترجمة المستندات متعددة اللغات. من المستحسن أن يكون لديك ذاكرة بسعة 16 جيجابايت وبطاقة رسومات أساسية أو مستقلة للحصول على تجربة ثنائية اللغة في الوقت الفعلي؛ يمكن لجهاز كمبيوتر عادي أيضًا إجراء ترجمة دون اتصال بالإنترنت في الخلفية.",
-    "pt-PT": "[Legendas bilíngues para vídeos e tradução de documentos em vários idiomas] O modelo de tradução offline local integrado suporta a visualização de legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros e tradução de documentos em vários idiomas. Recomenda-se ter 16GB de memória e placa gráfica core ou independente para obter uma experiência bilíngue em tempo real; um computador comum também pode realizar tradução offline em segundo plano.",
+    "pt-PT": "[Legendas bilíngues para vídeos e tradução de documentos em vários idiomas] O modelo de tradução offline local integrado suporta a pré-visualização de legendas bilíngues enquanto reproduz vídeos em idiomas estrangeiros e tradução de documentos em vários idiomas. Recomenda-se ter 16GB de memória e placa gráfica core ou independente para obter uma experiência bilíngue em tempo real; um computador comum também pode realizar tradução offline em segundo plano.",
     "ru-RU": "[Двуязычные субтитры для видео и многоязычный перевод документов] Встроенная модель локального автономного перевода поддерживает просмотр двуязычных субтитров во время воспроизведения видео на иностранных языках и многоязычный перевод документов. Рекомендуется иметь 16 ГБ памяти и основную или независимую видеокарту для двуязычной работы в режиме реального времени; обычный компьютер также может выполнять автономный перевод в фоновом режиме.",
     "ja-JP": "【ビデオの二か国語字幕とドキュメントの多言語翻訳】内蔵のローカルオフライン翻訳モデルにより、外国語ビデオの再生中の二か国語字幕の視聴とドキュメントの多言語翻訳をサポートします。リアルタイムのバイリンガル エクスペリエンスを得るには、16 GB のメモリとコアまたは独立したグラフィック カードを搭載することをお勧めします。通常のコンピュータでもバックグラウンドでオフライン翻訳を実行できます。",
     "de-DE": "[Zweisprachige Untertitel für Videos und mehrsprachige Übersetzung von Dokumenten] Das integrierte lokale Offline-Übersetzungsmodell unterstützt das Ansehen zweisprachiger Untertitel beim Abspielen fremdsprachiger Videos und die mehrsprachige Übersetzung von Dokumenten. Es wird empfohlen, über 16 GB Speicher und eine Core- oder unabhängige Grafikkarte zu verfügen, um ein zweisprachiges Echtzeiterlebnis zu erhalten; Ein gewöhnlicher Computer kann auch eine Offline-Übersetzung im Hintergrund durchführen.",
     "fr-FR": "[Sous-titres bilingues pour les vidéos et traduction multilingue des documents] Le modèle de traduction local hors ligne intégré prend en charge le visionnage de sous-titres bilingues tout en lisant des vidéos en langues étrangères et la traduction multilingue des documents. Il est recommandé d'avoir 16 Go de mémoire et une carte graphique principale ou indépendante pour obtenir une expérience bilingue en temps réel ; un ordinateur ordinaire peut également effectuer une traduction hors ligne en arrière-plan.",
     "ko-KR": "[영상용 이중언어 자막 및 문서 다국어 번역] 로컬 오프라인 번역 모델 내장으로 외국어 영상 재생 중 이중언어 자막 시청 및 문서 다국어 번역을 지원합니다. 실시간 이중 언어 경험을 얻으려면 16GB의 메모리와 코어 또는 독립 그래픽 카드를 보유하는 것이 좋습니다. 일반 컴퓨터는 백그라운드에서 오프라인 번역도 수행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(34531-34636)"],
-    "$id": 35237
+    "$id": 35237,
+    "$reviewed": {
+      "ar-EG": "f570a291",
+      "de-DE": "d63b71d2",
+      "en-US": "2b0bc232",
+      "es-ES": "bdd5fac0",
+      "fr-FR": "de38b76d",
+      "ja-JP": "7cff5c1c",
+      "ko-KR": "56aad365",
+      "pt-PT": "1d9daa5d",
+      "ru-RU": "30219948"
+    }
   },
   "推荐 16GB 内存 · 核显/独显可实时翻译": {
-    "en-US": "Recommended 16GB memory · Core display / independent display can translate in real time",
-    "es-ES": "Memoria recomendada de 16 GB · Pantalla central/pantalla independiente que se puede traducir en tiempo real",
-    "ar-EG": "أوصى ذاكرة 16 جيجابايت · العرض الأساسي / العرض المستقل يمكن أن ترجمة في الوقت الحقيقي",
-    "pt-PT": "Memória recomendada de 16 GB · Tela central/tela independente pode traduzir em tempo real",
-    "ru-RU": "Рекомендуемый объем памяти: 16 ГБ · Основной дисплей/независимый дисплей может Перевод данные в режиме реального времени",
-    "ja-JP": "推奨16GBメモリ・コアディスプレイ/独立ディスプレイでリアルタイム翻訳可能",
-    "de-DE": "Empfohlener 16-GB-Speicher · Kernanzeige/unabhängige Anzeige kann in Echtzeit übersetzt werden",
-    "fr-FR": "Mémoire recommandée de 16 Go · L'affichage principal/l'affichage indépendant peut traduire en temps réel",
-    "ko-KR": "16GB 메모리 권장 · 코어 디스플레이 / 독립 디스플레이 실시간 번역 가능",
+    "en-US": "Recommended 16 GB RAM · Integrated/discrete GPU for real-time translation",
+    "es-ES": "16 GB de RAM recomendados · GPU integrada/dedicada para traducción en tiempo real",
+    "ar-EG": "يوصى بذاكرة وصول عشوائي 16 جيجابايت · بطاقة رسوميات مدمجة أو منفصلة للترجمة الفورية",
+    "pt-PT": "16 GB de RAM recomendados · GPU integrada/dedicada para tradução em tempo real",
+    "ru-RU": "Рекомендуется 16 ГБ ОЗУ · Встроенный/дискретный GPU для перевода в реальном времени",
+    "ja-JP": "16 GB RAM 推奨・内蔵／独立 GPU でリアルタイム翻訳に対応",
+    "de-DE": "16 GB RAM empfohlen · Integrierte/dedizierte GPU für Echtzeitübersetzung",
+    "fr-FR": "16 Go de RAM recommandés · GPU intégré/dédié pour la traduction en temps réel",
+    "ko-KR": "16GB RAM 권장 · 내장/외장 GPU 실시간 번역 지원",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(34720-34747)"],
-    "$id": 35238
+    "$id": 35238,
+    "$reviewed": {
+      "ar-EG": "322bb972",
+      "de-DE": "88797f74",
+      "en-US": "e061e911",
+      "es-ES": "3f443133",
+      "fr-FR": "cf11e0d5",
+      "ja-JP": "907b013e",
+      "ko-KR": "24cdf596",
+      "pt-PT": "dc5d7b0b",
+      "ru-RU": "1c07af2d"
+    }
   },
   "文件AI封面图": {
     "en-US": "File AI cover image",
@@ -3616,7 +3671,18 @@
     "fr-FR": "Modèle de décision local (CPU ONNX)",
     "ko-KR": "로컬 결정 모델(CPU ONNX)",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(35450-35470)"],
-    "$id": 35978
+    "$id": 35978,
+    "$reviewed": {
+      "ar-EG": "49474358",
+      "de-DE": "9bf054f6",
+      "en-US": "c5c453e4",
+      "es-ES": "f5ad3c28",
+      "fr-FR": "97733946",
+      "ja-JP": "03a7b5c5",
+      "ko-KR": "ca476b84",
+      "pt-PT": "9a4c6d46",
+      "ru-RU": "c0e7ebaa"
+    }
   },
   "【低置信度标签复核与智能归类】纯 CPU 本地运行，零额外显存占用；未安装或关闭时自动回退至确定性规则基线。": {
     "en-US": "[Low-confidence tag review and intelligent classification] Pure CPU local operation, zero additional video memory usage; automatically falls back to the deterministic rule baseline when not installed or closed.",
@@ -3629,7 +3695,18 @@
     "fr-FR": "[Examen des balises de faible confiance et classification intelligente] Fonctionnement local pur du processeur, aucune utilisation de mémoire vidéo supplémentaire ; revient automatiquement à la ligne de base de la règle déterministe lorsqu'il n'est pas installé ou fermé.",
     "ko-KR": "[신뢰도가 낮은 태그 검토 및 지능형 분류] 순수 CPU 로컬 작동, 추가 비디오 메모리 사용량 없음; 설치되지 않거나 닫히면 자동으로 결정론적 규칙 기준으로 대체됩니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(35857-35924)"],
-    "$id": 35979
+    "$id": 35979,
+    "$reviewed": {
+      "ar-EG": "3f25ad94",
+      "de-DE": "f0ab6a27",
+      "en-US": "eee9f4ac",
+      "es-ES": "38f5032b",
+      "fr-FR": "e744b957",
+      "ja-JP": "3931ad26",
+      "ko-KR": "ca132f76",
+      "pt-PT": "fa20d90a",
+      "ru-RU": "7c33a167"
+    }
   },
   "纯 CPU 运行 · 支持 AVX2 / VNNI / Apple Silicon": {
     "en-US": "Pure CPU operation · Supports AVX2 / VNNI / Apple Silicon",
@@ -3642,7 +3719,18 @@
     "fr-FR": "Fonctionnement pur du processeur · Prend en charge AVX2 / VNNI / Apple Silicon",
     "ko-KR": "순수 CPU 작동 · AVX2 / VNNI / Apple Silicon 지원",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(36004-36049)"],
-    "$id": 35980
+    "$id": 35980,
+    "$reviewed": {
+      "ar-EG": "94eebea2",
+      "de-DE": "32cc2df0",
+      "en-US": "68beaddb",
+      "es-ES": "a230c84e",
+      "fr-FR": "afa66ade",
+      "ja-JP": "9a5323de",
+      "ko-KR": "1ce0f034",
+      "pt-PT": "f91873e7",
+      "ru-RU": "00cc8465"
+    }
   },
   "...": {
     "en-US": "...",
@@ -3655,7 +3743,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(36918-36925)"],
-    "$id": 35592
+    "$id": 35592,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "旧版文件清理等待重启应用，重启后可重新安装": {
     "en-US": "Cleanup of old version files is waiting for an app restart; you can reinstall after restarting.",

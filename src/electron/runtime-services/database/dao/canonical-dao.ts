@@ -7,6 +7,7 @@ import {
 } from '@firefly/shared'
 import { decompressText } from '../../../utils/text-compressor'
 import { extractFileGroupCategoryName } from '../../analysis-queue-service/file-processor/omni-category'
+import { isHallucinatedFileDescription } from '../../analysis-queue-service/file-processor/resolve-file-description'
 import {
   denoiseShortcutName,
   isUserPathSegmentAuthor,
@@ -16,8 +17,10 @@ import {
 /**
  * 存量 `.lnk`/`.url` 四步幂等修复版本号。
  * 故意独立于 `SEMANTIC_TEXT_VERSION`（严禁全局自增 `SEMANTIC_TEXT_VERSION` 触发全库重嵌入）。
+ * - v1: 清洗 `<user>` 路径段 `author`、去噪 `smart_name`、清理受污染 `ai`/`rule` 标签
+ * - v2: 清洗幻觉/占位 `files.description` 并回填真实 PE/快捷方式 provenance 描述
  */
-export const CURRENT_LNK_REPAIR_VERSION = 1
+export const CURRENT_LNK_REPAIR_VERSION = 2
 
 export interface LnkRepairTarget {
   fileFingerprint: string
@@ -692,9 +695,16 @@ export class CanonicalDao {
     let rowExists = true
     const txStep2And3 = this.db.transaction(() => {
       const latestRow = this.db
-        .prepare(`SELECT meta, author, smart_name FROM files WHERE file_fingerprint = ?`)
+        .prepare(
+          `SELECT meta, author, smart_name, description FROM files WHERE file_fingerprint = ?`
+        )
         .get(target.fileFingerprint) as
-        | { meta: string | null; author: string | null; smart_name: string | null }
+        | {
+            meta: string | null
+            author: string | null
+            smart_name: string | null
+            description: string | null
+          }
         | undefined
       if (!latestRow) {
         rowExists = false
@@ -752,10 +762,35 @@ export class CanonicalDao {
         : latestRow.smart_name
       smartNameDenoised = Boolean(latestRow.smart_name && nextSmartName !== latestRow.smart_name)
 
+      // 清洗空正文快捷方式的幻觉/占位描述，并优先用真实 PE / 快捷方式 provenance 描述回填
+      // （支持复用已有 metaObj.provenance，无需重跑外部进程即可完成历史库升级回填）
+      const effectiveProv =
+        !metaCorrupt &&
+        metaObj.provenance &&
+        typeof metaObj.provenance === 'object' &&
+        !Array.isArray(metaObj.provenance)
+          ? (metaObj.provenance as FileProvenanceMeta)
+          : prov
+      const provDesc =
+        prov?.fileDescription?.trim() ||
+        prov?.shortcutDescription?.trim() ||
+        prov?.productName?.trim() ||
+        effectiveProv?.fileDescription?.trim() ||
+        effectiveProv?.shortcutDescription?.trim() ||
+        effectiveProv?.productName?.trim() ||
+        null
+      const currentDesc = latestRow.description?.trim() || ''
+      const nextDescription =
+        !currentDesc || isHallucinatedFileDescription(currentDesc)
+          ? provDesc
+          : latestRow.description
+
       const nextMetaStr = metaCorrupt ? latestRow.meta : JSON.stringify(metaObj)
       this.db
-        .prepare(`UPDATE files SET meta = ?, author = ?, smart_name = ? WHERE file_fingerprint = ?`)
-        .run(nextMetaStr, nextAuthor, nextSmartName, target.fileFingerprint)
+        .prepare(
+          `UPDATE files SET meta = ?, author = ?, smart_name = ?, description = ? WHERE file_fingerprint = ?`
+        )
+        .run(nextMetaStr, nextAuthor, nextSmartName, nextDescription, target.fileFingerprint)
 
       // 严格按实测库真相：经 file_fingerprint 关联删除 source IN ('ai', 'rule')，保留 'user'
       const delAi = this.db

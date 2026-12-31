@@ -10,7 +10,18 @@
     "fr-FR": "Pour plus de gestion d’annuaire et plusieurs espaces de travail, veuillez découvrir la version complète.",
     "ko-KR": "더 많은 디렉터리 관리와 여러 작업 공간을 원하시면 정식 버전을 경험해 보세요.",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1121-1142)"],
-    "$id": 35944
+    "$id": 35944,
+    "$reviewed": {
+      "ar-EG": "0ca5f11e",
+      "de-DE": "093ad359",
+      "en-US": "f5376d19",
+      "es-ES": "cce6067c",
+      "fr-FR": "e0891518",
+      "ja-JP": "b8741389",
+      "ko-KR": "797c5f2b",
+      "pt-PT": "cbc5e94e",
+      "ru-RU": "d7283689"
+    }
   },
   "批量智能整理与虚拟目录请体验完整版": {
     "en-US": "Please experience the full version of batch intelligent organization and virtual directory",
@@ -23,7 +34,18 @@
     "fr-FR": "Veuillez découvrir la version complète de l'organisation intelligente par lots et du répertoire virtuel",
     "ko-KR": "일괄 지능형 구성 및 가상 디렉터리 정식 버전을 경험해 보세요.",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1194-1215)"],
-    "$id": 35945
+    "$id": 35945,
+    "$reviewed": {
+      "ar-EG": "43f8f319",
+      "de-DE": "f2784d93",
+      "en-US": "130e0c72",
+      "es-ES": "244b799a",
+      "fr-FR": "d807545b",
+      "ja-JP": "fb78d2a5",
+      "ko-KR": "c376236b",
+      "pt-PT": "d6921a53",
+      "ru-RU": "9c897995"
+    }
   },
   "更多精细敏感内容分级标签请体验完整版": {
     "en-US": "For more detailed sensitive content classification labels, please experience the full version.",
@@ -36,7 +58,18 @@
     "fr-FR": "Pour des étiquettes de classification de contenu sensible plus détaillées, veuillez consulter la version complète.",
     "ko-KR": "더 자세한 민감한 콘텐츠 분류 라벨을 보려면 정식 버전을 경험해 보세요.",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1268-1290)"],
-    "$id": 35946
+    "$id": 35946,
+    "$reviewed": {
+      "ar-EG": "03651707",
+      "de-DE": "55eb5829",
+      "en-US": "4262c633",
+      "es-ES": "59005a98",
+      "fr-FR": "56441ac8",
+      "ja-JP": "a1fb3562",
+      "ko-KR": "07db8c34",
+      "pt-PT": "9bdb6dbb",
+      "ru-RU": "0fe86655"
+    }
   },
   "双语字幕翻译请体验完整版": {
     "en-US": "Please experience the full version of bilingual subtitle translation",
@@ -49,7 +82,18 @@
     "fr-FR": "Veuillez découvrir la version complète de la traduction bilingue des sous-titres",
     "ko-KR": "이중언어 자막 번역 풀버전을 경험해 보세요",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1342-1358)"],
-    "$id": 35947
+    "$id": 35947,
+    "$reviewed": {
+      "ar-EG": "59e2632f",
+      "de-DE": "6ca7b214",
+      "en-US": "cc397f8f",
+      "es-ES": "49d131ee",
+      "fr-FR": "addf5cf3",
+      "ja-JP": "c2d1b942",
+      "ko-KR": "d6e6aa87",
+      "pt-PT": "9bf08a80",
+      "ru-RU": "7d7a220e"
+    }
   },
   "了解萤核智能文件夹完整版": {
     "en-US": "Learn about the full version of Firefly AI Folder",
@@ -62,7 +106,18 @@
     "fr-FR": "Découvrez la version complète de Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 정식 버전에 대해 알아보세요",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1411-1427)"],
-    "$id": 35948
+    "$id": 35948,
+    "$reviewed": {
+      "ar-EG": "c9462553",
+      "de-DE": "29563c38",
+      "en-US": "bd585790",
+      "es-ES": "47659a22",
+      "fr-FR": "0c26a47e",
+      "ja-JP": "ce21cd36",
+      "ko-KR": "e02e7dcc",
+      "pt-PT": "c9e26617",
+      "ru-RU": "4d569728"
+    }
   },
   "对比完整版全部能力": {
     "en-US": "Compare all capabilities of the full version",
@@ -75,7 +130,18 @@
     "fr-FR": "Comparez toutes les fonctionnalités de la version complète",
     "ko-KR": "정식 버전의 모든 기능 비교",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(1484-1497)"],
-    "$id": 35949
+    "$id": 35949,
+    "$reviewed": {
+      "ar-EG": "e154b456",
+      "de-DE": "ef5ef729",
+      "en-US": "7f25d5fc",
+      "es-ES": "dca0a002",
+      "fr-FR": "0e600b8a",
+      "ja-JP": "bb545b73",
+      "ko-KR": "a21c43d4",
+      "pt-PT": "876c4eb4",
+      "ru-RU": "01f77fb9"
+    }
   },
   "了解完整版": {
     "en-US": "Learn the full version",
@@ -88,7 +154,18 @@
     "fr-FR": "Apprenez la version complète",
     "ko-KR": "정식 버전 알아보기",
     "$files": ["src/renderer/components/edition/EditionUpgradeLink.tsx(2974-2983)"],
-    "$id": 35828
+    "$id": 35828,
+    "$reviewed": {
+      "ar-EG": "227c46a2",
+      "de-DE": "92a4b4c0",
+      "en-US": "f8566b86",
+      "es-ES": "3cb9bbea",
+      "fr-FR": "086ee294",
+      "ja-JP": "74dc2bd0",
+      "ko-KR": "9c1f6a77",
+      "pt-PT": "5a68ebab",
+      "ru-RU": "29b9b2a0"
+    }
   },
   "...": {
     "en-US": "...",
@@ -101,7 +178,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(95-102)"],
-    "$id": 38619
+    "$id": 38619,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "普通办公电脑即可流畅运行，无需独立显卡": {
     "en-US": "An ordinary office computer can run smoothly without a separate graphics card",
@@ -672,14 +760,25 @@
     "en-US": "Understand the spoken content in audio and video and convert it into text subtitles. You can search files directly by dialogue (original subtitles and bilingual subtitles are required).",
     "es-ES": "Comprenda el contenido hablado en audio y video y conviértalo en subtítulos de texto. Puede buscar archivos directamente por diálogo (se requieren subtítulos originales y subtítulos bilingües).",
     "ar-EG": "فهم المحتوى المنطوق في الصوت والفيديو وتحويله إلى ترجمات نصية. يمكنك البحث عن الملفات مباشرة عن طريق الحوار (مطلوب ترجمات أصلية وترجمات ثنائية اللغة).",
-    "pt-PT": "Entenda o conteúdo falado em áudio e vídeo e converta-o em legendas de texto. Você pode pesquisar arquivos diretamente por diálogo (são necessárias legendas originais e legendas bilíngues).",
+    "pt-PT": "Entenda o conteúdo falado em áudio e vídeo e converta-o em legendas de texto. Você pode pesquisar ficheiros diretamente por diálogo (são necessárias legendas originais e legendas bilíngues).",
     "ru-RU": "Понимайте разговорный контент в аудио и видео и преобразуйте его в текстовые субтитры. Вы можете искать файлы напрямую через диалог (требуются оригинальные субтитры и двуязычные субтитры).",
     "ja-JP": "音声とビデオで話された内容を理解し、それをテキスト字幕に変換します。ダイアログから直接ファイルを検索できます（オリジナル字幕とバイリンガル字幕が必要です）。",
     "de-DE": "Verstehen Sie den gesprochenen Inhalt in Audio und Video und wandeln Sie ihn in Textuntertitel um. Sie können Dateien direkt per Dialog durchsuchen (Original-Untertitel und zweisprachige Untertitel sind erforderlich).",
     "fr-FR": "Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue (les sous-titres originaux et les sous-titres bilingues sont requis).",
     "ko-KR": "오디오 및 비디오의 음성 내용을 이해하고 이를 텍스트 자막으로 변환합니다. 대화로 직접 파일을 검색할 수 있습니다(원본 자막과 이중 언어 자막이 필요합니다).",
     "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3425-3483)"],
-    "$id": 36025
+    "$id": 36025,
+    "$reviewed": {
+      "ar-EG": "6abbcfe0",
+      "de-DE": "bf2bce8b",
+      "en-US": "1708fdfa",
+      "es-ES": "f863a866",
+      "fr-FR": "66b38c98",
+      "ja-JP": "5a091379",
+      "ko-KR": "498c01f2",
+      "pt-PT": "9f9c9c17",
+      "ru-RU": "83eec40b"
+    }
   },
   "离线语音合成与朗读": {
     "en-US": "Offline speech synthesis and reading aloud",
@@ -3476,6 +3575,7 @@
       "en-US": "20716e92",
       "es-ES": "b21d78a4",
       "fr-FR": "084a5e54",
+      "ja-JP": "e6aa2cbd",
       "ko-KR": "2394e1a2",
       "pt-PT": "17a43d27",
       "ru-RU": "9f3efd0e"
@@ -3906,7 +4006,18 @@
     "fr-FR": "Le Firefly AI Folder prend en charge les sous-titres bilingues",
     "ko-KR": "Firefly AI Folder는 이중 언어 자막을 지원합니다",
     "$files": ["src/renderer/components/subtitle/BilingualSubtitleHint.tsx(1477-1494)"],
-    "$id": 35583
+    "$id": 35583,
+    "$reviewed": {
+      "ar-EG": "84030db5",
+      "de-DE": "df1592ec",
+      "en-US": "6c5fdb3e",
+      "es-ES": "e3806b52",
+      "fr-FR": "70384c4a",
+      "ja-JP": "530ad227",
+      "ko-KR": "74549f31",
+      "pt-PT": "aefd2a6f",
+      "ru-RU": "093dc887"
+    }
   },
   "等待": {
     "en-US": "Wait",
@@ -3950,6 +4061,7 @@
       "en-US": "8d687337",
       "es-ES": "55c32aa9",
       "fr-FR": "90469c55",
+      "ja-JP": "57c08c73",
       "ko-KR": "10fa67c6",
       "pt-PT": "2a44c21a",
       "ru-RU": "dcabf8a1"
@@ -4549,6 +4661,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5042,17 +5155,28 @@
     }
   },
   "萤核千寻 - 更新日志": {
-    "en-US": "Chihiro Hotaru - Update Log",
-    "es-ES": "Chihiro Hotaru - Registro de actualización",
+    "en-US": "Firefly Qianxun - Update Log",
+    "es-ES": "Firefly Qianxun - Registro de actualización",
     "ar-EG": "شيهيرو هوتارو - تحديث السجل",
-    "pt-PT": "Chihiro Hotaru - Registro de atualização",
+    "pt-PT": "Firefly Qianxun - Registro de atualização",
     "ru-RU": "Тихиро Хотару - Журнал обновлений",
     "ja-JP": "ほたるちひろ - 更新履歴",
-    "de-DE": "Chihiro Hotaru – Protokoll aktualisieren",
-    "fr-FR": "Chihiro Hotaru – Journal de mise à jour",
+    "de-DE": "Firefly Qianxun – Protokoll aktualisieren",
+    "fr-FR": "Firefly Qianxun – Journal de mise à jour",
     "ko-KR": "치히로 호타루 - 업데이트 로그",
     "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4152-4167)"],
-    "$id": 36026
+    "$id": 36026,
+    "$reviewed": {
+      "ar-EG": "df5cc5e0",
+      "de-DE": "793da6f2",
+      "en-US": "f96e1572",
+      "es-ES": "47cf520b",
+      "fr-FR": "58d393a6",
+      "ja-JP": "21f1e8db",
+      "ko-KR": "5ae389f2",
+      "pt-PT": "3097c7e1",
+      "ru-RU": "b946877a"
+    }
   },
   "萤核智能文件夹 - 更新日志": {
     "en-US": "Firefly AI Folder - Release Notes",
@@ -5408,6 +5532,7 @@
       "en-US": "877bde6b",
       "es-ES": "2a93023e",
       "fr-FR": "9eb8f88a",
+      "ja-JP": "ac43b9d4",
       "ko-KR": "4f975b29",
       "pt-PT": "4200bec7",
       "ru-RU": "d3c91491"

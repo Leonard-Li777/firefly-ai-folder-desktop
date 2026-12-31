@@ -1,6 +1,6 @@
 {
   "【实时双语字幕上线】播放外语或无字幕视频时支持本地实时生成双语对照字幕，语种识别与翻译更准更快；支持显卡智能共存与异常自动恢复，播放器下方组件提示可随时关闭": {
-    "en-US": "[Real-time bilingual subtitles online] Supports local real-time generation of bilingual subtitles when playing videos in foreign languages ​​or without subtitles, making language recognition and translation more accurate and faster; supports intelligent coexistence of graphics cards and automatic recovery from exceptions, and the component prompts below the player can be closed at any time",
+    "en-US": "[Real-time bilingual subtitles online] Supports local real-time generation of bilingual subtitles when playing videos in foreign languages or without subtitles, making language recognition and translation more accurate and faster; supports intelligent coexistence of graphics cards and automatic recovery from exceptions, and the component prompts below the player can be closed at any time",
     "es-ES": "[Subtítulos bilingües en tiempo real en línea] Admite la generación local de subtítulos bilingües en tiempo real al reproducir videos en idiomas extranjeros o sin subtítulos, lo que hace que el reconocimiento y la traducción del idioma sean más precisos y rápidos; admite la coexistencia inteligente de tarjetas gráficas y la recuperación automática de excepciones, y las indicaciones de los componentes debajo del reproductor se pueden cerrar en cualquier momento",
     "ar-EG": "[ترجمات ثنائية اللغة في الوقت الفعلي عبر الإنترنت] يدعم إنشاء ترجمات ثنائية اللغة في الوقت الفعلي محليًا عند تشغيل مقاطع الفيديو باللغات الأجنبية أو بدون ترجمات، مما يجعل التعرف على اللغة والترجمة أكثر دقة وأسرع؛ يدعم التعايش الذكي لبطاقات الرسومات والاسترداد التلقائي من الاستثناءات، ويمكن إغلاق مطالبات المكون الموجودة أسفل المشغل في أي وقت",
     "pt-PT": "[Legendas bilíngues on-line em tempo real] Suporta geração local em tempo real de legendas bilíngues ao reproduzir vídeos em idiomas estrangeiros ou sem legendas, tornando o reconhecimento e a tradução do idioma mais precisos e rápidos; suporta coexistência inteligente de placas gráficas e recuperação automática de exceções, e os prompts do componente abaixo do player podem ser fechados a qualquer momento",
@@ -10,23 +10,45 @@
     "fr-FR": "[Sous-titres bilingues en temps réel en ligne] Prend en charge la génération locale en temps réel de sous-titres bilingues lors de la lecture de vidéos en langues étrangères ou sans sous-titres, rendant la reconnaissance et la traduction des langues plus précises et plus rapides ; prend en charge la coexistence intelligente des cartes graphiques et la récupération automatique des exceptions, et les invites des composants sous le lecteur peuvent être fermées à tout moment",
     "ko-KR": "[온라인 실시간 이중 언어 자막] 외국어로 비디오를 재생하거나 자막 없이 재생할 때 로컬 실시간 이중 언어 자막 생성을 지원하여 언어 인식 및 번역을 보다 정확하고 빠르게 만듭니다. 그래픽 카드의 지능적인 공존과 예외로부터의 자동 복구를 지원하며 플레이어 아래의 구성 요소 프롬프트는 언제든지 닫힐 수 있습니다.",
     "$files": ["src/electron/config/system-config-source.ts(395-486)"],
-    "$id": 35479
+    "$id": 35479,
+    "$reviewed": {
+      "ar-EG": "aa82f9b0",
+      "de-DE": "cba1f554",
+      "en-US": "b6bddb4d",
+      "es-ES": "89fe2e8d",
+      "fr-FR": "de766984",
+      "ja-JP": "8db1210f",
+      "ko-KR": "f8c1502e",
+      "pt-PT": "81229903",
+      "ru-RU": "984d7a8e"
+    }
   },
   "【智能聚类与整理大升级】全新改版整理模式选择页，智能聚类支持超大目录分批续算与清晰进度提示；完成页新增可拖拽文件内联预览，自动找补时一键拉起AI引擎，整理期间分析队列自动让路不抢算力": {
-    "en-US": "[Major upgrade of intelligent clustering and organization] Newly revised organization mode selection page, intelligent clustering supports batch continuation of very large directories and clear progress prompts; a new drag-and-drop file inline preview is added to the completion page, and the AI ​​engine is automatically found to make up time with one click, and the analysis queue automatically gives way during organization without competing for computing power",
+    "en-US": "[Major upgrade of intelligent clustering and organization] Newly revised organization mode selection page, intelligent clustering supports batch continuation of very large directories and clear progress prompts; a new drag-and-drop file inline preview is added to the completion page, and the AI engine is automatically found to make up time with one click, and the analysis queue automatically gives way during organization without competing for computing power",
     "es-ES": "[Actualización importante de organización y agrupación en clústeres inteligentes] Página de selección de modo de organización recientemente revisada, la agrupación en clústeres inteligente admite la continuación por lotes de directorios muy grandes e indicaciones de progreso claras; Se agrega una nueva vista previa en línea del archivo de arrastrar y soltar a la página de finalización, y se encuentra automáticamente que el motor de inteligencia artificial recupera el tiempo con un clic, y la cola de análisis cede automáticamente durante la organización sin competir por la potencia informática.",
     "ar-EG": "[ترقية رئيسية للتجميع والتنظيم الذكي] صفحة اختيار وضع التنظيم المنقحة حديثًا، يدعم التجميع الذكي استمرار الدُفعات للأدلة الكبيرة جدًا ومطالبات التقدم الواضحة؛ تتم إضافة معاينة مضمنة جديدة لملف السحب والإفلات إلى صفحة الإكمال، ويتم العثور على محرك الذكاء الاصطناعي تلقائيًا لتعويض الوقت بنقرة واحدة، وتفسح قائمة انتظار التحليل المجال تلقائيًا أثناء التنظيم دون التنافس على قوة الحوسبة",
-    "pt-PT": "[Grande atualização de clustering e organização inteligentes] Página de seleção do modo de organização recentemente revisada, o clustering inteligente oferece suporte à continuação em lote de diretórios muito grandes e prompts de progresso claros; uma nova visualização embutida do arquivo de arrastar e soltar é adicionada à página de conclusão, e o mecanismo de IA é automaticamente encontrado para compensar o tempo com um clique, e a fila de análise cede automaticamente durante a organização sem competir pelo poder de computação",
+    "pt-PT": "[Grande atualização de clustering e organização inteligentes] Página de seleção do modo de organização recentemente revisada, o clustering inteligente oferece suporte à continuação em lote de diretórios muito grandes e prompts de progresso claros; uma nova pré-visualização embutida do ficheiro de arrastar e soltar é adicionada à página de conclusão, e o mecanismo de IA é automaticamente encontrado para compensar o tempo com um clique, e a fila de análise cede automaticamente durante a organização sem competir pelo poder de computação",
     "ru-RU": "[Значительное обновление интеллектуальной кластеризации и организации] Недавно переработанная страница выбора режима организации: интеллектуальная кластеризация поддерживает пакетное продолжение очень больших каталогов и четкие подсказки о ходе работы; на страницу завершения добавляется новый встроенный предварительный просмотр файла с возможностью перетаскивания, автоматически обнаруживается, что механизм искусственного интеллекта наверстывает время одним щелчком мыши, а очередь анализа автоматически уступает место во время организации, не конкурируя за вычислительную мощность",
     "ja-JP": "[インテリジェント クラスタリングと組織の大幅なアップグレード] 新しく改訂された組織モード選択ページ、インテリジェント クラスタリングは、非常に大きなディレクトリのバッチ継続と明確な進行状況プロンプトをサポートします。新しいドラッグ アンド ドロップ ファイルのインライン プレビューが完了ページに追加され、AI エンジンがワンクリックで時間を補うために自動的に検出され、分析キューはコンピューティング能力を競うことなく、整理中に自動的に優先されます。",
     "de-DE": "[Große Verbesserung von intelligentem Clustering und Organisation] Neu überarbeitete Auswahlseite für den Organisationsmodus, intelligentes Clustering unterstützt die Batch-Fortsetzung sehr großer Verzeichnisse und klare Fortschrittsaufforderungen; Der Vervollständigungsseite wird eine neue Inline-Vorschau für Drag-and-Drop-Dateien hinzugefügt, und die KI-Engine erkennt automatisch, dass sie mit einem Klick Zeit aufholt, und die Analysewarteschlange gibt während der Organisation automatisch nach, ohne um Rechenleistung zu konkurrieren",
     "fr-FR": "[Mise à niveau majeure du clustering et de l'organisation intelligents] Page de sélection du mode d'organisation récemment révisée, le clustering intelligent prend en charge la continuation par lots de très grands répertoires et des invites de progression claires ; un nouvel aperçu en ligne du fichier par glisser-déposer est ajouté à la page d'achèvement, et le moteur d'IA est automatiquement trouvé pour rattraper le temps en un seul clic, et la file d'attente d'analyse cède automatiquement la place pendant l'organisation sans rivaliser pour la puissance de calcul",
     "ko-KR": "[지능형 클러스터링 및 구성의 주요 업그레이드] 새로 개정된 구성 모드 선택 페이지, 지능형 클러스터링은 매우 큰 디렉터리의 일괄 연속성과 명확한 진행 프롬프트를 지원합니다. 새로운 드래그 앤 드롭 파일 인라인 미리보기가 완료 페이지에 추가되고, AI 엔진이 자동으로 발견되어 한 번의 클릭으로 시간을 보충하며, 분석 대기열은 컴퓨팅 성능 경쟁 없이 구성 중에 자동으로 양보됩니다.",
     "$files": ["src/electron/config/system-config-source.ts(502-606)"],
-    "$id": 35480
+    "$id": 35480,
+    "$reviewed": {
+      "ar-EG": "d5fbdff9",
+      "de-DE": "440a98d6",
+      "en-US": "3cd70b83",
+      "es-ES": "a8deeae2",
+      "fr-FR": "a50f2473",
+      "ja-JP": "d1c83a80",
+      "ko-KR": "9ccf1c14",
+      "pt-PT": "86f7e478",
+      "ru-RU": "7ed1ce9f"
+    }
   },
   "【全站新手引导上线】在10个核心页面新增28处序号引导（涵盖视频时间轴、摘要语音朗读、整理交接与虚拟目录布局），采用互斥显示与轻巧跳动提醒，打开插件中心时自动避让不遮挡": {
-    "en-US": "[Site-wide novice guidance is online] 28 new serial number guidances have been added to 10 core pages (covering video timeline, summary voice reading, organization and handover, and virtual directory layout), using mutually exclusive display and light jumping reminders, and automatically avoiding and not blocking when opening the plug-in center",
+    "en-US": "[Onboarding Guide Launched] Added 28 numbered onboarding tips across 10 core pages (covering the video timeline, summary read-aloud, organization handoff, and virtual directory layout) with mutually exclusive display, subtle bounce cues, and automatic avoidance when opening the Plugin Center.",
     "es-ES": "[La guía para principiantes en todo el sitio está en línea] Se han agregado 28 nuevas guías de números de serie a 10 páginas principales (que cubren la línea de tiempo del video, la lectura resumida de voz, la organización y la transferencia y el diseño del directorio virtual), utilizando recordatorios de visualización y saltos de luz mutuamente excluyentes, y evitando y no bloqueando automáticamente al abrir el centro de complementos.",
     "ar-EG": "[إرشادات المبتدئين على مستوى الموقع متاحة على الإنترنت] تمت إضافة 28 توجيهًا جديدًا للأرقام التسلسلية إلى 10 صفحات أساسية (تغطي المخطط الزمني للفيديو، والقراءة الصوتية الموجزة، والتنظيم والتسليم، وتخطيط الدليل الظاهري)، باستخدام العرض الحصري المتبادل وتذكيرات القفز الخفيف، وتجنب الحظر تلقائيًا عند فتح مركز المكونات الإضافية",
     "pt-PT": "[Orientação para iniciantes em todo o site está online] 28 novas orientações de número de série foram adicionadas a 10 páginas principais (abrangendo linha do tempo de vídeo, leitura resumida de voz, organização e transferência e layout de diretório virtual), usando exibição mutuamente exclusiva e lembretes de salto leve, e evitando e não bloqueando automaticamente ao abrir o centro de plug-in",
@@ -36,7 +58,18 @@
     "fr-FR": "[Les conseils pour les novices à l'échelle du site sont en ligne] 28 nouveaux conseils sur les numéros de série ont été ajoutés à 10 pages principales (couvrant la chronologie vidéo, la lecture vocale récapitulative, l'organisation et le transfert, et la disposition du répertoire virtuel), en utilisant des rappels d'affichage et de saut de lumière mutuellement exclusifs, et en évitant et en ne bloquant pas automatiquement lors de l'ouverture du centre de plug-ins.",
     "ko-KR": "[사이트 전체 초보자 안내가 온라인입니다] 10개의 핵심 페이지에 28개의 새로운 일련번호 안내가 추가되었습니다(비디오 타임라인, 요약 음성 읽기, 구성 및 핸드오버, 가상 디렉터리 레이아웃 포함). 상호 배타적인 디스플레이 및 라이트 점프 알림을 사용하고 플러그인 센터를 열 때 자동으로 피하고 차단하지 않습니다.",
     "$files": ["src/electron/config/system-config-source.ts(622-719)"],
-    "$id": 35481
+    "$id": 35481,
+    "$reviewed": {
+      "ar-EG": "bb8319e8",
+      "de-DE": "f8e7588c",
+      "en-US": "5c900de7",
+      "es-ES": "8d836f52",
+      "fr-FR": "648ffecf",
+      "ja-JP": "942fbc43",
+      "ko-KR": "fb632946",
+      "pt-PT": "7c8d57ce",
+      "ru-RU": "a7f4f5d6"
+    }
   },
   "【影音增强与统一队列】升级四页签统一分析队列，影音增强拆分双队列独立启动并实时显示分段进度与耗时，支持视频损坏切片自动容错修复，双击底栏进度条即可快捷收起队列": {
     "en-US": "[Audio and video enhancement and unified queue] Upgrade the unified analysis queue with four tabs. The audio and video enhancement splits the dual queues to start independently and displays the segment progress and time consumption in real time. It supports automatic fault-tolerant repair of damaged video slices. Double-click the bottom bar progress bar to quickly close the queue.",
@@ -49,36 +82,69 @@
     "fr-FR": "[Amélioration audio et vidéo et file d'attente unifiée] Mettez à niveau la file d'attente d'analyse unifiée avec quatre onglets. L'amélioration audio et vidéo divise les deux files d'attente pour démarrer indépendamment et affiche la progression du segment et la consommation de temps en temps réel. Il prend en charge la réparation automatique et tolérante aux pannes des tranches vidéo endommagées. Double-cliquez sur la barre de progression de la barre inférieure pour fermer rapidement la file d'attente.",
     "ko-KR": "[오디오 및 비디오 향상과 통합 대기열] 4개의 탭으로 통합 분석 대기열을 업그레이드하세요. 오디오 및 비디오 향상 기능은 이중 대기열을 분할하여 독립적으로 시작하고 세그먼트 진행 상황과 시간 소비를 실시간으로 표시합니다. 손상된 비디오 슬라이스의 자동 내결함성 복구를 지원합니다. 대기열을 빠르게 닫으려면 하단 표시줄 진행률 표시줄을 두 번 클릭하세요.",
     "$files": ["src/electron/config/system-config-source.ts(735-827)"],
-    "$id": 35482
+    "$id": 35482,
+    "$reviewed": {
+      "ar-EG": "6488f883",
+      "de-DE": "39b20558",
+      "en-US": "cc25570a",
+      "es-ES": "b05bdf36",
+      "fr-FR": "0edb341c",
+      "ja-JP": "86d070fa",
+      "ko-KR": "dfdc2442",
+      "pt-PT": "fc6448e1",
+      "ru-RU": "d6dd5445"
+    }
   },
   "【3D与模型预览更可靠】全面修复3D与建筑模型预览报错问题，新增清晰的失败原因与一键重试入口，并隔离预览异常防止显卡反复重启导致界面卡顿": {
     "en-US": "[3D and model previews are more reliable] Comprehensive repairs to 3D and architectural model preview error issues, adding clear failure reasons and one-click retry entry, and isolating preview exceptions to prevent interface lags caused by repeated restarts of the graphics card.",
-    "es-ES": "[Las vistas previas de modelos y 3D son más confiables] Reparaciones integrales de problemas de errores de vista previa de modelos arquitectónicos y 3D, agregando razones claras de falla y entrada de reintento con un solo clic, y aislando excepciones de vista previa para evitar retrasos en la interfaz causados ​​por reinicios repetidos de la tarjeta gráfica.",
+    "es-ES": "[Las vistas previas de modelos y 3D son más confiables] Reparaciones integrales de problemas de errores de vista previa de modelos arquitectónicos y 3D, agregando razones claras de falla y entrada de reintento con un solo clic, y aislando excepciones de vista previa para evitar retrasos en la interfaz causados por reinicios repetidos de la tarjeta gráfica.",
     "ar-EG": "[تعد المعاينات ثلاثية الأبعاد والنماذج أكثر موثوقية] إصلاحات شاملة لمشكلات الأخطاء في معاينة النماذج ثلاثية الأبعاد والنماذج المعمارية، وإضافة أسباب فشل واضحة وإعادة محاولة الإدخال بنقرة واحدة، وعزل استثناءات المعاينة لمنع تأخر الواجهة الناتج عن إعادة تشغيل بطاقة الرسومات بشكل متكرر.",
-    "pt-PT": "[As visualizações 3D e de modelos são mais confiáveis] Reparos abrangentes para problemas de erro de visualização de modelos 3D e arquitetônicos, adicionando motivos de falha claros e nova tentativa de entrada com um clique, e isolando exceções de visualização para evitar atrasos de interface causados ​​por reinicializações repetidas da placa gráfica.",
+    "pt-PT": "[As pré-visualizações 3D e de modelos são mais confiáveis] Reparos abrangentes para problemas de erro de pré-visualização de modelos 3D e arquitetônicos, adicionando motivos de falha claros e nova tentativa de entrada com um clique, e isolando exceções de pré-visualização para evitar atrasos de interface causados por reinicializações repetidas da placa gráfica.",
     "ru-RU": "[Предварительный просмотр 3D-моделей более надежен] Комплексное исправление ошибок предварительного просмотра 3D- и архитектурных моделей, добавление четких причин сбоя и повторного ввода одним щелчком мыши, а также изоляция исключений предварительного просмотра для предотвращения задержек интерфейса, вызванных повторными перезапусками видеокарты.",
     "ja-JP": "[3D およびモデルのプレビューの信頼性が向上] 3D および建築モデルのプレビュー エラーの問題を包括的に修復し、明確な失敗理由とワンクリックの再試行エントリを追加し、グラフィックス カードの繰り返しの再起動によって引き起こされるインターフェイスの遅延を防ぐためにプレビュー例外を分離します。",
     "de-DE": "[3D- und Modellvorschauen sind zuverlässiger] Umfassende Behebung von Fehlerproblemen in der 3D- und Architekturmodellvorschau, Hinzufügen klarer Fehlergründe und Eingabe von Wiederholungsversuchen mit einem Klick sowie Isolierung von Vorschauausnahmen, um Schnittstellenverzögerungen durch wiederholte Neustarts der Grafikkarte zu verhindern.",
     "fr-FR": "[Les aperçus 3D et de modèles sont plus fiables] Réparations complètes des problèmes d'erreur d'aperçu des modèles 3D et architecturaux, ajoutant des raisons d'échec claires et une nouvelle tentative en un clic, et isolant les exceptions d'aperçu pour éviter les retards d'interface causés par des redémarrages répétés de la carte graphique.",
     "ko-KR": "[3D 및 모델 미리보기가 더 안정적입니다.] 3D 및 건축 모델 미리보기 오류 문제에 대한 포괄적인 수리, 명확한 실패 이유 및 원클릭 재시도 입력 추가, 미리보기 예외 격리를 통해 그래픽 카드의 반복적인 재시작으로 인한 인터페이스 지연 방지.",
     "$files": ["src/electron/config/system-config-source.ts(843-924)"],
-    "$id": 35483
+    "$id": 35483,
+    "$reviewed": {
+      "ar-EG": "1d83b3d9",
+      "de-DE": "37dd2504",
+      "en-US": "324d4fa9",
+      "es-ES": "52d828c6",
+      "fr-FR": "d485257c",
+      "ja-JP": "792e8e93",
+      "ko-KR": "02f1f9c7",
+      "pt-PT": "579efe8c",
+      "ru-RU": "e63cdc45"
+    }
   },
   "【启动提速与空闲省电】全面优化主界面启动、大目录滚动与数据库读写速度，闲置时自动休眠释放资源，大幅降低后台占用": {
     "en-US": "[Startup speed-up and idle power saving] Comprehensively optimize the main interface startup, large directory scrolling and database reading and writing speed, automatically sleep when idle to release resources, significantly reducing background occupancy",
     "es-ES": "[Aceleración de inicio y ahorro de energía en inactividad] Optimice de manera integral el inicio de la interfaz principal, el desplazamiento de directorios grandes y la velocidad de lectura y escritura de la base de datos, suspenda automáticamente cuando esté inactivo para liberar recursos, lo que reduce significativamente la ocupación en segundo plano",
     "ar-EG": "[تسريع بدء التشغيل وتوفير الطاقة الخاملة] تحسين بدء تشغيل الواجهة الرئيسية بشكل شامل، وتمرير الدليل الكبير وسرعة قراءة وكتابة قاعدة البيانات، والنوم تلقائيًا عند الخمول لتحرير الموارد، مما يقلل بشكل كبير من إشغال الخلفية",
-    "pt-PT": "[Aceleração de inicialização e economia de energia ociosa] Otimize de forma abrangente a inicialização da interface principal, grande rolagem de diretório e velocidade de leitura e gravação de banco de dados, suspenda automaticamente quando ocioso para liberar recursos, reduzindo significativamente a ocupação em segundo plano",
+    "pt-PT": "[Aceleração de arranque e economia de energia ociosa] Otimize de forma abrangente a arranque da interface principal, grande deslocamento de diretório e velocidade de leitura e gravação de banco de dados, suspenda automaticamente quando ocioso para liberar recursos, reduzindo significativamente a ocupação em segundo plano",
     "ru-RU": "[Ускорение запуска и экономия энергии в режиме ожидания] Комплексная оптимизация запуска основного интерфейса, прокрутки больших каталогов, скорости чтения и записи базы данных, автоматический переход в режим ожидания при простое для высвобождения ресурсов, что значительно снижает фоновую занятость.",
     "ja-JP": "[起動速度の向上とアイドル時の省電力] メインインターフェイスの起動、大規模なディレクトリのスクロール、データベースの読み書き速度を総合的に最適化し、アイドル時に自動的にスリープしてリソースを解放し、バックグラウンド占有を大幅に削減します。",
     "de-DE": "[Startbeschleunigung und Energieeinsparung im Leerlauf] Optimieren Sie umfassend den Start der Hauptschnittstelle, das Scrollen großer Verzeichnisse sowie die Lese- und Schreibgeschwindigkeit von Datenbanken und schlafen Sie im Leerlauf automatisch ein, um Ressourcen freizugeben, wodurch die Hintergrundbelegung erheblich reduziert wird",
     "fr-FR": "[Accélération de démarrage et économie d'énergie au ralenti] Optimisez complètement le démarrage de l'interface principale, le défilement des grands répertoires et la vitesse de lecture et d'écriture de la base de données, mettez automatiquement en veille en cas d'inactivité pour libérer des ressources, réduisant considérablement l'occupation en arrière-plan",
     "ko-KR": "[시작 속도 향상 및 유휴 절전] 기본 인터페이스 시작, 대규모 디렉토리 스크롤 및 데이터베이스 읽기 및 쓰기 속도를 포괄적으로 최적화하고 유휴 상태일 때 리소스를 해제하기 위해 자동으로 절전 모드로 전환하여 백그라운드 점유를 크게 줄입니다.",
     "$files": ["src/electron/config/system-config-source.ts(940-1008)"],
-    "$id": 35484
+    "$id": 35484,
+    "$reviewed": {
+      "ar-EG": "6f76a162",
+      "de-DE": "fcd1b9da",
+      "en-US": "deb65fe0",
+      "es-ES": "128441d0",
+      "fr-FR": "02aaa138",
+      "ja-JP": "e7dc17f8",
+      "ko-KR": "6d98c3c3",
+      "pt-PT": "bcd4a8e7",
+      "ru-RU": "1e40d43a"
+    }
   },
   "【独显感知与低配友好】播放字幕或运行整理时智能协调显存共存与分析让路，并优化待机与多显卡探测稳定性，低配电脑与无独立显卡设备运行更平稳": {
-    "en-US": "[Individual graphics perception and low-profile friendliness] Intelligent coordination of graphics coexistence and analysis makes way when playing subtitles or running operations, and optimizes the stability of standby and multi-graphics card detection. Low-profile computers and devices without independent graphics cards run more smoothly.",
+    "en-US": "[Discrete GPU Awareness & Low-Spec Friendly] Intelligently coordinates VRAM coexistence and pauses analysis during subtitle playback or file organization, and improves standby and multi-GPU detection stability for smoother performance on low-spec PCs and systems without a discrete GPU.",
     "es-ES": "[Percepción de gráficos individuales y amabilidad de bajo perfil] La coordinación inteligente de la coexistencia y el análisis de gráficos abre paso al reproducir subtítulos o ejecutar operaciones, y optimiza la estabilidad del modo de espera y la detección de tarjetas multigráficas. Las computadoras y dispositivos de bajo perfil sin tarjetas gráficas independientes funcionan mejor.",
     "ar-EG": "[إدراك الرسومات الفردية وسهولة الاستخدام] التنسيق الذكي لتعايش الرسومات وتحليلها يفسح المجال عند تشغيل الترجمات أو تشغيل العمليات، ويحسن استقرار وضع الاستعداد واكتشاف بطاقة الرسومات المتعددة. تعمل أجهزة الكمبيوتر والأجهزة منخفضة المستوى التي لا تحتوي على بطاقات رسومات مستقلة بسلاسة أكبر.",
     "pt-PT": "[Percepção gráfica individual e facilidade de uso discreto] A coordenação inteligente da coexistência e análise gráfica abre caminho ao reproduzir legendas ou executar operações e otimiza a estabilidade do modo de espera e detecção de placas multi-gráficas. Computadores e dispositivos de baixo perfil sem placas gráficas independentes funcionam com mais facilidade.",
@@ -88,36 +154,69 @@
     "fr-FR": "[Perception graphique individuelle et convivialité discrète] La coordination intelligente de la coexistence et de l'analyse graphiques fait place lors de la lecture de sous-titres ou de l'exécution d'opérations, et optimise la stabilité de la détection de veille et de carte graphique multi. Les ordinateurs et appareils discrets sans carte graphique indépendante fonctionnent plus facilement.",
     "ko-KR": "[개별 그래픽 인식 및 로우 프로파일 친화성] 그래픽 공존 및 분석의 지능적인 조정은 자막 재생 또는 작업 실행 시 방해가 되며 대기 및 멀티 그래픽 카드 감지의 안정성을 최적화합니다. 독립 그래픽 카드가 없는 로우 프로파일 컴퓨터와 장치가 더 원활하게 작동합니다.",
     "$files": ["src/electron/config/system-config-source.ts(1024-1104)"],
-    "$id": 35485
+    "$id": 35485,
+    "$reviewed": {
+      "ar-EG": "350ef709",
+      "de-DE": "b9322a74",
+      "en-US": "317fa72e",
+      "es-ES": "a0335236",
+      "fr-FR": "366c1116",
+      "ja-JP": "0d5e62e6",
+      "ko-KR": "f4896e0d",
+      "pt-PT": "a83d6a12",
+      "ru-RU": "cfb423a3"
+    }
   },
   "【视图更清爽搜索更准】将列表分组收口至视图显示设置弹窗，工具栏更简洁；全面提升全局搜索对真实文件名的召回权重，并优化文件类型归类与敏感内容判定准确性": {
-    "en-US": "[Cleaner view and more accurate search] Close the list grouping to the view display setting pop-up window, and the toolbar is simpler; comprehensively improve the recall weight of real file names in global search, and optimize the accuracy of file type classification and sensitive content determination",
+    "en-US": "[Cleaner View & More Accurate Search] Moved list grouping into the View Display Settings popover for a cleaner toolbar; boosted global search recall weight for actual filenames, and improved file type classification and sensitive content detection accuracy.",
     "es-ES": "[Vista más limpia y búsqueda más precisa] Cierre la agrupación de listas en la ventana emergente de configuración de visualización de la vista y la barra de herramientas será más simple; Mejore de manera integral el peso de recuperación de nombres de archivos reales en la búsqueda global y optimice la precisión de la clasificación de tipos de archivos y la determinación de contenido confidencial.",
     "ar-EG": "[عرض أنظف وبحث أكثر دقة] أغلق تجميع القائمة في النافذة المنبثقة لإعداد عرض العرض، وأصبح شريط الأدوات أبسط؛ تحسين وزن استدعاء أسماء الملفات الحقيقية بشكل شامل في البحث العالمي، وتحسين دقة تصنيف نوع الملف وتحديد المحتوى الحساس",
-    "pt-PT": "[Visualização mais limpa e pesquisa mais precisa] Feche o agrupamento da lista na janela pop-up de configuração de exibição de exibição e a barra de ferramentas será mais simples; melhorar de forma abrangente o peso de recuperação de nomes de arquivos reais na pesquisa global e otimizar a precisão da classificação do tipo de arquivo e da determinação de conteúdo confidencial",
+    "pt-PT": "[Pré-visualização mais limpa e pesquisa mais precisa] Feche o agrupamento da lista na janela pop-up de configuração de exibição de exibição e a barra de ferramentas será mais simples; melhorar de forma abrangente o peso de recuperação de nomes de ficheiros reais na pesquisa global e otimizar a precisão da classificação do tipo de ficheiro e da determinação de conteúdo confidencial",
     "ru-RU": "[Более чистый просмотр и более точный поиск] Закройте группировку списка во всплывающем окне настройки отображения, и панель инструментов станет проще; комплексно улучшить запоминаемость реальных имен файлов при глобальном поиске, а также оптимизировать точность классификации типов файлов и определения конфиденциального контента.",
     "ja-JP": "[よりクリーンなビューとより正確な検索] リスト グループを閉じると、ビュー表示設定ポップアップ ウィンドウが表示され、ツールバーがよりシンプルになります。グローバル検索における実際のファイル名の再現重みを包括的に改善し、ファイル タイプの分類とセンシティブコンテンツの判定の精度を最適化します。",
     "de-DE": "[Saubere Ansicht und genauere Suche] Schließen Sie die Listengruppierung zum Popup-Fenster mit den Ansichtsanzeigeeinstellungen und die Symbolleiste ist einfacher. Verbessern Sie umfassend die Erinnerungsgewichtung echter Dateinamen bei der globalen Suche und optimieren Sie die Genauigkeit der Dateitypklassifizierung und der Bestimmung vertraulicher Inhalte",
     "fr-FR": "[Vue plus propre et recherche plus précise] Fermez le regroupement de listes dans la fenêtre contextuelle des paramètres d'affichage de la vue et la barre d'outils est plus simple ; améliorer de manière globale le poids de rappel des noms de fichiers réels dans la recherche globale et optimiser la précision de la classification des types de fichiers et de la détermination du contenu sensible",
     "ko-KR": "[더 깔끔해진 보기, 더 정확한 검색] 보기 표시 설정 팝업창으로 목록 그룹화를 닫으면 툴바가 더 간단해졌습니다. 글로벌 검색에서 실제 파일 이름의 회상 가중치를 포괄적으로 개선하고 파일 유형 분류 및 민감한 콘텐츠 결정의 정확성을 최적화합니다.",
     "$files": ["src/electron/config/system-config-source.ts(1120-1207)"],
-    "$id": 35486
+    "$id": 35486,
+    "$reviewed": {
+      "ar-EG": "a0b41ed1",
+      "de-DE": "daef2da1",
+      "en-US": "7cd2f8d6",
+      "es-ES": "96fa30a9",
+      "fr-FR": "7894765c",
+      "ja-JP": "04ac10c7",
+      "ko-KR": "df95a8df",
+      "pt-PT": "9e9e4701",
+      "ru-RU": "1dd6b301"
+    }
   },
   "【引擎换装与下载更稳】修复引擎热更新闪退与部分启动崩溃问题，增强下载临时故障自动重试、模型识别隔离与多平台安装包兼容性，日志诊断更精准": {
-    "en-US": "[Engine replacement and downloading are more stable] Fixed engine hot update crashes and partial startup crashes, enhanced automatic retry of temporary download failures, model recognition isolation and multi-platform installation package compatibility, and made log diagnosis more accurate",
-    "es-ES": "[El reemplazo y la descarga del motor son más estables] Se corrigieron fallas de actualización en caliente del motor y fallas de inicio parcial, reintento automático mejorado de fallas de descarga temporales, aislamiento de reconocimiento de modelo y compatibilidad de paquetes de instalación multiplataforma, y ​​se hizo que el diagnóstico de registros fuera más preciso",
+    "en-US": "[Engine Updates & More Reliable Downloads] Fixed engine hot-update crashes and startup crashes, strengthened automatic retry for transient download failures, model recognition isolation, and multi-platform installer compatibility, with sharper log diagnostics.",
+    "es-ES": "[El reemplazo y la descarga del motor son más estables] Se corrigieron fallas de actualización en caliente del motor y fallas de inicio parcial, reintento automático mejorado de fallas de descarga temporales, aislamiento de reconocimiento de modelo y compatibilidad de paquetes de instalación multiplataforma, y se hizo que el diagnóstico de registros fuera más preciso",
     "ar-EG": "[استبدال المحرك وتنزيله أكثر استقرارًا] تم إصلاح أعطال التحديث السريع للمحرك وتعطل بدء التشغيل الجزئي، وإعادة المحاولة التلقائية المحسنة لفشل التنزيل المؤقت، وعزل التعرف على النموذج، وتوافق حزمة التثبيت متعدد الأنظمة الأساسية، وجعل تشخيص السجل أكثر دقة",
-    "pt-PT": "[A substituição e o download do mecanismo são mais estáveis] Corrigidas falhas de atualização a quente do mecanismo e falhas parciais de inicialização, nova tentativa automática aprimorada de falhas temporárias de download, isolamento de reconhecimento de modelo e compatibilidade de pacote de instalação multiplataforma, além de tornar o diagnóstico de log mais preciso",
+    "pt-PT": "[A substituição e o download do mecanismo são mais estáveis] Corrigidas falhas de atualização a quente do mecanismo e falhas parciais de arranque, nova tentativa automática aprimorada de falhas temporárias de download, isolamento de reconhecimento de modelo e compatibilidade de pacote de instalação multiplataforma, além de tornar o diagnóstico de log mais preciso",
     "ru-RU": "[Замена движка и загрузка более стабильны] Исправлены сбои при горячем обновлении движка и частичные сбои при запуске, улучшена автоматическая повторная попытка временных сбоев загрузки, изоляция распознавания модели и совместимость многоплатформенного установочного пакета, а также сделана более точная диагностика журналов.",
     "ja-JP": "[エンジンの交換とダウンロードがより安定しました] エンジンのホット アップデートのクラッシュと部分的な起動クラッシュを修正し、一時的なダウンロード失敗の自動再試行を強化し、モデル認識の分離とマルチプラットフォーム インストール パッケージの互換性を強化し、ログ診断をより正確にしました。",
     "de-DE": "[Engine-Austausch und -Downloads sind stabiler] Es wurden Abstürze bei Hot-Updates der Engine und teilweise Startabstürze behoben, die automatische Wiederholung vorübergehender Download-Fehler, die Isolierung der Modellerkennung und die Kompatibilität von Installationspaketen mit mehreren Plattformen verbessert und die Protokolldiagnose genauer gemacht",
     "fr-FR": "[Le remplacement et le téléchargement du moteur sont plus stables] Correction des crashs de mise à jour à chaud du moteur et des crashs de démarrage partiels, nouvelle tentative automatique améliorée des échecs de téléchargement temporaires, isolation de la reconnaissance de modèle et compatibilité des packages d'installation multi-plateformes, et rendu le diagnostic des journaux plus précis.",
     "ko-KR": "[엔진 교체 및 다운로드가 더욱 안정적입니다] 엔진 핫 업데이트 충돌 및 부분 시작 충돌 수정, 임시 다운로드 실패 시 자동 재시도 강화, 모델 인식 격리 및 다중 플랫폼 설치 패키지 호환성, 로그 진단이 더욱 정확해졌습니다.",
     "$files": ["src/electron/config/system-config-source.ts(1223-1303)"],
-    "$id": 35487
+    "$id": 35487,
+    "$reviewed": {
+      "ar-EG": "1a9d25ff",
+      "de-DE": "c07b9ccb",
+      "en-US": "80c51bb7",
+      "es-ES": "28557cfd",
+      "fr-FR": "213e6ec4",
+      "ja-JP": "61a20636",
+      "ko-KR": "2ca79834",
+      "pt-PT": "a6893327",
+      "ru-RU": "11c5698c"
+    }
   },
   "【多语言体验全面校准】新增微软应用商店10种语言完整声明，优化分析队列表头与多处界面提示，并修复译文显示与语言名称展示细节": {
-    "en-US": "[Comprehensive calibration of multi-language experience] Added complete statements for 10 languages ​​in the Microsoft App Store, optimized the analysis queue header and multiple interface prompts, and fixed the details of translation display and language name display.",
+    "en-US": "[Calibrated Multi-Language Experience] Added complete 10-language declarations for the Microsoft Store, refined the analysis queue header and UI prompts, and fixed translation display and language name details.",
     "es-ES": "[Calibración integral de la experiencia en varios idiomas] Se agregaron declaraciones completas para 10 idiomas en Microsoft App Store, optimizó el encabezado de la cola de análisis y múltiples indicaciones de la interfaz, y corrigió los detalles de la visualización de la traducción y la visualización del nombre del idioma.",
     "ar-EG": "[معايرة شاملة لتجربة متعددة اللغات] تمت إضافة بيانات كاملة لـ 10 لغات في متجر تطبيقات Microsoft، وتحسين رأس قائمة انتظار التحليل ومطالبات الواجهة المتعددة، وإصلاح تفاصيل عرض الترجمة وعرض اسم اللغة.",
     "pt-PT": "[Calibração abrangente da experiência multilíngue] Adicionadas instruções completas para 10 idiomas na Microsoft App Store, otimizou o cabeçalho da fila de análise e vários prompts de interface e corrigiu os detalhes de exibição da tradução e exibição do nome do idioma.",
@@ -127,7 +226,18 @@
     "fr-FR": "[Calibrage complet de l'expérience multilingue] Ajout d'instructions complètes pour 10 langues dans le Microsoft App Store, optimisation de l'en-tête de la file d'attente d'analyse et de plusieurs invites d'interface, et correction des détails de l'affichage de la traduction et de l'affichage du nom de la langue.",
     "ko-KR": "[다국어 경험 종합 보정] Microsoft App Store에 10개 언어에 대한 완전한 설명을 추가하고, 분석 대기열 헤더 및 다중 인터페이스 프롬프트를 최적화하고, 번역 표시 및 언어 이름 표시의 세부 사항을 수정했습니다.",
     "$files": ["src/electron/config/system-config-source.ts(1319-1393)"],
-    "$id": 35488
+    "$id": 35488,
+    "$reviewed": {
+      "ar-EG": "59f27237",
+      "de-DE": "5ab3a2d9",
+      "en-US": "dfc4b8a6",
+      "es-ES": "1eab2a0b",
+      "fr-FR": "cf223779",
+      "ja-JP": "58365a69",
+      "ko-KR": "ea9455ff",
+      "pt-PT": "31a78dcc",
+      "ru-RU": "54707294"
+    }
   },
   "重磅上线，AI视频音频搜索，语音合成，更强AI引擎等": {
     "en-US": "Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc.",
