@@ -758,6 +758,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     (step === 'submitting' && (submittingAction === 'invite' || submittingAction === 'skip'))
   const activeWizardStep = isInviteStep ? 3 : isContactStep ? 2 : 1
   const showInviteStepInWizard = isOaChannel && !deviceConsumedInvitation
+  const shouldShowStepper = !switchingNotice && (isContactStep || isInviteStep)
   const wizardSteps = showInviteStepInWizard
     ? [
         { num: 1, label: t('微信扫码') },
@@ -793,8 +794,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       >
         {regionTabHeader}
 
-        {/* 步骤进度条：清晰区分第 1 步小程序扫码、第 2 步公众号关注、第 3 步邀请码（选填） */}
-        {!switchingNotice && step !== 'success' && (
+        {/* 步骤进度条：扫码页隐藏，仅当新账号扫码进入第 2/3 步激活流程时渐进按需展示 */}
+        {shouldShowStepper && (
           <div
             data-testid="cn-bind-stepper"
             className="flex items-center justify-center px-2 pt-0.5 pb-1"

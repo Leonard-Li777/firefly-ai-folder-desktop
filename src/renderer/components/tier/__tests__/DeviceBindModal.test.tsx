@@ -447,6 +447,74 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
       expect(screen.getByTestId('bind-success-badge')).toBeDefined()
     })
   })
+
+  it('扫码页统一隐藏 Stepper；当未注册新微信扫码进入第 2 步后按需渐进展示', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      mockHasActiveBindSession.mockResolvedValue(false)
+      mockGetStatus.mockResolvedValue({
+        status: 'unclaimed',
+        device_consumed_invitation: false
+      })
+      mockPollResult.mockResolvedValueOnce({
+        success: true,
+        status: 'requires_email_binding'
+      })
+
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+      // 扫码页不显示 Stepper（无论新旧设备）
+      await screen.findByTestId('bind-qr-image')
+      expect(screen.queryByTestId('cn-bind-stepper')).toBeNull()
+
+      // 扫码后后端判定为未注册新账号（requires_email_binding），进入第 2 步后按需展示 Stepper
+      await vi.advanceTimersByTimeAsync(2600)
+
+      await waitFor(() => {
+        expect(screen.getByTestId('oa-passcode-input')).toBeDefined()
+        const stepper = screen.getByTestId('cn-bind-stepper')
+        expect(stepper).toBeDefined()
+        expect(stepper.textContent).toContain('微信扫码')
+        expect(stepper.textContent).toContain('关注公众号')
+        expect(stepper.textContent).toContain('邀请码（选填）')
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('已消耗邀请资格的设备在换新微信进入第 2 步后仅展示 2 步 Stepper（不含邀请码）', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      mockHasActiveBindSession.mockResolvedValue(false)
+      mockGetStatus.mockResolvedValue({
+        status: 'unbound',
+        device_consumed_invitation: true
+      })
+      mockPollResult.mockResolvedValueOnce({
+        success: true,
+        status: 'requires_email_binding'
+      })
+
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+      await screen.findByTestId('bind-qr-image')
+      expect(screen.queryByTestId('cn-bind-stepper')).toBeNull()
+
+      await vi.advanceTimersByTimeAsync(2600)
+
+      await waitFor(() => {
+        expect(screen.getByTestId('oa-passcode-input')).toBeDefined()
+        const stepper = screen.getByTestId('cn-bind-stepper')
+        expect(stepper).toBeDefined()
+        expect(stepper.textContent).toContain('微信扫码')
+        expect(stepper.textContent).toContain('关注公众号')
+        expect(stepper.textContent).not.toContain('邀请码（选填）')
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
 
 describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () => {
