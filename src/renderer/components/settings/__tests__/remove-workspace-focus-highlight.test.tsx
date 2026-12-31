@@ -164,6 +164,7 @@ describe('免费会员打开设置自动滚动并高亮聚焦删除工作目录�
       })
       expect(removeCard.classList.contains('ring-2')).toBe(false)
       expect(removeCard.classList.contains('ring-primary/70')).toBe(false)
+      expect(removeCard.classList.contains('focus-highlight-flash-destructive')).toBe(false)
       expect(removeCard.classList.contains('transition-all')).toBe(true)
       expect(removeCard.classList.contains('duration-500')).toBe(true)
       expect(onHighlightComplete).not.toHaveBeenCalled()
@@ -214,6 +215,7 @@ describe('免费会员打开设置自动滚动并高亮聚焦删除工作目录�
           block: 'center'
         })
         expect(removeCard.classList.contains('ring-2')).toBe(true)
+        expect(removeCard.classList.contains('focus-highlight-flash-destructive')).toBe(true)
       })
     } finally {
       Element.prototype.scrollIntoView = origScrollIntoView

@@ -315,19 +315,24 @@ export function useAuditFieldHighlight(
     const addedTransitionClasses = HIGHLIGHT_TRANSITION_CLASSES.filter(
       cls => !el.classList.contains(cls)
     )
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    const flashClass = hasDestructiveBg
+      ? 'focus-highlight-flash-destructive'
+      : 'focus-highlight-flash'
+
     const targetVisualClasses = [
       ...HIGHLIGHT_RING_CLASSES,
-      ...(hasDestructiveBg ? [] : ['bg-primary/5']),
+      ...(hasDestructiveBg ? [] : ['bg-primary/10']),
+      ...(prefersReducedMotion ? [] : [flashClass]),
       ...(hasRounded ? [] : ['rounded-xl'])
     ]
     const addedVisualClasses = targetVisualClasses.filter(cls => !el.classList.contains(cls))
 
     let fadeTimer: number | undefined
     let cleanupTimer: number | undefined
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
     // 下一帧滚动确保 Tab 从 hidden 恢复可见后再计算位置，并在高亮生效后再开始 1.8s 计时
     const rafId = requestAnimationFrame(() => {

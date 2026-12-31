@@ -257,11 +257,13 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
       expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
       expect(step2.classList.contains('ring-2')).toBe(true)
       expect(step2.classList.contains('ring-primary/70')).toBe(true)
+      expect(step2.classList.contains('focus-highlight-flash')).toBe(true)
 
       act(() => {
         vi.advanceTimersByTime(1800)
       })
       expect(step2.classList.contains('ring-2')).toBe(false)
+      expect(step2.classList.contains('focus-highlight-flash')).toBe(false)
 
       act(() => {
         vi.advanceTimersByTime(500)

@@ -76,7 +76,8 @@ export function useStepFocusHighlight(
       : HIGHLIGHT_TRANSITION_CLASSES.filter(cls => !el.classList.contains(cls))
     const targetVisualClasses = [
       ...HIGHLIGHT_RING_CLASSES,
-      'bg-primary/5',
+      'bg-primary/10',
+      ...(prefersReducedMotion ? [] : ['focus-highlight-flash']),
       ...(hasRounded ? [] : ['rounded-xl'])
     ]
     const addedVisualClasses = targetVisualClasses.filter(cls => !el.classList.contains(cls))
