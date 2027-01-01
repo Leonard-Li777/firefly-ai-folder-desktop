@@ -808,7 +808,7 @@ export class VirtualDirectoryService {
 
     await prevLock
     try {
-      const db = this.getDatabase()
+      const db = this.db
       const results: Record<number, MergeTraceRowResult> = {}
       const keysToConsume: Array<{ workspaceId: number | string; vdirId: number; fileId: number }> =
         []
