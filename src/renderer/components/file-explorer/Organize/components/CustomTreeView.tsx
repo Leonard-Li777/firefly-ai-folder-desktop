@@ -44,6 +44,8 @@ interface CustomTreeViewProps {
   onSubmit: (name: string, strategy: string, tree: VirtualDirectoryNode[]) => void
   /** 上报「下一步」按钮可用态，驱动面包屑栏按钮禁用 */
   onCanSubmitChange?: (canSubmit: boolean) => void
+  /** 嵌入外部 AI 4 步向导第 4 步时隐藏外层页眉与外边距 */
+  embedded?: boolean
 }
 
 /** 递归统计目录树中总目录数量 */
@@ -172,7 +174,8 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
       onPastedPromptDetected,
       onBack,
       onSubmit,
-      onCanSubmitChange
+      onCanSubmitChange,
+      embedded = false
     },
     ref
   ) => {
@@ -376,64 +379,80 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
         submit: () => handleSubmit()
       }),
       // handleSubmit 每次渲染重建，依赖渲染期内状态，此处按渲染快照捕获
-      [name, strategy, isExternalAi, isDirty, parsedTree, workspaceDirectoryPath, onSubmit]
+      [
+        name,
+        strategy,
+        defaultStrategy,
+        isExternalAi,
+        isDirty,
+        parsedTree,
+        workspaceDirectoryPath,
+        onSubmit
+      ]
     )
 
     return (
-      <div className="flex-1 flex flex-col h-full overflow-hidden p-6 md:p-8 bg-background">
-        {/* 头部区域 */}
-        <div className="mb-4 shrink-0">
-          <div className="min-w-0">
-            <h2 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2.5 flex-nowrap min-w-0 overflow-hidden">
-              <span
-                className={cn(
-                  'p-2 rounded-xl shrink-0',
+      <div
+        className={cn(
+          'flex-1 flex flex-col min-h-0 overflow-hidden',
+          embedded ? 'h-full bg-transparent' : 'h-full p-6 md:p-8 bg-background'
+        )}
+      >
+        {/* 头部区域（嵌入外部 AI 第 4 步时由外层向导统一提供步骤说明） */}
+        {!embedded && (
+          <div className="mb-4 shrink-0">
+            <div className="min-w-0">
+              <h2 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2.5 flex-nowrap min-w-0 overflow-hidden">
+                <span
+                  className={cn(
+                    'p-2 rounded-xl shrink-0',
+                    isExternalAi
+                      ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
+                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  )}
+                >
+                  <MaterialIcon
+                    icon={isExternalAi ? 'travel_explore' : 'account_tree'}
+                    className="text-xl"
+                  />
+                </span>
+                <span
+                  className="truncate min-w-0 i18n-truncate"
+                  title={isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}
+                >
+                  {isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}
+                </span>
+                <span
+                  className={cn(
+                    'text-xs font-bold px-2.5 py-0.5 rounded-full border shrink-0 max-w-[40%] truncate i18n-truncate',
+                    isExternalAi
+                      ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
+                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                  )}
+                  title={isExternalAi ? t('外部AI生成') : t('所见即所得 · 实时解析')}
+                >
+                  {isExternalAi ? t('外部AI生成') : t('所见即所得 · 实时解析')}
+                </span>
+              </h2>
+              <p
+                className="text-xs text-muted-foreground mt-1 truncate i18n-truncate"
+                title={
                   isExternalAi
-                    ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
-                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                )}
+                    ? t(
+                        '粘贴外部大模型生成的 Markdown 目录树，右侧将实时解析；首行支持附带【虚拟目录名称：xxxx】自动识别'
+                      )
+                    : t('自由书写或粘贴 Markdown 格式目录树，右侧将实时解析预览，满意后进入微调')
+                }
               >
-                <MaterialIcon
-                  icon={isExternalAi ? 'travel_explore' : 'account_tree'}
-                  className="text-xl"
-                />
-              </span>
-              <span
-                className="truncate min-w-0 i18n-truncate"
-                title={isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}
-              >
-                {isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}
-              </span>
-              <span
-                className={cn(
-                  'text-xs font-bold px-2.5 py-0.5 rounded-full border shrink-0 max-w-[40%] truncate i18n-truncate',
-                  isExternalAi
-                    ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
-                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                )}
-                title={isExternalAi ? t('外部AI生成') : t('所见即所得 · 实时解析')}
-              >
-                {isExternalAi ? t('外部AI生成') : t('所见即所得 · 实时解析')}
-              </span>
-            </h2>
-            <p
-              className="text-xs text-muted-foreground mt-1 truncate i18n-truncate"
-              title={
-                isExternalAi
+                {isExternalAi
                   ? t(
                       '粘贴外部大模型生成的 Markdown 目录树，右侧将实时解析；首行支持附带【虚拟目录名称：xxxx】自动识别'
                     )
-                  : t('自由书写或粘贴 Markdown 格式目录树，右侧将实时解析预览，满意后进入微调')
-              }
-            >
-              {isExternalAi
-                ? t(
-                    '粘贴外部大模型生成的 Markdown 目录树，右侧将实时解析；首行支持附带【虚拟目录名称：xxxx】自动识别'
-                  )
-                : t('自由书写或粘贴 Markdown 格式目录树，右侧将实时解析预览，满意后进入微调')}
-            </p>
+                  : t('自由书写或粘贴 Markdown 格式目录树，右侧将实时解析预览，满意后进入微调')}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 主体左右双栏（自适应） */}
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-5 overflow-hidden">
@@ -468,16 +487,18 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
                   </label>
 
                   <div className="flex items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleResetSample}
-                      className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground rounded-lg"
-                    >
-                      <MaterialIcon icon="restart_alt" className="text-xs mr-1" />
-                      <span>{t('恢复示例')}</span>
-                    </Button>
+                    {!(isExternalAi && embedded) && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleResetSample}
+                        className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground rounded-lg"
+                      >
+                        <MaterialIcon icon="restart_alt" className="text-xs mr-1" />
+                        <span>{t('恢复示例')}</span>
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       variant="ghost"
@@ -493,6 +514,7 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
 
                 <div className="flex-1 min-h-0 relative rounded-xl border border-border/60 bg-background/50 overflow-hidden flex flex-col">
                   <Textarea
+                    data-testid="custom-tree-strategy-textarea"
                     value={strategy}
                     onPaste={handleStrategyPaste}
                     onChange={e => handleStrategyChange(e.target.value)}

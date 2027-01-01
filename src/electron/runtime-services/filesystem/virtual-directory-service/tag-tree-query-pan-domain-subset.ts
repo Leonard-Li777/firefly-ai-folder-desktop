@@ -149,11 +149,15 @@ async function executeOmniPanClustering(params: {
             offset += PAN_CLUSTER_SESSION_CHUNK_SIZE
           ) {
             const chunk = clusterDocs.slice(offset, offset + PAN_CLUSTER_SESSION_CHUNK_SIZE)
+            const items = chunk.map((doc, idx) => ({
+              ...doc,
+              fileId: -(offset + idx + 1)
+            }))
             const appended = await omniService.appendClusterSession(
               {
                 sessionId,
                 epoch,
-                documents: chunk
+                items
               },
               30000
             )

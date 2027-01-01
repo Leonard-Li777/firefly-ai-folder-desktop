@@ -115,12 +115,12 @@ export function ModeSelectView({
               </h3>
             </div>
 
-            {/* 核心三主推网格：外部AI生成目录结构 + 身份蓝图 + 智能聚类 */}
+            {/* 核心三主推网格：外部AI生成目录树 + 身份蓝图 + 智能聚类 */}
             <div
               data-testid="recommended-modes-grid"
               className="grid grid-cols-1 md:grid-cols-3 gap-4"
             >
-              {/* 1. 外部AI生成目录结构 (醒目主推 · 青色) */}
+              {/* 1. 外部AI生成目录树 (醒目主推 · 青色) */}
               <div
                 data-testid="mode-card-external-ai"
                 role="button"
@@ -147,7 +147,7 @@ export function ModeSelectView({
 
                   <div className="min-w-0">
                     <h4 className="block text-base font-extrabold text-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors min-w-0 break-words">
-                      {t('外部AI生成目录结构')}
+                      {t('外部AI生成目录树')}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1.5 line-clamp-3 leading-relaxed">
                       {t(

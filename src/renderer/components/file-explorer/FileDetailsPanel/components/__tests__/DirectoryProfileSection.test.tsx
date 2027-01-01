@@ -278,59 +278,86 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       expect(screen.getByTestId('directory-policy-import-modal')).toBeDefined()
     })
 
-    // 左栏第 1 步（提示词预览、脱敏开关与一键复制）→ 右栏第 2 步（外部助手快捷入口）→ 右栏第 3 步（粘贴回复与解析预览）
+    // 仅在右上角提供关闭 ×，底部右下角操作栏不显示「取消」按钮
+    const footer = screen.getByTestId('policy-modal-footer')
+    expect(footer.textContent).not.toContain('取消')
+
+    // 传入围栏文本唤起时默认定位到第 4 步，直接展示粘贴输入框、解析状态与实时预览
+    const step4 = screen.getByTestId('policy-external-step-4')
+    const textarea = screen.getByTestId('policy-import-textarea')
+    expect(step4.contains(textarea)).toBe(true)
+    expect(step4.textContent).toContain('粘贴到下方输入框')
+    expect(step4.textContent).toContain('已识别规则')
+    expect(step4.contains(screen.getByTestId('policy-date-duplication-warning'))).toBe(true)
+    expect(step4.contains(screen.getByTestId('policy-template-preview'))).toBe(true)
+
+    // 通过 4 步 Stepper 切换到第 1 步（提示词预览 + 脱敏开关；复制按钮统一在右下角）
+    fireEvent.click(screen.getByTestId('external-ai-stepper-step-1'))
     const step1 = screen.getByTestId('policy-external-step-1')
-    const step2 = screen.getByTestId('policy-external-step-2')
-    const step3 = screen.getByTestId('policy-external-step-3')
-    expect(step1.contains(screen.getByTestId('policy-copy-prompt-btn'))).toBe(true)
     expect(step1.contains(screen.getByTestId('policy-prompt-preview'))).toBe(true)
     const anonymizeCheckbox = screen.getByTestId('policy-anonymize-checkbox') as HTMLInputElement
     expect(anonymizeCheckbox.checked).toBe(false)
     expect(step1.contains(anonymizeCheckbox)).toBe(true)
+    const copyBtn = screen.getByTestId('policy-copy-prompt-btn')
+    expect(footer.contains(copyBtn)).toBe(true)
 
-    expect(screen.getByTestId('policy-external-steps')).toBeDefined()
-    expect(step2.contains(screen.getByText('豆包'))).toBe(true)
-    expect(step2.contains(screen.getByText('DeepSeek'))).toBe(true)
-    expect(step2.contains(screen.getByText('ChatGPT'))).toBe(true)
-    expect(step2.contains(screen.getByText('Duck.ai'))).toBe(true)
-    expect(screen.queryByText('Claude')).toBeNull()
+    // 点击第 1 步右下角复制按钮自动进入第 2 步（外部 AI 选择）
+    fireEvent.click(copyBtn)
+    await waitFor(() => {
+      expect(screen.getByTestId('policy-external-step-2')).toBeDefined()
+    })
+    const step2 = screen.getByTestId('policy-external-step-2')
+    for (const providerName of [
+      '千问',
+      '秘塔 AI',
+      '纳米 AI',
+      '智谱 Z.ai',
+      '豆包',
+      'DeepSeek',
+      'ChatGPT',
+      'Duck.ai',
+      'Copilot',
+      'Perplexity',
+      'Grok',
+      'Claude',
+      'Gemini',
+      'Kimi',
+      '元宝'
+    ]) {
+      expect(step2.contains(screen.getByText(providerName))).toBe(true)
+    }
+    expect(screen.queryByTestId('policy-more-providers-btn')).toBeNull()
 
-    // 点击「更多服务商」展开全部（含 Claude / Gemini / Perplexity / Kimi 等）
-    const moreProvidersBtn = screen.getByTestId('policy-more-providers-btn')
-    fireEvent.click(moreProvidersBtn)
-    expect(step2.contains(screen.getByText('Claude'))).toBe(true)
-    expect(step2.contains(screen.getByText('Kimi'))).toBe(true)
-    fireEvent.click(moreProvidersBtn)
-    expect(screen.queryByText('Claude')).toBeNull()
+    // 任选一个外部 AI 自动弹出网页并进入第 3 步（骨架屏演示动画 + 右下角「我已获得外部AI回复的结果」）
+    fireEvent.click(screen.getByText('豆包'))
+    const step3 = screen.getByTestId('policy-external-step-3')
+    expect(step3.contains(screen.getByTestId('external-ai-paste-demo-skeleton'))).toBe(true)
+    const gotReplyBtn = screen.getByTestId('policy-got-reply-btn')
+    expect(footer.contains(gotReplyBtn)).toBe(true)
+    expect(gotReplyBtn.textContent).toContain('我已获得外部AI回复的结果')
 
-    const textarea = screen.getByTestId('policy-import-textarea')
-    expect(step3.contains(textarea)).toBe(true)
-    expect(step3.textContent).toContain('粘贴到下方输入框')
-    expect(step3.textContent).toContain('已识别规则')
-    // 验证 DOM 顺序：第 1 步 -> 第 2 步 -> 第 3 步
-    expect(step1.compareDocumentPosition(step2) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(step2.compareDocumentPosition(step3) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-
-    // 非阻断日期重复告警 + 真实样本预览（位于第 3 步内）
-    expect(step3.contains(screen.getByTestId('policy-date-duplication-warning'))).toBe(true)
-    expect(step3.contains(screen.getByTestId('policy-template-preview'))).toBe(true)
+    // 点击「我已获得外部AI回复的结果」进入第 4 步
+    fireEvent.click(gotReplyBtn)
+    const step4Again = screen.getByTestId('policy-external-step-4')
+    const textareaAgain = screen.getByTestId('policy-import-textarea')
 
     // 粘贴空 JSON {} 时不显示「已识别规则」徽章且保存按钮禁用；粘贴非法文本展示错误提示
-    fireEvent.change(textarea, { target: { value: '{}' } })
-    expect(step3.textContent).not.toContain('已识别规则')
+    fireEvent.change(textareaAgain, { target: { value: '{}' } })
+    expect(step4Again.textContent).not.toContain('已识别规则')
     expect((screen.getByTestId('policy-import-apply-btn') as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.change(textarea, { target: { value: 'not-a-valid-policy' } })
-    expect(step3.contains(screen.getByTestId('policy-parse-error'))).toBe(true)
+    fireEvent.change(textareaAgain, { target: { value: 'not-a-valid-policy' } })
+    expect(step4Again.contains(screen.getByTestId('policy-parse-error'))).toBe(true)
     expect((screen.getByTestId('policy-import-apply-btn') as HTMLButtonElement).disabled).toBe(true)
     // 恢复合法规则文本以继续后续切换与保存断言
-    fireEvent.change(textarea, { target: { value: fencedJson } })
-    expect(step3.textContent).toContain('已识别规则')
+    fireEvent.change(textareaAgain, { target: { value: fencedJson } })
+    expect(step4Again.textContent).toContain('已识别规则')
 
-    // 切到「当前引擎直出」时隐藏外部 3 步引导与原始 JSON 粘贴框，直接展示解析后的字段预览卡片
+    // 切到「当前引擎直出」时隐藏外部 4 步引导与原始 JSON 粘贴框，直接展示解析后的字段预览卡片
     fireEvent.click(screen.getByText('当前引擎直出'))
     expect(screen.queryByTestId('policy-external-step-1')).toBeNull()
     expect(screen.queryByTestId('policy-external-step-2')).toBeNull()
     expect(screen.queryByTestId('policy-external-step-3')).toBeNull()
+    expect(screen.queryByTestId('policy-external-step-4')).toBeNull()
     expect(screen.queryByTestId('policy-import-textarea')).toBeNull()
     expect(screen.getByTestId('policy-template-preview')).toBeDefined()
 
@@ -490,6 +517,7 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     )
 
     fireEvent.click(await screen.findByTestId('open-policy-import-btn'))
+    fireEvent.click(screen.getByTestId('external-ai-stepper-step-4'))
     const textarea = screen.getByTestId('policy-import-textarea')
     fireEvent.change(textarea, {
       target: {
@@ -566,7 +594,7 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     }
   })
 
-  it('DirectoryPolicyImportModal：第 3 步误粘贴第 1 步提示词时应拦截写入、高亮聚焦第 2 步外部 AI 区并弹出 toast 引导', async () => {
+  it('DirectoryPolicyImportModal：第 4 步误粘贴第 1 步提示词时应拦截写入、切回第 2 步高亮聚焦并弹出 toast 引导', async () => {
     render(
       <DirectoryPolicyImportModal
         open={true}
@@ -583,17 +611,14 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     })
 
     const generatedPrompt = promptEl.textContent || ''
-    const step2 = screen.getByTestId('policy-external-step-2')
-    const scrollSpy = vi.fn()
-    const focusSpy = vi.fn()
-    step2.scrollIntoView = scrollSpy
-    step2.focus = focusSpy
 
+    // 直接切换到第 4 步测试误粘贴拦截
+    fireEvent.click(screen.getByTestId('external-ai-stepper-step-4'))
     const textarea = screen.getByTestId('policy-import-textarea') as HTMLTextAreaElement
 
     vi.useFakeTimers()
     try {
-      // 模拟用户将第 1 步提示词（带 CRLF 换行与尾部空白）直接粘贴到第 3 步输入框
+      // 模拟用户将第 1 步提示词（带 CRLF 换行与尾部空白）直接粘贴到第 4 步输入框
       fireEvent.paste(textarea, {
         clipboardData: {
           getData: () => `${generatedPrompt.replace(/\n/g, '\r\n')}   `
@@ -604,15 +629,14 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
         vi.advanceTimersByTime(32)
       })
 
-      expect(textarea.value).toBe('')
+      // 自动切回第 2 步并高亮聚焦
+      const step2 = screen.getByTestId('policy-external-step-2')
       expect(screen.queryByTestId('policy-parse-error')).toBeNull()
       expect(toast.warning).toHaveBeenCalledWith(
         expect.stringContaining('第 2 步'),
         5000,
         'external-ai-step2-paste-guard'
       )
-      expect(scrollSpy).toHaveBeenCalled()
-      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
       expect(step2.classList.contains('ring-2')).toBe(true)
       expect(step2.classList.contains('ring-primary/70')).toBe(true)
 
@@ -626,19 +650,23 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       })
       expect(step2.classList.contains('transition-all')).toBe(false)
 
-      // onChange 兜底同样拦截第 1 步提示词
-      fireEvent.change(textarea, { target: { value: generatedPrompt } })
-      expect(textarea.value).toBe('')
+      // 切回第 4 步验证 onChange 兜底同样拦截第 1 步提示词并切回第 2 步
+      fireEvent.click(screen.getByTestId('external-ai-stepper-step-4'))
+      const textarea2 = screen.getByTestId('policy-import-textarea') as HTMLTextAreaElement
+      fireEvent.change(textarea2, { target: { value: generatedPrompt } })
+      expect(screen.getByTestId('policy-external-step-2')).toBeDefined()
       expect(toast.warning).toHaveBeenCalledTimes(2)
     } finally {
       vi.useRealTimers()
     }
 
-    // 正常外部 AI 回复仍可正常粘贴并解析
-    fireEvent.change(textarea, {
+    // 切回第 4 步，正常外部 AI 回复仍可正常粘贴并解析
+    fireEvent.click(screen.getByTestId('external-ai-stepper-step-4'))
+    const textareaFinal = screen.getByTestId('policy-import-textarea') as HTMLTextAreaElement
+    fireEvent.change(textareaFinal, {
       target: { value: '{"namingPattern":"[年份]项目_内容描述"}' }
     })
-    expect(textarea.value).toContain('namingPattern')
-    expect(screen.getByTestId('policy-external-step-3').textContent).toContain('已识别规则')
+    expect(textareaFinal.value).toContain('namingPattern')
+    expect(screen.getByTestId('policy-external-step-4').textContent).toContain('已识别规则')
   })
 })

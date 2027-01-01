@@ -79,12 +79,39 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     vi.useRealTimers()
   })
 
-  it('ONBOARDING_BADGES 包含全部 28 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
+  it('ONBOARDING_BADGES 包含全部 31 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
     const entries = Object.values(ONBOARDING_BADGES)
-    expect(entries).toHaveLength(28)
+    expect(entries).toHaveLength(31)
 
     const idSet = new Set(entries.map(e => e.id))
-    expect(idSet.size).toBe(28)
+    expect(idSet.size).toBe(31)
+
+    // 外部 AI 引导页 3 处步序严格连续（1~3）
+    expect([
+      ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_COPY_PROMPT.step,
+      ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_GOT_REPLY.step,
+      ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_SUBMIT_TREE.step
+    ]).toEqual([1, 2, 3])
+
+    // 真实目录页（3 处）、智能聚类页（2 处）、整理完成页（3 处）、虚拟目录页（2 处）步序严格连续
+    expect([
+      ONBOARDING_BADGES.REAL_DIR_AI_FILL.step,
+      ONBOARDING_BADGES.REAL_DIR_SELECT_ALL.step,
+      ONBOARDING_BADGES.REAL_DIR_BATCH_ANALYZE.step
+    ]).toEqual([1, 2, 3])
+    expect([
+      ONBOARDING_BADGES.SMART_CLUSTER_SIMILARITY.step,
+      ONBOARDING_BADGES.SMART_CLUSTER_SAVE_VDIR.step
+    ]).toEqual([1, 2])
+    expect([
+      ONBOARDING_BADGES.ORGANIZE_DONE_THRESHOLD.step,
+      ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.step,
+      ONBOARDING_BADGES.ORGANIZE_DONE_SAVE_VDIR.step
+    ]).toEqual([1, 2, 3])
+    expect([
+      ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.step,
+      ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.step
+    ]).toEqual([1, 2])
 
     // 已分析页面 12 处步序严格连续且不重复（1~12）
     expect([

@@ -51,7 +51,7 @@ describe('ModeSelectView 3+2/3 结构化网格与高级 AI 门禁', () => {
     const otherGrid = screen.getByTestId('other-modes-grid')
 
     expect(recommendedGrid.className).toContain('md:grid-cols-3')
-    expect(recommendedGrid.textContent).toContain('外部AI生成目录结构')
+    expect(recommendedGrid.textContent).toContain('外部AI生成目录树')
     expect(recommendedGrid.textContent).toContain('推荐 · 零硬件门槛')
     expect(recommendedGrid.textContent).toContain('身份蓝图')
     expect(recommendedGrid.textContent).toContain('推荐 · 角色模板')
@@ -63,7 +63,7 @@ describe('ModeSelectView 3+2/3 结构化网格与高级 AI 门禁', () => {
     expect(otherGrid.className).toContain('md:grid-cols-2')
     expect(otherGrid.textContent).toContain('由文件推导目录树')
     expect(otherGrid.textContent).toContain('自定义目录树')
-    expect(otherGrid.textContent).not.toContain('外部AI生成目录结构')
+    expect(otherGrid.textContent).not.toContain('外部AI生成目录树')
     expect(otherGrid.textContent).not.toContain('身份蓝图')
     expect(otherGrid.textContent).not.toContain('智能聚类')
   })
@@ -75,10 +75,10 @@ describe('ModeSelectView 3+2/3 结构化网格与高级 AI 门禁', () => {
     expect(mockOnSelectMode).toHaveBeenCalledWith('identity-blueprint')
   })
 
-  it('点击【外部AI生成目录结构】应当触发 external-ai 模式回调', () => {
+  it('点击【外部AI生成目录树】应当触发 external-ai 模式回调', () => {
     render(<ModeSelectView onSelectMode={mockOnSelectMode} />)
 
-    fireEvent.click(screen.getByText('外部AI生成目录结构'))
+    fireEvent.click(screen.getByText('外部AI生成目录树'))
     expect(mockOnSelectMode).toHaveBeenCalledWith('external-ai')
   })
 

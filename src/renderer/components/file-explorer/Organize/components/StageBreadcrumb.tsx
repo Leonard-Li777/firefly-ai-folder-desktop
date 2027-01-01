@@ -89,13 +89,7 @@ export function StageBreadcrumb({
         label: t('外部AI引导'),
         icon: 'travel_explore'
       })
-      if (
-        stage === 'custom-tree' ||
-        stage === 'structure' ||
-        stage === 'organizing' ||
-        stage === 'done' ||
-        visitedStages.includes('custom-tree')
-      ) {
+      if (stage === 'custom-tree' || visitedStages.includes('custom-tree')) {
         intermediateSteps.push({
           key: 'custom-tree',
           label: t('自定义目录树'),
@@ -159,12 +153,14 @@ export function StageBreadcrumb({
         Boolean(draft?.source === 'external-ai')
       )
     }
-    // 自定义目录树步骤点亮
+    // 自定义目录树步骤点亮（外部 AI 4 步向导已内嵌粘贴步骤，不因 draftTree 非空而误点亮独立 custom-tree）
     if (key === 'custom-tree') {
+      const isExternalAiFlow =
+        stage === 'external-ai' || draft?.source === 'external-ai' || organizeMode === 'external-ai'
       return (
         stage === 'custom-tree' ||
         visitedStages.includes('custom-tree') ||
-        Boolean(draftTree?.length > 0)
+        (!isExternalAiFlow && Boolean(draftTree?.length > 0))
       )
     }
     // 具备前置生成数据的步骤点亮

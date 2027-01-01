@@ -281,6 +281,16 @@ describe('Ticket 04 (S5): tag-tree-query-pan-domain-subset 三态门控、防覆
     expect(mockOmniService.clusterDocuments).not.toHaveBeenCalled()
     expect(mockOmniService.createClusterSession).toHaveBeenCalledTimes(1)
     expect(mockOmniService.appendClusterSession).toHaveBeenCalledTimes(2)
+    // 校验 appendClusterSession 严格遵守 Rust SessionAppendRequest { sessionId, epoch, items: [{ fileId, ...doc }] } 契约
+    const firstAppendReq = mockOmniService.appendClusterSession.mock.calls[0]?.[0]
+    const secondAppendReq = mockOmniService.appendClusterSession.mock.calls[1]?.[0]
+    expect(firstAppendReq).toMatchObject({ sessionId: 'sess-large-1', epoch: 1 })
+    expect(firstAppendReq).not.toHaveProperty('documents')
+    expect(Array.isArray(firstAppendReq.items)).toBe(true)
+    expect(firstAppendReq.items).toHaveLength(200)
+    expect(firstAppendReq.items[0]).toMatchObject({ fileId: -1, fingerprint: 'tag-1' })
+    expect(secondAppendReq.items).toHaveLength(150)
+    expect(secondAppendReq.items[0]).toMatchObject({ fileId: -201, fingerprint: 'tag-201' })
     expect(mockOmniService.runClusterSession).toHaveBeenCalledTimes(1)
     expect(mockOmniService.deleteClusterSession).toHaveBeenCalledWith('sess-large-1', 5000)
     expect(res.clusters[0]?.folderName).toBe('大批量流式簇')

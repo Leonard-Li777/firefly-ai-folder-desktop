@@ -72,7 +72,9 @@ describe('Smart Clustering V3 P1 (T4 / T5 / T6)', () => {
         `INSERT INTO workspace_files (id, workspace_id, file_fingerprint, path, name, is_analyzed)
          VALUES (1, 1, 'fp-coat', '/p/coat.jpg', 'coat.jpg', 1)`
       ).run()
-      db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES ('fp-coat', '风衣')`).run()
+      db.prepare(
+        `INSERT INTO files (file_fingerprint, smart_name) VALUES ('fp-coat', '风衣')`
+      ).run()
       db.prepare(`INSERT INTO tag_paths (path_id, code_path) VALUES (1, ?)`).run(
         `${DIMENSION_CODES.CONTENT_TAGS}/custom.life/custom.apparel/custom.coat`
       )
@@ -103,7 +105,11 @@ describe('Smart Clustering V3 P1 (T4 / T5 / T6)', () => {
       currentName: `目录_${i}`,
       fileCount: 100 - i,
       topKeywords: ['关键词甲', '关键词乙', '关键词丙', '关键词丁', '关键词戊'],
-      sampleFileNames: ['示例文件名很长很长_001.pdf', '示例文件名很长很长_002.pdf', '示例文件名很长很长_003.pdf']
+      sampleFileNames: [
+        '示例文件名很长很长_001.pdf',
+        '示例文件名很长很长_002.pdf',
+        '示例文件名很长很长_003.pdf'
+      ]
     }))
     dirs.push({
       id: '__unclassified__',
@@ -145,6 +151,70 @@ describe('Smart Clustering V3 P1 (T4 / T5 / T6)', () => {
     )
     expect(res.success).toBe(true)
     expect(res.renames).toEqual({ dir_1: '财务票据' })
+
+    // 兼容 <think> 思考块（内部含干扰花括号）+ Markdown 说明文字 + 尾随逗号
+    const thinkRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () =>
+        '<think>分析输入 {"directories": [{"id":"dir_1"}]} 后给出简洁目录名</think>\n以下是优化结果：\n```json\n{"renames": {"dir_1": "报销凭证",}}\n```'
+    )
+    expect(thinkRes.success).toBe(true)
+    expect(thinkRes.renames).toEqual({ dir_1: '报销凭证' })
+
+    // 兼容模型省略外层 renames 包装、直接返回扁平映射
+    const flatRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => '{"dir_1": "财务账单", "dir_2": "设计素材"}'
+    )
+    expect(flatRes.success).toBe(true)
+    expect(flatRes.renames).toEqual({ dir_1: '财务账单', dir_2: '设计素材' })
+
+    // 兼容模型回显 directories 数组结构
+    const arrayRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => JSON.stringify({ directories: [{ id: 'dir_1', name: '发票归档' }] })
+    )
+    expect(arrayRes.success).toBe(true)
+    expect(arrayRes.renames).toEqual({ dir_1: '发票归档' })
+
+    // 兼容 maxTokens 截断导致的未闭合 JSON，抢救已完整输出的条目（含转义引号反解）
+    const truncatedRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => '{"renames": {"dir_1": "财务\\"报表", "dir_2": "未写完的'
+    )
+    expect(truncatedRes.success).toBe(true)
+    expect(truncatedRes.renames).toEqual({ dir_1: '财务报表' })
+
+    // 未闭合 <think> 思考块中的伪键值对不得泄露进抢救逻辑
+    const unclosedThinkRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => '<think>正在思考 {"dir_1": "草稿名称"} 还没写完'
+    )
+    expect(unclosedThinkRes.success).toBe(false)
+    expect(unclosedThinkRes.renames).toEqual({})
+
+    // 合法空重命名 {"renames": {}} 视为无需改动（success=true），{"renames": null} 视为非法（success=false）
+    const emptyRenamesRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => '{"renames": {}}'
+    )
+    expect(emptyRenamesRes.success).toBe(true)
+    expect(emptyRenamesRes.renames).toEqual({})
+
+    const nullRenamesRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => '{"renames": null, "dir_1": "不应误落入扁平映射"}'
+    )
+    expect(nullRenamesRes.success).toBe(false)
+    expect(nullRenamesRes.renames).toEqual({})
+
+    // 纯自然语言垃圾输出仍应安全失败
+    const invalidRes = await polishClusterDirectoryNames(
+      { directories: dirs.slice(0, 5), excludedDirIds: ['dir_0'] },
+      async () => '抱歉，我无法理解这个请求。'
+    )
+    expect(invalidRes.success).toBe(false)
+    expect(invalidRes.renames).toEqual({})
   })
 
   it('AC-6 (T6): parses triplet filters/axes/residual, prevents false positives on "Python 语言教程"/"黑白照片", and conserves 100% files', async () => {

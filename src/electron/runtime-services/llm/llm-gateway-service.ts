@@ -1551,14 +1551,36 @@ export class LlmGatewayService implements ILlmGatewayService {
     options: ChatCompletionOptions,
     signal?: AbortSignal
   ): Promise<ChatCompletionResult> {
-    const data = await this.postLocalChatCompletion(
-      {
-        messages: options.messages,
-        temperature: options.temperature ?? 0.2,
-        max_tokens: options.maxTokens
-      },
-      signal
-    )
+    const baseBody: Record<string, unknown> = {
+      messages: options.messages,
+      temperature: options.temperature ?? 0.2,
+      max_tokens: options.maxTokens
+    }
+    let data: any
+    if (options.responseFormat === 'json') {
+      try {
+        data = await this.postLocalChatCompletion(
+          {
+            ...baseBody,
+            response_format: { type: 'json_object' }
+          },
+          signal
+        )
+      } catch (err: any) {
+        // 兼容旧版 llama-server 或不支持 response_format 的本地模型：仅在明确 HTTP 400 时降级重试一次
+        if (err instanceof LlmGatewayError && err.message.includes('status=400')) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            '[LlmGateway] 本地高级引擎拒绝 response_format=json_object (400)，降级为无约束 JSON 提示重试'
+          )
+          data = await this.postLocalChatCompletion(baseBody, signal)
+        } else {
+          throw err
+        }
+      }
+    } else {
+      data = await this.postLocalChatCompletion(baseBody, signal)
+    }
 
     const rawText = data?.choices?.[0]?.message?.content || ''
     const finishReason = (data?.choices?.[0]?.finish_reason as FinishReason) || 'stop'

@@ -706,3 +706,156 @@ html:lang(fr) :where(label.form-label) {
 .focus-highlight-flash-destructive {
   animation: focus-highlight-flash-destructive 0.45s ease-in-out 4 both !important;
 }
+
+/* ==========================================================================
+   外部 AI 第 3 步骨架屏演示动画（粘贴 -> 发送 -> 生成回复 -> 复制提示，5.6s 循环）
+   ========================================================================== */
+@keyframes external-ai-demo-input-fill {
+  0%,
+  8% {
+    width: 0%;
+    opacity: 0.35;
+  }
+  24%,
+  36% {
+    width: 92%;
+    opacity: 1;
+  }
+  42%,
+  100% {
+    width: 0%;
+    opacity: 0;
+  }
+}
+
+@keyframes external-ai-demo-paste-pill {
+  0%,
+  6% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  16%,
+  26% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  38%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+}
+
+@keyframes external-ai-demo-send-btn {
+  0%,
+  28% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  34% {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  40%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes external-ai-demo-user-msg {
+  0%,
+  34% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  44%,
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes external-ai-demo-ai-reply {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  62%,
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes external-ai-demo-copy-badge {
+  0%,
+  66% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+  74%,
+  84% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+  }
+  92%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.external-ai-demo-input-fill {
+  animation: external-ai-demo-input-fill 5.6s ease-in-out infinite;
+}
+
+.external-ai-demo-paste-pill {
+  animation: external-ai-demo-paste-pill 5.6s ease-in-out infinite;
+}
+
+.external-ai-demo-send-btn {
+  animation: external-ai-demo-send-btn 5.6s ease-in-out infinite;
+}
+
+.external-ai-demo-user-msg {
+  animation: external-ai-demo-user-msg 5.6s ease-out infinite;
+}
+
+.external-ai-demo-ai-reply {
+  animation: external-ai-demo-ai-reply 5.6s ease-out infinite;
+}
+
+.external-ai-demo-copy-badge {
+  animation: external-ai-demo-copy-badge 5.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .external-ai-demo-input-fill,
+  .external-ai-demo-paste-pill,
+  .external-ai-demo-send-btn,
+  .external-ai-demo-user-msg,
+  .external-ai-demo-ai-reply,
+  .external-ai-demo-copy-badge {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .external-ai-demo-input-fill {
+    width: 92% !important;
+  }
+
+  .external-ai-demo-copy-badge {
+    box-shadow: none !important;
+  }
+}

@@ -44,7 +44,11 @@ import { BatchRenameView } from './components/BatchRenameView'
 import { BatchTagView } from './components/BatchTagView'
 import { BatchDuplicateView } from './components/BatchDuplicateView'
 import { ModeSelectView } from './components/ModeSelectView'
-import { ExternalAiGuideView } from './components/ExternalAiGuideView'
+import {
+  ExternalAiGuideView,
+  type ExternalAiGuideViewHandle
+} from './components/ExternalAiGuideView'
+import type { ExternalAiWizardStep } from '../../common/ExternalAiWizardStepper'
 import { SmartClusteringView, SmartClusteringViewHandle } from './components/SmartClusteringView'
 import { IdentityBlueprintSelectView } from './components/IdentityBlueprintSelectView'
 import { CandidatesView } from './components/CandidatesView'
@@ -237,7 +241,10 @@ export const Organize: React.FC = () => {
   // 动作经 ref 句柄命令式触发（保留视图内命名提取/草稿保存逻辑），
   // 可用态由视图经 onCanSubmitChange 上报后同步按钮禁用
   const customTreeRef = useRef<CustomTreeViewHandle>(null)
+  const externalAiGuideRef = useRef<ExternalAiGuideViewHandle>(null)
   const [customTreeCanSubmit, setCustomTreeCanSubmit] = useState<boolean>(false)
+  const [externalAiStep, setExternalAiStep] = useState<ExternalAiWizardStep>(1)
+  const [externalAiPromptReady, setExternalAiPromptReady] = useState<boolean>(false)
   const [externalAiKnownPrompts, setExternalAiKnownPrompts] = useState<string[]>([])
   const [externalAiStep2HighlightSeq, setExternalAiStep2HighlightSeq] = useState(0)
 
@@ -248,26 +255,27 @@ export const Organize: React.FC = () => {
   // 切换工作区目录时自动清理预览选中态，避免残留上一工作区的旧文件预览
   useEffect(() => {
     setInspectedFile(null)
+    setExternalAiStep(1)
+    setExternalAiPromptReady(false)
     setExternalAiKnownPrompts([])
     setExternalAiStep2HighlightSeq(0)
   }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path])
+
+  // 离开外部 AI 引导阶段时复位到第 1 步并清理高亮序号，确保下次进入从头开始且不误触发残留高亮
+  useEffect(() => {
+    if (stage !== 'external-ai') {
+      setExternalAiStep(1)
+      setExternalAiStep2HighlightSeq(0)
+    }
+  }, [stage])
 
   const handleExternalAiPromptChange = useCallback((prompt: string) => {
     if (!prompt) return
     setExternalAiKnownPrompts(prev => (prev.includes(prompt) ? prev : [...prev, prompt]))
   }, [])
 
-  const handleExternalAiNextStep = useCallback(() => {
-    setExternalAiStep2HighlightSeq(0)
-    setDraft({
-      name: '',
-      strategy: '',
-      source: 'external-ai'
-    })
-    setStage('custom-tree')
-  }, [])
-
   const handleExternalAiPastedPromptDetected = useCallback(() => {
+    setExternalAiStep(2)
     setExternalAiStep2HighlightSeq(seq => seq + 1)
     setStage('external-ai')
   }, [])
@@ -723,15 +731,123 @@ export const Organize: React.FC = () => {
             )}
 
             {stage === 'external-ai' && (
-              <Button
-                size="sm"
-                onClick={handleExternalAiNextStep}
-                className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
-                title={t('外部 AI 已生成目录结构，下一步')}
-              >
-                <MaterialIcon icon="file_download" className="text-sm shrink-0" />
-                <span className="truncate">{t('外部 AI 已生成目录结构，下一步')}</span>
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                {externalAiStep === 1 && (
+                  <PersistentTooltip
+                    mode="badge"
+                    id={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_COPY_PROMPT.id}
+                    step={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_COPY_PROMPT.step}
+                    position={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_COPY_PROMPT.position}
+                    triggerClassName="shrink-0"
+                    visible={externalAiPromptReady}
+                  >
+                    <Button
+                      size="sm"
+                      onClick={() => externalAiGuideRef.current?.copyPromptAndNext()}
+                      disabled={!externalAiPromptReady}
+                      data-testid="organize-external-ai-copy-btn"
+                      className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
+                      title={t('复制提示词并下一步')}
+                    >
+                      <MaterialIcon icon="content_copy" className="text-sm shrink-0" />
+                      <span className="truncate">{t('复制提示词并下一步')}</span>
+                    </Button>
+                  </PersistentTooltip>
+                )}
+
+                {externalAiStep === 2 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setExternalAiStep(1)}
+                      className="text-xs gap-1 h-8 shrink-0"
+                      title={t('上一步')}
+                    >
+                      <MaterialIcon icon="arrow_back" className="text-sm shrink-0" />
+                      <span className="truncate">{t('上一步')}</span>
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setExternalAiStep(3)}
+                      className="text-xs gap-1 h-8 shrink-0"
+                      title={t('已打开，下一步')}
+                    >
+                      <span className="truncate">{t('已打开，下一步')}</span>
+                      <MaterialIcon icon="arrow_forward" className="text-sm shrink-0" />
+                    </Button>
+                  </>
+                )}
+
+                {externalAiStep === 3 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setExternalAiStep(2)}
+                      className="text-xs gap-1 h-8 shrink-0"
+                      title={t('上一步')}
+                    >
+                      <MaterialIcon icon="arrow_back" className="text-sm shrink-0" />
+                      <span className="truncate">{t('上一步')}</span>
+                    </Button>
+                    <PersistentTooltip
+                      mode="badge"
+                      id={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_GOT_REPLY.id}
+                      step={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_GOT_REPLY.step}
+                      position={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_GOT_REPLY.position}
+                      triggerClassName="shrink-0"
+                    >
+                      <Button
+                        size="sm"
+                        onClick={() => setExternalAiStep(4)}
+                        data-testid="organize-external-ai-got-reply-btn"
+                        className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
+                        title={t('我已获得外部AI回复的结果')}
+                      >
+                        <MaterialIcon icon="check_circle" className="text-sm shrink-0" />
+                        <span className="truncate">{t('我已获得外部AI回复的结果')}</span>
+                      </Button>
+                    </PersistentTooltip>
+                  </>
+                )}
+
+                {externalAiStep === 4 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setExternalAiStep(3)}
+                      className="text-xs gap-1 h-8 shrink-0"
+                      title={t('上一步')}
+                    >
+                      <MaterialIcon icon="arrow_back" className="text-sm shrink-0" />
+                      <span className="truncate">{t('上一步')}</span>
+                    </Button>
+                    <PersistentTooltip
+                      mode="badge"
+                      id={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_SUBMIT_TREE.id}
+                      step={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_SUBMIT_TREE.step}
+                      position={ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_SUBMIT_TREE.position}
+                      triggerClassName="shrink-0"
+                      visible={customTreeCanSubmit}
+                    >
+                      <Button
+                        size="sm"
+                        onClick={() => externalAiGuideRef.current?.submitTree()}
+                        disabled={!customTreeCanSubmit}
+                        data-testid="organize-external-ai-submit-btn"
+                        className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
+                        title={t('下一步：微调目录结构')}
+                      >
+                        <MaterialIcon icon="arrow_forward" className="text-sm shrink-0" />
+                        <span className="truncate">{t('下一步：微调目录结构')}</span>
+                      </Button>
+                    </PersistentTooltip>
+                  </>
+                )}
+              </div>
             )}
 
             {stage === 'custom-tree' && (
@@ -1007,13 +1123,33 @@ export const Organize: React.FC = () => {
 
                         {stage === 'external-ai' && (
                           <ExternalAiGuideView
+                            key={
+                              currentWorkspaceDirectory?.id ??
+                              currentWorkspaceDirectory?.path ??
+                              'default'
+                            }
+                            ref={externalAiGuideRef}
                             files={toOrganizeFiles}
                             highFrequencyTags={highFrequencyTags}
                             workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
-                            onNextStep={handleExternalAiNextStep}
+                            step={externalAiStep}
+                            onStepChange={setExternalAiStep}
                             onPromptChange={handleExternalAiPromptChange}
+                            onPromptReadyChange={setExternalAiPromptReady}
                             highlightStep2Seq={externalAiStep2HighlightSeq}
                             onStep2HighlightComplete={handleExternalAiStep2HighlightComplete}
+                            initialName={initialVDirInfo?.name || draft?.name}
+                            initialStrategy={initialVDirInfo?.strategy || draft?.strategy}
+                            onCanSubmitTreeChange={setCustomTreeCanSubmit}
+                            onSubmitTree={(name, strategy, tree) => {
+                              setDraft({
+                                name,
+                                strategy,
+                                source: 'external-ai'
+                              })
+                              handleCustomSubmit(name, strategy, tree)
+                            }}
+                            onBack={handleBack}
                           />
                         )}
 

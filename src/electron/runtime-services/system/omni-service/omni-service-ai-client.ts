@@ -506,6 +506,16 @@ export async function omniAiClusterDocuments(
   }
 }
 
+async function readJsonOrText<T>(res: Response): Promise<{ body: T | null; rawText: string }> {
+  const rawText = await res.text().catch(() => '')
+  if (!rawText) return { body: null, rawText: '' }
+  try {
+    return { body: JSON.parse(rawText) as T, rawText }
+  } catch {
+    return { body: null, rawText }
+  }
+}
+
 /**
  * 创建内存聚类预热会话: POST /api/search/cluster/session/create
  */
@@ -529,11 +539,12 @@ export async function omniAiCreateClusterSession(
       body: JSON.stringify(options),
       signal: fetchSignal
     })
-    const body = (await res.json().catch(() => null)) as OmniClusterSessionCreateResponse | null
+    const { body, rawText } = await readJsonOrText<OmniClusterSessionCreateResponse>(res)
     if (!res.ok) {
+      const errDetail = body?.error || rawText.trim().slice(0, 300)
       logger.warn(
         LogCategory.SYSTEM,
-        `[OmniService] createClusterSession HTTP ${res.status}: ${body?.error || ''}`
+        `[OmniService] createClusterSession HTTP ${res.status}: ${errDetail}`
       )
       return (
         body ?? {
@@ -581,20 +592,21 @@ export async function omniAiAppendClusterSession(
       body: JSON.stringify(options),
       signal: fetchSignal
     })
-    const body = (await res.json().catch(() => null)) as OmniClusterSessionAppendResponse | null
+    const { body, rawText } = await readJsonOrText<OmniClusterSessionAppendResponse>(res)
     if (!res.ok) {
+      const errDetail = body?.errorCode || body?.error || rawText.trim().slice(0, 300)
       logger.warn(
         LogCategory.SYSTEM,
-        `[OmniService] appendClusterSession HTTP ${res.status}: ${body?.errorCode || body?.error || ''}`
+        `[OmniService] appendClusterSession HTTP ${res.status}: ${errDetail}`
       )
       return (
         body ?? {
           success: false,
-          sessionId: options.sessionId,
+          sessionId: options?.sessionId ?? '',
           appendedCount: 0,
           totalCount: 0,
           approxBytes: 0,
-          unprocessedFileIds: options.items.map(i => i.fileId),
+          unprocessedFileIds: Array.isArray(options?.items) ? options.items.map(i => i.fileId) : [],
           error: `HTTP ${res.status}`
         }
       )
@@ -634,11 +646,12 @@ export async function omniAiRunClusterSession(
       body: JSON.stringify(options),
       signal: fetchSignal
     })
-    const body = (await res.json().catch(() => null)) as OmniClusterResponse | null
+    const { body, rawText } = await readJsonOrText<OmniClusterResponse>(res)
     if (!res.ok) {
+      const errDetail = body?.error || rawText.trim().slice(0, 300)
       logger.warn(
         LogCategory.SYSTEM,
-        `[OmniService] runClusterSession HTTP ${res.status}: ${body?.error || ''}`
+        `[OmniService] runClusterSession HTTP ${res.status}: ${errDetail}`
       )
       return (
         body ?? {
