@@ -27,6 +27,10 @@ const {
   mockConfigListeners: new Map<string, Array<(newVal: any, oldVal: any) => void>>()
 }))
 
+vi.mock('@pro/omni/pro-handshake', async () => {
+  return await import('../../../../../shared/pro-stub/omni/pro-handshake')
+})
+
 vi.mock('@firefly/shared', async importOriginal => {
   const actual = await importOriginal<typeof import('@firefly/shared')>()
   return {

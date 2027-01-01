@@ -17,6 +17,28 @@ export function isValidGemmaTextState(value: unknown): value is GemmaTextState {
 }
 
 /**
+ * 决策模型后台单飞加载状态（Spec v3.0 §2.2-4 / §3.2）
+ */
+export type DecisionLoadState =
+  | 'not_mounted'
+  | 'loading'
+  | 'ready'
+  | 'unloaded'
+  | 'epoch_mismatch'
+  | 'failed'
+
+export function isValidDecisionLoadState(value: unknown): value is DecisionLoadState {
+  return (
+    value === 'not_mounted' ||
+    value === 'loading' ||
+    value === 'ready' ||
+    value === 'unloaded' ||
+    value === 'epoch_mismatch' ||
+    value === 'failed'
+  )
+}
+
+/**
  * Omni Rust 服务端 SSE 推送的状态事件载荷（与 Rust `OmniStatusEvent` camelCase 100% 对齐）
  */
 export interface OmniStatusEvent {
@@ -33,6 +55,8 @@ export interface OmniStatusEvent {
   targetVectorsDir?: string | null
   /** EmbeddingGemma 文本塔三态（由 Omni SSE 推送，缺省表示旧版服务端） */
   gemma_text_state?: GemmaTextState
+  /** 决策模型后台单飞加载状态（由 Omni SSE 与 /api/version 透传） */
+  decisionLoadState?: DecisionLoadState
 }
 
 /**
@@ -84,7 +108,11 @@ export function parseOmniStatusEvent(raw: string): OmniStatusEvent | null {
     return null
   }
   if (typeof parsed.instanceId !== 'string' || !parsed.instanceId) return null
-  if (typeof parsed.revision !== 'number' || !Number.isInteger(parsed.revision) || parsed.revision < 0) {
+  if (
+    typeof parsed.revision !== 'number' ||
+    !Number.isInteger(parsed.revision) ||
+    parsed.revision < 0
+  ) {
     return null
   }
   if (
@@ -103,6 +131,10 @@ export function parseOmniStatusEvent(raw: string): OmniStatusEvent | null {
 
   const rawGemmaTextState = parsed.gemma_text_state ?? parsed.gemmaTextState
   const gemmaTextState = isValidGemmaTextState(rawGemmaTextState) ? rawGemmaTextState : undefined
+  const rawDecisionLoadState = parsed.decisionLoadState ?? parsed.decision_load_state
+  const decisionLoadState = isValidDecisionLoadState(rawDecisionLoadState)
+    ? rawDecisionLoadState
+    : undefined
 
   return {
     status: parsed.status,
@@ -116,7 +148,8 @@ export function parseOmniStatusEvent(raw: string): OmniStatusEvent | null {
     userDataDir: typeof parsed.userDataDir === 'string' ? parsed.userDataDir : null,
     masterDbPath: typeof parsed.masterDbPath === 'string' ? parsed.masterDbPath : null,
     targetVectorsDir: typeof parsed.targetVectorsDir === 'string' ? parsed.targetVectorsDir : null,
-    ...(gemmaTextState ? { gemma_text_state: gemmaTextState } : {})
+    ...(gemmaTextState ? { gemma_text_state: gemmaTextState } : {}),
+    ...(decisionLoadState ? { decisionLoadState } : {})
   }
 }
 

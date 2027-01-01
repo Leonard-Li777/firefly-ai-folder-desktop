@@ -53,6 +53,13 @@ import { resourceArbiter } from '../resource-arbiter'
 import { modularResourceService } from '../system/modular-resource-service'
 import { EngineBridgeService, engineBridgeService } from '../engine-bridge/engine-bridge-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
+import {
+  preheatOmniCpuSession,
+  drainOmniCpuSession,
+  tokenizeViaOmni,
+  postOmniCpuChatCompletion,
+  type OmniCpuGatewayCallbacks
+} from './llm-gateway-omni-cpu'
 
 /**
  * 网关快照变更推送通道（TM-W2 / J-02）：
@@ -671,7 +678,7 @@ export class LlmGatewayService implements ILlmGatewayService {
   }
 
   /**
-   * 获取动态 Omni 基础端点 (优先直连单例，备份跨进程端口文件)
+   * 获取动态 Omni 基础端点 (优先直连单例)
    */
   public getOmniBaseUrl(): string {
     try {
@@ -684,20 +691,48 @@ export class LlmGatewayService implements ILlmGatewayService {
       logger.warn(LogCategory.SYSTEM, '[LlmGatewayService] 获取 OmniService baseUrl 失败:', err)
     }
 
-    // 跨进程 run 目录端口文件发现兜底
-    try {
-      const runFile = path.join(app.getPath('userData'), 'run', 'firefly-omni.json')
-      if (fs.existsSync(runFile)) {
-        const data = JSON.parse(fs.readFileSync(runFile, 'utf8'))
-        if (data.port) {
-          return `http://127.0.0.1:${data.port}`
-        }
-      }
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[LlmGatewayService] 读取 firefly-omni.json 失败:', err)
-    }
-
     return 'http://127.0.0.1:38200'
+  }
+
+  private getOmniCpuCallbacks(): OmniCpuGatewayCallbacks {
+    return {
+      getOmniService: () => this.omniServiceResolver(),
+      getOmniBaseUrl: () => this.getOmniBaseUrl(),
+      onPreheatSucceeded: () => {
+        this.cpuCrashCount = 0
+        this.cpuLastError = null
+        this.cpuRuntimeState = 'ready'
+        this.saveCrashState()
+      },
+      onPreheatFailed: (errorMessage: string) => {
+        this.cpuRuntimeState = 'failed'
+        this.cpuLastError = errorMessage
+      },
+      onDrained: () => {
+        this.cpuRuntimeState = 'stopped'
+        this.notifySnapshotChanged('cpu_drained')
+      },
+      onCpuConnectionLost: () => {
+        this.cpuRuntimeState = 'failed'
+        this.notifySnapshotChanged('cpu_connection_lost')
+      },
+      onCpuCrashed500: () => {
+        this.cpuCrashCount++
+        if (this.cpuCrashCount >= 2) {
+          this.cpuLastError = 'CRASH_LOOP'
+        }
+        this.cpuRuntimeState = 'failed'
+        this.saveCrashState()
+        this.notifySnapshotChanged('cpu_chat_crashed')
+      },
+      onCpuChatReady: () => {
+        this.cpuRuntimeState = 'ready'
+        this.notifySnapshotChanged('cpu_chat_ready')
+      },
+      createError: (code: GatewayErrorCode, message: string, retryable?: boolean) =>
+        new LlmGatewayError(code, message, retryable),
+      isGatewayError: (err: unknown) => err instanceof LlmGatewayError
+    }
   }
 
   /**
@@ -894,105 +929,22 @@ export class LlmGatewayService implements ILlmGatewayService {
       return
     }
 
-    const baseUrl = this.getOmniBaseUrl()
     const wait = options?.wait ?? true
-
-    try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      let token = this.omniServiceResolver().getOmniToken()
-      if (!token) {
-        try {
-          const runFile = path.join(app.getPath('userData'), 'run', 'omni.token')
-          if (fs.existsSync(runFile)) {
-            const tokenData = JSON.parse(fs.readFileSync(runFile, 'utf8'))
-            if (tokenData?.token) token = tokenData.token
-          }
-        } catch {}
-      }
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`
-      }
-
-      // 瞬态网络重试（最多 3 次，间隔 500ms），防止微服务刚就绪时的连接握手边缘
-      let lastErr: any = null
-      let res: Response | null = null
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          res = await fetch(`${baseUrl}/v1/engines/cpu/session`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ wait, reset_crash_count: true })
-          })
-          if (res) break
-        } catch (fetchErr: any) {
-          lastErr = fetchErr
-          logger.warn(
-            LogCategory.AI_SERVICE,
-            `[LlmGateway] 预热网络请求异常 (尝试 ${attempt + 1}/3): ${fetchErr?.message}`
-          )
-          if (attempt < 2) {
-            await new Promise(r => setTimeout(r, 500))
-          }
-        }
-      }
-
-      if (!res) {
-        throw lastErr || new Error('网络连接异常')
-      }
-
-      if (res.ok) {
-        // 预热成功主动清零 crash 计数与熔断状态
-        this.cpuCrashCount = 0
-        this.cpuLastError = null
-        this.cpuRuntimeState = 'ready'
-        this.saveCrashState()
-        logger.info(LogCategory.AI_SERVICE, '[LlmGateway] 轻量CPU引擎预热成功，状态已就绪')
-      } else {
-        const errorText = await res.text().catch(() => '')
-        this.cpuRuntimeState = 'failed'
-        this.cpuLastError = `HTTP ${res.status}${errorText ? `: ${errorText}` : ''}`
-        logger.error(LogCategory.AI_SERVICE, `[LlmGateway] 预热请求返回错误: ${this.cpuLastError}`)
-      }
-    } catch (err: any) {
-      this.cpuRuntimeState = 'failed'
-      this.cpuLastError = err?.message || '网络连接异常'
-      logger.warn(LogCategory.AI_SERVICE, `[LlmGateway] 预热请求异常: ${this.cpuLastError}`)
-    }
+    await preheatOmniCpuSession(this.getOmniCpuCallbacks(), wait)
   }
 
   /**
    * 销毁或排空活跃请求 (CONF-05 / 优雅退出)
    */
   public async drain(waitDrainMs: number = 2000): Promise<void> {
-    const baseUrl = this.getOmniBaseUrl()
-    try {
-      await fetch(`${baseUrl}/v1/engines/cpu/session?wait_drain_ms=${waitDrainMs}`, {
-        method: 'DELETE'
-      })
-      this.cpuRuntimeState = 'stopped'
-      this.notifySnapshotChanged('cpu_drained')
-    } catch {}
+    await drainOmniCpuSession(this.getOmniCpuCallbacks(), waitDrainMs)
   }
 
   /**
    * 统一分词端点
    */
   public async tokenize(texts: string[]): Promise<TokenizeResult> {
-    const baseUrl = this.getOmniBaseUrl()
-    const res = await fetch(`${baseUrl}/v1/tokenize`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ texts })
-    })
-
-    if (!res.ok) {
-      throw new LlmGatewayError(
-        'UPSTREAM_5XX',
-        `分词请求失败 (status=${res.status}): ${await res.text()}`
-      )
-    }
-
-    return (await res.json()) as TokenizeResult
+    return tokenizeViaOmni(this.getOmniCpuCallbacks(), texts)
   }
 
   /**
@@ -1080,7 +1032,6 @@ export class LlmGatewayService implements ILlmGatewayService {
   ): Promise<O> {
     const systemPrompt = await taskSpec.systemPrompt('cpu', input)
     const userPrompt = await taskSpec.userPrompt('cpu', input)
-    const baseUrl = this.getOmniBaseUrl()
 
     const reqBody: Record<string, unknown> = {
       model: 'pocket-cpu-int8',
@@ -1093,86 +1044,7 @@ export class LlmGatewayService implements ILlmGatewayService {
       max_tokens: options?.maxTokens ?? 64
     }
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json'
-    }
-    const token = OmniService.getInstance().getOmniToken()
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
-      headers['X-Omni-Token'] = token
-    }
-
-    const combinedController = new AbortController()
-    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
-    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
-    signal?.addEventListener('abort', onExternalAbort, { once: true })
-
-    const admission = await resourceArbiter.admit({
-      callerId: 'llm_gateway_pocket_cpu',
-      priority: 'P1',
-      targets: ['omni_ort'],
-      targetModes: { omni_ort: 'cpu_ram' },
-      targetDemands: { omni_ort: { ramMb: 380, vramMb: 0 } },
-      executionProvider: 'cpu',
-      cancelable: true,
-      onPreempt: reason => combinedController.abort(reason)
-    })
-    if (!admission.admitted) {
-      signal?.removeEventListener('abort', onExternalAbort)
-      throw new LlmGatewayError(
-        'BUSY',
-        `Pocket CPU 资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
-      )
-    }
-    const lease = admission.lease
-
-    let res: Response
-    try {
-      res = await fetch(`${baseUrl}/v1/chat/completions`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(reqBody),
-        signal: combinedController.signal
-      })
-    } catch (err: any) {
-      if (signal?.aborted || combinedController.signal.aborted) {
-        if (signal?.reason instanceof LlmGatewayError) {
-          throw signal.reason
-        }
-        throw new LlmGatewayError('CANCELLED', '请求已被取消')
-      }
-      this.cpuRuntimeState = 'failed'
-      this.notifySnapshotChanged('cpu_connection_lost')
-      throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
-    } finally {
-      signal?.removeEventListener('abort', onExternalAbort)
-      await lease?.release()
-    }
-
-    if (!res.ok) {
-      if (res.status === 429) {
-        throw new LlmGatewayError('BUSY', 'Pocket CPU 当前繁忙 (429)')
-      }
-      if (res.status === 500) {
-        this.cpuCrashCount++
-        if (this.cpuCrashCount >= 2) {
-          this.cpuLastError = 'CRASH_LOOP'
-        }
-        this.cpuRuntimeState = 'failed'
-        this.saveCrashState()
-        this.notifySnapshotChanged('cpu_chat_crashed')
-        throw new LlmGatewayError('ENGINE_CRASHED', `Pocket CPU 发生故障 (500)`)
-      }
-      if (res.status >= 500) {
-        throw new LlmGatewayError('UPSTREAM_5XX', `上游服务错误: status=${res.status}`)
-      }
-      throw new LlmGatewayError('UPSTREAM_4XX', `请求参数不合法: status=${res.status}`)
-    }
-
-    const data = await res.json()
-    this.cpuRuntimeState = 'ready'
-    // 签名去重保证稳态推理（ready→ready）不产生冗余广播
-    this.notifySnapshotChanged('cpu_chat_ready')
+    const data = await postOmniCpuChatCompletion(this.getOmniCpuCallbacks(), reqBody, signal)
     const rawText = data?.choices?.[0]?.message?.content || ''
     const finishReason = (data?.choices?.[0]?.finish_reason as FinishReason) || 'stop'
 
@@ -1318,7 +1190,6 @@ export class LlmGatewayService implements ILlmGatewayService {
     options: ChatCompletionOptions,
     signal?: AbortSignal
   ): Promise<ChatCompletionResult> {
-    const baseUrl = this.getOmniBaseUrl()
     const reqBody: Record<string, unknown> = {
       model: 'pocket-cpu-int8',
       task_id: options.taskId,
@@ -1327,86 +1198,7 @@ export class LlmGatewayService implements ILlmGatewayService {
       max_tokens: options.maxTokens ?? 64
     }
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json'
-    }
-    const token = OmniService.getInstance().getOmniToken()
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
-      headers['X-Omni-Token'] = token
-    }
-
-    const combinedController = new AbortController()
-    const onExternalAbort = () => combinedController.abort(signal?.reason ?? 'aborted')
-    if (signal?.aborted) combinedController.abort(signal.reason ?? 'aborted')
-    signal?.addEventListener('abort', onExternalAbort, { once: true })
-
-    const admission = await resourceArbiter.admit({
-      callerId: 'llm_gateway_pocket_cpu',
-      priority: 'P1',
-      targets: ['omni_ort'],
-      targetModes: { omni_ort: 'cpu_ram' },
-      targetDemands: { omni_ort: { ramMb: 380, vramMb: 0 } },
-      executionProvider: 'cpu',
-      cancelable: true,
-      onPreempt: reason => combinedController.abort(reason)
-    })
-    if (!admission.admitted) {
-      signal?.removeEventListener('abort', onExternalAbort)
-      throw new LlmGatewayError(
-        'BUSY',
-        `Pocket CPU 资源准入受限 (${admission.reason ?? 'RESOURCE_BUSY'})`
-      )
-    }
-    const lease = admission.lease
-
-    let res: Response
-    try {
-      res = await fetch(`${baseUrl}/v1/chat/completions`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(reqBody),
-        signal: combinedController.signal
-      })
-    } catch (err: any) {
-      if (signal?.aborted || combinedController.signal.aborted) {
-        if (signal?.reason instanceof LlmGatewayError) {
-          throw signal.reason
-        }
-        throw new LlmGatewayError('CANCELLED', '请求已被取消')
-      }
-      this.cpuRuntimeState = 'failed'
-      this.notifySnapshotChanged('cpu_connection_lost')
-      throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
-    } finally {
-      signal?.removeEventListener('abort', onExternalAbort)
-      await lease?.release()
-    }
-
-    if (!res.ok) {
-      if (res.status === 429) {
-        throw new LlmGatewayError('BUSY', 'Pocket CPU 当前繁忙 (429)')
-      }
-      if (res.status === 500) {
-        this.cpuCrashCount++
-        if (this.cpuCrashCount >= 2) {
-          this.cpuLastError = 'CRASH_LOOP'
-        }
-        this.cpuRuntimeState = 'failed'
-        this.saveCrashState()
-        this.notifySnapshotChanged('cpu_chat_crashed')
-        throw new LlmGatewayError('ENGINE_CRASHED', `Pocket CPU 发生故障 (500)`)
-      }
-      if (res.status >= 500) {
-        throw new LlmGatewayError('UPSTREAM_5XX', `上游服务错误: status=${res.status}`)
-      }
-      throw new LlmGatewayError('UPSTREAM_4XX', `请求参数不合法: status=${res.status}`)
-    }
-
-    const data = await res.json()
-    this.cpuRuntimeState = 'ready'
-    // 签名去重保证稳态推理（ready→ready）不产生冗余广播
-    this.notifySnapshotChanged('cpu_chat_ready')
+    const data = await postOmniCpuChatCompletion(this.getOmniCpuCallbacks(), reqBody, signal)
     const rawText = data?.choices?.[0]?.message?.content || ''
     const finishReason = (data?.choices?.[0]?.finish_reason as FinishReason) || 'stop'
 
@@ -1491,7 +1283,7 @@ export class LlmGatewayService implements ILlmGatewayService {
       targetDemands: { ai_engine_llm: { ramMb: 512, vramMb: 2048 } },
       executionProvider: 'cuda',
       cancelable: true,
-      onPreempt: reason => combinedController.abort(reason)
+      onPreempt: (reason: unknown) => combinedController.abort(reason)
     })
     if (!admission.admitted) {
       signal?.removeEventListener('abort', onExternalAbort)

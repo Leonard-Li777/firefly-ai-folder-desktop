@@ -272,12 +272,15 @@ export function omniProberBuildOmniExecutableCandidatePaths(host: any): string[]
       ResourceLocator.resolveBin('firefly-omni', { useShortPath: false })
   )
 
-  // 3. 多候选路径兜底检索
-  push(path.join(root, 'apps', 'desktop', 'build', 'extraResources', 'bin', 'omni', exeName))
-  push(path.join(root, 'apps', 'desktop', 'build', 'extraResources', 'bin', exeName))
-  push(path.join(root, 'apps', 'omni', 'target', 'release', exeName))
-  push(path.join(root, 'apps', 'omni', 'target', 'debug', exeName))
-  push(path.join(root, 'build', 'extraResources', 'bin', 'omni', exeName))
+  // 3. 多候选路径兜底检索：生产态（!isLocalDevRuntime && !isTestEnvironment）严禁从 process.cwd() 解析，
+  //    仅保留热更新已验签槽位（1.5）与 ResourceLocator 随包基线（2），堵死 cwd 劫持面（Spec §2.3）
+  if (isDev || isTestEnvironment()) {
+    push(path.join(root, 'apps', 'desktop', 'build', 'extraResources', 'bin', 'omni', exeName))
+    push(path.join(root, 'apps', 'desktop', 'build', 'extraResources', 'bin', exeName))
+    push(path.join(root, 'apps', 'omni', 'target', 'release', exeName))
+    push(path.join(root, 'apps', 'omni', 'target', 'debug', exeName))
+    push(path.join(root, 'build', 'extraResources', 'bin', 'omni', exeName))
+  }
 
   return candidates
 }

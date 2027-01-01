@@ -27,6 +27,13 @@ import type {
 } from './protocol'
 import { WriteSetBatchDispatcher, type WriteAckItem } from './write-set-batch-dispatcher'
 import { buildWriteSetFromPerceptionRaw } from './stage2-thin-worker-glue'
+import { OmniService } from '../../system/omni-service'
+import {
+  subscribeProSessionSnapshot,
+  type ProSessionSnapshotChangeEvent
+} from '../../system/omni-service/omni-service-pro-session'
+
+import type { WorkerOmniConfigSnapshot } from './orchestrator-thread'
 
 const MAX_WORKER_RESTARTS = 5
 const WORKER_RESTART_BASE_DELAY_MS = 1000
@@ -49,7 +56,7 @@ export interface WorkerWriteSink {
 export interface WorkerOrchestratorBridgeDeps {
   getDb: () => Database | null | undefined
   writeDispatcher: WorkerWriteSink
-  getInitialConfig?: () => WorkerConfigSnapshot
+  getInitialConfig?: () => WorkerOmniConfigSnapshot
   /** 可覆盖 Worker 入口路径（便于单测与开发/生产双模式定位） */
   workerScriptPath?: string
   /** Wave 3b 主进程轻量胶水钩子：接收薄 Worker 回传的 PerceptionRawArtifact 并组装 AnalysisWriteSet */
@@ -86,6 +93,7 @@ export function resolveOrchestratorWorkerScriptPath(): string {
 export class WorkerOrchestratorBridge {
   private worker: Worker | null = null
   private port: MessagePort | null = null
+  private unsubscribeOmniSession: (() => void) | null = null
   private ready = false
   private disposed = false
   private restartCount = 0
@@ -144,13 +152,26 @@ export class WorkerOrchestratorBridge {
 
     const { port1, port2 } = new MessageChannel()
     this.port = port1
-    const config = this.deps.getInitialConfig?.() ?? {}
+    const defaultOmniPatch = this.buildDefaultOmniConfigPatch()
+    const userConfig = this.deps.getInitialConfig?.() ?? {}
+    const config: WorkerOmniConfigSnapshot = {
+      ...defaultOmniPatch,
+      ...userConfig
+    }
 
     const worker = new Worker(scriptPath, {
       workerData: { port: port2, config },
       transferList: [port2]
     })
     this.worker = worker
+
+    // 订阅 OmniService 会话快照变更，增量推送 { omniBaseUrl, omniToken, omniGeneration, omniFatalProBindingError }
+    this.unsubscribeOmniSession?.()
+    this.unsubscribeOmniSession = subscribeProSessionSnapshot(
+      (event: ProSessionSnapshotChangeEvent) => {
+        this.pushOmniSessionSnapshot(event)
+      }
+    )
 
     port1.on('message', (msg: WorkerOutMessage) => {
       this.handleWorkerMessage(msg)
@@ -228,8 +249,53 @@ export class WorkerOrchestratorBridge {
   }
 
   /** 增量推送配置补丁给 Worker */
-  updateConfig(patch: Partial<WorkerConfigSnapshot>): void {
+  updateConfig(patch: Partial<WorkerOmniConfigSnapshot>): void {
     this.postToWorker({ type: 'UPDATE_CONFIG', patch })
+  }
+
+  /** 从 OmniService 读取当前会话快照构造 Worker 初始配置补丁（严禁记录 token 明文） */
+  private buildDefaultOmniConfigPatch(): Partial<WorkerOmniConfigSnapshot> {
+    try {
+      const omni = OmniService.getInstance()
+      const snap = omni.getCurrentSessionSnapshot()
+      if (snap) {
+        return {
+          omniBaseUrl: snap.baseUrl,
+          omniToken: snap.sessionToken ?? undefined,
+          omniGeneration: snap.generation,
+          omniRequireToken: snap.sessionToken !== null,
+          omniFatalProBindingError: omni.fatalProBindingError
+        }
+      }
+      if (omni.fatalProBindingError) {
+        return {
+          omniFatalProBindingError: omni.fatalProBindingError
+        }
+      }
+    } catch {
+      // 单测环境 OmniService 可能未初始化
+    }
+    return {}
+  }
+
+  /** 将 OmniService 会话快照变更增量推送至运行中的 Worker */
+  public pushOmniSessionSnapshot(event: ProSessionSnapshotChangeEvent): void {
+    if (!this.worker || this.disposed) return
+    const snap = event.snapshot
+    if (snap) {
+      this.updateConfig({
+        omniBaseUrl: snap.baseUrl,
+        omniToken: snap.sessionToken ?? undefined,
+        omniGeneration: snap.generation,
+        omniRequireToken: snap.sessionToken !== null,
+        omniFatalProBindingError: event.fatalProBindingError
+      })
+    } else {
+      this.updateConfig({
+        omniToken: undefined,
+        omniFatalProBindingError: event.fatalProBindingError
+      })
+    }
   }
 
   /** 向 Worker 回发写集回执（透传 fileFingerprint 并触发上层 StageNotifier 回调） */
@@ -272,6 +338,8 @@ export class WorkerOrchestratorBridge {
   /** 优雅销毁 Worker 线程（应用退出时由 AnalysisQueueService.dispose() 调用） */
   async dispose(): Promise<void> {
     this.disposed = true
+    this.unsubscribeOmniSession?.()
+    this.unsubscribeOmniSession = null
     if (this.restartTimer) {
       clearTimeout(this.restartTimer)
       this.restartTimer = null

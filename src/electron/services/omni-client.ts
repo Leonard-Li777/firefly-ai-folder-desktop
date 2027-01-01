@@ -480,7 +480,8 @@ export class OmniClient extends OmniClientBase {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Content-Length': Buffer.byteLength(requestBody)
+            'Content-Length': Buffer.byteLength(requestBody),
+            ...omniService.getProAuthHeaders(url)
           }
         },
         res => {

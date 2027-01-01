@@ -11,9 +11,33 @@
  * - Batch-aggregated logger.warn & rolling 1-hour metric decision_tier3_ratio_1h (excludes active cancellations).
  */
 
-import * as fs from 'node:fs'
-import path from 'node:path'
 import { logger, LogCategory } from '@firefly/shared'
+import {
+  DECISION_BACKGROUND_503_MAX_WAIT_MS,
+  DecisionTier3RatioTracker,
+  inspectDecisionModelAssetReadiness,
+  isFastLaneBusySkipResult,
+  parseDecisionRetryAfterMs,
+  sleepWithAbort,
+  type DecisionAssetReadinessResult,
+  type DecisionResponseHeadersLike,
+  type DecisionRuntimePhase,
+  type DecisionRuntimeTierGateContext
+} from './decision-runtime-port-metrics'
+
+export {
+  DECISION_BACKGROUND_503_MAX_WAIT_MS,
+  DecisionTier3RatioTracker,
+  inspectDecisionModelAssetReadiness,
+  isFastLaneBusySkipResult,
+  parseDecisionRetryAfterMs
+}
+export type {
+  DecisionAssetReadinessResult,
+  DecisionResponseHeadersLike,
+  DecisionRuntimePhase,
+  DecisionRuntimeTierGateContext
+}
 
 // ============================================================================
 // §3.2 Unified Strong-Typed Decision Contract
@@ -322,247 +346,14 @@ export function normalizeDecisionQuestionImmutable(
 }
 
 // ============================================================================
-// Phase 1–S2+ Tier Fence & S3+ Dual Asset/Config Gate (T16)
+// Phase 1–S2+ Tier Fence & S3+ Dual Asset/Config Gate (T16) — 已拆分至 ./decision-runtime-port-metrics
 // ============================================================================
-
-/** 运行时阶段特性配置（Phase 1–S2+ 恒禁止 Tier 0/1；仅 S3+ 允许受控解封 Tier 1 llama.cpp） */
-export type DecisionRuntimePhase = 'phase1' | 's0_plus' | 's1_plus' | 's2_plus' | 's3_plus'
-
-export interface DecisionAssetReadinessResult {
-  ready: boolean
-  decisionModelsDir: string
-  modelFiles: string[]
-  reason?:
-    | 'models_dir_missing'
-    | 'decision_dir_missing'
-    | 'no_gguf_asset'
-    | 'manifest_missing_model'
-    | 'invalid_manifest'
-}
-
-export interface DecisionRuntimeTierGateContext {
-  /** 当前运行时阶段（缺省为 'phase1'，Phase 1–S2+ 恒拒绝 tier0_gpu_high / tier1_gpu_6gb） */
-  runtimePhase?: DecisionRuntimePhase
-  /** S3+ Tier 1 llama.cpp 级联开关（缺省 false） */
-  enableTier1LlamaCascade?: boolean
-  /** 硬件达标标志（如 6GB+ VRAM / 达标端侧设备；缺省 false） */
-  deviceEligible?: boolean
-  /** 模型根目录，将校验 `{modelsDir}/_decision/` 资产就绪状态 */
-  modelsDir?: string
-  /** 可选自定义资产检查器（默认执行磁盘 `{modelsDir}/_decision/` 校验） */
-  assetReadinessChecker?: (modelsDir: string) => DecisionAssetReadinessResult
-}
-
-/**
- * 校验 `{modelsDir}/_decision/` 下 Tier 1 `llama.cpp`（1.7B–4B Q4_K_M）资产就绪状态：
- * - `{modelsDir}/_decision/` 必须存在且为目录；
- * - 若存在 `manifest.json`，校验其为合法 JSON 且若声明 `modelFile`/`model_file` 则对应非空文件必须存在；
- * - 目录内至少包含 1 个非空 `.gguf` 权重文件。
- */
-export function inspectDecisionModelAssetReadiness(
-  modelsDir?: string | null
-): DecisionAssetReadinessResult {
-  const trimmed = typeof modelsDir === 'string' ? modelsDir.trim() : ''
-  if (!trimmed) {
-    return {
-      ready: false,
-      decisionModelsDir: '',
-      modelFiles: [],
-      reason: 'models_dir_missing'
-    }
-  }
-  const decisionModelsDir = path.join(trimmed, '_decision')
-  let dirStat: fs.Stats
-  try {
-    dirStat = fs.statSync(decisionModelsDir)
-  } catch {
-    return {
-      ready: false,
-      decisionModelsDir,
-      modelFiles: [],
-      reason: 'decision_dir_missing'
-    }
-  }
-  if (!dirStat.isDirectory()) {
-    return {
-      ready: false,
-      decisionModelsDir,
-      modelFiles: [],
-      reason: 'decision_dir_missing'
-    }
-  }
-
-  let entries: fs.Dirent[]
-  try {
-    entries = fs.readdirSync(decisionModelsDir, { withFileTypes: true })
-  } catch {
-    return {
-      ready: false,
-      decisionModelsDir,
-      modelFiles: [],
-      reason: 'decision_dir_missing'
-    }
-  }
-
-  // 若存在 manifest.json，验证结构与声明的权重文件
-  const manifestPath = path.join(decisionModelsDir, 'manifest.json')
-  if (fs.existsSync(manifestPath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Record<string, unknown>
-      if (!parsed || typeof parsed !== 'object') {
-        return {
-          ready: false,
-          decisionModelsDir,
-          modelFiles: [],
-          reason: 'invalid_manifest'
-        }
-      }
-      const declaredModel =
-        typeof parsed.modelFile === 'string'
-          ? parsed.modelFile
-          : typeof parsed.model_file === 'string'
-            ? parsed.model_file
-            : null
-      if (declaredModel) {
-        const resolvedRoot = path.resolve(decisionModelsDir)
-        const declaredPath = path.resolve(resolvedRoot, declaredModel)
-        const rel = path.relative(resolvedRoot, declaredPath)
-        if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
-          return {
-            ready: false,
-            decisionModelsDir,
-            modelFiles: [],
-            reason: 'invalid_manifest'
-          }
-        }
-        try {
-          const st = fs.statSync(declaredPath)
-          if (!st.isFile() || st.size <= 0) {
-            return {
-              ready: false,
-              decisionModelsDir,
-              modelFiles: [],
-              reason: 'manifest_missing_model'
-            }
-          }
-        } catch {
-          return {
-            ready: false,
-            decisionModelsDir,
-            modelFiles: [],
-            reason: 'manifest_missing_model'
-          }
-        }
-      }
-    } catch {
-      return {
-        ready: false,
-        decisionModelsDir,
-        modelFiles: [],
-        reason: 'invalid_manifest'
-      }
-    }
-  }
-
-  const modelFiles: string[] = []
-  for (const ent of entries) {
-    if (!ent.isFile()) continue
-    if (!ent.name.toLowerCase().endsWith('.gguf')) continue
-    try {
-      const st = fs.statSync(path.join(decisionModelsDir, ent.name))
-      if (st.isFile() && st.size > 0) {
-        modelFiles.push(ent.name)
-      }
-    } catch {
-      // ignore unreadable candidate
-    }
-  }
-
-  if (modelFiles.length === 0) {
-    return {
-      ready: false,
-      decisionModelsDir,
-      modelFiles: [],
-      reason: 'no_gguf_asset'
-    }
-  }
-
-  modelFiles.sort()
-  return {
-    ready: true,
-    decisionModelsDir,
-    modelFiles
-  }
-}
-
-export function isPhase1AllowedTier(tier: string): tier is DecisionRuntimeTier {
-  return tier === 'tier2_cpu_onnx' || tier === 'tier3_deterministic_fallback'
-}
-
-/**
- * T16 双重闸口：
- * 1. 运行时阶段特性配置校验：Phase 1–S2+（含缺省）恒拒绝 `tier0_gpu_high` / `tier1_gpu_6gb`（零绕过）；
- * 2. S3+ 仅允许在 `enableTier1LlamaCascade === true`、`deviceEligible === true` 且
- *    `{modelsDir}/_decision/` 资产就绪时解封 `tier1_gpu_6gb`（`tier0_gpu_high` 仍恒拒绝）。
- */
-export function assertPhase1RuntimeTierAllowed(
-  tier: string,
-  gateContext?: DecisionRuntimeTierGateContext
-): asserts tier is DecisionRuntimeTier {
-  if (isPhase1AllowedTier(tier)) {
-    return
-  }
-
-  if (PHASE1_FORBIDDEN_TIERS.has(tier)) {
-    const phase: DecisionRuntimePhase = gateContext?.runtimePhase ?? 'phase1'
-    if (phase !== 's3_plus') {
-      throw new Error(
-        `DecisionRuntimePort Phase 1 fence rejected forbidden runtime tier: "${tier}" (phase=${phase})`
-      )
-    }
-
-    if (tier !== 'tier1_gpu_6gb') {
-      throw new Error(
-        `DecisionRuntimePort S3+ tier gate rejected unsupported tier: "${tier}" (only tier1_gpu_6gb is eligible in S3+)`
-      )
-    }
-
-    if (gateContext?.enableTier1LlamaCascade !== true) {
-      throw new Error(
-        `DecisionRuntimePort S3+ tier gate rejected "${tier}": enableTier1LlamaCascade is disabled`
-      )
-    }
-
-    if (gateContext?.deviceEligible !== true) {
-      throw new Error(
-        `DecisionRuntimePort S3+ tier gate rejected "${tier}": device is not eligible for Tier 1 llama.cpp`
-      )
-    }
-
-    const checker = gateContext.assetReadinessChecker ?? inspectDecisionModelAssetReadiness
-    const readiness = checker(gateContext.modelsDir ?? '')
-    if (!readiness.ready) {
-      throw new Error(
-        `DecisionRuntimePort S3+ asset gate rejected "${tier}": _decision asset not ready (${readiness.reason ?? 'unknown'})`
-      )
-    }
-    return
-  }
-
-  throw new Error(`DecisionRuntimePort rejected unknown runtime tier: "${tier}"`)
-}
-
-export function isRuntimeTierAllowed(
-  tier: string,
-  gateContext?: DecisionRuntimeTierGateContext
-): tier is DecisionRuntimeTier {
-  try {
-    assertPhase1RuntimeTierAllowed(tier, gateContext)
-    return true
-  } catch {
-    return false
-  }
-}
+import {
+  isPhase1AllowedTier,
+  assertPhase1RuntimeTierAllowed,
+  isRuntimeTierAllowed
+} from './decision-runtime-port-metrics'
+export { isPhase1AllowedTier, assertPhase1RuntimeTierAllowed, isRuntimeTierAllowed }
 
 // ============================================================================
 // Deterministic Canonical JSON Serialization
@@ -1125,121 +916,15 @@ export function validateDecisionBatchResponse(
 }
 
 // ============================================================================
-// Rolling 1-Hour Metric: decision_tier3_ratio_1h
-// ============================================================================
-
-const ONE_HOUR_MS = 60 * 60 * 1000
-
-interface MetricSample {
-  ts: number
-  isTier3: boolean
-}
-
-/** 判断结果是否属于 T0b 交互快车道忙瞬退（ENGINE_SLOT_BUSY_OR_TIMEOUT） */
-export function isFastLaneBusySkipResult(result: DecisionBatchResult): boolean {
-  return result.degradeChain.some(
-    e => e.reason === ENGINE_SLOT_BUSY_OR_TIMEOUT || e.subReason === ENGINE_SLOT_BUSY_OR_TIMEOUT
-  )
-}
-
-export class DecisionTier3RatioTracker {
-  private readonly samples: MetricSample[] = []
-  private readonly fastLaneBusySkipTimestamps: number[] = []
-  private readonly now: () => number
-
-  constructor(now: () => number = () => Date.now()) {
-    this.now = now
-  }
-
-  public record(result: DecisionBatchResult): void {
-    // §2.2: active cancellations must NOT inflate decision_tier3_ratio_1h
-    const isAborted = result.degradeChain.some(e => e.subReason === 'aborted')
-    if (isAborted) return
-    const ts = this.now()
-    this.prune(ts)
-    // T0b / §2.3.3: ENGINE_SLOT_BUSY_OR_TIMEOUT 必须独立计入 fast_lane_busy_skip，严禁污染异常故障率
-    if (isFastLaneBusySkipResult(result)) {
-      this.fastLaneBusySkipTimestamps.push(ts)
-      return
-    }
-    this.samples.push({
-      ts,
-      isTier3: result.tier === 'tier3_deterministic_fallback'
-    })
-  }
-
-  public getRatio(): number {
-    this.prune(this.now())
-    if (this.samples.length === 0) return 0
-    const tier3Count = this.samples.filter(s => s.isTier3).length
-    return tier3Count / this.samples.length
-  }
-
-  public getFastLaneBusySkipCount(): number {
-    this.prune(this.now())
-    return this.fastLaneBusySkipTimestamps.length
-  }
-
-  public getBusySkipRatio(): number {
-    this.prune(this.now())
-    const skip = this.fastLaneBusySkipTimestamps.length
-    const denom = this.samples.length + skip
-    return denom === 0 ? 0 : skip / denom
-  }
-
-  public getBusySkipMetrics(): {
-    fastLaneBusySkip: number
-    busySkipRatio: number
-    alert: boolean
-  } {
-    this.prune(this.now())
-    const fastLaneBusySkip = this.fastLaneBusySkipTimestamps.length
-    const denom = this.samples.length + fastLaneBusySkip
-    const busySkipRatio = denom === 0 ? 0 : fastLaneBusySkip / denom
-    return {
-      fastLaneBusySkip,
-      busySkipRatio,
-      alert: busySkipRatio > 0.2
-    }
-  }
-
-  public getCounts(): {
-    total: number
-    tier3: number
-    ratio: number
-  } {
-    this.prune(this.now())
-    const total = this.samples.length
-    const tier3 = this.samples.filter(s => s.isTier3).length
-    return {
-      total,
-      tier3,
-      ratio: total === 0 ? 0 : tier3 / total
-    }
-  }
-
-  public reset(): void {
-    this.samples.length = 0
-    this.fastLaneBusySkipTimestamps.length = 0
-  }
-
-  private prune(nowTs: number): void {
-    const cutoff = nowTs - ONE_HOUR_MS
-    while (this.samples.length > 0 && this.samples[0].ts < cutoff) {
-      this.samples.shift()
-    }
-    while (
-      this.fastLaneBusySkipTimestamps.length > 0 &&
-      this.fastLaneBusySkipTimestamps[0] < cutoff
-    ) {
-      this.fastLaneBusySkipTimestamps.shift()
-    }
-  }
-}
-
-// ============================================================================
 // HttpDecisionRuntimePort (connects to apps/omni POST /api/v1/decision/evaluate)
 // ============================================================================
+
+export type DecisionFetchResponse = {
+  ok: boolean
+  status: number
+  headers?: DecisionResponseHeadersLike
+  json: () => Promise<unknown>
+}
 
 export type DecisionFetchFn = (
   url: string,
@@ -1249,7 +934,7 @@ export type DecisionFetchFn = (
     body: string
     signal?: AbortSignal
   }
-) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
+) => Promise<DecisionFetchResponse>
 
 export interface HttpDecisionRuntimePortOptions {
   baseUrl: string
@@ -1260,10 +945,21 @@ export interface HttpDecisionRuntimePortOptions {
   getManifest?: () => DecisionRuntimeManifestSubset | undefined
   fetchFn?: DecisionFetchFn
   timeoutMs?: number
+  /** background 503 有界重试总时限上限（默认 15000ms，强制 <= 15000ms） */
+  background503MaxWaitMs?: number
+  /** 可选自定义时钟/睡眠函数（便于单测确定性验证 Retry-After 与 15s 预算） */
+  nowFn?: () => number
+  sleepFn?: (ms: number, signal?: AbortSignal) => Promise<boolean>
   ratioTracker?: DecisionTier3RatioTracker
   validateOptions?: ValidateDecisionResponseOptions
   canonicalLimits?: CanonicalJsonLimits
 }
+
+type FetchWith503Outcome =
+  | { kind: 'response'; resp: DecisionFetchResponse }
+  | { kind: 'interactive_503' }
+  | { kind: 'background_503_exhausted' }
+  | { kind: 'aborted' }
 
 export class HttpDecisionRuntimePort implements DecisionRuntimePort {
   private readonly baseUrl: string
@@ -1272,6 +968,9 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
   private readonly getManifest: () => DecisionRuntimeManifestSubset | undefined
   private readonly fetchFn: DecisionFetchFn
   private readonly timeoutMs: number
+  private readonly background503MaxWaitMs: number
+  private readonly nowFn: () => number
+  private readonly sleepFn: (ms: number, signal?: AbortSignal) => Promise<boolean>
   public readonly ratioTracker: DecisionTier3RatioTracker
   private readonly validateOptions?: ValidateDecisionResponseOptions
   private readonly canonicalLimits?: CanonicalJsonLimits
@@ -1286,9 +985,92 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
     this.getManifest = options.getManifest ?? (() => undefined)
     this.fetchFn = options.fetchFn ?? ((url, init) => globalThis.fetch(url, init))
     this.timeoutMs = options.timeoutMs ?? 5000
+    this.background503MaxWaitMs = Math.min(
+      options.background503MaxWaitMs ?? DECISION_BACKGROUND_503_MAX_WAIT_MS,
+      DECISION_BACKGROUND_503_MAX_WAIT_MS
+    )
+    this.nowFn = options.nowFn ?? (() => Date.now())
+    this.sleepFn = options.sleepFn ?? sleepWithAbort
     this.ratioTracker = options.ratioTracker ?? new DecisionTier3RatioTracker()
     this.validateOptions = options.validateOptions
     this.canonicalLimits = options.canonicalLimits
+  }
+
+  /**
+   * 统一执行 evaluate HTTP 请求并实施 503 分级策略（Spec §3.3-5）：
+   * - interactive 遇 503：立即回退 Tier 3（免计入 decision_tier3_ratio_1h 异常率）
+   * - background 遇 503：在单次 timeoutMs 外层按 Retry-After 有界重试（总时限 <= 15s），
+   *   超时返回临时 Tier 3 回退（source='fallback'，严禁缓存为永久结论）
+   */
+  private async executeEvaluateWith503Policy(
+    body: string,
+    priority: DecisionPriority,
+    effectiveTimeoutMs: number,
+    externalSignal?: AbortSignal
+  ): Promise<{ outcome: FetchWith503Outcome; timedOut: boolean }> {
+    const startMs = this.nowFn()
+    let lastTimedOut = false
+
+    while (true) {
+      if (externalSignal?.aborted) {
+        return { outcome: { kind: 'aborted' }, timedOut: false }
+      }
+      const controller = new AbortController()
+      let timedOut = false
+      const onExternalAbort = () => controller.abort()
+      if (externalSignal) {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+      }
+      const timer = setTimeout(() => {
+        timedOut = true
+        controller.abort()
+      }, effectiveTimeoutMs)
+      timer.unref?.()
+
+      let resp: DecisionFetchResponse
+      try {
+        resp = await this.fetchFn(`${this.baseUrl}${DECISION_EVALUATE_ENDPOINT}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          signal: controller.signal
+        })
+      } catch (err) {
+        lastTimedOut = timedOut
+        clearTimeout(timer)
+        if (externalSignal) {
+          externalSignal.removeEventListener('abort', onExternalAbort)
+        }
+        throw Object.assign(err instanceof Error ? err : new Error(String(err)), {
+          __decisionTimedOut: lastTimedOut
+        })
+      } finally {
+        clearTimeout(timer)
+        if (externalSignal) {
+          externalSignal.removeEventListener('abort', onExternalAbort)
+        }
+      }
+
+      if (resp.status !== 503) {
+        return { outcome: { kind: 'response', resp }, timedOut: false }
+      }
+
+      if (priority === 'interactive') {
+        return { outcome: { kind: 'interactive_503' }, timedOut: false }
+      }
+
+      const elapsedMs = this.nowFn() - startMs
+      const remainingMs = this.background503MaxWaitMs - elapsedMs
+      if (remainingMs <= 0) {
+        return { outcome: { kind: 'background_503_exhausted' }, timedOut: false }
+      }
+      const retryAfterMs = parseDecisionRetryAfterMs(resp.headers, this.nowFn())
+      const waitMs = Math.min(retryAfterMs, remainingMs)
+      const slept = await this.sleepFn(waitMs, externalSignal)
+      if (!slept || externalSignal?.aborted) {
+        return { outcome: { kind: 'aborted' }, timedOut: false }
+      }
+    }
   }
 
   public async batchEvaluate(
@@ -1361,27 +1143,46 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       questions: normalizedQuestions
     }
 
-    const controller = new AbortController()
-    let timedOut = false
-    const onExternalAbort = () => controller.abort()
-    if (options?.signal) {
-      options.signal.addEventListener('abort', onExternalAbort, { once: true })
-    }
     const effectiveTimeoutMs = options?.timeoutMs ?? this.timeoutMs
-    const timer = setTimeout(() => {
-      timedOut = true
-      controller.abort()
-    }, effectiveTimeoutMs)
-    timer.unref?.()
-
     try {
-      const resp = await this.fetchFn(`${this.baseUrl}${DECISION_EVALUATE_ENDPOINT}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      })
+      const { outcome } = await this.executeEvaluateWith503Policy(
+        JSON.stringify(payload),
+        priority,
+        effectiveTimeoutMs,
+        options?.signal
+      )
 
+      if (outcome.kind === 'aborted') {
+        const aborted = createDecisionTier3FallbackResult(
+          questions,
+          'RUNTIME_INFERENCE_ERROR',
+          'aborted'
+        )
+        this.ratioTracker.record(aborted)
+        return aborted
+      }
+      if (outcome.kind === 'interactive_503') {
+        // interactive 503 立即回退 Tier 3，且免计入 decision_tier3_ratio_1h 异常率
+        const fallback = createDecisionTier3FallbackResult(
+          questions,
+          ENGINE_SLOT_BUSY_OR_TIMEOUT,
+          ENGINE_SLOT_BUSY_OR_TIMEOUT
+        )
+        this.ratioTracker.record(fallback)
+        return fallback
+      }
+      if (outcome.kind === 'background_503_exhausted') {
+        // background 503 有界重试耗尽：本次临时回退 Tier 3（source='fallback'，不缓存为永久结论）
+        const fallback = createDecisionTier3FallbackResult(
+          questions,
+          'RUNTIME_INFERENCE_ERROR',
+          'http_503_retry_exhausted'
+        )
+        this.recordAndLogDegrade(fallback, questions.length)
+        return fallback
+      }
+
+      const resp = outcome.resp
       if (!resp.ok) {
         const fallback = createDecisionTier3FallbackResult(
           questions,
@@ -1405,6 +1206,7 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       }
       return result
     } catch (err) {
+      const timedOut = Boolean((err as { __decisionTimedOut?: boolean })?.__decisionTimedOut)
       const isAborted = Boolean(options?.signal?.aborted)
       const isInteractiveTimeout = !isAborted && timedOut && priority === 'interactive'
       const reason: DecisionDegradeReason = isInteractiveTimeout
@@ -1428,11 +1230,6 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
         )
       }
       return fallback
-    } finally {
-      clearTimeout(timer)
-      if (options?.signal) {
-        options.signal.removeEventListener('abort', onExternalAbort)
-      }
     }
   }
 
@@ -1512,27 +1309,45 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
     if (wireItems.length === 0) return out
 
     const priority: DecisionPriority = options?.priority ?? 'background'
-    const controller = new AbortController()
-    let timedOut = false
-    const onExternalAbort = () => controller.abort()
-    if (options?.signal) {
-      options.signal.addEventListener('abort', onExternalAbort, { once: true })
-    }
     const effectiveTimeoutMs = options?.timeoutMs ?? this.timeoutMs
-    const timer = setTimeout(() => {
-      timedOut = true
-      controller.abort()
-    }, effectiveTimeoutMs)
-    timer.unref?.()
 
     try {
-      const resp = await this.fetchFn(`${this.baseUrl}${DECISION_EVALUATE_ENDPOINT}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batchItems: wireItems, priority }),
-        signal: controller.signal
-      })
+      const { outcome } = await this.executeEvaluateWith503Policy(
+        JSON.stringify({ batchItems: wireItems, priority }),
+        priority,
+        effectiveTimeoutMs,
+        options?.signal
+      )
 
+      if (outcome.kind === 'aborted') {
+        return failAll('RUNTIME_INFERENCE_ERROR', 'aborted')
+      }
+      if (outcome.kind === 'interactive_503') {
+        for (const w of wireItems) {
+          const fb = createDecisionTier3FallbackResult(
+            w.questions,
+            ENGINE_SLOT_BUSY_OR_TIMEOUT,
+            ENGINE_SLOT_BUSY_OR_TIMEOUT
+          )
+          this.ratioTracker.record(fb)
+          out[w.itemId] = fb
+        }
+        return out
+      }
+      if (outcome.kind === 'background_503_exhausted') {
+        for (const w of wireItems) {
+          const fb = createDecisionTier3FallbackResult(
+            w.questions,
+            'RUNTIME_INFERENCE_ERROR',
+            'http_503_retry_exhausted'
+          )
+          this.recordAndLogDegrade(fb, w.questions.length)
+          out[w.itemId] = fb
+        }
+        return out
+      }
+
+      const resp = outcome.resp
       if (!resp.ok) {
         for (const w of wireItems) {
           const fb = createDecisionTier3FallbackResult(
@@ -1595,6 +1410,7 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
       }
       return out
     } catch (err) {
+      const timedOut = Boolean((err as { __decisionTimedOut?: boolean })?.__decisionTimedOut)
       const isAborted = Boolean(options?.signal?.aborted)
       const isInteractiveTimeout = !isAborted && timedOut && priority === 'interactive'
       const reason: DecisionDegradeReason = isInteractiveTimeout
@@ -1621,11 +1437,6 @@ export class HttpDecisionRuntimePort implements DecisionRuntimePort {
         out[w.itemId] = fb
       }
       return out
-    } finally {
-      clearTimeout(timer)
-      if (options?.signal) {
-        options.signal.removeEventListener('abort', onExternalAbort)
-      }
     }
   }
 

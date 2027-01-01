@@ -1,3 +1,4 @@
+// @oss-thin-shell: Ticket 06 Worker thread transport shell consuming main-process UPDATE_CONFIG omniToken & generation-aware 401 retry
 /**
  * Stage 2 Analysis Orchestrator Worker 独立线程实现（worker_threads）
  *
@@ -39,6 +40,17 @@ export const MAX_OMNI_CONCURRENT = 1
 
 /** 心跳周期（Spec §7.2：每 5s） */
 export const WORKER_HEARTBEAT_INTERVAL_MS = 5000
+
+/** 跨代际 401/ECONNREFUSED 有界等待新会话快照的上限（Spec §2.2-4：<= 24s） */
+export const OMNI_SNAPSHOT_WAIT_MAX_MS = 24_000
+
+/** 扩展的 Omni Pro 会话配置快照（支持代际与熔断状态同步） */
+export type WorkerOmniConfigSnapshot = WorkerConfigSnapshot & {
+  omniGeneration?: number
+  omniRequireToken?: boolean
+  omniFatalProBindingError?: string | null
+  omniSnapshotWaitMs?: number
+}
 
 /** 默认文本提取字节上限（256KB） */
 const DEFAULT_MAX_TEXT_EXTRACT_BYTES = 256 * 1024
@@ -207,7 +219,7 @@ export class SerialGate {
 
 export interface OrchestratorRuntimeDeps {
   postMessage: (msg: WorkerOutMessage, transferList?: ArrayBuffer[]) => void
-  initialConfig?: WorkerConfigSnapshot
+  initialConfig?: WorkerOmniConfigSnapshot
   /** 可注入自定义 HTTP fetch（便于单测隔离外部引擎） */
   fetchFn?: typeof fetch
   heartbeatIntervalMs?: number
@@ -217,7 +229,7 @@ export interface OrchestratorRuntimeDeps {
  * Stage 2 Worker 编排运行时（可独立单测，也可由 worker_threads 入口直接驱动）
  */
 export class Stage2OrchestratorRuntime {
-  private config: WorkerConfigSnapshot
+  private config: WorkerOmniConfigSnapshot
   private maxConcurrent: number
   private queue: WorkerQueueItem[] = []
   private activeTasks = new Map<number, AbortController>()
@@ -228,6 +240,7 @@ export class Stage2OrchestratorRuntime {
   private shuttingDown = false
   private readonly omniGate = new SerialGate(MAX_OMNI_CONCURRENT)
   private readonly fetchFn: typeof fetch
+  private readonly omniSnapshotWaiters = new Set<() => void>()
 
   constructor(private readonly deps: OrchestratorRuntimeDeps) {
     this.config = { ...(deps.initialConfig ?? {}) }
@@ -303,7 +316,8 @@ export class Stage2OrchestratorRuntime {
         break
       }
       case 'UPDATE_CONFIG': {
-        this.config = { ...this.config, ...msg.patch }
+        this.config = { ...this.config, ...(msg.patch as Partial<WorkerOmniConfigSnapshot>) }
+        this.notifyOmniSnapshotWaiters()
         if (msg.patch.maxConcurrent !== undefined && msg.patch.maxConcurrent > 0) {
           this.maxConcurrent = msg.patch.maxConcurrent
           this.pump()
@@ -349,6 +363,7 @@ export class Stage2OrchestratorRuntime {
 
   shutdown(): void {
     this.shuttingDown = true
+    this.notifyOmniSnapshotWaiters()
     this.stopHeartbeat()
     if (this.yieldAutoResumeTimer) {
       clearTimeout(this.yieldAutoResumeTimer)
@@ -611,38 +626,198 @@ export class Stage2OrchestratorRuntime {
     }
   }
 
+  private notifyOmniSnapshotWaiters(): void {
+    for (const wake of Array.from(this.omniSnapshotWaiters)) {
+      wake()
+    }
+    this.omniSnapshotWaiters.clear()
+  }
+
+  /**
+   * 有界等待 Omni 会话快照更新（<= 24s），遇 fatalProBindingError（如 exit 78）或 abort 立即收敛。
+   * 严禁在任何日志中打印 omniToken 或 headers。
+   */
+  private async waitForOmniSnapshot(
+    predicate: () => boolean,
+    signal: AbortSignal
+  ): Promise<boolean> {
+    if (predicate()) return true
+    if (this.shuttingDown || signal.aborted || this.config.omniFatalProBindingError) {
+      return false
+    }
+    const maxWaitMs = Math.min(
+      this.config.omniSnapshotWaitMs ?? OMNI_SNAPSHOT_WAIT_MAX_MS,
+      OMNI_SNAPSHOT_WAIT_MAX_MS
+    )
+    return new Promise<boolean>(resolve => {
+      let settled = false
+      const finish = (ok: boolean) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        signal.removeEventListener('abort', onAbort)
+        this.omniSnapshotWaiters.delete(onUpdate)
+        resolve(ok)
+      }
+      const onUpdate = () => {
+        if (predicate()) {
+          finish(true)
+        } else if (this.shuttingDown || this.config.omniFatalProBindingError) {
+          finish(false)
+        }
+      }
+      const onAbort = () => finish(false)
+      const timer = setTimeout(() => finish(predicate()), maxWaitMs)
+      timer.unref?.()
+      this.omniSnapshotWaiters.add(onUpdate)
+      signal.addEventListener('abort', onAbort, { once: true })
+    })
+  }
+
+  private isConnectionRefusedError(err: unknown): boolean {
+    if (!err || typeof err !== 'object') return false
+    const code = (err as { code?: unknown; cause?: { code?: unknown } }).code
+    const causeCode = (err as { cause?: { code?: unknown } }).cause?.code
+    const msg = err instanceof Error ? err.message : String(err)
+    return code === 'ECONNREFUSED' || causeCode === 'ECONNREFUSED' || msg.includes('ECONNREFUSED')
+  }
+
+  /**
+   * 统一 Worker -> Omni HTTP 出口：
+   * - 严禁无快照裸发（Pro 模式下需等待有效 omniBaseUrl + omniToken）
+   * - 遇 fatalProBindingError（如 exit 78）立即收敛退出
+   * - 跨代际 401/ECONNREFUSED 有界等待新代际（<= 24s），最多重试 1 次
+   * - 严禁在任何日志中打印 omniToken 或 headers
+   */
+  private async fetchOmniEndpoint(
+    endpointPath: string,
+    payload: Record<string, unknown>,
+    signal: AbortSignal
+  ): Promise<Response | null> {
+    if (typeof this.fetchFn !== 'function') return null
+    if (this.config.omniFatalProBindingError) {
+      throw Object.assign(new Error(`Omni Pro 绑定已熔断，拒绝请求 ${endpointPath}`), {
+        fatalProBinding: true
+      })
+    }
+
+    const requireToken =
+      this.config.omniRequireToken === true || this.config.omniGeneration !== undefined
+    const hasUsableSnapshot = (): boolean => {
+      const base = this.config.omniBaseUrl?.replace(/\/+$/, '')
+      if (!base) return false
+      if (requireToken && !this.config.omniToken) return false
+      return true
+    }
+
+    if (!hasUsableSnapshot()) {
+      // 未配置 baseUrl 且非 Pro 等待态（CE/纯本地单测）直接跳过 Omni 调用
+      if (!requireToken && !this.config.omniBaseUrl) {
+        return null
+      }
+      const ready = await this.waitForOmniSnapshot(hasUsableSnapshot, signal)
+      if (this.config.omniFatalProBindingError) {
+        throw Object.assign(new Error(`Omni Pro 绑定已熔断，拒绝请求 ${endpointPath}`), {
+          fatalProBinding: true
+        })
+      }
+      if (!ready || !hasUsableSnapshot()) {
+        throw new Error(`Omni 会话快照不可用，禁止裸发 ${endpointPath}`)
+      }
+    }
+
+    const timeoutMs = this.config.httpTimeoutMs ?? 30_000
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const baseUrl = this.config.omniBaseUrl?.replace(/\/+$/, '')
+      if (!baseUrl) return null
+      const requestGen = this.config.omniGeneration ?? 0
+      const token = this.config.omniToken
+
+      const reqController = new AbortController()
+      const onParentAbort = () => reqController.abort()
+      signal.addEventListener('abort', onParentAbort, { once: true })
+      const timeoutTimer = setTimeout(() => reqController.abort(), timeoutMs)
+
+      try {
+        const targetUrl = `${baseUrl}${endpointPath}`
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+        if (token) {
+          let isSameOrigin = false
+          try {
+            isSameOrigin = new URL(targetUrl).origin === new URL(baseUrl).origin
+          } catch {
+            isSameOrigin = false
+          }
+          if (isSameOrigin) {
+            headers['Authorization'] = `Bearer ${token}`
+          }
+        }
+        const resp = await this.fetchFn(targetUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          redirect: 'error',
+          signal: reqController.signal
+        })
+        if (resp.status === 401 && attempt === 0) {
+          const gotNewGen = await this.waitForOmniSnapshot(
+            () => (this.config.omniGeneration ?? 0) > requestGen && hasUsableSnapshot(),
+            signal
+          )
+          if (this.config.omniFatalProBindingError) {
+            throw Object.assign(new Error(`Omni Pro 绑定已熔断，拒绝重试 ${endpointPath}`), {
+              fatalProBinding: true
+            })
+          }
+          if (gotNewGen) {
+            continue
+          }
+        }
+        return resp
+      } catch (err) {
+        if (signal.aborted) throw err
+        if (attempt === 0 && this.isConnectionRefusedError(err)) {
+          const gotNewGen = await this.waitForOmniSnapshot(
+            () => (this.config.omniGeneration ?? 0) > requestGen && hasUsableSnapshot(),
+            signal
+          )
+          if (this.config.omniFatalProBindingError) {
+            throw Object.assign(new Error(`Omni Pro 绑定已熔断，拒绝重试 ${endpointPath}`), {
+              fatalProBinding: true
+            })
+          }
+          if (gotNewGen) {
+            continue
+          }
+        }
+        throw err
+      } finally {
+        clearTimeout(timeoutTimer)
+        signal.removeEventListener('abort', onParentAbort)
+      }
+    }
+    return null
+  }
+
   /** Wave 3b 薄 Worker：通过串行水闸调用 Omni /api/perceive（无状态 HTTP，零本地 DB 依赖） */
   private async requestOmniPerceive(
     item: WorkerQueueItem,
     fingerprint: string,
     signal: AbortSignal
   ): Promise<Record<string, any> | null> {
-    const baseUrl = this.config.omniBaseUrl?.replace(/\/+$/, '')
-    if (!baseUrl || typeof this.fetchFn !== 'function') return null
-
-    const timeoutMs = this.config.httpTimeoutMs ?? 30_000
-    const reqController = new AbortController()
-    const onParentAbort = () => reqController.abort()
-    signal.addEventListener('abort', onParentAbort, { once: true })
-    const timeoutTimer = setTimeout(() => reqController.abort(), timeoutMs)
-
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      if (this.config.omniToken) {
-        headers['Authorization'] = `Bearer ${this.config.omniToken}`
-      }
-      const resp = await this.fetchFn(`${baseUrl}/api/perceive`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
+      const resp = await this.fetchOmniEndpoint(
+        '/api/perceive',
+        {
           file_path: item.physicalPath,
           file_name: item.fileName,
           extension: item.extension,
           file_fingerprint: fingerprint,
           ...(item.perceiveOptions ?? {})
-        }),
-        signal: reqController.signal
-      })
+        },
+        signal
+      )
+      if (!resp) return null
       if (!resp.ok) {
         const httpErr = Object.assign(new Error(`Omni /api/perceive HTTP ${resp.status}`), {
           status: resp.status
@@ -662,9 +837,6 @@ export class Stage2OrchestratorRuntime {
         return null
       }
       throw err
-    } finally {
-      clearTimeout(timeoutTimer)
-      signal.removeEventListener('abort', onParentAbort)
     }
   }
 
@@ -676,30 +848,17 @@ export class Stage2OrchestratorRuntime {
     description?: string
     tagRelations?: AnalysisWriteSet['tagRelations']
   } | null> {
-    const baseUrl = this.config.omniBaseUrl?.replace(/\/+$/, '')
-    if (!baseUrl || typeof this.fetchFn !== 'function') return null
-
-    const timeoutMs = this.config.httpTimeoutMs ?? 30_000
-    const reqController = new AbortController()
-    const onParentAbort = () => reqController.abort()
-    signal.addEventListener('abort', onParentAbort, { once: true })
-    const timeoutTimer = setTimeout(() => reqController.abort(), timeoutMs)
-
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      if (this.config.omniToken) {
-        headers['Authorization'] = `Bearer ${this.config.omniToken}`
-      }
-      const resp = await this.fetchFn(`${baseUrl}/api/text/extract-tags`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
+      const resp = await this.fetchOmniEndpoint(
+        '/api/text/extract-tags',
+        {
           file_name: item.fileName,
           extension: item.extension,
           text: text.slice(0, 16 * 1024)
-        }),
-        signal: reqController.signal
-      })
+        },
+        signal
+      )
+      if (!resp) return null
       if (!resp.ok) {
         const httpErr = Object.assign(new Error(`Omni HTTP ${resp.status}`), {
           status: resp.status
@@ -724,9 +883,6 @@ export class Stage2OrchestratorRuntime {
         return null
       }
       throw err
-    } finally {
-      clearTimeout(timeoutTimer)
-      signal.removeEventListener('abort', onParentAbort)
     }
   }
 }

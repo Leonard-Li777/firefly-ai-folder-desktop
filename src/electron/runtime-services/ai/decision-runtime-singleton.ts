@@ -37,6 +37,7 @@ export type DecisionUnloadFetchFn = (
     method: string
     headers: Record<string, string>
     body: string
+    redirect?: RequestRedirect
     signal?: AbortSignal
   }
 ) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
@@ -53,6 +54,10 @@ export interface DecisionRuntimeSingletonOptions {
   resolveOmniBaseUrl?: () => string
   fetchFn?: DecisionFetchFn
   unloadFetchFn?: DecisionUnloadFetchFn
+  /** 可选自定义同源 Pro 鉴权头提供器（缺省读取 OmniService.getInstance().getProAuthHeaders） */
+  getProAuthHeaders?: (targetUrl: string) => Record<string, string>
+  /** 可选自定义 Omni 会话代际提供器（缺省读取 OmniService.getInstance().getCurrentSessionSnapshot()?.generation） */
+  getSessionGeneration?: () => number
   lruMaxEntries?: number
   getVersions?: () => DecisionCacheKeyVersions
   getManifest?: () => DecisionRuntimeManifestSubset | undefined
@@ -60,8 +65,24 @@ export interface DecisionRuntimeSingletonOptions {
   getCalibrationState?: () => 'ready' | 'unavailable' | 'corrupt'
 }
 
+function resolveDefaultProAuthHeaders(targetUrl: string): Record<string, string> {
+  try {
+    return OmniService.getInstance().getProAuthHeaders(targetUrl)
+  } catch {
+    return {}
+  }
+}
+
+function resolveDefaultSessionGeneration(): number {
+  try {
+    return OmniService.getInstance().getCurrentSessionSnapshot()?.generation ?? 0
+  } catch {
+    return 0
+  }
+}
+
 /**
- * Resolve dynamic Omni baseUrl (prefers OmniService singleton, then run/firefly-omni.json fallback).
+ * Resolve dynamic Omni baseUrl (prefers OmniService singleton).
  */
 export function resolveDefaultOmniBaseUrl(): string {
   try {
@@ -72,24 +93,6 @@ export function resolveDefaultOmniBaseUrl(): string {
     }
   } catch {
     // OmniService may not be initialized in tests or early startup
-  }
-
-  try {
-    // Lazy require electron to keep pure Node/unit test compatibility
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const electronMod = require('electron') as { app?: { getPath?: (name: string) => string } }
-    const userData = electronMod?.app?.getPath?.('userData')
-    if (userData) {
-      const runFile = path.join(userData, 'run', 'firefly-omni.json')
-      if (fs.existsSync(runFile)) {
-        const data = JSON.parse(fs.readFileSync(runFile, 'utf8')) as { port?: number | string }
-        if (data.port) {
-          return `http://127.0.0.1:${data.port}`
-        }
-      }
-    }
-  } catch {
-    // Ignore missing electron/run file
   }
 
   return DEFAULT_OMNI_BASE_URL
@@ -103,6 +106,8 @@ export class DecisionRuntimeSingleton {
 
   private readonly resolveOmniBaseUrl: () => string
   private readonly unloadFetchFn: DecisionUnloadFetchFn
+  private readonly resolveProAuthHeaders: (targetUrl: string) => Record<string, string>
+  private readonly resolveSessionGeneration: () => number
   private readonly manifestGetter: () => DecisionRuntimeManifestSubset | undefined
   private manifestSnapshot: DecisionRuntimeManifestSubset | undefined
   private readonly inFlightControllers = new Set<AbortController>()
@@ -119,10 +124,28 @@ export class DecisionRuntimeSingleton {
     this.resolveOmniBaseUrl =
       options.resolveOmniBaseUrl ??
       (options.baseUrl ? () => options.baseUrl!.replace(/\/+$/, '') : resolveDefaultOmniBaseUrl)
+    this.resolveProAuthHeaders = options.getProAuthHeaders ?? resolveDefaultProAuthHeaders
+    this.resolveSessionGeneration = options.getSessionGeneration ?? resolveDefaultSessionGeneration
 
+    const customFetch = options.fetchFn
     const baseFetch: DecisionFetchFn =
-      options.fetchFn ?? ((url, init) => globalThis.fetch(url, init))
-    this.unloadFetchFn = options.unloadFetchFn ?? baseFetch
+      customFetch ??
+      ((url, init) => {
+        try {
+          // 仅 evaluate 走 idempotent: true 跨代际只读重试；unload 严禁重试
+          return OmniService.getInstance().omniFetch(url, {
+            method: init.method,
+            headers: init.headers,
+            body: init.body,
+            signal: init.signal,
+            kind: 'call',
+            idempotent: true
+          })
+        } catch {
+          return globalThis.fetch(url, init)
+        }
+      })
+    this.unloadFetchFn = options.unloadFetchFn ?? ((url, init) => globalThis.fetch(url, init))
     this.manifestGetter = options.getManifest ?? (() => this.manifestSnapshot)
 
     this.lruCache = new DecisionLruCache(options.lruMaxEntries ?? 1024)
@@ -131,6 +154,13 @@ export class DecisionRuntimeSingleton {
     const dynamicEvaluateFetch: DecisionFetchFn = (url, init) => {
       const base = this.resolveOmniBaseUrl().replace(/\/+$/, '')
       const targetUrl = url.startsWith('http') ? url : `${base}${url}`
+      if (customFetch) {
+        const mergedHeaders: Record<string, string> = {
+          ...init.headers,
+          ...this.resolveProAuthHeaders(targetUrl)
+        }
+        return customFetch(targetUrl, { ...init, headers: mergedHeaders })
+      }
       return baseFetch(targetUrl, init)
     }
 
@@ -246,6 +276,8 @@ export class DecisionRuntimeSingleton {
     }
     const baseUrl = this.resolveOmniBaseUrl().replace(/\/+$/, '')
     const url = `${baseUrl}${DECISION_UNLOAD_ENDPOINT}`
+    // @pitfall: 严禁对 /api/v1/decision/unload 做跨代际自动重试；仅在遇跨代际 401（currentGen > requestGen）时按幂等成功静默返回
+    const requestGen = this.resolveSessionGeneration()
 
     const controller = new AbortController()
     const onExternalAbort = () => controller.abort()
@@ -260,12 +292,23 @@ export class DecisionRuntimeSingleton {
     try {
       const resp = await this.unloadFetchFn(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...this.resolveProAuthHeaders(url)
+        },
         body: JSON.stringify({ drainTimeoutMs: DECISION_UNLOAD_DRAIN_TIMEOUT_MS }),
+        redirect: 'error',
         signal: controller.signal
       })
       if (!resp.ok) {
         this.modelReady = false
+        if (resp.status === 401 && this.resolveSessionGeneration() > requestGen) {
+          logger.debug(
+            LogCategory.SYSTEM,
+            `[DecisionRuntime] requestDecisionUnload 遇跨代际 401 (requestGen=${requestGen})，旧 Omni 进程已销毁，按幂等成功静默返回`
+          )
+          return true
+        }
         logger.warn(
           LogCategory.SYSTEM,
           `[DecisionRuntime] requestDecisionUnload HTTP ${resp.status}; degrading modelReady=false`

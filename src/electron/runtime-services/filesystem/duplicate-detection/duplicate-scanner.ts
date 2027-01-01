@@ -8,6 +8,7 @@ import {
 import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
 import { existsAsync } from '../../../infra/fs'
+import { omniService } from '../../system/omni-service'
 import { formatStrategyDescription, getProtectedExcludedItems } from './duplicate-recommendation'
 import { loadDuplicateContentsBatch } from './duplicate-db-repository'
 
@@ -47,8 +48,9 @@ export async function scanViaOmniRust(
       excluded_items: excludedItems
     }
 
-    // 尝试通过 SSE 流式获取实时动态与线性进度
-    const streamResp = await fetch(`${omniApiUrl}/api/duplicate/scan/stream`, {
+    // 尝试通过 SSE 流式获取实时动态与线性进度（走统一 omniFetch 注入同源 Pro Bearer）
+    const streamResp = await omniService.omniFetch(`${omniApiUrl}/api/duplicate/scan/stream`, {
+      kind: 'stream',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(reqBody),
@@ -142,8 +144,9 @@ export async function scanViaOmniRust(
       }
     }
 
-    // 普通阻塞请求作为备用
-    const resp = await fetch(`${omniApiUrl}/api/duplicate/scan`, {
+    // 普通阻塞请求作为备用（走统一 omniFetch 注入同源 Pro Bearer）
+    const resp = await omniService.omniFetch(`${omniApiUrl}/api/duplicate/scan`, {
+      kind: 'long',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(reqBody),

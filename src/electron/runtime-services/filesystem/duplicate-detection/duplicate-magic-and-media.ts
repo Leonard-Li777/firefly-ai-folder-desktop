@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import * as path from 'path'
 import { LogCategory, logger, getExifToolPathAsync } from '@firefly/shared'
 import { existsAsync, readdirTyped, safeUnlink, statOrNull } from '../../../infra/fs'
+import { omniService } from '../../system/omni-service'
 
 export interface SpawnAsyncResult {
   status: number | null
@@ -187,9 +188,10 @@ export async function cleanExifForFile(
       `本地物理校正与擦除 Exif 异常 [${filePath}], 尝试降级至 Omni:`,
       sharpErr
     )
-    // 降级调用 Omni 服务
+    // 降级调用 Omni 服务（走统一 omniFetch 注入同源 Pro Bearer）
     try {
-      const resp = await fetch(`${omniApiUrl}/api/cleanup/fix`, {
+      const resp = await omniService.omniFetch(`${omniApiUrl}/api/cleanup/fix`, {
+        kind: 'long',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'clean_exif', paths: [filePath] }),
@@ -243,10 +245,11 @@ export async function optimizeVideoForFile(
   const stem = path.basename(filePath, ext)
   const originalFileName = path.basename(filePath)
 
-  // 步骤 1：直接调用 Omni Czkawka 引擎服务执行视频转码
+  // 步骤 1：直接调用 Omni Czkawka 引擎服务执行视频转码（走统一 omniFetch 注入同源 Pro Bearer）
   logger.debug(LogCategory.FILE_ORGANIZATION, `[视频优化] 向 Omni 发起转码请求: ${filePath}`)
   try {
-    const resp = await fetch(`${omniApiUrl}/api/cleanup/fix`, {
+    const resp = await omniService.omniFetch(`${omniApiUrl}/api/cleanup/fix`, {
+      kind: 'long',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'optimize', paths: [filePath] }),

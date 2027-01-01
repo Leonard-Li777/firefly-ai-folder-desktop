@@ -17,6 +17,7 @@ import {
   getOccupiedTcpPortsSync,
   selectAvailablePortInSlotSync
 } from './pro/packages/shared/src/utils/port-utils'
+import { buildProKeyMainDefine } from './pro/scripts/pro-key-define'
 import { FULL_ONLY_EXTERNAL_DEPENDENCIES } from './src/shared/edition/edition-manifest'
 
 const FULL_ONLY_DEP_SET = new Set<string>(FULL_ONLY_EXTERNAL_DEPENDENCIES)
@@ -1042,7 +1043,15 @@ export default defineConfig(({ command, mode }) => {
         'process.env.ENABLE_POSTHOG': JSON.stringify(
           env.ENABLE_POSTHOG || process.env.ENABLE_POSTHOG || 'false'
         ),
-        'process.env.LICENSE_PUBLIC_KEY': JSON.stringify(env.LICENSE_PUBLIC_KEY || '')
+        'process.env.LICENSE_PUBLIC_KEY': JSON.stringify(env.LICENSE_PUBLIC_KEY || ''),
+        // Pro 匿名管道 AEAD 握手密钥分片与 EXPECTED_KEY_EPOCH（仅限 main.define；严禁注入 preload / renderer）
+        ...(fs.existsSync(path.resolve(__dirname, 'pro/src'))
+          ? buildProKeyMainDefine({
+              isProd,
+              command,
+              env: { ...env, ...process.env }
+            })
+          : {})
       },
       resolve: {
         extensions: SOURCE_EXTENSIONS,
@@ -1110,6 +1119,8 @@ export default defineConfig(({ command, mode }) => {
       build: {
         emptyOutDir: command === 'build',
         outDir: `${outDirName}/main`,
+        // 显式禁用主进程 sourcemap，防止构建期注入的密钥分片通过 .map 泄露（Spec §3.4 / AC-5）
+        sourcemap: false,
         // 当 NO_MAIN_RESTART=true 时禁用 watch，避免代码变化后自动重启应用
         watch: noMainRestart
           ? null
@@ -1193,16 +1204,19 @@ export default defineConfig(({ command, mode }) => {
                 return `i18n-paragraphs-${i18nParagraphMatch[1]}`
               }
               if (!isProd) return
+              const normalizedId = id.replace(/\\/g, '/')
               if (
-                id.includes('apps/server') ||
-                id.includes('packages/shared') ||
-                id.includes('packages/electron-llamaIndex-service') ||
-                id.includes('pro/packages/server') ||
-                id.includes('pro/packages/shared') ||
-                id.includes('pro/packages/electron-llamaIndex-service') ||
-                id.includes('license-service') ||
-                id.includes('license-utils')
+                normalizedId.includes('apps/server') ||
+                normalizedId.includes('packages/shared') ||
+                normalizedId.includes('packages/electron-llamaIndex-service') ||
+                normalizedId.includes('pro/packages/server') ||
+                normalizedId.includes('pro/packages/shared') ||
+                normalizedId.includes('pro/packages/electron-llamaIndex-service') ||
+                normalizedId.includes('pro/src/omni/pro-handshake') ||
+                normalizedId.includes('license-service') ||
+                normalizedId.includes('license-utils')
               ) {
+                // @pitfall: pro/src/omni/pro-handshake 必须留在 'protected' chunk 经 vite:bytecode 编译为 .jsc，严禁移出导致 8B 密钥分片明文落入 out_build/main/main.js
                 return 'protected'
               }
             }

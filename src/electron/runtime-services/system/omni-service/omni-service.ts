@@ -1,3 +1,4 @@
+// @oss-thin-shell: Ticket 05/06 OmniService lifecycle shell wiring Pro session snapshot, omniFetch single-token exit & fatal binding observer
 /**
  * Omni Native Service - Omni Rust 原生微服务管理器
  * （class 主体按职责块原样搬移；types/helpers 已抽至同目录子文件）
@@ -130,9 +131,18 @@ import {
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import {
   isValidGemmaTextState,
+  isValidDecisionLoadState,
+  type DecisionLoadState,
   type GemmaTextState,
   type OmniStatusEvent
 } from './omni-status-contract'
+import {
+  isProHandshakeEnabled,
+  createProSessionSnapshot,
+  getProAuthHeaders as buildProAuthHeaders,
+  type ProSessionSnapshot
+} from '@pro/omni/pro-handshake'
+import { notifyProSessionSnapshotChange } from './omni-service-pro-session'
 import { OmniServiceBase } from './omni-service-base'
 import type { LaunchContext, VerifyInstanceResult } from './omni-service-base'
 
@@ -166,6 +176,12 @@ export class OmniService extends OmniServiceBase {
   private hasConfirmedGemmaState = false
   /** 文本塔状态单调世代号（防止慢速 /health 或 clusterDocuments 响应覆写更新的 SSE 推送/重启重置） */
   private gemmaStateEpoch = 0
+  /** Pro 握手永久绑定失配熔断锁（0 重试，阻断后续 ensureRunning / start 死循环拉起） */
+  public fatalProBindingError: string | null = null
+  /** 当前代际不可变单令牌会话快照（仅由 FIREFLY_READY / 握手完成原子发布） */
+  private currentSessionSnapshot: ProSessionSnapshot | null = null
+  /** 决策模型后台单飞加载状态（由 SSE / 状态响应同步） */
+  private decisionLoadState: DecisionLoadState = 'not_mounted'
 
   private constructor() {
     super()
@@ -242,6 +258,13 @@ export class OmniService extends OmniServiceBase {
    * 确保 Omni 服务处于运行与就绪状态（停机早退 + O(1) 存活快路径 + 单飞同源刷新 + 按需拉起）
    */
   public async ensureRunning(): Promise<boolean> {
+    if (this.fatalProBindingError) {
+      logger.error(
+        LogCategory.SYSTEM,
+        `[OmniService] ensureRunning() 命中 Pro 绑定熔断锁，拒绝继续拉起: ${this.fatalProBindingError}`
+      )
+      return false
+    }
     return omniStatusQueryEnsureRunning(this)
   }
 
@@ -391,6 +414,14 @@ export class OmniService extends OmniServiceBase {
   }
 
   public async start(options?: { fromRestart?: boolean }): Promise<boolean> {
+    if (this.fatalProBindingError) {
+      this.lastMountValidationError = this.fatalProBindingError
+      logger.error(
+        LogCategory.SYSTEM,
+        `[OmniService] start() 命中 Pro 绑定熔断锁，拒绝拉起: ${this.fatalProBindingError}`
+      )
+      return false
+    }
     if (this.shutdownLatched) {
       this.lastMountValidationError = '引擎已进入关机退出态，禁止拉起'
       logger.warn(
@@ -705,10 +736,48 @@ export class OmniService extends OmniServiceBase {
   }
 
   /**
-   * 获取当前 Omni 进程的安全授权 Token (Spec §8)
+   * 获取当前 Omni 进程的安全授权 Token (Spec §8 / v3.0 单令牌快照)
+   * - Pro 模式下直接返回当前不可变代际快照的 sessionToken（不再读磁盘 run/omni.token）
+   * - OSS 模式下沿用既有 tokenManager
    */
   public getOmniToken(): string | null {
+    if (isProHandshakeEnabled()) {
+      return this.currentSessionSnapshot?.sessionToken ?? null
+    }
     return this.tokenManager?.readToken()?.token || null
+  }
+
+  public getCurrentSessionSnapshot(): ProSessionSnapshot | null {
+    return this.currentSessionSnapshot
+  }
+
+  public getProAuthHeaders(targetUrl: string | URL): Record<string, string> {
+    return buildProAuthHeaders(targetUrl, this.currentSessionSnapshot)
+  }
+
+  public getDecisionLoadState(): DecisionLoadState {
+    return this.decisionLoadState
+  }
+
+  public publishSessionSnapshot(
+    generation: number,
+    baseUrl: string,
+    sessionToken: string | null
+  ): ProSessionSnapshot {
+    const snap = createProSessionSnapshot(generation, baseUrl, sessionToken)
+    this.currentSessionSnapshot = snap
+    notifyProSessionSnapshotChange(snap, this.fatalProBindingError, url =>
+      this.getProAuthHeaders(url)
+    )
+    return snap
+  }
+  public clearSessionSnapshotIfGeneration(exitedGen: number): void {
+    if (this.currentSessionSnapshot && this.currentSessionSnapshot.generation === exitedGen) {
+      this.currentSessionSnapshot = null
+      notifyProSessionSnapshotChange(null, this.fatalProBindingError, url =>
+        this.getProAuthHeaders(url)
+      )
+    }
   }
 
   /**
@@ -839,6 +908,42 @@ export class OmniService extends OmniServiceBase {
       this.gemmaTextState = 'cold_uninitialized'
       this.hasConfirmedGemmaState = false
       this.gemmaStateEpoch += 1
+    }
+    if (isValidDecisionLoadState(evt.decisionLoadState)) {
+      this.applyDecisionLoadState(evt.decisionLoadState)
+    }
+  }
+
+  public applyDecisionLoadState(nextState: DecisionLoadState): void {
+    this.decisionLoadState = nextState
+    try {
+      const { getDecisionRuntimeSingleton } =
+        require('../../ai/decision-runtime-singleton') as typeof import('../../ai/decision-runtime-singleton')
+      getDecisionRuntimeSingleton().setReady(nextState === 'ready')
+    } catch (decErr) {
+      logger.warn(LogCategory.SYSTEM, '[OmniService] SSE 同步决策模型就绪态失败:', decErr)
+    }
+    if (nextState === 'epoch_mismatch') {
+      this.handleKeyEpochMismatch('decision_model_epoch_mismatch')
+      try {
+        const { modularResourceService } = require('../../modular-resource') as {
+          modularResourceService?: Record<string, any>
+        }
+        const markRepair =
+          modularResourceService?.markResourcePendingRepair ??
+          modularResourceService?.markPendingRepair
+        if (typeof markRepair === 'function') {
+          for (const rid of [
+            'decision-model-cpu-onnx-avx2',
+            'decision-model-cpu-onnx-vnni',
+            'decision-model-cpu-onnx-arm64'
+          ]) {
+            void Promise.resolve(
+              markRepair.call(modularResourceService, rid, 'epoch_mismatch')
+            ).catch(() => {})
+          }
+        }
+      } catch {}
     }
   }
 
@@ -1309,10 +1414,7 @@ export class OmniService extends OmniServiceBase {
     return omniAiResolveTaxonomyParent(this, params, timeoutMs)
   }
 
-  /**
-   * 批量鉴别标签是否属于受控语义本体并检验祖先继承链 (POST /api/v1/taxonomy/inspect-tag)
-   * 严格遵循悲观熔断：超时 1500ms 强阻断，严禁静默吞异常
-   */
+  /** 批量鉴别标签受控语义本体与祖先继承链（1500ms 悲观熔断） */
   public async inspectControlledTags(
     items: InspectControlledTagItem[],
     language: string = 'zh-CN',
@@ -1321,20 +1423,14 @@ export class OmniService extends OmniServiceBase {
     return omniAiInspectControlledTags(this, items, language, timeoutMs)
   }
 
-  /**
-   * 解析当前激活的多模态嵌入画像档位与向量维度 (Spec §3.2.1)
-   */
+  /** 解析当前激活的多模态嵌入画像档位与向量维度 (Spec §3.2.1) */
   public async resolveEmbeddingTarget(options?: {
     skipAutoStart?: boolean
   }): Promise<{ profile: 'classic_light' | 'gemma_unified'; dim: number }> {
     return omniAiResolveEmbeddingTarget(this, options)
   }
 
-  /**
-   * 批量计算文本特征向量 (POST /api/v1/vector/batch-embed-text)
-   * 依据 batch-organize-hybrid-vector-classification-spec.md 规格契约：
-   * 支持 classic_light (Bekko 384d) 与 gemma_unified (Gemma 256/512/768d) 双底座动态路由
-   */
+  /** 批量计算文本特征向量 (POST /api/v1/vector/batch-embed-text) */
   public async batchEmbedText(
     texts: string[],
     options?: {
@@ -1354,10 +1450,7 @@ export class OmniService extends OmniServiceBase {
     return omniAiBatchEmbedText(this, texts, options)
   }
 
-  /**
-   * 基础引擎真实推理探活冒烟自检协议 (Real Inference Smoke Test)
-   * 先通过 /api/v1/engine/status 双向核验挂载清单，再直连 POST /api/v1/vector/batch-embed-text 执行真实张量嵌入
-   */
+  /** 基础引擎真实推理探活冒烟自检协议 */
   public async runSmokeTest(payload: {
     profile: 'classic_light' | 'gemma_unified'
     model_paths?: Record<string, string>

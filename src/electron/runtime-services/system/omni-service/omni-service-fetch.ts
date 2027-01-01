@@ -128,6 +128,7 @@ import {
   type OmniFetchKind,
   type LaunchContext
 } from './omni-service-base'
+import { attachAuthHeader, isSameOriginUrl, type ProSessionSnapshot } from '@pro/omni/pro-handshake'
 
 /** 统一记录托管进程不健康失败并在满足 60s 且无其他在途请求时触发单飞有序重启 */
 export function omniFetchHelperRecordManagedUnhealthyFailure(
@@ -216,13 +217,34 @@ export async function omniFetchHelperRestartUnhealthyManaged(host: any): Promise
  * ③ 仅对目标等于当前 `baseUrl` 的复用态 `ECONNREFUSED` 执行自失效
  * ④ 非 `internal` 的 `probe`/`call` 遇超时、`ECONNRESET` 或 5xx 且托管进程存活时累计不健康窗口，满 60s 且 `otherInflight === 0` 触发 `restartUnhealthyManaged()`
  */
+function rewriteUrlOriginForNextSnapshot(
+  originalUrl: string | URL,
+  prevSnapshot: ProSessionSnapshot,
+  nextSnapshot: ProSessionSnapshot
+): string {
+  try {
+    const parsed =
+      originalUrl instanceof URL ? new URL(originalUrl.toString()) : new URL(originalUrl)
+    if (parsed.origin === prevSnapshot.origin) {
+      const nextOrigin = new URL(nextSnapshot.origin)
+      parsed.protocol = nextOrigin.protocol
+      parsed.host = nextOrigin.host
+      return parsed.toString()
+    }
+    return parsed.toString()
+  } catch {
+    return typeof originalUrl === 'string' ? originalUrl : originalUrl.toString()
+  }
+}
+
 export async function omniFetchHelperOmniFetch(
   host: any,
   url: string | URL,
-  init?: OmniFetchOptions
+  init?: OmniFetchOptions & { idempotent?: boolean }
 ): Promise<Response> {
   const kind: OmniFetchKind = init?.kind ?? 'call'
   const internal = init?.internal === true
+  const explicitIdempotent = init?.idempotent === true
   const isRequestResponse = kind === 'call' || kind === 'long'
   const isCurrentBase = host.isRequestTargetCurrentBaseUrl(url)
 
@@ -230,9 +252,17 @@ export async function omniFetchHelperOmniFetch(
     kind: _k,
     timeoutMs: explicitTimeoutMs,
     internal: _i,
+    idempotent: _idem,
     signal: callerSignal,
     ...restInit
   } = init ?? {}
+
+  const method = (restInit.method ?? 'GET').toUpperCase()
+  const urlString = typeof url === 'string' ? url : url.toString()
+  const isDecisionUnload = urlString.includes('/api/v1/decision/unload')
+  // @pitfall: 仅 GET/HEAD 与显式声明 idempotent: true 的纯只读请求允许跨代际重试 1 次；POST /api/v1/decision/unload 严禁自动重试
+  const canRetryCrossGen =
+    !isDecisionUnload && (method === 'GET' || method === 'HEAD' || explicitIdempotent)
 
   let effectiveSignal: AbortSignal | undefined = callerSignal ?? undefined
   const defaultTimeoutMs =
@@ -258,16 +288,39 @@ export async function omniFetchHelperOmniFetch(
     }
   }
 
+  const executeAttempt = async (
+    attemptUrl: string | URL,
+    snapshot: ProSessionSnapshot | null
+  ): Promise<Response> => {
+    // @pitfall: attachAuthHeader 必须合并而非覆盖 init.headers，且仅对与当前快照严格同源的 URL 注入单令牌 Bearer
+    const authInit = attachAuthHeader(attemptUrl, restInit, snapshot)
+    const isAuthedSameOrigin = Boolean(
+      snapshot?.sessionToken && isSameOriginUrl(attemptUrl, snapshot.origin)
+    )
+    return fetch(attemptUrl, {
+      ...authInit,
+      ...(isAuthedSameOrigin ? { redirect: 'error' as const } : {}),
+      ...(effectiveSignal ? { signal: effectiveSignal } : {}),
+      dispatcher: host.omniDispatcher
+    } as RequestInit)
+  }
+
   if (isRequestResponse) {
     host.inflightCount++
   }
 
+  const snapBefore: ProSessionSnapshot | null = host.getCurrentSessionSnapshot?.() ?? null
+
   try {
-    const res = await fetch(url, {
-      ...restInit,
-      ...(effectiveSignal ? { signal: effectiveSignal } : {}),
-      dispatcher: host.omniDispatcher
-    } as RequestInit)
+    let res = await executeAttempt(url, snapBefore)
+
+    if (res.status === 401 && canRetryCrossGen && !callerSignal?.aborted) {
+      const snapAfter: ProSessionSnapshot | null = host.getCurrentSessionSnapshot?.() ?? null
+      if (snapBefore && snapAfter && snapAfter.generation > snapBefore.generation) {
+        const retryUrl = rewriteUrlOriginForNextSnapshot(url, snapBefore, snapAfter)
+        res = await executeAttempt(retryUrl, snapAfter)
+      }
+    }
 
     if (isCurrentBase) {
       if (res.ok) {
@@ -307,6 +360,13 @@ export async function omniFetchHelperOmniFetch(
 
     return res
   } catch (err: unknown) {
+    if (canRetryCrossGen && isConnectionRefusedError(err) && !callerSignal?.aborted) {
+      const snapAfter: ProSessionSnapshot | null = host.getCurrentSessionSnapshot?.() ?? null
+      if (snapBefore && snapAfter && snapAfter.generation > snapBefore.generation) {
+        const retryUrl = rewriteUrlOriginForNextSnapshot(url, snapBefore, snapAfter)
+        return await executeAttempt(retryUrl, snapAfter)
+      }
+    }
     if (isCurrentBase) {
       const hasAdoptedState = Boolean(
         host.expectedIdentity || host.connectedTarget || host.cachedVersion

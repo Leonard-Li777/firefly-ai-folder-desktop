@@ -62,6 +62,8 @@ export interface OmniFetchOptions extends RequestInit {
   timeoutMs?: number
   /** 内部探活/重启流程标记：豁免 unhealthySince 记账与重启触发，仍执行目标同源 ECONNREFUSED/头不匹配自失效 */
   internal?: boolean
+  /** 幂等请求标记：仅 GET/HEAD 或显式 idempotent=true 的只读 POST 允许跨代际 401/ECONNREFUSED 重试一次 */
+  idempotent?: boolean
 }
 
 /** 每次 spawn 冻结的独立代际上下文（彻底取代易受 PID 复用污染的全局 Set） */

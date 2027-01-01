@@ -55,50 +55,20 @@ import {
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { OmniInstanceLock, OmniTokenManager, isOmniDeployLockPresent } from '../omni-security'
+import {
+  isProHandshakeEnabled,
+  createProHandshakeDriver,
+  type ProHandshakeDriver,
+  type ProHandshakeFailureReason
+} from '@pro/omni/pro-handshake'
+import {
+  attachSingleOwnerStdoutRouter,
+  classifyProHandshakeFailure,
+  shouldSkipExternalAdoptionInPro
+} from './omni-service-pro-session'
+import { isValidDecisionLoadState } from './omni-status-contract'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
-import type {
-  OmniRuntimeStatus,
-  OmniBenchmarkResponse,
-  PerceptionSlotResult,
-  OmniExtractionResponse,
-  OmniGeoReversePoint,
-  OmniGeoReverseItem,
-  OmniGeoReverseResponse,
-  OmniPerceptionOptions,
-  OmniExtractOptions,
-  OmniPerceptionBenchmarkResponse,
-  OmniTagChainItem,
-  OmniResolveParentRequest,
-  OmniResolveParentResponse,
-  OmniRamTagItem,
-  BinaryAnalysisInfo,
-  OmniPerceptionResponse,
-  OmniVideoChunkItem,
-  OmniAudioTranscribeResponse,
-  OmniAudioConvertResponse,
-  OmniVisionTagsResponse,
-  OmniVisionInspectResponse,
-  OmniFsAdsResponse,
-  OmniIndexedDocument,
-  OmniIndexResponse,
-  OmniFusedResult,
-  OmniHybridSearchResponse,
-  ClusteringMode,
-  OmniClusterDocument,
-  OmniClusterGroup,
-  OmniClusterTreeResult,
-  OmniClusterResponse,
-  OmniHowNetSlot,
-  OmniHowNetDescribeResult,
-  OmniExtractedEntity,
-  OmniStructuredSummary,
-  OmniDocumentChunk,
-  OmniTextAnalysisResult,
-  InspectControlledTagItem,
-  InspectControlledTagResult,
-  InspectControlledTagsResponse
-} from './types'
 import { broadcastOmniStatus } from './helpers'
 import {
   OmniStatusEvent,
@@ -130,6 +100,7 @@ import {
   type OmniFetchKind,
   type LaunchContext
 } from './omni-service'
+import { tryAdoptOrGuardExistingOmniInstance } from './omni-service-adoption'
 
 /**
  * 解析 Omni 运行期锁/令牌目录候选（严格按 dbPath/run -> userDataDir/run -> tmpDir，绝不回退 process.cwd()）
@@ -194,7 +165,23 @@ export function ensureWritableDir(candidates: string[]): string | null {
   return null
 }
 
-export async function omniLauncherDoStart(host: any): Promise<boolean> {
+export interface OmniDoStartInternalState {
+  transientRetries: number
+  rolledBackFromHotSlot: boolean
+}
+
+export async function omniLauncherDoStart(
+  host: any,
+  internalState: OmniDoStartInternalState = { transientRetries: 0, rolledBackFromHotSlot: false }
+): Promise<boolean> {
+  if (host.fatalProBindingError) {
+    host.lastMountValidationError = host.fatalProBindingError
+    logger.error(
+      LogCategory.SYSTEM,
+      `[OmniService] doStart() 命中 Pro 绑定熔断锁，拒绝继续拉起: ${host.fatalProBindingError}`
+    )
+    return false
+  }
   if (host.isIntentionalStopping) {
     host.lastMountValidationError = '引擎正在停止中，暂无法拉起'
     logger.warn(
@@ -332,282 +319,20 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       targetVectorsDir: expectedVectorsDir
     }
 
-    const completeAdoption = async (
-      targetPort: number,
-      verifiedData: Record<string, any> | undefined,
-      headerInstanceId: string | null | undefined,
-      opts: {
-        isReuseAdoption: boolean
-        matchedFromDiscovery: boolean
-        discovered: ServiceDiscoveryFileV1 | null
-        df: ServiceDiscoveryFile | null
-      }
-    ): Promise<boolean> => {
-      const prevInstanceId =
-        host.expectedIdentity?.instanceId ?? host.connectedTarget?.instanceId ?? null
-      const adoptedPid =
-        typeof verifiedData?.pid === 'number'
-          ? verifiedData.pid
-          : opts.isReuseAdoption
-            ? opts.discovered?.pid
-            : host.process?.pid
-      const adoptedInstanceId = host.resolveAdoptedInstanceId(
-        verifiedData,
-        headerInstanceId,
-        targetPort,
-        opts.discovered?.instanceId
-      )
-      const isSameExternalInstance =
-        opts.isReuseAdoption && Boolean(prevInstanceId && prevInstanceId === adoptedInstanceId)
-      const version =
-        typeof verifiedData?.version === 'string' && verifiedData.version
-          ? verifiedData.version
-          : null
-      host.applyAdoptedInstanceIdentity({
-        port: targetPort,
-        pid: adoptedPid,
-        instanceId: adoptedInstanceId,
-        version
-      })
-
-      // 仅当发现文件缺失且通过验证采纳外部未写盘实例时回填发现文件
-      if (
-        !opts.matchedFromDiscovery &&
-        opts.df &&
-        !opts.discovered &&
-        adoptedPid &&
-        adoptedInstanceId
-      ) {
-        void opts.df
-          .publish({
-            instanceId: adoptedInstanceId,
-            revision: typeof verifiedData?.revision === 'number' ? verifiedData.revision : 1,
-            host: '127.0.0.1',
-            port: targetPort,
-            pid: adoptedPid,
-            startedAt: new Date().toISOString(),
-            userDataDir: userDataDir || undefined,
-            capabilities: [],
-            masterDbPath: dbPath || undefined,
-            targetVectorsDir: expectedVectorsDir || undefined
-          })
-          .catch(() => {})
-      }
-      logger.info(
-        LogCategory.SYSTEM,
-        `[OmniService] 成功匹配并复用当前 Worktree 专属 Omni 服务 (Port: ${targetPort}, ${host.baseUrl})，接入 SSE 状态流`
-      )
-      host.restartAttempts = 0
-      host.spawnedBinarySignature = host.binarySignature(exePath)
-      if (!isSameExternalInstance) {
-        host.lastSpawnedAt = Date.now()
-      }
-      host.pendingUpdateSignature = null
-      host.pendingUpdateSince = 0
-      host.startDevBinaryWatch()
-      host
-        .syncConfigFromDesktop()
-        .then(() => {
-          if (
-            host.visualVocabWarmingPending &&
-            typeof host.refreshVisualVocabAfterWarmup === 'function'
-          ) {
-            void host.refreshVisualVocabAfterWarmup()
-          }
-        })
-        .catch(() => {})
-      // 复用已运行实例三步串行启动链（Ticket 06）：① .txn.json 恢复 ➔ ② reloadAssets ➔ ③ 非阻断状态核验
-      try {
-        const { modularResourceService } = await import('../modular-resource-service')
-        const rootDir = modularResourceService?.getPluginsRootDir?.() || ''
-        if (rootDir) {
-          const { recoverSharedVisualVocabTxns } = await import('../file-download-service')
-          recoverSharedVisualVocabTxns(PluginPathResolver.getSharedDirForRoot(rootDir))
-        }
-      } catch {}
-      await host.reloadAssets().catch(() => false)
-      const reuseVerify = await host.verifyMountManifestStatus().catch(() => null)
-      if (reuseVerify && !reuseVerify.ok) {
-        host.lastMountValidationError = reuseVerify.error || '挂载清单核验处于降级态'
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[OmniService] 复用实例挂载核验降级（非阻断）: ${host.lastMountValidationError}`
-        )
-      }
-      host.kickEventStreamReconnect({
-        expectedTarget: {
-          baseUrl: host.baseUrl,
-          pid: adoptedPid,
-          instanceId: adoptedInstanceId
-        },
-        resetFailures: true
-      })
-      if (opts.isReuseAdoption && !isSameExternalInstance) {
-        const nextGen = ++host.currentGeneration
-        host.emitInstanceChanged(nextGen)
-      }
-      const postReloadStatus = reuseVerify?.statusData ?? verifiedData
-      if (postReloadStatus?.visualVocab) {
-        host.handleStartupVisualVocabStatus({ statusData: postReloadStatus })
-      }
-      host.notifyReady()
+    const adoptOutcome = await tryAdoptOrGuardExistingOmniInstance({
+      host,
+      exePath,
+      userDataDir,
+      dbPath: dbPath || null,
+      expectedVectorsDir,
+      verifyOpts,
+      skipExternalAdoption: shouldSkipExternalAdoptionInPro()
+    })
+    if (adoptOutcome.action === 'adopted') {
       return true
     }
-
-    // 优先读取 userData/run/omni-config.json 零扫描复用（通过 PID 存活 + 同源校验）
-    let matchedPort: number | null = null
-    let matchedData: Record<string, any> | undefined
-    let matchedHeaderInstanceId: string | null | undefined
-    let matchedFromDiscovery = false
-    const df = host.getDiscoveryFile()
-    const discovered = df?.read({ verifyPid: true }) ?? null
-    if (discovered) {
-      const dfOrigin = verifyOmniSameOrigin(
-        {
-          port: discovered.port,
-          pid: discovered.pid,
-          userDataDir: discovered.userDataDir,
-          masterDbPath: discovered.masterDbPath,
-          targetVectorsDir: discovered.targetVectorsDir
-        },
-        {
-          userDataDir,
-          masterDbPath: dbPath || null,
-          targetVectorsDir: expectedVectorsDir
-        }
-      )
-      if (dfOrigin.ok) {
-        const verified = await host.verifyOmniInstance(discovered.port, discovered.pid, verifyOpts)
-        if (verified.ok) {
-          matchedPort = discovered.port
-          matchedData = verified.data
-          matchedHeaderInstanceId = verified.headerInstanceId
-          matchedFromDiscovery = true
-        }
-      } else {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[OmniService] 发现文件同源校验未通过，忽略并跳过复用: ${dfOrigin.reason}`
-        )
-      }
-    }
-
-    // 仅当发现文件未命中时，对 38200..=38219 执行并发单发 3000ms（0 重试）探测（彻底弃用同步端口快照）
-    const scanResultByPort = new Map<number, VerifyInstanceResult>()
-    if (matchedPort === null) {
-      const ports = Array.from({ length: APP_PORTS.MAX_ATTEMPTS }, (_, idx) => host.basePort + idx)
-      const settled = await Promise.allSettled(
-        ports.map(async p => ({
-          port: p,
-          result: await host.verifyOmniInstance(p, undefined, verifyOpts)
-        }))
-      )
-      for (const item of settled) {
-        if (item.status === 'fulfilled') {
-          scanResultByPort.set(item.value.port, item.value.result)
-          if (matchedPort === null && item.value.result.ok) {
-            matchedPort = item.value.port
-            matchedData = item.value.result.data
-            matchedHeaderInstanceId = item.value.result.headerInstanceId
-          }
-        }
-      }
-    }
-
-    if (matchedPort !== null) {
-      return completeAdoption(matchedPort, matchedData, matchedHeaderInstanceId, {
-        isReuseAdoption: !host.hasLiveManagedProcess(),
-        matchedFromDiscovery,
-        discovered,
-        df
-      })
-    }
-
-    // —— Anti-Fratricide / PreserveAlive 严格决策闸 ——
-    // 严禁 `??` 混选 PID：托管态仅取 host.process.pid，复用态仅取 host.expectedIdentity.pid
-    const hasLiveChild = host.hasLiveManagedProcess()
-    const probePid = hasLiveChild ? host.process?.pid : host.expectedIdentity?.pid
-    const pidAlive = typeof probePid === 'number' && probePid > 0 ? isPidAlive(probePid) : false
-    const withinStartupGrace = host.isWithinStartupGrace()
-    const targetPort = hasLiveChild
-      ? host.actualPort
-      : (host.expectedIdentity?.port ?? host.actualPort)
-    const prevScan = scanResultByPort.get(targetPort)
-    const verifyTimedOut = prevScan?.timedOut === true
-    const portRefused = prevScan?.portRefused === true
-    const explicitNonTimeoutFailure = prevScan?.explicitNonTimeoutFailure === true
-
-    if (hasLiveChild || pidAlive) {
-      const allowForceKill = shouldForceKillBeforeRespawn({
-        hasLiveChild,
-        pidAlive,
-        verifyTimedOut,
-        portRefused,
-        withinStartupGrace
-      })
-
-      if (!allowForceKill) {
-        // 1) 启动宽限期内：改为有界轮询等待至宽限期结束
-        let reprobed: VerifyInstanceResult | null = null
-        if (withinStartupGrace) {
-          const graceDeadline = host.lastSpawnedAt + (OmniService as any).STARTUP_GRACE_MS
-          while (Date.now() < graceDeadline && !host.isIntentionalStopping) {
-            if (hasLiveChild && !host.hasLiveManagedProcess()) {
-              break
-            }
-            const attempt = await host.verifyOmniInstance(targetPort, probePid, verifyOpts)
-            if (attempt.ok) {
-              reprobed = attempt
-              break
-            }
-            await new Promise(r => setTimeout(r, 300))
-          }
-        } else if (!explicitNonTimeoutFailure) {
-          // 2) 非宽限期且未明确非超时失败：单发复探一次
-          reprobed = await host.verifyOmniInstance(targetPort, probePid, verifyOpts)
-        }
-
-        if (reprobed?.ok) {
-          return completeAdoption(targetPort, reprobed.data, reprobed.headerInstanceId, {
-            isReuseAdoption: !hasLiveChild,
-            matchedFromDiscovery: false,
-            discovered,
-            df
-          })
-        }
-
-        // 3) 核验仍失败：严格区分存活托管子进程（PreserveFailClosed + 60s 恢复终态）与外部陈旧 PID
-        if (hasLiveChild && pidAlive) {
-          host.recordManagedUnhealthyFailure(false)
-          host.lastMountValidationError = `PreserveFailClosed: 托管子进程仍存活 (PID=${probePid}, port=${targetPort}) 但状态核验未通`
-          logger.warn(
-            LogCategory.SYSTEM,
-            `[OmniService] PreserveFailClosed: 托管子进程仍存活 (PID=${probePid}, port=${targetPort}) 但状态核验未通，禁止双开 spawn`
-          )
-          return false
-        }
-
-        // 外部陈旧 PID 无法同源核验：视为陈旧缓存跳过并走新端口 spawn（绝不 taskkill，亦绝不永久拒服）
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[OmniService] 外部复用缓存 PID=${probePid} 无法通过同源核验，清除陈旧身份并在新端口拉起托管实例`
-        )
-        host.expectedIdentity = null
-        host.connectedTarget = null
-        host.cachedVersion = null
-        host.lastVerifiedAtMs = 0
-      } else if (host.process && !host.process.killed) {
-        // GuardedKill：若子进程物理上已失活或已退出（如原生崩溃尚未投递 close），
-        // 严禁调用 forceKillProcessTree 误置 intentionalKill = true 掩盖真实 OOM/DML 崩溃；
-        // 仅对确认存活且无退出码的子进程执行强杀，已死子进程仅等待 close 管道排空归因。
-        const killCtx = host.currentLaunchCtx
-        const processAlreadyDead =
-          !pidAlive || host.process.exitCode !== null || host.process.signalCode !== null
-        if (!processAlreadyDead) {
-          host.forceKillProcessTree(host.process, 'doStart_guarded_kill')
-        }
-        await host.awaitLaunchContextClose(killCtx)
-      }
+    if (adoptOutcome.action === 'blocked_preserve_alive') {
+      return false
     }
 
     if (host.isIntentionalStopping) {
@@ -676,18 +401,29 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         '[OmniService] 操作系统单实例文件锁检测到同用户实例已运行（不自动删锁，请退出残留进程或手动清理锁文件）'
       )
     }
-    host.tokenManager = new OmniTokenManager(runDir)
-    const tokenPayload = host.tokenManager.createToken(port, `omni-boot-${Date.now()}`)
+    const proHandshakeEnabled = isProHandshakeEnabled()
+    let legacyToken: string | undefined
+    if (!proHandshakeEnabled) {
+      host.tokenManager = new OmniTokenManager(runDir)
+      const tokenPayload = host.tokenManager.createToken(port, `omni-boot-${Date.now()}`)
+      legacyToken = tokenPayload.token
+    } else {
+      // Pro 模式下彻底禁止写 {userData}/run/omni.token 与传 FIREFLY_OMNI_TOKEN 环境变量（Spec §2.3 / §3.3）
+      host.tokenManager = null
+    }
 
     // 净化子进程环境变量：彻底收口 18 个散落环境变量与旧 CLI 参数，改由 omni-bootstrap.json 统一下发
     const env: Record<string, string | undefined> = {
       ...process.env,
       PATH: injectedPath,
       ...(isWin ? {} : { LD_LIBRARY_PATH: injectedLibPath }),
-      FIREFLY_OMNI_TOKEN: tokenPayload.token,
+      ...(legacyToken ? { FIREFLY_OMNI_TOKEN: legacyToken } : {}),
       RUST_LOG:
         process.env.RUST_LOG ||
         (isDevMode ? 'info,omni_vision=info,omni_server=info,omni_text=info' : 'warn')
+    }
+    if (proHandshakeEnabled) {
+      delete env.FIREFLY_OMNI_TOKEN
     }
     for (const purgeKey of CHILD_MODEL_ENV_KEYS_TO_PURGE) {
       delete env[purgeKey]
@@ -989,19 +725,24 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
                   maxOptionsPerChoice: num(raw.max_options_per_choice),
                   calibrationMode:
                     raw.calibration_mode === 'external' || raw.calibration_mode === 'builtin'
-                      ? raw.calibration_mode
+                      ? (raw.calibration_mode as 'external' | 'builtin')
                       : undefined,
                   noulLogitMarginAvailable: bool(raw.noul_logit_margin_available),
                   marginScale:
                     raw.margin_scale === 'raw' ||
                     raw.margin_scale === 'calibrated' ||
                     raw.margin_scale === 'none'
-                      ? raw.margin_scale
+                      ? (raw.margin_scale as 'raw' | 'calibrated' | 'none')
                       : undefined,
-                  escapeStrategy: str(raw.escape_strategy) as
-                    | 'explicit_option'
-                    | 'threshold_abstain'
-                    | undefined,
+                  escapeStrategy:
+                    raw.escape_strategy === 'explicit_option' ||
+                    raw.escape_strategy === 'builtin_unknown' ||
+                    raw.escape_strategy === 'softmax_threshold'
+                      ? (raw.escape_strategy as
+                          | 'explicit_option'
+                          | 'builtin_unknown'
+                          | 'softmax_threshold')
+                      : undefined,
                   reservedTokens: reserved,
                   reserved_tokens: reserved,
                   templateVersion: str(raw.template_version),
@@ -1110,7 +851,9 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
     await fs.promises.writeFile(tmpBootstrapPath, JSON.stringify(bootstrapConfig, null, 2), 'utf-8')
     await fs.promises.rename(tmpBootstrapPath, bootstrapPath)
-    const spawnArgs = ['serve', '--bootstrap', bootstrapPath]
+    const spawnArgs = proHandshakeEnabled
+      ? ['serve', '--bootstrap', bootstrapPath, '--pro-handshake-stdio']
+      : ['serve', '--bootstrap', bootstrapPath]
     logger.debug(
       LogCategory.SYSTEM,
       `[OmniService] ✉️ 已原子写入引导配置并启用单接缝启动 (--bootstrap): ${bootstrapPath} (staticResourcesRoot=${staticResourcesRoot})`
@@ -1170,6 +913,17 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       }
     }
 
+    // 判断本次 exePath 是否来自热更新激活槽位（用于 Pro 永久握手失配时自动回滚至随包基线）
+    let isUsingHotSlot = false
+    try {
+      const { engineHotUpdateService } = await import('../engine-hot-update-service')
+      const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-omni')
+      isUsingHotSlot = Boolean(
+        hotOverride &&
+        path.resolve(hotOverride).toLowerCase() === path.resolve(exePath).toLowerCase()
+      )
+    } catch {}
+
     let child!: ChildProcess
     const treeResult = processTreeManager.createProcessTreeWithFailChain({
       targetId: 'firefly-omni',
@@ -1193,6 +947,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     spawned = true
     host.lastSpawnedExePath = exePath
     const launchCtx = host.createLaunchContext(launchGeneration, child, spawnedWithDml)
+    ;(launchCtx as any).proHandshakeCompleted = !proHandshakeEnabled
+    ;(launchCtx as any).hostTerminationReason = null as ProHandshakeFailureReason | null
     host.currentLaunchCtx = launchCtx
 
     // 立即记录当前拉起的二进制签名与拉起时间戳（启动 15s 冷静期保护，防启动中途被 checkBinaryUpdated 误杀）
@@ -1229,17 +985,24 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     const readyFramePromise = new Promise<FireflyReadyFrame>(resolve => {
       resolveReadyFrame = resolve
     })
-    let stdoutLineBuf = ''
+    let proSessionToken: string | null = null
 
-    child.stdout?.on('data', data => {
-      const rawChunk = stripAnsi(data)
-      // 行缓冲解析 FIREFLY_READY:{"port":...,"pid":...,"instanceId":"..."} 快路径
-      stdoutLineBuf += rawChunk
-      const splitLines = stdoutLineBuf.split(/\r?\n/)
-      stdoutLineBuf = splitLines.pop() ?? ''
-      for (const line of splitLines) {
-        const readyFrame = parseFireflyReadyLine(line)
-        if (readyFrame && host.process === child && !host.isIntentionalStopping) {
+    const handshakeDriver: ProHandshakeDriver | null = proHandshakeEnabled
+      ? createProHandshakeDriver({
+          stdin: child.stdin,
+          onBeforeTerminate: reason => {
+            ;(launchCtx as any).hostTerminationReason = reason
+            launchCtx.intentionalKill = true
+          }
+        })
+      : null
+
+    // 宿主 child.stdout 唯一 data 监听所有者：按行切分，协议帧绝不入 logger.debug（Spec §3.3.4 / §6 设计点 4）
+    attachSingleOwnerStdoutRouter({
+      stdout: child.stdout,
+      handshakeDriver,
+      onReadyFrame: readyFrame => {
+        if (host.process === child && !host.isIntentionalStopping) {
           host.actualPort = readyFrame.port
           host.baseUrl = `http://127.0.0.1:${readyFrame.port}`
           host.expectedIdentity = {
@@ -1247,6 +1010,11 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
             instanceId: readyFrame.instanceId,
             port: readyFrame.port
           }
+          host.publishSessionSnapshot?.(
+            launchGeneration,
+            host.baseUrl,
+            proHandshakeEnabled ? proSessionToken : null
+          )
           logger.info(
             LogCategory.SYSTEM,
             `[OmniService] ⚡ 捕获 stdout FIREFLY_READY 快路径 (port=${readyFrame.port}, pid=${readyFrame.pid}, instanceId=${readyFrame.instanceId})`
@@ -1264,24 +1032,10 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
             resolveReadyFrame?.(readyFrame)
           }
         }
-      }
-
-      const str = rawChunk.trim()
-      if (str && !isCzkawkaDump(str)) {
-        // 若子进程输出为 INFO 级别或包含多模态关键业务日志，以 info 输出至控制台；其余以 debug 输出
-        const isInfoMsg =
-          str.includes('INFO') ||
-          str.includes('[普遍语法造句') ||
-          str.includes('[双锚点融合') ||
-          str.includes('[OmniServer]') ||
-          str.includes('[prune_and_rank_tags]') ||
-          str.includes('[落选') ||
-          str.includes('[胜出') ||
-          str.includes('[MossTtsPerf]')
-        if (isInfoMsg) {
-          logger.debug(LogCategory.SYSTEM, `[Omni] ${str}`)
-        } else {
-          logger.debug(LogCategory.SYSTEM, `[Omni] ${str}`)
+      },
+      onLogLine: cleanLine => {
+        if (cleanLine && !isCzkawkaDump(cleanLine)) {
+          logger.debug(LogCategory.SYSTEM, `[Omni] ${cleanLine}`)
         }
       }
     })
@@ -1314,6 +1068,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     })
 
     child.on('exit', (code, signal) => {
+      handshakeDriver?.notifyProcessExit(code, signal)
+      host.clearSessionSnapshotIfGeneration?.(launchCtx.generation)
       const wasIntentional = launchCtx.intentionalKill || host.isIntentionalStopping
       if (wasIntentional) {
         logger.debug(
@@ -1341,6 +1097,38 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
 
     // 统一延后到 child.on('close')（stderr 管道彻底排空后）做最终四分类崩溃归因与生命周期回调
     child.on('close', async (code, signal) => {
+      const handshakeIncomplete = !(launchCtx as any).proHandshakeCompleted
+      if (handshakeIncomplete) {
+        // 握手尚未完成前退出的子进程：严禁进 classifyOmniCrash / ort-dml-crash-guard 与 scheduleRestart()，
+        // 统一交由 doStart 两阶段状态机独占处理热更回滚、熔断锁或有界瞬时重试（Spec §2.3）
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[OmniService] 子进程在 Pro 握手完成前退出 (gen=${launchCtx.generation}, code=${code}, signal=${signal}, reason=${String((launchCtx as any).hostTerminationReason || 'none')})，跳过崩溃归因与自动重启`
+        )
+        launchCtx.closed = true
+        launchCtx.resolveClose()
+        host.unlinkManifestSafe(expectedMountsSnapshot.manifestPath)
+        if (
+          expectedMountsSnapshot.manifestPath &&
+          host.currentMountManifestPath === expectedMountsSnapshot.manifestPath
+        ) {
+          host.currentMountManifestPath = null
+        }
+        if (launchCtx.generation === host.currentGeneration && host.process === child) {
+          releaseCapturedLock()
+          host.process = null
+          host.expectedIdentity = null
+          host.cachedVersion = null
+          host.connectedTarget = null
+          host.lastVerifiedAtMs = 0
+          if (host.currentLaunchCtx === launchCtx) {
+            host.currentLaunchCtx = null
+          }
+          host.clearSessionSnapshotIfGeneration?.(launchCtx.generation)
+        }
+        return
+      }
+
       const stderrTail = host.getLaunchStderrTail(launchCtx)
       const category = classifyOmniCrash({
         managedChild: true,
@@ -1409,64 +1197,162 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
 
       // 主动推送"未运行"状态至渲染进程（基础AI引擎 Footer 展示）
       host.pushStatus().catch(() => {})
-      if (host.isIntentionalStopping || launchCtx.intentionalKill) {
-        return
-      }
-      // 子进程异常退出后，仅当同源验证通过才允许外部服务接管，并完整采纳新实例身份与重建 SSE
-      const verifiedExternal = await host.verifyOmniInstance(host.actualPort, undefined, verifyOpts)
       if (
-        host.currentGeneration !== nextGen ||
         host.isIntentionalStopping ||
-        host.process !== null ||
-        host.isStarting
+        launchCtx.intentionalKill ||
+        (proHandshakeEnabled && code === 0)
       ) {
+        // watch_stdin EOF 优雅停机（code === 0）或受控终止不自动重启
         return
       }
-      if (verifiedExternal.ok) {
-        const adoptedPid =
-          typeof verifiedExternal.data?.pid === 'number' ? verifiedExternal.data.pid : undefined
-        const adoptedInstanceId = host.resolveAdoptedInstanceId(
-          verifiedExternal.data,
-          verifiedExternal.headerInstanceId,
-          host.actualPort
+      // 崩溃后外部采纳门禁：Pro 下默认阻断外部实例采纳（Spec §2.3 双处外部采纳阻断）
+      if (!shouldSkipExternalAdoptionInPro()) {
+        // 子进程异常退出后，仅当同源验证通过才允许外部服务接管，并完整采纳新实例身份与重建 SSE
+        const verifiedExternal = await host.verifyOmniInstance(
+          host.actualPort,
+          undefined,
+          verifyOpts
         )
-        const version =
-          typeof verifiedExternal.data?.version === 'string' && verifiedExternal.data.version
-            ? verifiedExternal.data.version
-            : null
-        host.applyAdoptedInstanceIdentity({
-          port: host.actualPort,
-          pid: adoptedPid,
-          instanceId: adoptedInstanceId,
-          version
-        })
-        logger.debug(
-          LogCategory.SYSTEM,
-          `[OmniService] ${host.actualPort} 端口已有同源外部服务接管，已完成身份采纳与 SSE 重建`
-        )
-        host.restartAttempts = 0
-        host.syncConfigFromDesktop().catch(() => {})
-        host.kickEventStreamReconnect({
-          expectedTarget: {
-            baseUrl: host.baseUrl,
-            pid: adoptedPid,
-            instanceId: adoptedInstanceId
-          },
-          resetFailures: true
-        })
-        const externalGen = ++host.currentGeneration
-        host.emitInstanceChanged(externalGen)
-        if (verifiedExternal.data?.visualVocab) {
-          host.handleStartupVisualVocabStatus({ statusData: verifiedExternal.data })
+        if (
+          host.currentGeneration !== nextGen ||
+          host.isIntentionalStopping ||
+          host.process !== null ||
+          host.isStarting
+        ) {
+          return
         }
-        host.notifyReady()
-        host.pushStatus().catch(() => {})
-        return
+        if (verifiedExternal.ok) {
+          const adoptedPid =
+            typeof verifiedExternal.data?.pid === 'number' ? verifiedExternal.data.pid : undefined
+          const adoptedInstanceId = host.resolveAdoptedInstanceId(
+            verifiedExternal.data,
+            verifiedExternal.headerInstanceId,
+            host.actualPort
+          )
+          const version =
+            typeof verifiedExternal.data?.version === 'string' && verifiedExternal.data.version
+              ? verifiedExternal.data.version
+              : null
+          host.applyAdoptedInstanceIdentity({
+            port: host.actualPort,
+            pid: adoptedPid,
+            instanceId: adoptedInstanceId,
+            version
+          })
+          logger.debug(
+            LogCategory.SYSTEM,
+            `[OmniService] ${host.actualPort} 端口已有同源外部服务接管，已完成身份采纳与 SSE 重建`
+          )
+          host.restartAttempts = 0
+          host.syncConfigFromDesktop().catch(() => {})
+          host.kickEventStreamReconnect({
+            expectedTarget: {
+              baseUrl: host.baseUrl,
+              pid: adoptedPid,
+              instanceId: adoptedInstanceId
+            },
+            resetFailures: true
+          })
+          const externalGen = ++host.currentGeneration
+          host.emitInstanceChanged(externalGen)
+          if (verifiedExternal.data?.visualVocab) {
+            host.handleStartupVisualVocabStatus({ statusData: verifiedExternal.data })
+          }
+          host.notifyReady()
+          host.pushStatus().catch(() => {})
+          return
+        }
       }
       host.scheduleRestart()
     })
 
     host.process = child
+
+    // 两阶段解耦：Pro 握手必须在 80s 健康探活轮询前同步 await 完成（Spec §2.3）
+    if (proHandshakeEnabled && handshakeDriver) {
+      try {
+        const hsResult = await handshakeDriver.waitForCompletion()
+        proSessionToken = hsResult.sessionToken
+        ;(launchCtx as any).proHandshakeCompleted = true
+        host.publishSessionSnapshot?.(launchGeneration, host.baseUrl, proSessionToken)
+        logger.info(
+          LogCategory.SYSTEM,
+          `[OmniService] ✅ Pro 匿名管道 AEAD 握手完成 (gen=${launchGeneration}, keyEpoch=${hsResult.keyEpoch})`
+        )
+      } catch (hsErr) {
+        const wasIntentionalStop =
+          launchCtx.intentionalKill ||
+          host.isIntentionalStopping ||
+          host.restartPhase === 'stopping'
+        if (wasIntentionalStop) {
+          handshakeDriver.dispose()
+          releaseCapturedLock()
+          logger.debug(
+            LogCategory.SYSTEM,
+            `[OmniService] Pro 握手阶段因受控停机/重启中止 (gen=${launchCtx.generation})`
+          )
+          await syncDecisionRuntimeReady(false)
+          return false
+        }
+        const decision = classifyProHandshakeFailure({
+          error: hsErr,
+          isUsingHotSlot,
+          alreadyRolledBackFromHotSlot: internalState.rolledBackFromHotSlot,
+          transientRetryCount: internalState.transientRetries
+        })
+        ;(launchCtx as any).hostTerminationReason = decision.reason
+        if (child.exitCode === null && child.signalCode === null) {
+          launchCtx.intentionalKill = true
+          host.forceKillProcessTree(child, `pro_handshake_${decision.reason}`)
+        }
+        handshakeDriver.dispose()
+        await host.awaitLaunchContextClose(launchCtx, 3000)
+        releaseCapturedLock()
+
+        if (decision.action === 'rollback_hot_slot') {
+          logger.error(
+            LogCategory.SYSTEM,
+            `[OmniService] ❌ 热更新槽位 Pro 握手永久失配 (${decision.reason})，自动回滚随包基线并重试 1 次: ${decision.message}`
+          )
+          try {
+            const { engineHotUpdateService } = await import('../engine-hot-update-service')
+            const clearFn = (engineHotUpdateService as any).clearActiveExecutableOverride
+            if (typeof clearFn === 'function') {
+              clearFn.call(engineHotUpdateService, 'firefly-omni')
+            } else {
+              ;(engineHotUpdateService as any).activeExecutableOverrides?.delete?.('firefly-omni')
+            }
+          } catch {}
+          host.invalidateExecutableProbeCache()
+          host.isStarting = false
+          return omniLauncherDoStart(host, {
+            transientRetries: internalState.transientRetries,
+            rolledBackFromHotSlot: true
+          })
+        }
+
+        if (decision.action === 'retry_transient') {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[OmniService] Pro 握手瞬时失败 (${decision.reason}, retry=${internalState.transientRetries + 1}/2)，释放锁后重新 spawn: ${decision.message}`
+          )
+          host.isStarting = false
+          return omniLauncherDoStart(host, {
+            transientRetries: internalState.transientRetries + 1,
+            rolledBackFromHotSlot: internalState.rolledBackFromHotSlot
+          })
+        }
+
+        host.fatalProBindingError = `Pro 握手绑定永久失配 (${decision.reason}): ${decision.message}`
+        host.lastMountValidationError = host.fatalProBindingError
+        logger.error(LogCategory.SYSTEM, `[OmniService] ⛔ ${host.fatalProBindingError}`)
+        await syncDecisionRuntimeReady(false)
+        host.pushStatus().catch(() => {})
+        return false
+      } finally {
+        handshakeDriver.dispose()
+      }
+    }
 
     // 等待服务就绪（优先由 stdout FIREFLY_READY 快路径 <1ms 唤醒，兜底最多 400 次 * 200ms = 80s 兼容旧二进制）
     for (let i = 0; i < 400; i++) {
@@ -1543,7 +1429,20 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
           LogCategory.SYSTEM,
           `[OmniService] firefly-omni 服务就绪并在 ${host.baseUrl} 正常监听 (gen=${launchGeneration})`
         )
-        await syncDecisionRuntimeReady(hasDecisionModelMount, launchCtx)
+        // 去静态假就绪（Spec §2.2-4）：优先按 Omni 状态回报的 decisionLoadState 驱动就绪态；
+        // Pro 下未就绪时不静态假置 ready=true，等待后续 SSE OmniStatusEvent 终态广播驱动
+        const reportedDecisionState =
+          statusData?.decisionLoadState ?? statusData?.decision_load_state
+        if (isValidDecisionLoadState(reportedDecisionState)) {
+          if (reportedDecisionState === 'ready') {
+            await syncDecisionRuntimeReady(true, launchCtx)
+          } else {
+            await syncDecisionRuntimeReady(false, launchCtx)
+          }
+          host.applyDecisionLoadState?.(reportedDecisionState)
+        } else if (!proHandshakeEnabled) {
+          await syncDecisionRuntimeReady(hasDecisionModelMount, launchCtx)
+        }
         host.restartAttempts = 0
         // 探活就绪后，记录二进制签名，并开启开发态热更新监听
         host.spawnedBinarySignature = host.binarySignature(exePath)
