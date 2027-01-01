@@ -79,12 +79,12 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     vi.useRealTimers()
   })
 
-  it('ONBOARDING_BADGES 包含全部 31 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
+  it('ONBOARDING_BADGES 包含全部 32 个唯一点位，且 resetAllOnboardingBadges 能清空全部持久化键', () => {
     const entries = Object.values(ONBOARDING_BADGES)
-    expect(entries).toHaveLength(31)
+    expect(entries).toHaveLength(32)
 
     const idSet = new Set(entries.map(e => e.id))
-    expect(idSet.size).toBe(31)
+    expect(idSet.size).toBe(32)
 
     // 外部 AI 引导页 3 处步序严格连续（1~3）
     expect([
@@ -93,7 +93,7 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
       ONBOARDING_BADGES.ORGANIZE_EXTERNAL_AI_SUBMIT_TREE.step
     ]).toEqual([1, 2, 3])
 
-    // 真实目录页（3 处）、智能聚类页（2 处）、整理完成页（3 处）、虚拟目录页（2 处）步序严格连续
+    // 真实目录页（3 处）、智能聚类页（3 处）、整理完成页（3 处）、虚拟目录页（2 处）步序严格连续
     expect([
       ONBOARDING_BADGES.REAL_DIR_AI_FILL.step,
       ONBOARDING_BADGES.REAL_DIR_SELECT_ALL.step,
@@ -101,8 +101,9 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     ]).toEqual([1, 2, 3])
     expect([
       ONBOARDING_BADGES.SMART_CLUSTER_SIMILARITY.step,
+      ONBOARDING_BADGES.SMART_CLUSTER_POLISH_NAMES.step,
       ONBOARDING_BADGES.SMART_CLUSTER_SAVE_VDIR.step
-    ]).toEqual([1, 2])
+    ]).toEqual([1, 2, 3])
     expect([
       ONBOARDING_BADGES.ORGANIZE_DONE_THRESHOLD.step,
       ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.step,
@@ -217,6 +218,65 @@ describe('ONBOARDING_BADGES 注册表与关键入口集成锁', () => {
     fireEvent.click(expandIcons[0].closest('button') as HTMLButtonElement)
     expect(screen.queryByTestId(`persistent-tooltip-badge-${badgeId}`)).toBeNull()
     expect(localStorage.getItem(`tooltip_dismissed_${badgeId}`)).toBe('true')
+  })
+
+  it('VirtualDirectoryTabs 侧边栏较窄时菜单横向位置受容器左边界钳制，不会被左侧导航栏截断', () => {
+    const vdirs = [{ id: 1, name: 'white 整理', fileCount: 12, dirCount: 3, isDraft: false }]
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      // 模拟主导航栏宽 64px，虚拟目录侧边栏仅宽 140px（按钮右缘 180px，180 - 192 = -12 会越界）
+      if (this.tagName === 'BUTTON') {
+        return {
+          top: 80,
+          left: 152,
+          width: 28,
+          height: 28,
+          right: 180,
+          bottom: 108,
+          x: 152,
+          y: 80,
+          toJSON: () => ({})
+        } as DOMRect
+      }
+      return {
+        top: 0,
+        left: 64,
+        width: 140,
+        height: 600,
+        right: 204,
+        bottom: 600,
+        x: 64,
+        y: 0,
+        toJSON: () => ({})
+      } as DOMRect
+    })
+
+    render(
+      <MemoryRouter>
+        <VirtualDirectoryTabs
+          virtualDirectories={vdirs as any}
+          selectedId={1}
+          setSelectedId={vi.fn()}
+          sidebarCollapsed={false}
+          setSidebarCollapsed={vi.fn()}
+          entitlements={null}
+          vdirSlotLimit={5}
+          computed_limits={null}
+          setRenamingId={vi.fn()}
+          handleRegenerate={vi.fn()}
+          handleDelete={vi.fn()}
+        />
+      </MemoryRouter>
+    )
+
+    const expandBtn = screen.getByText('expand_more').closest('button') as HTMLButtonElement
+    fireEvent.click(expandBtn)
+
+    const menu = screen.getByTestId('vdir-tab-dropdown-menu')
+    // 钳制到 containerLeft(64) + 8 = 72px，避免向左溢出到主导航栏下方被裁切
+    expect(menu.style.left).toBe('72px')
+    expect(menu.style.top).toBe('112px')
   })
 
   it('已分析页面分析队列关闭按钮(#4)点击关闭后，Footer 队列状态区块接力展示(#5)引导用户再展开', () => {

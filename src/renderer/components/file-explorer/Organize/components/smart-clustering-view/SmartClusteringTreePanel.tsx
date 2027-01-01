@@ -4,6 +4,8 @@ import { MaterialIcon } from '../../../../../lib/utils'
 import { Button } from '../../../../ui/button'
 import { Badge } from '../../../../ui/badge'
 import { SplitPane } from '../../../../common/SplitPane'
+import { PersistentTooltip } from '../../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../../constants/onboarding-badges'
 import { VDirTree } from '../VDirTree'
 import { OrganizeInlinePreviewPane } from '../OrganizeInlinePreviewPane'
 import { OrganizeComputeYieldHint } from '../OrganizeComputeYieldHint'
@@ -217,24 +219,33 @@ export const SmartClusteringTreePanel: React.FC<SmartClusteringTreePanelProps> =
               {t('撤销优化')}
             </Button>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 px-2.5 text-xs"
-            onClick={onPolishDirectoryNames}
-            disabled={isGenerating || isPolishing || tree.length === 0 || !isLlmReady}
-            title={
-              !isLlmReady
-                ? t('请先在设置中启用 AI 文本模型后再优化目录名')
-                : t('使用 AI 优化目录名称，不改变文件归属')
-            }
+          <PersistentTooltip
+            mode="badge"
+            id={ONBOARDING_BADGES.SMART_CLUSTER_POLISH_NAMES.id}
+            step={ONBOARDING_BADGES.SMART_CLUSTER_POLISH_NAMES.step}
+            position={ONBOARDING_BADGES.SMART_CLUSTER_POLISH_NAMES.position}
+            triggerClassName="shrink-0"
+            visible={!isGenerating && !isPolishing && tree.length > 0 && isLlmReady}
           >
-            <MaterialIcon
-              icon={isPolishing ? 'sync' : 'auto_fix_high'}
-              className={`text-sm mr-1 ${isPolishing ? 'animate-spin' : ''}`}
-            />
-            {isPolishing ? t('正在优化...') : t('优化目录名')}
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={onPolishDirectoryNames}
+              disabled={isGenerating || isPolishing || tree.length === 0 || !isLlmReady}
+              title={
+                !isLlmReady
+                  ? t('请先在设置中启用 AI 文本模型后再优化目录名')
+                  : t('使用 AI 优化目录名称，不改变文件归属')
+              }
+            >
+              <MaterialIcon
+                icon={isPolishing ? 'sync' : 'auto_fix_high'}
+                className={`text-sm mr-1 ${isPolishing ? 'animate-spin' : ''}`}
+              />
+              {isPolishing ? t('正在优化...') : t('优化目录名')}
+            </Button>
+          </PersistentTooltip>
         </div>
       </div>
 

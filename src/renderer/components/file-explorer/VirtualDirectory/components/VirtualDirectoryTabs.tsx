@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../lib/utils'
@@ -21,6 +21,10 @@ interface VirtualDirectoryTabsProps {
   handleDelete: (id: number) => void
 }
 
+const TAB_MENU_WIDTH = 192
+const TAB_MENU_ESTIMATED_HEIGHT = 216
+const TAB_MENU_EDGE_GAP = 8
+
 export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
   virtualDirectories,
   selectedId,
@@ -35,6 +39,7 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
   handleDelete
 }) => {
   const navigate = useNavigate()
+  const containerRef = useRef<HTMLDivElement>(null)
   const [activeTabMenu, setActiveTabMenu] = useState<number | null>(null)
   const [tabMenuPosition, setTabMenuPosition] = useState<{ top: number; left: number } | null>(null)
   const isMenuBadgeDismissed = useTooltipDismissed(ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.id)
@@ -42,11 +47,14 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
     virtualDirectories.length > 0
       ? virtualDirectories.some(v => v.id === selectedId)
         ? selectedId
-        : virtualDirectories[0]?.id ?? null
+        : (virtualDirectories[0]?.id ?? null)
       : null
 
   return (
-    <div className="flex flex-col h-full border-r border-[var(--surface-band-border)] bg-[var(--surface-rail)] overflow-y-auto no-scrollbar">
+    <div
+      ref={containerRef}
+      className="flex flex-col h-full border-r border-[var(--surface-band-border)] bg-[var(--surface-rail)] overflow-y-auto no-scrollbar"
+    >
       {/* 展开/收起切换按钮 */}
       <button
         onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -136,9 +144,33 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
                         onClick={e => {
                           e.stopPropagation()
                           const rect = e.currentTarget.getBoundingClientRect()
+                          const containerLeft =
+                            containerRef.current?.getBoundingClientRect().left ?? 0
+                          const minLeft = Math.max(
+                            TAB_MENU_EDGE_GAP,
+                            containerLeft + TAB_MENU_EDGE_GAP
+                          )
+                          const maxLeft = Math.max(
+                            minLeft,
+                            window.innerWidth - TAB_MENU_WIDTH - TAB_MENU_EDGE_GAP
+                          )
+                          const clampedLeft = Math.min(
+                            Math.max(rect.right - TAB_MENU_WIDTH, minLeft),
+                            maxLeft
+                          )
+                          const spaceBelow = window.innerHeight - rect.bottom - TAB_MENU_EDGE_GAP
+                          const clampedTop =
+                            spaceBelow < TAB_MENU_ESTIMATED_HEIGHT &&
+                            rect.top > TAB_MENU_ESTIMATED_HEIGHT
+                              ? Math.max(
+                                  TAB_MENU_EDGE_GAP,
+                                  rect.top - TAB_MENU_ESTIMATED_HEIGHT - 4
+                                )
+                              : rect.bottom + 4
+
                           setTabMenuPosition({
-                            top: rect.bottom + 4,
-                            left: rect.right - 192
+                            top: clampedTop,
+                            left: clampedLeft
                           })
                           setActiveTabMenu(activeTabMenu === vd.id ? null : vd.id)
                         }}
@@ -175,14 +207,15 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
                 createPortal(
                   <>
                     <div
-                      className="fixed inset-0 z-40 bg-transparent"
+                      className="fixed inset-0 z-[90] bg-transparent"
                       onMouseDown={e => {
                         e.stopPropagation()
                         setActiveTabMenu(null)
                       }}
                     />
                     <div
-                      className="fixed w-48 bg-background border border-border rounded-xl shadow-xl z-50 py-1 animate-in fade-in zoom-in-95 duration-100"
+                      data-testid="vdir-tab-dropdown-menu"
+                      className="fixed w-48 bg-background border border-border rounded-xl shadow-xl z-[100] py-1 animate-in fade-in zoom-in-95 duration-100"
                       style={{
                         top: `${tabMenuPosition.top}px`,
                         left: `${tabMenuPosition.left}px`
