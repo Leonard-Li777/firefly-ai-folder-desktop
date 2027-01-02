@@ -197,17 +197,27 @@ function runServeHelp(exePath: string, timeoutMs: number): Promise<ServeHelpExec
  */
 export async function probeServeContract(
   exePath: string,
-  deps: { timeoutMs?: number; run?: (exePath: string) => Promise<ServeHelpExecResult> } = {}
+  deps: {
+    timeoutMs?: number
+    run?: (exePath: string) => Promise<ServeHelpExecResult>
+    requiredOptions?: readonly string[]
+  } = {}
 ): Promise<ServeContractProbeResult> {
   const timeoutMs = deps.timeoutMs ?? 3_000
   const run = deps.run ?? ((target: string) => runServeHelp(target, timeoutMs))
+  const requiredOptions = deps.requiredOptions ?? REQUIRED_SERVE_OPTIONS
   try {
     const result = await run(exePath)
     const helpText = limitHelpText(`${result.stdout}\n${result.stderr}`)
     if (!helpText) {
-      return { status: 'probe_failed', helpText: '', missingOptions: [], probeError: '探针未返回任何用法输出' }
+      return {
+        status: 'probe_failed',
+        helpText: '',
+        missingOptions: [],
+        probeError: '探针未返回任何用法输出'
+      }
     }
-    const missingOptions = collectMissingServeOptions(helpText)
+    const missingOptions = collectMissingServeOptions(helpText, requiredOptions)
     if (missingOptions.length > 0) {
       return { status: 'incompatible', helpText, missingOptions, probeError: null }
     }
@@ -215,7 +225,7 @@ export async function probeServeContract(
   } catch (err: unknown) {
     const enriched = err as Error & { stdout?: string; stderr?: string }
     const helpText = limitHelpText(`${enriched?.stdout ?? ''}\n${enriched?.stderr ?? ''}`)
-    const missingOptions = helpText ? collectMissingServeOptions(helpText) : []
+    const missingOptions = helpText ? collectMissingServeOptions(helpText, requiredOptions) : []
     if (missingOptions.length > 0) {
       // 非零退出但输出了完整用法 ⇒ 仍可确定性判定为旧构件
       return { status: 'incompatible', helpText, missingOptions, probeError: null }

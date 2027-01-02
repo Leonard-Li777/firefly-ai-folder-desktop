@@ -547,17 +547,32 @@ export const Organize: React.FC = () => {
         <div className="flex items-center justify-between px-4 py-2 bg-[var(--surface-toolbar)] border-b border-[var(--surface-band-border)] surface-elev-1 dark:shadow-none gap-2 flex-nowrap min-w-0 overflow-hidden min-h-12">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             <div className="flex items-center -space-x-px shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleBack}
-                disabled={!canGoBack}
-                className="rounded-r-none gap-0.5 text-muted-foreground hover:text-foreground h-6 px-1.5 text-xs shrink-0"
-                title={t('返回')}
+              <PersistentTooltip
+                mode="badge"
+                id={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_BACK.id}
+                step={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_BACK.step}
+                badgeText={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_BACK.badgeText}
+                position={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_BACK.position}
+                triggerClassName="shrink-0"
+                visible={stage === 'mode-select' && canGoBack}
               >
-                <MaterialIcon icon="arrow_back" className="text-xs shrink-0" />
-                <span className="truncate">{t('返回')}</span>
-              </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleBack}
+                  disabled={!canGoBack}
+                  className={cn(
+                    'rounded-r-none gap-0.5 h-6 px-1.5 text-xs shrink-0',
+                    canGoBack
+                      ? 'text-foreground border-primary/30 hover:bg-primary/10 hover:text-primary'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  title={t('返回')}
+                >
+                  <MaterialIcon icon="arrow_back" className="text-xs shrink-0" />
+                  <span className="truncate">{t('返回')}</span>
+                </Button>
+              </PersistentTooltip>
               <Button
                 variant="outline"
                 size="sm"
@@ -1038,6 +1053,7 @@ export const Organize: React.FC = () => {
                     onViewModeChange={setViewMode}
                     showFilteredBadge={showFilteredBadge}
                     enableFirstFileGuideBadge={stage === 'batch-tag'}
+                    isPreviewSuspended={isStandaloneStage}
                   />
                 )
               },
@@ -1116,7 +1132,6 @@ export const Organize: React.FC = () => {
                             onSaveStateChange={setSmartClusterSaveState}
                             inspectedFile={inspectedFile}
                             onInspectedFileChange={setInspectedFile}
-                            fallbackFiles={toOrganizeFiles}
                             onBack={() => setStage('mode-select')}
                           />
                         )}

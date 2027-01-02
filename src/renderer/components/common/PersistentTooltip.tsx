@@ -123,13 +123,15 @@ interface PersistentTooltipBubbleProps extends PersistentTooltipBaseProps {
   mode?: 'bubble'
   content: string
   step?: never
+  badgeText?: never
   duration?: number // 自动消失时长(ms)，设置为 0 或 Infinity 表示无限时长显示，默认为 10000ms
   dismissOnTriggerClick?: boolean // 点击触发目标元素时是否同步视为已读并持久化关闭
 }
 
 interface PersistentTooltipBadgeProps extends PersistentTooltipBaseProps {
   mode: 'badge'
-  step: number // 序号数字（1, 2, 3, ...）
+  step: number // 序号数字（1, 2, 3, ...），同时用于多徽标轮流跳动排序
+  badgeText?: string // 可选自定义展示符号（如 '★'），不传时默认展示 step 数字
   content?: never // 编译期强制与文案气泡互斥
   duration?: never // badge 模式强制常驻，不分配自动消失定时器
   dismissOnTriggerClick?: never // badge 模式强制显式用户交互目标消隐
@@ -558,7 +560,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = props => {
                       : 'ring-2 ring-primary/20'
                   )}
                 >
-                  {props.step}
+                  {props.badgeText?.trim() || props.step}
                 </div>
                 {/* 指向目标控件的三角形箭头 */}
                 <span

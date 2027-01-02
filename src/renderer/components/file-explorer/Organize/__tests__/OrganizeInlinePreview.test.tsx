@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { VirtualDirectoryNode } from '@firefly/types'
 import { DoneView } from '../components/DoneView'
 import { SmartClusteringView } from '../components/SmartClusteringView'
+import { OrganizeLeftFilePane } from '../components/OrganizeLeftFilePane'
 import {
   OrganizeInlinePreviewPane,
   isSameOrganizeFile,
@@ -76,13 +77,25 @@ vi.mock('@/renderer/components/common/SplitPane', () => ({
       data-storage-key={storageKey}
     >
       {sections.map((s: any) => (
-        <div
-          key={s.id}
-          data-section-id={s.id}
-          data-collapsed={s.collapsed ? 'true' : 'false'}
-        >
+        <div key={s.id} data-section-id={s.id} data-collapsed={s.collapsed ? 'true' : 'false'}>
           {s.collapsed ? null : s.content}
         </div>
+      ))}
+    </div>
+  )
+}))
+
+vi.mock('../../FileExplorerLayout', () => ({
+  FileExplorerLayout: ({ files, onFileSelect }: any) => (
+    <div data-testid="mock-left-file-explorer">
+      {files.map((f: any) => (
+        <button
+          key={f.path || f.id}
+          data-testid={`left-file-item-${f.id}`}
+          onClick={() => onFileSelect?.(f)}
+        >
+          {f.smartName || f.name}
+        </button>
       ))}
     </div>
   )
@@ -131,7 +144,7 @@ vi.mock('../../hooks/useIsPrivateFile', () => ({
   useIsPrivateFile: () => false
 }))
 
-describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () => {
+describe('Organize 待整理文件下方统一内嵌文件预览区块', () => {
   const classifiedTreeFile = {
     id: 101,
     fileId: 101,
@@ -183,17 +196,20 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
     vi.clearAllMocks()
   })
 
-  it('DoneView 应在目录树下方渲染垂直可拖拽 SplitPane，并支持点击目录树文件、右侧未归类文件及左侧待整理文件三源联动预览', () => {
-    const TestHost = () => {
+  it('OrganizeLeftFilePane 应在待整理文件下方渲染垂直可拖拽 SplitPane，DoneView 目录树不再嵌套预览并支持三源联动预览与挂起', () => {
+    const TestHost = ({ suspended = false }: { suspended?: boolean }) => {
       const [inspectedFile, setInspectedFile] = React.useState<any | null>(null)
       return (
         <div>
-          <button
-            data-testid="simulate-left-list-click"
-            onClick={() => setInspectedFile(leftPendingFile)}
-          >
-            点击左侧待整理文件
-          </button>
+          <OrganizeLeftFilePane
+            files={[leftPendingFile]}
+            inspectedFile={inspectedFile}
+            onInspectedFileChange={setInspectedFile}
+            viewMode="list"
+            onViewModeChange={vi.fn()}
+            showFilteredBadge={false}
+            isPreviewSuspended={suspended}
+          />
           <DoneView
             tree={mockDoneTree}
             organizeMode="ai-organize"
@@ -217,19 +233,24 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
       )
     }
 
-    render(<TestHost />)
+    const { rerender } = render(<TestHost />)
 
-    // 验证目录树下方存在垂直 SplitPane，未选中文件时预览分区默认折叠隐藏，且上方目录树子节点带 w-full flex-1 min-w-0
-    const verticalSplit = screen.getByTestId('split-pane-organize-done-tree-preview')
+    // DoneView 目录树下方不再存在垂直预览 SplitPane
+    expect(screen.queryByTestId('split-pane-organize-done-tree-preview')).not.toBeInTheDocument()
+
+    // 验证左侧待整理文件下方存在垂直 SplitPane，未选中文件时预览分区默认折叠隐藏
+    const verticalSplit = screen.getByTestId('split-pane-organize-left-file-preview')
     expect(verticalSplit).toHaveAttribute('data-direction', 'vertical')
-    const topSectionChild = verticalSplit.querySelector('[data-section-id="classified-tree-top"]')?.firstElementChild
-    const previewSection = verticalSplit.querySelector('[data-section-id="done-file-preview"]')
+    const topSectionChild = verticalSplit.querySelector(
+      '[data-section-id="pending-files-top"]'
+    )?.firstElementChild
+    const previewSection = verticalSplit.querySelector('[data-section-id="organize-file-preview"]')
     expect(topSectionChild).toHaveClass('w-full', 'flex-1', 'min-w-0')
     expect(previewSection).toHaveAttribute('data-collapsed', 'true')
     expect(screen.queryByTestId('organize-inline-preview-empty')).not.toBeInTheDocument()
     expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
 
-    // 1. 点击目录树中的文件 -> 预览分区展开并显示该文件
+    // 1. 点击 DoneView 目录树中的文件 -> 左侧待整理文件下方预览分区展开并显示该文件
     fireEvent.click(screen.getByText('2026_季度预算.pdf'))
     expect(previewSection).toHaveAttribute('data-collapsed', 'false')
     expect(screen.getByTestId('organize-inline-preview-active').parentElement).toHaveClass(
@@ -250,19 +271,26 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
     )
 
     // 3. 点击左侧待整理文件列表中的文件 -> 预览切换为待整理文件
-    fireEvent.click(screen.getByTestId('simulate-left-list-click'))
+    fireEvent.click(screen.getByTestId('left-file-item-303'))
     expect(screen.getByTestId('mock-preview-content')).toHaveAttribute(
       'data-filepath',
       'D:\\images\\左侧待整理图片.png'
     )
 
-    // 4. 点击关闭预览 -> 预览分区重新折叠隐藏
+    // 4. 切至独立阶段（isPreviewSuspended=true）-> 预览立即卸载折叠，避免后台继续播放音视频
+    rerender(<TestHost suspended={true} />)
+    expect(previewSection).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
+
+    // 恢复可见后点击关闭预览 -> 预览分区重新折叠隐藏
+    rerender(<TestHost suspended={false} />)
+    expect(previewSection).toHaveAttribute('data-collapsed', 'false')
     fireEvent.click(screen.getByTestId('mock-preview-close'))
     expect(previewSection).toHaveAttribute('data-collapsed', 'true')
     expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
   })
 
-  it('SmartClusteringView 应在聚类目录树下方渲染垂直可拖拽 SplitPane，并支持聚类树文件与左侧待整理文件预览', async () => {
+  it('SmartClusteringView 聚类目录树下方不再嵌套预览 SplitPane，点击聚类树文件与待整理文件均在左侧待整理文件下方预览', async () => {
     const clusterNodes: VirtualDirectoryNode[] = [
       {
         name: '财务归档',
@@ -289,43 +317,45 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
       const [inspectedFile, setInspectedFile] = React.useState<any | null>(null)
       return (
         <div>
-          <button
-            data-testid="simulate-cluster-left-click"
-            onClick={() => setInspectedFile(leftPendingFile)}
-          >
-            点击待整理文件
-          </button>
+          <OrganizeLeftFilePane
+            files={[leftPendingFile]}
+            inspectedFile={inspectedFile}
+            onInspectedFileChange={setInspectedFile}
+            viewMode="list"
+            onViewModeChange={vi.fn()}
+            showFilteredBadge={false}
+          />
           <SmartClusteringView
             workspaceId={1}
             workspaceDirectoryPath="D:\\workspace"
             onSaveVirtualDirectory={vi.fn()}
             inspectedFile={inspectedFile}
             onInspectedFileChange={setInspectedFile}
-            fallbackFiles={[leftPendingFile]}
           />
         </div>
       )
     }
 
-    render(<TestClusterHost />)
+    const { container } = render(<TestClusterHost />)
 
-    // 验证聚类面板存在垂直 SplitPane，未选中文件时预览分区默认折叠隐藏，且上方目录树带 w-full flex-1 min-w-0 且不限制 max-w-4xl
-    const verticalSplit = screen.getByTestId('split-pane-organize-smart-clustering-tree-preview')
+    // 验证聚类面板不再渲染独立垂直预览 SplitPane，且不限制 max-w-4xl
+    expect(
+      screen.queryByTestId('split-pane-organize-smart-clustering-tree-preview')
+    ).not.toBeInTheDocument()
+    expect(container.querySelector('.max-w-4xl')).toBeNull()
+
+    const verticalSplit = screen.getByTestId('split-pane-organize-left-file-preview')
     expect(verticalSplit).toHaveAttribute('data-direction', 'vertical')
-    const clusterTopSection = verticalSplit.querySelector('[data-section-id="clustering-tree-top"]')
-    const clusterPreviewSection = verticalSplit.querySelector('[data-section-id="clustering-file-preview"]')
-    expect(clusterTopSection?.firstElementChild).toHaveClass('w-full', 'flex-1', 'min-w-0')
-    expect(clusterTopSection?.querySelector('.max-w-4xl')).toBeNull()
-    expect(clusterPreviewSection).toHaveAttribute('data-collapsed', 'true')
-    expect(screen.queryByTestId('organize-inline-preview-empty')).not.toBeInTheDocument()
+    const previewSection = verticalSplit.querySelector('[data-section-id="organize-file-preview"]')
+    expect(previewSection).toHaveAttribute('data-collapsed', 'true')
     expect(screen.queryByTestId('organize-inline-preview-active')).not.toBeInTheDocument()
 
-    // 等待聚类目录树渲染后点击树中文件 -> 预览分区展开
+    // 等待聚类目录树渲染后点击树中文件 -> 左侧待整理文件下方预览分区展开
     await waitFor(() => {
       expect(screen.getByText('2026_季度预算.pdf')).toBeInTheDocument()
     })
     fireEvent.click(screen.getByText('2026_季度预算.pdf'))
-    expect(clusterPreviewSection).toHaveAttribute('data-collapsed', 'false')
+    expect(previewSection).toHaveAttribute('data-collapsed', 'false')
     expect(screen.getByTestId('organize-inline-preview-active').parentElement).toHaveClass(
       'w-full',
       'flex-1',
@@ -337,7 +367,7 @@ describe('Organize DoneView & SmartClusteringView 内嵌文件预览区块', () 
     )
 
     // 点击左侧待整理文件列表中的文件 -> 预览切换
-    fireEvent.click(screen.getByTestId('simulate-cluster-left-click'))
+    fireEvent.click(screen.getByTestId('left-file-item-303'))
     expect(screen.getByTestId('mock-preview-content')).toHaveAttribute(
       'data-filepath',
       'D:\\images\\左侧待整理图片.png'

@@ -163,8 +163,8 @@ export interface OrganizeInlinePreviewPaneProps {
 }
 
 /**
- * 整理页 Done 阶段与智能聚类子模块共用的内嵌文件预览区块：
- * 位于文件目录树下方，配合垂直 SplitPane 支持用户拖拽调整高度。
+ * 整理页共用的内嵌文件预览区块：
+ * 位于左侧「待整理文件」面板下方，配合垂直 SplitPane 支持用户拖拽调整高度。
  */
 export const OrganizeInlinePreviewPane: React.FC<OrganizeInlinePreviewPaneProps> = ({
   file,

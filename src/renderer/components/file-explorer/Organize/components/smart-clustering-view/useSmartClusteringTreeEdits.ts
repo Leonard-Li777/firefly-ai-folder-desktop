@@ -362,39 +362,32 @@ export function useSmartClusteringTreeEdits({
 
   const handleMoveNodeOrFile = useCallback(
     (source: any, targetNodeKey: string) => {
-      const movedFileId = source.type === 'file' && source.file ? getFileUniqueId(source.file) : null
-      if (movedFileId && source.file) {
-        userMovedFilesRef.current.set(movedFileId, {
-          file: source.file,
-          targetNodeKey
-        })
-      }
+      if (source?.type !== 'file' || !source.file) return
+      const movedFileId = getFileUniqueId(source.file)
 
       setTree(prev => {
         let targetFile: any = null
+        let inserted = false
+        let foundSrcKey: string | null = null
+
+        const isSameMovedFile = (f: any): boolean => {
+          if (movedFileId) {
+            return getFileUniqueId(f) === movedFileId
+          }
+          return f === source.file
+        }
 
         const removeFromAll = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
           return nodes.map(node => {
             let files = node.files || []
-            if (source.type === 'file') {
-              const found = files.find(
-                f => (f.id ?? f.name) === (source.file?.id ?? source.file?.name)
-              )
-              if (found) {
-                targetFile = found
-                const srcKey = getNodeKey(node)
-                if (
-                  movedFileId &&
-                  srcKey &&
-                  srcKey !== targetNodeKey &&
-                  !userMovedSourceRef.current.has(movedFileId)
-                ) {
-                  userMovedSourceRef.current.set(movedFileId, srcKey)
-                }
-                files = files.filter(
-                  f => (f.id ?? f.name) !== (source.file?.id ?? source.file?.name)
-                )
+            const found = files.find(isSameMovedFile)
+            if (found) {
+              targetFile = found
+              const srcKey = getNodeKey(node)
+              if (srcKey && !foundSrcKey) {
+                foundSrcKey = srcKey
               }
+              files = files.filter(f => !isSameMovedFile(f))
             }
             const subdirs = node.subdirectories ? removeFromAll(node.subdirectories) : []
             return { ...node, files, subdirectories: subdirs }
@@ -405,6 +398,7 @@ export function useSmartClusteringTreeEdits({
           return nodes.map(node => {
             const curKey = getNodeKey(node)
             if (curKey === targetNodeKey && targetFile) {
+              inserted = true
               return {
                 ...node,
                 files: [...(node.files || []), targetFile]
@@ -417,6 +411,26 @@ export function useSmartClusteringTreeEdits({
           })
         }
 
+        const pruneEmptyUnclassified = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
+          return nodes
+            .map(node => ({
+              ...node,
+              subdirectories: pruneEmptyUnclassified(node.subdirectories || [])
+            }))
+            .filter(node => {
+              const isUnclass =
+                Boolean((node as any).isUnclassified) || isUnclassifiedNodeName(node.name)
+              if (
+                isUnclass &&
+                (!node.files || node.files.length === 0) &&
+                (!node.subdirectories || node.subdirectories.length === 0)
+              ) {
+                return false
+              }
+              return true
+            })
+        }
+
         const recomputeFileCounts = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
           return nodes.map(node => {
             const subdirs = recomputeFileCounts(node.subdirectories || [])
@@ -427,9 +441,29 @@ export function useSmartClusteringTreeEdits({
           })
         }
 
-        return recomputeFileCounts(addFileToTarget(removeFromAll(prev)))
+        const afterRemove = removeFromAll(prev)
+        if (!targetFile) return prev
+        const afterAdd = addFileToTarget(afterRemove)
+        if (!inserted) return prev
+
+        const effectiveKey = movedFileId || getFileUniqueId(targetFile)
+        if (effectiveKey) {
+          userMovedFilesRef.current.set(effectiveKey, {
+            file: targetFile,
+            targetNodeKey
+          })
+          if (
+            foundSrcKey &&
+            foundSrcKey !== targetNodeKey &&
+            !userMovedSourceRef.current.has(effectiveKey)
+          ) {
+            userMovedSourceRef.current.set(effectiveKey, foundSrcKey)
+          }
+        }
+        queueMicrotask(() => setIsTreeDirty(true))
+
+        return recomputeFileCounts(pruneEmptyUnclassified(afterAdd))
       })
-      setIsTreeDirty(true)
     },
     [setTree, setIsTreeDirty]
   )

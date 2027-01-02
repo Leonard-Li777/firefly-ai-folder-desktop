@@ -15,18 +15,7 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6371-6378)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)"
     ],
-    "$id": 32264,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32264
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -3331,7 +3320,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"

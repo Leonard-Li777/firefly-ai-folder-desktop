@@ -3,6 +3,8 @@ import { Stage } from '../types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { useOrganizeStore, OrganizeBranch } from '../../../../stores/organize-store'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
+import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 
 interface OrganizeSidebarProps {
   currentStage: Stage
@@ -105,25 +107,35 @@ export const OrganizeSidebar: React.FC<OrganizeSidebarProps> = ({
       aria-label={t('批量功能导航')}
     >
       {/* 顶部折叠/展开切换按钮 */}
-      <button
-        type="button"
-        onClick={toggleCollapsed}
-        className={cn(
-          'flex items-center justify-center w-full min-w-0 h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all border-b border-border/40 shrink-0 cursor-pointer',
-          collapsed ? 'p-0' : 'px-3 justify-between'
-        )}
-        title={collapsed ? t('展开功能侧边栏') : t('收起功能侧边栏')}
+      <PersistentTooltip
+        mode="badge"
+        id={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_SIDEBAR_TOGGLE.id}
+        step={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_SIDEBAR_TOGGLE.step}
+        badgeText={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_SIDEBAR_TOGGLE.badgeText}
+        position={ONBOARDING_BADGES.ORGANIZE_MODE_SELECT_SIDEBAR_TOGGLE.position}
+        triggerClassName="w-full shrink-0"
+        visible={currentStage === 'mode-select'}
       >
-        {!collapsed && (
-          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1 truncate">
-            {t('功能导航')}
-          </span>
-        )}
-        <MaterialIcon
-          icon={collapsed ? 'chevron_right' : 'chevron_left'}
-          className="text-base shrink-0"
-        />
-      </button>
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          className={cn(
+            'flex items-center justify-center w-full min-w-0 h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all border-b border-border/40 shrink-0 cursor-pointer',
+            collapsed ? 'p-0' : 'px-3 justify-between'
+          )}
+          title={collapsed ? t('展开功能侧边栏') : t('收起功能侧边栏')}
+        >
+          {!collapsed && (
+            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1 truncate">
+              {t('功能导航')}
+            </span>
+          )}
+          <MaterialIcon
+            icon={collapsed ? 'chevron_right' : 'chevron_left'}
+            className="text-base shrink-0"
+          />
+        </button>
+      </PersistentTooltip>
 
       {/* 功能项垂直列表 */}
       <div className={cn('flex flex-col flex-1 py-1', collapsed ? 'items-center' : '')}>

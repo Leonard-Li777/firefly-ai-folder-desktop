@@ -6,7 +6,8 @@ import { PAGE_IDS } from '../../../../constants/page-ids'
 import { FileExplorerLayout } from '../../FileExplorerLayout'
 import { MiniViewDisplaySettingsPopover } from '../../../common/MiniViewDisplaySettingsPopover'
 import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
-import { isSameOrganizeFile } from './OrganizeInlinePreviewPane'
+import { SplitPane } from '../../../common/SplitPane'
+import { OrganizeInlinePreviewPane, isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 
 export interface OrganizeLeftFilePaneProps {
   files: any[]
@@ -16,6 +17,8 @@ export interface OrganizeLeftFilePaneProps {
   onViewModeChange: (mode: 'list' | 'grid' | 'waterfall') => void
   showFilteredBadge: boolean
   enableFirstFileGuideBadge?: boolean
+  /** 独立阶段（如批量去重/批量重命名）隐藏外层主分栏时挂起内嵌预览，避免后台音视频继续播放 */
+  isPreviewSuspended?: boolean
 }
 
 /**
@@ -32,9 +35,16 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
     viewMode,
     onViewModeChange,
     showFilteredBadge,
-    enableFirstFileGuideBadge = false
+    enableFirstFileGuideBadge = false,
+    isPreviewSuspended = false
   }) => {
     const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+
+    const handleClosePreview = useCallback(() => {
+      onInspectedFileChange(null)
+    }, [onInspectedFileChange])
+
+    const showPreview = Boolean(inspectedFile) && !isPreviewSuspended
 
     // 始终持有最新 inspectedFile 的引用，用于“点击已选中文件则取消选中”的可靠判断，
     // 避免依赖 FileExplorerLayout 受控 selectedIds 同步的竞态延迟
@@ -142,26 +152,58 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
     )
 
     return (
-      <FileExplorerLayout
-        pageId={PAGE_IDS.ORGANIZE}
-        files={files}
-        selectionEnabled={false}
-        activeItem={inspectedFile}
-        selectedFileIds={selectedFileIds}
-        onFileSelect={handleFileSelect}
-        onSelectionChange={handleSelectionChange}
-        showDetailsPanel={false}
-        showPreviewPanel={false}
-        viewMode={viewMode}
-        showsmartName={true}
-        onViewModeChange={handleViewModeChange}
-        firstItemGuideBadge={
-          enableFirstFileGuideBadge && files.length > 0
-            ? ONBOARDING_BADGES.BATCH_TAG_FIRST_FILE
-            : undefined
-        }
-        renderToolbar={renderToolbar}
-        renderFooter={renderFooter}
+      <SplitPane
+        direction="vertical"
+        storageKey="organize-left-file-preview"
+        className="h-full flex-1 min-h-0"
+        sections={[
+          {
+            id: 'pending-files-top',
+            type: 'flex' as const,
+            defaultSize: 1.35,
+            minSize: 160,
+            content: (
+              <div className="h-full w-full flex-1 min-w-0 flex flex-col overflow-hidden">
+                <FileExplorerLayout
+                  pageId={PAGE_IDS.ORGANIZE}
+                  files={files}
+                  selectionEnabled={false}
+                  activeItem={inspectedFile}
+                  selectedFileIds={selectedFileIds}
+                  onFileSelect={handleFileSelect}
+                  onSelectionChange={handleSelectionChange}
+                  showDetailsPanel={false}
+                  showPreviewPanel={false}
+                  viewMode={viewMode}
+                  showsmartName={true}
+                  onViewModeChange={handleViewModeChange}
+                  firstItemGuideBadge={
+                    enableFirstFileGuideBadge && files.length > 0
+                      ? ONBOARDING_BADGES.BATCH_TAG_FIRST_FILE
+                      : undefined
+                  }
+                  renderToolbar={renderToolbar}
+                  renderFooter={renderFooter}
+                />
+              </div>
+            )
+          },
+          {
+            id: 'organize-file-preview',
+            type: 'flex' as const,
+            defaultSize: 1,
+            minSize: 140,
+            collapsed: !showPreview,
+            collapsedSize: 0,
+            content: showPreview ? (
+              <OrganizeInlinePreviewPane
+                file={inspectedFile}
+                fallbackFiles={files}
+                onClose={handleClosePreview}
+              />
+            ) : null
+          }
+        ]}
       />
     )
   }

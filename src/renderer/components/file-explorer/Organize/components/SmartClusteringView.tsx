@@ -50,8 +50,6 @@ export interface SmartClusteringViewProps {
   inspectedFile?: any | null
   /** 更新当前选中的预览文件 */
   onInspectedFileChange?: React.Dispatch<React.SetStateAction<any | null>>
-  /** 兜底文件列表，用于树节点缺失物理路径时按 fileId 补全 */
-  fallbackFiles?: any[]
   onBack?: () => void
 }
 
@@ -63,8 +61,7 @@ const SmartClusteringViewInner = (
     onSaveVirtualDirectory,
     onSaveStateChange,
     inspectedFile,
-    onInspectedFileChange,
-    fallbackFiles
+    onInspectedFileChange
   }: SmartClusteringViewProps,
   ref: React.Ref<SmartClusteringViewHandle>
 ) => {
@@ -120,10 +117,6 @@ const SmartClusteringViewInner = (
     },
     [isPreviewControlled, onInspectedFileChange]
   )
-
-  const handleClearPreviewFile = useCallback(() => {
-    handleSelectPreviewFile(null)
-  }, [handleSelectPreviewFile])
 
   // V3 §4.2 (T5)：订阅 LLM 网关就绪态，禁用态下置灰「优化目录名」按钮
   useEffect(() => {
@@ -694,9 +687,7 @@ const SmartClusteringViewInner = (
         jitProgress={jitProgress}
         qualityGuidanceHint={qualityGuidanceHint}
         previewFile={activePreviewFile}
-        fallbackFiles={fallbackFiles}
         onSelectPreviewFile={handleSelectPreviewFile}
-        onClearPreviewFile={handleClearPreviewFile}
         onReclusterWithPreferences={handleReclusterWithPreferences}
         onUndoPolish={handleUndoPolish}
         onPolishDirectoryNames={handlePolishDirectoryNames}

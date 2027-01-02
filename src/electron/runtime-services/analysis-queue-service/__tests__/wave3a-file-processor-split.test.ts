@@ -242,4 +242,129 @@ describe('Wave 3a FileProcessor Stage Decomposition & Single Reuse Kernel (Ticke
     expect(singleB.missingReasons).toEqual([])
     expect(batchB.get(1)?.action).toBe('reuse_cpu_refresh_ai')
   })
+
+  it('Stage 1 文件指纹：大体积压缩包动态超时(15s/30s)、并发上限为 2 且支持 AbortSignal 立即中止', async () => {
+    const { resolveFingerprintTimeoutMs, calculateStage1FileFingerprint } =
+      await import('../file-processor/stage-shared')
+
+    // 1. 动态超时分级（含大写与分卷后缀 .001/.r00）
+    expect(
+      resolveFingerprintTimeoutMs('D:/models/Qwen-Image-2.1-DMD2-2Steps.part1.rar', 1.5 * 1024 ** 3)
+    ).toBe(30_000)
+    expect(resolveFingerprintTimeoutMs('D:/models/BACKUP.RAR', 10 * 1024 ** 2)).toBe(15_000)
+    expect(resolveFingerprintTimeoutMs('D:/models/model.7z.001', 10 * 1024 ** 2)).toBe(15_000)
+    expect(resolveFingerprintTimeoutMs('D:/videos/raw.mp4', 600 * 1024 ** 2)).toBe(30_000)
+    expect(resolveFingerprintTimeoutMs('D:/docs/notes.txt', 12 * 1024)).toBe(8_000)
+
+    // 2. 4 个大压缩包并发计算时，同时执行的底层 I/O 不超过 2 个；排队中的第 3 个任务中止后第 4 个正常获槽
+    let inFlight = 0
+    let maxInFlight = 0
+    const resolvers: Array<() => void> = []
+    const slowHash = vi.fn(async (targetPath: string) => {
+      inFlight++
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      await new Promise<void>(resolve => {
+        resolvers.push(resolve)
+      })
+      inFlight--
+      return `fp:${path.basename(targetPath)}`
+    })
+
+    const queuedAbort = new AbortController()
+    try {
+      const task1 = calculateStage1FileFingerprint(
+        'D:/models/Qwen.part1.rar',
+        1024 ** 3,
+        undefined,
+        slowHash
+      )
+      const task2 = calculateStage1FileFingerprint(
+        'D:/models/Qwen.part2.rar',
+        1024 ** 3,
+        undefined,
+        slowHash
+      )
+      const task3Queued = calculateStage1FileFingerprint(
+        'D:/models/Qwen.part3.rar',
+        1024 ** 3,
+        queuedAbort.signal,
+        slowHash
+      )
+      const task4 = calculateStage1FileFingerprint(
+        'D:/models/Qwen.part4.rar',
+        1024 ** 3,
+        undefined,
+        slowHash
+      )
+
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(maxInFlight).toBe(2)
+      expect(resolvers.length).toBe(2)
+
+      // 第 3 个任务在排队期间中止，应立即以 AbortError 退出且不阻塞第 4 个任务
+      queuedAbort.abort()
+      await expect(task3Queued).rejects.toMatchObject({ name: 'AbortError' })
+
+      resolvers.shift()?.()
+      resolvers.shift()?.()
+      await new Promise(r => setTimeout(r, 10))
+      expect(maxInFlight).toBe(2)
+      expect(resolvers.length).toBe(1)
+
+      resolvers.shift()?.()
+      expect(await Promise.all([task1, task2, task4])).toEqual([
+        'fp:Qwen.part1.rar',
+        'fp:Qwen.part2.rar',
+        'fp:Qwen.part4.rar'
+      ])
+    } finally {
+      while (resolvers.length > 0) resolvers.shift()?.()
+    }
+
+    // 3. 执行中 AbortSignal 中止时立即以 AbortError 退出，并在 finally 清理槽位
+    const ac = new AbortController()
+    let releaseHung: (() => void) | null = null
+    try {
+      const hungPromise = calculateStage1FileFingerprint(
+        'D:/models/SenseNova.part2.rar',
+        1024 ** 3,
+        ac.signal,
+        () =>
+          new Promise<string>(resolve => {
+            releaseHung = () => resolve('late-fp')
+          })
+      )
+      await Promise.resolve()
+      ac.abort()
+      await expect(hungPromise).rejects.toMatchObject({ name: 'AbortError' })
+    } finally {
+      releaseHung?.()
+    }
+
+    // 4. 真实超时路径：抛出结构化 TimeoutError（REQUEST_TIMEOUT）并带动态秒数文案
+    vi.useFakeTimers()
+    let releaseTimeoutIo: (() => void) | null = null
+    try {
+      const timeoutPromise = calculateStage1FileFingerprint(
+        'D:/models/SenseNova.part2.rar',
+        1024 ** 3,
+        undefined,
+        () =>
+          new Promise<string>(resolve => {
+            releaseTimeoutIo = () => resolve('late-after-timeout')
+          })
+      )
+      const expectation = expect(timeoutPromise).rejects.toMatchObject({
+        name: 'TimeoutError',
+        errorType: 'REQUEST_TIMEOUT',
+        message: expect.stringContaining('(30s)')
+      })
+      await vi.advanceTimersByTimeAsync(30_000)
+      await expectation
+    } finally {
+      releaseTimeoutIo?.()
+      vi.useRealTimers()
+    }
+  })
 })

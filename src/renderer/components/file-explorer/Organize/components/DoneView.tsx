@@ -4,7 +4,8 @@ import { RescueSuggestedDirectory, SettingsCategory, VirtualDirectoryNode } from
 import { OrganizeMode, OrganizeOptions } from '../types'
 import { SplitPane } from '../../../common/SplitPane'
 import { MaterialIcon, cn } from '../../../../lib/utils'
-import { FileTypeIcon, extractFileExtension } from '../../../common/FileTypeIcon'
+import { extractFileExtension } from '../../../common/FileTypeIcon'
+import { FileRowThumbnail } from '../../FileList/components/FileRowThumbnail'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { Checkbox } from '../../../ui/checkbox'
@@ -14,7 +15,7 @@ import { PersistentTooltip } from '../../../common/PersistentTooltip'
 import { ONBOARDING_BADGES } from '../../../../constants/onboarding-badges'
 import { VDirTree } from './VDirTree'
 import { useDragAutoScroll } from '../hooks/useDragAutoScroll'
-import { OrganizeInlinePreviewPane, isSameOrganizeFile } from './OrganizeInlinePreviewPane'
+import { isSameOrganizeFile } from './OrganizeInlinePreviewPane'
 import { OrganizeComputeYieldHint } from './OrganizeComputeYieldHint'
 import {
   sanitizeDirectoryName,
@@ -161,10 +162,6 @@ export function DoneView({
     },
     [isPreviewControlled, onInspectedFileChange]
   )
-
-  const handleClearPreviewFile = React.useCallback(() => {
-    handleSelectPreviewFile(null)
-  }, [handleSelectPreviewFile])
   const aiServiceMode =
     useSettingsStore(s => s.getConfigValue?.<string>('AI_SERVICE_MODE')) ?? 'local'
   const isGenerativeDisabled = aiServiceMode === 'disabled'
@@ -192,11 +189,28 @@ export function DoneView({
     return set
   }, [toOrganizeFiles])
 
-  // 订阅式读取当前工作区文件名主次配置
+  // 订阅式读取当前工作区文件名主次配置与路径（用于列表微缩图/图标解析）
   const currentWorkspaceConfig = useVirtualDirectoryStore(
     s => s.currentWorkspaceDirectory?.workspace_config
   )
+  const currentWorkspaceDirectoryPath = useVirtualDirectoryStore(
+    s => s.currentWorkspaceDirectory?.path
+  )
   const swapFileNameDisplay = resolveWorkspaceSwapFileNameDisplay(currentWorkspaceConfig)
+
+  const toOrganizeFileMetaMap = React.useMemo(() => {
+    const map = new Map<string, any>()
+    if (Array.isArray(toOrganizeFiles)) {
+      for (const f of toOrganizeFiles) {
+        if (!f) continue
+        const fid = f.fileId ?? f.id
+        if (fid != null) map.set(`id:${fid}`, f)
+        const p = f.originalPath || f.path || f.filePath
+        if (p) map.set(`path:${p}`, f)
+      }
+    }
+    return map
+  }, [toOrganizeFiles])
   const unclassifiedNode = tree.find(n => isUnclassifiedNodeName(n.name))
 
   const fullClassifiedTree = React.useMemo(() => {
@@ -296,7 +310,7 @@ export function DoneView({
   const unclassifiedVirtualizer = useVirtualizer({
     count: unclassifiedFiles.length,
     getScrollElement: () => unclassifiedScrollRef.current,
-    estimateSize: () => 34,
+    estimateSize: () => 26,
     overscan: 12,
     initialRect: { width: 400, height: 600 },
     observeElementRect: (instance, cb) => {
@@ -567,7 +581,9 @@ export function DoneView({
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-muted/40 border border-border/60 rounded-lg px-2.5 py-1.5">
             <MaterialIcon icon="info" className="text-xs text-muted-foreground shrink-0" />
             <span>
-              {t('当前为已保存草稿，如需按及格线重新筛选归类，请点击右上角「重新整理」重新计算匹配度')}
+              {t(
+                '当前为已保存草稿，如需按及格线重新筛选归类，请点击右上角「重新整理」重新计算匹配度'
+              )}
             </span>
           </div>
         )}
@@ -719,69 +735,39 @@ export function DoneView({
   const unmatchedSummaryText =
     unmatchedCount > 0 ? t('其中 {unmatched} 个文件未归类', { unmatched: unmatchedCount }) : ''
 
-  const renderClassifiedTreeWithPreview = () => (
-    <SplitPane
-      direction="vertical"
-      storageKey="organize-done-tree-preview"
-      className="h-full flex-1 min-h-0"
-      sections={[
-        {
-          id: 'classified-tree-top',
-          type: 'flex' as const,
-          defaultSize: 1.35,
-          minSize: 160,
-          content: (
-            <div className="h-full w-full flex-1 min-w-0 flex flex-col overflow-hidden p-4">
-              <div className="flex-1 min-h-[120px] overflow-auto">
-                <VDirTree
-                  nodes={renderedClassifiedTree}
-                  onDeleteNode={onDeleteNode}
-                  onRenameNode={onRenameNode}
-                  onAddSubdir={onAddSubdir}
-                  onMoveNodeOrFile={handleMoveNodeOrFile}
-                  selectedFile={activePreviewFile}
-                  onSelectFile={handleSelectPreviewFile}
-                  highFrequencyTags={highFrequencyTags}
-                  currentVDirId={currentVDir?.id}
-                  rescueReasonMap={rescueReasonMap}
-                  rescuePinnedFileMap={rescuePinnedFileMap}
-                  extraHeaderAction={
-                    isIncremental ? (
-                      <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
-                        <Checkbox
-                          checked={showPreviousClassified}
-                          onCheckedChange={checked => setShowPreviousClassified(!!checked)}
-                        />
-                        <span>{t('显示前次已归类文件')}</span>
-                      </label>
-                    ) : undefined
-                  }
+  const renderClassifiedTree = () => (
+    <div className="h-full w-full flex-1 min-w-0 flex flex-col overflow-hidden p-4">
+      <div className="flex-1 min-h-[120px] overflow-auto">
+        <VDirTree
+          nodes={renderedClassifiedTree}
+          onDeleteNode={onDeleteNode}
+          onRenameNode={onRenameNode}
+          onAddSubdir={onAddSubdir}
+          onMoveNodeOrFile={handleMoveNodeOrFile}
+          selectedFile={activePreviewFile}
+          onSelectFile={handleSelectPreviewFile}
+          highFrequencyTags={highFrequencyTags}
+          currentVDirId={currentVDir?.id}
+          rescueReasonMap={rescueReasonMap}
+          rescuePinnedFileMap={rescuePinnedFileMap}
+          extraHeaderAction={
+            isIncremental ? (
+              <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
+                <Checkbox
+                  checked={showPreviousClassified}
+                  onCheckedChange={checked => setShowPreviousClassified(!!checked)}
                 />
-              </div>
-              {renderRules()}
-            </div>
-          )
-        },
-        {
-          id: 'done-file-preview',
-          type: 'flex' as const,
-          defaultSize: 1,
-          minSize: 140,
-          collapsed: !activePreviewFile,
-          collapsedSize: 0,
-          content: activePreviewFile ? (
-            <OrganizeInlinePreviewPane
-              file={activePreviewFile}
-              fallbackFiles={toOrganizeFiles}
-              onClose={handleClearPreviewFile}
-            />
-          ) : null
-        }
-      ]}
-    />
+                <span>{t('显示前次已归类文件')}</span>
+              </label>
+            ) : undefined
+          }
+        />
+      </div>
+      {renderRules()}
+    </div>
   )
 
-  return (
+  const classifiedColumn = (
     <div className="h-full flex flex-col overflow-hidden">
       <div className="px-4 py-2 border-b bg-emerald-50/30 dark:bg-emerald-900/5 flex-shrink-0">
         <div className="flex items-center justify-between gap-3 flex-nowrap min-w-0 overflow-hidden">
@@ -826,337 +812,370 @@ export function DoneView({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {showUnclassified ? (
-          <SplitPane
-            direction="horizontal"
-            storageKey="organize-done-50-50-trees"
-            className="flex-1"
-            sections={[
-              {
-                id: 'classified-tree',
-                type: 'flex' as const,
-                defaultSize: 1,
-                minSize: 300,
-                content: renderClassifiedTreeWithPreview()
-              },
-              {
-                id: 'unclassified-list',
-                type: 'flex' as const,
-                defaultSize: 1,
-                minSize: 300,
-                content: (
-                  <div className="h-full flex flex-col overflow-hidden p-4 border-l border-border bg-muted/10">
-                    <div className="mb-3 flex items-center justify-between flex-wrap gap-2.5 pb-2.5 border-b border-border/60">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <div className="text-xs font-semibold text-foreground flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                          <MaterialIcon icon="help_outline" className="text-sm text-yellow-500" />
-                          <span>
-                            {t('未归类文件 ({count})', { count: unclassifiedFiles.length })}
-                          </span>
-                          {hasRescueFailed && (
-                            <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5 select-none bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 whitespace-nowrap shrink-0">
-                              <MaterialIcon icon="info" className="text-[12px]" />
-                              {t('已尝试找补')}
-                            </span>
-                          )}
-                        </div>
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{renderClassifiedTree()}</div>
+    </div>
+  )
 
-                        {/* 允许 AI 新增目录 复选框（大白话） */}
-                        <label
-                          className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer select-none font-medium pl-3 border-l border-border/60"
-                          title={t('预置目录不合适时，由 AI 自动创建新分类目录收纳文件')}
-                        >
-                          <Checkbox
-                            checked={options.allowCreateNew}
-                            onCheckedChange={checked =>
-                              setOptions(prev => ({ ...prev, allowCreateNew: !!checked }))
-                            }
-                            disabled={isRescuing || isAutoRescuing}
-                            className="w-3.5 h-3.5 rounded shrink-0"
-                          />
-                          <span className="shrink-0">{t('允许 AI 新增目录')}</span>
-                          <span className="text-[11px] text-muted-foreground hidden xl:inline">
-                            ({t('预置目录不合适时自动新建')})
-                          </span>
-                        </label>
-                      </div>
+  if (!showUnclassified) {
+    return classifiedColumn
+  }
 
-                      {/* 找补操作区：智能服务未开启/轻量模式时展示大白话引导条，否则展示双找补按钮 */}
-                      {isGenerativeBlocked ? (
-                        <div className="flex items-center gap-2 text-xs bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-md">
-                          <MaterialIcon icon="info" className="text-sm shrink-0" />
-                          <span>
-                            {isCpuMode
-                              ? t(
-                                  '当前为轻量快速模式，暂不支持深度找补，切换为标准智能模式或云端智能后可用'
-                                )
-                              : t('开启生成式AI引擎后，可自动将未归类文件归入合适目录')}
-                          </span>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              if (onGoToSettings) {
-                                onGoToSettings()
-                              } else {
-                                useSettingsStore
-                                  .getState()
-                                  .openSettings(SettingsCategory.AI_ENGINE_CONFIG)
-                              }
-                            }}
-                            className="h-6 px-2 text-[11px] shrink-0"
-                          >
-                            {t('去开启')}
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 min-w-0 max-w-full">
-                          <PersistentTooltip
-                            mode="badge"
-                            id={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.id}
-                            step={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.step}
-                            position={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.position}
-                            triggerClassName="shrink-0"
-                            visible={!isRescuing && !isAutoRescuing}
-                          >
-                            <Button
-                              variant="default"
-                              size="sm"
-                              onClick={() => onRescue(true)}
-                              disabled={isRescuing || isAutoRescuing}
-                              title={
-                                isRescuing && !isAutoRescuing
-                                  ? t('找补中...')
-                                  : unclassifiedFiles.length > 1000
-                                    ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
-                                        count: unclassifiedFiles.length
-                                      })
-                                    : t('高级 AI 深度找补 ({count} 个)', {
-                                        count: unclassifiedFiles.length
-                                      })
-                              }
-                              className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden shadow-sm"
-                            >
-                              <MaterialIcon
-                                icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
-                                className={`text-sm shrink-0 ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
-                              />
-                              <span className="truncate i18n-truncate">
-                                {isRescuing && !isAutoRescuing
-                                  ? t('找补中...')
-                                  : unclassifiedFiles.length > 1000
-                                    ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
-                                        count: unclassifiedFiles.length
-                                      })
-                                    : t('高级 AI 深度找补 ({count} 个)', {
-                                        count: unclassifiedFiles.length
-                                      })}
-                              </span>
-                            </Button>
-                          </PersistentTooltip>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={onAutoRescue}
-                            disabled={isRescuing || isAutoRescuing}
-                            title={isAutoRescuing ? t('自动找补中...') : t('自动找补')}
-                            className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden border-primary/30 text-primary hover:bg-primary/5"
-                          >
-                            <MaterialIcon
-                              icon={isAutoRescuing ? 'sync' : 'autorenew'}
-                              className={`text-sm shrink-0 ${isAutoRescuing ? 'animate-spin' : ''}`}
-                            />
-                            <span className="truncate i18n-truncate">
-                              {isAutoRescuing ? t('自动找补中...') : t('自动找补')}
-                            </span>
-                          </Button>
-                        </div>
+  return (
+    <div className="h-full flex flex-col overflow-hidden">
+      <SplitPane
+        direction="horizontal"
+        storageKey="organize-done-50-50-trees"
+        className="flex-1 min-h-0"
+        sections={[
+          {
+            id: 'classified-tree',
+            type: 'flex' as const,
+            defaultSize: 1,
+            minSize: 300,
+            content: classifiedColumn
+          },
+          {
+            id: 'unclassified-list',
+            type: 'flex' as const,
+            defaultSize: 1,
+            minSize: 300,
+            content: (
+              <div className="h-full flex flex-col overflow-hidden p-4 bg-muted/10">
+                <div className="mb-3 flex items-center justify-between flex-wrap gap-2.5 pb-2.5 border-b border-border/60">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div className="text-xs font-semibold text-foreground flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                      <MaterialIcon icon="help_outline" className="text-sm text-yellow-500" />
+                      <span>{t('未归类文件 ({count})', { count: unclassifiedFiles.length })}</span>
+                      {hasRescueFailed && (
+                        <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5 select-none bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 whitespace-nowrap shrink-0">
+                          <MaterialIcon icon="info" className="text-[12px]" />
+                          {t('已尝试找补')}
+                        </span>
                       )}
                     </div>
 
-                    {/* 找补批次进度条 Banner（含实时停止按钮） */}
-                    {(isRescuing || isAutoRescuing) && (
-                      <div className="bg-primary/10 border border-primary/20 px-3 py-2 space-y-1.5 animate-in fade-in duration-200 mb-3 rounded-lg">
-                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
-                          <span className="flex items-center gap-1.5 min-w-0">
-                            <MaterialIcon
-                              icon="sync"
-                              className="text-primary text-sm animate-spin shrink-0"
-                            />
-                            <span className="truncate">
-                              {progressInfo?.message || t('正在执行 AI 找补归类...')}
-                            </span>
-                          </span>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="tabular-nums text-primary font-bold text-xs">
-                              {t('第 {current} / {total} 批次', {
-                                current: progressInfo?.current || 1,
-                                total: progressInfo?.total || 1
-                              })}
-                            </span>
-                            {onStopRescue && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={onStopRescue}
-                                className="h-6 px-2 text-[11px] border-destructive/40 text-destructive hover:bg-destructive/10"
-                              >
-                                {t('停止找补')}
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                        <div className="w-full h-1.5 bg-primary/20 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
-                            style={{
-                              width: `${Math.min(
-                                100,
-                                Math.max(
-                                  10,
-                                  ((progressInfo?.current || 1) / (progressInfo?.total || 1)) * 100
-                                )
-                              )}%`
-                            }}
-                          />
-                        </div>
-                        <OrganizeComputeYieldHint className="justify-start" />
-                      </div>
-                    )}
+                    {/* 允许 AI 新增目录 复选框（大白话） */}
+                    <label
+                      className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer select-none font-medium pl-3 border-l border-border/60"
+                      title={t('预置目录不合适时，由 AI 自动创建新分类目录收纳文件')}
+                    >
+                      <Checkbox
+                        checked={options.allowCreateNew}
+                        onCheckedChange={checked =>
+                          setOptions(prev => ({ ...prev, allowCreateNew: !!checked }))
+                        }
+                        disabled={isRescuing || isAutoRescuing}
+                        className="w-3.5 h-3.5 rounded shrink-0"
+                      />
+                      <span className="shrink-0">{t('允许 AI 新增目录')}</span>
+                      <span className="text-[11px] text-muted-foreground hidden xl:inline">
+                        ({t('预置目录不合适时自动新建')})
+                      </span>
+                    </label>
+                  </div>
 
-                    {/* 特征缺失体检温和提示 */}
-                    {rescueMissingFeatureCount > 0 && (
-                      <div className="mb-2.5 px-2.5 py-1.5 rounded-md bg-muted/50 border border-border/60 text-xs text-muted-foreground flex items-center gap-1.5">
+                  {/* 找补操作区：智能服务未开启/轻量模式时展示大白话引导条，否则展示双找补按钮 */}
+                  {isGenerativeBlocked ? (
+                    <div className="flex items-center gap-2 text-xs bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-md">
+                      <MaterialIcon icon="info" className="text-sm shrink-0" />
+                      <span>
+                        {isCpuMode
+                          ? t(
+                              '当前为轻量快速模式，暂不支持深度找补，切换为标准智能模式或云端智能后可用'
+                            )
+                          : t('开启生成式AI引擎后，可自动将未归类文件归入合适目录')}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          if (onGoToSettings) {
+                            onGoToSettings()
+                          } else {
+                            useSettingsStore
+                              .getState()
+                              .openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                          }
+                        }}
+                        className="h-6 px-2 text-[11px] shrink-0"
+                      >
+                        {t('去开启')}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 min-w-0 max-w-full">
+                      <PersistentTooltip
+                        mode="badge"
+                        id={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.id}
+                        step={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.step}
+                        position={ONBOARDING_BADGES.ORGANIZE_DONE_DEEP_RESCUE.position}
+                        triggerClassName="shrink-0"
+                        visible={!isRescuing && !isAutoRescuing}
+                      >
+                        <Button
+                          variant="default"
+                          size="sm"
+                          onClick={() => onRescue(true)}
+                          disabled={isRescuing || isAutoRescuing}
+                          title={
+                            isRescuing && !isAutoRescuing
+                              ? t('找补中...')
+                              : unclassifiedFiles.length > 1000
+                                ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
+                                    count: unclassifiedFiles.length
+                                  })
+                                : t('高级 AI 深度找补 ({count} 个)', {
+                                    count: unclassifiedFiles.length
+                                  })
+                          }
+                          className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden shadow-sm"
+                        >
+                          <MaterialIcon
+                            icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
+                            className={`text-sm shrink-0 ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
+                          />
+                          <span className="truncate i18n-truncate">
+                            {isRescuing && !isAutoRescuing
+                              ? t('找补中...')
+                              : unclassifiedFiles.length > 1000
+                                ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
+                                    count: unclassifiedFiles.length
+                                  })
+                                : t('高级 AI 深度找补 ({count} 个)', {
+                                    count: unclassifiedFiles.length
+                                  })}
+                          </span>
+                        </Button>
+                      </PersistentTooltip>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onAutoRescue}
+                        disabled={isRescuing || isAutoRescuing}
+                        title={isAutoRescuing ? t('自动找补中...') : t('自动找补')}
+                        className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden border-primary/30 text-primary hover:bg-primary/5"
+                      >
                         <MaterialIcon
-                          icon="tips_and_updates"
-                          className="text-sm text-amber-500 shrink-0"
+                          icon={isAutoRescuing ? 'sync' : 'autorenew'}
+                          className={`text-sm shrink-0 ${isAutoRescuing ? 'animate-spin' : ''}`}
                         />
-                        <span>
-                          {t('其中 {count} 个文件缺少内容摘要，补充深度分析后归类更准', {
-                            count: rescueMissingFeatureCount
+                        <span className="truncate i18n-truncate">
+                          {isAutoRescuing ? t('自动找补中...') : t('自动找补')}
+                        </span>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* 找补批次进度条 Banner（含实时停止按钮） */}
+                {(isRescuing || isAutoRescuing) && (
+                  <div className="bg-primary/10 border border-primary/20 px-3 py-2 space-y-1.5 animate-in fade-in duration-200 mb-3 rounded-lg">
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <MaterialIcon
+                          icon="sync"
+                          className="text-primary text-sm animate-spin shrink-0"
+                        />
+                        <span className="truncate">
+                          {progressInfo?.message || t('正在执行 AI 找补归类...')}
+                        </span>
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="tabular-nums text-primary font-bold text-xs">
+                          {t('第 {current} / {total} 批次', {
+                            current: progressInfo?.current || 1,
+                            total: progressInfo?.total || 1
                           })}
                         </span>
+                        {onStopRescue && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onStopRescue}
+                            className="h-6 px-2 text-[11px] border-destructive/40 text-destructive hover:bg-destructive/10"
+                          >
+                            {t('停止找补')}
+                          </Button>
+                        )}
                       </div>
-                    )}
-
-                    {/* AI 建议新增目录胶囊（allowCreateNew=false 且存在顽固文件建议时展示） */}
-                    {!options.allowCreateNew &&
-                      rescueSuggestedDirs.length > 0 &&
-                      onApplySuggestedDir && (
-                        <div className="mb-2.5 p-2 rounded-md bg-primary/5 border border-primary/20 space-y-1.5">
-                          <div className="text-[11px] font-medium text-foreground/80">
-                            {t('AI 建议新增以下目录收纳顽固文件（点击一键创建）：')}
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {rescueSuggestedDirs.map(dir => (
-                              <Button
-                                key={`${dir.parentPath || ''}::${dir.name}`}
-                                variant="outline"
-                                size="sm"
-                                onClick={() => onApplySuggestedDir(dir)}
-                                title={dir.reason}
-                                className="h-6 px-2 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
-                              >
-                                <MaterialIcon icon="create_new_folder" className="text-xs" />
-                                <span>
-                                  {dir.parentPath ? `${dir.parentPath}/${dir.name}` : dir.name} (
-                                  {dir.matchedFileIds.length})
-                                </span>
-                              </Button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                    <div
-                      ref={unclassifiedScrollRef}
-                      onDragOver={handleUnclassifiedDragOver}
-                      onDrop={stopUnclassifiedAutoScroll}
-                      className="flex-1 overflow-y-auto relative custom-scrollbar"
-                    >
+                    </div>
+                    <div className="w-full h-1.5 bg-primary/20 rounded-full overflow-hidden">
                       <div
+                        className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
                         style={{
-                          height: `${unclassifiedVirtualizer.getTotalSize()}px`,
-                          width: '100%',
-                          position: 'relative'
+                          width: `${Math.min(
+                            100,
+                            Math.max(
+                              10,
+                              ((progressInfo?.current || 1) / (progressInfo?.total || 1)) * 100
+                            )
+                          )}%`
                         }}
-                      >
-                        {unclassifiedVirtualizer.getVirtualItems().map(vItem => {
-                          const file = unclassifiedFiles[vItem.index]
-                          if (!file) return null
-                          const isSelected = isSameOrganizeFile(file, activePreviewFile)
-                          return (
-                            <div
-                              key={vItem.key}
-                              data-index={vItem.index}
-                              draggable
-                              onClick={() => handleSelectPreviewFile(file)}
-                              onDragStart={e => {
-                                e.stopPropagation()
-                                const data = { type: 'file', file }
-                                e.dataTransfer.setData('application/json', JSON.stringify(data))
-                                e.dataTransfer.effectAllowed = 'move'
-                              }}
-                              onDragEnd={stopUnclassifiedAutoScroll}
-                              style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '100%',
-                                height: '32px',
-                                transform: `translateY(${vItem.start}px)`
-                              }}
-                              className={cn(
-                                'flex items-center px-2 text-sm text-muted-foreground hover:bg-accent/50 rounded group cursor-grab active:cursor-grabbing select-none transition-colors overflow-hidden',
-                                isSelected && 'bg-accent text-accent-foreground font-medium'
-                              )}
-                            >
-                              <FileTypeIcon
-                                path={file.originalPath}
-                                extension={extractFileExtension(file.originalPath || file.name)}
-                                className="w-4 h-4 object-contain mr-2 shrink-0"
-                                fallbackClassName="text-sm text-muted-foreground/60"
-                              />
-                              <span
-                                className="truncate flex-1 whitespace-nowrap"
-                                title={
-                                  (swapFileNameDisplay
-                                    ? file.name || file.smartName || ''
-                                    : file.smartName || file.name) +
-                                  ' · ' +
-                                  t('点击预览，或拖动到左侧目录完成归类')
-                                }
-                              >
-                                {swapFileNameDisplay
-                                  ? file.name || file.smartName || ''
-                                  : file.smartName || file.name}
-                              </span>
-                            </div>
-                          )
-                        })}
+                      />
+                    </div>
+                    <OrganizeComputeYieldHint className="justify-start" />
+                  </div>
+                )}
+
+                {/* 特征缺失体检温和提示 */}
+                {rescueMissingFeatureCount > 0 && (
+                  <div className="mb-2.5 px-2.5 py-1.5 rounded-md bg-muted/50 border border-border/60 text-xs text-muted-foreground flex items-center gap-1.5">
+                    <MaterialIcon
+                      icon="tips_and_updates"
+                      className="text-sm text-amber-500 shrink-0"
+                    />
+                    <span>
+                      {t('其中 {count} 个文件缺少内容摘要，补充深度分析后归类更准', {
+                        count: rescueMissingFeatureCount
+                      })}
+                    </span>
+                  </div>
+                )}
+
+                {/* AI 建议新增目录胶囊（allowCreateNew=false 且存在顽固文件建议时展示） */}
+                {!options.allowCreateNew &&
+                  rescueSuggestedDirs.length > 0 &&
+                  onApplySuggestedDir && (
+                    <div className="mb-2.5 p-2 rounded-md bg-primary/5 border border-primary/20 space-y-1.5">
+                      <div className="text-[11px] font-medium text-foreground/80">
+                        {t('AI 建议新增以下目录收纳顽固文件（点击一键创建）：')}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {rescueSuggestedDirs.map(dir => (
+                          <Button
+                            key={`${dir.parentPath || ''}::${dir.name}`}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onApplySuggestedDir(dir)}
+                            title={dir.reason}
+                            className="h-6 px-2 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                          >
+                            <MaterialIcon icon="create_new_folder" className="text-xs" />
+                            <span>
+                              {dir.parentPath ? `${dir.parentPath}/${dir.name}` : dir.name} (
+                              {dir.matchedFileIds.length})
+                            </span>
+                          </Button>
+                        ))}
                       </div>
                     </div>
+                  )}
 
-                    {/* 底部拖拽操作提示：告知用户可直接拖动待归类文件到左侧目录或同级文件旁边 */}
-                    <div className="pt-2.5 mt-2 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground select-none shrink-0 bg-muted/20 -mx-4 -mb-4 px-4 py-2.5 rounded-b-xl">
-                      <span className="flex items-center gap-1.5 text-foreground/80 font-medium">
-                        <MaterialIcon
-                          icon="drag_indicator"
-                          className="text-base text-primary shrink-0"
-                        />
-                        <span>{t('提示：可直接拖动文件到左侧目录或同级文件旁边完成归类')}</span>
-                      </span>
-                    </div>
+                <div
+                  ref={unclassifiedScrollRef}
+                  onDragOver={handleUnclassifiedDragOver}
+                  onDrop={stopUnclassifiedAutoScroll}
+                  className="flex-1 overflow-y-auto relative custom-scrollbar"
+                >
+                  <div
+                    style={{
+                      height: `${unclassifiedVirtualizer.getTotalSize()}px`,
+                      width: '100%',
+                      position: 'relative'
+                    }}
+                  >
+                    {unclassifiedVirtualizer.getVirtualItems().map(vItem => {
+                      const file = unclassifiedFiles[vItem.index]
+                      if (!file) return null
+                      const isSelected = isSameOrganizeFile(file, activePreviewFile)
+                      const fileIdKey = file.fileId ?? file.id
+                      const rawPathCandidate = file.originalPath || file.path || file.filePath || ''
+                      const meta =
+                        (fileIdKey != null ? filesMap?.[fileIdKey] : undefined) ||
+                        (fileIdKey != null
+                          ? toOrganizeFileMetaMap.get(`id:${fileIdKey}`)
+                          : undefined) ||
+                        (rawPathCandidate
+                          ? toOrganizeFileMetaMap.get(`path:${rawPathCandidate}`)
+                          : undefined) ||
+                        null
+                      const resolvedPath =
+                        rawPathCandidate || meta?.originalPath || meta?.path || meta?.filePath || ''
+                      const resolvedName =
+                        file.name || file.smartName || meta?.name || meta?.smartName || ''
+                      const resolvedExt =
+                        file.extension ||
+                        meta?.extension ||
+                        extractFileExtension(resolvedPath || resolvedName)
+                      const resolvedThumb =
+                        file.thumbnailPath ||
+                        file.thumbnail_path ||
+                        meta?.thumbnailPath ||
+                        meta?.thumbnail_path
+                      const rowFileItem = {
+                        ...meta,
+                        ...file,
+                        name: resolvedName,
+                        path: resolvedPath,
+                        extension: resolvedExt,
+                        thumbnailPath: resolvedThumb
+                      }
+                      return (
+                        <div
+                          key={vItem.key}
+                          data-index={vItem.index}
+                          draggable
+                          onClick={() => handleSelectPreviewFile(file)}
+                          onDragStart={e => {
+                            e.stopPropagation()
+                            const data = { type: 'file', file }
+                            e.dataTransfer.setData('application/json', JSON.stringify(data))
+                            e.dataTransfer.effectAllowed = 'move'
+                          }}
+                          onDragEnd={stopUnclassifiedAutoScroll}
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '24px',
+                            transform: `translateY(${vItem.start}px)`
+                          }}
+                          className={cn(
+                            'flex items-center px-2 text-[11px] leading-tight text-muted-foreground hover:bg-accent/50 rounded group cursor-grab active:cursor-grabbing select-none transition-colors overflow-hidden',
+                            isSelected && 'bg-accent text-accent-foreground font-medium'
+                          )}
+                        >
+                          <FileRowThumbnail
+                            fileItem={rowFileItem}
+                            workspaceDirectoryPath={currentWorkspaceDirectoryPath}
+                            className="w-4 h-4 mr-1.5"
+                          />
+                          <span
+                            className="truncate flex-1 whitespace-nowrap"
+                            title={
+                              (swapFileNameDisplay
+                                ? file.name || file.smartName || ''
+                                : file.smartName || file.name) +
+                              ' · ' +
+                              t('点击预览，或拖动到左侧目录完成归类')
+                            }
+                          >
+                            {swapFileNameDisplay
+                              ? file.name || file.smartName || ''
+                              : file.smartName || file.name}
+                          </span>
+                        </div>
+                      )
+                    })}
                   </div>
-                )
-              }
-            ]}
-          />
-        ) : (
-          renderClassifiedTreeWithPreview()
-        )}
-      </div>
+                </div>
+
+                {/* 底部拖拽操作提示：告知用户可直接拖动待归类文件到左侧目录或同级文件旁边 */}
+                <div className="pt-2.5 mt-2 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground select-none shrink-0 bg-muted/20 -mx-4 -mb-4 px-4 py-2.5 rounded-b-xl">
+                  <span className="flex items-center gap-1.5 text-foreground/80 font-medium">
+                    <MaterialIcon
+                      icon="drag_indicator"
+                      className="text-base text-primary shrink-0"
+                    />
+                    <span>{t('提示：可直接拖动文件到左侧目录或同级文件旁边完成归类')}</span>
+                  </span>
+                </div>
+              </div>
+            )
+          }
+        ]}
+      />
     </div>
   )
 }

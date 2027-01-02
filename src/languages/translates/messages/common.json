@@ -2005,6 +2005,224 @@
       "ru-RU": "30278b05"
     }
   },
+  "智能命名与目录规则": {
+    "en-US": "Intelligent naming and directory rules",
+    "es-ES": "Reglas inteligentes de nombres y directorios",
+    "ar-EG": "قواعد التسمية والدليل الذكية",
+    "pt-PT": "Nomenclatura inteligente e regras de diretório",
+    "ru-RU": "Интеллектуальные правила именования и каталогов",
+    "ja-JP": "インテリジェントな命名規則とディレクトリ規則",
+    "de-DE": "Intelligente Namens- und Verzeichnisregeln",
+    "fr-FR": "Règles de dénomination et de répertoire intelligentes",
+    "ko-KR": "지능적인 이름 지정 및 디렉터리 규칙",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(713-726)"],
+    "$id": 37335
+  },
+  "目录结构方案": {
+    "en-US": "Directory structure scheme",
+    "es-ES": "Esquema de estructura de directorio",
+    "ar-EG": "مخطط هيكل الدليل",
+    "pt-PT": "Esquema de estrutura de diretório",
+    "ru-RU": "Схема структуры каталогов",
+    "ja-JP": "ディレクトリ構造スキーム",
+    "de-DE": "Verzeichnisstrukturschema",
+    "fr-FR": "Schéma de structure de répertoire",
+    "ko-KR": "디렉토리 구조 체계",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(730-740)"],
+    "$id": 37336
+  },
+  "{name} · 外部 AI 对话窗口": {
+    "en-US": "{name} · External AI dialogue window",
+    "es-ES": "{name} · Ventana de diálogo de IA externa",
+    "ar-EG": "{name} · نافذة حوار خارجية للذكاء الاصطناعي",
+    "pt-PT": "{name} · Janela de diálogo de IA externa",
+    "ru-RU": "{name} · Диалоговое окно внешнего ИИ",
+    "ja-JP": "{name} · 外部 AI ダイアログ ウィンドウ",
+    "de-DE": "{name} · Externes KI-Dialogfenster",
+    "fr-FR": "{name} · Fenêtre de dialogue IA externe",
+    "ko-KR": "{name} · 외부 AI 대화창",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(2141-2164)"],
+    "$id": 37337
+  },
+  "已打开的外部 AI 网页对话窗口": {
+    "en-US": "Opened external AI web dialog window",
+    "es-ES": "Se abrió una ventana de diálogo web de IA externa",
+    "ar-EG": "تم فتح نافذة حوار ويب AI خارجية",
+    "pt-PT": "Janela de diálogo web externa da AI aberta",
+    "ru-RU": "Открыто диалоговое окно внешнего веб-интерфейса AI.",
+    "ja-JP": "開いた外部 AI Web ダイアログ ウィンドウ",
+    "de-DE": "Externes AI-Webdialogfenster geöffnet",
+    "fr-FR": "Fenêtre de dialogue Web IA externe ouverte",
+    "ko-KR": "외부 AI 웹 대화창 열림",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(2216-2236)"],
+    "$id": 37338
+  },
+  "已粘贴第 1 步复制的提示词": {
+    "en-US": "The prompt word copied in step 1 has been pasted",
+    "es-ES": "La palabra de aviso copiada en el paso 1 se ha pegado.",
+    "ar-EG": "تم لصق كلمة المطالبة المنسوخة في الخطوة 1",
+    "pt-PT": "A palavra de prompt copiada na etapa 1 foi colada",
+    "ru-RU": "Слово-подсказка, скопированное на шаге 1, вставлено.",
+    "ja-JP": "手順 1 でコピーしたプロンプト単語が貼り付けられました",
+    "de-DE": "Das in Schritt 1 kopierte Eingabeaufforderungswort wurde eingefügt",
+    "fr-FR": "Le mot d'invite copié à l'étape 1 a été collé",
+    "ko-KR": "1단계에서 복사한 프롬프트 단어가 붙여넣어졌습니다.",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(3012-3030)"],
+    "$id": 37339
+  },
+  "外部 AI 回复的{result}": {
+    "en-US": "{result} of external AI reply",
+    "es-ES": "{result} de respuesta de IA externa",
+    "ar-EG": "{result} من رد الذكاء الاصطناعي الخارجي",
+    "pt-PT": "{result} de resposta de IA externa",
+    "ru-RU": "{result} внешнего ответа AI",
+    "ja-JP": "外部 AI 応答の {result}",
+    "de-DE": "{result} der externen KI-Antwort",
+    "fr-FR": "{result} de la réponse de l'IA externe",
+    "ko-KR": "외부 AI 응답의 {result}",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(3962-3983)"],
+    "$id": 37340
+  },
+  "复制回复": {
+    "en-US": "Copy reply",
+    "es-ES": "Copiar respuesta",
+    "ar-EG": "انسخ الرد",
+    "pt-PT": "Copiar resposta",
+    "ru-RU": "Копировать ответ",
+    "ja-JP": "返信をコピーする",
+    "de-DE": "Antwort kopieren",
+    "fr-FR": "Copier la réponse",
+    "ko-KR": "답글 복사",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(4349-4357)"],
+    "$id": 37341
+  },
+  "发送": {
+    "en-US": "Send",
+    "es-ES": "Enviar",
+    "ar-EG": "إرسال",
+    "pt-PT": "Enviar",
+    "ru-RU": "Отправить",
+    "ja-JP": "送信",
+    "de-DE": "Senden",
+    "fr-FR": "Envoyer",
+    "ko-KR": "보내기",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(5790-5796)"],
+    "$id": 37342,
+    "$reviewed": {
+      "ar-EG": "90cf87a4",
+      "de-DE": "452568f6",
+      "en-US": "9bc2575c",
+      "es-ES": "a91a9551",
+      "fr-FR": "e9ce243b",
+      "ko-KR": "f4cba30a",
+      "pt-PT": "a91a9551",
+      "ru-RU": "76dcf737"
+    }
+  },
+  "切到外部 AI 网页，按 {shortcut} 粘贴提示词并发送": {
+    "en-US": "Switch to the external AI webpage, press {shortcut} to paste the prompt word and send it",
+    "es-ES": "Cambie a la página web externa de AI, presione {shortcut} para pegar la palabra del mensaje y enviar",
+    "ar-EG": "قم بالتبديل إلى صفحة الويب الخارجية للذكاء الاصطناعي، واضغط على {shortcut} للصق كلمة المطالبة ثم إرسالها",
+    "pt-PT": "Mude para a página externa da IA, pressione {shortcut} para colar a palavra do prompt e enviar",
+    "ru-RU": "Переключитесь на внешнюю веб-страницу AI, нажмите {shortcut}, чтобы вставить слово-подсказку и отправить",
+    "ja-JP": "外部 AI Web ページに切り替え、{shortcut} を押してプロンプトの単語を貼り付け、送信します。",
+    "de-DE": "Wechseln Sie zur externen KI-Webseite, drücken Sie {shortcut}, um das Eingabeaufforderungswort einzufügen und zu senden",
+    "fr-FR": "Basculez vers la page Web de l'IA externe, appuyez sur {shortcut} pour coller le mot d'invite et l'envoyer",
+    "ko-KR": "외부 AI 웹페이지로 전환하고, {shortcut}를 눌러 프롬프트 단어를 붙여넣고 보냅니다.",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(6507-6543)"],
+    "$id": 37343
+  },
+  "等待生成完整结果，也可继续对话补充你的偏好": {
+    "en-US": "Wait for complete results to be generated, or continue the conversation to add your preferences",
+    "es-ES": "Espere a que se generen los resultados completos o continúe la conversación para agregar sus preferencias",
+    "ar-EG": "انتظر حتى يتم إنشاء النتائج الكاملة، أو تابع المحادثة لإضافة تفضيلاتك",
+    "pt-PT": "Aguarde a geração dos resultados completos ou continue a conversa para adicionar suas preferências",
+    "ru-RU": "Подождите, пока будут получены полные результаты, или продолжите разговор, чтобы добавить свои предпочтения.",
+    "ja-JP": "完全な結果が生成されるまで待つか、会話を続けて設定を追加してください",
+    "de-DE": "Warten Sie, bis vollständige Ergebnisse generiert wurden, oder setzen Sie die Konversation fort, um Ihre Präferenzen hinzuzufügen",
+    "fr-FR": "Attendez que les résultats complets soient générés ou poursuivez la conversation pour ajouter vos préférences",
+    "ko-KR": "완전한 결과가 생성될 때까지 기다리거나 대화를 계속하여 기본 설정을 추가하세요.",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(6986-7011)"],
+    "$id": 37344
+  },
+  "复制 AI 的回复内容，然后点击「我已获得外部AI回复的结果」": {
+    "en-US": "Copy the AI's reply content and click \"I have obtained the results of the external AI reply\"",
+    "es-ES": "Copie el contenido de la respuesta de la IA y haga clic en \"He obtenido los resultados de la respuesta de la IA externa\".",
+    "ar-EG": "انسخ محتوى رد الذكاء الاصطناعي وانقر على \"لقد حصلت على نتائج رد الذكاء الاصطناعي الخارجي\"",
+    "pt-PT": "Copie o conteúdo da resposta da IA ​​e clique em \"Obtive os resultados da resposta da IA ​​externa\"",
+    "ru-RU": "Скопируйте содержимое ответа ИИ и нажмите «Я получил результаты ответа внешнего ИИ».",
+    "ja-JP": "AIの回答内容をコピーし、「外部AIの回答結果を取得しました」をクリック",
+    "de-DE": "Kopieren Sie den Antwortinhalt der KI und klicken Sie auf „Ich habe die Ergebnisse der externen KI-Antwort erhalten“.",
+    "fr-FR": "Copiez le contenu de la réponse de l'IA et cliquez sur \"J'ai obtenu les résultats de la réponse de l'IA externe\"",
+    "ko-KR": "AI의 답변 내용을 복사한 후 '외부 AI 답변 결과를 얻었습니다'를 클릭하세요.",
+    "$files": ["src/renderer/components/common/ExternalAiPasteDemoSkeleton.tsx(7425-7460)"],
+    "$id": 37345
+  },
+  "复制提示词": {
+    "en-US": "copy prompt word",
+    "es-ES": "copiar palabra rápida",
+    "ar-EG": "نسخ كلمة سريعة",
+    "pt-PT": "copiar palavra de prompt",
+    "ru-RU": "скопировать слово-подсказку",
+    "ja-JP": "プロンプトの単語をコピーする",
+    "de-DE": "Eingabeaufforderungswort kopieren",
+    "fr-FR": "copier le mot d'invite",
+    "ko-KR": "프롬프트 단어 복사",
+    "$files": ["src/renderer/components/common/ExternalAiWizardStepper.tsx(818-827)"],
+    "$id": 37346
+  },
+  "打开外部 AI": {
+    "en-US": "Turn on external AI",
+    "es-ES": "Activar la IA externa",
+    "ar-EG": "قم بتشغيل الذكاء الاصطناعي الخارجي",
+    "pt-PT": "Ative a IA externa",
+    "ru-RU": "Включите внешний ИИ",
+    "ja-JP": "外部 AI をオンにする",
+    "de-DE": "Schalten Sie externe KI ein",
+    "fr-FR": "Activer l'IA externe",
+    "ko-KR": "외부 AI 켜기",
+    "$files": ["src/renderer/components/common/ExternalAiWizardStepper.tsx(854-865)"],
+    "$id": 37347
+  },
+  "粘贴并获取回复": {
+    "en-US": "Paste and get reply",
+    "es-ES": "Pegar y obtener respuesta",
+    "ar-EG": "لصق والحصول على الرد",
+    "pt-PT": "Cole e obtenha resposta",
+    "ru-RU": "Вставьте и получите ответ",
+    "ja-JP": "貼り付けて返信を受け取る",
+    "de-DE": "Einfügen und Antwort erhalten",
+    "fr-FR": "Collez et obtenez une réponse",
+    "ko-KR": "붙여넣고 답장 받기",
+    "$files": ["src/renderer/components/common/ExternalAiWizardStepper.tsx(892-903)"],
+    "$id": 37348
+  },
+  "粘贴导入结果": {
+    "en-US": "Paste the import results",
+    "es-ES": "Pegue los resultados de la importación",
+    "ar-EG": "الصق نتائج الاستيراد",
+    "pt-PT": "Cole os resultados da importação",
+    "ru-RU": "Вставьте результаты импорта",
+    "ja-JP": "インポート結果を貼り付けます",
+    "de-DE": "Fügen Sie die Importergebnisse ein",
+    "fr-FR": "Collez les résultats de l'importation",
+    "ko-KR": "가져오기 결과 붙여넣기",
+    "$files": ["src/renderer/components/common/ExternalAiWizardStepper.tsx(930-940)"],
+    "$id": 37349
+  },
+  "外部 AI 引导步骤": {
+    "en-US": "External AI guided steps",
+    "es-ES": "Pasos guiados por IA externa",
+    "ar-EG": "خطوات موجهة بالذكاء الاصطناعي الخارجي",
+    "pt-PT": "Etapas guiadas por IA externa",
+    "ru-RU": "Шаги под руководством внешнего ИИ",
+    "ja-JP": "外部 AI ガイドによるステップ",
+    "de-DE": "Externe KI-gesteuerte Schritte",
+    "fr-FR": "Étapes guidées par l'IA externe",
+    "ko-KR": "외부 AI 안내 단계",
+    "$files": ["src/renderer/components/common/ExternalAiWizardStepper.tsx(987-1001)"],
+    "$id": 37358
+  },
   "...": {
     "en-US": "...",
     "es-ES": "...",
@@ -2019,18 +2237,7 @@
       "src/renderer/components/common/Footer.tsx(40035-40042)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32269
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -4073,7 +4280,6 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
-      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -4334,7 +4540,7 @@
     "ko-KR": "확인",
     "$files": [
       "src/renderer/components/common/FooterNoticeBanner.tsx(4584-4591)",
-      "src/renderer/components/common/PersistentTooltip.tsx(19460-19467)"
+      "src/renderer/components/common/PersistentTooltip.tsx(19578-19585)"
     ],
     "$id": 4631,
     "$reviewed": {
@@ -5264,7 +5470,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"

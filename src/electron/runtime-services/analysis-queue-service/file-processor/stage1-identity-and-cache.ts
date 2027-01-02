@@ -8,7 +8,6 @@ import {
   FileCategory,
   isCategory,
   BROWSER_NATIVE_IMAGE_EXTS,
-  calculateFileFingerprint,
   normalizeFileExtension
 } from '@firefly/shared'
 import { tryInterceptStage1Mock } from './test-mode-interceptor'
@@ -21,7 +20,6 @@ import { getEditionPolicy } from '../../../../shared/edition'
 import { databaseService } from '../../database/database-service'
 import { quotaChecker } from '../../user-tier/quota-checker-proxy'
 import { cloudAnalysisService } from '@firefly/server'
-import { createTimeoutError } from './analysis-error-classifier'
 import {
   getFileStageFromDB,
   checkBasicDataCompleteness,
@@ -32,6 +30,7 @@ import {
   type FileProcessorHost,
   type Stage1Artifact,
   type Stage1GpuEntryContext,
+  calculateStage1FileFingerprint,
   getHasInstalledAiEngine,
   getEffectiveAnalysisMode,
   throwIfAborted,
@@ -401,18 +400,10 @@ export async function runStage1IdentityAndCache(params: {
       `[分析队列] 准备计算真实文件指纹: ${item.name}${isTempHash ? ' (替换临时ID)' : ''}${metadataMismatched ? ' (元数据已变动)' : ''}`
     )
 
-    // 1. 哈希计算：文件标识基石，3s 超时防护
+    // 1. 哈希计算：文件标识基石，大文件/压缩包并发限流 + 动态超时与取消联动
     const tFpStart = Date.now()
     try {
-      fileFingerprint = await Promise.race([
-        calculateFileFingerprint(filePath),
-        new Promise<string>((_, reject) =>
-          setTimeout(
-            () => reject(createTimeoutError('文件哈希计算超时(3s)，文件可能损坏或被占用')),
-            3000
-          )
-        )
-      ])
+      fileFingerprint = await calculateStage1FileFingerprint(filePath, currentSize, signal)
       stage1FingerprintMs = Date.now() - tFpStart
     } catch (err) {
       stage1FingerprintMs = Date.now() - tFpStart

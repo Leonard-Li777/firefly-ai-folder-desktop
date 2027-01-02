@@ -29,15 +29,23 @@ export function getNodeKey(node: VirtualDirectoryNode, parentKey = ''): string {
 /** 辅助函数：提取文件全局唯一 ID（防止同名跨目录文件误杀蒸发，保持原生路径分隔符） */
 export function getFileUniqueId(file: any): string {
   if (!file) return ''
-  return String(
-    file.fileId ??
-    file.id ??
-    file.fileFingerprint ??
-    file.filePath ??
-    file.path ??
-    file.relativePath ??
-    (file.parentPath ? `${file.parentPath}/${file.name}` : file.name)
-  )
+  const candidates = [
+    file.fileId,
+    file.id,
+    file.fileFingerprint,
+    file.filePath,
+    file.path,
+    file.relativePath,
+    file.originalPath,
+    file.parentPath && file.name ? `${file.parentPath}/${file.name}` : file.name
+  ]
+  for (const candidate of candidates) {
+    if (candidate !== undefined && candidate !== null) {
+      const str = String(candidate)
+      if (str.trim() !== '') return str
+    }
+  }
+  return ''
 }
 
 /** 递归提取子树下的所有文件 */
@@ -52,7 +60,10 @@ export function extractSubtreeFiles(node: VirtualDirectoryNode): any[] {
 }
 
 /** 深拷贝目录树节点 */
-export function cloneTree(nodes: VirtualDirectoryNode[], parentKey: string | null = null): VirtualDirectoryNode[] {
+export function cloneTree(
+  nodes: VirtualDirectoryNode[],
+  parentKey: string | null = null
+): VirtualDirectoryNode[] {
   if (!Array.isArray(nodes)) return []
   return nodes.map(node => {
     const curKey = parentKey ? `${parentKey}/${node.name}` : node.name
@@ -136,7 +147,9 @@ export function reconcileClusteringWithUserEdits(
       } else if (renamedNodes.has(node.name)) {
         currentName = renamedNodes.get(node.name)!
       }
-      const newEffectiveKey = effectiveParentKey ? `${effectiveParentKey}/${currentName}` : currentName
+      const newEffectiveKey = effectiveParentKey
+        ? `${effectiveParentKey}/${currentName}`
+        : currentName
       return {
         ...node,
         name: currentName,
@@ -148,7 +161,10 @@ export function reconcileClusteringWithUserEdits(
   tree = applyRenames(tree)
 
   // ─── 步骤 2：应用删除并回收孤立文件 ─────────────────────────────────────────
-  const applyDeletions = (nodes: VirtualDirectoryNode[], parentKey = ''): VirtualDirectoryNode[] => {
+  const applyDeletions = (
+    nodes: VirtualDirectoryNode[],
+    parentKey = ''
+  ): VirtualDirectoryNode[] => {
     const remaining: VirtualDirectoryNode[] = []
     for (const node of nodes) {
       const curKey = parentKey ? `${parentKey}/${node.name}` : node.name
@@ -185,7 +201,10 @@ export function reconcileClusteringWithUserEdits(
     } else {
       // 子目录添加：查找目标父节点（支持原 parentKey 或已重命名后的 parentKey）
       let inserted = false
-      const insertChild = (nodes: VirtualDirectoryNode[], currentParentKey = ''): VirtualDirectoryNode[] => {
+      const insertChild = (
+        nodes: VirtualDirectoryNode[],
+        currentParentKey = ''
+      ): VirtualDirectoryNode[] => {
         return nodes.map(node => {
           const curKey = currentParentKey ? `${currentParentKey}/${node.name}` : node.name
           if (curKey === item.parentKey || node.name === item.parentKey) {
@@ -258,7 +277,9 @@ export function reconcileClusteringWithUserEdits(
             return {
               ...node,
               files: exists
-                ? currentFiles.map(f => getFileUniqueId(f) === fileId ? { ...f, isPinned: true } : f)
+                ? currentFiles.map(f =>
+                    getFileUniqueId(f) === fileId ? { ...f, isPinned: true } : f
+                  )
                 : [...currentFiles, pinnedFileObj]
             }
           }

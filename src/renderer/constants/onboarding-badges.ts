@@ -7,13 +7,15 @@ import {
 export interface OnboardingBadgeConfig {
   readonly id: string
   readonly step: number
+  /** 可选自定义展示符号（如 '★'），不传时默认展示 step 数字 */
+  readonly badgeText?: string
   readonly position: PersistentTooltipPosition
   readonly zIndexClassName?: string
   readonly allowInSearchOverlay?: boolean
 }
 
 /**
- * 全站 10 个核心页面共 32 处持久序号引导注册表（SSOT）
+ * 全站 10 个核心页面共 35 处持久序号引导注册表（SSOT）
  * - 统一收口 ID、固定流程序号、指向方向及叠层配置，防止跨页 ID 碰撞或步序漂移
  */
 export const ONBOARDING_BADGES = {
@@ -147,7 +149,19 @@ export const ONBOARDING_BADGES = {
     position: 'bottom'
   },
 
-  // 8. 整理页面（External AI Stage 3 处 + Structure Stage 1 处 + Done Stage 3 处）
+  // 8. 整理页面（Mode Select 2 处 + External AI Stage 3 处 + Structure Stage 1 处 + Done Stage 3 处）
+  ORGANIZE_MODE_SELECT_SIDEBAR_TOGGLE: {
+    id: 'badge-organize-mode-select-sidebar-toggle',
+    step: 1,
+    badgeText: '★',
+    position: 'right'
+  },
+  ORGANIZE_MODE_SELECT_BACK: {
+    id: 'badge-organize-mode-select-back',
+    step: 1,
+    badgeText: '★',
+    position: 'bottom'
+  },
   ORGANIZE_EXTERNAL_AI_COPY_PROMPT: {
     id: 'badge-organize-external-ai-copy-prompt',
     step: 1,
@@ -184,15 +198,23 @@ export const ONBOARDING_BADGES = {
     position: 'bottom'
   },
 
-  // 9. 虚拟目录页面（2 处）
+  // 9. 虚拟目录页面（3 处）
   VDIR_LIST_ITEM_MENU: {
     id: 'badge-vdir-list-item-menu',
     step: 1,
+    badgeText: '★',
     position: 'right'
   },
   VDIR_HEADER_LAYOUT: {
     id: 'badge-vdir-header-layout',
     step: 2,
+    badgeText: '★',
+    position: 'bottom'
+  },
+  VDIR_DIMENSION_TAB: {
+    id: 'badge-vdir-dimension-tab',
+    step: 3,
+    badgeText: '★',
     position: 'bottom'
   },
 
@@ -200,13 +222,14 @@ export const ONBOARDING_BADGES = {
   EXPORT_DIMENSION_TAB: {
     id: 'badge-export-dimension-tab',
     step: 1,
+    badgeText: '★',
     position: 'bottom'
   }
 } as const satisfies Record<string, OnboardingBadgeConfig>
 
 export type OnboardingBadgeKey = keyof typeof ONBOARDING_BADGES
 
-/** 重置全部 32 处序号引导的已读状态并通知同窗口重绘 */
+/** 重置全部 35 处序号引导的已读状态并通知同窗口重绘 */
 export function resetAllOnboardingBadges(): void {
   Object.values(ONBOARDING_BADGES).forEach(badge => {
     resetTooltipDismissed(badge.id)

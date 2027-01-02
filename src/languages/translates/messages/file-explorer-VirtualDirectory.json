@@ -58,7 +58,7 @@
     "fr-FR": "Créer un répertoire virtuel",
     "ko-KR": "가상 디렉터리 만들기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(12157-12167)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(14807-14817)",
       "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(5652-5662)"
     ],
     "$id": 8755,
@@ -240,7 +240,7 @@
     "ko-KR": "삭제",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2987-2993)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(11466-11472)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(14116-14122)"
     ],
     "$id": 8770,
     "$reviewed": {
@@ -1463,8 +1463,8 @@
     "ko-KR": "Firecores",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(4020-4026)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(6074-6080)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10831-10837)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(6072-6078)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(13481-13487)"
     ],
     "$id": 8816,
     "$reviewed": {
@@ -1532,31 +1532,20 @@
       "ru-RU": "3b4e6e25"
     }
   },
-  "原始文件位置 and 命名会发生改变": {
-    "en-US": "Original file location and naming will change",
-    "es-ES": "La ubicación y el nombre de los archivos originales cambiarán",
-    "ar-EG": "سيتم تغيير موقع الملف الأصلي والتسمية",
-    "pt-PT": "A localização e o nome do ficheiro original serão alterados",
-    "ru-RU": "Позиция и имя исходного файла будут изменены",
+  "原始文件位置 和 命名会发生改变": {
+    "en-US": "The original file location and naming will change",
+    "es-ES": "La ubicación y el nombre del archivo original cambiarán.",
+    "ar-EG": "سيتم تغيير موقع الملف الأصلي وتسميته",
+    "pt-PT": "A localização e o nome do arquivo original serão alterados",
+    "ru-RU": "Исходное расположение и имя файла изменятся.",
     "ja-JP": "元のファイルの場所と名前が変更されます",
     "de-DE": "Der ursprüngliche Speicherort und die Benennung der Datei ändern sich",
-    "fr-FR": "La position et le nom du fichier d'origine vont changer",
-    "ko-KR": "원본 파일 위치 및 이름이 변경될 수 있습니다",
+    "fr-FR": "L'emplacement et le nom du fichier d'origine changeront",
+    "ko-KR": "원본 파일 위치와 이름이 변경됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(5510-5532)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(5510-5530)"
     ],
-    "$id": 8819,
-    "$reviewed": {
-      "ar-EG": "221bc3b8",
-      "de-DE": "70444283",
-      "en-US": "a26a3276",
-      "es-ES": "4b14068f",
-      "fr-FR": "87d5aff2",
-      "ja-JP": "1f57f2b1",
-      "ko-KR": "9d9ea878",
-      "pt-PT": "110cd80e",
-      "ru-RU": "18ba6303"
-    }
+    "$id": 37382
   },
   "正在导出虚拟目录...": {
     "en-US": "Exporting virtual directory...",
@@ -1863,8 +1852,8 @@
     "fr-FR": "Répertoire de fichiers",
     "ko-KR": "파일 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(4982-4990)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5552-5560)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5118-5126)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5688-5696)"
     ],
     "$id": 8756,
     "$reviewed": {
@@ -1890,8 +1879,8 @@
     "fr-FR": "Dimension de classement",
     "ko-KR": "분류 차원",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6019-6027)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6607-6615)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6175-6183)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6763-6771)"
     ],
     "$id": 8757,
     "$reviewed": {
@@ -1917,7 +1906,7 @@
     "fr-FR": "Mode filtre",
     "ko-KR": "필터 모드",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(7056-7064)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(7212-7220)"
     ],
     "$id": 8758,
     "$reviewed": {
@@ -1943,7 +1932,7 @@
     "fr-FR": "Sélection multiple",
     "ko-KR": "다중 선택",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(7212-7218)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(7368-7374)"
     ],
     "$id": 8759,
     "$reviewed": {
@@ -1969,7 +1958,7 @@
     "fr-FR": "Chargement en cours...",
     "ko-KR": "불러오는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12749-12759)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12905-12915)"
     ],
     "$id": 8761,
     "$reviewed": {
@@ -1995,7 +1984,7 @@
     "fr-FR": "Aucune donnée de dimension pour l'instant",
     "ko-KR": "아직 측정기준 데이터가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12940-12950)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(13096-13106)"
     ],
     "$id": 8762,
     "$reviewed": {
@@ -2021,7 +2010,7 @@
     "fr-FR": "{count} sous-répertoire",
     "ko-KR": "{count} 하위 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14595-14611)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14751-14767)"
     ],
     "$id": 8763,
     "$reviewed": {
@@ -2047,7 +2036,7 @@
     "fr-FR": "{count} groupes de dimensions",
     "ko-KR": "{count} 차원 그룹",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14657-14673)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(14813-14829)"
     ],
     "$id": 8764,
     "$reviewed": {
@@ -2073,7 +2062,7 @@
     "fr-FR": "Développer la barre latérale",
     "ko-KR": "사이드바 확장",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(2269-2278)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(3274-3283)"
     ],
     "$id": 8832,
     "$reviewed": {
@@ -2099,7 +2088,7 @@
     "fr-FR": "Réduire la barre latérale",
     "ko-KR": "사이드바 접기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(2282-2291)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(3287-3296)"
     ],
     "$id": 8833,
     "$reviewed": {
@@ -2125,7 +2114,7 @@
     "fr-FR": "Limite d'emplacement de répertoire virtuel dépassée",
     "ko-KR": "가상 디렉터리 슬롯 제한이 초과되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(4346-4361)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(5351-5366)"
     ],
     "$id": 8834,
     "$reviewed": {
@@ -2151,7 +2140,7 @@
     "fr-FR": "Continuer à organiser",
     "ko-KR": "계속해서 정리하세요",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(8800-8808)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(11450-11458)"
     ],
     "$id": 8835,
     "$reviewed": {
@@ -2177,7 +2166,7 @@
     "fr-FR": "Finition incrémentale",
     "ko-KR": "증분 마무리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(9363-9371)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(12013-12021)"
     ],
     "$id": 8836,
     "$reviewed": {
@@ -2203,7 +2192,7 @@
     "fr-FR": "Renommer",
     "ko-KR": "이름 변경",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(9862-9869)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(12512-12519)"
     ],
     "$id": 8837,
     "$reviewed": {
@@ -2229,7 +2218,7 @@
     "fr-FR": "Régénérer",
     "ko-KR": "재생성",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10527-10535)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(13177-13185)"
     ],
     "$id": 8838,
     "$reviewed": {
@@ -2242,33 +2231,6 @@
       "ko-KR": "eeb0f70a",
       "pt-PT": "7ffc9f6f",
       "ru-RU": "4c0057aa"
-    }
-  },
-  "新虚拟目录": {
-    "en-US": "New virtual directory",
-    "es-ES": "Nuevo directorio virtual",
-    "ar-EG": "الدليل الظاهري الجديد",
-    "pt-PT": "Novo diretório virtual",
-    "ru-RU": "новый виртуальный каталог",
-    "ja-JP": "新しい仮想ディレクトリ",
-    "de-DE": "Neues virtuelles Verzeichnis",
-    "fr-FR": "Nouveau répertoire virtuel",
-    "ko-KR": "새 가상 디렉터리",
-    "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
-    ],
-    "$id": 8856,
-    "$reviewed": {
-      "ar-EG": "454a1a5b",
-      "de-DE": "b8aede71",
-      "en-US": "44d8f6d0",
-      "es-ES": "33c7e5c9",
-      "fr-FR": "a3e7221f",
-      "ja-JP": "91915fcd",
-      "ko-KR": "f8734683",
-      "pt-PT": "c8483b27",
-      "ru-RU": "36d3f626"
     }
   },
   "正在通过拷贝模式重试...": {
@@ -2634,6 +2596,33 @@
       "ko-KR": "11c57e37",
       "pt-PT": "b4f1bf84",
       "ru-RU": "03940f35"
+    }
+  },
+  "新虚拟目录": {
+    "en-US": "New virtual directory",
+    "es-ES": "Nuevo directorio virtual",
+    "ar-EG": "الدليل الظاهري الجديد",
+    "pt-PT": "Novo diretório virtual",
+    "ru-RU": "новый виртуальный каталог",
+    "ja-JP": "新しい仮想ディレクトリ",
+    "de-DE": "Neues virtuelles Verzeichnis",
+    "fr-FR": "Nouveau répertoire virtuel",
+    "ko-KR": "새 가상 디렉터리",
+    "$files": [
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
+    ],
+    "$id": 8856,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
     }
   }
 }

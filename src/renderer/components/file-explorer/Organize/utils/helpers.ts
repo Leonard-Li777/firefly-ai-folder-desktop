@@ -952,8 +952,10 @@ export function getFileUniqueKey(f: any): string {
 export function getAllFileKeys(f: any): string[] {
   if (!f) return []
   const keys: string[] = []
-  const rawId = f.fileId ?? f.file_id ?? f.id
-  if (rawId != null && String(rawId) !== 'undefined' && String(rawId) !== '0') {
+  const rawId = [f.fileId, f.file_id, f.id].find(
+    v => v !== undefined && v !== null && String(v).trim() !== ''
+  )
+  if (rawId !== undefined && String(rawId) !== 'undefined' && String(rawId) !== '0') {
     keys.push(`id:${rawId}`)
   }
   const fp = f.fileFingerprint ?? f.file_fingerprint

@@ -110,7 +110,7 @@ export const ExportSelector: React.FC<ExportSelectorProps> = React.memo(
                     icon="warning"
                     className="text-orange-500 text-base mt-0.5 shrink-0"
                   />
-                  <span>{t('原始文件位置 and 命名会发生改变')}</span>
+                  <span>{t('原始文件位置 和 命名会发生改变')}</span>
                 </li>
               </ul>
               <div className="flex items-center justify-between pt-6 border-t border-border/50">

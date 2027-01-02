@@ -11,9 +11,11 @@ import {
   LogCategory,
   logger,
   PerformanceTimer,
+  calculateFileFingerprint,
   cleanSmartName,
   normalizeFileExtension
 } from '@firefly/shared'
+import { createTimeoutError } from './analysis-error-classifier'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { resolveEffectiveAnalysisMode, type AnalysisMode } from '../../../config/analysis-mode'
 import { FileProcessorService, DimensionAnalyzer, type FileInfoInput } from '@firefly/core-engine'
@@ -316,6 +318,194 @@ export function throwIfAborted(signal?: AbortSignal): void {
     const error = new Error('Aborted')
     error.name = 'AbortError'
     throw error
+  }
+}
+
+/** 压缩包/镜像等在 Windows 下易触发安全软件实时扫描或大跨度寻道的文件后缀 */
+const HEAVY_FINGERPRINT_ARCHIVE_EXTS = new Set([
+  '.rar',
+  '.zip',
+  '.7z',
+  '.tar',
+  '.gz',
+  '.tgz',
+  '.bz2',
+  '.xz',
+  '.zst',
+  '.iso',
+  '.dmg',
+  '.cab',
+  '.wim'
+])
+
+/** 分卷压缩包后缀（如 .r00/.z01/.001） */
+const SPLIT_ARCHIVE_EXT_RE = /^\.(?:r\d{2}|z\d{2}|\d{3})$/
+
+const FINGERPRINT_LARGE_FILE_BYTES = 50 * 1024 * 1024
+const FINGERPRINT_HUGE_FILE_BYTES = 500 * 1024 * 1024
+const HEAVY_FINGERPRINT_MAX_CONCURRENCY = 2
+
+let activeHeavyFingerprintCount = 0
+const heavyFingerprintWaiters: Array<() => void> = []
+
+function drainHeavyFingerprintWaiters(): void {
+  while (
+    activeHeavyFingerprintCount < HEAVY_FINGERPRINT_MAX_CONCURRENCY &&
+    heavyFingerprintWaiters.length > 0
+  ) {
+    const next = heavyFingerprintWaiters.shift()
+    if (next) next()
+  }
+}
+
+function createHeavySlotRelease(): () => void {
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    activeHeavyFingerprintCount = Math.max(0, activeHeavyFingerprintCount - 1)
+    drainHeavyFingerprintWaiters()
+  }
+}
+
+function acquireHeavyFingerprintSlot(signal?: AbortSignal): Promise<() => void> {
+  throwIfAborted(signal)
+  if (
+    activeHeavyFingerprintCount < HEAVY_FINGERPRINT_MAX_CONCURRENCY &&
+    heavyFingerprintWaiters.length === 0
+  ) {
+    activeHeavyFingerprintCount++
+    return Promise.resolve(createHeavySlotRelease())
+  }
+  return new Promise<() => void>((resolve, reject) => {
+    const onAbort = () => {
+      const idx = heavyFingerprintWaiters.indexOf(grant)
+      if (idx >= 0) heavyFingerprintWaiters.splice(idx, 1)
+      const error = new Error('Aborted')
+      error.name = 'AbortError'
+      reject(error)
+    }
+    const grant = () => {
+      signal?.removeEventListener('abort', onAbort)
+      if (signal?.aborted) {
+        const error = new Error('Aborted')
+        error.name = 'AbortError'
+        reject(error)
+        return
+      }
+      activeHeavyFingerprintCount++
+      resolve(createHeavySlotRelease())
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    heavyFingerprintWaiters.push(grant)
+  })
+}
+
+function isArchiveExt(filePath: string): boolean {
+  const ext = path.extname(filePath).toLowerCase()
+  return HEAVY_FINGERPRINT_ARCHIVE_EXTS.has(ext) || SPLIT_ARCHIVE_EXT_RE.test(ext)
+}
+
+export function isHeavyFingerprintTarget(filePath: string, fileSize: number): boolean {
+  return fileSize >= FINGERPRINT_LARGE_FILE_BYTES || isArchiveExt(filePath)
+}
+
+/**
+ * 按文件类型与体积动态分配 Stage 1 哈希超时预算：
+ * - 大体积压缩包（>=50MB）或超大文件（>=500MB）：30s（防 Windows Defender / 机械硬盘大跨度寻道误超时）
+ * - 常规压缩包或大文件（>=50MB）：15s
+ * - 普通小文件：8s
+ */
+export function resolveFingerprintTimeoutMs(filePath: string, fileSize: number): number {
+  const isArchive = isArchiveExt(filePath)
+  if (
+    fileSize >= FINGERPRINT_HUGE_FILE_BYTES ||
+    (isArchive && fileSize >= FINGERPRINT_LARGE_FILE_BYTES)
+  ) {
+    return 30_000
+  }
+  if (isArchive || fileSize >= FINGERPRINT_LARGE_FILE_BYTES) {
+    return 15_000
+  }
+  return 8_000
+}
+
+/**
+ * Stage 1 文件指纹计算包装：
+ * - 对压缩包/大文件施加并发度上限（2），避免多分卷压缩包同时抢占磁盘寻道与杀软扫描队列引发雪崩超时；
+ * - 仅在拿到并发槽位后开始计算动态超时，并严格清理定时器；
+ * - 响应 AbortSignal，删除/取消任务时立即中止等待。
+ */
+export async function calculateStage1FileFingerprint(
+  filePath: string,
+  fileSize: number,
+  signal?: AbortSignal,
+  hashFn: (targetPath: string) => Promise<string> = calculateFileFingerprint
+): Promise<string> {
+  throwIfAborted(signal)
+  const releaseSlot = isHeavyFingerprintTarget(filePath, fileSize)
+    ? await acquireHeavyFingerprintSlot(signal)
+    : null
+
+  // 获槽微任务间隙若已中止，立刻归还槽位并不再启动无意义的底层磁盘读取
+  if (signal?.aborted) {
+    releaseSlot?.()
+    throwIfAborted(signal)
+  }
+
+  const timeoutMs = resolveFingerprintTimeoutMs(filePath, fileSize)
+  const timeoutSec = Math.round(timeoutMs / 1000)
+
+  let hashPromise: Promise<string>
+  try {
+    hashPromise = Promise.resolve(hashFn(filePath))
+  } catch (err) {
+    releaseSlot?.()
+    throw err
+  }
+
+  if (releaseSlot) {
+    // 槽位随底层 I/O 实际结束而释放，避免超时后孤儿读取继续并发堆积
+    hashPromise.finally(releaseSlot).catch(() => {})
+  }
+
+  let timeoutId: ReturnType<typeof setTimeout> | null = null
+  let onAbort: (() => void) | null = null
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(
+        createTimeoutError(
+          `文件哈希计算超时(${timeoutSec}s)，文件可能损坏、被占用或正在被安全软件扫描`
+        )
+      )
+    }, timeoutMs)
+  })
+
+  const abortPromise = signal
+    ? new Promise<never>((_, reject) => {
+        if (signal.aborted) {
+          const error = new Error('Aborted')
+          error.name = 'AbortError'
+          reject(error)
+          return
+        }
+        onAbort = () => {
+          const error = new Error('Aborted')
+          error.name = 'AbortError'
+          reject(error)
+        }
+        signal.addEventListener('abort', onAbort, { once: true })
+      })
+    : null
+
+  try {
+    return await Promise.race(
+      abortPromise ? [hashPromise, timeoutPromise, abortPromise] : [hashPromise, timeoutPromise]
+    )
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId)
+    if (signal && onAbort) signal.removeEventListener('abort', onAbort)
   }
 }
 

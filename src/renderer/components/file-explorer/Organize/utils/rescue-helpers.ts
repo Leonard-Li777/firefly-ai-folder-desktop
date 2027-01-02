@@ -68,7 +68,8 @@ export function extractCleanUnclassifiedFiles(tree: VirtualDirectoryNode[]): any
   const classifiedKeys = new Set<string>()
   const collectClassified = (nodes: VirtualDirectoryNode[]) => {
     for (const node of nodes || []) {
-      if (!node || isUnclassifiedNodeName(node.name)) continue
+      if (!node || Boolean((node as any).isUnclassified) || isUnclassifiedNodeName(node.name))
+        continue
       if (Array.isArray(node.files)) {
         for (const f of node.files) {
           if (!f) continue
@@ -88,7 +89,8 @@ export function extractCleanUnclassifiedFiles(tree: VirtualDirectoryNode[]): any
   const collectUnclassified = (nodes: VirtualDirectoryNode[], inUnclass: boolean) => {
     for (const node of nodes || []) {
       if (!node) continue
-      const isUnclassNode = inUnclass || isUnclassifiedNodeName(node.name)
+      const isUnclassNode =
+        inUnclass || Boolean((node as any).isUnclassified) || isUnclassifiedNodeName(node.name)
       if (Array.isArray(node.files)) {
         for (const f of node.files) {
           if (!f) continue
@@ -118,15 +120,30 @@ export function extractCleanUnclassifiedFiles(tree: VirtualDirectoryNode[]): any
     if (fKeys.some(k => classifiedKeys.has(k))) continue
     if (fKeys.some(k => seenKeys.has(k))) continue
     fKeys.forEach(k => seenKeys.add(k))
-    const rawId = (f as any).fileId ?? (f as any).id ?? 0
+    const isValidRawId = (v: unknown): v is string | number =>
+      v !== undefined && v !== null && String(v).trim() !== ''
+    const rawId = isValidRawId((f as any).fileId)
+      ? (f as any).fileId
+      : isValidRawId((f as any).id)
+        ? (f as any).id
+        : undefined
     const fileName =
-      (f as any).name || (f as any).smartName || (f as any).originalPath || String(rawId)
-    result.push({
+      (f as any).name ||
+      (f as any).smartName ||
+      (f as any).originalPath ||
+      (rawId !== undefined ? String(rawId) : '')
+    const normalized: any = {
       ...f,
-      id: rawId,
-      fileId: rawId,
       name: fileName
-    })
+    }
+    if (rawId !== undefined) {
+      normalized.id = rawId
+      normalized.fileId = rawId
+    } else {
+      delete normalized.id
+      delete normalized.fileId
+    }
+    result.push(normalized)
   }
   return result
 }
@@ -404,9 +421,7 @@ export function mergeNewDirOutlinesToDraft(
     totalSize: 0,
     subdirectories: (node.subdirectories || []).map(cloneOutline)
   })
-  const next = (draftTree || [])
-    .filter(n => !isUnclassifiedNodeName(n.name))
-    .map(cloneOutline)
+  const next = (draftTree || []).filter(n => !isUnclassifiedNodeName(n.name)).map(cloneOutline)
 
   const matchesOutlineSegment = (nodeName: string, seg: string): boolean => {
     const trimmedNode = (nodeName || '').trim()
@@ -435,7 +450,8 @@ export function mergeNewDirOutlinesToDraft(
     let level = next
     let parent: VirtualDirectoryNode | null = null
     let failed = false
-    const pendingNodes: Array<{ targetLevel: VirtualDirectoryNode[]; node: VirtualDirectoryNode }> = []
+    const pendingNodes: Array<{ targetLevel: VirtualDirectoryNode[]; node: VirtualDirectoryNode }> =
+      []
     for (const seg of rawSegments) {
       let found = level.find(n => matchesOutlineSegment(n.name, seg))
       if (!found) {

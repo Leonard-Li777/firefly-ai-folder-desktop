@@ -1690,6 +1690,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             mode="badge"
             id={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.id}
             step={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.step}
+            badgeText={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.badgeText}
             position={ONBOARDING_BADGES.VDIR_HEADER_LAYOUT.position}
             triggerClassName="shrink-0 ml-1 sm:ml-2"
             visible={currentPath === '/virtual-directory'}

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../lib/utils'
@@ -49,6 +49,29 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
         ? selectedId
         : (virtualDirectories[0]?.id ?? null)
       : null
+
+  // 侧边栏折叠、窗口缩放、滚动或按 Escape 时自动关闭固定定位下拉菜单，避免坐标与触发按钮脱节
+  useEffect(() => {
+    if (sidebarCollapsed && activeTabMenu !== null) {
+      setActiveTabMenu(null)
+    }
+  }, [sidebarCollapsed, activeTabMenu])
+
+  useEffect(() => {
+    if (activeTabMenu === null) return
+    const closeMenu = () => setActiveTabMenu(null)
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveTabMenu(null)
+    }
+    window.addEventListener('resize', closeMenu)
+    window.addEventListener('scroll', closeMenu, true)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('resize', closeMenu)
+      window.removeEventListener('scroll', closeMenu, true)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [activeTabMenu])
 
   return (
     <div
@@ -159,14 +182,17 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
                             maxLeft
                           )
                           const spaceBelow = window.innerHeight - rect.bottom - TAB_MENU_EDGE_GAP
-                          const clampedTop =
-                            spaceBelow < TAB_MENU_ESTIMATED_HEIGHT &&
-                            rect.top > TAB_MENU_ESTIMATED_HEIGHT
-                              ? Math.max(
+                          const shouldFlipUp =
+                            spaceBelow < TAB_MENU_ESTIMATED_HEIGHT && rect.top > spaceBelow
+                          const clampedTop = shouldFlipUp
+                            ? Math.max(TAB_MENU_EDGE_GAP, rect.top - TAB_MENU_ESTIMATED_HEIGHT - 4)
+                            : Math.min(
+                                rect.bottom + 4,
+                                Math.max(
                                   TAB_MENU_EDGE_GAP,
-                                  rect.top - TAB_MENU_ESTIMATED_HEIGHT - 4
+                                  window.innerHeight - TAB_MENU_ESTIMATED_HEIGHT - TAB_MENU_EDGE_GAP
                                 )
-                              : rect.bottom + 4
+                              )
 
                           setTabMenuPosition({
                             top: clampedTop,
@@ -188,6 +214,7 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
                           mode="badge"
                           id={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.id}
                           step={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.step}
+                          badgeText={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.badgeText}
                           position={ONBOARDING_BADGES.VDIR_LIST_ITEM_MENU.position}
                           triggerClassName="absolute right-3 top-1/2 -translate-y-1/2 z-20 shrink-0"
                           visible={virtualDirectories.length > 0 && !sidebarCollapsed}
@@ -215,7 +242,7 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
                     />
                     <div
                       data-testid="vdir-tab-dropdown-menu"
-                      className="fixed w-48 bg-background border border-border rounded-xl shadow-xl z-[100] py-1 animate-in fade-in zoom-in-95 duration-100"
+                      className="fixed w-48 max-h-[calc(100vh-16px)] overflow-y-auto bg-background border border-border rounded-xl shadow-xl z-[100] py-1 animate-in fade-in zoom-in-95 duration-100"
                       style={{
                         top: `${tabMenuPosition.top}px`,
                         left: `${tabMenuPosition.left}px`

@@ -785,13 +785,15 @@ describe('SmartClusteringView Component', () => {
 
     // 验证聚类重算时应用用户的修改成果：
     // - 新增的「用户自定义项目」保持存在
-    // - 被删除的「设计稿素材」不复活，其名下文件收拢至未归类节点
+    // - 被删除的「设计稿素材」不复活，其名下文件收拢至右侧独立「未归类文件」列表（不再在左侧目录树中显示「未归类」文件夹）
     // - 重命名的「2026年度财务」保持「2026年度财务总账」
     await waitFor(() => {
       expect(screen.getByText('用户自定义项目')).toBeInTheDocument()
       expect(screen.getByText('2026年度财务总账')).toBeInTheDocument()
       expect(screen.queryByText('设计稿素材')).toBeNull()
-      expect(screen.getByText('未归类')).toBeInTheDocument()
+      expect(screen.queryByText('未归类')).toBeNull()
+      expect(screen.getByTestId('smart-clustering-unclassified-panel')).toBeInTheDocument()
+      expect(screen.getByText('未归类文件 (1)')).toBeInTheDocument()
       expect(screen.getByText('新设计稿.psd')).toBeInTheDocument()
     })
   })
@@ -1118,5 +1120,200 @@ describe('SmartClusteringView Component', () => {
       directories: [],
       durationMs: 100
     })
+  })
+
+  it('从右侧未归类面板拖拽仅含 fileId 的未归类文件到左侧目录树，能正确归类并消隐右侧面板', async () => {
+    ;(window.electronAPI.organizeRealDirectory.smartClusterHac as any).mockResolvedValueOnce({
+      success: true,
+      directories: [
+        {
+          name: '项目文档',
+          parent: null,
+          fileCount: 1,
+          totalSize: 100,
+          files: [{ fileId: 101, name: '计划书.docx', size: 100 }],
+          subdirectories: []
+        },
+        {
+          name: '未归类',
+          parent: null,
+          isUnclassified: true,
+          fileCount: 1,
+          totalSize: 50,
+          files: [
+            { fileId: 202, name: '待归类附件.pdf', originalPath: 'D:\\待归类附件.pdf', size: 50 }
+          ],
+          subdirectories: []
+        }
+      ],
+      durationMs: 20,
+      summary: '1 个目录'
+    })
+
+    const ref = React.createRef<SmartClusteringViewHandle>()
+    render(
+      <SmartClusteringView
+        ref={ref}
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+        onBack={mockOnBack}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('smart-clustering-classified-panel')).toBeInTheDocument()
+      expect(screen.getByTestId('smart-clustering-unclassified-panel')).toBeInTheDocument()
+      expect(screen.getByText('未归类文件 (1)')).toBeInTheDocument()
+      expect(screen.getByText('待归类附件.pdf')).toBeInTheDocument()
+    })
+
+    const dragRow = screen.getByText('待归类附件.pdf').closest('[draggable="true"]') as HTMLElement
+    expect(dragRow).toBeTruthy()
+    let dragPayload = ''
+    fireEvent.dragStart(dragRow, {
+      dataTransfer: {
+        setData: (_type: string, val: string) => {
+          dragPayload = val
+        },
+        effectAllowed: 'move'
+      }
+    })
+    expect(dragPayload).toContain('待归类附件.pdf')
+
+    const targetDir = screen.getByText('项目文档').closest('[draggable="true"]') as HTMLElement
+    expect(targetDir).toBeTruthy()
+    fireEvent.drop(targetDir, {
+      dataTransfer: {
+        getData: () => dragPayload
+      }
+    })
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('smart-clustering-unclassified-panel')).toBeNull()
+      expect(screen.getByText('待归类附件.pdf')).toBeInTheDocument()
+    })
+
+    await act(async () => {
+      await ref.current?.save()
+    })
+    expect(mockSaveVirtualDirectory).toHaveBeenCalledTimes(1)
+    const savedTree = mockSaveVirtualDirectory.mock.calls[0][1]
+    expect(savedTree).toHaveLength(1)
+    expect(savedTree[0].name).toBe('项目文档')
+    expect(savedTree[0].fileCount).toBe(2)
+    expect(savedTree[0].files.map((f: any) => f.name)).toEqual(['计划书.docx', '待归类附件.pdf'])
+  })
+
+  it('无 id/fileId 及空字符串 id 的未归类文件拖拽归类不会失配或批量误删，且清空后裁剪空未归类节点', async () => {
+    ;(window.electronAPI.organizeRealDirectory.smartClusterHac as any).mockResolvedValueOnce({
+      success: true,
+      directories: [
+        {
+          name: '项目文档',
+          parent: null,
+          fileCount: 1,
+          totalSize: 100,
+          files: [{ fileId: 101, name: '计划书.docx', size: 100 }],
+          subdirectories: []
+        },
+        {
+          name: '未归类',
+          parent: null,
+          isUnclassified: true,
+          fileCount: 3,
+          totalSize: 150,
+          files: [
+            { name: '无ID文件.txt', originalPath: 'D:\\无ID文件.txt', size: 50 },
+            {
+              id: '',
+              fileId: '',
+              name: '空ID文件A.txt',
+              originalPath: 'D:\\空ID文件A.txt',
+              size: 50
+            },
+            {
+              id: '',
+              fileId: '',
+              name: '空ID文件B.txt',
+              originalPath: 'D:\\空ID文件B.txt',
+              size: 50
+            }
+          ],
+          subdirectories: []
+        }
+      ],
+      durationMs: 20,
+      summary: '1 个目录'
+    })
+
+    const ref = React.createRef<SmartClusteringViewHandle>()
+    render(
+      <SmartClusteringView
+        ref={ref}
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+        onBack={mockOnBack}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('未归类文件 (3)')).toBeInTheDocument()
+    })
+
+    const dragAndDrop = (fileName: string) => {
+      const row = screen.getByText(fileName).closest('[draggable="true"]') as HTMLElement
+      expect(row).toBeTruthy()
+      let payload = ''
+      fireEvent.dragStart(row, {
+        dataTransfer: {
+          setData: (_type: string, val: string) => {
+            payload = val
+          },
+          effectAllowed: 'move'
+        }
+      })
+      const targetDir = screen.getByText('项目文档').closest('[draggable="true"]') as HTMLElement
+      expect(targetDir).toBeTruthy()
+      fireEvent.drop(targetDir, {
+        dataTransfer: {
+          getData: () => payload
+        }
+      })
+    }
+
+    // 1. 拖拽无 id/fileId 的文件
+    dragAndDrop('无ID文件.txt')
+    await waitFor(() => {
+      expect(screen.getByText('未归类文件 (2)')).toBeInTheDocument()
+    })
+
+    // 2. 拖拽空字符串 id 的文件 A，不得误删同样 id='' 的文件 B
+    dragAndDrop('空ID文件A.txt')
+    await waitFor(() => {
+      expect(screen.getByText('未归类文件 (1)')).toBeInTheDocument()
+      expect(screen.getByText('空ID文件B.txt')).toBeInTheDocument()
+    })
+
+    // 3. 拖拽最后一个未归类文件 B，右侧面板消隐且保存树不含空未归类节点
+    dragAndDrop('空ID文件B.txt')
+    await waitFor(() => {
+      expect(screen.queryByTestId('smart-clustering-unclassified-panel')).toBeNull()
+    })
+
+    await act(async () => {
+      await ref.current?.save()
+    })
+    expect(mockSaveVirtualDirectory).toHaveBeenCalledTimes(1)
+    const savedTree = mockSaveVirtualDirectory.mock.calls[0][1]
+    expect(savedTree).toHaveLength(1)
+    expect(savedTree[0].fileCount).toBe(4)
+    expect(savedTree[0].files.map((f: any) => f.name)).toEqual([
+      '计划书.docx',
+      '无ID文件.txt',
+      '空ID文件A.txt',
+      '空ID文件B.txt'
+    ])
   })
 })

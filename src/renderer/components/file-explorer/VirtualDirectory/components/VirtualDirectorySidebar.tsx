@@ -140,6 +140,10 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
       return cached
     }, [])
 
+    const dimensionTabBadge = isExportMode
+      ? ONBOARDING_BADGES.EXPORT_DIMENSION_TAB
+      : ONBOARDING_BADGES.VDIR_DIMENSION_TAB
+
     return (
       <div className="flex flex-col h-full border-r border-[var(--surface-band-border)] bg-[var(--surface-sidebar)]">
         {/* Tab 选项卡 */}
@@ -161,12 +165,14 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
             {t('文件目录')}
           </button>
           <PersistentTooltip
+            key={dimensionTabBadge.id}
             mode="badge"
-            id={ONBOARDING_BADGES.EXPORT_DIMENSION_TAB.id}
-            step={ONBOARDING_BADGES.EXPORT_DIMENSION_TAB.step}
-            position={ONBOARDING_BADGES.EXPORT_DIMENSION_TAB.position}
+            id={dimensionTabBadge.id}
+            step={dimensionTabBadge.step}
+            badgeText={dimensionTabBadge.badgeText}
+            position={dimensionTabBadge.position}
             triggerClassName="flex-1 min-w-0 h-full"
-            visible={isExportMode}
+            visible={true}
           >
             <button
               data-testid="vdir-tab-dimensions"

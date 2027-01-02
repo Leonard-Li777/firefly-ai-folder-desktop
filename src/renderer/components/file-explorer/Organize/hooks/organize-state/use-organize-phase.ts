@@ -116,8 +116,6 @@ export function useOrganizePhase({
   }, [setOrganizeMode, setStage])
 
   const canGoBack = useMemo(() => {
-    if (stage === 'mode-select') return false
-
     const actionParam = searchParams.get('action')
     const modeParam = searchParams.get('mode')
     const isDirectDone = Boolean(

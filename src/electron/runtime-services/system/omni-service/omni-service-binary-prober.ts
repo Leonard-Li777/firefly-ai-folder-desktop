@@ -120,11 +120,13 @@ import {
   shouldForceCpuFromMarker
 } from './ort-dml-crash-guard'
 import {
+  REQUIRED_SERVE_OPTIONS,
   ServeContractCache,
   buildServeContractMismatchDetail,
   buildServeContractMismatchDetailAsync,
   probeServeContract
 } from './omni-binary-contract'
+import { isProHandshakeEnabled } from '@pro/omni/pro-handshake'
 import {
   OmniService,
   type VerifyInstanceResult,
@@ -157,6 +159,25 @@ export function omniProberStopDevBinaryWatch(host: any): void {
     clearInterval(host.devBinaryWatchTimer)
     host.devBinaryWatchTimer = null
   }
+}
+
+function parseBinarySignature(signature: string): { exePath: string; mtimeMs: number | null } {
+  const pipeIdx = signature.lastIndexOf('|')
+  if (pipeIdx <= 0) {
+    return { exePath: signature, mtimeMs: null }
+  }
+  const exePath = signature.slice(0, pipeIdx)
+  const meta = signature.slice(pipeIdx + 1)
+  const colonIdx = meta.indexOf(':')
+  const mtimeRaw = colonIdx >= 0 ? meta.slice(0, colonIdx) : meta
+  const mtimeMs = Number(mtimeRaw)
+  return { exePath, mtimeMs: Number.isFinite(mtimeMs) ? mtimeMs : null }
+}
+
+function getRequiredServeOptions(): readonly string[] {
+  return isProHandshakeEnabled()
+    ? [...REQUIRED_SERVE_OPTIONS, '--pro-handshake-stdio']
+    : REQUIRED_SERVE_OPTIONS
 }
 
 /**
@@ -203,6 +224,31 @@ export async function omniProberCheckBinaryUpdated(host: any): Promise<void> {
     host.pendingUpdateSignature = null
     host.pendingUpdateSince = 0
     return
+  }
+
+  // 防回退守卫：开发态 cargo 重编 target/debug 期间可能短暂删除 debug 产物，
+  // 此时绝不允许用更旧的 target/release 残留产物顶替正在运行的新版本
+  const prevParsed = parseBinarySignature(host.spawnedBinarySignature)
+  const nextParsed = parseBinarySignature(signature)
+  if (
+    !isPathEqual(prevParsed.exePath, nextParsed.exePath) &&
+    prevParsed.mtimeMs !== null &&
+    nextParsed.mtimeMs !== null &&
+    nextParsed.mtimeMs < prevParsed.mtimeMs
+  ) {
+    host.pendingUpdateSignature = null
+    host.pendingUpdateSince = 0
+    return
+  }
+
+  // 契约预检守卫：禁止热重启切到 CLI 契约不兼容的旧构件（如缺失 --pro-handshake-stdio）
+  if (typeof host.probeCandidateServeContract === 'function') {
+    const { result } = await host.probeCandidateServeContract(exePath)
+    if (result.status === 'incompatible') {
+      host.pendingUpdateSignature = null
+      host.pendingUpdateSince = 0
+      return
+    }
   }
 
   // 首次检测到签名变更：进入待定状态，防抖保护
@@ -375,14 +421,16 @@ export async function omniProberProbeCandidateServeContract(
   host: any,
   exePath: string
 ): Promise<{ result: Awaited<ReturnType<typeof probeServeContract>>; cached: boolean }> {
+  const requiredOptions = getRequiredServeOptions()
   const signature = (await host.binarySignatureAsync(exePath)) ?? 'nostat'
-  const cacheKey = `${exePath}|${signature}`
+  const cacheKey = `${exePath}|${signature}|${requiredOptions.join(',')}`
   const cached = host.serveContractCache.get(cacheKey)
   if (cached) {
     return { result: cached, cached: true }
   }
   const result = await probeServeContract(exePath, {
-    timeoutMs: (OmniService as any).BINARY_CONTRACT_PROBE_TIMEOUT_MS
+    timeoutMs: (OmniService as any).BINARY_CONTRACT_PROBE_TIMEOUT_MS,
+    requiredOptions
   })
   // 探针无法执行（权限/杀软/受限环境）不具备确定性，不写入缓存，下次重新探测
   if (result.status !== 'probe_failed') {
