@@ -398,6 +398,10 @@ export async function startDatabaseRuntimeWatchers(options?: {
       db: databaseService.db,
       broadcaster: createElectronSubtitleBroadcaster(),
       resolveOmniBaseUrl: () => omniService.getBaseUrl(),
+      omniFetch: ((input, init) => {
+        const target = typeof input === 'string' || input instanceof URL ? input : input.url
+        return omniService.omniFetch(target, { ...(init ?? {}), kind: 'long' })
+      }) as typeof fetch,
       resolveEngineBaseUrl,
       ensureEngineRunning,
       bilingualSupported,

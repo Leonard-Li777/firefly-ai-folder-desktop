@@ -101,6 +101,7 @@ export interface SubtitleRuntimeServiceDeps {
   defaultProfileKey?: string
   onForegroundStateChanged?: (active: boolean, workspaceId?: number | null) => void | Promise<void>
   resolveOmniBaseUrl?: () => string | null | undefined
+  omniFetch?: typeof fetch
   resolveEngineBaseUrl?: () => string | null | undefined
   /** 双语字幕启动前按需确保 Tier 2 AI 引擎宿主在线（冷启动或休眠后唤醒，避免未就绪直接 fetch failed 落入 MODE_C） */
   ensureEngineRunning?: () => Promise<boolean>
@@ -242,7 +243,7 @@ export class SubtitleRuntimeService {
       deps.asrEngine ??
       new OmniAsrHttpClient({
         baseUrl: getOmniBaseUrl(),
-        fetchImpl: createDynamicOriginFetch(getOmniBaseUrl, globalThis.fetch)
+        fetchImpl: createDynamicOriginFetch(getOmniBaseUrl, deps.omniFetch ?? globalThis.fetch)
       })
     const defaultMtClient =
       deps.mtEngine || !this.bilingualSupported
